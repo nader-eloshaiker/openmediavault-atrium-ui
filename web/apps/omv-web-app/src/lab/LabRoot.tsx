@@ -16,7 +16,9 @@
 // users-list, users-person, users-groups, users-group, add-group and users-home the users and groups
 // prototypes (src/lab/users/UsersLab.tsx); screen=services-pictures, services-smb, services-nfs,
 // services-rsyncd and services-ssh the service page prototypes (src/lab/services/ServicesLab.tsx);
-// screen=jobs-pictures, jobs-list, jobs-job and jobs-add the copy job prototypes (src/lab/jobs/JobsLab.tsx).
+// screen=jobs-pictures, jobs-list, jobs-job and jobs-add the copy job prototypes (src/lab/jobs/JobsLab.tsx);
+// screen=network-pictures, network-interfaces, network-iface, network-add, network-general,
+// network-firewall and network-proxy the network prototypes (src/lab/network/NetworkLab.tsx).
 import ChartsLab from "./charts-lab/ChartsLab.tsx";
 import { CHARTS_SCREENS } from "./charts-lab/states.ts";
 import NasMapLab from "./dashboard/NasMapLab.tsx";
@@ -27,6 +29,8 @@ import { GUIDANCE_SCREENS } from "./guidance/states.ts";
 import JobsLab from "./jobs/JobsLab.tsx";
 import { JOBS_SCREENS } from "./jobs/states.ts";
 import "./lab.css";
+import NetworkLab from "./network/NetworkLab.tsx";
+import { NETWORK_SCREENS } from "./network/states.ts";
 import RaidLab from "./raid/RaidLab.tsx";
 import { RAID_SCREENS } from "./raid/states.ts";
 import MotionLab from "./reel/MotionLab.tsx";
@@ -73,6 +77,9 @@ export default function LabRoot() {
   }
   if (JOBS_SCREENS.some((s) => s === screen)) {
     return <JobsLab />;
+  }
+  if (NETWORK_SCREENS.some((s) => s === screen)) {
+    return <NetworkLab />;
   }
   if (USERS_SCREENS.some((s) => s === screen)) {
     return <UsersLab />;
