@@ -609,8 +609,10 @@ async function restore(page: Page, was: Before): Promise<string[]> {
     await page
       .getByRole("textbox", { name: copy.netGeneral.name, exact: true })
       .fill(was.hostname);
+    // The page's one save bar (redesign-network 2.4): one change.
     await page
-      .getByRole("button", { name: copy.common.save, exact: true })
+      .getByRole("region", { name: copy.services.save.region })
+      .getByRole("button", { name: copy.services.save.save_one, exact: true })
       .click();
     await applyPending(page);
   });
@@ -1020,8 +1022,10 @@ test.describe.serial("network on the VM", () => {
     });
     await expect(name).not.toHaveValue("", SLOW);
     await name.fill(TEST_NAME);
+    // The page's one save bar (redesign-network 2.4): one change.
     await page
-      .getByRole("button", { name: copy.common.save, exact: true })
+      .getByRole("region", { name: copy.services.save.region })
+      .getByRole("button", { name: copy.services.save.save_one, exact: true })
       .click();
     await expect(
       page.getByText("Saved. Apply the changes to use them.").first(),
@@ -1032,8 +1036,10 @@ test.describe.serial("network on the VM", () => {
     await page.goto("/ui/network/general");
     await expect(name).toHaveValue(TEST_NAME, SLOW);
     await name.fill(was.hostname);
+    // The page's one save bar (redesign-network 2.4): one change.
     await page
-      .getByRole("button", { name: copy.common.save, exact: true })
+      .getByRole("region", { name: copy.services.save.region })
+      .getByRole("button", { name: copy.services.save.save_one, exact: true })
       .click();
     await applyPending(page);
     await expect(page.getByRole("banner")).not.toContainText(TEST_NAME, SLOW);

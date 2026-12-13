@@ -7874,9 +7874,6 @@
     "nameHint": "Up to 63 letters, digits and hyphens. It is saved in lowercase.",
     "domain": "Domain",
     "domainHint": "Leave it empty or use internal if your network has no domain.",
-    "foundAs": "Clients find it as <host></host> or <local></local>. Windows also finds it as <unc></unc>.",
-    "foundAsDomain": "It is also <fqdn></fqdn> on your DNS servers.",
-    "ifChanged": "If you change it",
     "effect": {
       "smb": "SMB clients that use <unc></unc> or <smb></smb> need the new name.",
       "nfs": "NFS clients and rsync jobs that use the old name need the new one.",
@@ -7886,8 +7883,6 @@
       "domain": "Names under the old domain stop working. <fqdn></fqdn> is one of them.",
       "short": "The NetBIOS name keeps only 15 characters: <short></short>."
     },
-    "saving": "Saving…",
-    "discard": "Discard changes",
     "saved": "Saved. Apply the changes to use them.",
     "saveFailed": "The hostname was not saved.",
     "err": {
@@ -7896,7 +7891,9 @@
       "local": "Clients use .local for mDNS. Choose another domain such as internal.",
       "reserved": "<value></value> cannot be a domain."
     },
-    "classicLink": "Hostname in the classic interface"
+    "classicLink": "Hostname in the classic interface",
+    "foundAsLabel": "Found as",
+    "copyName": "Copy {{name}}"
   },
   "iface": {
     "notFound": "This NAS has no interface named <iface></iface>.",
