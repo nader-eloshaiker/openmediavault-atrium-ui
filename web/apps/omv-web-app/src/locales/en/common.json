@@ -8085,21 +8085,15 @@
     "http": "HTTP",
     "https": "HTTPS",
     "ftp": "FTP",
-    "use": "Use a proxy for <kind></kind>",
     "host": "Host",
     "port": "Port",
     "portHint": "From 1 to 65535.",
     "user": "User name",
     "password": "Password",
     "passwordHint": "Optional.",
-    "passwordSet": "Password: Set",
-    "keep": "Keep it: type it again",
-    "remove": "Remove the stored password",
+    "passwordSet": "Password: set",
     "needPasswords": "Type the stored password again or remove it for: <list></list>.",
     "needPassword": "Type the stored password again or remove it.",
-    "save": "Save",
-    "discard": "Discard changes",
-    "saving": "Saving…",
     "saved": "Saved. Apply the changes to use them.",
     "saveFailed": "The proxy settings were not saved.",
     "changedSince": "The proxy settings changed since you opened them. Make your changes again.",
@@ -8108,7 +8102,26 @@
       "host": "Write the name or address of the proxy such as proxy.example.org.",
       "port": "Write a port from 1 to 65535."
     },
-    "classicLink": "Proxy in the classic interface"
+    "classicLink": "Proxy in the classic interface",
+    "answer": {
+      "on": "On for {{list}}",
+      "off": "Off",
+      "through": "The NAS reaches the internet through {{host}}.",
+      "direct": "The NAS reaches the internet directly."
+    },
+    "cable": {
+      "internet": "Internet",
+      "proxy": "Proxy",
+      "direct": "Direct",
+      "label": "{{nas}} reaches the internet through the proxy at {{address}}.",
+      "labelDirect": "{{nas}} reaches the internet directly."
+    },
+    "useFor": "Use a proxy for {{kind}}",
+    "again": "Type the {{kind}} proxy password again",
+    "removeIt": "Remove it",
+    "removed": "Save removes the {{kind}} proxy password.",
+    "undoRemove": "Undo",
+    "removeName": "Remove the {{kind}} proxy password"
   },
   "ifaceForm": {
     "titleNew": "Add an Ethernet port",
