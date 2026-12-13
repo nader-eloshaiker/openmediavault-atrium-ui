@@ -175,15 +175,15 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 
 ## Status
 
-| Step                                      | State                                                                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                      |
-| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                           |
-| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                                |
-| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                      |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID, ZFS, shared folders, users and groups done; services next |
-| 6. Process change                         | in force from now                                                                                                         |
-| 7. Remaining domains                      | waiting on 5                                                                                                              |
+| Step                                      | State                                                                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                               |
+| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                                    |
+| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                                         |
+| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                               |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID, ZFS, shared folders, users and groups, services done; network next |
+| 6. Process change                         | in force from now                                                                                                                  |
+| 7. Remaining domains                      | waiting on 5                                                                                                                       |
 
 Step 5 so far (2026-11-28): after the owner rejected the first reskin, the dashboard, the forms and
 the tables were redesigned in [design/redesign-rethink.md](design/redesign-rethink.md) and
@@ -276,7 +276,18 @@ Open (2026-12-06): `e2e/vm/users.vm.spec.ts` was updated from the code and not y
 The lab's users fixtures still draw the spec's first-draft access rule (the person's own entry
 winning); the pages follow the shares slice's 0.4.
 
-Next: services (SMB, NFS, rsync, SSH). The spec is [design/redesign-services.md](design/redesign-services.md)
-and the lab prototypes are at `/ui/lab?screen=services-pictures` and the eight screens after it;
-they wait for the owner (step 6). After them, in the order of step 5, network, logs and processes,
-and the account pages.
+- **Services** ([design/redesign-services.md](design/redesign-services.md)), built (#74 to #79) and
+  accepted by the owner (journal, 2026-12-13): SMB, NFS, Rsync jobs, Rsync server and SSH on one
+  service page pattern. The status is said once; the switch and every setting are counted by one save
+  bar, which names what turning a service off cuts; explanations are behind the (i). Rsync jobs and
+  Rsync server are two menu items. A job is drawn as `CopyPicture`; a job's page and Add a job have a
+  live rail and no Review step. The names follow style guide 11.0 (SMB, NFS, SSH), not the spec's
+  first-draft names.
+
+Closed (2026-12-13): every spec of `pnpm test:browser` passes on main (644, #80). The VM specs of
+users, shares, services and monitoring were updated from the code and not yet run on the VM.
+
+Next: network (interfaces, an interface's page, Add an interface, general settings, firewall,
+proxy), re-composed on the patterns that exist: the service page pattern and its save bar, the form
+pattern, tables that stack, pictures first. Its spec is written and agreed before the build, as for
+the earlier domains. After it, in the order of step 5, logs and processes, and the account pages.
