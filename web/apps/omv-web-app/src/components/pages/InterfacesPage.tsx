@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Network > Interfaces (phase 5 network design 3; 0.3, 0.4, D8), for administrators: which interface
-// this page reaches the NAS through, the attention lines worst first, "Set up…" with the reason beside
-// an item that has nothing to choose from, and one row per interface with its connection and how each
-// family gets its address, members indented under their bond or bridge. Interfaces have no status
-// colour: what they do is said in words with a neutral icon. Read on opening, Refresh and window
-// focus; not polled (the dashboard's card is the live view). A normal user who types the address gets
-// the "only administrators" page, and nothing is called.
+// Network > Interfaces (docs/design/redesign-network.md 3, on phase 5 network design 3; 0.3, 0.4), for
+// administrators. The page answers "how is the NAS connected": the status and the one count, the
+// attention lines worst first, then the ports picture as the answer (1.1), the cable of the port this
+// page uses running on to this browser. Under it "Add an interface" (each item unavailable with its
+// reason when it has nothing to choose from) and the table, problems first, members indented under
+// their bond or bridge; the whole row opens the interface. Read on opening and on window focus; not
+// polled (the dashboard's card is the live view). A normal user who types the address gets the "only
+// administrators" page, and nothing is called.
 //
 // VM fact (18.2 #7, P17 as agreed): a port configured outside OMV keeps its address across OMV's
 // network apply, so the page's port without settings here is one plain line, with no offer to set it
@@ -14,18 +15,22 @@ import {
   Button,
   EmptyState,
   ExternalLink,
-  IconButton,
+  Icon,
   IsolatedIdentifier,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
   Page,
+  PageAnswerHeadlineSkeleton,
   PageHeader,
   PageSection,
   PairStack,
+  PortsPicture,
   RowControl,
+  RowIcon,
   Skeleton,
+  StatusLabel,
   Table,
   TableBody,
   TableCell,
@@ -35,10 +40,11 @@ import {
   TableToolbar,
 } from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleDashed, Link2, Monitor, RefreshCw } from "lucide-react";
+import { CircleDashed, Monitor, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { useFormat } from "../../format/useFormat.ts";
 import {
   useNetworkPending,
   useStoredRead,
@@ -49,6 +55,8 @@ import {
 } from "../../hooks/useNetworkReads.ts";
 import { useWiderThanFrame } from "../../hooks/useWiderThanFrame.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
+import type { Connection } from "../../network/connection.ts";
+import type { DeviceRow } from "../../network/dto.ts";
 import {
   attentionLines,
   interfaceRows,
@@ -60,14 +68,22 @@ import {
 } from "../../network/ifaceModel.ts";
 import { networkSession } from "../../network/networkSession.ts";
 import { clearRowFocus, newIfaceFocus } from "../../network/newIfaceFocus.ts";
+import {
+  portsPictureModel,
+  problemsFirst,
+  type PicturePort,
+  type PortsPictureModel,
+} from "../../network/portsPicture.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { IfaceLink } from "../atoms/IfaceLink.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
-import { IfaceConnection, IfaceKind } from "../molecules/IfaceConnection.tsx";
+import { IfaceKind } from "../molecules/IfaceConnection.tsx";
 import { NetworkConnectionLine } from "../molecules/NetworkConnectionLine.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function InterfacesPage() {
@@ -84,6 +100,7 @@ export function InterfacesPage() {
 
 function Interfaces() {
   const { t } = useTranslation();
+  const format = useFormat();
   const { connection, devices, refresh } = useConnection();
   const devicesQuery = useNetworkDevices();
   const stored = useStoredRead();
@@ -119,9 +136,21 @@ function Interfaces() {
     devices.state === "ok" && list !== null
       ? attentionLines(list.rows, devices.data, connection)
       : [];
+  const picture =
+    devices.state === "ok" && list !== null && list.rows.length > 0
+      ? portsPictureModel(list.rows, devices.data, connection)
+      : null;
+  const ordered =
+    devices.state === "ok" && list !== null
+      ? problemsFirst(list.rows, devices.data)
+      : [];
 
+  const countLine = useCountLine(list?.rows ?? []);
+
+  let answer: ReactNode = null;
   let content: ReactNode;
   if (devices.state === "failed") {
+    answer = <ConnectionWords connection={connection} />;
     content = (
       <ReadFailed
         error={devicesQuery.error}
@@ -132,17 +161,63 @@ function Interfaces() {
       </ReadFailed>
     );
   } else if (list === null) {
+    answer = (
+      <>
+        <p className="sr-only" role="status">
+          {t("interfaces.reading")}
+        </p>
+        <PageAnswerHeadlineSkeleton />
+      </>
+    );
     content = (
-      <div className="flex flex-col gap-pair" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-11 w-full" />
-        ))}
+      <div className="flex flex-col gap-group" aria-hidden="true">
+        <Skeleton className="h-40 w-full max-w-xl" />
+        <div className="flex flex-col gap-pair">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-11 w-full" />
+          ))}
+        </div>
       </div>
     );
   } else if (list.rows.length === 0) {
     content = <EmptyState>{t("interfaces.empty")}</EmptyState>;
   } else {
-    content = <InterfacesTable rows={list.rows} />;
+    const count = countLine;
+    const linked = list.rows.some(
+      (r) =>
+        r.connection.kind === "connected" &&
+        (picture?.thisPort === null || r.devicename === picture?.thisPort),
+    );
+    answer = (
+      <ServiceAnswer
+        status={linked ? "ok" : "warning"}
+        word={t(
+          linked ? "interfaces.status.connected" : "interfaces.status.noLink",
+        )}
+        after={
+          <>
+            {attention.length > 0 ? <AttentionLines lines={attention} /> : null}
+            <ConnectionWords connection={connection} />
+          </>
+        }
+      >
+        {count}
+      </ServiceAnswer>
+    );
+    content = (
+      <PairStack>
+        {picture !== null ? (
+          <Picture model={picture} count={count} format={format} />
+        ) : null}
+        <TableToolbar aria-label={t("interfaces.title")} className="mt-group">
+          <SetUpMenu menu={menu} />
+        </TableToolbar>
+        <InterfacesTable
+          rows={ordered}
+          devices={devices.state === "ok" ? devices.data : []}
+        />
+      </PairStack>
+    );
   }
 
   return (
@@ -151,63 +226,166 @@ function Interfaces() {
         title={<PageTitle>{t("interfaces.title")}</PageTitle>}
         about={t("network.term.interface")}
       >
-        <NetworkConnectionLine connection={connection} />
-        {attention.length > 0 ? <AttentionLines lines={attention} /> : null}
+        {answer}
       </PageHeader>
       <PageSection>
         <PairStack>
-          <TableToolbar aria-label={t("interfaces.title")}>
-            <SetUpMenu menu={menu} />
-            <IconButton
-              label={t("interfaces.refresh")}
-              icon={<RefreshCw />}
-              variant="neutral"
-              loading={refreshing}
-              onClick={() => void onRefresh()}
-            />
-          </TableToolbar>
           {content}
           {list !== null && list.virtualHidden > 0 ? (
             <p className="text-sm text-muted-foreground">
               {t("interfaces.virtualHidden", { count: list.virtualHidden })}
             </p>
           ) : null}
+          <p className="text-sm">
+            <ExternalLink
+              href={CLASSIC.networkInterfaces}
+              newTabLabel={t("app.newTab")}
+            >
+              {t("interfaces.classicLink")}
+            </ExternalLink>
+          </p>
         </PairStack>
       </PageSection>
-      <footer className="flex flex-col gap-line text-sm text-muted-foreground">
-        <p>{t("interfaces.footerLine")}</p>
-        <p>
-          <ExternalLink
-            href={CLASSIC.networkInterfaces}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("interfaces.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
     </Page>
   );
 }
 
-/** 3.2 item 3: one line each, worst first, the interface a router link. */
+/** "3 ports with a link, 1 bond, 1 VLAN": the one count that matters (redesign-network 3). */
+function useCountLine(rows: readonly IfaceListRow[]): string {
+  const { t } = useTranslation();
+  const ports = rows.filter(
+    (r) =>
+      (r.kind === "ethernet" || r.kind === "wifi") &&
+      r.connection.kind === "connected",
+  ).length;
+  const of = (kind: IfaceListRow["kind"]) =>
+    rows.filter((r) => r.kind === kind).length;
+  const parts = [t("interfaces.count.ports", { count: ports })];
+  const bonds = of("bond");
+  const bridges = of("bridge");
+  const vlans = of("vlan");
+  if (bonds > 0) {
+    parts.push(t("interfaces.count.bond", { count: bonds }));
+  }
+  if (bridges > 0) {
+    parts.push(t("interfaces.count.bridge", { count: bridges }));
+  }
+  if (vlans > 0) {
+    parts.push(t("interfaces.count.vlan", { count: vlans }));
+  }
+  return parts.join(", ");
+}
+
+/**
+ * Which interface this page uses (network 0.4). The picture draws it when it is known; the words stay
+ * for assistive technology. When it is not known, the words are in view.
+ */
+function ConnectionWords({ connection }: { connection: Connection }) {
+  const drawn =
+    connection.kind === "known" ||
+    connection.kind === "probable" ||
+    connection.kind === "unmanaged" ||
+    connection.kind === "loading";
+  return (
+    <NetworkConnectionLine
+      connection={connection}
+      className={drawn ? "sr-only" : "text-sm text-muted-foreground"}
+    />
+  );
+}
+
+/** The ports picture (redesign-network 1.1), the answer of this page, at the column's width. */
+function Picture({
+  model,
+  count,
+  format,
+}: {
+  model: PortsPictureModel;
+  count: string;
+  format: ReturnType<typeof useFormat>;
+}) {
+  const { t } = useTranslation();
+  const stateWord = (port: PicturePort) =>
+    port.state.key === "interfaces.picture.link"
+      ? port.state.speed === null
+        ? t("interfaces.picture.linkNoSpeed")
+        : format.speed(port.state.speed)
+      : t(port.state.key);
+  const mono = (name: string) => (
+    <span className="font-mono">{inertBidi(name)}</span>
+  );
+  const label =
+    model.thisPort === null
+      ? t("interfaces.picture.labelUnknown", { count })
+      : t("interfaces.picture.label", { count, iface: model.thisPort });
+  return (
+    <div className="max-w-full overflow-x-auto pt-pair">
+      <PortsPicture
+        label={label}
+        browserLabel={t("interfaces.picture.browser")}
+        hostLabel={t("interfaces.picture.nas")}
+        thisPort={model.thisPort}
+        ports={model.ports.map((p) => ({
+          id: p.devicename,
+          kind: p.kind,
+          name: inertBidi(p.devicename),
+          link: p.link,
+          state: stateWord(p),
+          tone: p.tone,
+          addresses: p.addresses,
+        }))}
+        groups={model.groups.map((g) => ({
+          id: g.devicename,
+          ports: g.ports,
+          title: (
+            <>
+              {mono(g.devicename)} {t(`iface.kind.${g.kind}`)}
+            </>
+          ),
+          lines: g.addresses,
+          pending: g.pending,
+        }))}
+        tags={model.tags.map((tag) => ({
+          id: tag.devicename,
+          on: tag.on,
+          kind: tag.kind,
+          title:
+            tag.kind === "vlan" && tag.vlanId !== null ? (
+              <>
+                {t("interfaces.picture.vlan", { id: tag.vlanId })}{" "}
+                {mono(tag.devicename)}
+              </>
+            ) : (
+              <>
+                {mono(tag.devicename)} {t(`iface.kind.${tag.kind}`)}
+              </>
+            ),
+          lines: tag.addresses,
+        }))}
+      />
+    </div>
+  );
+}
+
+/** 3.2 item 3: one line each, worst first, in the warning shape, the interface a router link. */
 function AttentionLines({ lines }: { lines: readonly AttentionLine[] }) {
   return (
-    <ul className="flex max-w-prose flex-col gap-1.5">
+    <div className="flex flex-col gap-line">
       {lines.map((line) => (
-        <li
+        <ServiceWarnLine
           key={`${line.code}:${line.iface}`}
-          className="flex flex-wrap items-center gap-x-2 gap-y-1"
+          plain={line.code === "interfaces.attn.unmanaged"}
+          icon={
+            line.code === "interfaces.attn.unmanaged" ? <Monitor /> : undefined
+          }
         >
-          <span>
-            <Trans
-              i18nKey={line.code}
-              components={{ iface: <IfaceLink devicename={line.iface} /> }}
-            />
-          </span>
-          {line.code === "interfaces.attn.notApplied" ? <PendingMark /> : null}
-        </li>
+          <Trans
+            i18nKey={line.code}
+            components={{ iface: <IfaceLink devicename={line.iface} /> }}
+          />
+        </ServiceWarnLine>
       ))}
-    </ul>
+    </div>
   );
 }
 
@@ -267,10 +445,11 @@ function SetUpMenu({ menu }: { menu: Record<SetUpItem, SetUpAvailability> }) {
   }
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="neutral" />}>
+      <MenuTrigger render={<Button variant="primary" />}>
+        <Plus aria-hidden="true" />
         {t("interfaces.add.label")}
       </MenuTrigger>
-      <MenuContent>
+      <MenuContent align="start">
         {SET_UP_ITEMS.map((item) => {
           const availability = menu[item];
           return (
@@ -305,8 +484,24 @@ function SetUpMenu({ menu }: { menu: Record<SetUpItem, SetUpAvailability> }) {
 const PINNED = "sticky start-0 z-10";
 const PINNED_CELL = `${PINNED} pe-[calc(var(--density-cell-x)+1.5rem)]`;
 
-/** 3.2 item 5. */
-function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
+const KIND_ICON = {
+  ethernet: "net-ethernet",
+  wifi: "net-wifi",
+  bond: "net-bond",
+  vlan: "net-vlan",
+  bridge: "net-bridge",
+  virtual: "net-ethernet",
+  other: "net-ethernet",
+} as const;
+
+/** 3.2 item 5, in the order of redesign-network 3: problems first, members under their parent. */
+function InterfacesTable({
+  rows,
+  devices,
+}: {
+  rows: readonly IfaceListRow[];
+  devices: readonly DeviceRow[];
+}) {
   const { t } = useTranslation();
   const tableRef = useRef<HTMLTableElement>(null);
   const pinned = useWiderThanFrame(tableRef);
@@ -335,99 +530,143 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
           <TableHead>{t("interfaces.col.connection")}</TableHead>
           <TableHead>{t("interfaces.col.ipv4")}</TableHead>
           <TableHead>{t("interfaces.col.ipv6")}</TableHead>
-          <TableHead>
-            <span className="sr-only">{t("interfaces.col.pending")}</span>
-          </TableHead>
+          <TableHead>{t("interfaces.col.mac")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((row) => (
-          <TableRow
-            key={row.devicename}
-            className="@min-[40rem]:max-[720px]:*:h-11"
-            data-depth={row.depth}
-            data-iface={row.devicename}
-          >
-            <TableCell
-              narrow="title"
-              data-row-pin={pinned ? "" : undefined}
-              className={`@min-[40rem]:max-w-72 @min-[40rem]:min-w-40 ${pinned ? PINNED_CELL : ""}`}
+        {rows.map((row) => {
+          const mac =
+            devices.find((d) => d.devicename === row.devicename)?.ether ?? "";
+          return (
+            <TableRow
+              key={row.devicename}
+              className="@min-[40rem]:max-[720px]:*:h-11"
+              data-depth={row.depth}
+              data-iface={row.devicename}
             >
-              <div
-                className={
-                  row.depth === 0
-                    ? "flex flex-col gap-0.5"
-                    : row.depth === 1
-                      ? "flex flex-col gap-0.5 ps-6"
-                      : "flex flex-col gap-0.5 ps-12"
-                }
+              <TableCell
+                narrow="title"
+                data-row-pin={pinned ? "" : undefined}
+                className={`@min-[40rem]:max-w-72 @min-[40rem]:min-w-44 ${pinned ? PINNED_CELL : ""}`}
               >
-                <span className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">
-                  <IfaceLink devicename={row.devicename} row />
-                  <IfaceKind kind={row.kind} />
-                </span>
-                {row.thisPage ? (
-                  <span className="flex items-center gap-1.5 text-sm">
-                    <Monitor
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground"
-                    />
-                    {t("interfaces.thisPage")}
-                  </span>
-                ) : null}
-                {row.partOf !== null ? (
-                  <span className="flex items-center gap-1.5 text-sm">
-                    <Link2
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground"
-                    />
-                    <span>
-                      <Trans
-                        i18nKey="interfaces.partOf"
-                        components={{
-                          parent: <OtherIfaceLink devicename={row.partOf} />,
-                        }}
-                      />
+                <div
+                  className={
+                    row.depth === 0
+                      ? "flex items-center gap-3"
+                      : row.depth === 1
+                        ? "flex items-center gap-3 ps-7"
+                        : "flex items-center gap-3 ps-14"
+                  }
+                >
+                  <RowIcon className="text-area">
+                    <Icon name={KIND_ICON[row.kind]} size={24} motion="none" />
+                  </RowIcon>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="font-mono font-semibold [overflow-wrap:anywhere]">
+                      <IfaceLink devicename={row.devicename} row />
                     </span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {row.partOf !== null ? (
+                        <span className="text-sm text-muted-foreground">
+                          <Trans
+                            i18nKey="interfaces.partOf"
+                            components={{
+                              parent: (
+                                <OtherIfaceLink devicename={row.partOf} />
+                              ),
+                            }}
+                          />
+                        </span>
+                      ) : row.runsOn !== null ? (
+                        <span className="text-sm text-muted-foreground">
+                          <Trans
+                            i18nKey="interfaces.runsOn"
+                            components={{
+                              parent: (
+                                <OtherIfaceLink devicename={row.runsOn} />
+                              ),
+                            }}
+                          />
+                        </span>
+                      ) : (
+                        <IfaceKind kind={row.kind} />
+                      )}
+                      {row.notApplied ? <PendingMark /> : null}
+                    </span>
+                    {row.thisPage ? (
+                      <span className="flex items-center gap-1.5 text-sm">
+                        <Monitor
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-area"
+                        />
+                        {t("interfaces.thisPage")}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell
+                label={t("interfaces.col.connection")}
+                className="@min-[40rem]:min-w-36"
+              >
+                <ConnectionCell row={row} />
+              </TableCell>
+              <TableCell
+                label={t("interfaces.col.ipv4")}
+                className="@min-[40rem]:min-w-44"
+              >
+                <FamilyCell family={row.ipv4} />
+              </TableCell>
+              <TableCell
+                label={t("interfaces.col.ipv6")}
+                className="@min-[40rem]:min-w-44"
+              >
+                <FamilyCell family={row.ipv6} />
+              </TableCell>
+              <TableCell
+                label={t("interfaces.col.mac")}
+                narrow={mac === "" ? "hidden" : undefined}
+              >
+                {mac === "" ? null : (
+                  <span className="whitespace-nowrap">
+                    <IsolatedIdentifier value={inertBidi(mac)} />
                   </span>
-                ) : null}
-                {row.runsOn !== null ? (
-                  <span className="text-sm">
-                    <Trans
-                      i18nKey="interfaces.runsOn"
-                      components={{
-                        parent: <OtherIfaceLink devicename={row.runsOn} />,
-                      }}
-                    />
-                  </span>
-                ) : null}
-              </div>
-            </TableCell>
-            <TableCell
-              label={t("interfaces.col.connection")}
-              className="@min-[40rem]:min-w-36"
-            >
-              <IfaceConnection word={row.connection} />
-            </TableCell>
-            <TableCell
-              label={t("interfaces.col.ipv4")}
-              className="@min-[40rem]:min-w-44"
-            >
-              <FamilyCell family={row.ipv4} />
-            </TableCell>
-            <TableCell
-              label={t("interfaces.col.ipv6")}
-              className="@min-[40rem]:min-w-44"
-            >
-              <FamilyCell family={row.ipv6} />
-            </TableCell>
-            <TableCell narrow="aside">
-              {row.notApplied ? <PendingMark /> : null}
-            </TableCell>
-          </TableRow>
-        ))}
+                )}
+              </TableCell>
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
+  );
+}
+
+/** "1 Gbit/s" (OK), "No link" (warning when set up, neutral when not), "Not set up" (neutral). */
+function ConnectionCell({ row }: { row: IfaceListRow }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const notSetUp =
+    row.partOf === null && row.ipv4.how === "interfaces.how.notSetUp";
+  if (row.connection.kind === "connected") {
+    return (
+      <StatusLabel status="ok">
+        {row.connection.speed === null
+          ? t("interfaces.picture.linkNoSpeed")
+          : format.speed(row.connection.speed)}
+      </StatusLabel>
+    );
+  }
+  if (notSetUp) {
+    return (
+      <StatusLabel status="unknown">
+        {t("interfaces.picture.notSetUp")}
+      </StatusLabel>
+    );
+  }
+  return (
+    <StatusLabel status={row.settings !== null ? "warning" : "unknown"}>
+      {t("interfaces.picture.noLink")}
+    </StatusLabel>
   );
 }
 

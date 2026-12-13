@@ -3,7 +3,7 @@
 // mock's stories: the connection line, the attention lines worst first (the unmanaged port as a plain
 // line, VM fact 18.2 #7), "Add…" with its reasons, the table with members under their bond or
 // bridge, "This page uses it", "Part of", "Runs on", how and the address of each family, the pending
-// mark, virtual interfaces counted; the states of 3.3; hostile values as inert text; a normal user.
+// mark, virtual interfaces counted, the ports picture (redesign-network 3); the states of 3.3; hostile values as inert text; a normal user.
 import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
@@ -23,7 +23,7 @@ async function page(scenario: ScenarioName, answers = {}) {
     path: "/network/interfaces",
     answers,
   });
-  await screen.findByRole("heading", { level: 1, name: "Network interfaces" });
+  await screen.findByRole("heading", { level: 1, name: "Interfaces" });
   return view;
 }
 
@@ -49,30 +49,43 @@ describe("3.2: the populated page", () => {
     const enp2s0 = row("enp2s0");
     expect(enp2s0).toHaveTextContent("Ethernet");
     expect(enp2s0).toHaveTextContent("This page uses it");
-    expect(enp2s0).toHaveTextContent("Connected at 1 Gbit/s");
+    expect(enp2s0).toHaveTextContent("1 Gbit/s");
+    expect(enp2s0).toHaveTextContent("00:00:5e:00:53:01");
     expect(enp2s0).toHaveTextContent("DHCP192.0.2.10/24");
     expect(enp2s0).toHaveTextContent("Auto (SLAAC)2001:db8::10/64");
     expect(
       within(enp2s0).getByRole("link", { name: "enp2s0" }),
     ).toHaveAttribute("href", "/ui/network/interfaces/enp2s0");
-    // Loopback is left out; nothing is a status pill (D8).
+    // Loopback is left out; the link is a status (redesign-network 3).
     expect(screen.queryByRole("link", { name: "lo" })).toBeNull();
-    expect(enp2s0.querySelector("[data-slot=status-pill]")).toBeNull();
+    expect(enp2s0.querySelector("[data-slot=status-pill]")).toHaveAttribute(
+      "data-status",
+      "ok",
+    );
     expect(
       screen.getByRole("link", {
-        name: /^Network interfaces in the classic interface/u,
+        name: /^Interfaces in the classic interface/u,
       }),
     ).toHaveAttribute("href", "/#/network/interfaces");
+    // The answer: the status and the count, and the ports picture with this page's port.
+    expect(screen.getByText("Connected")).toBeVisible();
+    expect(screen.getByText("1 port with a link")).toBeVisible();
     expect(
-      screen.getByText("Traffic charts are in the classic interface."),
-    ).toBeVisible();
+      screen.getByRole("img", {
+        name: "The NAS's ports: 1 port with a link. This page uses enp2s0.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Traffic charts are in the classic interface."),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
   });
 
   it("shows a port with no settings as not set up here, with no address", async () => {
     await page("networkTwo");
     await table();
     const enp3s0 = row("enp3s0");
-    expect(enp3s0).toHaveTextContent("Not connected");
+    expect(enp3s0).toHaveTextContent("Not set up");
     expect(enp3s0).toHaveTextContent("Not set up hereNo address");
     expect(row("enp2s0")).toHaveTextContent("Static192.0.2.10/24");
   });
@@ -100,13 +113,23 @@ describe("3.2: the populated page", () => {
     expect(row("bond0.10")).toHaveTextContent("Runs on bond0");
     expect(row("bond0.10")).toHaveTextContent("This page uses it");
     expect(row("bond0")).not.toHaveTextContent("This page uses it");
+    // The picture: the bond as a bracket under its ports, the VLAN as a tag, the bridge over a port.
+    const picture = screen.getByRole("img", { name: /^The NAS's ports/u });
+    const bracket = [...picture.querySelectorAll('[data-part="bracket"]')].map(
+      (b) => b.textContent,
+    );
+    expect(bracket.some((b) => b?.startsWith("bond0 Bond"))).toBe(true);
+    expect(bracket.some((b) => b?.startsWith("br0 Bridge"))).toBe(true);
+    expect(picture).toHaveTextContent("VLAN 10 bond0.10");
   });
 
   it("counts virtual interfaces under the table instead of listing them", async () => {
     await page("networkVpn");
     await table();
     expect(
-      screen.getByText("1 virtual interface (containers, VPNs) is not shown."),
+      screen.getByText(
+        "Also 1 virtual interface, used by containers or VPNs, is not shown.",
+      ),
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "wg0" })).toBeNull();
   });
@@ -115,8 +138,10 @@ describe("3.2: the populated page", () => {
     await page("networkPending");
     await table();
     expect(row("enp3s0")).toHaveTextContent("Not applied");
-    const line = screen.getByText(/: settings not applied/u);
-    expect(line).toHaveTextContent("enp3s0: settings not applied.");
+    const line = screen.getByText(/are not applied yet/u);
+    expect(line).toHaveTextContent(
+      "The settings of enp3s0 are not applied yet.",
+    );
     expect(within(line).getByRole("link", { name: "enp3s0" })).toHaveAttribute(
       "href",
       "/ui/network/interfaces/enp3s0",
@@ -157,7 +182,7 @@ describe("3.2 item 4: Set up…", () => {
   it("offers each kind, with the reason beside an item that has nothing to choose from", async () => {
     const { user } = await page("networkOne");
     await table();
-    await user.click(screen.getByRole("button", { name: "Add…" }));
+    await user.click(screen.getByRole("button", { name: "Add an interface" }));
     const menu = await screen.findByRole("menu");
     const port = within(menu).getByRole("menuitem", {
       name: /Ethernet/u,
@@ -179,9 +204,9 @@ describe("3.2 item 4: Set up…", () => {
   it("offers a network port when one has no settings", async () => {
     const { user } = await page("networkTwo");
     await table();
-    await user.click(screen.getByRole("button", { name: "Add…" }));
+    await user.click(screen.getByRole("button", { name: "Add an interface" }));
     const menu = await screen.findByRole("menu");
-    const port = within(menu).getByRole("menuitem", { name: "Ethernet" });
+    const port = within(menu).getByRole("menuitem", { name: "Ethernet port" });
     expect(port).not.toHaveAttribute("aria-disabled", "true");
     await user.click(port);
     await waitFor(() =>
@@ -209,12 +234,12 @@ describe("3.3: states", () => {
     );
     await app.router.navigate({ to: "/network/interfaces" });
     expect(
-      await screen.findByText("Finding the interface this page uses…"),
-    ).toBeVisible();
+      await screen.findByText("Reading the interfaces…"),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("when the interfaces cannot be read: the server's message, Try again, and Set up… unavailable", async () => {
+  it("when the interfaces cannot be read: the server's message, Try again, and nothing to add to", async () => {
     const { user } = await page("networkReadFails");
     expect(
       await screen.findByText("Cannot read the network interfaces."),
@@ -225,11 +250,9 @@ describe("3.3: states", () => {
         "The interface this page uses is unknown because the interfaces cannot be read.",
       ),
     ).toBeVisible();
-    const setUp = screen.getByRole("button", { name: "Add…" });
-    expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getAllByText("Cannot read the network interfaces.").length,
-    ).toBe(2);
+      screen.queryByRole("button", { name: "Add an interface" }),
+    ).toBeNull();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(
       callNames().filter((c) => c === "Network.enumerateDevicesList").length,
@@ -240,7 +263,7 @@ describe("3.3: states", () => {
     await page("networkReadFailsList");
     await table();
     expect(row("enp2s0")).toHaveTextContent("Not read192.0.2.10/24");
-    const setUp = screen.getByRole("button", { name: "Add…" });
+    const setUp = screen.getByRole("button", { name: "Add an interface" });
     expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(setUp).toHaveAccessibleDescription(
       "Cannot read the network settings.",

@@ -1452,3 +1452,14 @@ The owner looked at the services redesign (#74 to #79) and accepted it. The loos
 1. **Three browser specs that failed on main pass again.** All three were out of date, not defects. shares.spec.ts:196 looked for the "Not applied" mark one level too low; it is beside the "Who can open it" heading. shares.spec.ts:454 still asked for the "Takes effect when you press …" line, which #65 removed from the summary. monitoring.spec.ts:98 expected the log table to scroll sideways at 320 px; since #38 its rows stack, and the message takes its row's whole width.
 2. **The VM dashboard test reads the current dashboard.** `e2e/vm/monitoring.vm.spec.ts` now checks the regions, the map, the live figures and the disk check on request, as the mock spec does. The 9 dashboard strings that only the old test read are removed. It is type-checked, not run: the VM waits for the owner.
 3. **An NFS entry deleted in another place no longer closes the save bar without a word.** When a fresh read no longer has an entry that the draft removes or changes, the page takes it out of the draft and says "The NFS shares changed in another place. Check them and save again."
+
+## 2026-12-13 — Network redesign agreed (owner)
+
+**Question.** Does the owner agree the seven points of `docs/design/redesign-network.md` section 12, before the build (the network pages hold the destructive changes)?
+
+**Answer (owner).** "yep I agree and continue." Then: "please just deliver this new UI, I don't want to answer any more questions, just use your best judgement."
+
+**Decision.**
+
+- The seven points stand as written: one save bar per network page; a change that can cut this page off says so in the bar and goes through "Review the change…" in a dialog; firewall rules change in a draft and save together, a list that blocks this page for every computer cannot be saved; interface settings in place with "Now"; the four pictures; Interfaces first in the Network menu; the proxy passwords typed again in the save bar.
+- The build goes in slices, one pull request each, merged on green CI without a further question: Interfaces, an interface's page, Add an interface, General, Firewall, Proxy. Details the spec leaves open are decided in the build and recorded in the pull request.

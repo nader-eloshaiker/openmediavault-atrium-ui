@@ -1,0 +1,66 @@
+/* The ports picture at work (redesign-network 1.1): react-ui-components' `PortsPicture`. The cable
+ * this page uses runs from this browser down to its port, and packets travel along it while the page
+ * is open: down to the NAS on one lane, back up on the other, at uneven times (visual foundation 7.2:
+ * a state loops for as long as it holds). Nothing else in the picture moves. A packet is a box as tall
+ * as its lane less the glyph, the glyph at its top: moved by its own height, it goes from the browser
+ * to the socket on any length of cable. `data-live="false"` (a form's rail, where the picture is a
+ * plan): no packets. Under reduced motion no packet is shown: the system setting through the media
+ * query, the "Animations: Reduced" preference through `data-motion="reduced"`.
+ */
+@layer components {
+  [data-slot="ports-picture"] [data-part="packet"] {
+    opacity: 0;
+    animation: ports-down 3.6s ease-in-out infinite;
+  }
+  [data-slot="ports-picture"] [data-part="packet"]:nth-child(2) {
+    animation-delay: -1.7s;
+  }
+  [data-slot="ports-picture"] [data-way="back"] [data-part="packet"] {
+    animation-name: ports-up;
+    animation-duration: 4.7s;
+    animation-delay: -2.4s;
+  }
+  [data-slot="ports-picture"][data-live="false"] [data-part="packets"] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="ports-picture"] [data-part="packets"] {
+      display: none;
+    }
+  }
+  [data-motion="reduced"] [data-slot="ports-picture"] [data-part="packets"] {
+    display: none;
+  }
+}
+
+@keyframes ports-down {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+@keyframes ports-up {
+  0% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}

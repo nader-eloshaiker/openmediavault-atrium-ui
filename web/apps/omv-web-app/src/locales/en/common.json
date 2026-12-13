@@ -7556,17 +7556,17 @@
       "notSetUp": "Not set up here",
       "unread": "Not read"
     },
-    "title": "Network interfaces",
+    "title": "Interfaces",
     "loading": "Loading the interface…",
     "attn": {
-      "noAddress": "<iface></iface> has no address though one is set.",
-      "notConnected": "<iface></iface> is set up but not connected.",
-      "notApplied": "<iface></iface>: settings not applied.",
+      "noAddress": "<iface></iface> has a static address but no address now.",
+      "notConnected": "<iface></iface> is set up but has no link.",
+      "notApplied": "The settings of <iface></iface> are not applied yet.",
       "unmanaged": "This page uses <iface></iface>. It is set up elsewhere and changes here leave it as it is."
     },
     "add": {
-      "label": "Add…",
-      "port": "Ethernet",
+      "label": "Add an interface",
+      "port": "Ethernet port",
       "wifi": "Wi-Fi",
       "bond": "Bond",
       "vlan": "VLAN",
@@ -7577,26 +7577,50 @@
       "noVlan": "A VLAN needs an interface that is set up.",
       "noBridge": "A bridge needs an interface with no settings."
     },
-    "refresh": "Refresh",
     "col": {
       "iface": "Interface",
       "connection": "Connection",
       "ipv4": "IPv4",
       "ipv6": "IPv6",
-      "pending": "Not applied"
+      "mac": "MAC address"
     },
     "thisPage": "This page uses it",
     "partOf": "Part of <parent></parent>",
     "runsOn": "Runs on <parent></parent>",
     "noAddress": "No address",
     "linkLocal": "(link-local)",
-    "virtualHidden_one": "{{count}} virtual interface (containers, VPNs) is not shown.",
-    "virtualHidden_other": "{{count}} virtual interfaces (containers, VPNs) are not shown.",
+    "virtualHidden_one": "Also {{count}} virtual interface, used by containers or VPNs, is not shown.",
+    "virtualHidden_other": "Also {{count}} virtual interfaces, used by containers or VPNs, are not shown.",
     "loadFailed": "Cannot read the network interfaces.",
     "settingsFailed": "Cannot read the network settings.",
     "empty": "No physical network ports. There are only virtual interfaces.",
-    "footerLine": "Traffic charts are in the classic interface.",
-    "classicLink": "Network interfaces in the classic interface"
+    "classicLink": "Interfaces in the classic interface",
+    "reading": "Reading the interfaces…",
+    "status": {
+      "connected": "Connected",
+      "noLink": "No link"
+    },
+    "count": {
+      "ports_one": "{{count}} port with a link",
+      "ports_other": "{{count}} ports with a link",
+      "bond_one": "{{count}} bond",
+      "bond_other": "{{count}} bonds",
+      "bridge_one": "{{count}} bridge",
+      "bridge_other": "{{count}} bridges",
+      "vlan_one": "{{count}} VLAN",
+      "vlan_other": "{{count}} VLANs"
+    },
+    "picture": {
+      "label": "The NAS's ports: {{count}}. This page uses {{iface}}.",
+      "labelUnknown": "The NAS's ports: {{count}}. It is not known which port this page uses.",
+      "browser": "This browser",
+      "nas": "nas",
+      "notApplied": "Not applied yet",
+      "notSetUp": "Not set up",
+      "noLink": "No link",
+      "linkNoSpeed": "Link",
+      "vlan": "VLAN {{id}}"
+    }
   },
   "ifaceDelete": {
     "undoNote": "A queued job still turns <iface></iface> off at a later apply. This page applies it at once after the undo: <iface></iface> turns off and on again.",
@@ -7941,7 +7965,7 @@
     "blinkOpen": "Blink its LED…",
     "loadNowFailed": "Cannot read the state of <iface></iface>.",
     "loadSettingsFailed": "Cannot read the settings of <iface></iface>.",
-    "classicLink": "Network interfaces in the classic interface"
+    "classicLink": "Interfaces in the classic interface"
   },
   "ifaceBlink": {
     "title": "Blink the LED of <iface></iface>",

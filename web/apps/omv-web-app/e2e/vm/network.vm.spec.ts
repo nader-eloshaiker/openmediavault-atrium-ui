@@ -283,11 +283,11 @@ async function removeSettings(page: Page, name: string) {
   ).toBeVisible(SLOW);
 }
 
-/** The port's IPv4 cell shows an address in use (a DHCP lease can take a moment: Refresh). */
+/** The port's IPv4 cell shows an address in use (a DHCP lease can take a moment: read again). */
 async function expectAddress(page: Page, name: string) {
   const ipv4 = rowOf(page, name).getByRole("cell").nth(2);
   await expect(async () => {
-    await page.getByRole("button", { name: copy.interfaces.refresh }).click();
+    await page.reload();
     await expect(ipv4).toContainText(/\d+\.\d+\.\d+\.\d+\/\d+/, {
       timeout: 5_000,
     });

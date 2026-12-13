@@ -101,7 +101,7 @@ describe("5: set up a network port", () => {
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(paramsOf("Network.setEthernetIface")).toMatchObject({
       uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
@@ -152,7 +152,7 @@ describe("5: set up a network port", () => {
     );
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
   });
 
@@ -180,7 +180,7 @@ describe("5: set up a network port", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(callNames()).not.toContain("Network.setEthernetIface");
   });
@@ -377,7 +377,7 @@ describe("6: join a Wi-Fi network", () => {
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(paramsOf("Network.setWirelessIface")).toMatchObject({
       devicename: "wlp4s0",
@@ -457,7 +457,7 @@ describe("7: make a bond", () => {
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(paramsOf("Network.setBondIface")).toMatchObject({
       devicename: "",
@@ -530,7 +530,7 @@ describe("8: add a VLAN", () => {
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(paramsOf("Network.setVlanIface")).toMatchObject({
       devicename: "enp2s0.10",
@@ -574,7 +574,7 @@ describe("9: make a bridge", () => {
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     expect(paramsOf("Network.setBridgeIface")).toMatchObject({
       devicename: "",
@@ -623,7 +623,7 @@ describe("5.8 and 0.5: saving, and a page that cannot tell its interface", () =>
     ).toHaveAttribute("readonly");
     await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
   });
 

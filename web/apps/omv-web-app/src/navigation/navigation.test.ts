@@ -186,10 +186,10 @@ describe("the table", () => {
         return route ? [route] : [];
       }),
     ).toEqual([
-      "/network/general",
       "/network/interfaces",
-      "/network/proxy",
+      "/network/general",
       "/network/firewall",
+      "/network/proxy",
       "/storage/disks",
       "/storage/smart",
       "/storage/md",

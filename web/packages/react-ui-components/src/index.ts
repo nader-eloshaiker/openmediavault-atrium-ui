@@ -49,6 +49,7 @@ export {
   whenLanded,
 } from "./components/flight/flight";
 export * from "./components/flow-picture/flow-picture";
+// Network (redesign-network 1.1): the NAS's ports as sockets, this page's cable to this browser.
 export * from "./components/health-list/health-list";
 export * from "./components/help/help";
 export * from "./components/icon/icon";
@@ -96,6 +97,7 @@ export * from "./components/page-tabs/page-tabs";
 export * from "./components/pending-band/pending-band";
 export * from "./components/pending-pill/pending-pill";
 export * from "./components/port-field/port-field";
+export * from "./components/ports-picture/ports-picture";
 export * from "./components/progress-bar/progress-bar";
 export * from "./components/radio-group-field/radio-group-field";
 export * from "./components/reconnect-watch/reconnect-watch";

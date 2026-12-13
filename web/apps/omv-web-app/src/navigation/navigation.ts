@@ -145,14 +145,6 @@ export const NAV_PAGES = [
   },
   {
     group: "network",
-    item: "general",
-    labelKey: "nav.items.network.general",
-    classic: "/#/network/general",
-    route: "/network/general",
-    roles: ADMIN,
-  },
-  {
-    group: "network",
     item: "interfaces",
     labelKey: "nav.items.network.interfaces",
     classic: "/#/network/interfaces",
@@ -161,10 +153,10 @@ export const NAV_PAGES = [
   },
   {
     group: "network",
-    item: "proxy",
-    labelKey: "nav.items.network.proxy",
-    classic: "/#/network/proxy",
-    route: "/network/proxy",
+    item: "general",
+    labelKey: "nav.items.network.general",
+    classic: "/#/network/general",
+    route: "/network/general",
     roles: ADMIN,
   },
   {
@@ -173,6 +165,14 @@ export const NAV_PAGES = [
     labelKey: "nav.items.network.firewall",
     classic: "/#/network/firewall",
     route: "/network/firewall",
+    roles: ADMIN,
+  },
+  {
+    group: "network",
+    item: "proxy",
+    labelKey: "nav.items.network.proxy",
+    classic: "/#/network/proxy",
+    route: "/network/proxy",
     roles: ADMIN,
   },
   {
