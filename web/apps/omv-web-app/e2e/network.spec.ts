@@ -614,10 +614,10 @@ test("adds firewall rules to the draft, moves one, saves, deletes one and blocks
     page.getByRole("button", { name: "Undo deleting rule 1" }),
   ).toBeVisible(LONG);
   await press(saveFromBar(page));
-  await expect(
-    page.getByText("Saved. Apply the changes to use them.").first(),
-  ).toBeVisible(LONG);
-  expect(calls).toContain("Iptables.deleteRule");
+  // The toast of the first save may still show: wait for the call itself.
+  await expect
+    .poll(() => calls.includes("Iptables.deleteRule"), LONG)
+    .toBe(true);
   await expect(rows).toHaveCount(1, LONG);
   await applyFromBand(page);
 
@@ -700,21 +700,25 @@ test("saves the proxy with a stored password typed again and one removed, and sh
   });
   await expect(http.getByText(copy.proxy.passwordSet)).toBeVisible(LONG);
   await type(http.getByRole("textbox", { name: "Port" }), "3130");
-  const save = page.getByRole("button", { name: copy.proxy.save, exact: true });
+  // The save bar asks for each stored password: typed again, or removed (redesign-network 8).
+  const bar = saveBar(page);
+  const save = bar.getByRole("button", { name: "Save the change" });
   await expect(save).toHaveAttribute("aria-disabled", "true");
-  await tick(http.getByRole("radio", { name: copy.proxy.keep }));
-  const password = http.locator('input[type="password"]');
+  const password = bar.getByLabel("Type the HTTP proxy password again", {
+    exact: true,
+  });
   await expect(password).toHaveValue("");
   await type(password, PROXY_PASSWORD);
-  await tick(https.getByRole("radio", { name: copy.proxy.remove }));
-  await press(save);
+  await press(
+    bar.getByRole("button", { name: "Remove the HTTPS proxy password" }),
+  );
+  await press(bar.getByRole("button", { name: "Save 2 changes" }));
   await expect(page.getByText(copy.proxy.saved).first()).toBeVisible(LONG);
   expect(calls).toContain("Network.setProxy");
-  // The form is as read again: the stored password needs its answer again, and neither the typed
-  // password nor the stored one is anywhere in the page (UI-6).
-  await expect(
-    http.getByRole("radio", { name: copy.proxy.keep }),
-  ).not.toBeChecked(LONG);
+  // The form is as read again, the bar is gone, and neither the typed password nor the stored one
+  // is anywhere in the page (UI-6).
+  await expect(bar).toHaveCount(0, LONG);
+  await expect(https.getByText(copy.proxy.passwordSet)).toHaveCount(0);
   const html = await page.content();
   expect(html).not.toContain(PROXY_PASSWORD);
   expect(html).not.toContain(EXAMPLE_PASSWORD);

@@ -1,19 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The proxy form (phase 5 network design 12.2, 12.3, 0.6, 0.9): three cards in one form, each "Use a
-// proxy for …" with its address, port, user name and password. OMV replaces the whole object and
-// needs every password on each save, and this page never holds a stored one, so each stored password
-// is a required choice: type it again, or remove it; Save is unavailable until each is answered.
+// The proxy settings in place (phase 5 network design 12.2, 12.3, 0.6, 0.9; redesign-network 8):
+// three rows, HTTP, HTTPS and FTP, each a switch and, while it is on, its Host, Port and User name in
+// one line, sized to their content, with "Password: Set" or a field for a new one. One save bar counts
+// the changes. OMV replaces the whole object and needs every stored password on each save, and this
+// page never holds one, so the bar shows a field for each stored password, "Type the HTTP proxy
+// password again", with "Remove it" beside it; Save is unavailable until each is typed or removed.
 // Saving is Not affected for this page (0.5): straight to the band. The settings are read again just
 // before the save (R4). Typed passwords live in form state only until the request ends, whatever its
 // outcome; the write keeps nothing in the mutation cache (useNetworkApi) and the reply carries none.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CheckboxField,
   Field,
   FieldControl,
   FieldError,
@@ -22,12 +19,15 @@ import {
   NumberField,
   SecretField,
   ServerMessage,
+  Switch,
   useToast,
 } from "@atrium-ui/react-ui-components";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNetworkApi } from "../../hooks/useNetworkApi.ts";
+import type { PageLocation } from "../../network/connection.ts";
 import type { ProxyKind, ProxySettings } from "../../network/dto.ts";
+import type { Impact } from "../../network/impact.ts";
 import {
   checkProxy,
   PROXY_KINDS,
@@ -40,12 +40,15 @@ import {
 } from "../../network/proxyModel.ts";
 import { NodeSlot } from "../atoms/NodeSlot.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
+import { NetworkSaveBar } from "./NetworkSaveBar.tsx";
 
 /** What the form was opened from, and what has been typed since. */
 interface Editing {
   base: ProxySettings;
   values: ProxyDraft;
 }
+
+const NO_IMPACT: Impact = { class: "none", findings: [] };
 
 /** The fifteen fields as read, for "changed since you opened it" (R4). */
 const sameRead = (a: ProxySettings, b: ProxySettings): boolean =>
@@ -69,14 +72,28 @@ function withoutPasswords(draft: ProxyDraft): ProxyDraft {
   };
 }
 
-const sameDraft = (a: ProxyDraft, b: ProxyDraft): boolean =>
-  JSON.stringify(a) === JSON.stringify(b);
+/** How many settings of a row differ from the stored ones: a stored password typed again is not one. */
+function rowChanges(was: ProxyCardDraft, now: ProxyCardDraft): number {
+  let count = 0;
+  for (const key of ["enable", "host", "port", "username"] as const) {
+    if (was[key] !== now[key]) {
+      count += 1;
+    }
+  }
+  const password = now.password;
+  if (password.stored ? password.choice === "remove" : password.typed !== "") {
+    count += 1;
+  }
+  return count;
+}
 
 export function ProxyForm({
   saved,
+  location,
   onDirtyChange,
 }: {
   saved: ProxySettings;
+  location: PageLocation;
   /** The form holds unsaved work: the page stops reading again on focus. */
   onDirtyChange: (dirty: boolean) => void;
 }) {
@@ -84,9 +101,7 @@ export function ProxyForm({
   const api = useNetworkApi();
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
-  const needId = useId();
-  const noChangesId = useId();
+  const saveRef = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   // A new key empties every password field after a request or a discard (SecretField holds no value).
   const [secretsKey, setSecretsKey] = useState(0);
@@ -99,8 +114,13 @@ export function ProxyForm({
 
   const first = proxyDraft(saved);
   const values = editing?.values ?? first;
-  const dirty =
-    editing !== null && !sameDraft(editing.values, proxyDraft(editing.base));
+  const base = editing === null ? first : proxyDraft(editing.base);
+  const changes = PROXY_KINDS.map((kind) => ({
+    kind,
+    count: rowChanges(base[kind], values[kind]),
+  }));
+  const count = changes.reduce((sum, c) => sum + c.count, 0);
+  const dirty = count > 0;
   const problems = checkProxy(values);
   const need = problems.find(
     (p): p is Extract<ProxyProblem, { field: "passwords" }> =>
@@ -120,19 +140,14 @@ export function ProxyForm({
       ?.focus();
   }, [askFocus]);
 
-  useEffect(() => {
-    if (failure !== null || changedSince) {
-      alertRef.current?.focus();
-    }
-  }, [failure, changedSince]);
-
   const editCard = (kind: ProxyKind, change: Partial<ProxyCardDraft>) => {
     setChangedSince(false);
+    setFailure(null);
     setEditing((e) => {
-      const base = e?.base ?? saved;
-      const current = e?.values ?? proxyDraft(base);
+      const from = e?.base ?? saved;
+      const current = e?.values ?? proxyDraft(from);
       return {
-        base,
+        base: from,
         values: { ...current, [kind]: { ...current[kind], ...change } },
       };
     });
@@ -157,8 +172,7 @@ export function ProxyForm({
     setSecretsKey((k) => k + 1);
   };
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const save = async () => {
     if (saving || !dirty || need !== undefined || editing === null) {
       return;
     }
@@ -194,204 +208,229 @@ export function ProxyForm({
   };
 
   const kindName = (kind: ProxyKind) => t(`proxy.${kind}`);
+  const stored = PROXY_KINDS.filter((kind) => values[kind].password.stored);
+
+  // The stored passwords the save needs (network 0.6, 12.3): each typed again or removed.
+  const passwords: ReactNode =
+    stored.length === 0 ? undefined : (
+      <div className="flex flex-col gap-3">
+        {stored.map((kind) => {
+          const password = values[kind].password;
+          if (!password.stored) {
+            return null;
+          }
+          return password.choice === "remove" ? (
+            <p
+              key={kind}
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
+            >
+              <span>{t("proxy.removed", { kind: kindName(kind) })}</span>
+              <Button
+                variant="neutral"
+                size="sm"
+                disabled={saving}
+                onClick={() =>
+                  editCard(kind, { password: { stored: true, choice: null } })
+                }
+              >
+                {t("proxy.undoRemove")}
+              </Button>
+            </p>
+          ) : (
+            <div key={kind} className="flex flex-wrap items-end gap-2">
+              <SecretField
+                key={`${kind}-${String(secretsKey)}`}
+                label={t("proxy.again", { kind: kindName(kind) })}
+                revealLabel={t("password.show")}
+                disabled={saving}
+                error={
+                  tried && need?.list.includes(kind) === true
+                    ? t("proxy.needPassword")
+                    : undefined
+                }
+                className="w-[18rem] max-w-full"
+                onChange={(event) =>
+                  editCard(kind, {
+                    password: {
+                      stored: true,
+                      choice: "keep",
+                      typed: event.target.value,
+                    },
+                  })
+                }
+              />
+              <Button
+                aria-label={t("proxy.removeName", { kind: kindName(kind) })}
+                variant="neutral"
+                disabled={saving}
+                onClick={() =>
+                  editCard(kind, {
+                    password: { stored: true, choice: "remove" },
+                  })
+                }
+              >
+                {t("proxy.removeIt")}
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+    );
 
   return (
     <form
       ref={formRef}
       noValidate
       aria-label={t("proxy.title")}
-      className="flex max-w-[40rem] flex-col gap-5"
-      onSubmit={(event) => void submit(event)}
+      className="flex flex-col gap-group"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
     >
       <LeaveGuard when={dirty} />
-      {failure !== null ? (
-        <InlineAlert
-          ref={alertRef}
-          tabIndex={-1}
-          tone="critical"
-          title={t("proxy.saveFailed")}
-          className="outline-hidden"
-        >
-          {isRpcError(failure) ? (
-            <ServerMessage label={t("app.serverMessage")}>
-              {failure.message}
-            </ServerMessage>
-          ) : null}
-        </InlineAlert>
-      ) : null}
-      {changedSince ? (
-        <InlineAlert
-          ref={alertRef}
-          tabIndex={-1}
-          tone="neutral"
-          icon="warning"
-          className="outline-hidden"
-        >
-          {t("proxy.changedSince")}
-        </InlineAlert>
-      ) : null}
-      {PROXY_KINDS.map((kind) => {
-        const card = values[kind];
-        const off = !card.enable;
-        const password = card.password;
-        return (
-          <Card key={kind} data-proxy={kind}>
-            <CardHeader>
-              <CardTitle>{kindName(kind)}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <CheckboxField
-                label={
-                  <Trans
-                    i18nKey="proxy.use"
-                    components={{ kind: <NodeSlot value={kindName(kind)} /> }}
+      <div className="flex max-w-4xl flex-col">
+        {PROXY_KINDS.map((kind) => {
+          const card = values[kind];
+          const password = card.password;
+          const headingId = `proxy-${kind}`;
+          return (
+            <section
+              key={kind}
+              data-proxy={kind}
+              aria-labelledby={headingId}
+              className="flex flex-col gap-3 border-t border-border py-3.5 first:border-t-0 first:pt-0"
+            >
+              <div className="flex min-h-control items-center justify-between gap-4">
+                <h2
+                  id={headingId}
+                  className="text-base font-semibold text-foreground"
+                >
+                  {kindName(kind)}
+                </h2>
+                <Switch
+                  aria-label={t("proxy.useFor", { kind: kindName(kind) })}
+                  checked={card.enable}
+                  readOnly={saving}
+                  onCheckedChange={(enable) => editCard(kind, { enable })}
+                />
+              </div>
+              {card.enable ? (
+                <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                  <Field invalid={fieldError(kind, "host") ? true : undefined}>
+                    <FieldLabel>{t("proxy.host")}</FieldLabel>
+                    <FieldControl
+                      value={card.host}
+                      placeholder="proxy.example.org"
+                      dir="ltr"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      readOnly={saving}
+                      className="w-[24ch] max-w-full font-mono"
+                      onChange={(event) =>
+                        editCard(kind, { host: event.target.value })
+                      }
+                      onBlur={() => blur(`${kind}.host`)}
+                    />
+                    {fieldError(kind, "host") ? (
+                      <FieldError>{fieldError(kind, "host")}</FieldError>
+                    ) : null}
+                  </Field>
+                  <NumberField
+                    label={t("proxy.port")}
+                    hint={t("proxy.portHint")}
+                    value={card.port}
+                    onValueChange={(port) => editCard(kind, { port })}
+                    onBlur={() => blur(`${kind}.port`)}
+                    error={fieldError(kind, "port")}
+                    readOnly={saving}
+                    inputClassName="w-[8ch] min-w-24"
                   />
-                }
-                checked={card.enable}
-                readOnly={saving}
-                onCheckedChange={(enable) => editCard(kind, { enable })}
-              />
-              <Field
-                invalid={fieldError(kind, "host") ? true : undefined}
-                disabled={off}
-              >
-                <FieldLabel>{t("proxy.host")}</FieldLabel>
-                <FieldControl
-                  value={card.host}
-                  placeholder="proxy.example.org"
-                  dir="ltr"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  readOnly={saving}
-                  className="font-mono"
-                  onChange={(event) =>
-                    editCard(kind, { host: event.target.value })
-                  }
-                  onBlur={() => blur(`${kind}.host`)}
-                />
-                {fieldError(kind, "host") ? (
-                  <FieldError>{fieldError(kind, "host")}</FieldError>
-                ) : null}
-              </Field>
-              <NumberField
-                label={t("proxy.port")}
-                hint={t("proxy.portHint")}
-                value={card.port}
-                onValueChange={(port) => editCard(kind, { port })}
-                onBlur={() => blur(`${kind}.port`)}
-                error={fieldError(kind, "port")}
-                readOnly={saving}
-                disabled={off}
-                inputClassName="w-[8ch] min-w-24"
-              />
-              <Field disabled={off}>
-                <FieldLabel>{t("proxy.user")}</FieldLabel>
-                <FieldControl
-                  value={card.username}
-                  dir="auto"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  readOnly={saving}
-                  onChange={(event) =>
-                    editCard(kind, { username: event.target.value })
-                  }
-                />
-              </Field>
-              {password.stored ? (
-                <SecretField
-                  key={`${kind}-${String(secretsKey)}`}
-                  label={t("proxy.password")}
-                  revealLabel={t("password.show")}
-                  disabled={saving}
-                  storedChoice={{
-                    setLabel: t("proxy.passwordSet"),
-                    keepLabel: t("proxy.keep"),
-                    removeLabel: t("proxy.remove"),
-                    inputLabel: t("proxy.password"),
-                    choice: password.choice,
-                    onChoiceChange: (choice) =>
-                      editCard(kind, {
-                        password:
-                          choice === "keep"
-                            ? { stored: true, choice: "keep", typed: "" }
-                            : { stored: true, choice: "remove" },
-                      }),
-                    error:
-                      tried &&
-                      need?.list.includes(kind) === true &&
-                      password.choice === null
-                        ? t("proxy.needPassword")
-                        : undefined,
-                  }}
-                  onChange={(event) =>
-                    editCard(kind, {
-                      password: {
-                        stored: true,
-                        choice: "keep",
-                        typed: event.target.value,
-                      },
-                    })
-                  }
-                />
-              ) : (
-                <SecretField
-                  key={`${kind}-${String(secretsKey)}`}
-                  label={t("proxy.password")}
-                  hint={t("proxy.passwordHint")}
-                  revealLabel={t("password.show")}
-                  disabled={off || saving}
-                  onChange={(event) =>
-                    editCard(kind, {
-                      password: { stored: false, typed: event.target.value },
-                    })
-                  }
-                />
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            type="submit"
-            loading={saving}
-            disabled={!dirty || need !== undefined}
-            focusableWhenDisabled
-            aria-describedby={
-              !dirty ? noChangesId : need !== undefined ? needId : undefined
-            }
-          >
-            {saving ? t("proxy.saving") : t("proxy.save")}
-          </Button>
-          <Button
-            type="button"
-            variant="neutral"
-            disabled={!dirty || saving}
-            focusableWhenDisabled
-            onClick={discard}
-          >
-            {t("proxy.discard")}
-          </Button>
-          {dirty ? null : (
-            <span id={noChangesId} className="text-sm text-muted-foreground">
-              {t("common.noChanges")}
-            </span>
-          )}
-        </div>
-        {need === undefined ? null : (
-          <p id={needId} className="text-sm">
+                  <Field>
+                    <FieldLabel>{t("proxy.user")}</FieldLabel>
+                    <FieldControl
+                      value={card.username}
+                      dir="auto"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      readOnly={saving}
+                      className="w-[16ch] max-w-full"
+                      onChange={(event) =>
+                        editCard(kind, { username: event.target.value })
+                      }
+                    />
+                  </Field>
+                  {password.stored ? (
+                    <p className="self-end pb-2 text-sm text-muted-foreground">
+                      {t("proxy.passwordSet")}
+                    </p>
+                  ) : (
+                    <SecretField
+                      key={`${kind}-${String(secretsKey)}`}
+                      label={t("proxy.password")}
+                      hint={t("proxy.passwordHint")}
+                      revealLabel={t("password.show")}
+                      disabled={saving}
+                      className="w-[16rem] max-w-full"
+                      onChange={(event) =>
+                        editCard(kind, {
+                          password: {
+                            stored: false,
+                            typed: event.target.value,
+                          },
+                        })
+                      }
+                    />
+                  )}
+                </div>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+      <NetworkSaveBar
+        count={count}
+        words={t("network.save.changed", {
+          list: changes
+            .filter((c) => c.count > 0)
+            .map((c) => kindName(c.kind))
+            .join(", "),
+        })}
+        impact={NO_IMPACT}
+        location={location}
+        saving={saving}
+        saveRef={saveRef}
+        onSave={() => void save()}
+        onDiscard={discard}
+        extra={dirty ? passwords : undefined}
+        blocked={
+          need === undefined ? undefined : (
             <Trans
               i18nKey="proxy.needPasswords"
               components={{
                 list: <NodeSlot value={need.list.map(kindName).join(", ")} />,
               }}
             />
-          </p>
-        )}
-      </div>
+          )
+        }
+        notice={
+          failure !== null ? (
+            <InlineAlert tone="critical" title={t("proxy.saveFailed")}>
+              {isRpcError(failure) ? (
+                <ServerMessage label={t("app.serverMessage")}>
+                  {failure.message}
+                </ServerMessage>
+              ) : null}
+            </InlineAlert>
+          ) : changedSince ? (
+            <InlineAlert tone="neutral" icon="warning">
+              {t("proxy.changedSince")}
+            </InlineAlert>
+          ) : undefined
+        }
+      />
     </form>
   );
 }

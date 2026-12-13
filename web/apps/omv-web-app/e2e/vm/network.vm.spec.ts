@@ -428,10 +428,31 @@ const proxyCard = (page: Page, kind: string) =>
     .locator("[data-proxy]")
     .filter({ has: page.getByRole("heading", { name: kind }) });
 
+const proxyBar = (page: Page) =>
+  page.getByRole("region", { name: copy.services.save.region });
+
+/** In the save bar: remove every stored password the save asks for (redesign-network 8). */
+async function removeStoredPasswords(page: Page) {
+  const removes = proxyBar(page).getByRole("button", {
+    name: /^Remove the .+ proxy password$/,
+  });
+  for (let n = await removes.count(); n > 0; n -= 1) {
+    await removes.first().click();
+  }
+}
+
+/** Save from the page's save bar, to the band. */
+async function saveProxy(page: Page) {
+  await proxyBar(page)
+    .getByRole("button", { name: /^(Save the change|Save \d+ changes)$/ })
+    .click();
+  await expect(page.getByText(copy.proxy.saved).first()).toBeVisible(SLOW);
+}
+
 async function openProxy(page: Page) {
   await page.goto("/ui/network/proxy");
   await expect(
-    proxyCard(page, copy.proxy.http).getByRole("checkbox"),
+    proxyCard(page, copy.proxy.http).getByRole("switch"),
   ).toBeVisible(SLOW);
 }
 
@@ -574,12 +595,7 @@ async function restore(page: Page, was: Before): Promise<string[]> {
     let changed = false;
     for (const [kind, title] of kinds) {
       const card = proxyCard(page, title);
-      const remove = card.getByRole("radio", { name: copy.proxy.remove });
-      if (await remove.isVisible()) {
-        await remove.click();
-        changed = true;
-      }
-      const use = card.getByRole("checkbox");
+      const use = card.getByRole("switch");
       const wasHost = field(was.proxy, `${kind}host`);
       if (field(proxy, `${kind}host`) !== wasHost) {
         if (!(await use.isChecked())) {
@@ -602,10 +618,8 @@ async function restore(page: Page, was: Before): Promise<string[]> {
       }
     }
     if (changed) {
-      await page
-        .getByRole("button", { name: copy.proxy.save, exact: true })
-        .click();
-      await expect(page.getByText(copy.proxy.saved).first()).toBeVisible(SLOW);
+      await removeStoredPasswords(page);
+      await saveProxy(page);
       await applyPending(page);
     }
   });
@@ -956,48 +970,42 @@ test.describe.serial("network on the VM", () => {
     await signIn(page, vm.admin);
     await openProxy(page);
     let http = proxyCard(page, copy.proxy.http);
-    await http.getByRole("checkbox").click();
+    await http.getByRole("switch").click();
     await http.getByRole("textbox", { name: copy.proxy.host }).fill(PROXY_HOST);
     await http.getByRole("textbox", { name: copy.proxy.port }).fill(PROXY_PORT);
     await http.getByRole("textbox", { name: copy.proxy.user }).fill(PROXY_USER);
     await http.locator('input[type="password"]').fill(password);
-    await page
-      .getByRole("button", { name: copy.proxy.save, exact: true })
-      .click();
-    await expect(page.getByText(copy.proxy.saved).first()).toBeVisible(SLOW);
+    await saveProxy(page);
     expect(await page.content()).not.toContain(password);
     await applyPending(page);
 
     await openProxy(page);
     http = proxyCard(page, copy.proxy.http);
     await expect(http.getByText(copy.proxy.passwordSet)).toBeVisible(SLOW);
-    await expect(http.getByRole("checkbox")).toBeChecked();
+    await expect(http.getByRole("switch")).toBeChecked();
     await expect(
       http.getByRole("textbox", { name: copy.proxy.host }),
     ).toHaveValue(PROXY_HOST);
     expect(await page.content()).not.toContain(password);
 
-    // Off: the stored password removed, the address and user cleared, the port as it was.
-    await http.getByRole("radio", { name: copy.proxy.remove }).click();
+    // Off: the address and user cleared, the port as it was, the stored password removed.
     await http.getByRole("textbox", { name: copy.proxy.host }).fill("");
     await http.getByRole("textbox", { name: copy.proxy.user }).fill("");
     await http
       .getByRole("textbox", { name: copy.proxy.port })
       .fill(String(field(before?.proxy, "httpport") ?? PROXY_PORT));
-    await http.getByRole("checkbox").click();
-    await page
-      .getByRole("button", { name: copy.proxy.save, exact: true })
-      .click();
-    await expect(page.getByText(copy.proxy.saved).first()).toBeVisible(SLOW);
+    await http.getByRole("switch").click();
+    await removeStoredPasswords(page);
+    await saveProxy(page);
     await applyPending(page);
 
     await openProxy(page);
     http = proxyCard(page, copy.proxy.http);
-    await expect(http.getByRole("checkbox")).not.toBeChecked(SLOW);
+    await expect(http.getByRole("switch")).not.toBeChecked(SLOW);
+    // Off: its fields are not shown.
     await expect(
       http.getByRole("textbox", { name: copy.proxy.host }),
-    ).toHaveValue("");
-    await expect(http.getByText(copy.proxy.passwordSet)).toHaveCount(0);
+    ).toHaveCount(0);
     const proxy = await reply(seen, "Network.getProxy");
     expect(field(proxy, "httpenable")).toBe(false);
     expect(field(proxy, "httphost")).toBe("");

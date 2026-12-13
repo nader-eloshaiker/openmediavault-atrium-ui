@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Network > Proxy (phase 5 network design 12) through the whole app on the network mock's stories,
-// every write held to the contract: the three cards, a stored password typed again or removed before
-// the save is offered (12.3), setProxy's fifteen fields, no password in the page, the address or the
+// Network > Proxy (phase 5 network design 12; redesign-network 8) through the whole app on the
+// network mock's stories, every write held to the contract: the answer, the three rows, a stored
+// password typed again or removed in the save bar before the save is offered (12.3), setProxy's
+// fifteen fields, no password in the page, the address or the
 // query and mutation caches after the save (UI-6), the checks, the re-read before the save, the four
 // states, and nothing written on load.
 import { screen, waitFor, within } from "@testing-library/react";
@@ -55,18 +56,25 @@ const cachesOf = (app: App) =>
 const setProxyParams = () =>
   seenCalls.filter((c) => c.call === "Network.setProxy").map((c) => c.params);
 
+/** The page's one save bar (redesign-network 2.4). */
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
+const saveButton = () =>
+  within(bar()).getByRole("button", {
+    name: /^(Save the change|Save \d+ changes)$/u,
+  });
+
+/** In the save bar: the HTTP password typed again, the HTTPS one removed. */
 async function answerStored(user: UserEvent) {
-  const http = await card("HTTP");
   await user.click(
-    within(http).getByRole("radio", { name: "Keep it: type it again" }),
+    within(bar()).getByRole("button", {
+      name: "Remove the HTTPS proxy password",
+    }),
   );
   await user.type(
-    within(http).getByLabelText("Password", { selector: "input" }),
+    within(bar()).getByLabelText("Type the HTTP proxy password again", {
+      selector: "input",
+    }),
     TYPED,
-  );
-  const https = await card("HTTPS");
-  await user.click(
-    within(https).getByRole("radio", { name: "Remove the stored password" }),
   );
 }
 
@@ -76,8 +84,20 @@ describe("stored passwords (12.3, P9)", () => {
     holdNetworkWritesToContract(mock);
     const storage = watchStorage();
     const http = await card("HTTP");
-    expect(within(http).getByText("Password: Set")).toBeInTheDocument();
-    expect(within(await card("FTP")).queryByText("Password: Set")).toBeNull();
+    // The answer, and the proxy cable.
+    expect(screen.getByText("On for HTTP, HTTPS, and FTP")).toBeVisible();
+    expect(
+      screen.getByText(
+        "The NAS reaches the internet through proxy.example.org.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("img", {
+        name: "nas reaches the internet through the proxy at proxy.example.org:3128.",
+      }),
+    ).toBeVisible();
+    expect(within(http).getByText("Password: set")).toBeInTheDocument();
+    expect(within(await card("FTP")).queryByText("Password: set")).toBeNull();
     expect(within(http).getByRole("textbox", { name: "Host" })).toHaveValue(
       "proxy.example.org",
     );
@@ -85,14 +105,13 @@ describe("stored passwords (12.3, P9)", () => {
     const port = within(http).getByRole("textbox", { name: "Port" });
     await user.clear(port);
     await user.type(port, "3130");
-    const save = screen.getByRole("button", { name: "Save" });
-    expect(save).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("main")).toHaveTextContent(
+    expect(saveButton()).toHaveAttribute("aria-disabled", "true");
+    expect(bar()).toHaveTextContent(
       "Type the stored password again or remove it for: HTTP, HTTPS.",
     );
     await answerStored(user);
-    expect(save).not.toHaveAttribute("aria-disabled", "true");
-    await user.click(save);
+    expect(saveButton()).not.toHaveAttribute("aria-disabled", "true");
+    await user.click(saveButton());
     expect(
       await screen.findByText(
         "Saved. Apply the changes to use them.",
@@ -130,20 +149,24 @@ describe("stored passwords (12.3, P9)", () => {
       expect(caches).not.toContain(TYPED);
       expect(caches).not.toContain(EXAMPLE_PASSWORD);
     });
-    // After the save the form is as read again: the stored password needs its answer again.
+    // After the save the form is as read again, and the bar is gone.
     expect(
-      within(await card("HTTP")).getByRole("radio", {
-        name: "Keep it: type it again",
-      }),
-    ).not.toBeChecked();
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(within(await card("HTTP")).getByText("Password: set")).toBeVisible();
     expect(screen.getByText("Not applied")).toBeInTheDocument();
   }, 30_000);
 
   it("refuses the save when the settings changed since the page read them, and forgets what was typed", async () => {
     const { user, mock } = await proxyPage("proxySet");
+    const port = within(await card("HTTP")).getByRole("textbox", {
+      name: "Port",
+    });
+    await user.clear(port);
+    await user.type(port, "3130");
     await answerStored(user);
     networkStateOf(mock).config.proxy.ftp.host = "other.example.org";
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(saveButton());
     expect(
       await screen.findByText(
         "The proxy settings changed since you opened them. Make your changes again.",
@@ -168,16 +191,19 @@ describe("no proxy yet", () => {
     const { user, mock } = await proxyPage("firewallNone");
     holdNetworkWritesToContract(mock);
     const ftp = await card("FTP");
-    expect(within(ftp).getByRole("textbox", { name: "Host" })).toBeDisabled();
-    expect(within(ftp).queryByText("Password: Set")).toBeNull();
+    // Off: no fields, and the answer says the NAS goes direct.
+    expect(within(ftp).queryByRole("textbox", { name: "Host" })).toBeNull();
+    expect(
+      screen.getByText("The NAS reaches the internet directly."),
+    ).toBeVisible();
     await user.click(
-      within(ftp).getByRole("checkbox", {
+      within(ftp).getByRole("switch", {
         name: "Use a proxy for FTP",
       }),
     );
     const host = within(ftp).getByRole("textbox", { name: "Host" });
     expect(host).toBeEnabled();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(saveButton());
     expect(
       await within(ftp).findByText(
         "Write the name or address of the proxy such as proxy.example.org.",
@@ -194,7 +220,7 @@ describe("no proxy yet", () => {
     ).toBeInTheDocument();
     await user.clear(port);
     await user.type(port, "2121");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(saveButton());
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(setProxyParams()).toEqual([
       expect.objectContaining({
@@ -207,21 +233,23 @@ describe("no proxy yet", () => {
     ]);
   }, 30_000);
 
-  it("Discard changes puts the read values back", async () => {
+  it("Discard puts the read values back", async () => {
     const { user } = await proxyPage("firewallNone");
     const http = await card("HTTP");
     await user.click(
-      within(http).getByRole("checkbox", {
+      within(http).getByRole("switch", {
         name: "Use a proxy for HTTP",
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    await user.click(within(bar()).getByRole("button", { name: "Discard" }));
     expect(
-      within(http).getByRole("checkbox", {
+      within(http).getByRole("switch", {
         name: "Use a proxy for HTTP",
       }),
     ).not.toBeChecked();
-    expect(screen.getByText("No changes to save")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
   });
 });
 
