@@ -3,9 +3,9 @@
 // rule, D10), the kind of traffic, the port, the other computer (the library's ClientField with the
 // range choice, limited to the list's family), values set in the classic interface shown and kept
 // unless removed, Where (new rules only), the note, and the check on the list with this rule (11.5).
-// The button reads "Review the change…" when the check says May cut, and is unavailable with the
-// reason when it says Refused. The dialog stays mounted while the change flow shows (Back returns to
-// it with its values); the page saves.
+// Its button ("Add to the list", "Change the rule") puts the rule into the page's draft
+// (redesign-network 7); the check shows what the list would do, and the page's save bar decides
+// whether it can be saved.
 import {
   Button,
   ClientField,
@@ -39,7 +39,6 @@ import {
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import type { FirewallContext } from "../../hooks/useFirewallContext.ts";
-import { opensFlow } from "../../hooks/useNetworkWords.ts";
 import type { FirewallRule } from "../../network/dto.ts";
 import { checkList, type ListCheck } from "../../network/firewallCheck.ts";
 import {
@@ -295,11 +294,9 @@ export function FirewallRuleDialog({
       ? null
       : checkList(plan.after, family, context.check);
   const impact = check === null ? null : classifyFirewall(check);
-  const review = opensFlow(impact);
-  const refused = impact?.class === "refused";
   const cannotSendBack =
     plan?.call.kind === "cannotSendBack" ? plan.call.position : null;
-  const unavailable = refused || cannotSendBack !== null;
+  const unavailable = cannotSendBack !== null;
 
   const submit = () => {
     if (saving) {
@@ -393,13 +390,8 @@ export function FirewallRuleDialog({
     ) : (
       t("fwRule.titleNew")
     );
-  const buttonLabel = saving
-    ? t("fwRule.saving")
-    : review
-      ? t("netChange.review")
-      : mode.kind === "change"
-        ? t("fwRule.save")
-        : t("fwRule.add");
+  const buttonLabel =
+    mode.kind === "change" ? t("fwRule.save") : t("fwRule.add");
   const describedBy =
     [check === null ? null : checkId, unavailable ? reasonId : null]
       .filter(Boolean)

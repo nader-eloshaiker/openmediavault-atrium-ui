@@ -49,6 +49,18 @@ interface FirewallRuleRow {
   peer: React.ReactNode;
   /** The rule's note; "This NAS talking to itself"; "Other options: … (set in the classic interface)". */
   note?: React.ReactNode;
+  /**
+   * Its number in the list, when not its index plus one: in a draft, a deleted row keeps its place
+   * and the rules after it are numbered without it.
+   */
+  position?: number;
+  /** A draft change on it, beside its action: the caller's pending mark ("New", "Changed", "Moved"). */
+  mark?: React.ReactNode;
+  /**
+   * Deleted in the draft and not saved (redesign-network 7): the row stays in place, struck through,
+   * with Undo in place of its buttons; it cannot be moved or changed.
+   */
+  deleted?: boolean;
 }
 
 interface FirewallRuleListLabels {
@@ -88,6 +100,11 @@ interface FirewallRuleListLabels {
   orderUnsaved: React.ReactNode;
   /** "Discard". */
   discard: React.ReactNode;
+  /** A deleted row's button, and its full name with the position: "Undo", "Undo deleting rule 3". */
+  undo?: string;
+  undoName?: (position: number) => string;
+  /** Said of a deleted row to assistive technology, before its cells: "Deleted". */
+  deletedWord?: string;
 }
 
 interface FirewallRuleListProps<Row extends FirewallRuleRow> {
@@ -100,6 +117,8 @@ interface FirewallRuleListProps<Row extends FirewallRuleRow> {
   onChange?: (rule: Row, position: number) => void;
   /** "Delete…" on a rule. */
   onDelete?: (rule: Row, position: number) => void;
+  /** "Undo" on a deleted row. */
+  onUndo?: (rule: Row, position: number) => void;
   /** The order was changed on the page and not saved: shows the bar above the table. */
   unsaved?: boolean;
   /** The bar's filled button, which the caller words: "Save the new order" or "Review the change…". */
@@ -187,6 +206,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
   onOrderChange,
   onChange,
   onDelete,
+  onUndo,
   unsaved = false,
   saveLabel,
   onSave,
@@ -214,9 +234,22 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
     }
   }, [rules]);
 
+  const positionOf = (index: number) => rules[index]?.position ?? index + 1;
+  // A move passes over deleted rows: they keep their place, and the rule goes past the next rule
+  // that stays.
+  const neighbour = (index: number, direction: MoveButton): number | null => {
+    const step = direction === "up" ? -1 : 1;
+    for (let i = index + step; i >= 0 && i < rules.length; i += step) {
+      if (rules[i]?.deleted !== true) {
+        return i;
+      }
+    }
+    return null;
+  };
+
   const move = (index: number, direction: MoveButton) => {
-    const target = direction === "up" ? index - 1 : index + 1;
-    if (target < 0 || target >= rules.length) {
+    const target = neighbour(index, direction);
+    if (target === null) {
       return;
     }
     const next = [...rules];
@@ -226,7 +259,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
     }
     next.splice(target, 0, moved);
     pendingFocusRef.current = `${moved.id}:${direction}`;
-    setAnnouncement(labels.moved(index + 1, target + 1));
+    setAnnouncement(labels.moved(positionOf(index), positionOf(target)));
     onOrderChange(next);
   };
 
@@ -304,13 +337,15 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
           </TableHeader>
           <TableBody>
             {rules.map((rule, index) => {
-              const position = index + 1;
+              const position = positionOf(index);
               const Icon = FIREWALL_ACTION_ICONS[rule.action];
+              const deleted = rule.deleted === true;
               return (
                 <TableRow
                   key={rule.id}
                   data-slot="firewall-rule-row"
                   data-action={rule.action}
+                  data-deleted={deleted || undefined}
                   // Stacked, the position stands before the rule's title instead of an aside after it.
                   className="align-top @max-[40rem]:grid-cols-[auto_minmax(0,1fr)]"
                 >
@@ -322,13 +357,25 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                       "@max-[40rem]:col-start-1 @max-[40rem]:row-start-1 @max-[40rem]:block @max-[40rem]:p-0 @max-[40rem]:text-start",
                     )}
                   >
-                    {position}
+                    {deleted ? (
+                      <s className="text-muted-foreground">{position}</s>
+                    ) : (
+                      position
+                    )}
                   </th>
                   <TableCell
                     narrow="title"
                     className="py-2 whitespace-nowrap @max-[40rem]:col-start-2"
                   >
-                    <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "inline-flex flex-wrap items-center gap-x-1.5 gap-y-1",
+                        deleted && "text-muted-foreground line-through",
+                      )}
+                    >
+                      {deleted && labels.deletedWord !== undefined ? (
+                        <span className="sr-only">{labels.deletedWord} </span>
+                      ) : null}
                       <Icon
                         aria-hidden="true"
                         className={cn(
@@ -337,74 +384,104 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                         )}
                       />
                       {labels.actions[rule.action]}
+                      {rule.mark === undefined ? null : (
+                        <span className="no-underline">{rule.mark}</span>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell
                     label={labels.columns.traffic}
-                    className="[overflow-wrap:anywhere] @min-[40rem]:min-w-48"
+                    className={cn(
+                      "[overflow-wrap:anywhere] @min-[40rem]:min-w-48",
+                      deleted && "text-muted-foreground line-through",
+                    )}
                   >
                     {rule.traffic}
                   </TableCell>
                   <TableCell
                     label={labels.columns.peer}
-                    className="[overflow-wrap:anywhere] @min-[40rem]:min-w-48"
+                    className={cn(
+                      "[overflow-wrap:anywhere] @min-[40rem]:min-w-48",
+                      deleted && "line-through",
+                    )}
                   >
                     {rule.peer}
                   </TableCell>
                   <TableCell
                     label={labels.columns.note}
-                    className="text-muted-foreground [overflow-wrap:anywhere] @min-[40rem]:min-w-40"
+                    className={cn(
+                      "text-muted-foreground [overflow-wrap:anywhere] @min-[40rem]:min-w-40",
+                      deleted && "line-through",
+                    )}
                   >
                     {rule.note}
                   </TableCell>
                   <TableCell className="py-1">
-                    <div className="flex items-center gap-1 whitespace-nowrap">
-                      <MoveControl
-                        direction="up"
-                        label={labels.moveUp(position)}
-                        unavailableReason={
-                          index === 0 ? labels.alreadyFirst : undefined
-                        }
-                        disabled={saving}
-                        onMove={() => move(index, "up")}
-                        buttonRef={setButton(`${rule.id}:up`)}
-                      />
-                      <MoveControl
-                        direction="down"
-                        label={labels.moveDown(position)}
-                        unavailableReason={
-                          index === rules.length - 1
-                            ? labels.alreadyLast
-                            : undefined
-                        }
-                        disabled={saving}
-                        onMove={() => move(index, "down")}
-                        buttonRef={setButton(`${rule.id}:down`)}
-                      />
-                      {onChange ? (
-                        <Button
-                          variant="neutral"
-                          size="sm"
-                          aria-label={labels.changeName(position)}
+                    {deleted ? (
+                      <div className="flex items-center whitespace-nowrap">
+                        {onUndo && labels.undo !== undefined ? (
+                          <Button
+                            variant="neutral"
+                            size="sm"
+                            aria-label={labels.undoName?.(position)}
+                            disabled={saving}
+                            onClick={() => onUndo(rule, position)}
+                          >
+                            {labels.undo}
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1 whitespace-nowrap">
+                        <MoveControl
+                          direction="up"
+                          label={labels.moveUp(position)}
+                          unavailableReason={
+                            neighbour(index, "up") === null
+                              ? labels.alreadyFirst
+                              : undefined
+                          }
                           disabled={saving}
-                          onClick={() => onChange(rule, position)}
-                          className="ms-1"
-                        >
-                          {labels.change}
-                        </Button>
-                      ) : null}
-                      {onDelete ? (
-                        <Button
-                          variant="neutral"
-                          size="sm"
-                          aria-label={labels.deleteName(position)}
+                          onMove={() => move(index, "up")}
+                          buttonRef={setButton(`${rule.id}:up`)}
+                        />
+                        <MoveControl
+                          direction="down"
+                          label={labels.moveDown(position)}
+                          unavailableReason={
+                            neighbour(index, "down") === null
+                              ? labels.alreadyLast
+                              : undefined
+                          }
                           disabled={saving}
-                          onClick={() => onDelete(rule, position)}
-                        >
-                          {labels.delete}
-                        </Button>
-                      ) : null}
-                    </div>
+                          onMove={() => move(index, "down")}
+                          buttonRef={setButton(`${rule.id}:down`)}
+                        />
+                        {onChange ? (
+                          <Button
+                            variant="neutral"
+                            size="sm"
+                            aria-label={labels.changeName(position)}
+                            disabled={saving}
+                            onClick={() => onChange(rule, position)}
+                            className="ms-1"
+                          >
+                            {labels.change}
+                          </Button>
+                        ) : null}
+                        {onDelete ? (
+                          <Button
+                            variant="neutral"
+                            size="sm"
+                            aria-label={labels.deleteName(position)}
+                            disabled={saving}
+                            onClick={() => onDelete(rule, position)}
+                          >
+                            {labels.delete}
+                          </Button>
+                        ) : null}
+                      </div>
+                    )}
                   </TableCell>
                 </TableRow>
               );

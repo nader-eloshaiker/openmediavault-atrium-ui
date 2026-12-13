@@ -9,10 +9,8 @@ import {
   REPLIES_OPTIONS,
   SELF_OPTIONS,
 } from "./firewallModel.ts";
-import { rule, rules } from "./fixtures.testing.ts";
+import { rule } from "./fixtures.testing.ts";
 import {
-  countsLine,
-  deleteLoss,
   knownPorts,
   portName,
   ruleRow,
@@ -234,45 +232,5 @@ describe("{{who}}: at most three, then and n more (11.5)", () => {
     expect(
       verdictWords({ kind: "blockedSome", who: recorded(["192.0.2.1"]) }).key,
     ).toBe("firewall.pageBlockedSome");
-  });
-});
-
-describe("the summary line and what deleting loses", () => {
-  it.each([
-    [[], { key: "firewall.none" }],
-    [
-      rules({}, { chain: "OUTPUT" }, {}),
-      { key: "firewall.counts", in: 2, out: 1 },
-    ],
-  ])("%o", (list, expected) => {
-    expect(countsLine(list)).toEqual(expected);
-  });
-
-  it.each([
-    [
-      { action: "REJECT", dport: "445", source: "203.0.113.0/24" },
-      "fwDelete.lostBlock",
-    ],
-    [{ action: "DROP" }, "fwDelete.lostBlock"],
-    [{ action: "ACCEPT" }, "fwDelete.lostAllow"],
-    [{ action: "LOG" }, "fwDelete.lostLog"],
-    [{ action: "" }, null],
-  ])("%o", (over, key) => {
-    expect(deleteLoss(readRule(rule(over), 1), NAMES)?.key ?? null).toBe(key);
-  });
-
-  it("a refusal deleted names who and what", () => {
-    expect(
-      deleteLoss(
-        readRule(
-          rule({ action: "REJECT", dport: "445", source: "203.0.113.0/24" }),
-          1,
-        ),
-        NAMES,
-      ),
-    ).toMatchObject({
-      who: { who: { key: "firewall.who.network", network: "203.0.113.0/24" } },
-      what: { port: { port: 445, service: "firewall.service.smb" } },
-    });
   });
 });

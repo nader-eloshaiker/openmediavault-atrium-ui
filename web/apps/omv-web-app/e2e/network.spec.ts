@@ -6,7 +6,7 @@
 // address moved through the change flow with its typed confirmation, the wait and the moved card; the
 // band's watch through a network restart, and its recovery card when the NAS does not come back; this
 // page's port turned automatic, to the unknown-address recovery card; a second port set up; a bond, a
-// VLAN and a bridge made; a bridge removed; a port's light blinked; firewall rules added, moved, Block
+// VLAN and a bridge made; a bridge removed; a port's light blinked; firewall rules drafted, moved, Block
 // everything else, one deleted, and the refusals; the proxy saved with a stored password typed again;
 // Undo of a removal and 10.4's forced apply. Also the Interfaces page, the flow's summary and the
 // recovery card at 320 px in both themes, and the firewall list with hostile values and with 200 rules.
@@ -21,7 +21,6 @@ import type { Locator, Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import {
   EXAMPLE_PASSWORD,
-  HOSTILE_SSID,
   networkPageAddress,
 } from "../src/mocks/networkScenarios.ts";
 import type { ScenarioName } from "../src/mocks/scenarios.ts";
@@ -549,7 +548,15 @@ test("blinks a port's light for 5 seconds", async ({ page, rpc }) => {
 
 const ADD_RULE = { name: copy.fwRule.titleNew };
 
-test("adds firewall rules, moves one, blocks everything else and deletes one", async ({
+/** The page's one save bar (redesign-network 2.4) and its Save button. */
+const saveBar = (page: Page) =>
+  page.getByRole("region", { name: copy.services.save.region });
+const saveFromBar = (page: Page) =>
+  saveBar(page).getByRole("button", {
+    name: /^(Save the change|Save \d+ changes|Review the change…)$/,
+  });
+
+test("adds firewall rules to the draft, moves one, saves, deletes one and blocks everything else", async ({
   page,
   rpc,
 }) => {
@@ -560,17 +567,17 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
     page.getByRole("heading", { level: 1, name: copy.firewall.title }),
   ).toBeVisible(LONG);
 
-  // Allow SSH, at the end.
+  // Allow SSH, at the end: into the draft, nothing written.
   await press(page.getByRole("button", { name: copy.firewall.add }).first());
   let dialog = page.getByRole("dialog", ADD_RULE);
   await tick(dialog.getByRole("radio", { name: "Accept" }));
   await choose(page, dialog.getByRole("combobox", { name: "Port" }), /^22 /);
   await press(dialog.getByRole("button", { name: copy.fwRule.add }));
-  await expect(page.getByText(copy.fwRule.saved).first()).toBeVisible(LONG);
+  await expect(saveBar(page)).toContainText("1 rule added.", LONG);
 
-  // Block everything else is refused while nothing lets this page in; Allow this page fills the rule.
+  // Block everything else says nothing lets this page in; Accept this page fills the rule.
   await press(page.getByRole("button", { name: copy.firewall.blockRest }));
-  let block = page.getByRole("alertdialog", {
+  const block = page.getByRole("alertdialog", {
     name: "Block all other incoming traffic",
   });
   await expect(
@@ -586,44 +593,42 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   await expect(page.getByRole("dialog", ADD_RULE)).toHaveCount(0, LONG);
 
   // Move the SSH rule to the top with its button; focus stays on the moved rule.
-  const table = page.getByRole("table", { name: copy.firewall.title });
-  await expect(table.getByRole("row")).toHaveCount(3, LONG);
+  const rows = page.locator('[data-slot="firewall-rule-row"]');
+  await expect(rows).toHaveCount(2, LONG);
   await press(page.getByRole("button", { name: "Move rule 2 up" }));
   await expect(page.getByText("Rule moved to position 1.")).toBeAttached();
   await expect(
     page.getByRole("button", { name: "Move rule 1 up" }),
   ).toBeFocused();
-  await press(page.getByRole("button", { name: "Save the order" }));
+  expect(calls.filter((c) => c.startsWith("Iptables.set"))).toEqual([]);
+  await press(saveFromBar(page));
   await expect(
     page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
-  expect(calls).toContain("Iptables.setRules");
+  // The list was empty: both new rules are added at the end, in the draft's order.
+  expect(calls.filter((c) => c === "Iptables.setRule")).toHaveLength(2);
 
-  // Delete the SSH rule, now rule 1: nothing blocks this page without it, so it goes to the band.
+  // Delete the SSH rule, now rule 1: struck through in the draft, then saved as deleteRule.
   await press(page.getByRole("button", { name: "Delete rule 1" }));
-  const remove = page.getByRole("alertdialog", { name: "Delete rule 1?" });
-  await expect(remove.getByRole("button", { name: "Cancel" })).toBeFocused(
-    LONG,
-  );
-  await press(remove.getByRole("button", { name: "Delete rule", exact: true }));
   await expect(
-    page.getByText("Rule 1 is deleted. Apply the changes to use them.").first(),
+    page.getByRole("button", { name: "Undo deleting rule 1" }),
+  ).toBeVisible(LONG);
+  await press(saveFromBar(page));
+  await expect(
+    page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
   expect(calls).toContain("Iptables.deleteRule");
-  await expect(table.getByRole("row")).toHaveCount(2, LONG);
+  await expect(rows).toHaveCount(1, LONG);
   await applyFromBand(page);
 
-  // Block everything else, now that a rule lets this page in.
+  // Block everything else, now that a rule lets this page in: only this page's network gets in, so
+  // the save is reviewed, with firewall typed.
   await press(page.getByRole("button", { name: copy.firewall.blockRest }));
-  block = page.getByRole("alertdialog", {
-    name: "Block all other incoming traffic",
-  });
   await expect(block).toBeVisible(LONG);
-  const add = block.getByRole("button", { name: "Add the three rules" });
-  const review = block.getByRole("button", { name: copy.netChange.review });
-  // The rules would let only  this page's network in: the review, with firewall typed.
-  await expect(add).toHaveCount(0);
-  await press(review);
+  await press(block.getByRole("button", { name: "Add the three rules" }));
+  await expect(rows).toHaveCount(4, LONG);
+  await expect(saveFromBar(page)).toHaveText(copy.netChange.review);
+  await press(saveFromBar(page));
   await expect(
     page.getByRole("heading", {
       name: "Review the change to the firewall rules",
@@ -636,22 +641,23 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   await press(page.getByRole("button", { name: copy.netChange.confirm }));
   await press(page.getByRole("button", { name: copy.netChange.keep }));
   expect(calls.filter((c) => c === "Config.applyChangesBg")).toHaveLength(2);
-  await expect(table.getByRole("row")).toHaveCount(5, LONG);
+  await expect(rows).toHaveCount(4, LONG);
 });
 
-test("refuses to delete the rule that lets this page in above Block everything else", async ({
+test("refuses to save a draft without the rule that lets this page in above Block everything else", async ({
   page,
   rpc,
 }) => {
   await signInWith(page, rpc, "firewallAllowlist");
   await page.goto("/ui/network/firewall");
   await press(page.getByRole("button", { name: "Delete rule 1" }));
-  const dialog = page.getByRole("alertdialog", { name: "Delete rule 1?" });
-  await expect(dialog).toContainText(copy.firewall.pageRefused, LONG);
+  await expect(saveBar(page)).toContainText(copy.firewall.pageRefused, LONG);
   await expect(
-    dialog.getByRole("button", { name: "Delete rule", exact: true }),
+    saveBar(page).getByRole("button", { name: "Save the change" }),
   ).toHaveAttribute("aria-disabled", "true");
-  await dialog.press("Escape");
+  await expect(
+    saveBar(page).getByRole("button", { name: copy.firewall.allowFirst }),
+  ).toBeVisible();
 });
 
 test("refuses to apply pending firewall rules that block this page for everyone", async ({
@@ -818,7 +824,11 @@ test.describe("at 320 px", () => {
     await signInWith(page, rpc, "networkHostile");
     await page.goto("/ui/network/firewall");
     const table = page.getByRole("table", { name: copy.firewall.title });
-    await expect(table.getByRole("row")).toHaveCount(2, LONG);
+    // Rule rows: at 320 px the table stacks and its header row is not drawn.
+    await expect(table.locator('[data-slot="firewall-rule-row"]')).toHaveCount(
+      1,
+      LONG,
+    );
     await expect(table).toContainText('<img src=x onerror="alert(1)">');
     expect(await page.locator("main img, main script").count()).toBe(0);
     await expectNoSideways(page);
@@ -829,12 +839,11 @@ test.describe("at 320 px", () => {
       name: "Settings",
       exact: true,
     });
-    // The override is shown as "\uFFFD" (src/format/isolate.ts), so the letters keep their stored order.
-    await expect(settings).toContainText(
-      HOSTILE_SSID.replace("\u202E", "\uFFFD"),
-      LONG,
-    );
-    expect(await settings.innerText()).not.toContain("\u202E");
+    // The SSID is a field of the settings in place (redesign-network 2.3): its markup is the field's
+    // text, never an element.
+    const ssid = settings.getByRole("textbox", { name: "SSID" });
+    await expect(ssid).toHaveValue(/EXAMPLE-NET-01/u, LONG);
+    expect(await ssid.inputValue()).toContain("<i>");
     expect(await page.locator("main i, main img, main script").count()).toBe(0);
     expect(await page.content()).not.toContain(EXAMPLE_PASSWORD);
     await expectNoSideways(page);
@@ -844,7 +853,11 @@ test.describe("at 320 px", () => {
     await signInWith(page, rpc, "firewallMany");
     await page.goto("/ui/network/firewall");
     const table = page.getByRole("table", { name: copy.firewall.title });
-    await expect(table.getByRole("row")).toHaveCount(201, LONG);
+    // Rule rows: at 320 px the table stacks and its header row is not drawn.
+    await expect(table.locator('[data-slot="firewall-rule-row"]')).toHaveCount(
+      200,
+      LONG,
+    );
     await inBothThemes(page, () => expectNoSideways(page));
   });
 });

@@ -20,14 +20,24 @@ import { callNames } from "../../test/server.ts";
 describe("what the rules do to this page (11.5)", () => {
   it("no rules: the page is let in, the empty state offers a rule", async () => {
     await firewall("firewallNone");
-    expect(await checkLine()).toHaveTextContent("The rules let this page in.");
+    const line = await checkLine();
+    expect(line).toHaveTextContent("This page is let in");
+    expect(line).toHaveTextContent("No rules for IPv4, none for IPv6.");
+    expect(line).toHaveTextContent("Traffic that no rule matches is accepted.");
     expect(
-      screen.getByText("No rules. The NAS accepts all traffic."),
+      screen.getByText(
+        "No rules. Every computer that can reach the NAS can use all its services.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText("No rules in this list.")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Add a rule…" }).length,
+      screen.getAllByRole("button", { name: "Add a rule" }).length,
     ).toBeGreaterThan(0);
+    // The lanes: this page, SSH and other traffic, all let in.
+    expect(
+      screen.getByRole("img", {
+        name: "This page: Let in. SSH: Let in. Other traffic: Let in.",
+      }),
+    ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Block everything else…" }),
     ).toBeInTheDocument();
@@ -40,13 +50,9 @@ describe("what the rules do to this page (11.5)", () => {
     expect(line).toHaveTextContent(
       "These rules block this page for 198.51.100.7. This page cannot tell if this computer is one.",
     );
+    expect(line).toHaveTextContent("Some computers only");
     expect(line).toHaveTextContent("SSH: blocked for 198.51.100.7.");
-    expect(
-      screen.getByText(
-        "4 incoming and 0 outgoing rules. The NAS accepts traffic that matches no rule.",
-        { exact: false },
-      ),
-    ).toBeInTheDocument();
+    expect(line).toHaveTextContent("4 rules for IPv4, 2 for IPv6.");
     const rows = await ruleRows();
     expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveTextContent("Incoming, TCP to port 22 (SSH)");
@@ -106,6 +112,7 @@ describe("what the rules do to this page (11.5)", () => {
     await firewall(scenario);
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "blockedAll");
+    expect(line).toHaveTextContent("Blocked for every computer");
     expect(line).toHaveTextContent(
       "These rules block this page for every computer.",
     );
@@ -119,30 +126,22 @@ describe("what the rules do to this page (11.5)", () => {
 
   it("opened by name, both lists are checked; IPv6 says nothing about another family", async () => {
     const { user } = await firewall("networkByName");
-    await waitFor(
-      () =>
-        expect(screen.getByRole("main")).toHaveTextContent(
-          "This page uses nas.example.org and probably goes through enp2s0.",
-        ),
-      LONG,
-    );
-    expect(await checkLine()).toHaveTextContent("The rules let this page in.");
+    // No connection line in view (redesign-network 2.2).
+    expect(screen.getByRole("main")).not.toHaveTextContent("This page uses");
+    expect(await checkLine()).toHaveTextContent("This page is let in");
     await user.click(screen.getByRole("button", { name: "IPv6" }));
     const line = await checkLine();
-    expect(line).toHaveTextContent("The rules let this page in.");
+    expect(line).toHaveTextContent("This page is let in");
     expect(line).not.toHaveTextContent("which these rules do not check");
   });
 
   it("at an address no interface reports, the page still checks the rules", async () => {
     await firewall("networkUnknown");
     await waitFor(
-      () =>
-        expect(screen.getByRole("main")).toHaveTextContent(
-          "no interface has that address",
-        ),
+      async () =>
+        expect(await checkLine()).toHaveTextContent("This page is let in"),
       LONG,
     );
-    expect(await checkLine()).toHaveTextContent("The rules let this page in.");
   });
 });
 
@@ -193,7 +192,7 @@ describe("states (11.9)", () => {
     expect(
       screen.getByRole("button", { name: "Try again" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add a rule…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add a rule" })).toBeNull();
     expect(
       document.querySelector('main [data-slot="firewall-check"]'),
     ).toBeNull();

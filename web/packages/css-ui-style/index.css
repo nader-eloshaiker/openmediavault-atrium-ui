@@ -32,6 +32,8 @@
 @import "./src/copy-picture.css";
 /* The ports picture: packets on the cable this page uses, while the page is open (foundation 7.2). */
 @import "./src/ports-picture.css";
+/* The firewall lanes: packets on a lane that is let in, while the page is open (foundation 7.2). */
+@import "./src/firewall-lanes.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
 /* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */

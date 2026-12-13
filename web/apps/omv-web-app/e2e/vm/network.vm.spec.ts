@@ -300,6 +300,11 @@ async function expectAddress(page: Page, name: string) {
 
 const rulesTable = (page: Page) =>
   page.getByRole("table", { name: copy.firewall.title });
+/** The rules the list shows that are not deleted in the draft. */
+const ruleRows = (page: Page) =>
+  rulesTable(page).locator(
+    '[data-slot="firewall-rule-row"]:not([data-deleted])',
+  );
 
 async function openFirewall(page: Page) {
   await page.goto("/ui/network/firewall");
@@ -307,7 +312,7 @@ async function openFirewall(page: Page) {
     page.getByRole("heading", { level: 1, name: copy.firewall.title }),
   ).toBeVisible();
   await expect(
-    rulesTable(page).or(page.getByText(copy.firewall.none)),
+    rulesTable(page).or(page.getByText(copy.firewall.empty)),
   ).toBeVisible(SLOW);
 }
 
@@ -328,7 +333,27 @@ async function choosePort(page: Page, dialog: Locator, port: number) {
     .fill(String(port));
 }
 
-/** Add "Allow TCP to `port` from any address", at the top or at the end, saved to the band. */
+/**
+ * Save the page's draft from its save bar (redesign-network 2.4): to the band, or through the change
+ * flow when the bar asks for the review.
+ */
+async function saveDraft(page: Page) {
+  const save = page
+    .getByRole("region", { name: copy.services.save.region })
+    .getByRole("button", {
+      name: /^(Save the change|Save \d+ changes|Review the change…)$/,
+    });
+  await expect(save).toBeVisible(SLOW);
+  if ((await save.textContent())?.trim() === copy.netChange.review) {
+    await save.click();
+    await throughFirewallFlow(page);
+    return;
+  }
+  await save.click();
+  await expect(page.getByText(copy.firewall.saved).first()).toBeVisible(SLOW);
+}
+
+/** Add "Allow TCP to `port` from any address", at the top or at the end, and save it. */
 async function allowPort(page: Page, port: number, atTop: boolean) {
   await page.getByRole("button", { name: copy.firewall.add }).first().click();
   const dialog = page.getByRole("dialog", { name: copy.fwRule.titleNew });
@@ -343,8 +368,8 @@ async function allowPort(page: Page, port: number, atTop: boolean) {
     await page.getByRole("option", { name: copy.fwRule.where.top }).click();
   }
   await dialog.getByRole("button", { name: copy.fwRule.add }).click();
-  await expect(page.getByText(copy.fwRule.saved).first()).toBeVisible(SLOW);
   await expect(dialog).toHaveCount(0);
+  await saveDraft(page);
 }
 
 /**
@@ -368,43 +393,28 @@ async function throughFirewallFlow(page: Page) {
 /** The number of IPv4 rules, once the list (or its empty state) is shown. */
 async function ruleCount(page: Page): Promise<number> {
   await expect(
-    rulesTable(page).or(page.getByText(copy.firewall.none)),
+    rulesTable(page).or(page.getByText(copy.firewall.empty)),
   ).toBeVisible(SLOW);
   return (await rulesTable(page).isVisible())
-    ? (await rulesTable(page).getByRole("row").count()) - 1
+    ? await ruleRows(page).count()
     : 0;
 }
 
-/** Delete rule `n`, the last; through the review when the page says it needs one. */
-async function deleteRule(page: Page, n: number) {
-  await page.getByRole("button", { name: `Delete rule ${String(n)}` }).click();
-  const dialog = page.getByRole("alertdialog", {
-    name: `Delete rule ${String(n)}?`,
-  });
-  const remove = dialog.getByRole("button", {
-    name: "Delete rule",
-    exact: true,
-  });
-  const review = dialog.getByRole("button", { name: copy.netChange.review });
-  await expect(remove.or(review)).toBeVisible(SLOW);
-  if (await review.isVisible()) {
-    await review.click();
-    await throughFirewallFlow(page);
-    return;
-  }
-  await expect(remove).not.toHaveAttribute("aria-disabled", "true");
-  await remove.click();
-  await expect(page.getByText(/^Rule \d+ is deleted\./).first()).toBeVisible(
-    SLOW,
-  );
-}
-
-/** Delete every rule of the IPv4 list from the bottom, then apply what went to the band. */
+/**
+ * Delete every rule of the IPv4 list in one draft, from the bottom, save it (through the review when
+ * the bar asks for one), then apply what went to the band.
+ */
 async function deleteEveryRule(page: Page) {
   await openFirewall(page);
-  for (let n = await ruleCount(page); n > 0; n = await ruleCount(page)) {
-    await deleteRule(page, n);
-    await expect.poll(() => ruleCount(page), SLOW).toBeLessThan(n);
+  const count = await ruleCount(page);
+  for (let n = count; n > 0; n -= 1) {
+    await page
+      .getByRole("button", { name: `Delete rule ${String(n)}` })
+      .click();
+  }
+  if (count > 0) {
+    await saveDraft(page);
+    await expect.poll(() => ruleCount(page), SLOW).toBe(0);
   }
   if (await band(page).isVisible()) {
     await applyPending(page);
@@ -899,32 +909,25 @@ test.describe.serial("network on the VM", () => {
     const seen = watch(page);
     await signIn(page, vm.admin);
     await openFirewall(page);
-    await expect(page.getByText(copy.firewall.none)).toBeVisible();
+    await expect(page.getByText(copy.firewall.empty)).toBeVisible();
 
     const pagePort = vm.origin.startsWith("https:") ? 443 : 80;
     const otherWebPort = pagePort === 443 ? 80 : 443;
     await allowPort(page, 22, false);
     await allowPort(page, otherWebPort, true);
     await allowPort(page, pagePort, true);
-    await expect(rulesTable(page).getByRole("row")).toHaveCount(4, SLOW);
-    await expect(rulesTable(page).getByRole("row").nth(1)).toContainText(
-      String(pagePort),
-    );
-    await expect(page.getByText(copy.firewall.pageLetIn)).toBeVisible();
+    await expect(ruleRows(page)).toHaveCount(3, SLOW);
+    await expect(ruleRows(page).first()).toContainText(String(pagePort));
+    await expect(page.getByText(copy.firewall.answer.letIn)).toBeVisible();
 
     await page.getByRole("button", { name: copy.firewall.blockRest }).click();
     const block = page.getByRole("alertdialog", {
       name: "Block all other incoming traffic",
     });
-    const add = block.getByRole("button", { name: "Add the three rules" });
-    const review = block.getByRole("button", { name: copy.netChange.review });
-    await expect(add.or(review)).toBeVisible(SLOW);
-    if (await review.isVisible()) {
-      await review.click();
-      await throughFirewallFlow(page);
-    } else {
-      await add.click();
-      await expect(rulesTable(page).getByRole("row")).toHaveCount(7, SLOW);
+    await block.getByRole("button", { name: "Add the three rules" }).click();
+    await expect(ruleRows(page)).toHaveCount(6, SLOW);
+    await saveDraft(page);
+    if (await band(page).isVisible()) {
       await applyPending(page);
     }
     expect(seen.calls).toContain("Config.applyChangesBg");
@@ -932,13 +935,13 @@ test.describe.serial("network on the VM", () => {
     // The page still loads and reads, under the rules.
     await page.reload();
     await openFirewall(page);
-    await expect(rulesTable(page).getByRole("row")).toHaveCount(7, SLOW);
-    await expect(page.getByText(copy.firewall.pageLetIn)).toBeVisible();
+    await expect(ruleRows(page)).toHaveCount(6, SLOW);
+    await expect(page.getByText(copy.firewall.answer.letIn)).toBeVisible();
 
     await deleteEveryRule(page);
     await page.reload();
     await openFirewall(page);
-    await expect(page.getByText(copy.firewall.none)).toBeVisible(SLOW);
+    await expect(page.getByText(copy.firewall.empty)).toBeVisible(SLOW);
     const rules = await reply(seen, "Iptables.getRules");
     expect(rows(rules)).toHaveLength(0);
   });
