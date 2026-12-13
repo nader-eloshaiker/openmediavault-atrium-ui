@@ -7408,6 +7408,36 @@
       "drop": "The client gets no reply and waits for a timeout.",
       "log": "Write it to the system log and check the next rule.",
       "count": "Count it and check the next rule."
+    },
+    "save": {
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "changed": "Changed: {{list}}.",
+      "field": {
+        "ipv4": "IPv4",
+        "ipv4Address": "IPv4 address",
+        "ipv4Gateway": "IPv4 gateway",
+        "ipv6": "IPv6",
+        "ipv6Address": "IPv6 address",
+        "ipv6Gateway": "IPv6 gateway",
+        "dns": "DNS servers",
+        "search": "Search domains",
+        "mtu": "MTU",
+        "wol": "Wake-on-LAN",
+        "mac": "MAC address",
+        "metric": "Route metric",
+        "comment": "Comment",
+        "port": "Port",
+        "ssid": "SSID",
+        "security": "Security",
+        "band": "Band",
+        "hidden": "Hidden network",
+        "slaves": "Ports",
+        "mode": "Mode",
+        "primary": "Primary port",
+        "vlan": "VLAN",
+        "password": "Wi-Fi password"
+      }
     }
   },
   "netChange": {
@@ -7955,17 +7985,31 @@
       "timingText": "Checks links every {{miimon}} ms. Waits {{updelay}} ms to use a returned port and {{downdelay}} ms to drop a failed one.",
       "unhandled": "Set in the classic interface; not shown here."
     },
-    "change": "Change settings",
     "notSetUp": "This port has no settings in openmediavault and no address.",
     "setUp": "Set up this port…",
     "unmanaged": "This page uses this port. It is set up elsewhere and changes here leave it as it is.",
     "member": "This port is part of <parent></parent> and uses its settings.",
     "memberBridge": "This interface is part of <parent></parent> and uses its settings.",
-    "find": "Find this port",
+    "find": "Blink its LED",
     "blinkOpen": "Blink its LED…",
     "loadNowFailed": "Cannot read the state of <iface></iface>.",
     "loadSettingsFailed": "Cannot read the settings of <iface></iface>.",
-    "classicLink": "Interfaces in the classic interface"
+    "classicLink": "Interfaces in the classic interface",
+    "nowValue": "Now: {{value}}",
+    "reviewDialog": "Review the change",
+    "path": {
+      "others": "Other computers",
+      "noLink": "No link",
+      "now": "Now",
+      "after": "After",
+      "labelThis": "This browser reaches {{host}} through {{iface}}.",
+      "labelOther": "Other computers reach {{host}} through {{iface}}."
+    },
+    "nowLine": {
+      "copy": "Copy the {{what}} of {{iface}}",
+      "on": "on"
+    },
+    "findLine": "Find the port on the back of the NAS."
   },
   "ifaceBlink": {
     "title": "Blink the LED of <iface></iface>",

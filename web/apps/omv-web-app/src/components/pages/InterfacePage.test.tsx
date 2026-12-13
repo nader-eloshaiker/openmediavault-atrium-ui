@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // An interface's page (phase 5 network design 4, 10) through the whole app on MSW, with the network
 // mock's stories: the route refusing an invalid name without a call (D3, UI-4) and a name the NAS
-// does not have; Now from getInformation; Settings with "In use now" where it differs; "Not set up
+// does not have; the header (status, "This page uses it", the path picture, what it uses now from
+// getInformation); the settings form open in place, with its save bar; "Not set up
 // here" with the port handed over in memory; the plain line for this page's port without settings
 // (VM fact 18.2 #7); members; the refusals of 10.1; the destructive confirmation and what follows it;
 // the change flow when the page cannot tell its interface; the states of 4.3; no Wi-Fi password
@@ -29,6 +30,16 @@ async function page(scenario: ScenarioName, iface: string, answers = {}) {
 }
 
 const region = (name: string) => screen.findByRole("region", { name });
+/** The settings form, open in place once the stored settings are read (redesign-network 4). */
+const form = async () => {
+  const settings = await region("Settings");
+  await within(settings).findByRole(
+    "group",
+    { name: "IPv4" },
+    { timeout: 3000 },
+  );
+  return settings;
+};
 
 describe("14.2: the route", () => {
   it("refuses a name that is not a kernel interface name, without a call about it", async () => {
@@ -66,30 +77,43 @@ describe("14.2: the route", () => {
 });
 
 describe("4.2: this page's port", () => {
-  it("shows what it does now and how it is set up, and refuses to remove its settings", async () => {
+  it("says what it does now, shows its settings open, and refuses to remove them", async () => {
     await page("networkTwo", "enp2s0");
     expect(
       await screen.findByRole("heading", { level: 1, name: /Ethernet/u }),
     ).toHaveTextContent("enp2s0Ethernet");
-    expect(screen.getByText(/^This page uses this interface/u)).toBeVisible();
+    expect(screen.getByText("This page uses it")).toBeVisible();
+    expect(
+      screen.getByRole("img", {
+        name: /^This browser reaches .+ through enp2s0\.$/u,
+      }),
+    ).toBeVisible();
     const now = await region("Now");
-    await within(now).findByText("Up");
-    expect(now).toHaveTextContent("Connected at 1 Gbit/s");
+    await within(now).findByText("192.0.2.10/24");
+    expect(screen.getByText("Connected at 1 Gbit/s")).toBeVisible();
     expect(now).toHaveTextContent("IPv4 address192.0.2.10/24");
     expect(now).toHaveTextContent("Gateway192.0.2.1");
     expect(now).toHaveTextContent("MAC address00:00:5e:00:53:01");
     expect(now).toHaveTextContent("MTU1500");
-    expect(now).toHaveTextContent("Speed1 Gbit/s");
-    const settings = await region("Settings");
-    expect(settings).toHaveTextContent("IPv4Static192.0.2.10/24");
-    expect(settings).toHaveTextContent("Gateway192.0.2.1");
-    expect(settings).toHaveTextContent("IPv6Off");
-    expect(settings).toHaveTextContent("MTUDefault");
-    expect(settings).toHaveTextContent("Wake-on-LANOff");
-    expect(within(settings).queryByText("Not applied")).toBeNull();
+    const settings = await form();
+    const ipv4 = within(settings).getByRole("group", { name: "IPv4" });
+    expect(within(ipv4).getByRole("radio", { name: /^Static/u })).toBeChecked();
+    expect(within(ipv4).getByRole("textbox", { name: "Address" })).toHaveValue(
+      "192.0.2.10",
+    );
     expect(
-      within(settings).getByRole("button", { name: "Change settings" }),
-    ).toBeVisible();
+      within(within(settings).getByRole("group", { name: "IPv6" })).getByRole(
+        "radio",
+        { name: /^Off/u },
+      ),
+    ).toBeChecked();
+    // Edited in place: no Change button, no save bar until something changes.
+    expect(
+      screen.queryByRole("button", { name: "Change settings" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
       "This page uses enp2s0. Removing its settings cuts this page off. Connect through another interface first. Then change enp2s0.",
@@ -107,19 +131,17 @@ describe("4.2: this page's port", () => {
     expect(info?.params).toEqual({ devicename: "enp2s0" });
   });
 
-  it("opens the form in place of the settings card", async () => {
+  it("counts a change in the save bar, and keeps the remove card in view", async () => {
     const { user } = await page("networkTwo", "enp2s0");
-    const settings = await region("Settings");
-    await user.click(
-      within(settings).getByRole("button", { name: "Change settings" }),
+    const settings = await form();
+    await user.type(
+      within(settings).getByRole("textbox", { name: "DNS servers" }),
+      "192.0.2.53",
     );
-    expect(
-      screen.queryByRole("button", { name: "Change settings" }),
-    ).toBeNull();
-    // The removal card steps aside while the form is open.
-    expect(
-      screen.queryByRole("region", { name: "Remove its settings" }),
-    ).toBeNull();
+    const bar = screen.getByRole("region", { name: "Changes not saved" });
+    expect(bar).toHaveTextContent("1 change not saved");
+    expect(bar).toHaveTextContent("Changed: DNS servers.");
+    expect(await region("Remove its settings")).toBeVisible();
   });
 });
 
@@ -160,16 +182,16 @@ describe("4.2: layers", () => {
   it("lists a bond's ports and refuses to remove a bond under this page's VLAN", async () => {
     await page("networkLayers", "bond0");
     const now = await region("Now");
-    await within(now).findByText("Ports");
+    await within(now).findByText("Ports", {}, { timeout: 3000 });
     expect(within(now).getByRole("link", { name: "enp3s0" })).toHaveAttribute(
       "href",
       "/ui/network/interfaces/enp3s0",
     );
     expect(within(now).getByRole("link", { name: "enp26s0" })).toBeVisible();
-    const settings = await region("Settings");
-    expect(settings).toHaveTextContent("ModeActive-backup (failover)");
-    expect(settings).toHaveTextContent("Primary portenp3s0");
-    expect(settings).toHaveTextContent("Checks links every 100 ms");
+    await form();
+    expect(
+      screen.getByRole("radio", { name: /^Active-backup/u }),
+    ).toBeChecked();
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
       "This page uses bond0.10 on top of bond0.",
@@ -198,9 +220,10 @@ describe("4.2: layers", () => {
   it("shows a VLAN's ID and what it runs on", async () => {
     await page("networkLayers", "bond0.10");
     const now = await region("Now");
-    expect(await within(now).findByText(/VLAN ID/u)).toHaveTextContent(
-      "VLAN ID 10 on bond0",
-    );
+    expect(
+      await within(now).findByText("VLAN", {}, { timeout: 3000 }),
+    ).toBeVisible();
+    expect(now).toHaveTextContent(/VLAN\s*10\s*on\s*bond0/u);
   });
 
   it("refuses to remove an interface a VLAN runs on, with a link to the VLAN", async () => {
@@ -307,13 +330,16 @@ describe("10.2: removing an interface's settings", () => {
 });
 
 describe("4.2: settings that differ from what is in use", () => {
-  it("shows In use now with the pending mark", async () => {
+  it("shows what is in use in the header and the saved settings, not applied, in the form", async () => {
     await page("networkPending", "enp3s0");
-    const settings = await region("Settings");
+    const now = await region("Now");
     expect(
-      await within(settings).findByText(/^In use now:/u),
-    ).toHaveTextContent("In use now: 203.0.113.10/24");
-    expect(settings).toHaveTextContent("IPv4Static203.0.113.11/24");
+      await within(now).findByText("203.0.113.10/24", {}, { timeout: 3000 }),
+    ).toBeVisible();
+    const settings = await form();
+    expect(
+      within(settings).getByRole("textbox", { name: "Address" }),
+    ).toHaveValue("203.0.113.11");
     expect(within(settings).getAllByText("Not applied").length).toBeGreaterThan(
       0,
     );
@@ -321,39 +347,46 @@ describe("4.2: settings that differ from what is in use", () => {
 });
 
 describe("4.3: states", () => {
-  it("when the settings cannot be read: the message, and Change and Remove unavailable", async () => {
+  it("when the settings cannot be read: the message, no form, and Remove unavailable", async () => {
     await page("networkReadFailsList", "enp2s0");
     expect(
       await screen.findByText(/Cannot read the settings of/u),
     ).toHaveTextContent("Cannot read the settings of enp2s0.");
-    expect(
-      screen.getByRole("button", { name: "Change settings" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("group", { name: "IPv4" })).toBeNull();
     expect(
       screen.getByRole("button", { name: "Remove settings…" }),
     ).toHaveAttribute("aria-disabled", "true");
-    // Now is still shown.
-    expect(await within(await region("Now")).findByText("Up")).toBeVisible();
+    // What it uses now is still shown.
+    expect(
+      await within(await region("Now")).findByText("192.0.2.10/24"),
+    ).toBeVisible();
   });
 
-  it("when what it does now cannot be read: the message in Now, and Settings still shown", async () => {
+  it("when what it does now cannot be read: the message under the status, and the settings still read", async () => {
     await page("networkReadFailsInterface", "enp2s0");
     expect(
       await screen.findByText(/Cannot read the state of/u),
     ).toHaveTextContent("Cannot read the state of enp2s0.");
     expect(screen.getByText(/Cannot open netlink socket/u)).toBeVisible();
-    expect(await region("Settings")).toHaveTextContent("Static");
+    // The form reads the settings again; that read fails in this story too, with Try again.
+    const settings = await region("Settings");
+    expect(
+      await within(settings).findByText(/Cannot read the settings of/u),
+    ).toBeVisible();
+    expect(
+      within(settings).getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
   });
 });
 
 describe("Wi-Fi", () => {
   it("says the password is set, and the password is nowhere in the page or the caches", async () => {
     const { app } = await page("networkWifi", "wlp3s0");
-    const settings = await region("Settings");
-    expect(settings).toHaveTextContent("SSIDEXAMPLE-NETWORK");
-    expect(settings).toHaveTextContent("SecurityWPA2-Personal");
-    expect(settings).toHaveTextContent("Wi-Fi passwordSet");
-    expect(settings).toHaveTextContent("FrequencyAutomatic");
+    const settings = await form();
+    expect(within(settings).getByRole("textbox", { name: "SSID" })).toHaveValue(
+      "EXAMPLE-NETWORK",
+    );
+    expect(settings).toHaveTextContent("Password: Set");
     // Find this port is for network ports only.
     expect(screen.queryByRole("button", { name: "Blink its LED…" })).toBeNull();
     expect(markupOf()).not.toContain(EXAMPLE_PASSWORD);
@@ -371,8 +404,14 @@ describe("Wi-Fi", () => {
 describe("hostile values", () => {
   it("renders a note and names from the NAS as inert text", async () => {
     await page("networkHostile", "enx00005e005301");
-    const settings = await region("Settings");
-    expect(settings).toHaveTextContent(/<img src=x onerror="alert\(1\)">/u);
+    const settings = await form();
+    expect(
+      (
+        within(settings).getByRole("textbox", {
+          name: /^Note/u,
+        }) as HTMLInputElement
+      ).value,
+    ).toContain('<img src=x onerror="alert(1)">');
     expect(document.querySelector("img")).toBeNull();
     expect(document.querySelector("script")).toBeNull();
   });

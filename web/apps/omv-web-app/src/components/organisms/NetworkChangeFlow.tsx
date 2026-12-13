@@ -127,6 +127,11 @@ export interface NetworkChange {
   hostname: string;
   /** The new name typed on the name page (a link in the moved and recovery cards, P7). */
   newName?: string;
+  /**
+   * The path picture Now and After (redesign-network 1.2, 2.4), the cable cut where the change will
+   * lose this page: at the head of the summary, before the values.
+   */
+  picture?: ReactNode;
 }
 
 const Value = ({ value }: { value: string }) => (
@@ -1034,6 +1039,7 @@ function Summary({
         />
       </h2>
       <NetworkConnectionLine connection={connection} />
+      {change.picture ?? null}
       <NowAfterTable
         rows={change.rows}
         labels={{

@@ -166,6 +166,7 @@ export function IfaceRemoveSection({
   hostname,
   onReview,
   onRemoved,
+  onWriting,
 }: {
   settings: IfaceSettings;
   /** What the interface uses now, when it is there. */
@@ -180,6 +181,11 @@ export function IfaceRemoveSection({
   onReview: (change: NetworkChange) => void;
   /** The settings are removed (saved to the band). */
   onRemoved: (settings: IfaceSettings) => void;
+  /**
+   * The removal is being written (true) or failed (false): the page puts its settings form away
+   * meanwhile, so it does not read the settings that are going.
+   */
+  onWriting?: (writing: boolean) => void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -293,6 +299,7 @@ export function IfaceRemoveSection({
         onReview(flowChange(fresh, now));
         return;
       }
+      onWriting?.(true);
       await api.deleteInterface({ uuid: fresh.uuid, devicename: name }, now);
       setOpen(false);
       toast.show({
@@ -305,6 +312,7 @@ export function IfaceRemoveSection({
       });
       onRemoved(settings);
     } catch (failure) {
+      onWriting?.(false);
       setError(isRpcError(failure) ? failure.message : t("ifaceDelete.failed"));
     } finally {
       endAction(object);

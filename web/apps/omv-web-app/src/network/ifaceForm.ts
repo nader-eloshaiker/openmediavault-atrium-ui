@@ -852,3 +852,68 @@ export function summaryRows(input: {
   }
   return rows;
 }
+
+/** What the save bar names for each part of the draft (redesign-network 2.4). */
+const CHANGE_LABEL = {
+  method: "network.save.field.ipv4",
+  address: "network.save.field.ipv4Address",
+  size: "network.save.field.ipv4Address",
+  gateway: "network.save.field.ipv4Gateway",
+  method6: "network.save.field.ipv6",
+  address6: "network.save.field.ipv6Address",
+  prefix6: "network.save.field.ipv6Address",
+  gateway6: "network.save.field.ipv6Gateway",
+  dnsnameservers: "network.save.field.dns",
+  dnssearch: "network.save.field.search",
+  mtu: "network.save.field.mtu",
+  mtuChoice: "network.save.field.mtu",
+  wol: "network.save.field.wol",
+  altmacaddress: "network.save.field.mac",
+  routemetric: "network.save.field.metric",
+  routemetric6: "network.save.field.metric",
+  comment: "network.save.field.comment",
+  port: "network.save.field.port",
+  wpassid: "network.save.field.ssid",
+  keymanagement: "network.save.field.security",
+  band: "network.save.field.band",
+  hidden: "network.save.field.hidden",
+  slaves: "network.save.field.slaves",
+  bondmode: "network.save.field.mode",
+  bondprimary: "network.save.field.primary",
+  vlanrawdevice: "network.save.field.vlan",
+  vlanid: "network.save.field.vlan",
+} as const;
+
+export type ChangeLabel = (typeof CHANGE_LABEL)[keyof typeof CHANGE_LABEL];
+
+/**
+ * The parts of a draft that differ from the stored settings' draft, as the save bar names them, each
+ * once, in the form's order. Text is compared as typed, trimmed; lists in their order.
+ */
+export function draftChanges(
+  was: IfaceFormDraft,
+  now: IfaceFormDraft,
+): ChangeLabel[] {
+  const same = (a: unknown, b: unknown) =>
+    typeof a === "string" && typeof b === "string"
+      ? a.trim() === b.trim()
+      : JSON.stringify(a) === JSON.stringify(b);
+  const out: ChangeLabel[] = [];
+  const add = (key: keyof typeof CHANGE_LABEL) => {
+    const label = CHANGE_LABEL[key];
+    if (!out.includes(label)) {
+      out.push(label);
+    }
+  };
+  for (const key of Object.keys(now.address) as (keyof typeof now.address)[]) {
+    if (key in CHANGE_LABEL && !same(was.address[key], now.address[key])) {
+      add(key as keyof typeof CHANGE_LABEL);
+    }
+  }
+  for (const key of Object.keys(now) as (keyof IfaceFormDraft)[]) {
+    if (key !== "address" && key in CHANGE_LABEL && !same(was[key], now[key])) {
+      add(key as keyof typeof CHANGE_LABEL);
+    }
+  }
+  return out;
+}

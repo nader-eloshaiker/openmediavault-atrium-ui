@@ -160,4 +160,28 @@ describe("FlowPicture", () => {
     expect(there).not.toHaveAttribute("transform");
     expect(back).toHaveAttribute("transform", "matrix(-1 0 0 1 10 0)");
   });
+
+  it("cuts, doubts, pauses or loosens a join, with no packets on it", () => {
+    const three = [
+      { id: "pc", icon: <svg />, name: "This browser" },
+      { id: "port", icon: <svg />, name: "enp2s0", current: true },
+      { id: "nas", icon: <svg />, name: "nas", sub: "192.0.2.20" },
+    ];
+    const { container } = render(
+      <FlowPicture steps={three} label="Path" live joinStates={["cut"]} />,
+    );
+    const [first, second] = parts(container, "join");
+    expect(first).toHaveAttribute("data-state", "cut");
+    expect(first?.querySelector('[data-part="cut"]')).not.toBeNull();
+    expect(first?.querySelector('[data-part="packet"]')).toBeNull();
+    expect(second?.querySelector('[data-part="packet"]')).not.toBeNull();
+    expect(screen.getByText("192.0.2.20")).toHaveAttribute("data-part", "sub");
+  });
+
+  it("leaves the far plug off a loose cable", () => {
+    const { container } = render(
+      <FlowPicture steps={steps} label="No link" joinStates={["loose"]} />,
+    );
+    expect(parts(container, "plug")).toHaveLength(1);
+  });
 });

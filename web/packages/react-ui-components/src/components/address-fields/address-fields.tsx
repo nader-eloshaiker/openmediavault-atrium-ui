@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { ChoiceCard, ChoiceCards } from "../choice-cards/choice-cards";
 import {
   Field,
   FieldControl,
@@ -10,10 +11,6 @@ import {
   FieldRequired,
 } from "../field/field";
 import { InlineAlert } from "../inline-alert/inline-alert";
-import {
-  RadioGroupField,
-  RadioOption,
-} from "../radio-group-field/radio-group-field";
 import { TextareaField } from "../textarea-field/textarea-field";
 
 /** How the NAS gets its IPv4 address: from the router, a fixed one, or none (design 0.1). */
@@ -137,6 +134,11 @@ interface AddressFieldsProps {
    */
   familyNotes?: { ipv4?: React.ReactNode; ipv6?: React.ReactNode };
   /**
+   * The value in use under a field whose value differs from it (redesign-network 2.3): "Now:
+   * 192.0.2.10", so old and new stand side by side. Only for the fields given.
+   */
+  now?: Partial<Record<AddressFieldKey, React.ReactNode>>;
+  /**
    * Unavailable: every control stays focusable and says so (`aria-disabled`), with `disabledReason`
    * shown once above the fieldsets and given as every control's description. Nothing can be changed.
    */
@@ -153,6 +155,8 @@ interface AddressInputProps {
   hint?: React.ReactNode;
   /** A line under the hint, before the error: the network-size readout. */
   readout?: React.ReactNode;
+  /** The value in use, when the field's value differs from it: "Now: 192.0.2.10". */
+  now?: React.ReactNode;
   error?: React.ReactNode;
   value: string;
   onValueChange: (value: string) => void;
@@ -171,6 +175,7 @@ function AddressInput({
   placeholder,
   hint,
   readout,
+  now,
   error,
   value,
   onValueChange,
@@ -218,6 +223,15 @@ function AddressInput({
           className="text-foreground tabular-nums [overflow-wrap:anywhere]"
         >
           {readout}
+        </FieldHint>
+      ) : null}
+      {now ? (
+        <FieldHint
+          visible
+          data-slot="address-now"
+          className="text-caption [overflow-wrap:anywhere]"
+        >
+          {now}
         </FieldHint>
       ) : null}
       {error ? <FieldError>{error}</FieldError> : null}
@@ -270,6 +284,7 @@ function AddressFields({
   errors = {},
   sizeReadout,
   familyNotes = {},
+  now = {},
   disabled = false,
   disabledReason,
   className,
@@ -310,31 +325,40 @@ function AddressFields({
       <fieldset data-slot="address-fields-ipv4" className={fieldsetClass}>
         <legend className={legendClass}>{labels.ipv4.legend}</legend>
         <div className="flex flex-col gap-2">
-          <RadioGroupField
-            legend={labels.ipv4.how}
-            value={value.ipv4.method}
-            onValueChange={(next) => {
-              if (IPV4_METHODS.includes(next as Ipv4Method)) {
-                set4({ method: next as Ipv4Method });
-              }
-            }}
-            error={errors["ipv4.method"]}
-            disabled={disabled}
-            focusableWhenDisabled
+          <span
+            id={`${note4Id}-how`}
+            className="text-sm font-medium text-foreground"
+          >
+            {labels.ipv4.how}
+          </span>
+          <ChoiceCards<Ipv4Method>
+            aria-labelledby={`${note4Id}-how`}
             aria-describedby={describe(
               reason,
               familyNotes.ipv4 !== undefined && note4Id,
             )}
+            invalid={errors["ipv4.method"] ? true : undefined}
+            value={value.ipv4.method}
+            onValueChange={(next) => {
+              if (!disabled && IPV4_METHODS.includes(next)) {
+                set4({ method: next });
+              }
+            }}
           >
             {IPV4_METHODS.map((method) => (
-              <RadioOption
+              <ChoiceCard
                 key={method}
                 value={method}
-                label={labels.ipv4.methods[method].label}
-                hint={labels.ipv4.methods[method].hint}
+                title={labels.ipv4.methods[method].label}
+                line={labels.ipv4.methods[method].hint}
               />
             ))}
-          </RadioGroupField>
+          </ChoiceCards>
+          {errors["ipv4.method"] ? (
+            <p className="text-sm text-critical-label">
+              {errors["ipv4.method"]}
+            </p>
+          ) : null}
           <FamilyNote id={note4Id} note={familyNotes.ipv4} />
         </div>
         {value.ipv4.method === "static" ? (
@@ -345,6 +369,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv4.address"
+              now={now["ipv4.address"]}
               label={labels.ipv4.address}
               placeholder={labels.ipv4.addressPlaceholder}
               error={errors["ipv4.address"]}
@@ -354,6 +379,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv4.size"
+              now={now["ipv4.size"]}
               label={labels.ipv4.size}
               placeholder={labels.ipv4.sizePlaceholder}
               readout={sizeReadout}
@@ -364,6 +390,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv4.router"
+              now={now["ipv4.router"]}
               label={labels.ipv4.router}
               optional={labels.optional}
               placeholder={labels.ipv4.routerPlaceholder}
@@ -384,31 +411,40 @@ function AddressFields({
       <fieldset data-slot="address-fields-ipv6" className={fieldsetClass}>
         <legend className={legendClass}>{labels.ipv6.legend}</legend>
         <div className="flex flex-col gap-2">
-          <RadioGroupField
-            legend={labels.ipv6.how}
-            value={value.ipv6.method}
-            onValueChange={(next) => {
-              if (IPV6_METHODS.includes(next as Ipv6Method)) {
-                set6({ method: next as Ipv6Method });
-              }
-            }}
-            error={errors["ipv6.method"]}
-            disabled={disabled}
-            focusableWhenDisabled
+          <span
+            id={`${note6Id}-how`}
+            className="text-sm font-medium text-foreground"
+          >
+            {labels.ipv6.how}
+          </span>
+          <ChoiceCards<Ipv6Method>
+            aria-labelledby={`${note6Id}-how`}
             aria-describedby={describe(
               reason,
               familyNotes.ipv6 !== undefined && note6Id,
             )}
+            invalid={errors["ipv6.method"] ? true : undefined}
+            value={value.ipv6.method}
+            onValueChange={(next) => {
+              if (!disabled && IPV6_METHODS.includes(next)) {
+                set6({ method: next });
+              }
+            }}
           >
             {IPV6_METHODS.map((method) => (
-              <RadioOption
+              <ChoiceCard
                 key={method}
                 value={method}
-                label={labels.ipv6.methods[method].label}
-                hint={labels.ipv6.methods[method].hint}
+                title={labels.ipv6.methods[method].label}
+                line={labels.ipv6.methods[method].hint}
               />
             ))}
-          </RadioGroupField>
+          </ChoiceCards>
+          {errors["ipv6.method"] ? (
+            <p className="text-sm text-critical-label">
+              {errors["ipv6.method"]}
+            </p>
+          ) : null}
           <FamilyNote id={note6Id} note={familyNotes.ipv6} />
         </div>
         {value.ipv6.method === "static" ? (
@@ -419,6 +455,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv6.address"
+              now={now["ipv6.address"]}
               label={labels.ipv6.address}
               placeholder={labels.ipv6.addressPlaceholder}
               error={errors["ipv6.address"]}
@@ -428,6 +465,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv6.prefix"
+              now={now["ipv6.prefix"]}
               label={labels.ipv6.prefix}
               hint={labels.ipv6.prefixHint}
               error={errors["ipv6.prefix"]}
@@ -438,6 +476,7 @@ function AddressFields({
             <AddressInput
               {...common}
               fieldKey="ipv6.router"
+              now={now["ipv6.router"]}
               label={labels.ipv6.router}
               optional={labels.optional}
               placeholder={labels.ipv6.routerPlaceholder}

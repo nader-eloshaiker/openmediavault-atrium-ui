@@ -212,11 +212,8 @@ test.describe("this page's own port", () => {
     test.setTimeout(120_000);
     const calls = await signInWith(page, rpc, "networkTwo");
     await page.goto("/ui/network/interfaces/enp2s0");
-    await press(
-      page
-        .getByRole("region", { name: "Settings", exact: true })
-        .getByRole("button", { name: "Change settings" }),
-    );
+    // The settings are edited in place: no Change button (redesign-network 4).
+    await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(LONG);
     const v4 = page.getByRole("group", { name: "IPv4" });
     const address = v4.getByRole("textbox", { name: "Address", exact: true });
     await expect(address).toHaveValue("192.0.2.10", LONG);
@@ -269,18 +266,17 @@ test.describe("this page's own port", () => {
     test.setTimeout(90_000);
     await signInWith(page, rpc, "networkTwo");
     await page.goto("/ui/network/interfaces/enp2s0");
-    await press(
-      page
-        .getByRole("region", { name: "Settings", exact: true })
-        .getByRole("button", { name: "Change settings" }),
-    );
+    // The settings are edited in place: no Change button (redesign-network 4).
+    await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(LONG);
     const v4 = page.getByRole("group", { name: "IPv4" });
     await tick(v4.getByRole("radio", { name: /^DHCP$/ }));
     await press(page.getByRole("button", { name: copy.netChange.review }));
     await expect(
       page.getByRole("heading", { name: /^Review the change to/ }),
     ).toBeVisible(LONG);
-    await expect(page.getByText(copy.netChange.effect.automatic)).toBeVisible();
+    await expect(
+      page.getByRole("dialog").getByText(copy.netChange.effect.automatic),
+    ).toBeVisible();
     await type(
       page.getByRole("textbox", {
         name: "Type the interface's name to confirm: enp2s0",
@@ -767,11 +763,8 @@ test.describe("at 320 px", () => {
     });
 
     await page.goto("/ui/network/interfaces/enp2s0");
-    await press(
-      page
-        .getByRole("region", { name: "Settings", exact: true })
-        .getByRole("button", { name: "Change settings" }),
-    );
+    // The settings are edited in place: no Change button (redesign-network 4).
+    await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(LONG);
     await tick(
       page
         .getByRole("group", { name: "IPv4" })
