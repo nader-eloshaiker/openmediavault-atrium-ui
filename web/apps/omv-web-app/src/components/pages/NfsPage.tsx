@@ -34,7 +34,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Network } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { useConnection } from "../../hooks/useNetworkReads.ts";
@@ -73,6 +73,7 @@ import {
   lastOfFolder,
   nextAddedKey,
   nfsDraftEmpty,
+  nfsDraftGone,
   nfsGroups,
   nfsPageChanges,
   nfsPageProblems,
@@ -80,6 +81,7 @@ import {
   nfsPageSteps,
   REFUSAL_KEY,
   sharedNames,
+  withoutNfsEntries,
   type NfsAddedEntry,
   type NfsPageDraft,
   type NfsPageProblem,
@@ -231,6 +233,21 @@ function NfsView({
   const foldersFailed = folders.isError && folderRows === undefined;
   const home = homeNetwork(network.connection, network.devices);
   const stable = shareRows ?? [];
+
+  // An entry the draft removes or changes, deleted in another place: taken out of the draft and said,
+  // so the bar does not close without a word. Not while a save runs: its own deletions are read back
+  // before the draft lets go of them.
+  const running = save.flow.kind === "running";
+  useEffect(() => {
+    if (shareRows === undefined || running) {
+      return;
+    }
+    const gone = nfsDraftGone(draft, shareRows);
+    if (gone.length > 0) {
+      setDraft((d) => withoutNfsEntries(d, gone));
+      toast.show({ title: t("nfs.save.err.changed") });
+    }
+  }, [shareRows, draft, running, setDraft, toast, t]);
 
   const changes = nfsPageChanges(stored, stable, draft);
   const enable = changes.enable ?? stored.enable;

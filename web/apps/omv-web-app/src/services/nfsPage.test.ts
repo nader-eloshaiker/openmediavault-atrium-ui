@@ -15,6 +15,7 @@ import {
   lastOfFolder,
   nextAddedKey,
   nfsDraftEmpty,
+  nfsDraftGone,
   nfsFolderChoices,
   nfsGroups,
   nfsPageChanges,
@@ -22,6 +23,7 @@ import {
   nfsPageRecheck,
   nfsPageSteps,
   sharedNames,
+  withoutNfsEntries,
   type NfsAddedEntry,
   type NfsPageDraft,
 } from "./nfsPage.ts";
@@ -349,5 +351,29 @@ describe("the save (2.4, 0.10, 0.11)", () => {
     expect(
       nfsPageRecheck(steps, { ...fresh, shares: [ONE] as NfsShare[] }),
     ).toMatchObject({ kind: "added", key: "new-1" });
+  });
+});
+
+describe("an entry deleted in another place", () => {
+  const kept = nfsEntry(1, "folder-1", "Photos", { uuid: "kept" });
+  const draft = {
+    ...EMPTY_NFS_DRAFT,
+    enable: true,
+    removed: ["gone-1", "kept"],
+    access: { "gone-2": "ro" as const, kept: "rw" as const },
+  };
+
+  it("is found among the draft's removals and changes, once each", () => {
+    expect(nfsDraftGone(draft, [kept])).toEqual(["gone-1", "gone-2"]);
+    expect(nfsDraftGone(EMPTY_NFS_DRAFT, [])).toEqual([]);
+  });
+
+  it("leaves the draft, and nothing else does", () => {
+    expect(withoutNfsEntries(draft, ["gone-1", "gone-2"])).toEqual({
+      ...EMPTY_NFS_DRAFT,
+      enable: true,
+      removed: ["kept"],
+      access: { kept: "rw" },
+    });
   });
 });

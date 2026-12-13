@@ -234,7 +234,7 @@ test("a folder's access is counted by the save bar, written after a fresh read, 
         level: 2,
         name: copy.sharedFolder.page.who.title,
       })
-      .locator(".."),
+      .locator("xpath=ancestor::section[1]"),
   ).toContainText(copy.sharedFolder.page.reach.notApplied, LONG);
   await expect(
     sam.getByRole("radio", { name: copy.shareWho.rw, exact: true }),
@@ -509,9 +509,6 @@ test("adds a shared folder from its four questions, to its result", async ({
     within(copy.addShare.sum.rw, { who: "alex" }),
   );
   await expect(summary).toContainText(copy.addShare.sum.smbOn);
-  await expect(summary).toContainText(
-    within(copy.addShare.sum.when, { button: "Create Photos" }),
-  );
   expect(calls).not.toContain("ShareMgmt.set");
 
   await page.getByRole("button", { name: /^Create Photos/ }).click();

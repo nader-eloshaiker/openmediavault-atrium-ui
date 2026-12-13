@@ -1444,3 +1444,11 @@ The owner told us to finish the open work. The four questions above are settled 
 2. **Rsync server tab:** its copy is done inside the services redesign, which the owner told us to build.
 3. **Account password line:** it now says "The new password works at once here, in the classic interface and over SMB." OMV's source shows why: the Samba module changes the SMB password in the same call that changes the password.
 4. **SMB/CIFS:** every SMB/CIFS in the interface copy is now SMB, as in the approved sample. Routes and keys keep their names.
+
+## 2026-12-13 — Services redesign accepted; loose ends closed (owner)
+
+The owner looked at the services redesign (#74 to #79) and accepted it. The loose ends it left are closed:
+
+1. **Three browser specs that failed on main pass again.** All three were out of date, not defects. shares.spec.ts:196 looked for the "Not applied" mark one level too low; it is beside the "Who can open it" heading. shares.spec.ts:454 still asked for the "Takes effect when you press …" line, which #65 removed from the summary. monitoring.spec.ts:98 expected the log table to scroll sideways at 320 px; since #38 its rows stack, and the message takes its row's whole width.
+2. **The VM dashboard test reads the current dashboard.** `e2e/vm/monitoring.vm.spec.ts` now checks the regions, the map, the live figures and the disk check on request, as the mock spec does. The 9 dashboard strings that only the old test read are removed. It is type-checked, not run: the VM waits for the owner.
+3. **An NFS entry deleted in another place no longer closes the save bar without a word.** When a fresh read no longer has an entry that the draft removes or changes, the page takes it out of the draft and says "The NFS shares changed in another place. Check them and save again."

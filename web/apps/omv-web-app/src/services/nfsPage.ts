@@ -68,6 +68,35 @@ export interface NfsPageChanges {
   count: number;
 }
 
+/**
+ * The stored entries the draft removes or changes that a fresh read no longer has: deleted in another
+ * place. They are no change any longer, so the page takes them out of the draft and says why.
+ */
+export function nfsDraftGone(
+  draft: NfsPageDraft,
+  shares: readonly NfsShareRow[],
+): string[] {
+  const stored = new Set(shares.map((s) => s.uuid));
+  return [...new Set([...draft.removed, ...Object.keys(draft.access)])].filter(
+    (uuid) => !stored.has(uuid),
+  );
+}
+
+/** The draft without the given stored entries. */
+export function withoutNfsEntries(
+  draft: NfsPageDraft,
+  uuids: readonly string[],
+): NfsPageDraft {
+  const drop = new Set(uuids);
+  return {
+    ...draft,
+    removed: draft.removed.filter((u) => !drop.has(u)),
+    access: Object.fromEntries(
+      Object.entries(draft.access).filter(([u]) => !drop.has(u)),
+    ),
+  };
+}
+
 /** The draft measured against the stored settings and entries; a part that matches them is no change. */
 export function nfsPageChanges(
   settings: Pick<NfsSettings, "enable">,

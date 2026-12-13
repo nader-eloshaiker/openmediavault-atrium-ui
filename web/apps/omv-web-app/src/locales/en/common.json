@@ -176,24 +176,15 @@
       "accountBody": "Change your password or your details."
     },
     "storage": {
-      "title": "Storage",
       "systemDrive": "System disk",
       "value": "{{percent}} full, {{free}} free of {{size}}",
       "link": "Open File systems",
       "openFs": "Open file system {{name}}"
     },
     "disks": {
-      "title": "Disks",
-      "listLabel": "Disks",
       "link": "Open S.M.A.R.T."
     },
-    "services": {
-      "title": "Services",
-      "listLabel": "Services that are on",
-      "link": "Service details"
-    },
     "network": {
-      "title": "Network",
       "connectedAt": "Connected at {{speed}}",
       "connected": "Connected",
       "notConnected": "Not connected"
