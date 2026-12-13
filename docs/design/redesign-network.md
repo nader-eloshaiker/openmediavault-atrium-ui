@@ -215,13 +215,14 @@ changed, as on a folder's, a person's and a service's page. It says the count an
 
 - The bar also lists what the change does to other computers (network 2.3, 5.6, 11.5), at most three
   lines, then "and 2 more" that opens the rest.
-- **"Review the change…"** opens the change flow (network 1.4) as a panel over the bar, as a copy job's
-  "Save and try it" does (services 8.5). The panel holds, in this order: the path picture Now and After
+- **"Review the change…"** opens the change flow (network 1.4) in a dialog. Unlike a copy job's trial
+  (services 8.5), it is too long to sit over the bar: on a laptop screen the bar would cover the page. The
+  dialog holds, in this order: the path picture Now and After
   (1.2); "What changes" as Now and After columns, only the rows that change; the pre-flight when other
   changes are pending (network 1.4 step 1); "Before you apply": "Copy the current settings" and the
   recovery steps behind a disclosure; the typed confirmation ("Type the new address to confirm it:
   192.0.2.20"); and "Cancel" and **"Save and apply"** in the destructive form. The run, the watch, the
-  recovery card and Keep or Put back follow in the same panel (network 1.4 step 3 to 1.7), unchanged.
+  recovery card and Keep or Put back follow in the same dialog (network 1.4 step 3 to 1.7), unchanged.
 - Saved without the flow: one toast, the band, the pending mark beside each changed section's heading,
   and the pending stroke in the picture. Refresh and leaving with changes ask first, as built.
 - Secrets (network 0.6): a save that needs a stored password again shows its field in the bar, before
@@ -504,7 +505,7 @@ All at 1280 and 390, dark and light.
    General and Proxy forms' Save, the interface form's Save and Cancel, and the firewall dialogs that
    write at once.
 2. **A change that can cut this page off says so in the save bar, and its button is "Review the
-   change…"** (2.4). That opens the change flow over the bar: the path picture Now and After with the cut
+   change…"** (2.4). That opens the change flow in a dialog: the path picture Now and After with the cut
    drawn, the values Now and After, Copy the current settings, the recovery steps, the typed
    confirmation and "Save and apply". The flow's steps, the watch and the recovery card do not change.
 3. **Firewall rules are changed in a draft and saved together** (7). The check runs on the draft as it
