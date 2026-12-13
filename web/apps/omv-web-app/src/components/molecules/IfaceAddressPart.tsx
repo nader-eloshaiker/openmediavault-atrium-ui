@@ -76,6 +76,7 @@ export function IfaceAddressPart({
   onBlur,
   errors,
   familyNotes,
+  now,
   domain,
   disabled,
   disabledReason,
@@ -87,6 +88,8 @@ export function IfaceAddressPart({
   errors: Partial<Record<AddressPartField, ReactNode>>;
   /** 5.5's refusal or "With both off…", under a family's choice. */
   familyNotes: { ipv4?: ReactNode; ipv6?: ReactNode };
+  /** The value in use under each changed field (redesign-network 2.3). */
+  now?: Partial<Record<AddressFieldKey, ReactNode>>;
   /** The NAS's domain, for the search domains' placeholder. */
   domain: string;
   disabled: boolean;
@@ -176,6 +179,7 @@ export function IfaceAddressPart({
         )
       }
       familyNotes={familyNotes}
+      now={now}
       disabled={disabled}
       disabledReason={disabledReason}
     />

@@ -86,14 +86,14 @@ async function change(
   return view;
 }
 
+// The settings edit in place (redesign-network 2.4): the form is open once the stored settings are read.
 const opened = () =>
-  screen.findByRole(
-    "heading",
-    { level: 2, name: /^Change [a-z]/u },
-    { timeout: 3000 },
-  );
+  screen.findByRole("group", { name: "IPv4" }, { timeout: 3000 });
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
 const save = () =>
-  screen.getByRole("button", { name: /^(Save|Review the change…)$/u });
+  within(bar()).getByRole("button", {
+    name: /^(Save the change|Save \d+ changes|Review the change…)$/u,
+  });
 const group = (name: string) => screen.getByRole("group", { name });
 const v4 = (name: string | RegExp) =>
   within(group("IPv4")).getByRole("textbox", { name });
@@ -137,9 +137,12 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
       screen.getByRole("textbox", { name: "DNS servers" }),
       "192.0.2.1",
     );
-    expect(save()).toHaveAccessibleName("Save");
+    expect(save()).toHaveAccessibleName("Save the change");
+    expect(bar()).toHaveTextContent("Changed: DNS servers.");
     await user.clear(v4("Address"));
     await user.type(v4("Address"), "192.0.2.20");
+    // Now: what is stored, under the field that differs (2.4).
+    expect(screen.getByText("Now: 192.0.2.10")).toBeVisible();
     expect(save()).toHaveAccessibleName("Review the change…");
     expect(described(save())).toMatch(
       /^This page stops at 192\.0\.2\.10\. The NAS moves to 192\.0\.2\.20\./u,
@@ -150,9 +153,18 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
       ),
     ).toBeVisible();
     await user.click(save());
+    const dialog = await screen.findByRole("dialog", {
+      name: "Review the change",
+    });
     expect(
-      await screen.findByRole("heading", { name: /^Review the change to/u }),
+      within(dialog).getByRole("heading", { name: /^Review the change to/u }),
     ).toHaveTextContent("Review the change to enp2s0");
+    // The path Now and After, the cable cut where the change loses this page.
+    expect(
+      within(dialog).getByRole("img", {
+        name: /through enp2s0\. After$/u,
+      }),
+    ).toBeVisible();
     expect(
       screen.getByRole("textbox", {
         name: "Type the new address to confirm: 192.0.2.20",
@@ -160,7 +172,7 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     ).toBeVisible();
     expect(callNames()).not.toContain("Network.setEthernetIface");
     await user.click(screen.getByRole("button", { name: "Back" }));
-    await opened();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(v4("Address")).toHaveValue("192.0.2.20");
     await waitFor(() => expect(save()).toHaveFocus());
     expect(callNames()).not.toContain("Network.setEthernetIface");
@@ -179,6 +191,7 @@ describe("5.5: refused on this page's interface", () => {
     await user.click(
       within(group("IPv4")).getByRole("radio", { name: /^Off/u }),
     );
+    expect(bar()).toHaveAttribute("data-refused", "true");
     const reason =
       "This page uses IPv4 on enp2s0. Turning it off cuts this page off. Connect through another interface first. Then change enp2s0.";
     await waitFor(() =>
@@ -212,7 +225,7 @@ describe("5.5 and 5.7: another interface", () => {
     expect(
       sentence("enp2s0 has no connection when both are off."),
     ).toBeVisible();
-    expect(save()).toHaveAccessibleName("Save");
+    expect(save()).toHaveAccessibleName("Save 2 changes");
     expect(described(save())).toBe("This page keeps working.");
     const before = seenCalls.length;
     await user.click(save());
@@ -236,7 +249,7 @@ describe("5.5 and 5.7: another interface", () => {
     expect(networkStateOf(mock).pending).toContain("systemd-networkd");
   });
 
-  it("says when nothing changed, and writes nothing", async () => {
+  it("shows the save bar only while something is changed, and Discard puts the values back", async () => {
     const { user } = await change(
       "networkLayers",
       "ethernet",
@@ -244,8 +257,24 @@ describe("5.5 and 5.7: another interface", () => {
       NETWORK_IFACES.enp2s0,
     );
     await opened();
-    await user.click(save());
-    expect(await screen.findByText("No changes to save")).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    const dns = screen.getByRole("textbox", { name: "DNS servers" });
+    await user.type(dns, "192.0.2.53");
+    expect(bar()).toHaveTextContent("1 change not saved");
+    await user.clear(dns);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    await user.type(dns, "192.0.2.53");
+    await user.click(within(bar()).getByRole("button", { name: "Discard" }));
+    expect(screen.getByRole("textbox", { name: "DNS servers" })).toHaveValue(
+      "",
+    );
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
     expect(callNames()).not.toContain("Network.setEthernetIface");
   });
 });
@@ -348,6 +377,10 @@ describe("6.2: this page's Wi-Fi", () => {
     expect(screen.getByRole("textbox", { name: "SSID" })).toHaveValue(
       "EXAMPLE-NETWORK",
     );
+    await user.type(
+      screen.getByRole("textbox", { name: "DNS servers" }),
+      "192.0.2.1",
+    );
     await user.click(save());
     expect(
       await screen.findByText(
@@ -398,7 +431,6 @@ describe("7: a bond on this page's path", () => {
     const enp26s0 = within(ports).getByRole("checkbox", { name: /^enp26s0/u });
     expect(enp26s0).toBeChecked();
     expect(enp26s0).not.toHaveAttribute("aria-disabled");
-    expect(save()).toHaveAccessibleName("Save");
     await user.click(enp26s0);
     expect(save()).toHaveAccessibleName("Review the change…");
     expect(described(save())).toMatch(/^A wrong setting cuts this page off/u);

@@ -30,6 +30,15 @@ import { cn } from "../../utils";
 
 type FlowCarries = "files" | "commands" | "data";
 
+/**
+ * A join that is not simply live or still (redesign-network 1.2): `cut`, a gap in the cable with a
+ * cross in the warning ink, where a change will lose the connection; `unsure`, the cable dashed in the
+ * warning ink with a "?", where a change may lose it; `pause`, a pause mark on a whole cable, a short
+ * interruption; `loose`, the cable faint with no plug at its far end, no link. None of them carries
+ * packets.
+ */
+type FlowJoinState = "cut" | "unsure" | "pause" | "loose";
+
 interface FlowStep {
   id: string;
   /** The thing: a library `Icon` or a lucide glyph. Decorative; `label` says what the picture shows. */
@@ -38,6 +47,8 @@ interface FlowStep {
   name: React.ReactNode;
   /** The thing the reader acts on here: drawn in the area's colour; the others in the secondary ink. */
   current?: boolean;
+  /** A line under its name: an address. Text from the caller. */
+  sub?: React.ReactNode;
 }
 
 interface FlowPictureProps extends Omit<
@@ -56,6 +67,13 @@ interface FlowPictureProps extends Omit<
   live?: boolean;
   /** What a packet on the cable looks like: a document, a prompt ">", or a small square. */
   carries?: FlowCarries;
+  /** A state of its own for each join, one fewer than the steps; left out, a join follows `live`. */
+  joinStates?: readonly (FlowJoinState | undefined)[];
+  /**
+   * `compact`: shorter cables and smaller things, for three things in a narrow place (a phone, a
+   * dialog). The cable still runs level with the middle of each icon.
+   */
+  size?: "default" | "compact";
 }
 
 /** The picture of what a page does: things on the page joined by a network cable. */
@@ -66,6 +84,8 @@ function FlowPicture({
   both = false,
   live,
   carries = "data",
+  joinStates = [],
+  size = "default",
   className,
   ...props
 }: FlowPictureProps) {
@@ -74,6 +94,7 @@ function FlowPicture({
       data-slot="flow-picture"
       data-live={live === undefined ? undefined : String(live)}
       data-carries={carries}
+      data-size={size}
       role="img"
       aria-label={label}
       className={cn("m-0 flex min-w-0 items-start", className)}
@@ -87,6 +108,8 @@ function FlowPicture({
           both={both}
           live={live}
           carries={carries}
+          state={joinStates[i]}
+          compact={size === "compact"}
         />
       ))}
     </figure>
@@ -120,6 +143,8 @@ function FlowPart({
   both,
   live,
   carries,
+  state,
+  compact,
 }: {
   step: FlowStep;
   /** undefined for the last step; null for a join with no words. */
@@ -127,14 +152,20 @@ function FlowPart({
   both: boolean;
   live: boolean | undefined;
   carries: FlowCarries;
+  state: FlowJoinState | undefined;
+  compact: boolean;
 }) {
-  const ways = lanes(both, live);
+  const ways = state === undefined ? lanes(both, live) : [];
+  const warn = state === "cut" || state === "unsure";
   return (
     <>
       <span
         data-part="step"
         aria-hidden="true"
-        className="flex w-20 shrink-0 flex-col items-center gap-1.5 text-center"
+        className={cn(
+          "flex shrink-0 flex-col items-center gap-1.5 text-center",
+          compact ? "w-[4.25rem]" : "w-20",
+        )}
       >
         <span
           data-part="device"
@@ -142,7 +173,8 @@ function FlowPart({
           className={cn(
             // The icon fills the box the tile had: there is no tile (owner, 2026-12-07). The stroke is
             // set in the icon's own units so the outline keeps the weight of a page's icon (AreaTile).
-            "grid size-16 place-items-center [&_svg]:size-15 [&_svg]:[stroke-width:1.15]",
+            "grid place-items-center [&_svg]:[stroke-width:1.15]",
+            compact ? "size-12 [&_svg]:size-11" : "size-16 [&_svg]:size-15",
             step.current ? "text-area" : "text-muted-foreground",
           )}
         >
@@ -154,27 +186,79 @@ function FlowPart({
         >
           {step.name}
         </span>
+        {step.sub ? (
+          <span
+            data-part="sub"
+            className={cn(
+              "flex flex-col text-caption leading-tight text-muted-foreground",
+              // The last thing's line grows back over the cable, never past the picture's end.
+              join === undefined
+                ? "-ms-10 w-[calc(100%+2.5rem)] items-end self-start text-end"
+                : "items-center",
+            )}
+          >
+            {step.sub}
+          </span>
+        ) : null}
       </span>
       {join === undefined ? null : (
         <span
           data-part="join"
           aria-hidden="true"
-          className="flex min-w-36 flex-1 flex-col items-center"
+          data-state={state}
+          className={cn(
+            "flex flex-1 flex-col items-center",
+            compact ? "min-w-12" : "min-w-36",
+          )}
         >
           <span
             data-part="link"
             className={cn(
               // As tall as the device box, so the cable runs level with the middle of each icon. The picture is
               // the page's subject, so it is drawn large (owner, 2026-12-07).
-              "flex h-16 w-full items-center",
-              live === false ? "text-art-faint" : "text-art-line",
+              "flex w-full items-center",
+              compact ? "h-12" : "h-16",
+              warn
+                ? "text-warning-stroke"
+                : live === false || state === "loose"
+                  ? "text-art-faint"
+                  : "text-art-line",
             )}
           >
-            <Plug end="start" live={live} />
+            <Plug end="start" live={state === undefined ? live : false} />
             <span
               data-part="cable"
-              className="relative h-[3px] min-w-6 flex-1 rounded-full bg-current"
+              className={cn(
+                "relative h-[3px] min-w-6 flex-1 rounded-full",
+                state === "cut"
+                  ? "bg-[linear-gradient(to_right,currentColor_0_38%,transparent_38%_62%,currentColor_62%)]"
+                  : state === "unsure"
+                    ? "bg-[repeating-linear-gradient(to_right,currentColor_0_7px,transparent_7px_12px)]"
+                    : state === "loose"
+                      ? "me-[30%] origin-left rotate-[8deg] bg-current"
+                      : "bg-current",
+              )}
             >
+              {state === "cut" ? (
+                <span
+                  data-part="cut"
+                  className="absolute top-1/2 left-1/2 size-4 -translate-1/2 before:absolute before:top-0 before:left-1/2 before:h-full before:w-[2.5px] before:rotate-45 before:rounded-sm before:bg-current after:absolute after:top-0 after:left-1/2 after:h-full after:w-[2.5px] after:-rotate-45 after:rounded-sm after:bg-current"
+                />
+              ) : null}
+              {state === "unsure" ? (
+                <span
+                  data-part="unsure"
+                  className="absolute top-1/2 left-1/2 -translate-1/2 bg-page px-1.5 text-sm font-bold text-warning-label"
+                >
+                  ?
+                </span>
+              ) : null}
+              {state === "pause" ? (
+                <span
+                  data-part="pause"
+                  className="absolute top-1/2 left-1/2 h-3 w-2.5 -translate-1/2 border-x-[3px] border-muted-foreground bg-page"
+                />
+              ) : null}
               {ways.length > 0 ? (
                 // The packets' track: clipped at the plugs, so a packet moving along it never
                 // widens the page.
@@ -212,7 +296,9 @@ function FlowPart({
                 </span>
               ) : null}
             </span>
-            <Plug end="end" live={live} />
+            {state === "loose" ? null : (
+              <Plug end="end" live={state === undefined ? live : false} />
+            )}
           </span>
           {join ? (
             <span
@@ -318,4 +404,4 @@ function Packet({ carries, back }: { carries: FlowCarries; back: boolean }) {
 }
 
 export { FlowPicture };
-export type { FlowCarries, FlowPictureProps, FlowStep };
+export type { FlowCarries, FlowJoinState, FlowPictureProps, FlowStep };

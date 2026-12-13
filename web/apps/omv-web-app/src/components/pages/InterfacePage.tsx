@@ -23,13 +23,16 @@ import {
   Page,
   PageHeader,
   PageSection,
+  RowIcon,
   Skeleton,
+  type Status,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Monitor } from "lucide-react";
+import { Lightbulb, Monitor } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { useFormat } from "../../format/useFormat.ts";
 import {
   useNetworkPending,
   useStoredRead,
@@ -48,7 +51,13 @@ import {
   standing,
 } from "../../network/connection.ts";
 import type { DeviceRow, IfaceSettings } from "../../network/dto.ts";
-import { kindOf, NETWORK_MODULE, storedFor } from "../../network/ifaceModel.ts";
+import {
+  addressInUse,
+  differsFromInUse,
+  kindOf,
+  NETWORK_MODULE,
+  storedFor,
+} from "../../network/ifaceModel.ts";
 import { blinkAffectsPage } from "../../network/impact.ts";
 import { networkSession } from "../../network/networkSession.ts";
 import { handOverPort } from "../../network/portHandover.ts";
@@ -57,13 +66,18 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { IfaceLink } from "../atoms/IfaceLink.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { PendingMark } from "../atoms/PendingMark.tsx";
 import { IfaceKind } from "../molecules/IfaceConnection.tsx";
+import { IfaceNowLine } from "../molecules/IfaceNowLine.tsx";
+import {
+  IfacePathPicture,
+  type PathState,
+} from "../molecules/IfacePathPicture.tsx";
 import { IfaceReadFailed } from "../molecules/IfaceReadFailed.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
 import { IfaceBlinkDialog } from "../organisms/IfaceBlinkDialog.tsx";
-import { IfaceNowCard } from "../organisms/IfaceNowCard.tsx";
 import { IfaceRemoveSection } from "../organisms/IfaceRemoveSection.tsx";
-import { IfaceSettingsCard } from "../organisms/IfaceSettingsCard.tsx";
 import { InterfaceForm } from "../organisms/InterfaceForm.tsx";
 import {
   NetworkChangeFlow,
@@ -153,9 +167,14 @@ function Found({ name }: { name: string }) {
     }
   };
 
-  const header = (kindNode: ReactNode, children?: ReactNode) => (
+  const header = (
+    kindNode: ReactNode,
+    children?: ReactNode,
+    aside?: ReactNode,
+  ) => (
     <PageHeader
       before={<Crumbs current={name} />}
+      aside={aside}
       title={
         <PageTitle documentTitle={name}>
           <span className="flex flex-wrap items-baseline gap-x-3">
@@ -215,14 +234,14 @@ function Found({ name }: { name: string }) {
       connection={connection}
       hostname={general.state === "ok" ? general.data.hostname : ""}
       refresh={refresh}
-      header={(children) =>
-        header(<IfaceKind kind={kindOf(device)} />, children)
+      header={(children, aside) =>
+        header(<IfaceKind kind={kindOf(device)} />, children, aside)
       }
     />
   );
 }
 
-type FocusTarget = "change" | "settings" | null;
+type FocusTarget = "settings" | null;
 
 function Interface({
   device,
@@ -237,25 +256,21 @@ function Interface({
   connection: ReturnType<typeof useConnection>["connection"];
   hostname: string;
   refresh: ReturnType<typeof useConnection>["refresh"];
-  /** The page's header, with what it says first (the "this page" note) as children. */
-  header: (children?: ReactNode) => ReactNode;
+  /** The page's header, with what it says first (the status and the values in use) and its picture. */
+  header: (children?: ReactNode, aside?: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const format = useFormat();
   const navigate = useNavigate();
   const name = device.devicename;
   // The settings the form was opened for. The form, and the change flow it holds, stay while it is
   // open: a read that fails meanwhile (the NAS restarting its network after the flow's apply) must
   // not take the flow's wait, moved card or recovery card away (1.5).
-  const [editing, setEditing] = useState<Pick<
-    IfaceSettings,
-    "type" | "uuid"
-  > | null>(null);
   const [change, setChange] = useState<NetworkChange | null>(null);
   const [blinking, setBlinking] = useState(false);
-  const stored = useStoredRead({ focus: editing === null && change === null });
+  const stored = useStoredRead({ focus: change === null });
   const pending = useNetworkPending();
   const memory = useMemoryStore(networkSession);
-  const changeRef = useRef<HTMLButtonElement>(null);
   const settingsHeadingRef = useRef<HTMLHeadingElement>(null);
   const blinkRef = useRef<HTMLButtonElement>(null);
   const settingsId = useId();
@@ -269,8 +284,7 @@ function Interface({
     if (target === null) {
       return;
     }
-    const element =
-      target === "change" ? changeRef.current : settingsHeadingRef.current;
+    const element = settingsHeadingRef.current;
     if (element === null) {
       return;
     }
@@ -313,6 +327,11 @@ function Interface({
     settings !== null &&
     pending.includes(NETWORK_MODULE) &&
     memory.ifacesSaved.includes(settings.uuid);
+  // The stored settings are not what it uses now: saved here and not applied, or changed elsewhere
+  // (the comparison of 1.8). The form shows the stored values; the header what is in use.
+  const notApplied =
+    savedHere ||
+    (settings !== null && differsFromInUse(settings, device).length > 0);
 
   const flowDone = (removed: NetworkChange | null) => {
     setChange(null);
@@ -381,22 +400,32 @@ function Interface({
   } else if (virtual) {
     settingsSection = null;
   } else if (hasSettings) {
-    if (editing !== null) {
+    if (stored.read.state === "ok" && settings !== null) {
       settingsSection = (
-        <InterfaceForm
-          mode="change"
-          kind={editing.type}
-          devicename={name}
-          uuid={editing.uuid}
-          onCancel={() => {
-            focusNextRef.current = "change";
-            setEditing(null);
-          }}
-          onSaved={() => {
-            focusNextRef.current = "change";
-            setEditing(null);
-          }}
-        />
+        <section
+          aria-labelledby={settingsId}
+          className="flex flex-col gap-group"
+        >
+          <div className="flex items-center gap-3">
+            <h2
+              id={settingsId}
+              ref={settingsHeadingRef}
+              tabIndex={-1}
+              className="text-section text-foreground"
+            >
+              {t("iface.settings")}
+            </h2>
+            {notApplied ? <PendingMark /> : null}
+          </div>
+          <InterfaceForm
+            mode="change"
+            kind={settings.type}
+            devicename={name}
+            uuid={settings.uuid}
+            onCancel={() => undefined}
+            onSaved={() => undefined}
+          />
+        </section>
       );
     } else if (stored.read.state === "loading") {
       settingsSection = <Skeleton className="h-64 w-full" />;
@@ -445,19 +474,6 @@ function Interface({
           <p className="max-w-prose">{t("iface.set.unhandled")}</p>
         </Card>
       );
-    } else {
-      settingsSection = (
-        <IfaceSettingsCard
-          settings={settings}
-          live={device}
-          pending={savedHere}
-          changeRef={changeRef}
-          onChange={() => {
-            setEditing({ type: settings.type, uuid: settings.uuid });
-          }}
-          changeUnavailable={null}
-        />
-      );
     }
   } else if (kind === "ethernet" || kind === "wifi") {
     // 4.2 item 5: not set up here.
@@ -496,50 +512,94 @@ function Interface({
     );
   }
 
+  // The header (redesign-network 4): the status in a word or two, "This page uses it", the values in
+  // use as one line; the path picture beside it.
+  const link = device.link;
+  const address = addressInUse(device, 4) ?? addressInUse(device, 6);
+  const status: { status: Status; word: string } = link
+    ? {
+        status: "ok",
+        word:
+          device.speed < 0
+            ? t("dashboard.network.connected")
+            : t("dashboard.network.connectedAt", {
+                speed: format.speed(device.speed),
+              }),
+      }
+    : hasSettings || member
+      ? { status: "warning", word: t("interfaces.picture.noLink") }
+      : { status: "unknown", word: t("interfaces.picture.notSetUp") };
+  const pathState: PathState = !link ? "loose" : thisPage ? "live" : "still";
+  const picture = virtual ? null : (
+    <IfacePathPicture
+      from={thisPage ? "browser" : "others"}
+      kind={kind}
+      name={name}
+      host={hostname === "" ? t("interfaces.picture.nas") : hostname}
+      address={address === null ? null : address.text}
+      state={pathState}
+      label={t(thisPage ? "iface.path.labelThis" : "iface.path.labelOther", {
+        iface: name,
+        host: hostname === "" ? t("interfaces.picture.nas") : hostname,
+      })}
+      className="max-w-full pe-6"
+    />
+  );
+
   return (
-    <Page>
+    <Page className="pb-section">
       {header(
-        thisPage ? (
-          <p className="flex max-w-prose items-start gap-2 rounded-card border border-border bg-muted p-3">
-            <Monitor
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <span>{t("iface.thisPage")}</span>
-          </p>
-        ) : null,
+        <div className="flex flex-col gap-group">
+          <ServiceAnswer status={status.status} word={status.word}>
+            {thisPage ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Monitor
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-area"
+                />
+                {t("interfaces.thisPage")}
+              </span>
+            ) : null}
+          </ServiceAnswer>
+          <section aria-label={t("iface.now")}>
+            <IfaceNowLine device={device} />
+          </section>
+        </div>,
+        picture,
       )}
-      <IfaceNowCard device={device} devices={devices} />
       {settingsSection}
       {kind === "ethernet" ? (
-        <Card
-          render={<section aria-labelledby={findId} />}
-          className="flex flex-col gap-group p-4"
+        <section
+          aria-labelledby={findId}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-border pt-group"
         >
-          <h2 id={findId} className="text-section text-foreground">
-            {t("iface.find")}
-          </h2>
-          <div>
-            <Button
-              ref={blinkRef}
-              variant="neutral"
-              onClick={() => setBlinking(true)}
-            >
-              {t("iface.blinkOpen")}
-            </Button>
+          <RowIcon>
+            <Lightbulb />
+          </RowIcon>
+          <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-0.5">
+            <h2 id={findId} className="font-medium text-foreground">
+              {t("iface.find")}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {t("iface.findLine")}
+            </p>
           </div>
+          <Button
+            ref={blinkRef}
+            variant="neutral"
+            onClick={() => setBlinking(true)}
+          >
+            {t("iface.blinkOpen")}
+          </Button>
           <IfaceBlinkDialog
             open={blinking}
             onOpenChange={setBlinking}
             devicename={name}
             affectsPage={blinkAffectsPage(connection, name)}
           />
-        </Card>
+        </section>
       ) : null}
-      {settings !== null &&
-      !member &&
-      editing === null &&
-      stored.read.state === "ok" ? (
+      {settings !== null && !member && stored.read.state === "ok" ? (
         <IfaceRemoveSection
           settings={settings}
           live={device}

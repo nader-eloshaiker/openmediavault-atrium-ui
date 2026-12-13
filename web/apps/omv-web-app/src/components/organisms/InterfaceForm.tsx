@@ -25,12 +25,15 @@ import {
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
+  Dialog,
+  DialogContent,
   EmptyState,
   InlineAlert,
   IsolatedIdentifier,
   ServerMessage,
   Skeleton,
   useToast,
+  type AddressFieldKey,
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
 import {
@@ -62,7 +65,11 @@ import {
   withoutSecrets,
   type FlowObject,
 } from "../../network/changeFlow.ts";
-import type { Connection, PageLocation } from "../../network/connection.ts";
+import {
+  standing,
+  type Connection,
+  type PageLocation,
+} from "../../network/connection.ts";
 import {
   NEW_OBJECT_UUID,
   toIfaceSettings,
@@ -76,6 +83,7 @@ import {
   afterOf,
   checkContext,
   devicenameOf,
+  draftChanges,
   formProblems,
   initialDraft,
   memberChoices,
@@ -89,6 +97,7 @@ import {
   type RowValue,
 } from "../../network/ifaceForm.ts";
 import {
+  addressInUse,
   blankSettings,
   changedFields,
   sameSettings,
@@ -102,6 +111,7 @@ import {
   type Impact,
   type Refusal,
 } from "../../network/impact.ts";
+import { prefixFromMask } from "../../network/ip.ts";
 import { beginAction, endAction } from "../../network/networkSession.ts";
 import { NodeSlot } from "../atoms/NodeSlot.tsx";
 import { BondFields, ThisPageMember } from "../molecules/BondFields.tsx";
@@ -110,12 +120,18 @@ import { IfaceAddressPart } from "../molecules/IfaceAddressPart.tsx";
 import { IfaceAdvancedFields } from "../molecules/IfaceAdvancedFields.tsx";
 import { IfaceCandidateSelect } from "../molecules/IfaceCandidateSelect.tsx";
 import { IfaceOtherEffect } from "../molecules/IfaceOtherEffect.tsx";
+import {
+  IfacePathPicture,
+  PathNowAfter,
+  type PathState,
+} from "../molecules/IfacePathPicture.tsx";
 import { IfaceProblemText } from "../molecules/IfaceProblemText.tsx";
 import { NetworkConnectionLine } from "../molecules/NetworkConnectionLine.tsx";
 import { NetworkImpactLine } from "../molecules/NetworkImpactLine.tsx";
 import { VlanFields } from "../molecules/VlanFields.tsx";
 import { WifiFields } from "../molecules/WifiFields.tsx";
 import { NetworkChangeFlow, type NetworkChange } from "./NetworkChangeFlow.tsx";
+import { NetworkSaveBar } from "./NetworkSaveBar.tsx";
 
 export type InterfaceKind = "ethernet" | "wifi" | "bond" | "vlan" | "bridge";
 
@@ -603,6 +619,55 @@ function InterfaceFormBody({
       <RefusalText refusal={refusal} />
     ) : undefined;
 
+  // In place (an interface's page, redesign-network 2.3, 4): what differs from the stored settings,
+  // counted by the save bar and named in it, and the value in use under each changed address field.
+  const changedRows =
+    base === null
+      ? []
+      : draftChanges(initialDraft(base), draft).map((k) => t(k));
+  const changedWords = t("network.save.changed", {
+    list: [
+      ...changedRows,
+      ...(password === "" ? [] : [t("network.save.field.password")]),
+    ].join(", "),
+  });
+  const nowValues: Partial<Record<AddressFieldKey, ReactNode>> = {};
+  if (base !== null) {
+    const was = initialDraft(base).address;
+    const pairs = [
+      ["ipv4.address", "address"],
+      ["ipv4.size", "size"],
+      ["ipv4.router", "gateway"],
+      ["ipv6.address", "address6"],
+      ["ipv6.prefix", "prefix6"],
+      ["ipv6.router", "gateway6"],
+    ] as const;
+    for (const [key, field] of pairs) {
+      const then = String(was[field]).trim();
+      if (then !== "" && String(draft.address[field]).trim() !== then) {
+        nowValues[key] = t("iface.nowValue", { value: inertBidi(then) });
+      }
+    }
+  }
+
+  /** Take settings as the stored ones: after a save, or a fresh read while nothing is changed. */
+  const adopt = (next: IfaceSettings) => {
+    const fresh = initialDraft(next);
+    setBase(next);
+    setDraft(fresh);
+    setShown(new Set());
+    setCheckAll(false);
+    setAdvancedOpen(advancedSet(fresh));
+  };
+  const discard = () => {
+    if (base !== null) {
+      adopt(base);
+    }
+    clearPassword();
+    setFailure(null);
+    setNotice(null);
+  };
+
   const update = (next: IfaceFormDraft) => {
     setFailure(null);
     setNotice(null);
@@ -776,10 +841,25 @@ function InterfaceFormBody({
           write: writes.iface({ before: fresh, write, impact: impactNow }),
           wifi: kind === "wifi",
           hostname,
+          picture: (
+            <ChangePath
+              kind={kind}
+              name={displayName}
+              host={hostname}
+              connection={now.connection}
+              live={liveNow}
+              impact={impactNow}
+              after={flowAfter}
+            />
+          ),
         });
         return;
       }
       const saved = await api.setIface(write, impactNow);
+      if (!isNew && fresh !== null) {
+        // What was written is now the stored settings; the read that follows confirms them.
+        adopt({ ...fresh, ...after } as IfaceSettings);
+      }
       toast.show({
         title: t(SAVED_KEY[kind], { iface: isolateName(saved.devicename) }),
       });
@@ -793,8 +873,8 @@ function InterfaceFormBody({
     }
   };
 
-  if (change !== null) {
-    return (
+  const flowView =
+    change === null ? null : (
       <NetworkChangeFlow
         change={change}
         onBack={() => {
@@ -803,14 +883,23 @@ function InterfaceFormBody({
         }}
         onCancel={() => {
           setChange(null);
-          onCancel();
+          if (isNew) {
+            onCancel();
+          } else {
+            backFromFlowRef.current = true;
+          }
         }}
         onDone={() => {
           setChange(null);
+          if (!isNew && base !== null) {
+            adopt({ ...base, ...after } as IfaceSettings);
+          }
           onSaved(displayName);
         }}
       />
     );
+  if (isNew && flowView !== null) {
+    return flowView;
   }
 
   const failureView = (() => {
@@ -869,15 +958,7 @@ function InterfaceFormBody({
         void submit();
       }}
     >
-      {isNew ? null : (
-        <h2 className="text-section text-foreground [overflow-wrap:anywhere]">
-          <Trans
-            i18nKey="ifaceForm.titleChange"
-            components={{ iface: <Name value={displayName} /> }}
-          />
-        </h2>
-      )}
-      <NetworkConnectionLine connection={connection} />
+      {isNew ? <NetworkConnectionLine connection={connection} /> : null}
       {notice === "changedElsewhere" ? (
         <InlineAlert tone="neutral" icon="warning" role="alert">
           <Trans
@@ -987,6 +1068,7 @@ function InterfaceFormBody({
               />
             )),
         }}
+        now={nowValues}
         domain={general.state === "ok" ? general.data.domainname : ""}
         disabled={disabled}
         disabledReason={disabled ? t("ifaceForm.saving") : undefined}
@@ -1010,35 +1092,58 @@ function InterfaceFormBody({
 
       {/* 5.8: a refusal by OMV under the form, the values kept. */}
       {failureView}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            ref={saveRef}
-            type="submit"
-            variant="primary"
-            loading={saving}
-            aria-describedby={review.impactLineId}
-            disabled={review.refused}
-            focusableWhenDisabled
-          >
-            {saving ? t("ifaceForm.saving") : review.label}
-          </Button>
-          <Button
-            type="button"
-            variant="neutral"
-            disabled={saving}
-            onClick={onCancel}
-          >
-            {t("ifaceForm.cancel")}
-          </Button>
+      {isNew ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              ref={saveRef}
+              type="submit"
+              variant="primary"
+              loading={saving}
+              aria-describedby={review.impactLineId}
+              disabled={review.refused}
+              focusableWhenDisabled
+            >
+              {saving ? t("ifaceForm.saving") : review.label}
+            </Button>
+            <Button
+              type="button"
+              variant="neutral"
+              disabled={saving}
+              onClick={onCancel}
+            >
+              {t("ifaceForm.cancel")}
+            </Button>
+          </div>
+          {notice === "noChanges" ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t("common.noChanges")}
+            </p>
+          ) : null}
+          <NetworkImpactLine
+            id={review.impactLineId}
+            impact={impact}
+            location={location}
+            refusal={
+              refusedFinding?.class === "refused" ? (
+                <RefusalText refusal={refusedFinding.refusal} />
+              ) : undefined
+            }
+          />
+          {others.length > 0 ? (
+            <ul className="flex max-w-prose list-disc flex-col gap-1 ps-5 text-sm">
+              {others.map((effect, i) => (
+                <li key={`${effect.code}-${String(i)}`}>
+                  <IfaceOtherEffect effect={effect} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        {notice === "noChanges" ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t("common.noChanges")}
-          </p>
-        ) : null}
-        <NetworkImpactLine
-          id={review.impactLineId}
+      ) : (
+        <NetworkSaveBar
+          count={changedRows.length + (password === "" ? 0 : 1)}
+          words={changedWords}
           impact={impact}
           location={location}
           refusal={
@@ -1046,17 +1151,124 @@ function InterfaceFormBody({
               <RefusalText refusal={refusedFinding.refusal} />
             ) : undefined
           }
+          others={others.map((effect, i) => ({
+            id: `${effect.code}-${String(i)}`,
+            text: <IfaceOtherEffect effect={effect} />,
+          }))}
+          saving={saving}
+          saveRef={saveRef}
+          onSave={() => void submit()}
+          onDiscard={discard}
+          notice={
+            notice === "noChanges" ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("common.noChanges")}
+              </p>
+            ) : undefined
+          }
         />
-        {others.length > 0 ? (
-          <ul className="flex max-w-prose list-disc flex-col gap-1 ps-5 text-sm">
-            {others.map((effect, i) => (
-              <li key={`${effect.code}-${String(i)}`}>
-                <IfaceOtherEffect effect={effect} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
+      )}
+      {flowView === null ? null : (
+        <Dialog open onOpenChange={() => undefined}>
+          <DialogContent
+            aria-label={t("iface.reviewDialog")}
+            className="@container w-[min(48rem,calc(100vw-2rem))]"
+          >
+            {flowView}
+          </DialogContent>
+        </Dialog>
+      )}
     </form>
   );
+}
+
+/**
+ * The path picture Now and After for the change flow (redesign-network 1.2): this browser (or other
+ * computers), the interface and the NAS at its address; After drawn by the change's class.
+ */
+function ChangePath({
+  kind,
+  name,
+  host,
+  connection,
+  live,
+  impact,
+  after,
+}: {
+  kind: InterfaceKind;
+  name: string;
+  host: string;
+  connection: Connection;
+  live: DeviceRow | null;
+  impact: Impact;
+  after: { method?: string; address?: string; netmask?: string };
+}) {
+  const { t } = useTranslation();
+  const here = standing(connection, name) === "this";
+  const from = here ? "browser" : "others";
+  const shownHost = host === "" ? t("interfaces.picture.nas") : host;
+  const nowAddress =
+    live === null ? null : (addressInUse(live, 4) ?? addressInUse(live, 6));
+  const moved = impact.findings.find((f) => f.class === "moves");
+  const afterAddress =
+    moved?.class === "moves"
+      ? moved.new
+      : after.method === "static" && after.address
+        ? withPrefix(after.address, after.netmask)
+        : (nowAddress?.text ?? null);
+  const state: PathState =
+    impact.class === "moves"
+      ? "cut"
+      : impact.class === "mayCut"
+        ? "unsure"
+        : impact.class === "brief"
+          ? "pause"
+          : here
+            ? "live"
+            : "still";
+  const label = (key: "now" | "after") =>
+    t(here ? "iface.path.labelThis" : "iface.path.labelOther", {
+      iface: name,
+      host: shownHost,
+    }) +
+    " " +
+    t(key === "now" ? "iface.path.now" : "iface.path.after");
+  return (
+    <PathNowAfter
+      now={
+        <IfacePathPicture
+          from={from}
+          kind={kind}
+          name={name}
+          host={shownHost}
+          address={nowAddress?.text ?? null}
+          state={here ? "live" : "still"}
+          label={label("now")}
+        />
+      }
+      after={
+        <IfacePathPicture
+          from={from}
+          kind={kind}
+          name={name}
+          host={shownHost}
+          address={afterAddress}
+          oldAddress={moved?.class === "moves" ? moved.old : null}
+          state={state}
+          label={label("after")}
+        />
+      }
+    />
+  );
+}
+
+/** "192.0.2.20/24" from an address and its mask, as the picture writes an address in use. */
+function withPrefix(address: string, netmask: string | undefined): string {
+  const prefix =
+    netmask === undefined || netmask === ""
+      ? null
+      : /^\d+$/.test(netmask)
+        ? Number(netmask)
+        : prefixFromMask(netmask);
+  return prefix === null ? address : `${address}/${String(prefix)}`;
 }

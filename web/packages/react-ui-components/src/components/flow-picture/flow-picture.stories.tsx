@@ -127,3 +127,31 @@ export const OtherArea: Story = {
     ),
   ],
 };
+
+/** A change that moves this page (redesign-network 1.2): the cable from the browser is cut. */
+export const Cut: Story = {
+  args: {
+    label: "After the change this page loses the NAS at 192.0.2.10.",
+    steps: [
+      { id: "you", icon: <Laptop />, name: "This browser" },
+      {
+        id: "port",
+        icon: <Icon name="net-ethernet" size={24} />,
+        name: "enp2s0",
+      },
+      { ...nas, sub: "192.0.2.20" },
+    ],
+    joins: [],
+    joinStates: ["cut", undefined],
+    live: false,
+  },
+};
+
+/** A change that may cut this page off: the cable dashed in the warning ink, with a "?". */
+export const Unsure: Story = {
+  args: {
+    ...Cut.args,
+    label: "If this setting is wrong, this page loses the NAS.",
+    joinStates: ["unsure", undefined],
+  },
+};
