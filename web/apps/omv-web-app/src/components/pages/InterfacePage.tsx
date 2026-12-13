@@ -39,6 +39,7 @@ import {
 } from "../../hooks/useInterfacesPageReads.ts";
 import {
   useConnection,
+  useInterfaceInformation,
   useNetworkDevices,
 } from "../../hooks/useNetworkReads.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
@@ -261,6 +262,7 @@ function Interface({
 }) {
   const { t } = useTranslation();
   const format = useFormat();
+  const info = useInterfaceInformation(device.devicename);
   const navigate = useNavigate();
   const name = device.devicename;
   // The settings the form was opened for. The form, and the change flow it holds, stay while it is
@@ -270,6 +272,8 @@ function Interface({
   const [blinking, setBlinking] = useState(false);
   const stored = useStoredRead({ focus: change === null });
   const pending = useNetworkPending();
+  // While its removal is written, the settings form is put away (IfaceRemoveSection).
+  const [removing, setRemoving] = useState(false);
   const memory = useMemoryStore(networkSession);
   const settingsHeadingRef = useRef<HTMLHeadingElement>(null);
   const blinkRef = useRef<HTMLButtonElement>(null);
@@ -310,6 +314,14 @@ function Interface({
   const kind = kindOf(device);
   const settings: IfaceSettings | null =
     stored.read.state === "ok" ? storedFor(stored.read.data, name) : null;
+  // The settings the form opened with, kept while its change flow is open: the NAS restarting its
+  // network fails every read, and the flow's wait and cards must stay (1.5).
+  const [flowing, setFlowing] = useState(false);
+  const lastSettingsRef = useRef<IfaceSettings | null>(null);
+  if (settings !== null) {
+    lastSettingsRef.current = settings;
+  }
+  const formSettings = settings ?? (flowing ? lastSettingsRef.current : null);
   const member = isMember(device, devices);
   const parent = member ? parentOf(name, devices) : null;
   const virtual = isVirtual(device);
@@ -400,7 +412,7 @@ function Interface({
   } else if (virtual) {
     settingsSection = null;
   } else if (hasSettings) {
-    if (stored.read.state === "ok" && settings !== null) {
+    if (formSettings !== null && !removing) {
       settingsSection = (
         <section
           aria-labelledby={settingsId}
@@ -419,15 +431,16 @@ function Interface({
           </div>
           <InterfaceForm
             mode="change"
-            kind={settings.type}
+            kind={formSettings.type}
             devicename={name}
-            uuid={settings.uuid}
+            uuid={formSettings.uuid}
             onCancel={() => undefined}
             onSaved={() => undefined}
+            onFlowOpen={setFlowing}
           />
         </section>
       );
-    } else if (stored.read.state === "loading") {
+    } else if (stored.read.state === "loading" || removing) {
       settingsSection = <Skeleton className="h-64 w-full" />;
     } else if (stored.read.state === "failed") {
       settingsSection = (
@@ -450,11 +463,6 @@ function Interface({
             onRetry={() => void stored.query.refetch()}
             retrying={stored.query.isFetching}
           />
-          <div>
-            <Button variant="neutral" disabled focusableWhenDisabled>
-              {t("iface.change")}
-            </Button>
-          </div>
         </Card>
       );
     } else if (settings === null) {
@@ -515,7 +523,9 @@ function Interface({
   // The header (redesign-network 4): the status in a word or two, "This page uses it", the values in
   // use as one line; the path picture beside it.
   const link = device.link;
-  const address = addressInUse(device, 4) ?? addressInUse(device, 6);
+  // The address the header's line shows (getInformation), the list's row until that is read.
+  const inUse = info.data ?? device;
+  const address = addressInUse(inUse, 4) ?? addressInUse(inUse, 6);
   const status: { status: Status; word: string } = link
     ? {
         status: "ok",
@@ -610,6 +620,7 @@ function Interface({
           hostname={hostname}
           onReview={setChange}
           onRemoved={removed}
+          onWriting={setRemoving}
         />
       ) : hasSettings &&
         !member &&

@@ -7985,7 +7985,6 @@
       "timingText": "Checks links every {{miimon}} ms. Waits {{updelay}} ms to use a returned port and {{downdelay}} ms to drop a failed one.",
       "unhandled": "Set in the classic interface; not shown here."
     },
-    "change": "Change settings",
     "notSetUp": "This port has no settings in openmediavault and no address.",
     "setUp": "Set up this port…",
     "unmanaged": "This page uses this port. It is set up elsewhere and changes here leave it as it is.",

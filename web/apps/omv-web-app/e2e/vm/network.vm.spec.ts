@@ -702,17 +702,16 @@ test.describe.serial("network on the VM", () => {
 
     // The packet size.
     await page.goto(`/ui/network/interfaces/${PORT}`);
-    await page
-      .getByRole("region", { name: copy.iface.settings, exact: true })
-      .getByRole("button", { name: copy.iface.change })
-      .click();
+    // The settings are edited in place (redesign-network 4).
+    await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(SLOW);
     await page.getByRole("button", { name: copy.ifaceForm.advanced }).click();
     await page.getByRole("radio", { name: copy.ifaceForm.mtu.other }).click();
     await page
       .getByRole("textbox", { name: new RegExp(`^${copy.ifaceForm.mtu.size}`) })
       .fill(MTU);
     await page
-      .getByRole("button", { name: copy.common.save, exact: true })
+      .getByRole("region", { name: copy.services.save.region })
+      .getByRole("button", { name: copy.services.save.save_one, exact: true })
       .click();
     await expect(
       page.getByText(sentence(copy.ifaceForm.saved)).first(),

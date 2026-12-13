@@ -145,6 +145,11 @@ export interface InterfaceFormProps {
   onCancel: () => void;
   /** Saved (to the band, or through the change flow): the interface's name as OMV gave it. */
   onSaved: (devicename: string) => void;
+  /**
+   * The change flow opened (true) or closed (false). A page that holds the form in place keeps it
+   * while the flow is open, even when its own reads fail as the NAS restarts its network (1.5).
+   */
+  onFlowOpen?: (open: boolean) => void;
 }
 
 const Name = ({ value }: { value: string }) => (
@@ -269,6 +274,10 @@ export function InterfaceForm(props: InterfaceFormProps): JSX.Element {
   // card and recovery card must stay (1.5). The flow reads again before it writes; the form's values
   // come back with Back as they were.
   const [flowOpen, setFlowOpen] = useState(false);
+  const { onFlowOpen } = props;
+  useEffect(() => {
+    onFlowOpen?.(flowOpen);
+  }, [flowOpen, onFlowOpen]);
   const devicesQuery = useNetworkDevices({ focus: false });
   const devicesKept =
     reading.devices.state === "ok"
