@@ -1,0 +1,1318 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The network prototypes (docs/design/redesign-network.md). Development only (UI-11). The lab's files
+   are not a Tailwind source, so their layout lives here, every colour a theme token. Motion: only the
+   cable this page uses (and a let-in lane, a live proxy) carries packets, a state that holds; nothing
+   else moves. Under reduced motion no packet is shown. */
+
+/* ─── Packets on a cable ─────────────────────────────────────────────────────────────────────── */
+.np-packets {
+  pointer-events: none;
+  position: absolute;
+  inset: -7px 0;
+  overflow: hidden;
+  color: var(--area);
+}
+.np-lane {
+  position: absolute;
+  inset-inline: 0;
+  height: 6px;
+}
+.np-lane[data-way="there"] {
+  top: 0;
+}
+.np-lane[data-way="back"] {
+  bottom: 0;
+}
+.np-packet {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(100% - 6px);
+  opacity: 0;
+  animation: np-there 3.6s ease-in-out infinite;
+}
+.np-packet::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.np-packet:nth-child(2) {
+  animation-delay: -1.7s;
+}
+.np-lane[data-way="back"] .np-packet {
+  animation-name: np-back;
+  animation-duration: 4.7s;
+  animation-delay: -2.4s;
+}
+@keyframes np-there {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42% {
+    translate: 100% 0;
+    opacity: 0;
+  }
+  100% {
+    translate: 100% 0;
+    opacity: 0;
+  }
+}
+@keyframes np-back {
+  0% {
+    translate: 100% 0;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+/* On a vertical cable the lanes stand side by side and the packets travel down (there) and up. */
+.np-packets[data-vertical] {
+  inset: 0 -7px;
+}
+.np-packets[data-vertical] .np-lane {
+  inset-inline: auto;
+  inset-block: 0;
+  width: 6px;
+  height: auto;
+}
+.np-packets[data-vertical] .np-lane[data-way="there"] {
+  left: 0;
+}
+.np-packets[data-vertical] .np-lane[data-way="back"] {
+  right: 0;
+  left: auto;
+}
+.np-packets[data-vertical] .np-packet {
+  inset-inline: 0;
+  top: 0;
+  width: auto;
+  height: calc(100% - 6px);
+  animation-name: np-down;
+}
+.np-packets[data-vertical] .np-lane[data-way="back"] .np-packet {
+  animation-name: np-up;
+}
+@keyframes np-down {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+@keyframes np-up {
+  0% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+  6%,
+  36% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-packets {
+    display: none;
+  }
+}
+[data-motion="reduced"] .np-packets {
+  display: none;
+}
+
+/* ─── PortsPicture (1.1) ─────────────────────────────────────────────────────────────────────── */
+.np-ports {
+  container-type: inline-size;
+  margin: 0;
+  min-width: 0;
+}
+.np-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(4.75rem, 8rem));
+  grid-template-rows: [r-up] 92px [r-port] auto [r-span] auto [r-tag] auto;
+  column-gap: 4px;
+  row-gap: 10px;
+  justify-content: start;
+  padding-inline: 14px;
+}
+/* The NAS's back, drawn from its edges only: a line round the ports, its name at the corner. */
+.np-box {
+  position: relative;
+  grid-row: r-port;
+  grid-column: 1 / -1;
+  margin-inline: -14px;
+  border: 1.5px solid var(--theme-art-line);
+  border-radius: 10px;
+}
+.np-box-name {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  translate: -12px -50%;
+  padding-inline: 6px;
+  background: var(--theme-page);
+  font-size: var(--text-caption);
+  font-family: var(--font-mono);
+  color: var(--theme-tertiary-foreground);
+}
+.np-col {
+  display: contents;
+}
+.np-up {
+  grid-row: r-up;
+  grid-column: var(--c);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.np-browser {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--theme-foreground);
+}
+.np-browser svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.4;
+}
+.np-browser-name {
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  color: var(--theme-muted-foreground);
+}
+.np-browser-apart {
+  grid-row: r-up;
+  grid-column: 1 / span 2;
+  justify-self: start;
+  align-self: start;
+  flex-direction: row;
+  gap: 10px;
+  opacity: 0.85;
+}
+.np-cable {
+  position: relative;
+  width: 3px;
+  flex: 1;
+  margin-top: 4px;
+  margin-bottom: -12px;
+  border-radius: 2px;
+  background: var(--theme-art-line);
+}
+.np-cable[data-live] {
+  background: var(--area);
+}
+.np-stub {
+  flex: 0 0 34px;
+}
+.np-port {
+  grid-row: r-port;
+  grid-column: var(--c);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-block: 12px 12px;
+  text-align: center;
+}
+.np-socket {
+  width: 58px;
+  height: 48px;
+  overflow: visible;
+}
+.np-socket-body {
+  fill: var(--theme-art-surface);
+  stroke: var(--theme-art-line);
+  stroke-width: 1.5;
+}
+.np-socket-hole {
+  fill: var(--theme-page);
+  stroke: var(--theme-art-line);
+  stroke-width: 1.25;
+}
+.np-plug {
+  fill: var(--theme-art-line);
+  opacity: 0.55;
+}
+.np-pins {
+  fill: none;
+  stroke: var(--theme-art-surface);
+  stroke-width: 1.2;
+}
+.np-light {
+  fill: var(--theme-art-faint);
+}
+.np-socket[data-plugged] .np-light {
+  fill: var(--area);
+}
+.np-socket[data-tone="current"] :is(.np-socket-body, .np-socket-hole) {
+  stroke: var(--area);
+}
+.np-socket[data-tone="current"] .np-plug {
+  fill: var(--area);
+}
+.np-socket[data-tone="pending"] :is(.np-socket-body, .np-socket-hole) {
+  stroke: var(--theme-pending-stroke);
+}
+.np-socket[data-tone="dashed"] :is(.np-socket-body, .np-socket-hole) {
+  stroke-dasharray: 3 3;
+  fill: transparent;
+}
+.np-antenna {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 48px;
+  color: var(--theme-art-line);
+}
+.np-antenna[data-tone="dashed"] {
+  opacity: 0.6;
+}
+.np-port-name {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--theme-foreground);
+}
+.np-port-name[data-here] {
+  color: var(--area);
+}
+.np-port-state {
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  color: var(--theme-muted-foreground);
+}
+.np-port-state[data-tone="pending"] {
+  color: var(--theme-pending-label);
+}
+.np-span,
+.np-tag {
+  grid-column: var(--c) / span var(--s);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-caption);
+  text-align: center;
+  color: var(--theme-muted-foreground);
+}
+.np-span {
+  grid-row: r-span;
+}
+.np-span code,
+.np-tag code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  color: var(--theme-foreground);
+}
+/* A bond or bridge: a bracket under its ports, its name and address under the bracket. */
+.np-span[data-bracket] {
+  padding-top: 10px;
+  border: 1.5px solid var(--theme-art-line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  margin-top: -16px;
+  padding-bottom: 6px;
+}
+.np-span[data-tone="pending"] {
+  border-color: var(--theme-pending-stroke);
+  color: var(--theme-pending-label);
+}
+.np-span[data-tone="pending"] code {
+  color: var(--theme-pending-label);
+}
+.np-span-name {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.np-span-line {
+  display: block;
+}
+.np-tag {
+  grid-row: r-tag;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  color: var(--area);
+}
+.np-tag-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--theme-muted-foreground);
+}
+@container (max-width: 30rem) {
+  .np-grid {
+    grid-template-columns: repeat(var(--n), minmax(3.1rem, 1fr));
+    grid-template-rows: [r-up] 80px [r-port] auto [r-span] auto [r-tag] auto;
+    padding-inline: 8px;
+    column-gap: 2px;
+  }
+  .np-box {
+    margin-inline: -8px;
+  }
+  .np-port-state {
+    display: none;
+  }
+  .np-socket,
+  .np-antenna {
+    width: 36px;
+    height: 30px;
+  }
+  .np-port-name {
+    font-size: var(--text-caption);
+  }
+  /* A phone keeps the names and the states; the addresses are in the table under it. */
+  .np-span:not([data-bracket]),
+  .np-span-line:not(:first-child) {
+    display: none;
+  }
+  .np-span-line {
+    white-space: nowrap;
+    font-size: var(--text-caption);
+  }
+}
+
+/* ─── NetPath (1.2) and the proxy cable ─────────────────────────────────────────────────────── */
+.nx-path {
+  display: flex;
+  max-width: 40rem;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+}
+.nx-step {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 5.5rem;
+  text-align: center;
+}
+.nx-device {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--theme-muted-foreground);
+}
+.nx-device > svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.2;
+}
+.nx-step[data-current] .nx-device {
+  color: var(--area);
+}
+.nx-name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--theme-muted-foreground);
+}
+.nx-name code {
+  font-family: var(--font-mono);
+  color: var(--theme-foreground);
+}
+.nx-sub {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-caption);
+  color: var(--theme-muted-foreground);
+}
+.nx-sub code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.nx-sub code[data-new] {
+  font-weight: 600;
+  color: var(--theme-action-label);
+}
+.nx-old {
+  font-family: var(--font-mono);
+  color: var(--theme-tertiary-foreground);
+}
+.nx-join {
+  display: flex;
+  flex: 1 1 4rem;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4rem;
+}
+.nx-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 56px;
+  color: var(--theme-art-line);
+}
+.nx-join[data-state="live"] .nx-link {
+  color: var(--theme-art-line);
+}
+.nx-join[data-state="still"] .nx-link,
+.nx-join[data-state="loose"] .nx-link {
+  color: var(--theme-art-faint);
+}
+.nx-plug {
+  flex: none;
+  width: 22px;
+  height: 16px;
+  margin-inline: -8px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nx-cable {
+  position: relative;
+  flex: 1;
+  min-width: 1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.nx-join[data-state="loose"] .nx-cable {
+  margin-inline-end: 30%;
+  rotate: 8deg;
+  transform-origin: left center;
+}
+/* Cut: a gap in the cable with a cross over it, in the warning ink. */
+.nx-join[data-state="cut"] .nx-cable {
+  background: linear-gradient(
+    to right,
+    currentColor 0 38%,
+    transparent 38% 62%,
+    currentColor 62%
+  );
+}
+.nx-cut {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  color: var(--theme-warning-stroke);
+}
+.nx-cut::before,
+.nx-cut::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.nx-cut::after {
+  rotate: -45deg;
+}
+.nx-join[data-state="unsure"] .nx-link {
+  color: var(--theme-warning-stroke);
+}
+.nx-join[data-state="unsure"] .nx-cable {
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 7px,
+    transparent 7px 12px
+  );
+}
+.nx-unsure {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding-inline: 5px;
+  background: var(--theme-page);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--theme-warning-label);
+}
+.nx-pause {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 12px;
+  translate: -50% -50%;
+  border-inline: 3px solid var(--theme-muted-foreground);
+  background: var(--theme-page);
+}
+.nx-word {
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  color: var(--theme-tertiary-foreground);
+}
+.nx-now-after {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nx-when {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.nx-when-word {
+  padding-top: 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--theme-muted-foreground);
+}
+@container (max-width: 28rem) {
+  .nx-step {
+    width: 4.5rem;
+  }
+  .nx-device {
+    width: 44px;
+    height: 44px;
+  }
+  .nx-device > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .nx-link {
+    height: 44px;
+  }
+  .nx-when {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nx-when-word {
+    padding-top: 0;
+  }
+}
+
+/* ─── FirewallLanes (1.3) ────────────────────────────────────────────────────────────────────── */
+.nf-lanes {
+  position: relative;
+  display: grid;
+  --nf-run: minmax(1.5rem, 1fr);
+  grid-template-columns:
+    minmax(6.5rem, auto) var(--nf-run) 28px var(--nf-run)
+    64px;
+  grid-template-rows: repeat(3, 44px);
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+  max-width: 34rem;
+}
+.nf-lane {
+  display: contents;
+}
+.nf-lane-words {
+  grid-row: var(--r);
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  padding-inline-end: 10px;
+  line-height: 1.2;
+}
+.nf-lane-name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--theme-foreground);
+}
+.nf-lane-name code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--theme-muted-foreground);
+}
+.nf-lane-result {
+  font-size: var(--text-caption);
+  color: var(--theme-muted-foreground);
+}
+.nf-lane-result[data-state="blocked"] {
+  color: var(--theme-critical-label);
+}
+.nf-lane-result:is([data-state="some"], [data-state="unsure"]) {
+  color: var(--theme-warning-label);
+}
+.nf-before,
+.nf-after {
+  position: relative;
+  grid-row: var(--r);
+  height: 3px;
+}
+.nf-before {
+  grid-column: 2;
+}
+.nf-after {
+  grid-column: 4;
+  margin-inline-end: 6px;
+}
+.nf-line {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--theme-art-line);
+}
+.nf-lane[data-state="in"] .nf-line {
+  background: var(--area);
+}
+.nf-lane[data-state="in"] .nf-after .nf-line::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  color: var(--area);
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.nf-lane:is([data-state="some"], [data-state="unsure"]) .nf-line {
+  background: repeating-linear-gradient(
+    to right,
+    var(--theme-warning-stroke) 0 7px,
+    transparent 7px 12px
+  );
+}
+/* Blocked: the lane stops at the wall with a bar across it; nothing goes on. */
+.nf-lane[data-state="blocked"] .nf-before .nf-line {
+  background: var(--theme-art-line);
+}
+.nf-lane[data-state="blocked"] .nf-before .nf-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--theme-critical-stroke);
+  translate: 0 -50%;
+}
+.nf-lane[data-state="blocked"] .nf-after .nf-line {
+  background: transparent;
+}
+.nf-wall {
+  grid-row: 1 / -1;
+  grid-column: 3;
+  align-self: stretch;
+  position: relative;
+  justify-self: center;
+  width: 8px;
+  margin-block: -6px;
+  border-radius: 3px;
+  background: var(--theme-art-line);
+}
+.nf-wall > svg {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  translate: -50% 0;
+  color: var(--area);
+}
+.nf-nas {
+  grid-row: 1 / -1;
+  grid-column: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--area);
+}
+.nf-nas-name {
+  font-size: var(--text-caption);
+  color: var(--theme-muted-foreground);
+}
+.nf-after .np-packets {
+  inset: -2px 0;
+}
+.nf-after .np-lane {
+  height: 6px;
+}
+.nf-after .np-lane[data-way="back"] {
+  display: none;
+}
+
+/* ─── The pages ──────────────────────────────────────────────────────────────────────────────── */
+.nl-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 36px 28px;
+}
+.nl-gallery-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  margin: 0;
+  container-type: inline-size;
+}
+.nl-gallery-item[data-wide] {
+  grid-column: 1 / -1;
+}
+.nl-gallery-item > figcaption {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-hero {
+  container-type: inline-size;
+  margin-block: 4px 0;
+}
+.nl-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+}
+.nl-now > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nl-now dt {
+  font-size: var(--text-caption);
+  color: var(--theme-muted-foreground);
+}
+.nl-now dd {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.nl-this-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.nl-this-page > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--area);
+}
+.nl-iface-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.nl-iface-cell[data-member] {
+  padding-inline-start: 28px;
+}
+.nl-iface-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--area);
+}
+.nl-iface-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nl-iface-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.nl-iface-kind {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-addr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nl-addr-method {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-addr code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.nl-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.nl-footer {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-row-open {
+  cursor: pointer;
+}
+.nl-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--theme-tertiary-foreground);
+}
+.nl-attention {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+
+/* Settings in place (2.3): the choice cards and the address row. */
+.nl-setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 16px;
+}
+.nl-setting-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nl-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+.nl-was {
+  margin: 4px 0 0;
+  font-size: var(--text-caption);
+  color: var(--theme-muted-foreground);
+}
+.nl-was code {
+  font-family: var(--font-mono);
+}
+.nl-network {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-network code {
+  font-family: var(--font-mono);
+  color: var(--theme-foreground);
+}
+.nl-refused {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  color: var(--theme-critical-label);
+}
+.nl-refused > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--theme-critical-stroke);
+}
+.nl-row-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 14px;
+}
+.nl-row-form-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-muted-foreground);
+}
+.nl-row-form-words {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nl-row-form-title {
+  font-weight: 500;
+  color: var(--theme-foreground);
+}
+.nl-row-form-line {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--theme-border);
+}
+
+/* The save bar's class line and its review panel (2.4). */
+.nl-class {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.nl-class > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.nl-class[data-tone="warning"] > svg {
+  color: var(--theme-warning-stroke);
+}
+.nl-class[data-tone="critical"] {
+  color: var(--theme-critical-label);
+}
+.nl-class[data-tone="critical"] > svg {
+  color: var(--theme-critical-stroke);
+}
+.nl-class[data-tone="neutral"] > svg {
+  color: var(--theme-muted-foreground);
+}
+.nl-others {
+  margin: 2px 0 0;
+  padding-inline-start: 24px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-review-dialog {
+  width: min(46rem, calc(100vw - 2rem));
+  container-type: inline-size;
+}
+.nl-term {
+  margin-inline-start: 12px;
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--theme-muted-foreground);
+}
+.nl-review {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.nl-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nl-review-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.nl-diff {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.nl-diff th {
+  padding: 4px 12px 4px 0;
+  font-weight: 400;
+  text-align: start;
+  color: var(--theme-muted-foreground);
+}
+.nl-diff td {
+  padding: 6px 12px 6px 0;
+  border-top: 1px solid var(--theme-border);
+  font-family: var(--font-mono);
+  color: var(--theme-foreground);
+}
+.nl-diff td:first-child {
+  font-family: inherit;
+  color: var(--theme-muted-foreground);
+}
+.nl-diff td[data-after] {
+  font-weight: 600;
+  color: var(--theme-action-label);
+}
+.nl-before {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--theme-border);
+}
+.nl-before-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.nl-before p {
+  margin: 0;
+  max-width: 65ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-confirm {
+  max-width: 26rem;
+}
+.nl-review-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.nl-steps {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-steps li + li {
+  margin-top: 4px;
+}
+.nl-steps code {
+  font-family: var(--font-mono);
+  color: var(--theme-foreground);
+}
+
+/* Firewall rules: struck while deleted in the draft, marked while new or changed. */
+.nl-rule[data-deleted] td:not(:last-child) {
+  text-decoration: line-through;
+  color: var(--theme-tertiary-foreground);
+}
+.nl-changed {
+  margin-inline-start: 6px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--theme-pending-label);
+}
+.nl-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.nl-action > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--theme-muted-foreground);
+}
+.nl-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-muted-foreground);
+}
+
+/* Proxy rows: the switch and the kind, then the fields in one line under it. */
+.nl-proxy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 16px;
+}
+.nl-proxy-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nl-proxy-kind {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.nl-proxy-off {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-proxy-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+  padding-inline-start: 56px;
+}
+.nl-proxy-password {
+  padding-top: 32px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+@container (max-width: 30rem) {
+  .nl-proxy-fields {
+    padding-inline-start: 0;
+  }
+}
+.nl-bar-secrets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+}
+.nl-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  align-items: center;
+}
+.nl-found-label {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.nl-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  line-height: var(--text-figure--line-height);
+  letter-spacing: var(--text-figure--letter-spacing);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--theme-foreground);
+}
+.nl-name span {
+  color: var(--theme-muted-foreground);
+  font-weight: 400;
+}
+.np-antenna > svg {
+  width: 44px;
+  height: 44px;
+}
+.nf-nas > svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* ---- Add an interface (5) ---------------------------------------------------------------------- */
+.nl-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+.nl-link-button {
+  color: var(--theme-link, var(--theme-action-label));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nl-rail-picture {
+  container-type: inline-size;
+  padding-block: 4px 8px;
+}
+.nl-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.nl-summary-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--theme-muted-foreground);
+}
+.nl-summary-page > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--area);
+}
+
+.nl-hero-lanes {
+  max-width: 36rem;
+}
+.nl-name code {
+  font-family: inherit;
+}
+.nl-form-head {
+  margin-bottom: var(--space-section);
+}
+.nx-path code {
+  white-space: nowrap;
+}
+
+/* The path picture in a narrow place: a phone, the review dialog on a phone. */
+.nx-frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+@container (max-width: 26rem) {
+  .nx-step {
+    width: 4.25rem;
+  }
+  .nx-device {
+    width: 44px;
+    height: 44px;
+  }
+  .nx-device > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .nx-join {
+    flex-basis: 2rem;
+    min-width: 2rem;
+  }
+  .nx-word {
+    display: none;
+  }
+  .nx-sub code {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+}
+
+/* On a phone the rule's number leads its title, not a column of its own. */
+.nl-num-narrow {
+  display: none;
+  min-width: 1.25rem;
+}
+@container (max-width: 40rem) {
+  .nl-num-narrow {
+    display: inline;
+  }
+}
