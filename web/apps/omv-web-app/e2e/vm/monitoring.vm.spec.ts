@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Phase 5's dashboard and Diagnostics pages on the test VM, read-only: the four new dashboard cards
+// The dashboard and Diagnostics pages on the test VM, read-only: the dashboard's regions and map
 // against the real replies, disk health read only when asked, every poll a background call (UI-14),
 // a log read once and searched in the browser, the process list and its pause, and the service tabs.
 // Nothing here changes a setting on the VM: every call made is a read (the disk-health check runs
@@ -118,7 +118,7 @@ function recordReplies(page: Page): Map<string, unknown> {
 }
 
 test.describe("an administrator", () => {
-  test("sees the new dashboard cards, polled in the background, and disk health only when asked", async ({
+  test("sees the dashboard's regions, polled in the background, and disk health only when asked", async ({
     page,
     vm,
   }) => {
@@ -127,55 +127,44 @@ test.describe("an administrator", () => {
     const replies = recordReplies(page);
     await signIn(page, vm.admin);
 
-    const storage = page.getByRole("region", {
-      name: copy.dashboard.storage.title,
-    });
-    // The VM's system drive is always listed (includeroot).
+    for (const name of [
+      copy.dashboard.now.title,
+      copy.dashboard.map.title,
+      copy.dashboard.temps.title,
+      copy.dashboard.facts.title,
+    ]) {
+      await expect(
+        page.getByRole("region", { name, exact: true }),
+      ).toBeVisible();
+    }
+    // The map: a row per storage with its space used (the VM's system drive is always one).
+    const map = page.getByRole("region", { name: copy.dashboard.map.title });
     await expect(
-      storage.getByRole("meter", { name: copy.dashboard.storage.systemDrive }),
+      map
+        .getByRole("list", { name: copy.dashboard.map.rowsLabel })
+        .getByRole("meter")
+        .first(),
     ).toBeVisible();
-    const services = page.getByRole("region", {
-      name: copy.dashboard.services.title,
+    // The network lane: the interfaces the server lists, never the loopback.
+    const network = map.getByRole("list", {
+      name: copy.dashboard.map.lanes.network.title,
       exact: true,
     });
-    await expect(
-      services.getByRole("link", { name: copy.dashboard.services.link }),
-    ).toBeVisible();
-    const network = page.getByRole("region", {
-      name: copy.dashboard.network.title,
-    });
-    await expect(network.locator("li").first()).toBeVisible();
+    await expect(network.getByRole("listitem").first()).toBeVisible();
     await expect(network.getByText("lo", { exact: true })).toHaveCount(0);
-
-    // What the cards show matches what the server replied (compared, never printed).
     await expect.poll(() => replies.has("Services.getStatus")).toBe(true);
-    const status = field(replies.get("Services.getStatus"), "data");
-    expect(Array.isArray(status)).toBe(true);
-    const on = (status as unknown[]).filter(
-      (s) => field(s, "enabled") === true,
-    );
-    if (on.length > 0) {
-      await expect(
-        services
-          .getByRole("list", { name: copy.dashboard.services.listLabel })
-          .getByRole("listitem"),
-      ).toHaveCount(on.length);
-    }
-    const devices = field(replies.get("Network.enumerateDevicesList"), "data");
-    if (Array.isArray(devices)) {
-      const shown = devices.filter(
-        (d) =>
-          field(d, "type") !== "loopback" &&
-          field(d, "devicename") !== "lo" &&
-          field(d, "type") !== "virtual",
-      );
-      await expect(network.locator("ul > li")).toHaveCount(shown.length);
-    }
+    // Live figures in words.
+    await expect(
+      page
+        .getByRole("region", { name: copy.dashboard.now.title, exact: true })
+        .getByRole("img", {
+          name: new RegExp(`^${copy.dashboard.now.processor}: `),
+        }),
+    ).toBeVisible();
 
-    // Every poll of the new cards is a background call; nothing reads disk health on its own.
+    // Every poll is a background call; nothing reads disk health on its own.
     for (const name of [
       "FileSystemMgmt.enumerateMountedFilesystems",
-      "FileSystemMgmt.getList",
       "Services.getStatus",
       "Network.enumerateDevicesList",
     ]) {
@@ -187,22 +176,19 @@ test.describe("an administrator", () => {
       ).toBe(true);
     }
     expect(calls.map((c) => c.name)).not.toContain("Smart.getListBg");
+    const notChecked = map
+      .getByRole("button")
+      .filter({ hasText: copy.dashboard.map.notChecked });
+    await expect(notChecked.first()).toBeVisible();
 
-    // Disk health, when asked: the VM's virtual disks report, monitoring is off for all of them.
-    const disks = page.getByRole("region", {
-      name: copy.dashboard.disks.title,
-    });
-    await disks.getByRole("button", { name: copy.diskCheck.check }).click();
-    await expect(
-      disks.getByRole("button", { name: copy.diskCheck.checkAgain }),
-    ).toBeVisible({ timeout: 120_000 });
-    const list = disks.getByRole("list", {
-      name: copy.dashboard.disks.listLabel,
-    });
-    await expect(list.getByRole("listitem").first()).toBeVisible();
+    // Disk health, when asked: one read, and no disk on the map still says "Not checked".
+    await page
+      .getByRole("button", { name: copy.dashboard.map.actions.checkHealth })
+      .click();
+    await expect(notChecked).toHaveCount(0, { timeout: 120_000 });
     expect(calls.filter((c) => c.name === "Smart.getListBg")).toHaveLength(1);
     // Serial numbers are never shown on the dashboard.
-    expect(await disks.textContent()).not.toMatch(/serial/i);
+    expect(await map.textContent()).not.toMatch(/serial/i);
   });
 
   // The page reads the newest 5,000 entries of a log. Asking for every row of a journal near OMV's
