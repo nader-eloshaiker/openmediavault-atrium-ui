@@ -372,9 +372,14 @@ test("sets up a second port to the band, and the list focuses its row", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: copy.ifaceForm.titleNew }),
   ).toBeVisible(LONG);
-  await choose(page, page.getByRole("combobox", { name: "Port" }), /^enp3s0/);
+  // The free ports as choice rows (redesign-network 5).
+  await tick(
+    page
+      .getByRole("radiogroup", { name: "Port" })
+      .getByRole("radio", { name: /^enp3s0/ }),
+  );
   await expect(page.getByText("This page keeps working.")).toBeVisible();
-  await press(page.getByRole("button", { name: "Save", exact: true }));
+  await press(page.getByRole("button", { name: "Add enp3s0", exact: true }));
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
   ).toBeVisible(LONG);
@@ -408,7 +413,7 @@ test("makes a bond of a free port, to the band", async ({ page, rpc }) => {
     page.getByRole("combobox", { name: "Primary port" }),
     /^enp3s0$/,
   );
-  await press(page.getByRole("button", { name: "Save", exact: true }));
+  await press(page.getByRole("button", { name: "Add bond0", exact: true }));
   await expect(
     page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
@@ -426,10 +431,10 @@ test("adds a VLAN on this page's port, a brief interruption, to the band", async
 }) => {
   const calls = await signInWith(page, rpc, "networkOne");
   await page.goto("/ui/network/interfaces/add/vlan");
-  await choose(
-    page,
-    page.getByRole("combobox", { name: "Runs on" }),
-    /^enp2s0/,
+  await tick(
+    page
+      .getByRole("radiogroup", { name: "Runs on" })
+      .getByRole("radio", { name: /^enp2s0/ }),
   );
   await type(page.getByRole("textbox", { name: "VLAN ID" }), "10");
   await expect(page.getByText(/^The NAS names it/)).toHaveText(
@@ -445,7 +450,7 @@ test("adds a VLAN on this page's port, a brief interruption, to the band", async
       "This page stops for a few seconds while the network restarts.",
     ),
   ).toBeVisible();
-  await press(page.getByRole("button", { name: "Save", exact: true }));
+  await press(page.getByRole("button", { name: "Add enp2s0.10", exact: true }));
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
   ).toBeVisible(LONG);
@@ -466,7 +471,7 @@ test("makes a bridge with a free port, to the band", async ({ page, rpc }) => {
     members.getByRole("checkbox", { name: /^enp2s0/ }),
   ).toHaveAttribute("aria-disabled", "true", LONG);
   await tick(members.getByRole("checkbox", { name: /^enp3s0/ }));
-  await press(page.getByRole("button", { name: "Save", exact: true }));
+  await press(page.getByRole("button", { name: "Add br0", exact: true }));
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
   ).toBeVisible(LONG);

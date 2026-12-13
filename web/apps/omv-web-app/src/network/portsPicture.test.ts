@@ -7,6 +7,7 @@ import {
   portsPictureModel,
   problemsFirst,
   thisPortOf,
+  withNewInterface,
 } from "./portsPicture.ts";
 
 const row = (
@@ -105,6 +106,88 @@ describe("the ports picture's model (redesign-network 1.1)", () => {
       "enp4s0",
       "bond0.20",
       "enp2s0",
+    ]);
+  });
+});
+
+describe("withNewInterface", () => {
+  const base = {
+    ports: [
+      {
+        devicename: "enp2s0",
+        kind: "ethernet" as const,
+        link: true,
+        state: { key: "interfaces.picture.link" as const, speed: 1000 },
+        addresses: [],
+      },
+      {
+        devicename: "enp3s0",
+        kind: "ethernet" as const,
+        link: false,
+        state: { key: "interfaces.picture.notSetUp" as const },
+        tone: "dashed" as const,
+        addresses: [],
+      },
+    ],
+    groups: [],
+    tags: [],
+    thisPort: "enp2s0",
+  };
+
+  it("marks a chosen port New, in the pending stroke", () => {
+    const next = withNewInterface(base, {
+      kind: "ethernet",
+      name: "enp3s0",
+      members: ["enp3s0"],
+      parent: null,
+      vlanId: null,
+    });
+    expect(next.ports[1]).toMatchObject({
+      tone: "pending",
+      state: { key: "interfaces.picture.new" },
+    });
+    expect(next.ports[0]).toEqual(base.ports[0]);
+  });
+
+  it("brackets a bond's ports, and draws nothing before any is chosen", () => {
+    const plan = {
+      kind: "bond" as const,
+      name: "bond0",
+      members: [] as string[],
+      parent: null,
+      vlanId: null,
+    };
+    expect(withNewInterface(base, plan).groups).toEqual([]);
+    expect(
+      withNewInterface(base, { ...plan, members: ["enp2s0", "enp3s0"] }).groups,
+    ).toEqual([
+      {
+        devicename: "bond0",
+        kind: "bond",
+        ports: ["enp2s0", "enp3s0"],
+        addresses: [],
+        pending: true,
+      },
+    ]);
+  });
+
+  it("tags a VLAN on its parent, its name empty until the form knows it", () => {
+    const next = withNewInterface(base, {
+      kind: "vlan",
+      name: "",
+      members: [],
+      parent: "enp2s0",
+      vlanId: null,
+    });
+    expect(next.tags).toEqual([
+      {
+        devicename: "",
+        kind: "vlan",
+        on: "enp2s0",
+        vlanId: null,
+        addresses: [],
+        pending: true,
+      },
     ]);
   });
 });

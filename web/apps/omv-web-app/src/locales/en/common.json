@@ -7649,7 +7649,9 @@
       "notSetUp": "Not set up",
       "noLink": "No link",
       "linkNoSpeed": "Link",
-      "vlan": "VLAN {{id}}"
+      "vlan": "VLAN {{id}}",
+      "new": "New",
+      "newOf": "New {{kind}}"
     }
   },
   "ifaceDelete": {
@@ -8184,6 +8186,39 @@
       "mac": "Write an address like 00:00:5e:00:53:01 with an even first pair.",
       "metric": "Write a route metric from 0 to 65535.",
       "port": "Choose a port."
+    },
+    "macFact": "MAC {{mac}}",
+    "q": {
+      "port": "Port",
+      "wifi": "Wi-Fi",
+      "bond": "Ports and mode",
+      "vlan": "Where it runs",
+      "bridge": "Ports",
+      "address": "Addresses"
+    },
+    "rail": "What this does",
+    "railPicture": "The NAS with {{name}} added, not applied yet.",
+    "railPictureNone": "The NAS and its ports.",
+    "railNone": {
+      "port": "Choose the port to set up.",
+      "wifi": "Choose the Wi-Fi device.",
+      "bond": "Choose the ports.",
+      "vlan": "Choose where it runs and its VLAN ID.",
+      "bridge": "Choose the ports."
+    },
+    "railSetsUp": "Sets up {{name}}.",
+    "railAdds": "Adds {{name}}.",
+    "railSetsUpName": "Sets up <name></name>.",
+    "railAddsName": "Adds <name></name>.",
+    "railGets": "IPv4: {{v4}}. IPv6: {{v6}}.",
+    "add": "Add {{name}}",
+    "addNone": "Add the interface",
+    "about": {
+      "port": "Give a network port its settings, so it gets an address.",
+      "wifi": "Join a Wi-Fi network with the NAS's Wi-Fi device.",
+      "bond": "Combine ports into one interface, for failover or more throughput.",
+      "vlan": "Add a VLAN on an interface. The switch port must carry that VLAN.",
+      "bridge": "Join interfaces into one network, for virtual machines and containers."
     }
   },
   "wifi": {
@@ -8235,7 +8270,7 @@
     "primary": "Primary port",
     "primaryHint": "Used while it works. Choose the fastest.",
     "primaryPlaceholder": "Choose the primary port",
-    "advanced": "Advanced",
+    "advanced": "Link checks",
     "miimon": "Checks links every {{ms}} ms",
     "updelay": "Waits {{ms}} ms to use a returned port",
     "downdelay": "Waits {{ms}} ms to drop a failed port",

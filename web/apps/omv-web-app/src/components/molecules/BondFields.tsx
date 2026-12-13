@@ -5,15 +5,13 @@
 // such and kept, P3), the main port where OMV needs one (modes 1, 5 and 6), and under Advanced the
 // timing settings as text (changed in the classic interface). A new bond: "The NAS names it bond0."
 import {
-  CheckboxField,
-  CheckboxListField,
+  ChoiceCard,
+  ChoiceCards,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
   InlineAlert,
   IsolatedIdentifier,
-  RadioGroupField,
-  RadioOption,
   Select,
   SelectContent,
   SelectItem,
@@ -35,7 +33,7 @@ import {
   MODES_NEEDING_PRIMARY,
   NEW_BOND_TIMING,
 } from "../../network/ifaceModel.ts";
-import { CandidateWords } from "./IfaceCandidateSelect.tsx";
+import { MemberCards } from "./IfaceCandidateSelect.tsx";
 
 export type BondField = "slaves" | "bondprimary";
 
@@ -88,6 +86,7 @@ export function BondFields({
 }) {
   const { t } = useTranslation();
   const primaryErrorId = useId();
+  const modeId = useId();
   const storedMode = read?.bondmode;
   const classicMode =
     storedMode !== undefined && !OFFERED.some((m) => m === storedMode)
@@ -103,26 +102,18 @@ export function BondFields({
   return (
     <div className="flex flex-col gap-6">
       <div data-field="slaves" className="flex flex-col gap-2">
-        <CheckboxListField legend={t("bond.ports")} error={errors.slaves}>
-          {choices.map(({ candidate, thisPage }) => (
-            <CheckboxField
-              key={candidate.devicename}
-              label={<CandidateWords candidate={candidate} />}
-              hint={
-                thisPage ? (
-                  <ThisPageMember iface={candidate.devicename} />
-                ) : undefined
-              }
-              checked={draft.slaves.includes(candidate.devicename)}
-              disabled={disabled || thisPage}
-              focusableWhenDisabled
-              onCheckedChange={(checked) => {
-                onChange(toggleMember(draft, candidate.devicename, checked));
-                onBlur("slaves");
-              }}
-            />
-          ))}
-        </CheckboxListField>
+        <MemberCards
+          label={t("bond.ports")}
+          choices={choices}
+          value={draft.slaves}
+          error={errors.slaves}
+          disabled={disabled}
+          thisPageReason={(iface) => <ThisPageMember iface={iface} />}
+          onToggle={(devicename, checked) => {
+            onChange(toggleMember(draft, devicename, checked));
+            onBlur("slaves");
+          }}
+        />
         {draft.slaves.length === 1 ? (
           <InlineAlert tone="neutral" icon="warning" role="note">
             {t("bond.onePort")}
@@ -130,51 +121,57 @@ export function BondFields({
         ) : null}
       </div>
 
-      <RadioGroupField
-        legend={t("bond.mode.label")}
-        value={String(draft.bondmode)}
-        disabled={disabled}
-        focusableWhenDisabled
-        onValueChange={(next) => {
-          const mode = [
-            ...OFFERED,
-            ...(classicMode === null ? [] : [classicMode]),
-          ].find((m) => String(m) === next) as BondMode | undefined;
-          if (mode !== undefined) {
-            onChange({
-              ...draft,
-              bondmode: mode,
-              bondprimary: MODES_NEEDING_PRIMARY.includes(mode)
-                ? draft.bondprimary
-                : "",
-            });
-          }
-        }}
-      >
-        <RadioOption
-          value={String(BOND_MODES.backup)}
-          label={t("bond.mode.backup")}
-          hint={t("bond.mode.backupHint")}
-        />
-        <RadioOption
-          value={String(BOND_MODES.lacp)}
-          label={t("bond.mode.lacp")}
-          hint={t("bond.mode.lacpHint")}
-        />
-        <RadioOption
-          value={String(BOND_MODES.alb)}
-          label={t("bond.mode.alb")}
-          hint={t("bond.mode.albHint")}
-        />
-        {classicMode === null ? null : (
-          <RadioOption
-            value={String(classicMode)}
-            label={t("bond.mode.classic", {
-              mode: BOND_MODE_NAMES[classicMode] ?? String(classicMode),
-            })}
+      <div className="flex flex-col gap-2">
+        <span id={modeId} className="text-sm font-medium text-foreground">
+          {t("bond.mode.label")}
+        </span>
+        <ChoiceCards<string>
+          aria-labelledby={modeId}
+          value={String(draft.bondmode)}
+          onValueChange={(next) => {
+            if (disabled) {
+              return;
+            }
+            const mode = [
+              ...OFFERED,
+              ...(classicMode === null ? [] : [classicMode]),
+            ].find((m) => String(m) === next) as BondMode | undefined;
+            if (mode !== undefined) {
+              onChange({
+                ...draft,
+                bondmode: mode,
+                bondprimary: MODES_NEEDING_PRIMARY.includes(mode)
+                  ? draft.bondprimary
+                  : "",
+              });
+            }
+          }}
+        >
+          <ChoiceCard
+            value={String(BOND_MODES.backup)}
+            title={t("bond.mode.backup")}
+            line={t("bond.mode.backupHint")}
           />
-        )}
-      </RadioGroupField>
+          <ChoiceCard
+            value={String(BOND_MODES.lacp)}
+            title={t("bond.mode.lacp")}
+            line={t("bond.mode.lacpHint")}
+          />
+          <ChoiceCard
+            value={String(BOND_MODES.alb)}
+            title={t("bond.mode.alb")}
+            line={t("bond.mode.albHint")}
+          />
+          {classicMode === null ? null : (
+            <ChoiceCard
+              value={String(classicMode)}
+              title={t("bond.mode.classic", {
+                mode: BOND_MODE_NAMES[classicMode] ?? String(classicMode),
+              })}
+            />
+          )}
+        </ChoiceCards>
+      </div>
 
       {needsPrimary ? (
         <div data-field="bondprimary" className="flex flex-col gap-1">

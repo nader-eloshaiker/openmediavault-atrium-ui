@@ -24,20 +24,27 @@ import {
 } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
+  ActionBar,
   Button,
+  ConsequenceList,
   Dialog,
   DialogContent,
   EmptyState,
+  FormLayout,
+  FormSection,
   InlineAlert,
   IsolatedIdentifier,
   ServerMessage,
   Skeleton,
+  useFormLayoutWide,
   useToast,
   type AddressFieldKey,
+  type Consequence,
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -100,6 +107,7 @@ import {
   addressInUse,
   blankSettings,
   changedFields,
+  interfaceRows,
   sameSettings,
   storedFor,
 } from "../../network/ifaceModel.ts";
@@ -113,6 +121,10 @@ import {
 } from "../../network/impact.ts";
 import { prefixFromMask } from "../../network/ip.ts";
 import { beginAction, endAction } from "../../network/networkSession.ts";
+import {
+  portsPictureModel,
+  withNewInterface,
+} from "../../network/portsPicture.ts";
 import { NodeSlot } from "../atoms/NodeSlot.tsx";
 import { BondFields, ThisPageMember } from "../molecules/BondFields.tsx";
 import { BridgeFields } from "../molecules/BridgeFields.tsx";
@@ -126,6 +138,7 @@ import {
   type PathState,
 } from "../molecules/IfacePathPicture.tsx";
 import { IfaceProblemText } from "../molecules/IfaceProblemText.tsx";
+import { NasPortsPicture } from "../molecules/NasPortsPicture.tsx";
 import { NetworkConnectionLine } from "../molecules/NetworkConnectionLine.tsx";
 import { NetworkImpactLine } from "../molecules/NetworkImpactLine.tsx";
 import { VlanFields } from "../molecules/VlanFields.tsx";
@@ -430,6 +443,24 @@ type Failure =
 
 type Notice = "changedElsewhere" | "noChanges";
 
+/** Add an interface's first question, by kind (redesign-network 5). */
+const KIND_QUESTION = {
+  ethernet: "ifaceForm.q.port",
+  wifi: "ifaceForm.q.wifi",
+  bond: "ifaceForm.q.bond",
+  vlan: "ifaceForm.q.vlan",
+  bridge: "ifaceForm.q.bridge",
+} as const satisfies Record<InterfaceKind, string>;
+
+/** The rail's first line before the form knows the name. */
+const NONE_CHOSEN = {
+  ethernet: "ifaceForm.railNone.port",
+  wifi: "ifaceForm.railNone.wifi",
+  bond: "ifaceForm.railNone.bond",
+  vlan: "ifaceForm.railNone.vlan",
+  bridge: "ifaceForm.railNone.bridge",
+} as const satisfies Record<InterfaceKind, string>;
+
 /** The selector of a field, for moving focus to the first refused one after Save. */
 const FOCUS_KEY: Partial<Record<FormField, string>> = {
   address: "ipv4.address",
@@ -581,6 +612,9 @@ function InterfaceFormBody({
     setSecretKey((k) => k + 1);
   };
 
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const wide = useFormLayoutWide(layoutRef);
+  const formId = useId();
   const devicename = devicenameOf(kind, base, draft);
   const displayName =
     devicename !== ""
@@ -956,26 +990,130 @@ function InterfaceFormBody({
   })();
 
   const disabled = saving;
-  return (
-    <form
-      ref={formRef}
-      noValidate
-      aria-busy={saving || undefined}
-      className="flex min-w-0 flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
-    >
-      {isNew ? <NetworkConnectionLine connection={connection} /> : null}
-      {notice === "changedElsewhere" ? (
-        <InlineAlert tone="neutral" icon="warning" role="alert">
+
+  // The rail of Add an interface (redesign-network 5): the NAS with the new interface drawn as it will
+  // be, then what it is called, what it gets, what it does to this page and to other interfaces.
+  const railPicture = (() => {
+    if (!isNew) {
+      return null;
+    }
+    const rows = interfaceRows({
+      devices,
+      stored: { state: "ok", data: stored },
+      connection,
+      savedThisSession: [],
+      pending: [],
+    }).rows;
+    if (rows.length === 0) {
+      return null;
+    }
+    const vlanId = Number.parseInt(draft.vlanid, 10);
+    const model = withNewInterface(
+      portsPictureModel(rows, devices, connection),
+      {
+        kind,
+        name: displayName,
+        members:
+          kind === "bond" || kind === "bridge"
+            ? draft.slaves
+            : draft.port === ""
+              ? []
+              : [draft.port],
+        parent:
+          kind === "vlan" && draft.vlanrawdevice !== ""
+            ? draft.vlanrawdevice
+            : null,
+        vlanId: Number.isInteger(vlanId) ? vlanId : null,
+      },
+    );
+    return (
+      <div className="max-w-full overflow-x-auto">
+        <NasPortsPicture
+          model={model}
+          count=""
+          label={
+            displayName === ""
+              ? t("ifaceForm.railPictureNone")
+              : t("ifaceForm.railPicture", { name: displayName })
+          }
+        />
+      </div>
+    );
+  })();
+  const method4 = {
+    dhcp: t("ifaceForm.ipv4.dhcp"),
+    static: t("ifaceForm.ipv4.static"),
+    manual: t("ifaceForm.off"),
+  } as const;
+  const method6 = {
+    auto: t("ifaceForm.ipv6.auto"),
+    dhcp: t("ifaceForm.ipv6.dhcp"),
+    static: t("ifaceForm.ipv6.static"),
+    manual: t("ifaceForm.off"),
+  } as const;
+  const madeWords =
+    displayName === ""
+      ? t(NONE_CHOSEN[kind])
+      : t(
+          kind === "ethernet" || kind === "wifi"
+            ? "ifaceForm.railSetsUp"
+            : "ifaceForm.railAdds",
+          {
+            name: displayName,
+          },
+        );
+  const railItems: Consequence[] = [
+    {
+      id: "made",
+      words: madeWords,
+      content:
+        displayName === "" ? undefined : (
           <Trans
-            i18nKey="ifaceForm.changedElsewhere"
-            components={{ iface: <Name value={displayName} /> }}
+            i18nKey={
+              kind === "ethernet" || kind === "wifi"
+                ? "ifaceForm.railSetsUpName"
+                : "ifaceForm.railAddsName"
+            }
+            components={{ name: <Name value={displayName} /> }}
           />
-        </InlineAlert>
-      ) : null}
+        ),
+    },
+    {
+      id: "gets",
+      words: t("ifaceForm.railGets", {
+        v4:
+          method4[draft.address.method as keyof typeof method4] ??
+          draft.address.method,
+        v6:
+          method6[draft.address.method6 as keyof typeof method6] ??
+          draft.address.method6,
+      }),
+    },
+    {
+      id: "effect",
+      words: impact.class,
+      content: (
+        <NetworkImpactLine
+          id={review.impactLineId}
+          impact={impact}
+          location={location}
+          refusal={
+            refusedFinding?.class === "refused" ? (
+              <RefusalText refusal={refusedFinding.refusal} />
+            ) : undefined
+          }
+        />
+      ),
+    },
+    ...others.map((effect, i) => ({
+      id: `other-${String(i)}`,
+      words: `${effect.code}-${String(i)}`,
+      content: <IfaceOtherEffect effect={effect} />,
+    })),
+  ];
+
+  const kindFields = (
+    <>
       {kind === "ethernet" && isNew ? (
         <IfaceCandidateSelect
           field="port"
@@ -1051,7 +1189,10 @@ function InterfaceFormBody({
           disabled={disabled}
         />
       ) : null}
-
+    </>
+  );
+  const addressFields = (
+    <>
       <IfaceAddressPart
         draft={draft.address}
         onChange={(address) => update({ ...draft, address })}
@@ -1098,85 +1239,129 @@ function InterfaceFormBody({
         onOpenChange={setAdvancedOpen}
         disabled={disabled}
       />
+    </>
+  );
 
+  if (isNew) {
+    // Add an interface (redesign-network 5): the form pattern of Add storage and Add a shared folder,
+    // the questions on the left, the rail with the picture and what this does, the action bar last.
+    const addLabel = review.opensFlow
+      ? review.label
+      : displayName === ""
+        ? t("ifaceForm.addNone")
+        : t("ifaceForm.add", { name: displayName });
+    const actionBar = (placement: "rail" | "bar") => (
+      <ActionBar
+        placement={placement}
+        primaryLabel={saving ? t("ifaceForm.saving") : addLabel}
+        onPrimary={() => void submit()}
+        cancelLabel={t("ifaceForm.cancel")}
+        onCancel={onCancel}
+        pending={saving}
+        summary={placement === "bar" ? railItems[0]?.words : undefined}
+      />
+    );
+    const rail = (
+      <div className="flex flex-col gap-group">
+        {railPicture}
+        <NetworkConnectionLine connection={connection} />
+        <ConsequenceList aria-label={t("ifaceForm.rail")} items={railItems} />
+        {notice === "noChanges" ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("common.noChanges")}
+          </p>
+        ) : null}
+        {wide ? actionBar("rail") : null}
+      </div>
+    );
+    return (
+      <form
+        ref={formRef}
+        noValidate
+        aria-busy={saving || undefined}
+        className="min-w-0"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <FormLayout
+          ref={layoutRef}
+          wide={wide}
+          railLabel={t("ifaceForm.rail")}
+          questions={
+            <>
+              <FormSection
+                id={`${formId}-kind`}
+                question={t(KIND_QUESTION[kind])}
+              >
+                {kindFields}
+              </FormSection>
+              <FormSection
+                id={`${formId}-address`}
+                question={t("ifaceForm.q.address")}
+              >
+                <div className="flex flex-col gap-6">{addressFields}</div>
+              </FormSection>
+              {failureView}
+            </>
+          }
+          rail={rail}
+          bar={wide ? undefined : actionBar("bar")}
+        />
+      </form>
+    );
+  }
+
+  return (
+    <form
+      ref={formRef}
+      noValidate
+      aria-busy={saving || undefined}
+      className="flex min-w-0 flex-col gap-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      {notice === "changedElsewhere" ? (
+        <InlineAlert tone="neutral" icon="warning" role="alert">
+          <Trans
+            i18nKey="ifaceForm.changedElsewhere"
+            components={{ iface: <Name value={displayName} /> }}
+          />
+        </InlineAlert>
+      ) : null}
+      {kindFields}
+      {addressFields}
       {/* 5.8: a refusal by OMV under the form, the values kept. */}
       {failureView}
-      {isNew ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            <Button
-              ref={saveRef}
-              type="submit"
-              variant="primary"
-              loading={saving}
-              aria-describedby={review.impactLineId}
-              disabled={review.refused}
-              focusableWhenDisabled
-            >
-              {saving ? t("ifaceForm.saving") : review.label}
-            </Button>
-            <Button
-              type="button"
-              variant="neutral"
-              disabled={saving}
-              onClick={onCancel}
-            >
-              {t("ifaceForm.cancel")}
-            </Button>
-          </div>
-          {notice === "noChanges" ? (
+      <NetworkSaveBar
+        count={changedRows.length + (password === "" ? 0 : 1)}
+        words={changedWords}
+        impact={impact}
+        location={location}
+        refusal={
+          refusedFinding?.class === "refused" ? (
+            <RefusalText refusal={refusedFinding.refusal} />
+          ) : undefined
+        }
+        others={others.map((effect, i) => ({
+          id: `${effect.code}-${String(i)}`,
+          text: <IfaceOtherEffect effect={effect} />,
+        }))}
+        saving={saving}
+        saveRef={saveRef}
+        onSave={() => void submit()}
+        onDiscard={discard}
+        notice={
+          notice === "noChanges" ? (
             <p role="status" className="text-sm text-muted-foreground">
               {t("common.noChanges")}
             </p>
-          ) : null}
-          <NetworkImpactLine
-            id={review.impactLineId}
-            impact={impact}
-            location={location}
-            refusal={
-              refusedFinding?.class === "refused" ? (
-                <RefusalText refusal={refusedFinding.refusal} />
-              ) : undefined
-            }
-          />
-          {others.length > 0 ? (
-            <ul className="flex max-w-prose list-disc flex-col gap-1 ps-5 text-sm">
-              {others.map((effect, i) => (
-                <li key={`${effect.code}-${String(i)}`}>
-                  <IfaceOtherEffect effect={effect} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : (
-        <NetworkSaveBar
-          count={changedRows.length + (password === "" ? 0 : 1)}
-          words={changedWords}
-          impact={impact}
-          location={location}
-          refusal={
-            refusedFinding?.class === "refused" ? (
-              <RefusalText refusal={refusedFinding.refusal} />
-            ) : undefined
-          }
-          others={others.map((effect, i) => ({
-            id: `${effect.code}-${String(i)}`,
-            text: <IfaceOtherEffect effect={effect} />,
-          }))}
-          saving={saving}
-          saveRef={saveRef}
-          onSave={() => void submit()}
-          onDiscard={discard}
-          notice={
-            notice === "noChanges" ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {t("common.noChanges")}
-              </p>
-            ) : undefined
-          }
-        />
-      )}
+          ) : undefined
+        }
+      />
       {flowView === null ? null : (
         <Dialog open onOpenChange={() => undefined}>
           <DialogContent

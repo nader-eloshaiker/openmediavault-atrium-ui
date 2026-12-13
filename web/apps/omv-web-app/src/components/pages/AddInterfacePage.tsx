@@ -8,9 +8,9 @@
 import {
   BreadcrumbItem,
   Breadcrumbs,
+  FormHeader,
+  Icon,
   Page,
-  PageHeader,
-  PageSection,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -18,7 +18,6 @@ import { useTranslation } from "react-i18next";
 import { requestRowFocus } from "../../network/newIfaceFocus.ts";
 import { takeHandedOverPort } from "../../network/portHandover.ts";
 import { useSession } from "../../session/sessionContext.ts";
-import { PageTitle } from "../atoms/PageTitle.tsx";
 import {
   InterfaceForm,
   type InterfaceKind,
@@ -31,6 +30,22 @@ const TITLE = {
   bond: "bond.titleNew",
   vlan: "vlan.titleNew",
   bridge: "bridge.titleNew",
+} as const satisfies Record<InterfaceKind, string>;
+
+const ABOUT = {
+  ethernet: "ifaceForm.about.port",
+  wifi: "ifaceForm.about.wifi",
+  bond: "ifaceForm.about.bond",
+  vlan: "ifaceForm.about.vlan",
+  bridge: "ifaceForm.about.bridge",
+} as const satisfies Record<InterfaceKind, string>;
+
+const ICON = {
+  ethernet: "net-ethernet",
+  wifi: "net-wifi",
+  bond: "net-bond",
+  vlan: "net-vlan",
+  bridge: "net-bridge",
 } as const satisfies Record<InterfaceKind, string>;
 
 export function AddInterfacePage({ kind }: { kind: InterfaceKind }) {
@@ -58,18 +73,21 @@ function AddInterface({ kind }: { kind: InterfaceKind }) {
   const toList = () => void navigate({ to: "/network/interfaces" });
   return (
     <Page>
-      <PageHeader
-        before={
-          <Breadcrumbs aria-label={t("app.breadcrumb")}>
-            <BreadcrumbItem render={<Link to="/network/interfaces" />}>
-              {t("interfaces.title")}
-            </BreadcrumbItem>
-            <BreadcrumbItem current>{title}</BreadcrumbItem>
-          </Breadcrumbs>
-        }
-        title={<PageTitle>{title}</PageTitle>}
-      />
-      <PageSection className="max-w-3xl">
+      <div className="flex flex-col gap-8">
+        <FormHeader
+          parent={
+            <Breadcrumbs aria-label={t("app.breadcrumb")}>
+              <BreadcrumbItem render={<Link to="/network/interfaces" />}>
+                {t("interfaces.title")}
+              </BreadcrumbItem>
+            </Breadcrumbs>
+          }
+          title={title}
+          about={t(ABOUT[kind])}
+          icon={
+            <Icon name={ICON[kind]} mark="create" size={24} motion="none" />
+          }
+        />
         <InterfaceForm
           mode="new"
           kind={kind}
@@ -82,7 +100,7 @@ function AddInterface({ kind }: { kind: InterfaceKind }) {
             toList();
           }}
         />
-      </PageSection>
+      </div>
     </Page>
   );
 }

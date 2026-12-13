@@ -94,6 +94,24 @@ function TextareaField({
   // Fit on mount and whenever a controlled value changes from outside (Discard changes).
   React.useLayoutEffect(fit, [fit, textareaProps.value]);
 
+  // Fit again when its width changes: a layout that settles after mount (a form's rail moving under
+  // the questions) changes how the lines wrap. Its own height changes are left alone.
+  React.useEffect(() => {
+    const element = innerRef.current;
+    if (!element || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    let width = element.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth !== width) {
+        width = element.clientWidth;
+        fit();
+      }
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [fit]);
+
   // Base UI's control tracks `value`, `defaultValue`, `name` and the change handlers for the field's
   // state, so they go to it; it renders the textarea given below and chains both `onInput`s. Its
   // props are typed for an input; every textarea prop passed here is one the element accepts.
