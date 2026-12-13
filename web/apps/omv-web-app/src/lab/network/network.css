@@ -629,7 +629,10 @@
 .nf-lanes {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(6.5rem, auto) minmax(1.5rem, 1fr) 28px minmax(1.5rem, 1fr) 64px;
+  grid-template-columns: minmax(6.5rem, auto) minmax(1.5rem, 1fr) 28px minmax(
+      1.5rem,
+      1fr
+    ) 64px;
   grid-template-rows: repeat(3, 44px);
   align-items: center;
   margin: 0;
