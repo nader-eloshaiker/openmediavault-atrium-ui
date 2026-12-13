@@ -9,8 +9,10 @@
 // and nothing is called.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
-  Button,
   Card,
+  CopyButton,
+  Dialog,
+  DialogContent,
   ExternalLink,
   Field,
   FieldControl,
@@ -27,7 +29,7 @@ import {
   useToast,
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
-import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useNetworkPending } from "../../hooks/useInterfacesPageReads.ts";
@@ -37,15 +39,11 @@ import {
   useGeneralSettings,
   useWebPortsSettings,
 } from "../../hooks/useNetworkReads.ts";
-import {
-  useNetworkWords,
-  useReviewButton,
-} from "../../hooks/useNetworkWords.ts";
+import { useNetworkWords } from "../../hooks/useNetworkWords.ts";
 import { useNetworkWrites } from "../../hooks/useNetworkWrites.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import { confirmationFor } from "../../network/changeFlow.ts";
 import {
-  openedByName,
   type Connection,
   type PageLocation,
 } from "../../network/connection.ts";
@@ -68,13 +66,13 @@ import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
-import { NetworkConnectionLine } from "../molecules/NetworkConnectionLine.tsx";
-import { NetworkImpactLine } from "../molecules/NetworkImpactLine.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
 import {
   NetworkChangeFlow,
   type NetworkChange,
 } from "../organisms/NetworkChangeFlow.tsx";
+import { NetworkSaveBar } from "../organisms/NetworkSaveBar.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function NetworkGeneralPage() {
@@ -135,21 +133,6 @@ function General() {
         </Card>
       </PageSection>
     );
-  } else if (change !== null) {
-    content = (
-      <NetworkChangeFlow
-        change={change}
-        onBack={() => setChange(null)}
-        onCancel={() => {
-          setChange(null);
-          setDraft(null);
-        }}
-        onDone={() => {
-          setChange(null);
-          setDraft(null);
-        }}
-      />
-    );
   } else {
     content = (
       <NameCard
@@ -165,6 +148,29 @@ function General() {
       />
     );
   }
+  // Review the change… opens the change flow in a dialog (redesign-network 2.4), the page's own.
+  const flow =
+    change === null ? null : (
+      <Dialog open onOpenChange={() => undefined}>
+        <DialogContent
+          aria-label={t("iface.reviewDialog")}
+          className="@container w-[min(48rem,calc(100vw-2rem))]"
+        >
+          <NetworkChangeFlow
+            change={change}
+            onBack={() => setChange(null)}
+            onCancel={() => {
+              setChange(null);
+              setDraft(null);
+            }}
+            onDone={() => {
+              setChange(null);
+              setDraft(null);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+    );
 
   return (
     <Page>
@@ -172,11 +178,15 @@ function General() {
         title={<PageTitle>{t("netGeneral.title")}</PageTitle>}
         about={t("network.term.hostname")}
       >
-        {change === null && openedByName(connection) !== null ? (
-          <NetworkConnectionLine connection={connection} />
-        ) : null}
+        {general.data === undefined ? null : (
+          <NameAnswer
+            stored={general.data}
+            pending={memory.nameSaved && pending.includes("hostname")}
+          />
+        )}
       </PageHeader>
       {content}
+      {flow}
       <footer className="flex flex-col gap-line text-sm text-muted-foreground">
         <p>
           <ExternalLink
@@ -284,7 +294,6 @@ function NameCard({
   const writes = useNetworkWrites();
   const words = useNetworkWords();
   const headingId = useId();
-  const noChangesId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const domainRef = useRef<HTMLInputElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
@@ -303,7 +312,6 @@ function NameCard({
   const valid = nameProblem === null && domainProblem === null;
   const impact: Impact | null =
     dirty && valid ? classifyNameChange(connection, stored, value) : null;
-  const review = useReviewButton(impact);
   const serverMessage = isRpcError(error) ? error.message : null;
   const serverField = serverMessage === null ? null : fieldNamed(serverMessage);
   const effects = dirty ? nameEffects(stored, value, https) : [];
@@ -417,11 +425,20 @@ function NameCard({
   const nameError = fieldError("hostname", nameProblem);
   const domainError = fieldError("domainname", domainProblem);
 
+  const changedLabels = [
+    ...(changed.hostname ? [t("netGeneral.name")] : []),
+    ...(changed.domainname ? [t("netGeneral.domain")] : []),
+  ];
+  const discard = () => {
+    onDraft(null);
+    setError(null);
+    setChecked({ hostname: false, domainname: false });
+  };
+
+  // Settings in place (redesign-network 2.3, 6): Hostname and Domain as settings rows, each 24
+  // characters wide; one save bar (2.4) with what a new name changes for other computers.
   return (
-    <Card
-      render={<section aria-labelledby={headingId} />}
-      className="flex max-w-xl flex-col gap-group p-4"
-    >
+    <section aria-labelledby={headingId} className="flex flex-col gap-group">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 id={headingId} className="text-section text-foreground">
           {t("netGeneral.section")}
@@ -430,89 +447,81 @@ function NameCard({
       </div>
       <form
         noValidate
-        className="flex flex-col gap-4"
+        className="flex max-w-3xl flex-col"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <Field invalid={nameError !== null ? true : undefined}>
-          <FieldLabel>{t("netGeneral.name")}</FieldLabel>
-          <FieldControl
-            ref={nameRef}
-            value={value.hostname}
-            readOnly={saving}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className="max-w-sm"
-            onChange={(event) => edit({ hostname: event.target.value })}
-            onBlur={() => setChecked((c) => ({ ...c, hostname: true }))}
-          />
-          <FieldHint>{t("netGeneral.nameHint")}</FieldHint>
-          {nameError}
-        </Field>
-        <Field invalid={domainError !== null ? true : undefined}>
-          <FieldLabel>{t("netGeneral.domain")}</FieldLabel>
-          <FieldControl
-            ref={domainRef}
-            value={value.domainname}
-            readOnly={saving}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className="max-w-sm"
-            onChange={(event) => edit({ domainname: event.target.value })}
-            onBlur={() => setChecked((c) => ({ ...c, domainname: true }))}
-          />
-          <FieldHint>
-            {t("network.term.domain", { host: now.host })}{" "}
-            {t("netGeneral.domainHint")}
-          </FieldHint>
-          {domainError}
-        </Field>
-        <FoundAs stored={stored} />
-        {effects.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <h3 className="text-base font-semibold">
-              {t("netGeneral.ifChanged")}
-            </h3>
-            <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">
-              {effects.map((effect, i) => (
-                <li key={`${effect.code}:${String(i)}`}>
-                  <NameEffectLine effect={effect} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        <ButtonsRow
-          saveRef={saveRef}
-          saving={saving}
-          dirty={dirty}
-          refused={review.refused}
-          label={review.label}
-          describedBy={
-            !dirty
-              ? noChangesId
-              : review.opensFlow
-                ? review.impactLineId
-                : undefined
+        <ServiceSettingRow
+          label={t("netGeneral.name")}
+          about={t("netGeneral.nameHint")}
+        >
+          <Field invalid={nameError !== null ? true : undefined}>
+            <FieldLabel className="sr-only">{t("netGeneral.name")}</FieldLabel>
+            <FieldControl
+              ref={nameRef}
+              value={value.hostname}
+              readOnly={saving}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className="w-[24ch] max-w-full font-mono"
+              onChange={(event) => edit({ hostname: event.target.value })}
+              onBlur={() => setChecked((c) => ({ ...c, hostname: true }))}
+            />
+            {changed.hostname ? (
+              <FieldHint
+                visible
+                className="text-caption [overflow-wrap:anywhere]"
+              >
+                {t("iface.nowValue", { value: inertBidi(stored.hostname) })}
+              </FieldHint>
+            ) : null}
+            {nameError}
+          </Field>
+        </ServiceSettingRow>
+        <ServiceSettingRow
+          label={t("netGeneral.domain")}
+          about={
+            <>
+              {t("network.term.domain", { host: now.host })}{" "}
+              {t("netGeneral.domainHint")}
+            </>
           }
-          noChangesId={noChangesId}
-          onDiscard={() => {
-            onDraft(null);
-            setError(null);
-            setChecked({ hostname: false, domainname: false });
-          }}
-        />
-        {impact !== null && review.opensFlow ? (
-          <NetworkImpactLine
-            id={review.impactLineId}
-            impact={impact}
-            location={location}
-          />
-        ) : null}
+        >
+          <Field invalid={domainError !== null ? true : undefined}>
+            <FieldLabel className="sr-only">
+              {t("netGeneral.domain")}
+            </FieldLabel>
+            <FieldControl
+              ref={domainRef}
+              value={value.domainname}
+              readOnly={saving}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="example.org"
+              className="w-[24ch] max-w-full font-mono"
+              onChange={(event) => edit({ domainname: event.target.value })}
+              onBlur={() => setChecked((c) => ({ ...c, domainname: true }))}
+            />
+            {changed.domainname ? (
+              <FieldHint
+                visible
+                className="text-caption [overflow-wrap:anywhere]"
+              >
+                {t("iface.nowValue", {
+                  value:
+                    stored.domainname === ""
+                      ? t("iface.inUseNone")
+                      : inertBidi(stored.domainname),
+                })}
+              </FieldHint>
+            ) : null}
+            {domainError}
+          </Field>
+        </ServiceSettingRow>
         {serverMessage !== null && serverField === null ? (
           <InlineAlert tone="critical" title={t("netGeneral.saveFailed")}>
             <ServerMessage label={t("app.serverMessage")}>
@@ -521,85 +530,79 @@ function NameCard({
           </InlineAlert>
         ) : null}
       </form>
+      <NetworkSaveBar
+        count={changedLabels.length}
+        words={t("network.save.changed", { list: changedLabels.join(", ") })}
+        impact={impact ?? NO_IMPACT}
+        location={location}
+        others={effects.map((effect, i) => ({
+          id: `${effect.code}:${String(i)}`,
+          text: <NameEffectLine effect={effect} />,
+        }))}
+        saving={saving}
+        saveRef={saveRef}
+        onSave={() => void save()}
+        onDiscard={discard}
+      />
       <LeaveGuard when={dirty && !saving} />
-    </Card>
+    </section>
   );
 }
 
-function ButtonsRow({
-  saveRef,
-  saving,
-  dirty,
-  refused,
-  label,
-  describedBy,
-  noChangesId,
-  onDiscard,
+const NO_IMPACT: Impact = { class: "none", findings: [] };
+
+/**
+ * The answer of the page (redesign-network 6): the name at the figure size in mono, its domain after
+ * it in the secondary ink; under it the names other computers use, each with its copy button.
+ */
+function NameAnswer({
+  stored,
+  pending,
 }: {
-  saveRef: RefObject<HTMLButtonElement | null>;
-  saving: boolean;
-  dirty: boolean;
-  refused: boolean;
-  label: string;
-  describedBy: string | undefined;
-  noChangesId: string;
-  onDiscard: () => void;
+  stored: GeneralSettings;
+  pending: boolean;
 }) {
   const { t } = useTranslation();
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        ref={saveRef}
-        type="submit"
-        variant={dirty ? "primary" : "neutral"}
-        loading={saving}
-        disabled={!dirty || refused}
-        focusableWhenDisabled
-        aria-describedby={describedBy}
-      >
-        {saving ? t("netGeneral.saving") : label}
-      </Button>
-      <Button
-        type="button"
-        variant="neutral"
-        disabled={!dirty || saving}
-        focusableWhenDisabled
-        aria-describedby={dirty ? undefined : noChangesId}
-        onClick={onDiscard}
-      >
-        {t("netGeneral.discard")}
-      </Button>
-      {dirty ? null : (
-        <span id={noChangesId} className="text-sm text-muted-foreground">
-          {t("common.noChanges")}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/** How other computers find the NAS now (2.2 item 4), from the stored values, as text. */
-function FoundAs({ stored }: { stored: GeneralSettings }) {
   const found = foundAs(stored);
+  const names = [
+    found.host,
+    found.local,
+    found.unc,
+    `smb://${found.host}`,
+    ...(found.fqdn === null ? [] : [found.fqdn]),
+  ];
   return (
-    <p className="text-sm text-muted-foreground">
-      <Trans
-        i18nKey="netGeneral.foundAs"
-        components={{
-          host: <Value value={found.host} />,
-          local: <Value value={found.local} />,
-          unc: <Value value={found.unc} />,
-        }}
-      />
-      {found.fqdn === null ? null : (
-        <>
-          {" "}
-          <Trans
-            i18nKey="netGeneral.foundAsDomain"
-            components={{ fqdn: <Value value={found.fqdn} /> }}
-          />
-        </>
-      )}
-    </p>
+    <div className="flex min-w-0 flex-col gap-group">
+      <p className="flex flex-wrap items-baseline gap-x-3 text-figure">
+        <span className="font-mono text-foreground [overflow-wrap:anywhere]">
+          <IsolatedIdentifier value={inertBidi(found.host)} />
+          {stored.domainname.trim() === "" ? null : (
+            <span className="text-muted-foreground">
+              .
+              <IsolatedIdentifier value={inertBidi(stored.domainname.trim())} />
+            </span>
+          )}
+        </span>
+        {pending ? <PendingMark /> : null}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <span className="text-muted-foreground">
+          {t("netGeneral.foundAsLabel")}
+        </span>
+        {names.map((name) => (
+          <span key={name} className="inline-flex items-center gap-0.5">
+            <span className="font-mono text-foreground">
+              <IsolatedIdentifier value={inertBidi(name)} />
+            </span>
+            <CopyButton
+              text={name}
+              label={t("netGeneral.copyName", { name })}
+              copiedLabel={t("common.copied")}
+              selectedLabel={t("common.copySelected")}
+            />
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

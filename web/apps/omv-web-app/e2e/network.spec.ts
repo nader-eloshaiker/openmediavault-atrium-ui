@@ -185,7 +185,10 @@ test("changes the NAS's name to the band and applies it", async ({
   await expect(name).toHaveValue("nas", LONG);
   await type(name, "nas-two");
   // Opened at an address: the name does not move this page, so it goes to the band.
-  const save = page.getByRole("button", { name: "Save", exact: true });
+  // The page's one save bar (redesign-network 2.4).
+  const save = page
+    .getByRole("region", { name: copy.services.save.region })
+    .getByRole("button", { name: copy.services.save.save_one, exact: true });
   await press(save);
   await expect(
     page.getByText("Saved. Apply the changes to use them.").first(),

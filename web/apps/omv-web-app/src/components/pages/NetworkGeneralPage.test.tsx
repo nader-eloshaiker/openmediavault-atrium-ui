@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Network > General, "Hostname" (phase 5 network design 2) through the whole app on MSW, with
-// the network mock's stories and the contract's examples: how others find it now, "If you change it"
-// (the certificate line only with HTTPS on, the 15-character line), the checks in the browser, an
+// Network > General, "Hostname" (phase 5 network design 2; redesign-network 6) through the whole app
+// on MSW, with the network mock's stories and the contract's examples: the name and how others find
+// it, the save bar with what a new name changes (the certificate line only with HTTPS on, the
+// 15-character line), the checks in the browser, an
 // ordinary save to the band sending the name in lower case, OMV's refusals (400 and 500) as text under
 // the field they name, the change flow opening in place when the page was opened by the old name
 // (networkByName), the connection line only then, the states of 2.4, and a normal user.
@@ -28,20 +29,30 @@ async function page(scenario: ScenarioName, answers = {}) {
   };
 }
 
+/** The page's one save bar (redesign-network 2.4), shown while something is changed. */
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
 const save = () =>
-  screen.getByRole("button", { name: /^(Save|Review the change…)$/u });
+  within(bar()).getByRole("button", {
+    name: /^(Save the change|Save \d+ changes|Review the change…)$/u,
+  });
 
 describe("2.2: the name card", () => {
   it("shows the stored name and how other computers find it, without a connection line at an address", async () => {
     const { name, domain } = await page("networkOne");
     expect(name).toHaveValue("nas");
     expect(domain).toHaveValue("");
-    expect(screen.getByText(/^Clients find it as/u)).toHaveTextContent(
-      "Clients find it as nas or nas.local. Windows also finds it as \\\\nas.",
-    );
+    // The answer: the name, and each name other computers use with its copy button.
+    for (const found of ["nas.local", "\\\\nas", "smb://nas"]) {
+      expect(screen.getByText(found)).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: `Copy ${found}` }),
+      ).toBeVisible();
+    }
     expect(screen.queryByText(/^This page uses/u)).toBeNull();
-    expect(save()).toHaveAttribute("aria-disabled", "true");
-    expect(save()).toHaveAccessibleDescription("No changes to save");
+    // Nothing changed: no save bar.
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
     expect(
       screen.getByRole("link", { name: /^Hostname in the classic interface/u }),
     ).toHaveAttribute("href", "/#/network/general");
@@ -51,22 +62,30 @@ describe("2.2: the name card", () => {
     const { user, name } = await page("networkOne");
     await user.clear(name);
     await user.type(name, "averyveryLongname1");
-    const list = screen.getByRole("heading", { name: "If you change it" })
-      .parentElement as HTMLElement;
+    // The save bar names the change and lists its effects, three at most, then "and 1 more".
+    const list = bar();
+    expect(list).toHaveTextContent("Changed: Hostname.");
     expect(list).toHaveTextContent(
       "SMB clients that use \\\\nas or smb://nas need the new name.",
     );
     expect(list).toHaveTextContent("Bookmarks with the old name stop working.");
+    if (!/15 characters/u.test(list.textContent)) {
+      await user.click(
+        within(list).getByRole("button", { name: /^and \d+ more$/u }),
+      );
+    }
     expect(list).toHaveTextContent(
       "The NetBIOS name keeps only 15 characters: averyverylongna.",
     );
     // HTTPS is off: no certificate line.
     expect(list).not.toHaveTextContent(/certificate/u);
-    // Discard puts the stored values back and the list goes.
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    // The stored name beside the field it differs from.
+    expect(screen.getByText("Now: nas")).toBeVisible();
+    // Discard puts the stored values back and the bar goes.
+    await user.click(within(list).getByRole("button", { name: "Discard" }));
     expect(name).toHaveValue("nas");
     expect(
-      screen.queryByRole("heading", { name: "If you change it" }),
+      screen.queryByRole("region", { name: "Changes not saved" }),
     ).toBeNull();
   });
 
@@ -75,15 +94,24 @@ describe("2.2: the name card", () => {
       webGuiGetSettings: "https",
     });
     await user.type(name, "2");
+    const list = bar();
+    if (!/makes browsers show a warning/u.test(list.textContent)) {
+      await user.click(
+        within(list).getByRole("button", { name: /^and \d+ more$/u }),
+      );
+    }
     expect(
       await screen.findByText(/makes browsers show a warning/u),
     ).toBeVisible();
   });
 
-  it("shows the connection line when the page was opened by name", async () => {
-    await page("networkByName");
-    expect(await screen.findByText(/^This page uses/u)).toHaveTextContent(
-      "This page uses nas.example.org and probably goes through enp2s0.",
+  it("says what a new name does to this page only in the save bar, when the page was opened by name", async () => {
+    const { user, name } = await page("networkByName");
+    // No connection line in view (redesign-network 2.2).
+    expect(screen.queryByText(/^This page uses/u)).toBeNull();
+    await user.type(name, "2");
+    expect(bar()).toHaveTextContent(
+      "This page stops at nas.example.org. The NAS moves to nas2.example.org.",
     );
   });
 });
@@ -131,7 +159,7 @@ describe("2.4: saving", () => {
     await user.clear(name);
     await user.type(name, "Nas-Two");
     await user.type(domain, "internal");
-    expect(save()).toHaveAccessibleName("Save");
+    expect(save()).toHaveAccessibleName("Save 2 changes");
     await user.click(save());
     expect(
       await screen.findByText("Saved. Apply the changes to use them."),
@@ -192,7 +220,9 @@ describe("1.4: a new name that moves this page", () => {
     const { user, name } = await page("networkByName");
     await user.clear(name);
     await user.type(name, "store");
-    const review = screen.getByRole("button", { name: "Review the change…" });
+    const review = within(bar()).getByRole("button", {
+      name: "Review the change…",
+    });
     // The class's line is the button's description (19.2).
     const described = document.getElementById(
       review.getAttribute("aria-describedby") ?? "",
@@ -201,6 +231,10 @@ describe("1.4: a new name that moves this page", () => {
       "This page stops at nas.example.org. The NAS moves to store.example.org.",
     );
     await user.click(review);
+    // The flow opens in a dialog (redesign-network 2.4).
+    expect(
+      await screen.findByRole("dialog", { name: "Review the change" }),
+    ).toBeVisible();
     expect(
       await screen.findByRole("heading", {
         name: "Review the change to the hostname",

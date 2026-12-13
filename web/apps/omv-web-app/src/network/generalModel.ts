@@ -97,7 +97,7 @@ export const generalChanged = (
 export const windowsName = (hostname: string): string =>
   hostname.trim().toLowerCase().slice(0, WINDOWS_NAME_MAX);
 
-/** How others find it now (2.2 item 4), built from the stored values: `netGeneral.foundAs` and `foundAsDomain`. */
+/** How others find it now (2.2 item 4; redesign-network 6's Found as), built from the stored values. */
 export function foundAs(stored: GeneralSettings): {
   host: string;
   local: string;
