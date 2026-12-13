@@ -3,11 +3,7 @@
 // interfaces in the bridge (optional: a bridge with none joins only virtual machines and containers;
 // interfaces with settings of their own are not offered, 0.8, though OMV's list includes a bond with
 // settings; this page's own interface listed unavailable), and for a new bridge "The NAS names it br0."
-import {
-  CheckboxField,
-  CheckboxListField,
-  IsolatedIdentifier,
-} from "@atrium-ui/react-ui-components";
+import { IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import {
@@ -16,7 +12,7 @@ import {
   type MemberChoice,
 } from "../../network/ifaceForm.ts";
 import { ThisPageMember } from "./BondFields.tsx";
-import { CandidateWords } from "./IfaceCandidateSelect.tsx";
+import { MemberCards } from "./IfaceCandidateSelect.tsx";
 
 export function BridgeFields({
   isNew,
@@ -38,28 +34,17 @@ export function BridgeFields({
   return (
     <div className="flex flex-col gap-6">
       <div data-field="slaves">
-        <CheckboxListField
-          legend={t("bridge.members")}
+        <MemberCards
+          label={t("bridge.members")}
           hint={t("bridge.membersHint")}
-        >
-          {choices.map(({ candidate, thisPage }) => (
-            <CheckboxField
-              key={candidate.devicename}
-              label={<CandidateWords candidate={candidate} />}
-              hint={
-                thisPage ? (
-                  <ThisPageMember iface={candidate.devicename} />
-                ) : undefined
-              }
-              checked={draft.slaves.includes(candidate.devicename)}
-              disabled={disabled || thisPage}
-              focusableWhenDisabled
-              onCheckedChange={(checked) =>
-                onChange(toggleMember(draft, candidate.devicename, checked))
-              }
-            />
-          ))}
-        </CheckboxListField>
+          choices={choices}
+          value={draft.slaves}
+          disabled={disabled}
+          thisPageReason={(iface) => <ThisPageMember iface={iface} />}
+          onToggle={(devicename, checked) =>
+            onChange(toggleMember(draft, devicename, checked))
+          }
+        />
       </div>
       {isNew ? (
         <p>

@@ -9,6 +9,7 @@ import type { DeviceRow } from "./dto.ts";
 import type { IfaceListRow } from "./ifaceModel.ts";
 
 export type PortStateKey =
+  | { key: "interfaces.picture.new" }
   | { key: "interfaces.picture.notApplied" }
   | { key: "interfaces.picture.notSetUp" }
   | { key: "interfaces.picture.noLink" }
@@ -37,6 +38,8 @@ export interface PictureTag {
   on: string;
   vlanId: number | null;
   addresses: string[];
+  /** Not applied yet, or a draft on Add an interface. */
+  pending?: boolean;
 }
 
 export interface PortsPictureModel {
@@ -223,4 +226,94 @@ export function problemsFirst(
     .map((block, n) => ({ block, n, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.n - b.n)
     .flatMap((b) => b.block);
+}
+
+/** What Add an interface will make, as far as the form has it (redesign-network 5). */
+export interface NewInterfacePlan {
+  kind: "ethernet" | "wifi" | "bond" | "vlan" | "bridge";
+  /** The name the NAS will give it ("bond1"), or "" until the form knows it. */
+  name: string;
+  /** A port or Wi-Fi device chosen, or a bond's or bridge's members. */
+  members: readonly string[];
+  /** A VLAN's parent. */
+  parent: string | null;
+  vlanId: number | null;
+}
+
+/**
+ * The NAS's picture with the new interface drawn as it will be, in the pending stroke: the chosen port
+ * marked New, the chosen ports bracketed for a bond or bridge (a bond under a bridge as its tag), the
+ * tag on its parent for a VLAN. Nothing is drawn until something is chosen.
+ */
+export function withNewInterface(
+  model: PortsPictureModel,
+  plan: NewInterfacePlan,
+): PortsPictureModel {
+  // "" until the form knows the name: the picture then says "New VLAN".
+  const name = plan.name;
+  const isPortId = (id: string) => model.ports.some((p) => p.devicename === id);
+  const isGroupId = (id: string) =>
+    model.groups.some((g) => g.devicename === id);
+  if (plan.kind === "ethernet" || plan.kind === "wifi") {
+    const chosen = plan.members[0];
+    return {
+      ...model,
+      ports: model.ports.map((p) =>
+        p.devicename === chosen
+          ? { ...p, tone: "pending", state: { key: "interfaces.picture.new" } }
+          : p,
+      ),
+    };
+  }
+  if (plan.kind === "vlan") {
+    if (
+      plan.parent === null ||
+      !(isPortId(plan.parent) || isGroupId(plan.parent))
+    ) {
+      return model;
+    }
+    return {
+      ...model,
+      tags: [
+        ...model.tags,
+        {
+          devicename: name,
+          kind: "vlan",
+          on: plan.parent,
+          vlanId: plan.vlanId,
+          addresses: [],
+          pending: true,
+        },
+      ],
+    };
+  }
+  const ports = plan.members.filter(isPortId);
+  const groups = plan.members.filter(isGroupId);
+  const next: PortsPictureModel = { ...model };
+  if (ports.length > 0) {
+    next.groups = [
+      ...model.groups,
+      {
+        devicename: name,
+        kind: plan.kind,
+        ports,
+        addresses: [],
+        pending: true,
+      },
+    ];
+  }
+  if (plan.kind === "bridge") {
+    next.tags = [
+      ...model.tags,
+      ...groups.map((on) => ({
+        devicename: name,
+        kind: "bridge" as const,
+        on,
+        vlanId: null,
+        addresses: [],
+        pending: true,
+      })),
+    ];
+  }
+  return next;
 }

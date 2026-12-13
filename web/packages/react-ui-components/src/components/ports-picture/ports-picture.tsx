@@ -57,6 +57,8 @@ interface PortsPictureTag {
   kind: "vlan" | "bridge";
   title: React.ReactNode;
   lines?: readonly React.ReactNode[];
+  /** Not applied yet, or a draft on Add an interface: the pending label. */
+  pending?: boolean;
 }
 
 interface PortsPictureProps extends Omit<
@@ -373,7 +375,11 @@ function PortsPicture({
             <span
               key={tag.id}
               aria-hidden="true"
-              className="row-start-4 flex min-w-0 items-start justify-center gap-1.5 text-center text-caption text-area [grid-column:var(--c)/span_var(--s)]"
+              data-pending={tag.pending || undefined}
+              className={cn(
+                "row-start-4 flex min-w-0 items-start justify-center gap-1.5 text-center text-caption [grid-column:var(--c)/span_var(--s)]",
+                tag.pending ? "text-pending-stroke" : "text-area",
+              )}
               style={place(at.col, at.span)}
             >
               <Icon
@@ -383,7 +389,11 @@ function PortsPicture({
               />
               <span className="flex min-w-0 flex-col items-start text-muted-foreground">
                 <span
-                  className={cn(lineClass, "font-semibold text-foreground")}
+                  className={cn(
+                    lineClass,
+                    "font-semibold",
+                    tag.pending ? "text-pending-label" : "text-foreground",
+                  )}
                 >
                   {tag.title}
                 </span>

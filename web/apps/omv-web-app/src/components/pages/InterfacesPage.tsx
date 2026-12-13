@@ -26,7 +26,6 @@ import {
   PageHeader,
   PageSection,
   PairStack,
-  PortsPicture,
   RowControl,
   RowIcon,
   Skeleton,
@@ -71,8 +70,6 @@ import { clearRowFocus, newIfaceFocus } from "../../network/newIfaceFocus.ts";
 import {
   portsPictureModel,
   problemsFirst,
-  type PicturePort,
-  type PortsPictureModel,
 } from "../../network/portsPicture.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -80,6 +77,7 @@ import { IfaceLink } from "../atoms/IfaceLink.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { IfaceKind } from "../molecules/IfaceConnection.tsx";
+import { NasPortsPicture } from "../molecules/NasPortsPicture.tsx";
 import { NetworkConnectionLine } from "../molecules/NetworkConnectionLine.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
@@ -100,7 +98,6 @@ export function InterfacesPage() {
 
 function Interfaces() {
   const { t } = useTranslation();
-  const format = useFormat();
   const { connection, devices, refresh } = useConnection();
   const devicesQuery = useNetworkDevices();
   const stored = useStoredRead();
@@ -207,7 +204,7 @@ function Interfaces() {
     content = (
       <PairStack>
         {picture !== null ? (
-          <Picture model={picture} count={count} format={format} />
+          <NasPortsPicture model={picture} count={count} />
         ) : null}
         <TableToolbar aria-label={t("interfaces.title")} className="mt-group">
           <SetUpMenu menu={menu} />
@@ -291,79 +288,6 @@ function ConnectionWords({ connection }: { connection: Connection }) {
       connection={connection}
       className={drawn ? "sr-only" : "text-sm text-muted-foreground"}
     />
-  );
-}
-
-/** The ports picture (redesign-network 1.1), the answer of this page, at the column's width. */
-function Picture({
-  model,
-  count,
-  format,
-}: {
-  model: PortsPictureModel;
-  count: string;
-  format: ReturnType<typeof useFormat>;
-}) {
-  const { t } = useTranslation();
-  const stateWord = (port: PicturePort) =>
-    port.state.key === "interfaces.picture.link"
-      ? port.state.speed === null
-        ? t("interfaces.picture.linkNoSpeed")
-        : format.speed(port.state.speed)
-      : t(port.state.key);
-  const mono = (name: string) => (
-    <span className="font-mono">{inertBidi(name)}</span>
-  );
-  const label =
-    model.thisPort === null
-      ? t("interfaces.picture.labelUnknown", { count })
-      : t("interfaces.picture.label", { count, iface: model.thisPort });
-  return (
-    <div className="max-w-full overflow-x-auto pt-pair">
-      <PortsPicture
-        label={label}
-        browserLabel={t("interfaces.picture.browser")}
-        hostLabel={t("interfaces.picture.nas")}
-        thisPort={model.thisPort}
-        ports={model.ports.map((p) => ({
-          id: p.devicename,
-          kind: p.kind,
-          name: inertBidi(p.devicename),
-          link: p.link,
-          state: stateWord(p),
-          tone: p.tone,
-          addresses: p.addresses,
-        }))}
-        groups={model.groups.map((g) => ({
-          id: g.devicename,
-          ports: g.ports,
-          title: (
-            <>
-              {mono(g.devicename)} {t(`iface.kind.${g.kind}`)}
-            </>
-          ),
-          lines: g.addresses,
-          pending: g.pending,
-        }))}
-        tags={model.tags.map((tag) => ({
-          id: tag.devicename,
-          on: tag.on,
-          kind: tag.kind,
-          title:
-            tag.kind === "vlan" && tag.vlanId !== null ? (
-              <>
-                {t("interfaces.picture.vlan", { id: tag.vlanId })}{" "}
-                {mono(tag.devicename)}
-              </>
-            ) : (
-              <>
-                {mono(tag.devicename)} {t(`iface.kind.${tag.kind}`)}
-              </>
-            ),
-          lines: tag.addresses,
-        }))}
-      />
-    </div>
   );
 }
 

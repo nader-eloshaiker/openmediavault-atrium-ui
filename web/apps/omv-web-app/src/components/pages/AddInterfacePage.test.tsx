@@ -42,15 +42,12 @@ async function open(
   return view;
 }
 
+/** The action bar's first button: "Add bond0", "Add the interface", or "Review the change…". */
+const PRIMARY = /^(Add .+|Review the change…)$/u;
 /** The form, once its reads are in. */
 const ready = () =>
-  screen.findByRole(
-    "button",
-    { name: /^(Save|Review the change…)$/u },
-    { timeout: 3000 },
-  );
-const save = () =>
-  screen.getByRole("button", { name: /^(Save|Review the change…)$/u });
+  screen.findByRole("button", { name: PRIMARY }, { timeout: 3000 });
+const save = () => screen.getByRole("button", { name: PRIMARY });
 /** The element whose whole text is `text` (a sentence with values in slots spans several elements). */
 const sentence = (text: string | RegExp) =>
   screen.getByText((_, el) => {
@@ -64,17 +61,25 @@ const sentence = (text: string | RegExp) =>
     return has(el) && ![...el.children].some(has);
   });
 const group = (name: string) => screen.getByRole("group", { name });
+/** Choice rows: a radio group (one of a few). */
+const choices = (name: string) => screen.getByRole("radiogroup", { name });
 const paramsOf = (call: string) =>
   seenCalls.filter((c) => c.call === call).at(-1)?.params as
     Record<string, unknown> | undefined;
 
+/** A choice row in its group (redesign-network 5), or an option of a list box (the primary port). */
 async function choose(
   user: Awaited<ReturnType<typeof renderApp>>["user"],
-  combobox: string,
+  label: string,
   option: RegExp,
 ) {
-  await user.click(screen.getByRole("combobox", { name: combobox }));
-  await user.click(await screen.findByRole("option", { name: option }));
+  const box = screen.queryByRole("combobox", { name: label });
+  if (box !== null) {
+    await user.click(box);
+    await user.click(await screen.findByRole("option", { name: option }));
+    return;
+  }
+  await user.click(within(choices(label)).getByRole("radio", { name: option }));
 }
 
 describe("5: set up a network port", () => {
@@ -89,15 +94,23 @@ describe("5: set up a network port", () => {
     await user.click(save());
     expect(await screen.findByText("Choose a port.")).toBeVisible();
     await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: "Port" })).toHaveFocus(),
+      expect(within(choices("Port")).getAllByRole("radio")[0]).toHaveFocus(),
     );
     await choose(user, "Port", /^enp3s0/u);
-    expect(screen.getByRole("combobox", { name: "Port" })).toHaveTextContent(
-      "enp3s0, 00:00:5e:00:53:02, Not connected",
+    const port = within(choices("Port")).getByRole("radio", {
+      name: /^enp3s0/u,
+    });
+    expect(port).toBeChecked();
+    expect(choices("Port")).toHaveTextContent(
+      /enp3s0Not connectedMAC 00:00:5e:00:53:02/u,
     );
+    // The rail: the picture with the new port, what it does.
+    expect(
+      screen.getByRole("img", { name: /^The NAS with enp3s0 added/u }),
+    ).toBeVisible();
+    expect(sentence("Sets up enp3s0.")).toBeVisible();
     expect(screen.getByText("This page keeps working.")).toBeVisible();
-    expect(save()).toHaveAccessibleName("Save");
-    expect(save()).toHaveAccessibleDescription("This page keeps working.");
+    expect(save()).toHaveAccessibleName("Add enp3s0");
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
@@ -137,9 +150,9 @@ describe("5: set up a network port", () => {
     handOverPort("enp3s0");
     await open("networkTwo", "port");
     await ready();
-    expect(screen.getByRole("combobox", { name: "Port" })).toHaveTextContent(
-      /^enp3s0/u,
-    );
+    expect(
+      within(choices("Port")).getByRole("radio", { name: /^enp3s0/u }),
+    ).toBeChecked();
     expect(window.location.pathname).toBe("/ui/network/interfaces/add/port");
     expect(window.location.search).toBe("");
   });
@@ -171,7 +184,7 @@ describe("5: set up a network port", () => {
     ).toBeVisible();
     expect(document.querySelector("b")).toBeNull();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.queryByRole("button", { name: PRIMARY })).toBeNull();
   });
 
   it("goes back to the list on Cancel, saving nothing", async () => {
@@ -447,12 +460,8 @@ describe("7: make a bond", () => {
       screen.getByRole("radio", { name: /^Active-backup \(failover\)/u }),
     );
     await choose(user, "Primary port", /^enp3s0$/u);
-    // The bond's own Advanced comes first; the form's follows.
-    const [timing] = screen.getAllByRole("button", { name: "Advanced" });
-    if (timing === undefined) {
-      throw new Error("no Advanced");
-    }
-    await user.click(timing);
+    // The bond's link checks, under their own disclosure.
+    await user.click(screen.getByRole("button", { name: "Link checks" }));
     expect(screen.getByText("Checks links every 100 ms")).toBeVisible();
     await user.click(save());
     await screen.findByRole("heading", {
@@ -648,7 +657,7 @@ describe("5.8 and 0.5: saving, and a page that cannot tell its interface", () =>
   it("shows a 15-character name and a long domain from the NAS as text", async () => {
     await open("networkHostile", "port");
     await ready();
-    expect(screen.getByRole("combobox", { name: "Port" })).toBeVisible();
+    expect(choices("Port")).toBeVisible();
     expect(
       screen.getByRole("textbox", { name: /^Search domains/u }),
     ).toHaveAttribute(

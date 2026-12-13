@@ -248,8 +248,11 @@ async function setUpPort(page: Page, port: string) {
   await expect(
     page.getByRole("heading", { level: 1, name: copy.ifaceForm.titleNew }),
   ).toBeVisible(SLOW);
-  await page.getByRole("combobox", { name: copy.ifaceForm.port }).click();
-  await page.getByRole("option", { name: new RegExp(`^${port} `) }).click();
+  // The free ports as choice rows (redesign-network 5).
+  await page
+    .getByRole("radiogroup", { name: copy.ifaceForm.port })
+    .getByRole("radio", { name: new RegExp(`^${port}`) })
+    .click();
   const dhcp = page
     .getByRole("group", { name: copy.ifaceForm.ipv4.label })
     .getByRole("radio", { name: copy.ifaceForm.ipv4.dhcp });
@@ -258,9 +261,8 @@ async function setUpPort(page: Page, port: string) {
   }
   // Another interface than this page's: Not affected (VM fact 22 #2).
   await expect(page.getByText("This page keeps working.")).toBeVisible();
-  await page
-    .getByRole("button", { name: copy.common.save, exact: true })
-    .click();
+  // The action bar of Add an interface: "Add enp3s0" (redesign-network 5).
+  await page.getByRole("button", { name: /^Add / }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
   ).toBeVisible(SLOW);
@@ -724,8 +726,10 @@ test.describe.serial("network on the VM", () => {
 
     // A VLAN on it: another interface than this page's, so not affected.
     await page.goto("/ui/network/interfaces/add/vlan");
-    await page.getByRole("combobox", { name: "Runs on" }).click();
-    await page.getByRole("option", { name: new RegExp(`^${PORT}\\b`) }).click();
+    await page
+      .getByRole("radiogroup", { name: "Runs on" })
+      .getByRole("radio", { name: new RegExp(`^${PORT}\\b`) })
+      .click();
     await page.getByRole("textbox", { name: "VLAN ID" }).fill(VLAN_ID);
     await expect(page.getByText(/^The NAS names it/)).toHaveText(
       sentence(`The NAS names it ${VLAN}.`),
@@ -735,9 +739,7 @@ test.describe.serial("network on the VM", () => {
       .getByRole("radio", { name: copy.ifaceForm.ipv4.dhcp })
       .click();
     await expect(page.getByText("This page keeps working.")).toBeVisible();
-    await page
-      .getByRole("button", { name: copy.common.save, exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Add / }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
     ).toBeVisible(SLOW);
@@ -804,9 +806,7 @@ test.describe.serial("network on the VM", () => {
       .click();
     await page.getByRole("combobox", { name: "Primary port" }).click();
     await page.getByRole("option", { name: new RegExp(`^${PORT}$`) }).click();
-    await page
-      .getByRole("button", { name: copy.common.save, exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Add / }).click();
     await expect(
       page.getByText("Saved. Apply the changes to use them.").first(),
     ).toBeVisible(SLOW);
