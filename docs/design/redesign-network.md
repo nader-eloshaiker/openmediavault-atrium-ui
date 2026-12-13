@@ -1,8 +1,9 @@
 # Network: design spec (redesign step 5)
 
-Status (2026-12-13): **draft, for the owner to agree** (section 12). Nothing here is built before the
-owner agrees, because the network pages hold the interface's most destructive changes: a change that
-cuts this page off from the NAS, and a firewall rule that locks the administrator out. The prototypes,
+Status (2026-12-13): **agreed by the owner** (section 12; journal 2026-12-13), built in slices, one
+pull request each: Interfaces, an interface's page, Add an interface, General, Firewall, Proxy. The
+network pages hold the interface's most destructive changes: a change that cuts this page off from the
+NAS, and a firewall rule that locks the administrator out. The prototypes,
 in the dev-only lab: `/ui/lab?screen=network-pictures`, `screen=network-interfaces`,
 `screen=network-iface`, `screen=network-add`, `screen=network-general`, `screen=network-firewall` and
 `screen=network-proxy`.
@@ -30,14 +31,14 @@ when a change needs more than a save, and runs it in a panel over the bar); styl
 
 ## 0. What the person needs from the network pages
 
-| Page       | The question it answers first                                                   |
-| ---------- | ------------------------------------------------------------------------------- |
+| Page       | The question it answers first                                                    |
+| ---------- | -------------------------------------------------------------------------------- |
 | Interfaces | How is the NAS connected, at which addresses, and which port does this page use? |
-| Interface  | What does this interface do now, and how is it set up?                          |
-| Add        | What does the new interface get, and what does adding it do to this page?       |
-| General    | What is the NAS called on the network?                                          |
-| Firewall   | Does the firewall let this page in, and what do the rules let in and out?       |
-| Proxy      | Does the NAS go through a proxy to reach the internet?                          |
+| Interface  | What does this interface do now, and how is it set up?                           |
+| Add        | What does the new interface get, and what does adding it do to this page?        |
+| General    | What is the NAS called on the network?                                           |
+| Firewall   | Does the firewall let this page in, and what do the rules let in and out?        |
+| Proxy      | Does the NAS go through a proxy to reach the internet?                           |
 
 Today the answers are tables of words and fact lists. The consequence that matters most on the whole
 NAS ("will I lose this page?") is one small line under a Save button, the same size when the answer is
@@ -205,13 +206,13 @@ Every change on a network page is counted by one save bar, sticky at the foot wh
 changed, as on a folder's, a person's and a service's page. It says the count and what changed, then
 **what the change does to this page**, in the class's family (network 0.5):
 
-| Class              | The bar says                                                                                                   | Its button                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Not affected       | Nothing more                                                                                                   | "Save the change" / "Save 3 changes"      |
-| Brief interruption | "This page may stop for a few seconds when the network restarts."                                             | "Save the change"                         |
-| Moves              | Warning shape: "This page stops working at 192.0.2.10. The NAS will be at 192.0.2.20."                        | "Review the change…" (destructive accent) |
+| Class              | The bar says                                                                                                    | Its button                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Not affected       | Nothing more                                                                                                    | "Save the change" / "Save 3 changes"      |
+| Brief interruption | "This page may stop for a few seconds when the network restarts."                                               | "Save the change"                         |
+| Moves              | Warning shape: "This page stops working at 192.0.2.10. The NAS will be at 192.0.2.20."                          | "Review the change…" (destructive accent) |
 | May cut            | Warning shape: "If this setting is wrong, this page loses the NAS. You then need another way in to correct it." | "Review the change…" (destructive accent) |
-| Refused            | Critical shape: the reason (network 0.8), and the fix when there is one                                       | "Save" unavailable                        |
+| Refused            | Critical shape: the reason (network 0.8), and the fix when there is one                                         | "Save" unavailable                        |
 
 - The bar also lists what the change does to other computers (network 2.3, 5.6, 11.5), at most three
   lines, then "and 2 more" that opens the rest.
@@ -264,13 +265,13 @@ changed, as on a folder's, a person's and a service's page. It says the count an
   bridge's ports indented under it; the whole row opens the interface's page, with the chevron at its
   end (rows and hover rules). Columns:
 
-| Column     | Shows                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| Column     | Shows                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Interface  | The name in mono and its kind ("Ethernet", "Bond 802.3ad", "VLAN 20 on bond0", "Wi-Fi"); "This page" with the monitor icon when it is this page's; the pending mark |
-| Connection | `StatusLabel`: "1 Gbit/s" (OK), "No link" (warning when set up, neutral when not), "Not set up" (neutral)    |
-| IPv4       | The method in its term (DHCP, Static, Off) and the address in use with its prefix, with its copy button        |
-| IPv6       | As IPv4 (Auto, DHCPv6, Static, Off); a link-local address is shown with "(link-local)" only when it has no other |
-| MAC        | The MAC address in mono                                                                                       |
+| Connection | `StatusLabel`: "1 Gbit/s" (OK), "No link" (warning when set up, neutral when not), "Not set up" (neutral)                                                           |
+| IPv4       | The method in its term (DHCP, Static, Off) and the address in use with its prefix, with its copy button                                                             |
+| IPv6       | As IPv4 (Auto, DHCPv6, Static, Off); a link-local address is shown with "(link-local)" only when it has no other                                                    |
+| MAC        | The MAC address in mono                                                                                                                                             |
 
 - Under 40rem the table stacks (style guide 5.2), the name and connection on the first line.
 - The footer counts virtual interfaces and holds the classic link. "Traffic charts are in the classic
@@ -341,13 +342,13 @@ changed, as on a folder's, a person's and a service's page. It says the count an
 The form pattern as Add storage and Add a shared folder built it: the questions on the left, the rail on
 the right with the picture (live) and the summary, the action bar last.
 
-| Kind     | Questions, in order                                                                                                                                  |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ethernet | **Port**: the free ports as choice rows, each with its MAC address and link ("Link at 1 Gbit/s", "No link"); then **IPv4**, **IPv6**, **DNS** as on an interface's page |
-| Wi-Fi    | **Device**; **Network**: SSID, Security, Password, Band, Hidden network; then the address questions                                                  |
+| Kind     | Questions, in order                                                                                                                                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ethernet | **Port**: the free ports as choice rows, each with its MAC address and link ("Link at 1 Gbit/s", "No link"); then **IPv4**, **IPv6**, **DNS** as on an interface's page                                                                                                                                                   |
+| Wi-Fi    | **Device**; **Network**: SSID, Security, Password, Band, Hidden network; then the address questions                                                                                                                                                                                                                       |
 | Bond     | **Ports**: the free ports as check rows; **Mode**: three choice cards, active-backup (one port at a time, no switch support needed), 802.3ad (needs a switch that supports LACP), balance-alb (spreads traffic, no switch support needed); **Primary port** for active-backup and balance-alb; then the address questions |
-| VLAN     | **Parent**: interfaces with settings as choice rows; **VLAN ID** (1 to 4094); then the address questions                                               |
-| Bridge   | **Ports**: interfaces with no settings as check rows; then the address questions                                                                     |
+| VLAN     | **Parent**: interfaces with settings as choice rows; **VLAN ID** (1 to 4094); then the address questions                                                                                                                                                                                                                  |
+| Bridge   | **Ports**: interfaces with no settings as check rows; then the address questions                                                                                                                                                                                                                                          |
 
 - Defaults as built: DHCP for IPv4, Off for IPv6, Standard MTU. More options as on an interface's page.
 - **The rail**: the ports picture (1.1) of the NAS with the new interface drawn as it will be (the chosen

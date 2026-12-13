@@ -100,7 +100,7 @@ describe("4.2: this page's port", () => {
     ).toBeVisible();
     expect(
       screen.getByRole("link", {
-        name: /^Network interfaces in the classic interface/u,
+        name: /^Interfaces in the classic interface/u,
       }),
     ).toHaveAttribute("href", "/#/network/interfaces");
     const info = seenCalls.find((c) => c.call === "Network.getInformation");
@@ -262,7 +262,7 @@ describe("10.2: removing an interface's settings", () => {
     expect(sent?.params).toEqual({ uuid: NETWORK_IFACES.br0 });
     const title = await screen.findByRole("heading", {
       level: 1,
-      name: "Network interfaces",
+      name: "Interfaces",
     });
     await waitFor(() => expect(title).toHaveFocus());
   });
