@@ -7710,15 +7710,13 @@
     "sshUnread": "SSH is not checked because the SSH settings cannot be read.",
     "otherScheme": "The address with <scheme></scheme> stops working; this page uses <current></current>.",
     "none": "No rules. The NAS accepts all traffic.",
-    "counts": "<in></in> incoming and <out></out> outgoing rules. The NAS accepts traffic that matches no rule.",
     "tabs": "Rule lists",
     "tab": {
       "ipv4": "IPv4",
       "ipv6": "IPv6"
     },
-    "add": "Add a rule…",
+    "add": "Add a rule",
     "blockRest": "Block everything else…",
-    "refresh": "Refresh",
     "col": {
       "position": "#",
       "then": "Action",
@@ -7777,23 +7775,64 @@
     "moved": "Rule moved to position {{to}}.",
     "change": "Change…",
     "changeName": "Change rule {{n}}",
-    "delete": "Delete…",
+    "delete": "Delete",
     "deleteName": "Delete rule {{n}}",
-    "orderUnsaved": "The new order is not saved.",
-    "saveOrder": "Save the order",
-    "discardOrder": "Discard",
-    "orderChanged": "The rules changed since you opened them. Move them again.",
-    "orderSaved": "Saved. Apply the changes to use them.",
-    "orderFirst": "Save or discard the new order first.",
     "changedSince": "The rules changed since you opened them. Check them and try again.",
     "cannotSendBack": "Rule <n></n> has a setting this page cannot save. Make this change in the classic interface.",
     "saveFailed": "The rules were not saved.",
     "rowLabel": "Rule {{n}}",
     "noRule": "No rule",
-    "empty": "No rules in this list.",
+    "empty": "No rules. Every computer that can reach the NAS can use all its services.",
     "loadFailed": "Cannot read the firewall rules.",
     "classicLink": "Firewall in the classic interface",
-    "position": "Position {{n}}"
+    "position": "Position {{n}}",
+    "answer": {
+      "notChecked": "Not affected by this list",
+      "letIn": "This page is let in",
+      "some": "Some computers only",
+      "cannotTell": "Cannot tell",
+      "blocked": "Blocked for every computer",
+      "counts": "{{v4}}, {{v6}}.",
+      "rules4_zero": "No rules for IPv4",
+      "rules4_one": "1 rule for IPv4",
+      "rules4_other": "{{count}} rules for IPv4",
+      "rules6_zero": "none for IPv6",
+      "rules6_one": "1 for IPv6",
+      "rules6_other": "{{count}} for IPv6",
+      "restAccepted": "Traffic that no rule matches is accepted.",
+      "restBlocked": "Traffic that no rule matches is blocked."
+    },
+    "lane": {
+      "page": "This page",
+      "ssh": "SSH",
+      "rest": "Other traffic",
+      "in": "Let in",
+      "blocked": "Blocked",
+      "some": "Some computers",
+      "unsure": "Cannot tell",
+      "say": "{{name}}: {{result}}."
+    },
+    "mark": {
+      "new": "New",
+      "changed": "Changed",
+      "moved": "Moved"
+    },
+    "undo": "Undo",
+    "undoName": "Undo deleting rule {{n}}",
+    "deletedWord": "Deleted:",
+    "draft": {
+      "words": "{{list}}.",
+      "added_one": "1 rule added",
+      "added_other": "{{count}} rules added",
+      "changed_one": "1 rule changed",
+      "changed_other": "{{count}} rules changed",
+      "moved_one": "1 rule moved",
+      "moved_other": "{{count}} rules moved",
+      "deleted_one": "1 rule deleted",
+      "deleted_other": "{{count}} rules deleted"
+    },
+    "allowFirst": "Allow this page first",
+    "saved": "Saved. Apply the changes to use them."
   },
   "fwRule": {
     "classicValue": "<value></value> (set in the classic interface)",
@@ -7853,10 +7892,8 @@
     "note": "Note",
     "noteHint": "Optional. Shown in the list.",
     "cancel": "Cancel",
-    "add": "Add rule",
-    "save": "Save rule",
-    "saving": "Saving…",
-    "saved": "Saved. Apply the changes to use them.",
+    "add": "Add to the list",
+    "save": "Change the rule",
     "err": {
       "then": "Choose an action.",
       "port": "Write a port from 1 to 65535 or a range such as 1024-65535.",
@@ -8039,17 +8076,7 @@
     "notAllowed": "No rule above accepts this page. Accept it first.",
     "allowPage": "Accept this page for <network></network>…",
     "cancel": "Cancel",
-    "confirm": "Add the three rules",
-    "saved": "Saved. Apply the changes to use them."
-  },
-  "fwDelete": {
-    "title": "Delete rule <n></n>?",
-    "lostBlock": "Deleting it lets <who></who> send this traffic again: <what></what>. A rule below can still refuse it.",
-    "lostAllow": "Deleting it leaves this traffic to the rules below.",
-    "lostLog": "This traffic stops going into the system log.",
-    "cancel": "Cancel",
-    "confirm": "Delete rule",
-    "done": "Rule <n></n> is deleted. Apply the changes to use them."
+    "confirm": "Add the three rules"
   },
   "proxy": {
     "title": "Proxy",

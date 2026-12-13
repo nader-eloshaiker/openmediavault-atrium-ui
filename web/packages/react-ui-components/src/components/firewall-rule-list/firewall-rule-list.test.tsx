@@ -202,3 +202,63 @@ describe("FirewallRuleList", () => {
     ).toHaveAttribute("aria-busy", "true");
   });
 });
+
+describe("a draft", () => {
+  const draft: FirewallRuleRow[] = [
+    { ...RULES[0]!, position: 1, mark: <span>New</span> },
+    { ...RULES[1]!, position: 2, deleted: true },
+    { ...RULES[2]!, position: 2 },
+  ];
+
+  it("strikes a deleted row through, with Undo in place of its buttons, and numbers the rest without it", async () => {
+    const user = userEvent.setup();
+    const onUndo = vi.fn();
+    render(
+      <FirewallRuleList
+        rules={draft}
+        labels={{
+          ...labels,
+          undo: "Undo",
+          undoName: (n) => `Undo deleting rule ${String(n)}`,
+          deletedWord: "Deleted",
+        }}
+        onOrderChange={() => undefined}
+        onChange={() => undefined}
+        onDelete={() => undefined}
+        onUndo={onUndo}
+      />,
+    );
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("New");
+    expect(rows[1]).toHaveTextContent("Deleted");
+    expect(
+      within(rows[1]!).queryByRole("button", { name: /^Move/u }),
+    ).toBeNull();
+    await user.click(
+      within(rows[1]!).getByRole("button", { name: "Undo deleting rule 2" }),
+    );
+    expect(onUndo).toHaveBeenCalledWith(draft[1], 2);
+    expect(
+      within(rows[2]!).getByRole("button", { name: "Change rule 2" }),
+    ).toBeVisible();
+  });
+
+  it("moves a rule past a deleted row to the next rule that stays", async () => {
+    const user = userEvent.setup();
+    const onOrderChange = vi.fn();
+    render(
+      <FirewallRuleList
+        rules={draft}
+        labels={labels}
+        onOrderChange={onOrderChange}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Move rule 1 down" }));
+    expect(
+      (onOrderChange.mock.calls[0]![0] as FirewallRuleRow[]).map((r) => r.id),
+    ).toEqual(["smb", "rest", "ssh"]);
+    expect(
+      screen.getByRole("button", { name: "Move rule 2 down" }),
+    ).toHaveAccessibleDescription("Already last");
+  });
+});

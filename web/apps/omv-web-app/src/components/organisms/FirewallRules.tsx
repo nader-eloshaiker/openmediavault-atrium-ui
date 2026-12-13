@@ -1,68 +1,69 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// One firewall list, IPv4 or IPv6 (phase 5 network design 11.3 to 11.9): what the rules do to this
-// page (the check, run on the list shown), the summary, the toolbar ("Add a rule…", "Block everything
-// else…" only when the list does not already end so, Refresh), the rules in plain words with their
-// move buttons, the unsaved-order bar, and the dialogs. A change the check finds Not affected is
-// saved to the band; one that May cut this page goes through the change flow (1.4), in place of the
-// list; a Refused one is not saved, with the reason. Every save reads the connection and the rules
-// again first (0.4, R4) and is refused when the rules changed since the page read them.
+// One firewall list, IPv4 or IPv6 (phase 5 network design 11.3 to 11.9; redesign-network 7): the
+// toolbar ("Add a rule", "Block everything else…" only when the list does not already end so), the
+// rules in order with their marks, and the page's one save bar. Every change goes into one draft
+// (network/firewallDraft.ts): the rule dialog's button puts its rule into the list; a move moves the
+// row; Delete strikes the row through with Undo in its place; Block everything else adds its three
+// rules. The check runs on the draft; the save bar takes its class: Not affected saves, May cut opens
+// the change flow in a dialog (1.4), Refused keeps Save unavailable with the reason and, when the
+// connection is known, "Allow this page first". Saving reads the connection again, then writes the
+// whole list once (or only deletions, or only new rules at the end), and is refused when the stored
+// rules changed since the draft began (R4).
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
+  Dialog,
+  DialogContent,
   EmptyState,
   FirewallRuleList,
   IsolatedIdentifier,
-  PairStack,
   ServerMessage,
   Skeleton,
+  StatusPill,
   TableToolbar,
   useToast,
   type FirewallAction,
   type FirewallRuleRow,
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
-import { RefreshCw } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { FirewallContext } from "../../hooks/useFirewallContext.ts";
-import { fillSlots, useFirewallWords } from "../../hooks/useFirewallWords.ts";
+import { useFirewallWords } from "../../hooks/useFirewallWords.ts";
 import type { NetworkApi } from "../../hooks/useNetworkApi.ts";
-import {
-  useFirewallRules4,
-  useFirewallRules6,
-} from "../../hooks/useNetworkReads.ts";
 import { opensFlow } from "../../hooks/useNetworkWords.ts";
 import { useNetworkWrites } from "../../hooks/useNetworkWrites.ts";
 import { confirmationFor, type FlowObject } from "../../network/changeFlow.ts";
 import type { FirewallRule } from "../../network/dto.ts";
+import { checkList, type ListCheck } from "../../network/firewallCheck.ts";
 import {
-  checkList,
-  type CheckContext,
-  type ListCheck,
-} from "../../network/firewallCheck.ts";
-import {
-  planEdit,
-  ruleChanges,
-  type EditCall,
-  type EditPlan,
-  type FirewallEdit,
-} from "../../network/firewallEdits.ts";
+  deleteInDraft,
+  draftCall,
+  draftChanges,
+  draftMarks,
+  inOrder,
+  isNewInDraft,
+  liveRules,
+  undoDelete,
+  withLive,
+  withRequest,
+  type DraftCall,
+  type DraftMark,
+  type FirewallDraft,
+} from "../../network/firewallDraft.ts";
+import { planEdit, ruleChanges } from "../../network/firewallEdits.ts";
 import {
   allowPageDraft,
+  blockEverythingElseRules,
+  newRuleRequest,
   offersBlockEverythingElse,
   readRule,
-  sortRules,
   type RuleAction,
 } from "../../network/firewallModel.ts";
 import { classifyFirewall, type Impact } from "../../network/impact.ts";
 import type { Family } from "../../network/ip.ts";
-import {
-  countsLine,
-  deleteLoss,
-  ruleRow,
-  type PortNames,
-} from "../../network/ruleWords.ts";
+import { ruleRow } from "../../network/ruleWords.ts";
 import { NodeSlot } from "../atoms/NodeSlot.tsx";
 import {
   CheckLineWords,
@@ -76,7 +77,6 @@ import {
   RuleSentence,
   TrafficWords,
 } from "../molecules/FirewallRuleWords.tsx";
-import { WhoWords } from "../molecules/FirewallWhoList.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import {
   FirewallRuleDialog,
@@ -84,12 +84,7 @@ import {
   type RuleDialogSubmit,
 } from "./FirewallRuleDialog.tsx";
 import { NetworkChangeFlow, type NetworkChange } from "./NetworkChangeFlow.tsx";
-
-/** An order changed on the page and not saved (11.7): the list it started from, and the new order. */
-export interface UnsavedOrder {
-  base: readonly FirewallRule[];
-  order: readonly FirewallRule[];
-}
+import { NetworkSaveBar } from "./NetworkSaveBar.tsx";
 
 const ACTION_ICON: Record<RuleAction, FirewallAction> = {
   accept: "allow",
@@ -103,28 +98,12 @@ interface Row extends FirewallRuleRow {
   rule: FirewallRule;
 }
 
-type Open =
-  | { kind: "rule"; key: number; mode: RuleDialogMode }
-  | { kind: "block"; key: number }
-  | { kind: "delete"; key: number; rule: FirewallRule; position: number };
+type OpenRequest = { kind: "rule"; mode: RuleDialogMode } | { kind: "block" };
+type Open = OpenRequest & { key: number };
 
-/** A dialog to open: `Open` without its key, kind by kind. */
-type OpenRequest = Open extends infer O
-  ? O extends Open
-    ? Omit<O, "key">
-    : never
-  : never;
+const NO_IMPACT: Impact = { class: "none", findings: [] };
 
-/** Where focus goes once a save is done (11.4, 11.8): a row by position, or "Add a rule…". */
-type FocusAfter = { position: number } | "add";
-
-function useRules(family: Family, focus: boolean) {
-  const v4 = useFirewallRules4({ enabled: family === 4, focus });
-  const v6 = useFirewallRules6({ enabled: family === 6, focus });
-  return family === 4 ? v4 : v6;
-}
-
-async function runCall(api: NetworkApi, call: EditCall, family: Family) {
+async function runDraftCall(api: NetworkApi, call: DraftCall, family: Family) {
   switch (call.kind) {
     case "setRule":
       for (const request of call.requests) {
@@ -134,78 +113,69 @@ async function runCall(api: NetworkApi, call: EditCall, family: Family) {
     case "setRules":
       await api.setRules(call.write);
       return;
-    case "deleteRule":
-      await api.deleteRule(call.uuid, family);
+    case "deleteRules":
+      for (const uuid of call.uuids) {
+        await api.deleteRule(uuid, family);
+      }
+      return;
+    case "none":
       return;
     case "cannotSendBack":
       throw new Error("A list that cannot be sent back was written.");
   }
 }
 
+/** The connection's network for this list's family, for "Allow this page first" (11.6). */
+function allowPageFor(
+  context: FirewallContext,
+  family: Family,
+): ReturnType<typeof allowPageDraft> | null {
+  const connection = context.check.connection;
+  return connection.kind === "known" &&
+    connection.network !== null &&
+    connection.network.family === family
+    ? allowPageDraft(connection.network, context.check.ports.page)
+    : null;
+}
+
 export function FirewallRules({
   family,
+  query,
+  draft,
+  onDraft,
   context,
-  order,
-  onOrder,
-  header,
 }: {
   family: Family;
+  /** The stored list's read. */
+  query: {
+    data: readonly FirewallRule[] | undefined;
+    isError: boolean;
+    error: unknown;
+    isFetching: boolean;
+    refetch: () => Promise<unknown>;
+  };
+  /** The list's draft: the stored list until something changes. */
+  draft: FirewallDraft;
+  /** A change to the draft; null puts the stored list back. */
+  onDraft: (draft: FirewallDraft | null) => void;
   context: FirewallContext;
-  order: UnsavedOrder | null;
-  onOrder: (order: UnsavedOrder | null) => void;
-  /** The connection line and the tabs: shown above the list, hidden while the change flow runs. */
-  header: ReactNode;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const writes = useNetworkWrites();
   const words = useFirewallWords();
-  const query = useRules(family, order === null);
   const addRef = useRef<HTMLButtonElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const orderNoteId = useId();
+  const saveRef = useRef<HTMLButtonElement>(null);
+  const keyRef = useRef(0);
+  const returnRef = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const [visible, setVisible] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<ReactNode>(null);
-  const [orderError, setOrderError] = useState<ReactNode>(null);
-  const [flow, setFlow] = useState<{
-    change: NetworkChange;
-    origin: "dialog" | "order";
-  } | null>(null);
-  // Where focus goes after a save, and a count that asks for it once the list has rendered.
-  const focusAfterRef = useRef<FocusAfter | null>(null);
-  const [focusAsked, setFocusAsked] = useState(0);
-  const keyRef = useRef(0);
-  const returnRef = useRef<HTMLElement | null>(null);
+  const [notice, setNotice] = useState<ReactNode>(null);
+  const [flow, setFlow] = useState<NetworkChange | null>(null);
 
-  const stored = sortRules(query.data ?? []);
-  const shown = order?.order ?? stored;
   const names = context.names;
-
-  useEffect(() => {
-    const focusAfter = focusAfterRef.current;
-    if (focusAfter === null || flow !== null) {
-      return;
-    }
-    focusAfterRef.current = null;
-    if (focusAfter === "add") {
-      returnRef.current = addRef.current;
-      addRef.current?.focus();
-      return;
-    }
-    const rows = listRef.current?.querySelectorAll<HTMLElement>(
-      '[data-slot="firewall-rule-row"]',
-    );
-    const row =
-      rows === undefined || rows.length === 0
-        ? undefined
-        : rows[Math.min(focusAfter.position, rows.length) - 1];
-    const target = row?.querySelector<HTMLElement>("button") ?? addRef.current;
-    // A dialog closing now gives focus back to this, not to the control that opened it.
-    returnRef.current = target;
-    target?.focus();
-  }, [focusAsked, flow, query.data]);
+  const live = liveRules(draft);
 
   const openDialog = (next: OpenRequest) => {
     keyRef.current += 1;
@@ -213,15 +183,13 @@ export function FirewallRules({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : addRef.current;
-    setError(null);
-    setOpen({ ...next, key: keyRef.current } as Open);
+    setOpen({ ...next, key: keyRef.current });
     setVisible(true);
   };
-  // The dialog stays mounted, closed, until the next one opens: it closes with its own focus return,
-  // and Back from the change flow opens it again with its values.
-  const closeDialog = () => {
-    setVisible(false);
-    setError(null);
+  const closeDialog = () => setVisible(false);
+  const change = (next: FirewallDraft) => {
+    setNotice(null);
+    onDraft(next);
   };
 
   const failure = (cause: unknown): ReactNode => (
@@ -288,162 +256,141 @@ export function FirewallRules({
       }
     });
 
+  const otherLines = (check: ListCheck) =>
+    check.lines
+      .filter(
+        (line) =>
+          line.code !== "firewall.sameNetwork" &&
+          line.code !== "firewall.ipv4Page" &&
+          line.code !== "firewall.ipv6Page",
+      )
+      .map((line, i) => ({
+        id: `${line.code}-${String(i)}`,
+        text: <CheckLineWords line={line} />,
+      }));
+
+  const object: FlowObject = { kind: "firewall", family };
+
   /**
-   * Save a change (11.4, 11.6, 11.7, 11.8): read the connection again, run the check on the list
-   * afterwards, refuse a Refused one, hand a May cut one to the change flow, write a Not affected one
-   * (the write reads the rules again first and refuses when they changed).
+   * Save the draft (11.7; redesign-network 7): read the connection again, run the check on the
+   * draft, refuse a Refused one, hand a May cut one to the change flow, write a Not affected one.
    */
-  const save = async (
-    edit: FirewallEdit,
-    origin: "dialog" | "order",
-    done: { toast: string; focus: FocusAfter },
-  ) => {
-    const before = origin === "order" && order !== null ? order.base : stored;
-    const setProblem = origin === "order" ? setOrderError : setError;
+  const save = async () => {
+    if (saving) {
+      return;
+    }
     setSaving(true);
-    setProblem(null);
+    setNotice(null);
     try {
       const reading = await context.connection.refresh();
-      const fresh: CheckContext = {
+      const check = checkList(live, family, {
         ...context.check,
         connection: reading.connection,
-      };
-      const plan: EditPlan = planEdit(before, family, edit);
-      const call = plan.call;
-      if (call.kind === "cannotSendBack") {
-        setProblem(
-          <Trans
-            i18nKey="firewall.cannotSendBack"
-            components={{ n: <NodeSlot value={String(call.position)} /> }}
-          />,
+      });
+      const impact = classifyFirewall(check);
+      if (impact.class === "refused") {
+        setNotice(
+          <p role="alert" className="text-sm text-critical-label">
+            <VerdictSentence check={check} />
+          </p>,
         );
         return;
       }
-      const check = checkList(plan.after, family, fresh);
-      const impact = classifyFirewall(check);
-      if (impact.class === "refused") {
-        setProblem(<VerdictSentence check={check} />);
+      const call = draftCall(draft, family);
+      if (call.kind === "none") {
+        onDraft(null);
+        return;
+      }
+      if (call.kind === "cannotSendBack") {
+        setNotice(
+          <p role="alert" className="text-sm text-critical-label">
+            <Trans
+              i18nKey="firewall.cannotSendBack"
+              components={{ n: <NodeSlot value={String(call.position)} /> }}
+            />
+          </p>,
+        );
         return;
       }
       const write = writes.firewall({
         family,
-        before,
-        write: (api) => runCall(api, call, family),
+        before: draft.base,
+        write: (api) => runDraftCall(api, call, family),
       });
       if (opensFlow(impact)) {
+        const general = context.connection.general;
         setFlow({
-          origin,
-          change: flowChange({ before, plan, impact, check, write }),
+          object,
+          action: "firewall",
+          rows: changeRows(draft.base, live),
+          impact,
+          others: otherLines(check),
+          note: words.rulesNote(draft.base, names),
+          confirmation: confirmationFor(object, impact),
+          write,
+          hostname: general.state === "ok" ? general.data.hostname : "",
         });
-        setVisible(false);
         return;
       }
       const result = await write();
       if (result.kind === "changedSince") {
-        if (origin === "order") {
-          onOrder(null);
-          setOrderError(t("firewall.orderChanged"));
-        } else {
-          setError(t("firewall.changedSince"));
-        }
+        setNotice(
+          <p role="alert" className="text-sm text-critical-label">
+            {t("firewall.changedSince")}
+          </p>,
+        );
         return;
       }
-      toast.show({ title: done.toast });
-      if (origin === "order") {
-        onOrder(null);
-      } else {
-        closeDialog();
-      }
-      focusAfterRef.current = done.focus;
-      setFocusAsked((n) => n + 1);
+      toast.show({ title: t("firewall.saved") });
+      onDraft(null);
+      void query.refetch();
+      addRef.current?.focus();
     } catch (cause) {
-      setProblem(failure(cause));
+      setNotice(
+        <p role="alert" className="text-sm text-critical-label">
+          {failure(cause)}
+        </p>,
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  const object: FlowObject = { kind: "firewall", family };
-  const flowChange = (input: {
-    before: readonly FirewallRule[];
-    plan: EditPlan;
-    impact: Impact;
-    check: ListCheck;
-    write: NetworkChange["write"];
-  }): NetworkChange => {
-    const general = context.connection.general;
-    return {
-      object,
-      action: "firewall",
-      rows: changeRows(input.before, input.plan.after),
-      impact: input.impact,
-      others: input.check.lines
-        .filter(
-          (line) =>
-            line.code !== "firewall.sameNetwork" &&
-            line.code !== "firewall.ipv4Page" &&
-            line.code !== "firewall.ipv6Page",
-        )
-        .map((line, i) => ({
-          id: `${line.code}-${String(i)}`,
-          text: <CheckLineWords line={line} />,
-        })),
-      note: words.rulesNote(input.before, names),
-      confirmation: confirmationFor(object, input.impact),
-      write: input.write,
-      hostname: general.state === "ok" ? general.data.hostname : "",
-    };
+  const submitRule = ({ edit, plan }: RuleDialogSubmit) => {
+    if (edit.kind === "add") {
+      change(withLive(draft, plan.after, [newRuleRequest(edit.draft, family)]));
+    } else if (edit.kind === "change") {
+      const next = withLive(draft, plan.after);
+      change(
+        isNewInDraft(edit.rule)
+          ? withRequest(
+              next,
+              edit.rule.uuid,
+              newRuleRequest(edit.draft, family),
+            )
+          : next,
+      );
+    }
+    closeDialog();
   };
 
-  const submitRule = ({ edit }: RuleDialogSubmit) => {
-    const position =
-      edit.kind === "change" &&
-      open?.kind === "rule" &&
-      open.mode.kind === "change"
-        ? open.mode.position
-        : edit.kind === "add"
-          ? edit.where.kind === "top"
-            ? 1
-            : edit.where.kind === "before"
-              ? edit.where.position
-              : stored.length + 1
-          : 1;
-    void save(edit, "dialog", {
-      toast: t("fwRule.saved"),
-      focus: { position },
+  const allow = allowPageFor(context, family);
+  const allowFirst = () => {
+    if (allow === null) {
+      return;
+    }
+    const plan = planEdit(live, family, {
+      kind: "add",
+      draft: allow.draft,
+      where: allow.where,
     });
+    change(withLive(draft, plan.after, [newRuleRequest(allow.draft, family)]));
   };
 
   // ---- The view ----------------------------------------------------------------------------------
 
   let content: ReactNode;
-  if (flow !== null) {
-    content = (
-      <NetworkChangeFlow
-        change={flow.change}
-        onBack={() => {
-          const origin = flow.origin;
-          setFlow(null);
-          if (origin === "dialog" && open !== null) {
-            setVisible(true);
-          }
-        }}
-        onCancel={() => {
-          setFlow(null);
-          closeDialog();
-        }}
-        onDone={() => {
-          const origin = flow.origin;
-          setFlow(null);
-          closeDialog();
-          if (origin === "order") {
-            onOrder(null);
-          }
-          void query.refetch();
-        }}
-      />
-    );
-  } else if (query.data === undefined && query.isError) {
+  if (query.data === undefined && query.isError) {
     content = (
       <ReadFailed
         error={query.error}
@@ -459,7 +406,6 @@ export function FirewallRules({
         <p role="status" className="sr-only">
           {t("firewall.loading")}
         </p>
-        <Skeleton className="h-6 w-80 max-w-full" />
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-9 w-full" />
         ))}
@@ -467,215 +413,169 @@ export function FirewallRules({
     );
   } else {
     const check = context.settled
-      ? checkList(shown, family, context.check)
+      ? checkList(live, family, context.check)
       : null;
-    const counts = countsLine(shown);
-    const unsaved = order !== null;
-    const orderImpact =
-      unsaved && check !== null ? classifyFirewall(check) : null;
-    const orderRefused = orderImpact?.class === "refused";
-    const rows: Row[] = shown.map((rule, i) => {
-      const read = readRule(rule, i + 1);
+    const impact = check === null ? NO_IMPACT : classifyFirewall(check);
+    const changes = draftChanges(draft);
+    const marks = draftMarks(draft);
+    const basePosition = new Map(
+      draft.base.map((rule, i) => [rule.uuid, i + 1]),
+    );
+    let n = 0;
+    const rows: Row[] = draft.rows.map(({ rule, deleted }) => {
+      const position = deleted ? (basePosition.get(rule.uuid) ?? 0) : (n += 1);
+      const read = readRule(rule, position);
       const row = ruleRow(read, names);
+      const mark = marks.get(rule.uuid);
       return {
         id: rule.uuid,
         rule,
+        position,
+        deleted,
+        mark: mark === undefined ? undefined : <DraftMarkPill mark={mark} />,
         action: read.action === null ? "count" : ACTION_ICON[read.action],
         traffic: <TrafficWords traffic={row.traffic} />,
         peer: <PeerWords row={row} />,
         note: <NoteWords row={row} />,
       };
     });
-    const offersBlock = offersBlockEverythingElse(stored);
+    const counts = {
+      added: changes.filter((c) => c.kind === "added").length,
+      changed: changes.filter((c) => c.kind === "changed").length,
+      moved: changes.filter((c) => c.kind === "moved").length,
+      deleted: changes.filter((c) => c.kind === "removed").length,
+    };
+    const summary = (["added", "changed", "moved", "deleted"] as const)
+      .filter((kind) => counts[kind] > 0)
+      .map((kind) => t(`firewall.draft.${kind}`, { count: counts[kind] }))
+      .join(", ");
+    const refused = impact.class === "refused";
     content = (
       <div className="flex min-w-0 flex-col gap-group">
-        {check === null ? (
-          <Skeleton className="h-6 w-96 max-w-full" />
-        ) : (
-          <FirewallCheckLine check={check} />
-        )}
-        <p className="text-sm">
-          {counts.key === "firewall.none" ? (
-            t("firewall.none")
-          ) : (
-            <Trans
-              i18nKey="firewall.counts"
-              components={{
-                in: <NodeSlot value={String(counts.in)} />,
-                out: <NodeSlot value={String(counts.out)} />,
-              }}
-            />
-          )}
-        </p>
-        <PairStack>
-          <TableToolbar aria-label={t("firewall.title")}>
-            <div className="flex flex-wrap items-center gap-2">
+        <TableToolbar aria-label={t("firewall.title")}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              ref={addRef}
+              variant="primary"
+              disabled={saving}
+              onClick={() =>
+                openDialog({ kind: "rule", mode: { kind: "add" } })
+              }
+            >
+              {t("firewall.add")}
+            </Button>
+            {offersBlockEverythingElse(live) ? (
               <Button
-                ref={addRef}
                 variant="neutral"
-                disabled={unsaved}
-                focusableWhenDisabled
-                aria-describedby={unsaved ? orderNoteId : undefined}
-                onClick={() =>
-                  openDialog({ kind: "rule", mode: { kind: "add" } })
-                }
+                disabled={saving}
+                onClick={() => openDialog({ kind: "block" })}
               >
-                {t("firewall.add")}
+                {t("firewall.blockRest")}
               </Button>
-              {offersBlock ? (
-                <Button
-                  variant="neutral"
-                  disabled={unsaved}
-                  focusableWhenDisabled
-                  aria-describedby={unsaved ? orderNoteId : undefined}
-                  onClick={() => openDialog({ kind: "block" })}
-                >
-                  {t("firewall.blockRest")}
-                </Button>
-              ) : null}
-              <Button
-                variant="ghost"
-                loading={query.isFetching}
-                disabled={unsaved}
-                focusableWhenDisabled
-                aria-describedby={unsaved ? orderNoteId : undefined}
-                onClick={() => {
-                  void query.refetch();
-                  void context.connection.refresh();
-                }}
-              >
-                <RefreshCw aria-hidden="true" />
-                {t("firewall.refresh")}
-              </Button>
-              {unsaved ? (
-                <span
-                  id={orderNoteId}
-                  className="text-sm text-muted-foreground"
-                >
-                  {t("firewall.orderFirst")}
-                </span>
-              ) : null}
-            </div>
-          </TableToolbar>
-          {orderError !== null && !unsaved ? (
-            <p role="alert" className="text-sm text-critical-label">
-              {orderError}
-            </p>
-          ) : null}
-          <div ref={listRef} className="min-w-0">
-            <FirewallRuleList<Row>
-              rules={rows}
-              labels={{
-                name: t("firewall.title"),
-                columns: {
-                  position: t("firewall.col.position"),
-                  then: t("firewall.col.then"),
-                  traffic: t("firewall.col.traffic"),
-                  peer: t("firewall.col.who"),
-                  note: t("firewall.col.note"),
-                  actions: t("firewall.col.actions"),
-                },
-                actions: {
-                  allow: t("firewall.action.accept"),
-                  refuse: t("firewall.action.reject"),
-                  ignore: t("firewall.action.drop"),
-                  log: t("firewall.action.log"),
-                  count: t("firewall.action.count"),
-                },
-                moveUp: (n) => t("firewall.moveUp", { n }),
-                moveDown: (n) => t("firewall.moveDown", { n }),
-                alreadyFirst: t("firewall.alreadyFirst"),
-                alreadyLast: t("firewall.alreadyLast"),
-                change: t("firewall.change"),
-                changeName: (n) => t("firewall.changeName", { n }),
-                delete: t("firewall.delete"),
-                deleteName: (n) => t("firewall.deleteName", { n }),
-                moved: (_from, to) => t("firewall.moved", { to }),
-                orderUnsaved: t("firewall.orderUnsaved"),
-                discard: t("firewall.discardOrder"),
-              }}
-              onOrderChange={(next) => {
-                setOrderError(null);
-                const base = order?.base ?? stored;
-                const same = next.every(
-                  (row, i) => row.rule.uuid === base[i]?.uuid,
-                );
-                onOrder(
-                  same ? null : { base, order: next.map((row) => row.rule) },
-                );
-              }}
-              onChange={
-                unsaved
-                  ? undefined
-                  : (row, position) =>
-                      openDialog({
-                        kind: "rule",
-                        mode: { kind: "change", rule: row.rule, position },
-                      })
-              }
-              onDelete={
-                unsaved
-                  ? undefined
-                  : (row, position) =>
-                      openDialog({ kind: "delete", rule: row.rule, position })
-              }
-              unsaved={unsaved}
-              saveLabel={
-                opensFlow(orderImpact)
-                  ? t("netChange.review")
-                  : t("firewall.saveOrder")
-              }
-              onSave={() => {
-                if (order === null || orderRefused) {
-                  return;
-                }
-                void save({ kind: "order", order: order.order }, "order", {
-                  toast: t("firewall.orderSaved"),
-                  focus: { position: 1 },
-                });
-              }}
-              onDiscard={() => {
-                setOrderError(null);
-                onOrder(null);
-              }}
-              saving={saving && unsaved}
-              saveNote={
-                orderError !== null ? (
-                  <p role="alert" className="text-sm text-critical-label">
-                    {orderError}
-                  </p>
-                ) : orderRefused && check !== null ? (
-                  <p className="text-sm">
-                    <VerdictSentence check={check} />
-                  </p>
-                ) : null
-              }
-              empty={
-                <EmptyState
-                  action={
-                    <Button
-                      variant="neutral"
-                      onClick={() =>
-                        openDialog({ kind: "rule", mode: { kind: "add" } })
-                      }
-                    >
-                      {t("firewall.add")}
-                    </Button>
-                  }
-                >
-                  {t("firewall.empty")}
-                </EmptyState>
-              }
-            />
+            ) : null}
           </div>
-        </PairStack>
+        </TableToolbar>
+        <div className="min-w-0">
+          <FirewallRuleList<Row>
+            rules={rows}
+            labels={{
+              name: t("firewall.title"),
+              columns: {
+                position: t("firewall.col.position"),
+                then: t("firewall.col.then"),
+                traffic: t("firewall.col.traffic"),
+                peer: t("firewall.col.who"),
+                note: t("firewall.col.note"),
+                actions: t("firewall.col.actions"),
+              },
+              actions: {
+                allow: t("firewall.action.accept"),
+                refuse: t("firewall.action.reject"),
+                ignore: t("firewall.action.drop"),
+                log: t("firewall.action.log"),
+                count: t("firewall.action.count"),
+              },
+              moveUp: (p) => t("firewall.moveUp", { n: p }),
+              moveDown: (p) => t("firewall.moveDown", { n: p }),
+              alreadyFirst: t("firewall.alreadyFirst"),
+              alreadyLast: t("firewall.alreadyLast"),
+              change: t("firewall.change"),
+              changeName: (p) => t("firewall.changeName", { n: p }),
+              delete: t("firewall.delete"),
+              deleteName: (p) => t("firewall.deleteName", { n: p }),
+              moved: (_from, to) => t("firewall.moved", { to }),
+              orderUnsaved: null,
+              discard: null,
+              undo: t("firewall.undo"),
+              undoName: (p) => t("firewall.undoName", { n: p }),
+              deletedWord: t("firewall.deletedWord"),
+            }}
+            onOrderChange={(next) =>
+              change(
+                inOrder(
+                  draft,
+                  next.map((row) => row.rule.uuid),
+                ),
+              )
+            }
+            onChange={(row, position) =>
+              openDialog({
+                kind: "rule",
+                mode: { kind: "change", rule: row.rule, position },
+              })
+            }
+            onDelete={(row) => change(deleteInDraft(draft, row.rule.uuid))}
+            onUndo={(row) => change(undoDelete(draft, row.rule.uuid))}
+            saving={saving}
+            empty={
+              <EmptyState
+                action={
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      openDialog({ kind: "rule", mode: { kind: "add" } })
+                    }
+                  >
+                    {t("firewall.add")}
+                  </Button>
+                }
+              >
+                {t("firewall.empty")}
+              </EmptyState>
+            }
+          />
+        </div>
+        <NetworkSaveBar
+          count={changes.length}
+          words={t("firewall.draft.words", { list: summary })}
+          impact={impact}
+          location={context.connection.location}
+          refusal={
+            check === null ? undefined : <VerdictSentence check={check} />
+          }
+          others={check === null ? [] : otherLines(check)}
+          saving={saving}
+          saveRef={saveRef}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setNotice(null);
+            onDraft(null);
+          }}
+          extra={
+            refused && allow !== null ? (
+              <Button variant="neutral" onClick={allowFirst}>
+                {t("firewall.allowFirst")}
+              </Button>
+            ) : undefined
+          }
+          notice={notice === null ? undefined : notice}
+        />
       </div>
     );
   }
 
   return (
     <>
-      {flow === null ? header : null}
       {content}
       {open?.kind === "rule" ? (
         <FirewallRuleDialog
@@ -684,10 +584,10 @@ export function FirewallRules({
           onClose={closeDialog}
           family={family}
           mode={open.mode}
-          stored={stored}
+          stored={live}
           context={context}
-          saving={saving}
-          error={error}
+          saving={false}
+          error={null}
           onSubmit={submitRule}
           finalFocus={returnRef}
         />
@@ -697,103 +597,75 @@ export function FirewallRules({
           key={open.key}
           open={visible}
           family={family}
-          stored={stored}
+          live={live}
           context={context}
-          saving={saving}
-          error={error}
           onClose={closeDialog}
           onAllowPage={(prefill) =>
             openDialog({ kind: "rule", mode: { kind: "add", prefill } })
           }
-          onConfirm={() =>
-            void save({ kind: "block" }, "dialog", {
-              toast: t("fwBlock.saved"),
-              focus: { position: stored.length + 1 },
-            })
-          }
+          onConfirm={() => {
+            const plan = planEdit(live, family, { kind: "block" });
+            change(
+              withLive(draft, plan.after, blockEverythingElseRules(family)),
+            );
+            closeDialog();
+          }}
         />
       ) : null}
-      {open?.kind === "delete" ? (
-        <DeleteDialog
-          key={open.key}
-          open={visible}
-          family={family}
-          stored={stored}
-          rule={open.rule}
-          position={open.position}
-          context={context}
-          names={names}
-          saving={saving}
-          error={error}
-          onClose={closeDialog}
-          onConfirm={() =>
-            void save({ kind: "delete", rule: open.rule }, "dialog", {
-              toast: fillSlots(t("fwDelete.done"), {
-                n: String(open.position),
-              }),
-              focus: stored.length > 1 ? { position: open.position } : "add",
-            })
-          }
-        />
-      ) : null}
+      {flow === null ? null : (
+        <Dialog open onOpenChange={() => undefined}>
+          <DialogContent
+            aria-label={t("iface.reviewDialog")}
+            className="@container w-[min(48rem,calc(100vw-2rem))]"
+          >
+            <NetworkChangeFlow
+              change={flow}
+              onBack={() => setFlow(null)}
+              onCancel={() => setFlow(null)}
+              onDone={() => {
+                setFlow(null);
+                onDraft(null);
+                void query.refetch();
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }
 
-/** The check on a planned list, and its class, for a confirmation's button (11.6, 11.8). */
-function dialogCheck(
-  stored: readonly FirewallRule[],
-  family: Family,
-  edit: FirewallEdit,
-  context: FirewallContext,
-) {
-  const plan = planEdit(stored, family, edit);
-  const check = context.settled
-    ? checkList(plan.after, family, context.check)
-    : null;
-  const impact = check === null ? null : classifyFirewall(check);
-  return { plan, check, impact };
+/** "New", "Changed", "Moved": a rule's change in the draft, in the pending family (style guide 5.8). */
+function DraftMarkPill({ mark }: { mark: DraftMark }) {
+  const { t } = useTranslation();
+  return <StatusPill status="pending">{t(`firewall.mark.${mark}`)}</StatusPill>;
 }
 
-/** "Block everything else coming in" (11.6). */
+/** "Block everything else coming in" (11.6): its three rules go into the draft. */
 function BlockDialog({
   open,
   family,
-  stored,
+  live,
   context,
-  saving,
-  error,
   onClose,
   onAllowPage,
   onConfirm,
 }: {
   open: boolean;
   family: Family;
-  stored: readonly FirewallRule[];
+  live: readonly FirewallRule[];
   context: FirewallContext;
-  saving: boolean;
-  error: ReactNode;
   onClose: () => void;
   onAllowPage: (prefill: ReturnType<typeof allowPageDraft>) => void;
   onConfirm: () => void;
 }) {
   const { t } = useTranslation();
-  const { check, impact } = dialogCheck(
-    stored,
-    family,
-    { kind: "block" },
-    context,
-  );
-  const refused = impact?.class === "refused";
-  const connection = context.check.connection;
-  const network =
-    connection.kind === "known" &&
-    connection.network !== null &&
-    connection.network.family === family
-      ? connection.network
-      : null;
-  const allow =
-    network === null ? null : allowPageDraft(network, context.check.ports.page);
+  const plan = planEdit(live, family, { kind: "block" });
+  const check = context.settled
+    ? checkList(plan.after, family, context.check)
+    : null;
+  const refused = check !== null && classifyFirewall(check).class === "refused";
+  const allow = allowPageFor(context, family);
   const networkText =
     allow !== null && allow.draft.other.kind === "network"
       ? allow.draft.other.text
@@ -802,19 +674,14 @@ function BlockDialog({
     <ConfirmDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next && !saving) {
+        if (!next) {
           onClose();
         }
       }}
       title={t("fwBlock.title")}
       description={t("fwBlock.after")}
-      confirmLabel={
-        opensFlow(impact) ? t("netChange.review") : t("fwBlock.confirm")
-      }
+      confirmLabel={t("fwBlock.confirm")}
       cancelLabel={t("fwBlock.cancel")}
-      pending={saving}
-      error={error}
-      confirmDisabled={refused || impact === null}
       onConfirm={onConfirm}
     >
       <div className="flex flex-col gap-2">
@@ -852,113 +719,6 @@ function BlockDialog({
       ) : check === null ? null : (
         <FirewallCheckLine check={check} />
       )}
-    </ConfirmDialog>
-  );
-}
-
-/** "Delete rule {{n}}?" (11.8): the rule in its words, what is lost, the check on the list without it. */
-function DeleteDialog({
-  open,
-  family,
-  stored,
-  rule,
-  position,
-  context,
-  names,
-  saving,
-  error,
-  onClose,
-  onConfirm,
-}: {
-  open: boolean;
-  family: Family;
-  stored: readonly FirewallRule[];
-  rule: FirewallRule;
-  position: number;
-  context: FirewallContext;
-  names: PortNames;
-  saving: boolean;
-  error: ReactNode;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
-  const { t } = useTranslation();
-  const { check, impact } = dialogCheck(
-    stored,
-    family,
-    { kind: "delete", rule },
-    context,
-  );
-  const read = readRule(rule, position);
-  const row = ruleRow(read, names);
-  const loss = deleteLoss(read, names);
-  const refused = impact?.class === "refused";
-  let lost: ReactNode = null;
-  if (loss?.key === "fwDelete.lostBlock") {
-    lost = (
-      <Trans
-        i18nKey="fwDelete.lostBlock"
-        components={{
-          who: (
-            <NodeSlot
-              value={
-                <>
-                  <WhoWords word={loss.who.who} inline />
-                  {loss.who.nasSide === null ? null : (
-                    <>
-                      {" "}
-                      <Trans
-                        i18nKey="firewall.who.nasSide"
-                        components={{
-                          address: (
-                            <NodeSlot
-                              value={
-                                <WhoWords word={loss.who.nasSide.address} />
-                              }
-                            />
-                          ),
-                        }}
-                      />
-                    </>
-                  )}
-                </>
-              }
-            />
-          ),
-          what: <NodeSlot value={<TrafficWords traffic={loss.what} />} />,
-        }}
-      />
-    );
-  } else if (loss !== null) {
-    lost = t(loss.key);
-  }
-  return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next && !saving) {
-          onClose();
-        }
-      }}
-      variant="destructive"
-      title={
-        <Trans
-          i18nKey="fwDelete.title"
-          components={{ n: <NodeSlot value={String(position)} /> }}
-        />
-      }
-      description={<RuleSentence row={row} />}
-      confirmLabel={
-        opensFlow(impact) ? t("netChange.review") : t("fwDelete.confirm")
-      }
-      cancelLabel={t("fwDelete.cancel")}
-      pending={saving}
-      error={error}
-      confirmDisabled={refused || impact === null}
-      onConfirm={onConfirm}
-    >
-      {lost === null ? null : <p>{lost}</p>}
-      {check === null ? null : <FirewallCheckLine check={check} />}
     </ConfirmDialog>
   );
 }

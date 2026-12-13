@@ -41,6 +41,7 @@ export * from "./components/explain/explain";
 export * from "./components/external-link/external-link";
 export * from "./components/fact-list/fact-list";
 export * from "./components/field/field";
+export * from "./components/firewall-lanes/firewall-lanes";
 export * from "./components/firewall-rule-list/firewall-rule-list";
 export {
   flyPendingMark,

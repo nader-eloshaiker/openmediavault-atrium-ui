@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Changing the firewall (phase 5 network design 11.4, 11.6, 11.7, 11.8) through the whole app on the
-// network mock's stories, every write held to the contract: a rule added at the end (setRule -1) and at
-// the top (setRules), its checks, the button that becomes "Review the change…" or unavailable, the
-// change flow with Back and Cancel, Block everything else refused and then offered after "Allow this
-// page…", moves that keep focus and the unsaved-order bar, the re-read before saving a new order,
-// deleting a rule with what is lost, a refused deletion, and the leave confirmation.
+// Changing the firewall (phase 5 network design 11.4, 11.6, 11.7, 11.8; redesign-network 7) through
+// the whole app on the network mock's stories, every write held to the contract. Every change goes
+// into one draft counted by the page's save bar, and nothing is written until Save: a rule added at
+// the end (setRule -1) and at the top (setRules), a refused draft with "Allow this page first", a
+// draft that may cut this page through the change flow in a dialog, Block everything else, moves that
+// keep focus, the re-read before saving, deletions struck through with Undo, and the leave
+// confirmation.
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -22,11 +23,20 @@ import { seenCalls } from "../../test/server.ts";
 
 const paramsOf = (call: string) =>
   seenCalls.filter((c) => c.call === call).map((c) => c.params);
+const wroteRules = () =>
+  seenCalls.some((c) => c.call.startsWith("Iptables.set"));
+
+/** The page's one save bar (redesign-network 2.4). */
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
+const saveButton = () =>
+  within(bar()).getByRole("button", {
+    name: /^(Save the change|Save \d+ changes|Review the change…)$/u,
+  });
 
 async function addDialog(user: UserEvent) {
   await user.click(
     (
-      await screen.findAllByRole("button", { name: "Add a rule…" }, LONG)
+      await screen.findAllByRole("button", { name: "Add a rule" }, LONG)
     )[0] as HTMLElement,
   );
   return screen.findByRole("dialog", { name: "Add a firewall rule" }, LONG);
@@ -37,29 +47,48 @@ async function choosePort(user: UserEvent, dialog: HTMLElement, name: string) {
   await user.click(await screen.findByRole("option", { name }));
 }
 
+async function rejectPage(user: UserEvent, network?: string) {
+  const dialog = await addDialog(user);
+  await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
+  await choosePort(user, dialog, "80 (this web interface)");
+  if (network !== undefined) {
+    await user.click(within(dialog).getByRole("radio", { name: "A network" }));
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Network" }),
+      network,
+    );
+  }
+  return dialog;
+}
+
 describe("adding a rule (11.4)", () => {
-  it("at the end: Then is required, then setRule with rulenum -1, a toast, focus on its row", async () => {
+  it("at the end: Then is required, the rule goes into the draft, and Save writes setRule with rulenum -1", async () => {
     const { user, mock } = await firewall("firewallNone");
     holdNetworkWritesToContract(mock);
-    expect(
-      await screen.findByText("No rules in this list.", {}, LONG),
-    ).toBeInTheDocument();
     const dialog = await addDialog(user);
     // None preselected (D10).
     expect(
       within(dialog).getByRole("radio", { name: "Accept" }),
     ).not.toBeChecked();
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
     expect(
       await within(dialog).findByText("Choose an action."),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("radio", { name: "Accept" }));
     await choosePort(user, dialog, "873 (Rsync server)");
-    expect(
-      within(dialog).getByText("The rules let this page in."),
-    ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
-    // findByText fails when the toast never appears; the toast may be re-rendered just after.
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
+    // In the draft, marked New, and nothing written yet.
+    const rows = await ruleRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("New");
+    expect(bar()).toHaveTextContent("1 change not saved");
+    expect(bar()).toHaveTextContent("1 rule added.");
+    expect(wroteRules()).toBe(false);
+    await user.click(saveButton());
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(paramsOf("Iptables.setRule")).toEqual([
       expect.objectContaining({
@@ -78,105 +107,77 @@ describe("adding a rule (11.4)", () => {
     expect(ipv4.at(-1)).toMatchObject({ dport: "873", action: "ACCEPT" });
     await waitFor(
       () =>
-        expect(document.activeElement).toHaveAccessibleName(
-          `Move rule ${ipv4.length} up`,
-        ),
+        expect(
+          screen.queryByRole("region", { name: "Changes not saved" }),
+        ).toBeNull(),
       LONG,
     );
-    expect(screen.getByText("Not applied")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied", {}, LONG)).toBeVisible();
   }, 30_000);
 
-  it("refuses a rule that blocks this page for every computer, with the reason", async () => {
+  it("refuses a draft that blocks this page for every computer; Allow this page first puts an Accept at the top", async () => {
     const { user } = await firewall("firewallNone");
-    const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
-    await choosePort(user, dialog, "80 (this web interface)");
+    const dialog = await rejectPage(user);
     expect(
       within(dialog).getByText(
         "These rules block this page for every computer.",
       ),
     ).toBeInTheDocument();
-    const add = within(dialog).getByRole("button", { name: "Add rule" });
-    expect(add).toHaveAttribute("aria-disabled", "true");
-    await user.click(add);
-    expect(seenCalls.some((c) => c.call.startsWith("Iptables.set"))).toBe(
-      false,
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
     );
+    expect(bar()).toHaveAttribute("data-refused", "true");
+    expect(bar()).toHaveTextContent(
+      "These rules block this page for every computer.",
+    );
+    expect(
+      within(bar()).getByRole("button", { name: "Save the change" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(await checkLine()).toHaveTextContent("Blocked for every computer");
+    await user.click(
+      within(bar()).getByRole("button", { name: "Allow this page first" }),
+    );
+    const rows = await ruleRows();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Accept");
+    expect(rows[0]).toHaveTextContent("192.0.2.0/24");
+    expect(bar()).not.toHaveAttribute("data-refused");
+    expect(wroteRules()).toBe(false);
   });
 
-  it("a rule that may cut this page goes through the review; Back keeps the values, Cancel writes nothing", async () => {
-    const { user } = await firewall("firewallNone");
-    const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
-    await choosePort(user, dialog, "80 (this web interface)");
-    await user.click(within(dialog).getByRole("radio", { name: "A network" }));
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Network" }),
-      "203.0.113.0/24",
-    );
+  it("a draft that may cut this page goes through the review in a dialog; Back keeps the draft", async () => {
+    const { user, mock } = await firewall("firewallNone");
+    holdNetworkWritesToContract(mock);
+    const dialog = await rejectPage(user, "203.0.113.0/24");
     expect(dialog).toHaveTextContent(
       "These rules block this page for 203.0.113.0/24 (256 addresses).",
     );
     await user.click(
-      within(dialog).getByRole("button", { name: "Review the change…" }),
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
+    await user.click(saveButton());
+    const review = await screen.findByRole(
+      "dialog",
+      { name: "Review the change" },
+      LONG,
     );
     expect(
+      within(review).getByRole("heading", {
+        name: "Review the change to the firewall rules",
+      }),
+    ).toBeInTheDocument();
+    expect(review).toHaveTextContent("Type firewall to confirm");
+    expect(review).toHaveTextContent("Rule 1");
+    await user.click(within(review).getByRole("button", { name: "Back" }));
+    expect(await ruleRows()).toHaveLength(1);
+    expect(wroteRules()).toBe(false);
+    await user.click(saveButton());
+    await user.type(
       await screen.findByRole(
-        "heading",
-        { name: "Review the change to the firewall rules" },
+        "textbox",
+        { name: /Type firewall to confirm/u },
         LONG,
       ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("main")).toHaveTextContent(
-      "Type firewall to confirm",
-    );
-    // What changes, rule by rule, and nothing applied yet.
-    expect(screen.getByRole("main")).toHaveTextContent("Rule 1");
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    const back = await screen.findByRole(
-      "dialog",
-      { name: "Add a firewall rule" },
-      LONG,
-    );
-    expect(within(back).getByRole("radio", { name: "Reject" })).toBeChecked();
-    expect(within(back).getByRole("textbox", { name: "Network" })).toHaveValue(
-      "203.0.113.0/24",
-    );
-    await user.click(
-      within(back).getByRole("button", { name: "Review the change…" }),
-    );
-    await user.click(
-      await screen.findByRole("button", { name: "Cancel" }, LONG),
-    );
-    await screen
-      .findByRole("table", { name: "Firewall rules" }, LONG)
-      .catch(() => undefined);
-    expect(seenCalls.some((c) => c.call.startsWith("Iptables.set"))).toBe(
-      false,
-    );
-  }, 30_000);
-
-  it("a reviewed rule is written by the flow once firewall is typed", async () => {
-    const { user, mock } = await firewall("firewallNone");
-    holdNetworkWritesToContract(mock);
-    const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
-    await choosePort(user, dialog, "80 (this web interface)");
-    await user.click(within(dialog).getByRole("radio", { name: "A network" }));
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Network" }),
-      "203.0.113.0/24",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Review the change…" }),
-    );
-    await screen.findByRole(
-      "heading",
-      { name: "Review the change to the firewall rules" },
-      LONG,
-    );
-    await user.type(
-      screen.getByRole("textbox", { name: /Type firewall to confirm/u }),
       "firewall",
     );
     await user.click(screen.getByRole("button", { name: "Save and apply" }));
@@ -213,7 +214,10 @@ describe("adding a rule (11.4)", () => {
       within(dialog).getByRole("combobox", { name: "Position" }),
     );
     await user.click(await screen.findByRole("option", { name: "At the top" }));
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
+    await user.click(saveButton());
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     const [list] = paramsOf("Iptables.setRules6") as {
       family: string;
@@ -238,7 +242,9 @@ describe("adding a rule (11.4)", () => {
       within(dialog).getByRole("textbox", { name: "Address" }),
       "2001:db8::1",
     );
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
     expect(
       await within(dialog).findByText(
         "Write an IPv4 address, a network such as 192.0.2.0/24, or a range.",
@@ -248,9 +254,8 @@ describe("adding a rule (11.4)", () => {
 });
 
 describe("Block everything else (11.6)", () => {
-  it("is refused when nothing allows this page; Allow this page fills the dialog; then it goes through the review", async () => {
-    const { user, mock } = await firewall("firewallNone");
-    holdNetworkWritesToContract(mock);
+  it("says nothing above accepts this page; Accept this page fills the dialog; the three rules join the draft", async () => {
+    const { user } = await firewall("firewallNone");
     await user.click(
       await screen.findByRole(
         "button",
@@ -268,9 +273,6 @@ describe("Block everything else (11.6)", () => {
         "No rule above accepts this page. Accept it first.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(block).getByRole("button", { name: "Add the three rules" }),
-    ).toHaveAttribute("aria-disabled", "true");
     await user.click(
       within(block).getByRole("button", {
         name: /^Accept this page for\s*192\.0\.2\.0\/24\s*…$/u,
@@ -291,18 +293,9 @@ describe("Block everything else (11.6)", () => {
     expect(
       within(dialog).getByRole("combobox", { name: "Position" }),
     ).toHaveTextContent("At the top");
-    await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
-    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
-    expect(paramsOf("Iptables.setRules")).toEqual([
-      [
-        expect.objectContaining({
-          rulenum: 0,
-          action: "ACCEPT",
-          source: "192.0.2.0/24",
-          dport: "80",
-        }),
-      ],
-    ]);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add to the list" }),
+    );
     await user.click(
       await screen.findByRole(
         "button",
@@ -319,20 +312,20 @@ describe("Block everything else (11.6)", () => {
       "This computer is one if it is on 192.0.2.0/24.",
     );
     await user.click(
-      within(block).getByRole("button", { name: "Review the change…" }),
+      within(block).getByRole("button", { name: "Add the three rules" }),
     );
-    // The rule just added is pending: the flow asks for it to be applied or undone first (R1).
-    await waitFor(
-      () =>
-        expect(screen.getByRole("main")).toHaveTextContent("Waiting to apply:"),
-      LONG,
-    );
-    expect(paramsOf("Iptables.setRule")).toEqual([]);
+    expect(await ruleRows()).toHaveLength(4);
+    expect(bar()).toHaveTextContent("4 rules added.");
+    expect(saveButton()).toHaveAccessibleName("Review the change…");
+    expect(
+      screen.queryByRole("button", { name: "Block everything else…" }),
+    ).toBeNull();
+    expect(wroteRules()).toBe(false);
   }, 30_000);
 });
 
 describe("order (11.7)", () => {
-  it("moves keep focus, the bar offers to save, and Save writes the whole list", async () => {
+  it("moves keep focus and are marked; Save writes the whole list", async () => {
     const { user, mock } = await firewall("firewallMany");
     holdNetworkWritesToContract(mock);
     await ruleRows();
@@ -344,14 +337,11 @@ describe("order (11.7)", () => {
       expect(document.activeElement).toHaveAccessibleName("Move rule 1 up"),
     );
     expect(screen.getByText("Rule moved to position 1.")).toBeInTheDocument();
-    expect(screen.getByText("The new order is not saved.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add a rule…" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(bar()).toHaveTextContent("1 rule moved.");
     const rows = await ruleRows();
     expect(rows[0]).toHaveTextContent("Rule 2");
-    await user.click(screen.getByRole("button", { name: "Save the order" }));
+    expect(rows[0]).toHaveTextContent("Moved");
+    await user.click(saveButton());
     // findByText fails when the toast never appears; the toast may be re-rendered just after.
     await screen.findByText(
       "Saved. Apply the changes to use them.",
@@ -367,19 +357,20 @@ describe("order (11.7)", () => {
       [0, "Rule 2"],
       [1, "Rule 1"],
     ]);
-    expect(screen.queryByText("The new order is not saved.")).toBeNull();
   }, 90_000);
 
   it("Discard puts the stored order back", async () => {
     const { user } = await firewall("firewallMany");
     await ruleRows();
     await user.click(screen.getByRole("button", { name: "Move rule 1 down" }));
-    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await user.click(within(bar()).getByRole("button", { name: "Discard" }));
     expect((await ruleRows())[0]).toHaveTextContent("Rule 1");
-    expect(screen.queryByText("The new order is not saved.")).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
   }, 30_000);
 
-  it("re-reads before saving: rules changed meanwhile are shown, nothing is written", async () => {
+  it("re-reads before saving: when the rules changed meanwhile, nothing is written", async () => {
     const { user, mock } = await firewall("firewallMany");
     await ruleRows();
     await user.click(screen.getByRole("button", { name: "Move rule 1 down" }));
@@ -389,19 +380,18 @@ describe("order (11.7)", () => {
       throw new Error("no rule");
     }
     state.config.rules[0] = { ...first, comment: "Changed elsewhere" };
-    await user.click(screen.getByRole("button", { name: "Save the order" }));
+    await user.click(saveButton());
     expect(
       await screen.findByText(
-        "The rules changed since you opened them. Move them again.",
+        "The rules changed since you opened them. Check them and try again.",
         {},
         LONG,
       ),
     ).toBeInTheDocument();
     expect(paramsOf("Iptables.setRules")).toEqual([]);
-    expect((await ruleRows())[0]).toHaveTextContent("Changed elsewhere");
   }, 30_000);
 
-  it("leaving with an unsaved order asks first", async () => {
+  it("leaving with a draft asks first", async () => {
     const { user } = await firewall("firewallMany");
     await ruleRows();
     await user.click(screen.getByRole("button", { name: "Move rule 1 down" }));
@@ -413,83 +403,57 @@ describe("order (11.7)", () => {
 });
 
 describe("deleting a rule (11.8)", () => {
-  it("names the rule and what is lost, deletes it, and moves focus to the row that took its place", async () => {
-    const { user, mock } = await firewall("firewallSome");
-    holdNetworkWritesToContract(mock);
+  it("strikes the rule through in its place, with Undo; the draft may cut this page", async () => {
+    const { user } = await firewall("firewallSome");
     await ruleRows();
     await user.click(screen.getByRole("button", { name: "Delete rule 2" }));
-    const dialog = await screen.findByRole(
-      "alertdialog",
-      { name: "Delete rule 2?" },
-      LONG,
-    );
-    expect(dialog).toHaveTextContent("Incoming, TCP to port 445 (SMB)");
-    expect(dialog).toHaveTextContent(
-      "Deleting it lets 203.0.113.0/24 (256 addresses) send this traffic again: Incoming, TCP to port 445 (SMB). A rule below can still refuse it.",
-    );
-    expect(
-      within(dialog).getByRole("button", { name: "Cancel" }),
-    ).toHaveFocus();
-    // The list without it still blocks the page for one computer: the review.
+    const rows = await ruleRows();
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toHaveTextContent("Deleted:");
+    expect(rows[1]).toHaveTextContent("Incoming, TCP to port 445 (SMB)");
+    expect(rows[2]).toHaveTextContent("2");
+    expect(bar()).toHaveTextContent("1 rule deleted.");
+    expect(saveButton()).toHaveAccessibleName("Review the change…");
     await user.click(
-      within(dialog).getByRole("button", { name: "Review the change…" }),
+      within(rows[1] as HTMLElement).getByRole("button", {
+        name: "Undo deleting rule 2",
+      }),
     );
     expect(
-      await screen.findByRole(
-        "heading",
-        { name: "Review the change to the firewall rules" },
-        LONG,
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(wroteRules()).toBe(false);
   }, 30_000);
 
-  it("deletes through the band when the page is not affected", async () => {
+  it("saves a deletion as deleteRule when the page is not affected", async () => {
     const { user, mock } = await firewall("firewallMany");
     holdNetworkWritesToContract(mock);
     await ruleRows();
     await checkLine();
     await user.click(screen.getByRole("button", { name: "Delete rule 3" }));
-    const dialog = await screen.findByRole(
-      "alertdialog",
-      { name: "Delete rule 3?" },
-      LONG,
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Delete rule" }),
-    );
-    expect(
-      await screen.findByText(
-        "Rule 3 is deleted. Apply the changes to use them.",
-        {},
-        LONG,
-      ),
-    ).toBeInTheDocument();
+    await user.click(saveButton());
+    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(paramsOf("Iptables.deleteRule")).toHaveLength(1);
+    expect(paramsOf("Iptables.setRules")).toEqual([]);
     await waitFor(
-      () =>
-        expect(document.activeElement).toHaveAccessibleName("Move rule 3 up"),
+      async () => expect((await ruleRows())[2]).toHaveTextContent("Rule 4"),
       LONG,
     );
-    expect((await ruleRows())[2]).toHaveTextContent("Rule 4");
   }, 30_000);
 
-  it("refuses to delete the Allow that lets this page in above Block everything else", async () => {
+  it("refuses to save without the Accept that lets this page in above Block everything else", async () => {
     const { user } = await firewall("firewallAllowlist");
     await ruleRows();
     await user.click(screen.getByRole("button", { name: "Delete rule 1" }));
-    const dialog = await screen.findByRole(
-      "alertdialog",
-      { name: "Delete rule 1?" },
-      LONG,
-    );
-    expect(dialog).toHaveTextContent(
-      "Deleting it leaves this traffic to the rules below.",
-    );
-    expect(dialog).toHaveTextContent(
+    expect(bar()).toHaveAttribute("data-refused", "true");
+    expect(bar()).toHaveTextContent(
       "These rules block this page for every computer.",
     );
     expect(
-      within(dialog).getByRole("button", { name: "Delete rule" }),
+      within(bar()).getByRole("button", { name: "Save the change" }),
     ).toHaveAttribute("aria-disabled", "true");
+    expect(
+      within(bar()).getByRole("button", { name: "Allow this page first" }),
+    ).toBeVisible();
   }, 30_000);
 });
