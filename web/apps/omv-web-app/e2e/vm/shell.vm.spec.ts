@@ -153,7 +153,7 @@ async function signInWithCode(
   account: TwoFactorAccount,
 ) {
   await signIn(page, account);
-  const code = page.getByLabel(copy.totp.code);
+  const code = page.getByRole("textbox", { name: copy.totp.code });
   await expect(code).toBeVisible();
   await expect(code).toBeFocused();
   await code.fill(freshTotp(account.totpSecret));

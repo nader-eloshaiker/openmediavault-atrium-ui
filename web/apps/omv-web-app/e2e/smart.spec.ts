@@ -9,21 +9,10 @@ import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { expectDashboard, openNavGroup } from "./support/shell.ts";
+import { expectOnlyKindReads } from "./support/wakingReads.ts";
 
 // Typed into the mock only; no real system is involved.
 const PASSWORD = "not-a-real-password";
-
-/** The reads that run smartctl and can wake a sleeping disk. */
-const WAKING = [
-  "Smart.getListBg",
-  "Smart.getInformation",
-  "Smart.getAttributes",
-  "Smart.getSelfTestLogs",
-  "Smart.getExtendedInformation",
-  "Smart.executeScheduledTest",
-  "Smart.enumerateDevices",
-  "Smart.enumerateMonitoredDevices",
-];
 
 async function signIn(page: Page) {
   await page.goto("/ui/");
@@ -120,7 +109,5 @@ test("the S.M.A.R.T. pages, tab by tab with the keyboard, without waking a disk"
   ).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  for (const call of WAKING) {
-    expect(rpc.calls).not.toContain(call);
-  }
+  expectOnlyKindReads(rpc);
 });

@@ -28,10 +28,20 @@ async function signIn(page: Page) {
 
 async function expectNoSidewaysScroll(page: Page) {
   await page.setViewportSize({ width: 320, height: 800 });
+  // Measured on the first frame drawn at the new width: a layout that follows the width of its own
+  // container (the form's outcome rail) settles before that frame, not before the resize returns.
   const overflow = await page.evaluate(
     () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+      new Promise<number>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            resolve(
+              document.documentElement.scrollWidth -
+                document.documentElement.clientWidth,
+            ),
+          ),
+        );
+      }),
   );
   expect(overflow, "the page scrolls sideways at 320px").toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1280, height: 720 });
