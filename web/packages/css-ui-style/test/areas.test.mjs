@@ -60,7 +60,10 @@ describe("an area's icon", () => {
     // The wash went with the tiles of a page's picture (FlowPicture, 2026-12-07) and came back for
     // one job (2026-12-17): behind the current page's row in the menu. A group the reader is not in
     // is neutral.
-    assert.match(css, /\[data-area="neutral"\]\s*\{[^}]*--area: var\(--theme-muted-foreground\);/);
+    assert.match(
+      css,
+      /\[data-area="neutral"\]\s*\{[^}]*--area: var\(--theme-muted-foreground\);/,
+    );
   });
 
   it("fills a custom icon's plane with the area's fill", () => {
