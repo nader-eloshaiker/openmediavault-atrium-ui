@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// `pnpm dev:mock` only: a small pill in the bottom corner, in the free space under the side
-// navigation, that opens the mock scenarios as a grouped menu. Choosing reloads the page so the app
+// `pnpm dev:mock` only: a small pill that opens the mock scenarios as a grouped menu. From 1024px it
+// sits in the empty middle of the top bar, in line with the page, so it never covers the side
+// navigation; below that the navigation is a drawer and the pill takes the bottom corner. Choosing reloads the page so the app
 // boots against it. Development words, not the interface's: this never ships.
 import {
   Menu,
@@ -12,7 +13,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@atrium-ui/react-ui-components";
-import { ChevronUp, FlaskConical } from "lucide-react";
+import { ChevronsUpDown, FlaskConical } from "lucide-react";
 import { Fragment } from "react";
 import { useMockScenarioStore } from "../stores/useMockScenarioStore.ts";
 import {
@@ -31,7 +32,8 @@ export default function ScenarioPicker() {
         aria-label={`Mock scenario: ${current}`}
         title={current}
         className={
-          "fixed start-3 bottom-3 z-40 inline-flex min-h-control-sm max-w-[13.5rem] items-center gap-1.5 " +
+          "fixed start-3 bottom-3 z-50 inline-flex h-8 max-w-[13.5rem] items-center gap-1.5 " +
+          "lg:top-3.5 lg:bottom-auto lg:start-[19rem] lg:compact:top-2.5 lg:compact:start-[17rem] " +
           "rounded-full surface-popover px-2.5 text-sm text-foreground shadow-floating " +
           "outline-hidden transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-focus-ring " +
           "data-popup-open:bg-accent"
@@ -42,10 +44,10 @@ export default function ScenarioPicker() {
           className="size-4 shrink-0 text-selected-label"
         />
         <span className="shrink-0 font-semibold">Mock</span>
-        <span className="hidden min-w-0 truncate text-muted-foreground sm:inline">
+        <span className="hidden min-w-0 truncate text-muted-foreground sm:inline lg:hidden xl:inline">
           {current}
         </span>
-        <ChevronUp
+        <ChevronsUpDown
           aria-hidden="true"
           className="size-3.5 shrink-0 text-muted-foreground"
         />
