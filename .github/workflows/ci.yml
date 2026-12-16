@@ -1,6 +1,7 @@
 # Lint, types, tests, the production build and its UI-1/UI-7/UI-11 checks, the Debian package and
 # lintian, the contract and its drift against pinned openmediavault and openmediavault-zfs trees,
-# the colour audit and pnpm audit. One job, `build`, which the main branch ruleset requires.
+# the colour audit and pnpm audit, in the job `build`, which the main branch ruleset requires. The
+# browser specs run beside it, in the job `browser`.
 name: CI
 
 on:
@@ -131,3 +132,48 @@ jobs:
       - name: Dependency audit
         working-directory: web
         run: pnpm audit
+
+  # The browser specs (apps/omv-web-app/e2e): the production build, served with the nginx snippet's
+  # headers, in Chromium, with rpc.php answered from the contract's examples. Its own job, so `build`
+  # keeps its time; the VM, lab and story specs have their own configurations and do not run here.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        working-directory: web
+        run: pnpm build
+
+      # Chromium and the system libraries it needs; the only download, and only in CI (UI-11).
+      - name: Browser
+        working-directory: web/apps/omv-web-app
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser specs
+        working-directory: web/apps/omv-web-app
+        run: pnpm test:browser --workers=2
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-test-results
+          path: web/apps/omv-web-app/test-results/e2e
+          retention-days: 7

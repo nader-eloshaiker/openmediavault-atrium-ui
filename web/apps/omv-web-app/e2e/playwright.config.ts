@@ -14,8 +14,9 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
-  // The VM's own browser test (vm/) and the design lab's (lab/) have their own configurations.
-  testIgnore: ["vm/**", "lab/**"],
+  // The VM's browser test (vm/), the design lab's (lab/) and the library stories' (stories/) have
+  // their own configurations.
+  testIgnore: ["vm/**", "lab/**", "stories/**"],
   outputDir: "../test-results/e2e",
   globalSetup: "./support/globalSetup.ts",
   forbidOnly: Boolean(process.env.CI),
