@@ -63,7 +63,7 @@ export function NfsShareDialog({ open, onOpenChange, ...rest }: DialogProps) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("nfs.share.title")}</DialogTitle>
         </DialogHeader>

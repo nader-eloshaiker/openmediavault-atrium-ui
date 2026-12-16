@@ -245,10 +245,7 @@ export function RsyncModuleDialog({
       }}
       disablePointerDismissal
     >
-      <DialogContent
-        finalFocus={finalFocus}
-        className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto"
-      >
+      <DialogContent finalFocus={finalFocus} className="max-w-2xl">
         <DialogTitle className="[overflow-wrap:anywhere]">
           {change === undefined
             ? t("module.titleNew")

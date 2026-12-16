@@ -6,8 +6,13 @@ import { cn } from "../../utils";
 import { Button } from "../button/button";
 import { buttonRowClass } from "../button/button-class";
 import { CheckboxField } from "../checkbox-field/checkbox-field";
-import { backdropClass, popupClass } from "../dialog/dialog-classes";
+import {
+  backdropClass,
+  dialogFooterClass,
+  popupClass,
+} from "../dialog/dialog-classes";
 import { keepTabInside } from "../dialog/keep-tab-inside";
+import { useScrollEdges } from "../dialog/scroll-edges";
 import { TypeToConfirmField } from "../type-to-confirm/type-to-confirm-field";
 import { typedMatches } from "../type-to-confirm/typed-matches";
 
@@ -101,11 +106,13 @@ function ConfirmDialog({
 }: ConfirmDialogProps) {
   const cancelRef = React.useRef<HTMLButtonElement>(null);
   const destructive = variant === "destructive";
+  const edgesRef = useScrollEdges<HTMLDivElement>();
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={backdropClass} />
         <AlertDialog.Popup
+          ref={edgesRef}
           data-slot="confirm-dialog"
           data-variant={variant}
           initialFocus={cancelRef}
@@ -174,7 +181,9 @@ function ConfirmDialog({
               {error}
             </p>
           ) : null}
-          <div className={cn("mt-2 sm:justify-end", buttonRowClass)}>
+          <div
+            className={cn(dialogFooterClass, "sm:justify-end", buttonRowClass)}
+          >
             <AlertDialog.Close
               ref={cancelRef}
               render={<Button variant="neutral" />}

@@ -5,12 +5,15 @@
 // unless removed, Where (new rules only), the note, and the check on the list with this rule (11.5).
 // Its button ("Add to the list", "Change the rule") puts the rule into the page's draft
 // (redesign-network 7); the check shows what the list would do, and the page's save bar decides
-// whether it can be saved.
+// whether it can be saved. The short choices are segmented and paired in two columns above a phone,
+// so the dialog fits a laptop screen without a scroll (owner, 2026-12-16).
 import {
   Button,
   ClientField,
   Dialog,
   DialogContent,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
   Field,
   FieldControl,
@@ -21,8 +24,6 @@ import {
   PORT_ANY,
   PORT_OTHER,
   PortField,
-  RadioGroupField,
-  RadioOption,
   SegmentedChoice,
   type ClientChoiceOrRange,
   type ClientFieldValue,
@@ -247,6 +248,9 @@ export function FirewallRuleDialog({
   const checkId = useId();
   const reasonId = useId();
   const kindLabelId = useId();
+  const directionLabelId = useId();
+  const actionLabelId = useId();
+  const actionHintId = useId();
   const v6 = family === 6;
 
   // After a refused save, focus goes to the first field the check refused, once its message shows.
@@ -397,6 +401,15 @@ export function FirewallRuleDialog({
       .filter(Boolean)
       .join(" ") || undefined;
 
+  const actions: readonly RuleAction[] =
+    mode.kind === "change" && mode.rule.action === ""
+      ? ["accept", "reject", "drop", "log", "count"]
+      : ["accept", "reject", "drop", "log"];
+  const actionHint =
+    form.action === null || form.action === "accept"
+      ? null
+      : t(`network.term.${form.action}`);
+
   const whereOptions = [
     { value: "end", label: t("fwRule.where.end") },
     { value: "top", label: t("fwRule.where.top") },
@@ -430,162 +443,178 @@ export function FirewallRuleDialog({
             submit();
           }}
         >
-          <DialogTitle id={titleId}>{title}</DialogTitle>
-          <RadioGroupField
-            legend={t("fwRule.direction")}
-            value={form.direction}
-            onValueChange={(next) => {
-              if (next === "in" || next === "out") {
-                edit({ direction: next });
+          <DialogHeader>
+            <DialogTitle id={titleId}>{title}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:gap-x-8">
+            <Labelled id={directionLabelId} label={t("fwRule.direction")}>
+              <SegmentedChoice<Direction>
+                aria-labelledby={directionLabelId}
+                aria-label={t("fwRule.direction")}
+                options={[
+                  { value: "in", label: t("fwRule.dir.in") },
+                  { value: "out", label: t("fwRule.dir.out") },
+                ]}
+                value={form.direction}
+                onValueChange={(direction) => edit({ direction })}
+                disabled={saving}
+              />
+            </Labelled>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span id={kindLabelId} className="text-base font-medium">
+                {t("fwRule.kind")}
+              </span>
+              <SegmentedChoice<Kind>
+                aria-label={t("fwRule.kind")}
+                options={KINDS.map((kind) => ({
+                  value: kind,
+                  label: t(`fwRule.kindChoice.${kind}`),
+                }))}
+                value={form.kind.kind === "classic" ? null : form.kind.kind}
+                onValueChange={(next) => edit({ kind: { kind: next } })}
+                disabled={saving}
+              />
+              {form.kind.kind === "classic" ? (
+                <p className="text-sm text-muted-foreground">
+                  <Trans
+                    i18nKey="firewall.kind.classic"
+                    components={{
+                      kind: <Classic value={form.kind.text} bare />,
+                    }}
+                  />
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <Labelled id={actionLabelId} label={t("fwRule.then")}>
+            <SegmentedChoice<RuleAction>
+              aria-labelledby={actionLabelId}
+              aria-label={t("fwRule.then")}
+              aria-describedby={actionHint === null ? undefined : actionHintId}
+              options={actions.map((action) => ({
+                value: action,
+                label:
+                  action === "log"
+                    ? t("fwRule.logGo")
+                    : t(`firewall.action.${action}`),
+              }))}
+              value={form.action}
+              onValueChange={(action) => edit({ action })}
+              error={
+                show("action") ? problemText(problem("action")) : undefined
               }
-            }}
-            disabled={saving}
-          >
-            <RadioOption value="in" label={t("fwRule.dir.in")} />
-            <RadioOption value="out" label={t("fwRule.dir.out")} />
-          </RadioGroupField>
-          <RadioGroupField
-            legend={t("fwRule.then")}
-            value={form.action ?? ""}
-            onValueChange={(next) => {
-              if (
-                next === "accept" ||
-                next === "reject" ||
-                next === "drop" ||
-                next === "log" ||
-                next === "count"
-              ) {
-                edit({ action: next });
-              }
-            }}
-            error={show("action") ? problemText(problem("action")) : undefined}
-            disabled={saving}
-          >
-            <RadioOption value="accept" label={t("firewall.action.accept")} />
-            <RadioOption
-              value="reject"
-              label={t("firewall.action.reject")}
-              hint={t("network.term.reject")}
+              disabled={saving}
             />
-            <RadioOption
-              value="drop"
-              label={t("firewall.action.drop")}
-              hint={t("network.term.drop")}
-            />
-            <RadioOption
-              value="log"
-              label={t("fwRule.logGo")}
-              hint={t("network.term.log")}
-            />
-            {mode.kind === "change" && mode.rule.action === "" ? (
-              <RadioOption
-                value="count"
-                label={t("firewall.action.count")}
-                hint={t("network.term.count")}
+            {actionHint === null ? null : (
+              <p id={actionHintId} className="text-sm text-muted-foreground">
+                {actionHint}
+              </p>
+            )}
+          </Labelled>
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-8">
+            {form.portClassic !== null ? null : (
+              <PortField
+                labels={{
+                  label: t("fwRule.port"),
+                  any: t("fwRule.anyPort"),
+                  other: t("fwRule.otherPort"),
+                  field: t("fwRule.portField"),
+                  fieldPlaceholder: "1024-65535",
+                  fieldHint: t("fwRule.portHint"),
+                }}
+                value={form.port}
+                onValueChange={(port) => edit({ port })}
+                knownPorts={ports.map((p) => ({
+                  value: String(p.port),
+                  label: t("fwRule.knownPort", {
+                    port: p.port,
+                    name: t(p.service),
+                  }),
+                }))}
+                error={show("port") ? problemText(problem("port")) : undefined}
+                onBlur={() => setBlurred((b) => ({ ...b, port: true }))}
+                unavailableReason={
+                  takesPort(form.kind) ? undefined : t("fwRule.portOnlyTcpUdp")
+                }
+                disabled={saving}
+              />
+            )}
+            {mode.kind === "add" ? (
+              <SelfTestSelect
+                label={t("fwRule.where.label")}
+                value={form.where}
+                options={whereOptions}
+                onValueChange={(where) => edit({ where })}
+                disabled={saving}
               />
             ) : null}
-          </RadioGroupField>
-          <div className="flex flex-col gap-1">
-            <span id={kindLabelId} className="text-base font-medium">
-              {t("fwRule.kind")}
-            </span>
-            <SegmentedChoice<Kind>
-              aria-label={t("fwRule.kind")}
-              options={KINDS.map((kind) => ({
-                value: kind,
-                label: t(`fwRule.kindChoice.${kind}`),
-              }))}
-              value={form.kind.kind === "classic" ? null : form.kind.kind}
-              onValueChange={(next) => edit({ kind: { kind: next } })}
-              disabled={saving}
-            />
-            {form.kind.kind === "classic" ? (
-              <p className="text-sm text-muted-foreground">
-                <Trans
-                  i18nKey="firewall.kind.classic"
-                  components={{ kind: <Classic value={form.kind.text} bare /> }}
-                />
-              </p>
-            ) : null}
           </div>
-          {form.portClassic !== null ? null : (
-            <PortField
-              labels={{
-                label: t("fwRule.port"),
-                any: t("fwRule.anyPort"),
-                other: t("fwRule.otherPort"),
-                field: t("fwRule.portField"),
-                fieldPlaceholder: "1024-65535",
-                fieldHint: t("fwRule.portHint"),
-              }}
-              value={form.port}
-              onValueChange={(port) => edit({ port })}
-              knownPorts={ports.map((p) => ({
-                value: String(p.port),
-                label: t("fwRule.knownPort", {
-                  port: p.port,
-                  name: t(p.service),
-                }),
-              }))}
-              error={show("port") ? problemText(problem("port")) : undefined}
-              onBlur={() => setBlurred((b) => ({ ...b, port: true }))}
-              unavailableReason={
-                takesPort(form.kind) ? undefined : t("fwRule.portOnlyTcpUdp")
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-8">
+            <ClientField<ClientChoiceOrRange>
+              legend={sideWord}
+              value={form.other}
+              onValueChange={(other) =>
+                edit({
+                  other,
+                  otherClassic:
+                    other.choice === null ? form.otherClassic : null,
+                })
               }
+              onBlur={() => setBlurred((b) => ({ ...b, other: true }))}
+              family={v6 ? "ipv6" : "ipv4"}
+              any={{ label: t("fwRule.any") }}
+              one={{
+                label: t("fwRule.one"),
+                fieldLabel: t("fwRule.oneField"),
+                placeholder: placeholder("192.0.2.10", "2001:db8::10"),
+                error: otherError("one"),
+              }}
+              network={{
+                label: t("fwRule.network"),
+                fieldLabel: t("fwRule.networkField"),
+                placeholder: placeholder("192.0.2.0/24", "2001:db8::/32"),
+                fieldHint: v6
+                  ? t("fwRule.networkFieldHint6")
+                  : t("fwRule.networkFieldHint"),
+                error: otherError("network"),
+              }}
+              range={{
+                label: t("fwRule.range"),
+                firstLabel: t("fwRule.rangeFirst"),
+                lastLabel: t("fwRule.rangeLast"),
+                firstPlaceholder: placeholder("192.0.2.10", "2001:db8::10"),
+                lastPlaceholder: placeholder("192.0.2.20", "2001:db8::20"),
+                firstError: otherError("range"),
+                error:
+                  form.other.choice === "range" &&
+                  otherProblem?.code === "fwRule.err.range"
+                    ? problemText(otherProblem)
+                    : undefined,
+              }}
+              stored={
+                form.otherClassic === null
+                  ? undefined
+                  : {
+                      value: inertBidi(form.otherClassic),
+                      description: t("fwRule.classicKept"),
+                    }
+              }
+              warning={warning}
               disabled={saving}
             />
-          )}
-          <ClientField<ClientChoiceOrRange>
-            legend={sideWord}
-            value={form.other}
-            onValueChange={(other) =>
-              edit({
-                other,
-                otherClassic: other.choice === null ? form.otherClassic : null,
-              })
-            }
-            onBlur={() => setBlurred((b) => ({ ...b, other: true }))}
-            family={v6 ? "ipv6" : "ipv4"}
-            any={{ label: t("fwRule.any") }}
-            one={{
-              label: t("fwRule.one"),
-              fieldLabel: t("fwRule.oneField"),
-              placeholder: placeholder("192.0.2.10", "2001:db8::10"),
-              error: otherError("one"),
-            }}
-            network={{
-              label: t("fwRule.network"),
-              fieldLabel: t("fwRule.networkField"),
-              placeholder: placeholder("192.0.2.0/24", "2001:db8::/32"),
-              fieldHint: v6
-                ? t("fwRule.networkFieldHint6")
-                : t("fwRule.networkFieldHint"),
-              error: otherError("network"),
-            }}
-            range={{
-              label: t("fwRule.range"),
-              firstLabel: t("fwRule.rangeFirst"),
-              lastLabel: t("fwRule.rangeLast"),
-              firstPlaceholder: placeholder("192.0.2.10", "2001:db8::10"),
-              lastPlaceholder: placeholder("192.0.2.20", "2001:db8::20"),
-              firstError: otherError("range"),
-              error:
-                form.other.choice === "range" &&
-                otherProblem?.code === "fwRule.err.range"
-                  ? problemText(otherProblem)
-                  : undefined,
-            }}
-            stored={
-              form.otherClassic === null
-                ? undefined
-                : {
-                    value: inertBidi(form.otherClassic),
-                    description: t("fwRule.classicKept"),
-                  }
-            }
-            warning={warning}
-            disabled={saving}
-          />
+            <Field>
+              <FieldLabel>{t("fwRule.note")}</FieldLabel>
+              <FieldControl
+                value={form.comment}
+                maxLength={255}
+                dir="auto"
+                autoComplete="off"
+                readOnly={saving}
+                onChange={(event) => edit({ comment: event.target.value })}
+              />
+              <FieldHint>{t("fwRule.noteHint")}</FieldHint>
+            </Field>
+          </div>
           {classicRows.length === 0 ? null : (
             <div className="flex flex-col gap-2">
               <h3 className="text-base font-medium">
@@ -618,27 +647,6 @@ export function FirewallRuleDialog({
               </ul>
             </div>
           )}
-          {mode.kind === "add" ? (
-            <SelfTestSelect
-              label={t("fwRule.where.label")}
-              value={form.where}
-              options={whereOptions}
-              onValueChange={(where) => edit({ where })}
-              disabled={saving}
-            />
-          ) : null}
-          <Field>
-            <FieldLabel>{t("fwRule.note")}</FieldLabel>
-            <FieldControl
-              value={form.comment}
-              maxLength={255}
-              dir="auto"
-              autoComplete="off"
-              readOnly={saving}
-              onChange={(event) => edit({ comment: event.target.value })}
-            />
-            <FieldHint>{t("fwRule.noteHint")}</FieldHint>
-          </Field>
           {check === null ? null : (
             <FirewallCheckLine id={checkId} check={check} />
           )}
@@ -655,7 +663,7 @@ export function FirewallRuleDialog({
               {error}
             </p>
           ) : null}
-          <div className="flex flex-wrap justify-end gap-3">
+          <DialogFooter>
             <Button
               ref={cancelRef}
               type="button"
@@ -674,10 +682,30 @@ export function FirewallRuleDialog({
             >
               {buttonLabel}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** A short choice with its visible label over it; the choice is named by the label. */
+function Labelled({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span id={id} className="text-base font-medium">
+        {label}
+      </span>
+      {children}
+    </div>
   );
 }
 
