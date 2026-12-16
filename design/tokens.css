@@ -376,12 +376,17 @@
        selected-label           the words of the selected or current item
        selected-mark            a checked box, a radio dot's ring, a switch that is on, the current
                                 tab's underline: 3:1 on every ground
-       selected-mark-foreground the check, the dot and the thumb on the mark */
+       selected-mark-foreground the check, the dot and the thumb on the mark
+       selected-fill            the chosen segment of a segmented choice, filled: words sit on it,
+                                so it takes the label step (4.5:1 under its words)
+       selected-fill-foreground the chosen segment's words on the fill */
   --theme-link: var(--color-brand-700);
   --theme-selected: color-mix(in srgb, var(--color-brand-600) 9%, transparent);
   --theme-selected-label: var(--color-brand-700);
   --theme-selected-mark: var(--color-brand-600);
   --theme-selected-mark-foreground: #ffffff;
+  --theme-selected-fill: var(--color-brand-700);
+  --theme-selected-fill-foreground: #ffffff;
   --theme-focus-ring: var(--color-brand-600);
   /* Text selection: opaque, so selected words keep their contrast. */
   --theme-selection: var(--color-brand-200);
@@ -541,6 +546,8 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
+  --theme-selected-fill: var(--color-brand-300);
+  --theme-selected-fill-foreground: var(--color-brand-950);
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
 

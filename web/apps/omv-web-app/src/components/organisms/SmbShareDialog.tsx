@@ -64,7 +64,7 @@ export function SmbShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("smb.share.title")}</DialogTitle>
           {choices.length > 0 ? (
