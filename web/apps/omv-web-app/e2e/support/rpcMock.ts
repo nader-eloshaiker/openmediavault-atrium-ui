@@ -58,6 +58,12 @@ const isOperationId = (value: string): value is OperationId =>
 const operationIdOf = (service: string, method: string) =>
   `${service.replace(/^[A-Z]+(?![a-z])|^[A-Z]/, (head) => head.toLowerCase())}${method.charAt(0).toUpperCase()}${method.slice(1)}`;
 
+/** The per-user store's device type a request names ("" when none). */
+function deviceTypeOf(body: unknown): string {
+  const params = (body as { params?: { devicetype?: unknown } }).params;
+  return typeof params?.devicetype === "string" ? params.devicetype : "";
+}
+
 function exampleReply(operationId: OperationId, name: string): Reply {
   const examples: Readonly<
     Record<string, { status: number; value: unknown } | undefined>
@@ -82,6 +88,8 @@ function errorReply(status: number, error: unknown): Reply {
 export class RpcMock {
   /** Every call, as `Service.method`, in order. */
   readonly calls: string[] = [];
+  /** Every call with its parameters, in order: which disk a read was for. */
+  readonly requests: { call: string; params: unknown }[] = [];
   /** Requests that broke the transport's rules (UI-10) or named a method the contract lacks. */
   readonly problems: string[] = [];
   private login: LoginExample = "authenticated";
@@ -89,6 +97,11 @@ export class RpcMock {
   private role: "admin" | "user" = "admin";
   private signedIn = false;
   private pending = false;
+  /**
+   * OMV's per-user store (WebGui.setLocalStorageItem), by device type and key. OMV keeps it in a file
+   * across sessions, so a reload reads back what was written, as on a real system.
+   */
+  private readonly store = new Map<string, Map<string, unknown>>();
   /** Configuration changes are saved and not applied; a finished apply or undo clears them. */
   private dirty = false;
 
@@ -138,6 +151,10 @@ export class RpcMock {
       return errorReply(400, { code: 0, message: "Invalid RPC request." });
     }
     this.calls.push(`${service}.${method}`);
+    this.requests.push({
+      call: `${service}.${method}`,
+      params: (body as { params?: unknown }).params,
+    });
     const operationId = operationIdOf(service, method);
     if (!isOperationId(operationId)) {
       this.problems.push(
@@ -210,6 +227,39 @@ export class RpcMock {
             ? "populated"
             : "searchNoMatch",
         );
+      }
+      // What was written to the per-user store, over the example's items.
+      case "webGuiGetLocalStorageItems": {
+        const kept = this.store.get(deviceTypeOf(body));
+        const reply = exampleReply(operationId, DEFAULT_EXAMPLE[operationId]);
+        if (kept === undefined || reply.status !== 200) {
+          return reply;
+        }
+        const { response } = reply.body as { response: unknown };
+        return {
+          status: 200,
+          body: {
+            response: {
+              ...(typeof response === "object" && response !== null
+                ? response
+                : {}),
+              ...Object.fromEntries(kept),
+            },
+            error: null,
+          },
+        };
+      }
+      case "webGuiSetLocalStorageItem": {
+        const { params } = body as {
+          params?: { key?: unknown; value?: unknown };
+        };
+        if (typeof params?.key === "string") {
+          const type = deviceTypeOf(body);
+          const kept = this.store.get(type) ?? new Map<string, unknown>();
+          kept.set(params.key, params.value);
+          this.store.set(type, kept);
+        }
+        return exampleReply(operationId, DEFAULT_EXAMPLE[operationId]);
       }
       // Saving the SSH settings leaves ssh and avahi pending on OMV (Phase 1), so the band appears.
       case "sshSet":

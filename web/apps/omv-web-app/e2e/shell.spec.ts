@@ -41,6 +41,14 @@ test("the palette, the jump keys, the folding groups and density, by keyboard", 
     }),
   ).toBeVisible();
   await page.keyboard.type(copy.nav.items.storage.disks);
+  // The list highlights the first match a frame after the last key; Enter goes to the highlighted one.
+  await expect(
+    page
+      .getByRole("option", {
+        name: new RegExp(`^${copy.nav.items.storage.disks}`),
+      })
+      .first(),
+  ).toHaveAttribute("data-highlighted", "");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/ui\/storage\/disks$/);
   await expect(

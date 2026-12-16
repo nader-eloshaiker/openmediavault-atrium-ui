@@ -2,28 +2,17 @@
 // Storage > Disks and a disk's health details in the production build, under the snippet's headers
 // (UI-1, Trusted Types enforced), on the contract's examples: the list reached from the menu and walked
 // with the keyboard, a disk's page opened from its link, and no read that wakes a disk until the reader
-// presses its button. Any CSP or Trusted Types violation, console error, page error or request to
+// presses its button (a disk's kind, read once for an awake disk, is not such a read). Any CSP or Trusted Types violation, console error, page error or request to
 // another origin fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without
 // sideways scroll.
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { expectDashboard, openNavGroup } from "./support/shell.ts";
+import { expectOnlyKindReads, wakingCalls } from "./support/wakingReads.ts";
 
 // Typed into the mock only; no real system is involved.
 const PASSWORD = "not-a-real-password";
-
-/** The reads that run smartctl and can wake a sleeping disk. */
-const WAKING = new Set([
-  "Smart.getListBg",
-  "Smart.getInformation",
-  "Smart.getAttributes",
-  "Smart.getSelfTestLogs",
-  "Smart.getExtendedInformation",
-  "Smart.executeScheduledTest",
-  "Smart.enumerateDevices",
-  "Smart.enumerateMonitoredDevices",
-]);
 
 async function signIn(page: Page) {
   await page.goto("/ui/");
@@ -114,7 +103,7 @@ test("the Disks list from the menu, by keyboard, with no waking read", async ({
     page.getByRole("button", { name: copy.disks.refresh }),
   ).toBeEnabled();
   await expectNoSidewaysScroll(page);
-  expect(rpc.calls.filter((c) => WAKING.has(c))).toEqual([]);
+  expectOnlyKindReads(rpc);
 });
 
 test("a disk's health details, read only on the press", async ({
@@ -122,6 +111,9 @@ test("a disk's health details, read only on the press", async ({
   rpc,
 }) => {
   await signIn(page);
+  expectOnlyKindReads(rpc);
+  // A new load is a new session: an awake disk whose kind is not stored is read once again.
+  const loaded = rpc.requests.length;
   await page.goto("/ui/storage/disks");
   await page
     .getByRole("table", { name: copy.disks.tableLabel })
@@ -131,7 +123,8 @@ test("a disk's health details, read only on the press", async ({
   await expect(details).toBeVisible();
   await expect(details.getByText(copy.disk.details.intro)).toBeVisible();
   await expectNoSidewaysScroll(page);
-  expect(rpc.calls.filter((c) => WAKING.has(c))).toEqual([]);
+  expectOnlyKindReads(rpc, loaded);
+  const beforePress = rpc.requests.length;
 
   const read = details.getByRole("button", { name: copy.disk.details.read });
   await read.focus();
@@ -140,7 +133,7 @@ test("a disk's health details, read only on the press", async ({
     details.getByRole("button", { name: copy.disk.details.readAgain }),
   ).toBeFocused();
   await expect(details.getByText(copy.disk.details.noTable)).toBeVisible();
-  expect(rpc.calls.filter((c) => WAKING.has(c)).sort()).toEqual([
+  expect(wakingCalls(rpc, beforePress).sort()).toEqual([
     "Smart.getAttributes",
     "Smart.getInformation",
     "Smart.getSelfTestLogs",
@@ -151,7 +144,7 @@ test("a disk's health details, read only on the press", async ({
     .click();
   await expect(
     details.getByRole("region", {
-      name: "Full health report of /dev/nvme0n1",
+      name: copy.disk.details.reportLabel.replace("{{device}}", "/dev/nvme0n1"),
     }),
   ).toBeVisible();
   expect(

@@ -64,7 +64,7 @@ test("signed out, a user with a one-time code signs in and out", async ({
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 
-  const code = page.getByLabel(copy.totp.code);
+  const code = page.getByRole("textbox", { name: copy.totp.code });
   await expect(code).toBeVisible();
   await code.fill("123456");
   await page.getByRole("button", { name: copy.totp.submit }).click();

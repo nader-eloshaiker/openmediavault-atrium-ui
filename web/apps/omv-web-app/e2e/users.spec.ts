@@ -77,9 +77,10 @@ test("the Users list answers first, filters, and opens a person's page", async (
   expect(calls).toContain("ShareMgmt.getList");
   // What each person can open is counted from the folders' lists: no read per person.
   expect(calls).not.toContain("ShareMgmt.getPrivileges");
-  // The summary's link chooses the filter: only sam cannot open anything.
+  // The summary's "Show them" chooses the filter: only sam cannot open anything.
   await page
-    .getByRole("button", { name: copy.users.filter.nothing, exact: true })
+    .getByRole("status")
+    .getByRole("button", { name: "Show them", exact: true })
     .click();
   await expect(
     page.getByRole("radio", {
@@ -120,7 +121,7 @@ test("the Groups list answers first, and filters the groups that open nothing", 
   await expect(table).toBeVisible();
   await expect(
     page.getByText(
-      "4 groups, with 3 users in them. 2 groups open no shared folder.",
+      "4 groups with 3 users in them. 2 groups open no shared folder.",
     ),
   ).toBeVisible();
   await page

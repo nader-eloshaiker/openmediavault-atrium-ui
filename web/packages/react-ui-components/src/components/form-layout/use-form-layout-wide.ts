@@ -11,23 +11,29 @@ function useFormLayoutWide(
   ref: React.RefObject<HTMLElement | null>,
   minWidth = 900,
 ): boolean {
-  const [wide, setWide] = React.useState(true);
-  React.useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node || typeof ResizeObserver === "undefined") {
-      return;
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) {
-        setWide(entry.contentRect.width >= minWidth);
+  // An external store, so React checks it again right after the first commit and on each resize and
+  // renders the change before the next paint: a phone, or a narrowed window, never draws a frame of
+  // the wide rail overflowing the page.
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      const node = ref.current;
+      if (!node || typeof ResizeObserver === "undefined") {
+        return () => undefined;
       }
-    });
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-    };
-  }, [ref, minWidth]);
-  return wide;
+      const observer = new ResizeObserver(onChange);
+      observer.observe(node);
+      return () => {
+        observer.disconnect();
+      };
+    },
+    [ref],
+  );
+  const measure = () => {
+    // Not laid out yet (no node, or a width of 0): wide, as a desktop's first frame shows.
+    const width = ref.current?.getBoundingClientRect().width ?? 0;
+    return width === 0 || width >= minWidth;
+  };
+  return React.useSyncExternalStore(subscribe, measure, () => true);
 }
 
 export { useFormLayoutWide };

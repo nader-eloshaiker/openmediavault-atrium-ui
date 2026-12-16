@@ -11,6 +11,7 @@ import "./index.css";
 import { installDensity } from "./services/density/index.ts";
 import "./services/i18n/index.ts";
 import { installTheme } from "./services/theme/index.ts";
+import { quietSkippedTransitions } from "./shell/viewTransitions.ts";
 
 installTheme();
 installDensity();
@@ -37,6 +38,7 @@ async function start() {
   if (!container) {
     throw new Error("index.html has no #root.");
   }
+  quietSkippedTransitions();
   const root = createRoot(container);
   if (LAB) {
     const { default: LabRoot } = await import("./lab/LabRoot.tsx");
