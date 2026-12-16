@@ -47,7 +47,7 @@ before(async () => {
 describe("an area's icon", () => {
   it("takes each area's ink and fill from its tokens", () => {
     for (const area of AREAS) {
-      for (const part of ["", "-fill", "-wash"]) {
+      for (const part of ["", "-fill", "-wash", "-title"]) {
         assert.match(
           css,
           new RegExp(

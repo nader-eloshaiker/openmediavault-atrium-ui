@@ -45,7 +45,7 @@ function FormHeader({
 }: FormHeaderProps) {
   const uiWords = useUiWords();
   const heading = (
-    <h1 className="text-title [overflow-wrap:anywhere] text-foreground">
+    <h1 className="text-title [overflow-wrap:anywhere] text-area-title">
       {title}
     </h1>
   );

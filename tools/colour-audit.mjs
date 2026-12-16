@@ -359,6 +359,7 @@ const PAIRS = [
   // same way: the one the reader acts on takes the ink, the others the secondary ink of a row's icon.
   ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
     ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
+    ...onGrounds(`theme-area-${a}-title`, "text", `a ${a} page's title`, GROUNDS.slice(0, 2)),
     [`theme-area-${a}`, "theme-muted-strong", "ui", `the ${a} menu icon on a hovered row`],
     // The current page's row in the menu: its words and icon in the ink over the area's wash, on the
     // page (the wide menu) and a surface (the drawer).

@@ -810,7 +810,7 @@ function AdminDashboard({ username }: { username: string | null }) {
               id={welcomeId}
               ref={titleRef}
               tabIndex={-1}
-              className="text-hero text-balance text-foreground outline-none"
+              className="text-hero text-balance text-area-title outline-none"
             >
               {fw.welcome.title(host)}
             </h1>

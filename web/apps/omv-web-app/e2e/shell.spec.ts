@@ -127,12 +127,18 @@ test("at 390px the navigation is a drawer, opening on the current page's group",
   await page.getByRole("button", { name: copy.app.openNav }).click();
   const drawer = page.getByRole("dialog", { name: copy.app.navigation });
   await expect(drawer).toBeVisible();
-  await drawer
-    .getByRole("button", { name: copy.nav.groups.storage, exact: true })
-    .click();
-  await drawer
-    .getByRole("link", { name: copy.nav.items.storage["shared-folders"] })
-    .click();
+  const storage = drawer.getByRole("button", {
+    name: copy.nav.groups.storage,
+    exact: true,
+  });
+  await storage.click();
+  await expect(storage).toHaveAttribute("aria-expanded", "true");
+  // The group slides open; press its page once it has (a slow machine can press mid-slide).
+  const sharedFolders = drawer.getByRole("link", {
+    name: copy.nav.items.storage["shared-folders"],
+  });
+  await expect(sharedFolders).toBeInViewport({ ratio: 1 });
+  await sharedFolders.click();
   await expect(drawer).toHaveCount(0);
   await expect(page).toHaveURL(/\/ui\/storage\/shared-folders$/);
   await page.getByRole("button", { name: copy.app.openNav }).click();

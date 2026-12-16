@@ -29,7 +29,7 @@ type PageTitleProps = (
 };
 
 const TITLE_CLASS = {
-  page: "text-title text-foreground outline-hidden",
+  page: "text-title text-area-title outline-hidden",
   eyebrow: "text-section text-muted-foreground outline-hidden",
 } as const;
 
