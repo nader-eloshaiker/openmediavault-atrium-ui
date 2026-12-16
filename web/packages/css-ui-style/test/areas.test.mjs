@@ -47,7 +47,7 @@ before(async () => {
 describe("an area's icon", () => {
   it("takes each area's ink and fill from its tokens", () => {
     for (const area of AREAS) {
-      for (const part of ["", "-fill"]) {
+      for (const part of ["", "-fill", "-wash"]) {
         assert.match(
           css,
           new RegExp(
@@ -57,8 +57,10 @@ describe("an area's icon", () => {
         );
       }
     }
-    // The wash went with the tiles of a page's picture (FlowPicture, 2026-12-07).
-    assert.doesNotMatch(css, /area-wash|area-[a-z]+-wash/);
+    // The wash went with the tiles of a page's picture (FlowPicture, 2026-12-07) and came back for
+    // one job (2026-12-17): behind the current page's row in the menu. A group the reader is not in
+    // is neutral.
+    assert.match(css, /\[data-area="neutral"\]\s*\{[^}]*--area: var\(--theme-muted-foreground\);/);
   });
 
   it("fills a custom icon's plane with the area's fill", () => {

@@ -445,29 +445,40 @@
   --theme-series-3: #983c75; /* magenta 0.50 0.14 345 */
   --theme-series-4: #6f7d1a; /* moss    0.56 0.12 118 */
 
-  /* Areas (owner, 2026-12-07: "the site looks monotoned"): each area of the menu has its own hue, so
-     a page says where it is at a glance. Its icon tile, its menu icon and the icons of its sections
-     draw in it. Identity, never a state, a control or a call to act, and never the only sign of
-     anything. The hues are the chart series' places in the scheme (the gaps between the brand and
-     the attention arc); the dashboard and diagnostics take the brand, system the slate. Each ink
-     clears 4.5:1 on the page and on a card in its theme, so a word may take it too. An area's icon
-     stands on the page with no tile behind it (owner, 2026-12-07): its outline in the ink, its closed
-     shapes (and a custom icon's plane) filled with the fill, a light tint of the same hue. The
-     things in a page's picture (FlowPicture) stand the same way, with no tile.
-       area-<name>        the ink: an icon's outline, a heading's icon
-       area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline */
-  --theme-area-brand: var(--color-brand-600);
-  --theme-area-storage: #047879; /* teal    0.52 0.09 196 */
-  --theme-area-network: #674eb0; /* violet  0.50 0.15 292 */
-  --theme-area-users: #a5397e; /* magenta 0.52 0.16 345 */
-  --theme-area-services: #4e7b1e; /* green   0.53 0.13 132 */
-  --theme-area-system: #54657a; /* slate   0.50 0.04 254 */
-  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #047879 20%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #674eb0 20%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #a5397e 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #4e7b1e 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #54657a 22%, transparent);
+  /* Areas (owner, 2026-12-07: "the site looks monotoned"; reworked 2026-12-17: "an after thought
+     that was bolted onto the UI"): each area of the menu has its own hue, and the hue marks where the
+     reader is. The current menu group (its icon and name), the current page's row in the menu (its
+     wash and words), the page's icon, its sections' icons and its picture draw in it; the menu's
+     other groups stay neutral. So one hue runs from the menu into the page, and a page shows its own
+     area's hue and no other. Identity, never a state, a control or a call to act, and never the only
+     sign of anything.
+     One family, in step with the brand's ink: every ink at the same lightness and chroma (light
+     0.48 / 0.10, dark 0.80 / 0.09; the teal at the most chroma sRGB holds at that lightness), on the
+     cool side of the scheme and clear of every status hue (OK 151, the warm arc 27 to 87): storage
+     teal 195, network violet 290, services orchid 322, users and account rose 355, system slate; the
+     dashboard and diagnostics take the brand. Each ink clears 4.5:1 on the page, a card and its own
+     wash, so a word may take it.
+       area-<name>        the ink: an icon's outline, the current group's and page's words
+       area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
+       area-<name>-wash   behind the current page's row in the menu */
+  --theme-area-brand: var(--color-brand-700);
+  --theme-area-storage: #086b6c; /* teal   0.48 0.08 195 */
+  --theme-area-network: #5d5292; /* violet 0.48 0.10 290 */
+  --theme-area-users: #884360; /* rose   0.48 0.10 355 */
+  --theme-area-services: #78497f; /* orchid 0.48 0.10 322 */
+  --theme-area-system: #505f71; /* slate  0.48 0.035 255 */
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #086b6c 18%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #5d5292 18%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #884360 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #78497f 18%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #505f71 18%, transparent);
+  --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #086b6c 10%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #5d5292 10%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #884360 10%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #78497f 10%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #505f71 10%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
      --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a slate that clears 3:1
@@ -580,17 +591,23 @@
   --theme-series-4: #b3c65f; /* moss    0.79 0.13 118 */
 
   --theme-area-brand: var(--color-brand-300);
-  --theme-area-storage: #51cec7; /* teal    0.78 0.11 190 */
-  --theme-area-network: #b7a0fb; /* violet  0.76 0.13 295 */
-  --theme-area-users: #ef8bc5; /* magenta 0.76 0.14 345 */
-  --theme-area-services: #a0cb65; /* green   0.79 0.14 128 */
-  --theme-area-system: #a5bad1; /* slate   0.78 0.04 251 */
-  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 24%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #51cec7 22%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #b7a0fb 24%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #ef8bc5 22%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #a0cb65 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #a5bad1 20%, transparent);
+  --theme-area-storage: #72d0d0; /* teal   0.80 0.09 195 */
+  --theme-area-network: #bcb4f4; /* violet 0.80 0.09 290 */
+  --theme-area-users: #eda6c1; /* rose   0.80 0.09 355 */
+  --theme-area-services: #d9abe0; /* orchid 0.80 0.09 322 */
+  --theme-area-system: #afbfd5; /* slate  0.80 0.035 255 */
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #72d0d0 22%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #bcb4f4 22%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #eda6c1 22%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #d9abe0 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #afbfd5 22%, transparent);
+  --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #72d0d0 14%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #bcb4f4 14%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #eda6c1 14%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #d9abe0 14%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #afbfd5 14%, transparent);
 
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-slate-750);
@@ -685,17 +702,23 @@
     --theme-series-3: #c06099;
     --theme-series-4: #b3c65f;
     --theme-area-brand: var(--color-brand-300);
-    --theme-area-storage: #51cec7;
-    --theme-area-network: #b7a0fb;
-    --theme-area-users: #ef8bc5;
-    --theme-area-services: #a0cb65;
-    --theme-area-system: #a5bad1;
-    --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 24%, transparent);
-    --theme-area-storage-fill: color-mix(in srgb, #51cec7 22%, transparent);
-    --theme-area-network-fill: color-mix(in srgb, #b7a0fb 24%, transparent);
-    --theme-area-users-fill: color-mix(in srgb, #ef8bc5 22%, transparent);
-    --theme-area-services-fill: color-mix(in srgb, #a0cb65 22%, transparent);
-    --theme-area-system-fill: color-mix(in srgb, #a5bad1 20%, transparent);
+    --theme-area-storage: #72d0d0;
+    --theme-area-network: #bcb4f4;
+    --theme-area-users: #eda6c1;
+    --theme-area-services: #d9abe0;
+    --theme-area-system: #afbfd5;
+    --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
+    --theme-area-storage-fill: color-mix(in srgb, #72d0d0 22%, transparent);
+    --theme-area-network-fill: color-mix(in srgb, #bcb4f4 22%, transparent);
+    --theme-area-users-fill: color-mix(in srgb, #eda6c1 22%, transparent);
+    --theme-area-services-fill: color-mix(in srgb, #d9abe0 22%, transparent);
+    --theme-area-system-fill: color-mix(in srgb, #afbfd5 22%, transparent);
+    --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
+    --theme-area-storage-wash: color-mix(in srgb, #72d0d0 14%, transparent);
+    --theme-area-network-wash: color-mix(in srgb, #bcb4f4 14%, transparent);
+    --theme-area-users-wash: color-mix(in srgb, #eda6c1 14%, transparent);
+    --theme-area-services-wash: color-mix(in srgb, #d9abe0 14%, transparent);
+    --theme-area-system-wash: color-mix(in srgb, #afbfd5 14%, transparent);
     --theme-usage: var(--color-brand-400);
     --theme-usage-empty: var(--color-slate-750);
     --theme-usage-track: var(--color-slate-850);
@@ -765,18 +788,24 @@
   --theme-series-2: #009a9a;
   --theme-series-3: #983c75;
   --theme-series-4: #6f7d1a;
-  --theme-area-brand: var(--color-brand-600);
-  --theme-area-storage: #047879;
-  --theme-area-network: #674eb0;
-  --theme-area-users: #a5397e;
-  --theme-area-services: #4e7b1e;
-  --theme-area-system: #54657a;
-  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #047879 20%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #674eb0 20%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #a5397e 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #4e7b1e 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #54657a 22%, transparent);
+  --theme-area-brand: var(--color-brand-700);
+  --theme-area-storage: #086b6c;
+  --theme-area-network: #5d5292;
+  --theme-area-users: #884360;
+  --theme-area-services: #78497f;
+  --theme-area-system: #505f71;
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #086b6c 18%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #5d5292 18%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #884360 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #78497f 18%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #505f71 18%, transparent);
+  --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #086b6c 10%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #5d5292 10%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #884360 10%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #78497f 10%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #505f71 10%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-slate-350);
   --theme-usage-track: var(--color-slate-200);
@@ -893,6 +922,12 @@
   --color-area-users-fill: var(--theme-area-users-fill);
   --color-area-services-fill: var(--theme-area-services-fill);
   --color-area-system-fill: var(--theme-area-system-fill);
+  --color-area-brand-wash: var(--theme-area-brand-wash);
+  --color-area-storage-wash: var(--theme-area-storage-wash);
+  --color-area-network-wash: var(--theme-area-network-wash);
+  --color-area-users-wash: var(--theme-area-users-wash);
+  --color-area-services-wash: var(--theme-area-services-wash);
+  --color-area-system-wash: var(--theme-area-system-wash);
   --color-usage: var(--theme-usage);
   --color-usage-empty: var(--theme-usage-empty);
   --color-usage-track: var(--theme-usage-track);
