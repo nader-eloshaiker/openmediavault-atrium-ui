@@ -14,7 +14,11 @@ export type SessionState =
   | {
       status: "signedOut";
       notice: SignInNotice | null;
-      /** The in-app route the user was on when the session ended; never from a URL (UI-3). */
+      /**
+       * The in-app page to go to after sign-in: the one the user was on when the session ended, or
+       * the one they asked for while signed out. In memory only, never in the URL or storage, and
+       * landed on only if it is one of the interface's own pages (UI-3).
+       */
       resume: string | null;
     }
   | {
@@ -40,6 +44,8 @@ export type SessionEvent =
   | { type: "challengeExpired" }
   /** The session ended on the server (a 401) while the user was on `resume`. */
   | { type: "ended"; resume: string }
+  /** Signed out, the user asked for the page `resume` (an address typed, a bookmark, a link). */
+  | { type: "requested"; resume: string }
   | { type: "signedOut" };
 
 export const SIGNED_OUT: SessionState = {
@@ -87,6 +93,11 @@ export function sessionReducer(
       return state.status === "signedIn"
         ? { status: "signedOut", notice: "ended", resume: event.resume }
         : state;
+    case "requested":
+      // The latest page asked for wins; during the code step nothing changes.
+      return state.status === "signedOut" && state.resume !== event.resume
+        ? { ...state, resume: event.resume }
+        : state;
     case "signedOut":
       return { status: "signedOut", notice: "signedOut", resume: null };
   }
@@ -122,9 +133,17 @@ export function createSessionStore(
   };
 }
 
-/** Where to go after signing in: the route held in memory, else the start page. */
-export function landingAfterSignIn(state: SessionState): string {
+/**
+ * Where to go after signing in: the page held in memory if `isOwnPage` says it is one of the
+ * interface's own (ownPage.ts), else the start page.
+ */
+export function landingAfterSignIn(
+  state: SessionState,
+  isOwnPage: (href: string) => boolean,
+): string {
   const resume = state.status === "signedIn" ? null : state.resume;
   // Defence in depth: only an in-app path, never an address with a scheme or a host (UI-3).
-  return resume !== null && /^\/(?!\/)/.test(resume) ? resume : "/";
+  return resume !== null && /^\/(?!\/)/.test(resume) && isOwnPage(resume)
+    ? resume
+    : "/";
 }

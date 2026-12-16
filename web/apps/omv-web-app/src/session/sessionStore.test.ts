@@ -77,7 +77,50 @@ describe("sessionReducer", () => {
   });
 });
 
+describe("a page asked for while signed out (UI-3)", () => {
+  it("is held, the latest one wins, and the notice stays", () => {
+    const asked = sessionReducer(
+      { status: "signedOut", notice: "ended", resume: "/storage" },
+      { type: "requested", resume: "/network/interfaces" },
+    );
+    expect(asked).toEqual({
+      status: "signedOut",
+      notice: "ended",
+      resume: "/network/interfaces",
+    });
+    expect(
+      sessionReducer(asked, {
+        type: "requested",
+        resume: "/network/interfaces",
+      }),
+    ).toBe(asked);
+  });
+
+  it("changes nothing while signed in or during the code step", () => {
+    expect(
+      sessionReducer(ADMIN, { type: "requested", resume: "/storage" }),
+    ).toBe(ADMIN);
+    const challenge = sessionReducer(SIGNED_OUT, {
+      type: "challenged",
+      username: "example-admin",
+      kind: "totp",
+    });
+    expect(
+      sessionReducer(challenge, { type: "requested", resume: "/storage" }),
+    ).toBe(challenge);
+  });
+});
+
 describe("landingAfterSignIn (UI-3)", () => {
+  it("goes to the start page when the held page is not one of ours", () => {
+    expect(
+      landingAfterSignIn(
+        { status: "signedOut", notice: null, resume: "/no/such/page" },
+        () => false,
+      ),
+    ).toBe("/");
+  });
+
   it.each([
     [null, "/"],
     ["/", "/"],
@@ -87,7 +130,10 @@ describe("landingAfterSignIn (UI-3)", () => {
     ["data:text/html,hi", "/"],
   ])("resume %s lands on %s", (resume, landing) => {
     expect(
-      landingAfterSignIn({ status: "signedOut", notice: "ended", resume }),
+      landingAfterSignIn(
+        { status: "signedOut", notice: "ended", resume },
+        () => true,
+      ),
     ).toBe(landing);
   });
 });

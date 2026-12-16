@@ -27,6 +27,7 @@ Each row is a family the implementer expands into cases. Rule IDs are from [05](
 | UI-2 | Seed, through mocks, strings containing markup, script, template syntax, `javascript:` addresses and bidirectional control characters into every text field of every example; render every page | All shown as inert text; no element or attribute created from data |
 | UI-3 | Lint: no `window.location` assignment, `window.open`, `<a href>` or `navigate` with a non-literal external target; no `returnUrl` | Clean |
 | UI-3 | Mock a login reply with a hostile `redirecturl` | Ignored |
+| UI-3 | Ask for a page while signed out, sign in; ask for another site, a scheme, `//host`, an unknown path or sign-in itself | The page asked for opens; every other address opens the start page (`ownPage.test.ts`, `sign-in.spec.ts`) |
 | UI-4 | Open deep links with crafted paths, query strings and fragments, signed in and signed out | No backend call other than the page's own fixed queries; no mutation on load |
 | UI-4 | Unit: call the transport with a `url` not in the operation table | Throws; no request |
 | UI-4 | Unit: the download path with an operation not marked `x-omv-download` | Throws; no request |

@@ -1463,3 +1463,15 @@ The owner looked at the services redesign (#74 to #79) and accepted it. The loos
 
 - The seven points stand as written: one save bar per network page; a change that can cut this page off says so in the bar and goes through "Review the change…" in a dialog; firewall rules change in a draft and save together, a list that blocks this page for every computer cannot be saved; interface settings in place with "Now"; the four pictures; Interfaces first in the Network menu; the proxy passwords typed again in the save bar.
 - The build goes in slices, one pull request each, merged on green CI without a further question: Interfaces, an interface's page, Add an interface, General, Firewall, Proxy. Details the spec leaves open are decided in the build and recorded in the pull request.
+
+## 2026-12-17 — Sign-in returns to the page asked for (owner)
+
+**Question.** UI-3 said sign-in never goes to the address the user asked for (no `returnUrl`), so a bookmark or a typed address always opened the dashboard after sign-in. The owner reported it as a fault. May UI-3 allow the page asked for, held in memory only and landed on only if it is one of the interface's own pages?
+
+**Answer (owner).** Yes, as described.
+
+**Decision.**
+
+- While signed out, the guard of the signed-in routes holds the page asked for in the session's memory (the same place that already held the page a session ended on). Never in the URL or browser storage.
+- After sign-in, the interface goes there only if the route tree knows it as one of its own pages: an in-app path with no scheme or host, not the unknown-path page, not sign-in, and for a classic-only page an entry of the menu's table (`session/ownPage.ts`). Anything else opens the start page.
+- UI-3 in `docs/05-security.md` states the exception; `docs/08-test-and-verification.md` lists its test.
