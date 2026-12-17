@@ -26,6 +26,8 @@ const FINISHES = {
   smartManyBadSectorsFinished: "smartGetListBg",
   smartStatusUnknownFinished: "smartGetListBg",
   wipeFinished: "diskMgmtWipe",
+  pluginInstallFinished: "pluginInstall",
+  pluginRemoveFinished: "pluginRemove",
   selfTestFinished: "smartExecuteScheduledTest",
   fsCandidatesFinished: "fileSystemMgmtGetCandidatesBg",
   fsCandidatesNoneFinished: "fileSystemMgmtGetCandidatesBg",
@@ -45,6 +47,8 @@ const FINISHES = {
 /** Tasks with no result whose output is a log to show: the commands' text, never parsed. */
 const LOG_OUTPUT: ReadonlySet<keyof typeof FINISHES> = new Set([
   "wipeFinished",
+  "pluginInstallFinished",
+  "pluginRemoveFinished",
   "selfTestFinished",
   "createExt4Finished",
   "createBtrfsRaid1Finished",

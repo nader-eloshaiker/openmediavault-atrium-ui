@@ -185,7 +185,7 @@ describe("Storage > RAID", () => {
     expect(screen.queryByText(/There are no RAID arrays yet/)).toBeNull();
   });
 
-  it("says the plugin is needed, links to the classic Plugins page, and resolves no array", async () => {
+  it("says the plugin is needed, links to the Plugins page, and resolves no array", async () => {
     await list("raidNoPlugin");
     expect(
       await screen.findByText(
@@ -194,9 +194,10 @@ describe("Storage > RAID", () => {
         LONG,
       ),
     ).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: /Plugins in the classic interface/ }),
-    ).toHaveAttribute("href", "/#/system/plugins");
+    expect(screen.getByRole("link", { name: "Go to Plugins" })).toHaveAttribute(
+      "href",
+      "/ui/system/plugins",
+    );
     expect(callNames()).not.toContain("MdMgmt.getDetail");
     expect(callNames()).not.toContain("MdMgmt.getSlaves");
   });

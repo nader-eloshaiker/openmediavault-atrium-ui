@@ -35,3 +35,14 @@ post:
               $ref: ../../examples/pluginGetList.several.yaml
             none:
               $ref: ../../examples/pluginGetList.none.yaml
+            catalogue:
+              $ref: ../../examples/pluginGetList.catalogue.yaml
+    "500":
+      description: "The package lists were never refreshed, so OMV has no plugin index yet."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            notChecked:
+              $ref: ../../examples/pluginGetList.notChecked.yaml

@@ -39,6 +39,10 @@ post:
               $ref: ../../examples/execGetOutput.smartStatusUnknownFinished.yaml
             wipeFinished:
               $ref: ../../examples/execGetOutput.wipeFinished.yaml
+            pluginInstallFinished:
+              $ref: ../../examples/execGetOutput.pluginInstallFinished.yaml
+            pluginRemoveFinished:
+              $ref: ../../examples/execGetOutput.pluginRemoveFinished.yaml
             selfTestFinished:
               $ref: ../../examples/execGetOutput.selfTestFinished.yaml
             fsCandidatesFinished:

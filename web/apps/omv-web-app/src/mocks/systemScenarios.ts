@@ -8,6 +8,8 @@ import type {
   NotificationEvent,
   NotificationSetListRequest,
   ObjectUuidRequest,
+  PluginPackage,
+  PluginPackagesRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
@@ -461,5 +463,142 @@ export function setEventsAnswer(
   return {
     status: 200,
     value: state.events.map(({ uuid, id, enable }) => ({ uuid, id, enable })),
+  };
+}
+
+// ---- Plugins (docs/design/redesign-system.md 9) ---------------------------------------------------
+
+export interface PluginsMockState {
+  /** The plugin index, with whether each is installed; null before the package lists were refreshed. */
+  plugins: PluginPackage[] | null;
+  /** The plugin the started install, and the started removal, are about (one handle each). */
+  installing: string | null;
+  removing: string | null;
+}
+
+/**
+ * The Plugins answers' first state: the fuller example index, with openmediavault-md installed as the
+ * menu's RAID probe answers (`raidPlugin`). `notChecked`: the NAS never refreshed its package lists.
+ */
+export function newPluginsMockState(
+  options: { notChecked?: boolean; raidPlugin?: boolean } = {},
+): PluginsMockState {
+  const raidPlugin = options.raidPlugin ?? true;
+  return {
+    plugins:
+      options.notChecked === true
+        ? null
+        : CONTRACT_EXAMPLES.pluginGetList.catalogue.value.data.map(
+            (p): PluginPackage => ({
+              ...p,
+              pluginarchitecture: [...p.pluginarchitecture],
+              installed:
+                p.name === "openmediavault-md" ? raidPlugin : p.installed,
+            }),
+          ),
+    installing: null,
+    removing: null,
+  };
+}
+
+/** Whether the mock's index lists the plugin as installed. */
+export const pluginInstalled = (
+  state: PluginsMockState,
+  name: string,
+): boolean =>
+  state.plugins?.some((p) => p.name === name && p.installed) === true;
+
+/** Plugin.getList: the whole index by name, or OMV's refusal before the first refresh. */
+export function pluginListAnswer(state: PluginsMockState): FixedAnswer {
+  if (state.plugins === null) {
+    const { message, code } = CONTRACT_EXAMPLES.pluginGetList.notChecked.value;
+    return { status: 500, message, code };
+  }
+  const data = state.plugins
+    .map((p) => ({ ...p }))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  return { status: 200, value: { total: data.length, data } };
+}
+
+/** Plugin.install and Plugin.remove: the task's handle; the last poll changes the index. */
+export function pluginTaskStart(
+  state: PluginsMockState,
+  action: "install" | "remove",
+  params: Partial<PluginPackagesRequest> | null,
+): FixedAnswer {
+  const name = params?.packages?.[0] ?? null;
+  if (action === "install") {
+    state.installing = name;
+    return {
+      status: 200,
+      value: CONTRACT_EXAMPLES.pluginInstall.started.value,
+    };
+  }
+  state.removing = name;
+  return { status: 200, value: CONTRACT_EXAMPLES.pluginRemove.started.value };
+}
+
+/** The handles of the two Plugin tasks (the contract's examples), and the last poll each ends with. */
+const PLUGIN_TASKS = {
+  [CONTRACT_EXAMPLES.pluginInstall.started.value]: "pluginInstallFinished",
+  [CONTRACT_EXAMPLES.pluginRemove.started.value]: "pluginRemoveFinished",
+} as const;
+
+/** The plugin the examples' output is about; the mock puts the asked plugin's name in its place. */
+const EXAMPLE_PLUGIN = "openmediavault-nut";
+
+/** How many lines of a Plugin task's output each poll gives, so its output is seen to arrive. */
+const PLUGIN_LINES_A_POLL = 4;
+
+/**
+ * Exec.getOutput for the Plugin tasks; undefined for any other handle. The output arrives a few lines
+ * a poll from the asked position, then the last poll ends the task: the plugin is then installed, or
+ * removed, in the index the list reads.
+ */
+export function pluginTaskOutput(
+  state: PluginsMockState,
+  params: unknown,
+): FixedAnswer | undefined {
+  const { filename, pos } = (params ?? {}) as {
+    filename?: unknown;
+    pos?: unknown;
+  };
+  if (typeof filename !== "string" || !(filename in PLUGIN_TASKS)) {
+    return undefined;
+  }
+  const install = filename === CONTRACT_EXAMPLES.pluginInstall.started.value;
+  const name = (install ? state.installing : state.removing) ?? EXAMPLE_PLUGIN;
+  const last = CONTRACT_EXAMPLES.execGetOutput[
+    PLUGIN_TASKS[filename as keyof typeof PLUGIN_TASKS]
+  ].value as { output: string };
+  const output = last.output.split(EXAMPLE_PLUGIN).join(name);
+  const from = typeof pos === "number" && pos > 0 ? pos : 0;
+  let end = from;
+  for (let i = 0; i < PLUGIN_LINES_A_POLL && end < output.length; i++) {
+    const next = output.indexOf("\n", end);
+    end = next === -1 ? output.length : next + 1;
+  }
+  const running = end < output.length;
+  if (!running) {
+    for (const p of state.plugins ?? []) {
+      if (p.name === name) {
+        p.installed = install;
+      }
+    }
+    if (install) {
+      state.installing = null;
+    } else {
+      state.removing = null;
+    }
+  }
+  return {
+    status: 200,
+    value: {
+      filename,
+      pos: end,
+      output: output.slice(from, end),
+      pendingOutput: false,
+      running,
+    },
   };
 }
