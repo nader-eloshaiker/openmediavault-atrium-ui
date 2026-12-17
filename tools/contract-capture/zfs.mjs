@@ -8,7 +8,7 @@
 // the server's refusals met on the way. With the mirror idle, it also counts, per read, whether the
 // member disks were read while the call ran. ERASES THE FOUR DISKS IT IS GIVEN.
 //
-//   node tools/contract-capture/zfs.mjs --disks /dev/sdb,/dev/sdc,/dev/sdd,/dev/sde --ssh <destination>
+//   node tools/contract-capture/zfs.mjs --disks /dev/vdb,/dev/vdc,/dev/vdd,/dev/vde --ssh <destination>
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending or any pool exists, and
@@ -39,7 +39,7 @@ import {
 } from "./capture.mjs";
 
 const GET_ALL = { start: 0, limit: null, sortfield: null, sortdir: null };
-const DISK = /^\/dev\/sd[a-z]$/;
+const DISK = /^\/dev\/[sv]d[a-z]$/;
 const BY_ID = /^\/dev\/disk\/by-id\/[A-Za-z0-9._:+-]+$/;
 const SSH_DESTINATION = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 // The pool and file system this tool makes: documentation names, never the owner's.
@@ -92,7 +92,7 @@ function args(argv) {
     !out.disks.every((d) => DISK.test(d))
   ) {
     throw new Error(
-      "--disks takes four different whole-disk device files such as /dev/sdb,/dev/sdc,/dev/sdd,/dev/sde",
+      "--disks takes four different whole-disk device files such as /dev/vdb,/dev/vdc,/dev/vdd,/dev/vde",
     );
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {
@@ -245,7 +245,7 @@ async function main() {
       "\n",
     )) {
       const f = line.trim().split(/\s+/);
-      if (/^(sd[a-z]|nvme\d+n\d+)$/.test(f[2] ?? "")) {
+      if (/^([sv]d[a-z]|nvme\d+n\d+)$/.test(f[2] ?? "")) {
         reads[f[2]] = Number(f[3]);
       }
     }

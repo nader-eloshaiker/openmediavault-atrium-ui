@@ -4,7 +4,7 @@
 // with their real reads and make no other call; a normal user gets the administrators-only page with
 // none of this slice's calls.
 //
-// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
+// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "vdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it, and
 // two shared folders with documentation names are made there (webui-test-src, webui-test-dest), not
 // shared over SMB. The source folder's page lets in the one computer 192.0.2.10 read only over NFS
@@ -35,8 +35,8 @@ test.skip(
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
-/** Never these: the VM's system disks. */
-const SYSTEM_DISKS = new Set(["sda", "nvme0n1"]);
+/** Never these: the test VM's system and seed disks (vda, vdg), and sda and nvme0n1. */
+const SYSTEM_DISKS = new Set(["vda", "vdg", "sda", "nvme0n1"]);
 // Documentation names and addresses, made and removed by this test only.
 const SRC = "webui-test-src";
 const DEST = "webui-test-dest";
@@ -451,7 +451,7 @@ test.describe("services on the VM", () => {
     const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name) || SYSTEM_DISKS.has(name),
-      "ATRIUM_UI_VM_SCRATCH_DISK does not name a scratch disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a scratch disk (such as vdd); nothing is created.",
     );
     test.setTimeout(1_500_000);
     const device = `/dev/${name}`;
@@ -464,7 +464,7 @@ test.describe("services on the VM", () => {
 
     // A. Flow A on the scratch disk, then its handover to "Add a shared folder".
     await page.goto("/ui/storage/filesystems/add");
-    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/sdd".
+    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/vdd".
     const empty = page
       .getByRole("group", { name: copy.addStorage.drives.empty })
       .getByRole("radio", { name: new RegExp(`, ${device}$`) });
