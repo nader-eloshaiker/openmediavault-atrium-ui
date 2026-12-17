@@ -52,6 +52,7 @@ export interface NavPage {
 
 /** The routes of the pages built in this interface, more specific than `/$group/$item`. */
 export type BuiltRoute =
+  | "/system/workbench"
   | "/system/date-time"
   | "/system/powermgmt"
   | "/system/monitoring"
@@ -88,6 +89,7 @@ export const NAV_PAGES = [
     item: "workbench",
     labelKey: "nav.items.system.workbench",
     classic: "/#/system/workbench",
+    route: "/system/workbench",
     roles: ADMIN,
   },
   {
@@ -504,6 +506,7 @@ export const CLASSIC = {
   rsyncServerSettings: "/#/services/rsync/server/settings",
   rsyncTasks: "/#/services/rsync/tasks",
   sshCertificates: "/#/system/certificates/ssh",
+  sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
   systemLogs: "/#/diagnostics/system-logs/logs",
   remoteLogging: "/#/diagnostics/system-logs/remote",

@@ -10,6 +10,7 @@ import type {
   PowerMgmtSetScheduledJobRequest,
   PowerScheduledJobStored,
   SystemSetTimeSettingsRequest,
+  WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 
@@ -24,6 +25,7 @@ export const SYSTEM_MODULES = {
   cpupower: "Management of CPU frequency scaling.",
   // OMV gives this module no description of its own (engined/module/systemdlogind.inc).
   "systemd-logind": "",
+  nginx: "Nginx, the web server.",
 } as const;
 
 export const SYSTEM_DIRTY = {
@@ -33,6 +35,7 @@ export const SYSTEM_DIRTY = {
   power: ["cpupower", "systemd-logind", "cron"],
   // PowerMgmt.setScheduledJob and deleteScheduledJob: cron listens to conf.system.cron.job.
   powerJobs: ["cron"],
+  webgui: ["nginx", "monit"],
 } as const satisfies Record<string, readonly (keyof typeof SYSTEM_MODULES)[]>;
 
 export interface SystemMockState {
@@ -47,9 +50,17 @@ export interface SystemMockState {
   nextJob: number;
   /** When System.reboot was called (this computer's clock), until the mock session ends with it. */
   restartAt: number | null;
+  /** The web interface's settings (WebGui). */
+  webgui: WebGuiSetSettingsRequest;
 }
 
-export function newSystemMockState(): SystemMockState {
+/**
+ * The System answers' first state. `https`: the web interface as in the httpsOn story (HTTPS on with
+ * the one certificate); else the captured plain-HTTP settings, on port 80 like the mock's address.
+ */
+export function newSystemMockState(
+  options: { https?: boolean } = {},
+): SystemMockState {
   const { timezone, ntpenable, ntptimeservers, ntpclients } =
     CONTRACT_EXAMPLES.systemGetTimeSettings.defaults.value;
   return {
@@ -64,6 +75,11 @@ export function newSystemMockState(): SystemMockState {
       ),
     nextJob: 31,
     restartAt: null,
+    webgui: {
+      ...(options.https === true
+        ? CONTRACT_EXAMPLES.webGuiGetSettings.https.value
+        : CONTRACT_EXAMPLES.webGuiGetSettings.http.value),
+    },
   };
 }
 
@@ -284,4 +300,19 @@ export function restartPhase(
     : since < RESTART_BACK_MS
       ? "down"
       : "back";
+}
+
+/** WebGui.getSettings: the stored settings. */
+export const webGuiSettingsAnswer = (state: SystemMockState): FixedAnswer => ({
+  status: 200,
+  value: { ...state.webgui },
+});
+
+/** WebGui.setSettings: stores every field, as OMV replaces the whole object, and returns it. */
+export function setWebGuiSettingsAnswer(
+  state: SystemMockState,
+  params: WebGuiSetSettingsRequest,
+): FixedAnswer {
+  state.webgui = { ...params };
+  return { status: 200, value: { ...params } };
 }

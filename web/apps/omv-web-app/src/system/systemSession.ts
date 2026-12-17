@@ -16,6 +16,8 @@ export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
  * systemd-logind and cron, a scheduled job cron.
  */
 export const POWER_MODULES = ["cpupower", "systemd-logind", "cron"] as const;
+/** The modules a web interface save marks pending ("webserver" is nginx's alias; read from source). */
+export const WEB_MODULES = ["nginx", "monit"] as const;
 
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
@@ -29,6 +31,8 @@ export interface SystemSessionState {
    * NAS restarted (app.ts). Emptied with the session, like the rest.
    */
   restarting: boolean;
+  /** This session saved the web interface settings, and no apply or undo has run since. */
+  webSaved: boolean;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
@@ -36,6 +40,7 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   perfstatsSaved: false,
   powerSaved: false,
   restarting: false,
+  webSaved: false,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -92,3 +97,18 @@ export const powerPending = (
 export const recordRestarting = (): void => {
   systemSession.set({ restarting: true });
 };
+const webMarks = savedMarks.track(WEB_MODULES, () =>
+  systemSession.set((s) => (s.webSaved ? { webSaved: false } : {})),
+);
+
+/** The web interface settings were saved. */
+export const recordWebSaved = (): void => {
+  webMarks.saved();
+  systemSession.set((s) => (s.webSaved ? {} : { webSaved: true }));
+};
+
+/** The pending mark beside the Web interface status. Monit alone says nothing about this page. */
+export const webPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean => state.webSaved && pending.includes("nginx");

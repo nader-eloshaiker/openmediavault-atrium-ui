@@ -186,6 +186,7 @@ describe("the table", () => {
         return route ? [route] : [];
       }),
     ).toEqual([
+      "/system/workbench",
       "/system/date-time",
       "/system/powermgmt",
       "/system/monitoring",

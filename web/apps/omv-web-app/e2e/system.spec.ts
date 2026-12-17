@@ -44,6 +44,47 @@ test("Date and time: a new time zone, chosen by typing a place, saved to the ban
   expect(rpc.calls).toContain("System.setTimeSettings");
 });
 
+test("Web interface: a new port that moves this page, reviewed with move typed, saved to the band", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/workbench");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/workbench$/, LONG);
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.system.web.title }),
+  ).toBeVisible(LONG);
+  expect(rpc.calls).not.toContain("WebGui.setSettings");
+
+  const port = page.getByRole("textbox", { name: copy.system.web.port });
+  await port.fill("8080");
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  // Opened at a loopback address, the page reads as the NAS's own port 80 through a tunnel
+  // (webModel), and the new address keeps the host name it was opened at.
+  const moved = `http://${new URL(page.url()).hostname}:8080/ui/`;
+  await expect(bar).toContainText(moved);
+  await bar.getByRole("button", { name: copy.netChange.review }).press("Enter");
+
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText(copy.system.web.review.title, LONG);
+  await expect(
+    dialog.getByRole("link", { name: /:8080\/ui\// }),
+  ).toHaveAttribute("href", moved);
+  await dialog
+    .getByRole("textbox", { name: copy.system.web.review.type })
+    .fill("move");
+  await dialog
+    .getByRole("button", { name: copy.system.web.review.confirm })
+    .press("Enter");
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("WebGui.setSettings");
+});
+
 test("Power: the power button changed and a job added, saved together to the band", async ({
   page,
   rpc,

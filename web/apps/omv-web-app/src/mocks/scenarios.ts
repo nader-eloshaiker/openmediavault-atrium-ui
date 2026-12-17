@@ -12,6 +12,7 @@ import type {
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
   SystemSetTimeSettingsRequest,
+  WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import type {
   Answers,
@@ -116,9 +117,11 @@ import {
   setPowerAnswer,
   setPowerJobAnswer,
   setTimeSettingsAnswer,
+  setWebGuiSettingsAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
+  webGuiSettingsAnswer,
   type SystemMockState,
 } from "./systemScenarios.ts";
 import {
@@ -1193,7 +1196,7 @@ export function scenarioAnswers(
     };
   };
   // The System pages' answers remember their settings in every story (systemScenarios.ts).
-  session.system ??= newSystemMockState();
+  session.system ??= newSystemMockState({ https: name === "httpsOn" });
   const systemState = session.system;
   const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
     session.fsDirty = {
@@ -1607,7 +1610,7 @@ export function scenarioAnswers(
               ? DEFAULT_FOLDERS
               : folderSearch(params),
       )(),
-    webGuiGetSettings: guarded(name === "httpsOn" ? "https" : "http"),
+    webGuiGetSettings: sharesRead(() => webGuiSettingsAnswer(systemState)),
     emailNotificationGet: guarded(
       name === "alertsConfigured" ? "configured" : "notConfigured",
     ),
@@ -1946,15 +1949,20 @@ export function scenarioAnswers(
           : guarded("stock"),
     smbEmptyRecycleBin: guarded("started"),
     certificateMgmtGetSshList: guarded("none"),
-    // The System area: the pages not built yet answer their default example, remember nothing and
-    // mark nothing pending.
-    webGuiSetSettings: guarded("saved"),
     // Power (systemScenarios.ts): the settings and the jobs are remembered; each write marks what
     // OMV marks.
     powerMgmtGet: sharesRead(() => powerAnswer(systemState)),
     powerMgmtSet: sharesRead(({ params }) => {
       const answer = setPowerAnswer(systemState, params as PowerMgmtSetRequest);
       systemDirty(SYSTEM_DIRTY.power);
+      return answer;
+    }),
+    webGuiSetSettings: sharesRead(({ params }) => {
+      const answer = setWebGuiSettingsAnswer(
+        systemState,
+        params as WebGuiSetSettingsRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.webgui);
       return answer;
     }),
     powerMgmtEnumerateStandbyModes: guarded("all"),

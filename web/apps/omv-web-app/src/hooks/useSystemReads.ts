@@ -3,6 +3,7 @@
 // and, while the page holds no unsaved change, on window focus; nothing polls. Administrator-only,
 // like every method here: a normal user's page makes none (UI-4).
 import {
+  useCertificateMgmtGetList,
   usePerfStatsGet,
   usePowerMgmtEnumerateStandbyModes,
   usePowerMgmtGet,
@@ -10,6 +11,7 @@ import {
   useSystemGetCpuGovernors,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
+  type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import { ALL_POWER_JOBS } from "../system/powerModel.ts";
 
@@ -59,3 +61,14 @@ export const useCpuGovernors = () =>
   useSystemGetCpuGovernors({
     query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
   });
+/** Every TLS certificate, by its description: the choices of the web interface's certificate (4). */
+export const ALL_CERTIFICATES: GetListRequest = {
+  start: 0,
+  limit: null,
+  sortfield: "comment",
+  sortdir: "asc",
+};
+
+/** The TLS certificates the NAS keeps (4), read on opening like the settings beside them. */
+export const useSslCertificates = (options: ReadOptions = {}) =>
+  useCertificateMgmtGetList(ALL_CERTIFICATES, { query: onOpen(options) });
