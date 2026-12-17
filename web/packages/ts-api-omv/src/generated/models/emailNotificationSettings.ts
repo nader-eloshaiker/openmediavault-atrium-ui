@@ -5,7 +5,7 @@
 import type { EmailNotificationSettingsTls } from './emailNotificationSettingsTls.ts';
 
 /**
- * How the system sends notification e-mail (conf.system.notification.email). The server also sends the SMTP password in plain text; the contract leaves it out and the transport removes it from the reply before anything else sees it (`x-omv-omit` on EmailNotification.get).
+ * How the system sends notification e-mail (conf.system.notification.email), flattened by EmailNotification.get. The server also sends the SMTP password in plain text; the transport replaces it by whether one is set before anything else sees the reply (`x-omv-presence` on EmailNotification.get, UI-6).
  */
 export interface EmailNotificationSettings {
   /** Whether notifications are sent by e-mail. */
@@ -29,4 +29,6 @@ export interface EmailNotificationSettings {
   authenable: boolean;
   /** The user name for the SMTP server, or empty. */
   username: string;
+  /** Whether a password is stored for the SMTP server. */
+  password?: boolean;
 }

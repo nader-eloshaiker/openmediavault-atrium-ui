@@ -38,6 +38,11 @@ tags:
   - name: MdMgmt
   - name: FsTab
   - name: Zfs
+  - name: PowerMgmt
+  - name: PerfStats
+  - name: Notification
+  - name: Apt
+  - name: Plugin
 paths:
   /rpc/Session/login:
     $ref: ./operations/Session/login.yaml
@@ -357,6 +362,84 @@ paths:
     $ref: ./operations/Zfs/deviceOnline.yaml
   /rpc/Zfs/clearPool:
     $ref: ./operations/Zfs/clearPool.yaml
+  /rpc/WebGui/setSettings:
+    $ref: ./operations/WebGui/setSettings.yaml
+  /rpc/PowerMgmt/get:
+    $ref: ./operations/PowerMgmt/get.yaml
+  /rpc/PowerMgmt/set:
+    $ref: ./operations/PowerMgmt/set.yaml
+  /rpc/PowerMgmt/enumerateStandbyModes:
+    $ref: ./operations/PowerMgmt/enumerateStandbyModes.yaml
+  /rpc/PowerMgmt/getScheduleList:
+    $ref: ./operations/PowerMgmt/getScheduleList.yaml
+  /rpc/PowerMgmt/getScheduledJob:
+    $ref: ./operations/PowerMgmt/getScheduledJob.yaml
+  /rpc/PowerMgmt/setScheduledJob:
+    $ref: ./operations/PowerMgmt/setScheduledJob.yaml
+  /rpc/PowerMgmt/deleteScheduledJob:
+    $ref: ./operations/PowerMgmt/deleteScheduledJob.yaml
+  /rpc/System/getCpuGovernors:
+    $ref: ./operations/System/getCpuGovernors.yaml
+  /rpc/System/reboot:
+    $ref: ./operations/System/reboot.yaml
+  /rpc/System/shutdown:
+    $ref: ./operations/System/shutdown.yaml
+  /rpc/System/standby:
+    $ref: ./operations/System/standby.yaml
+  /rpc/System/noop:
+    $ref: ./operations/System/noop.yaml
+  /rpc/PerfStats/get:
+    $ref: ./operations/PerfStats/get.yaml
+  /rpc/PerfStats/set:
+    $ref: ./operations/PerfStats/set.yaml
+  /rpc/EmailNotification/set:
+    $ref: ./operations/EmailNotification/set.yaml
+  /rpc/EmailNotification/sendTestEmail:
+    $ref: ./operations/EmailNotification/sendTestEmail.yaml
+  /rpc/Notification/getList:
+    $ref: ./operations/Notification/getList.yaml
+  /rpc/Notification/setList:
+    $ref: ./operations/Notification/setList.yaml
+  /rpc/CertificateMgmt/getList:
+    $ref: ./operations/CertificateMgmt/getList.yaml
+  /rpc/CertificateMgmt/getDetail:
+    $ref: ./operations/CertificateMgmt/getDetail.yaml
+  /rpc/CertificateMgmt/create:
+    $ref: ./operations/CertificateMgmt/create.yaml
+  /rpc/CertificateMgmt/set:
+    $ref: ./operations/CertificateMgmt/set.yaml
+  /rpc/CertificateMgmt/delete:
+    $ref: ./operations/CertificateMgmt/delete.yaml
+  /rpc/CertificateMgmt/getSsh:
+    $ref: ./operations/CertificateMgmt/getSsh.yaml
+  /rpc/CertificateMgmt/createSsh:
+    $ref: ./operations/CertificateMgmt/createSsh.yaml
+  /rpc/CertificateMgmt/setSsh:
+    $ref: ./operations/CertificateMgmt/setSsh.yaml
+  /rpc/CertificateMgmt/deleteSsh:
+    $ref: ./operations/CertificateMgmt/deleteSsh.yaml
+  /rpc/Apt/enumerateUpgraded:
+    $ref: ./operations/Apt/enumerateUpgraded.yaml
+  /rpc/Apt/update:
+    $ref: ./operations/Apt/update.yaml
+  /rpc/Apt/upgrade:
+    $ref: ./operations/Apt/upgrade.yaml
+  /rpc/Apt/getChangeLog:
+    $ref: ./operations/Apt/getChangeLog.yaml
+  /rpc/Apt/getSoftwareSettings:
+    $ref: ./operations/Apt/getSoftwareSettings.yaml
+  /rpc/Apt/setSoftwareSettings:
+    $ref: ./operations/Apt/setSoftwareSettings.yaml
+  /rpc/Apt/getUpdatesSettings:
+    $ref: ./operations/Apt/getUpdatesSettings.yaml
+  /rpc/Apt/setUpdatesSettings:
+    $ref: ./operations/Apt/setUpdatesSettings.yaml
+  /rpc/Plugin/getList:
+    $ref: ./operations/Plugin/getList.yaml
+  /rpc/Plugin/install:
+    $ref: ./operations/Plugin/install.yaml
+  /rpc/Plugin/remove:
+    $ref: ./operations/Plugin/remove.yaml
 components:
   schemas:
     # Named here because x-omv-task refers to it by name.

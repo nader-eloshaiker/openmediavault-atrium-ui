@@ -1,0 +1,30 @@
+type: object
+description: >-
+  Paging and sorting for the scheduled power jobs (rpc.cron.getlist, which PowerMgmt.getScheduleList
+  hands its parameters to), and the kinds of job to list. OMV takes no search text here. Stricter
+  than OMV: only the three power kinds, never user-defined scripts, at least one of them.
+required: [start, limit, type]
+properties:
+  start:
+    type: integer
+    minimum: 0
+  limit:
+    type: integer
+    nullable: true
+    minimum: 0
+  sortfield:
+    type: string
+    nullable: true
+  sortdir:
+    type: string
+    nullable: true
+    enum: [asc, desc]
+  type:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: The kinds of job to list; the stock page sends all three.
+    items:
+      type: string
+      enum: [reboot, shutdown, standby]
+additionalProperties: false

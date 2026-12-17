@@ -1,0 +1,8 @@
+type: object
+description: Whether to collect performance statistics (rpc.perfstats.set).
+required: [enable]
+properties:
+  enable:
+    type: boolean
+    description: False stops the collection; the graphs then show no new data.
+additionalProperties: false

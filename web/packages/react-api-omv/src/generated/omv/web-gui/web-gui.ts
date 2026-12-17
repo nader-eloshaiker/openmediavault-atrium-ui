@@ -7,6 +7,7 @@ import type {
   WebGuiLocalStorageItemRequest,
   WebGuiLocalStorageItems,
   WebGuiLocalStorageRequest,
+  WebGuiSetSettingsRequest,
   WebGuiSettings,
 } from "@atrium-ui/ts-api-omv";
 
@@ -767,4 +768,101 @@ export const useWebGuiSetLocalStorageItem = <
     getWebGuiSetLocalStorageItemMutationOptions(options),
     queryClient,
   );
+};
+/**
+ * Store the web interface's ports, HTTPS, its certificate and the session timeout, every field. Nothing changes until the pending changes are applied; it marks the web server and monit dirty. Once applied, a changed port, HTTPS turned on or off, a changed certificate or HTTPS forced can end the page's connection, and the page must be opened again at the new address. Returns the stored settings.
+ * @summary Change the web interface settings
+ */
+export const webGuiSetSettings = (
+  webGuiSetSettingsRequest: BodyType<WebGuiSetSettingsRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<WebGuiSettings>(
+    {
+      url: `/rpc/WebGui/setSettings`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: webGuiSetSettingsRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getWebGuiSetSettingsMutationKey = () =>
+  ["webGuiSetSettings"] as const;
+
+export const getWebGuiSetSettingsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof webGuiSetSettings>>,
+    TError,
+    WebGuiSetSettingsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof webGuiSetSettings>>,
+  TError,
+  WebGuiSetSettingsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getWebGuiSetSettingsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof webGuiSetSettings>>,
+    WebGuiSetSettingsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return webGuiSetSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WebGuiSetSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof webGuiSetSettings>>
+>;
+export type WebGuiSetSettingsMutationBody = BodyType<WebGuiSetSettingsRequest>;
+export type WebGuiSetSettingsMutationError = ErrorType<unknown>;
+export type WebGuiSetSettingsMutationVariables = {
+  data: BodyType<WebGuiSetSettingsRequest>;
+};
+
+/**
+ * Store the web interface's ports, HTTPS, its certificate and the session timeout, every field. Nothing changes until the pending changes are applied; it marks the web server and monit dirty. Once applied, a changed port, HTTPS turned on or off, a changed certificate or HTTPS forced can end the page's connection, and the page must be opened again at the new address. Returns the stored settings.
+ * @summary Change the web interface settings
+ */
+export const useWebGuiSetSettings = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof webGuiSetSettings>>,
+      TError,
+      WebGuiSetSettingsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof webGuiSetSettings>>,
+  TError,
+  WebGuiSetSettingsMutationVariables,
+  TContext
+> => {
+  return useMutation(getWebGuiSetSettingsMutationOptions(options), queryClient);
 };

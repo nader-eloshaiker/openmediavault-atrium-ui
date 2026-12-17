@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: pluginGetList
+  tags:
+    - Plugin
+  summary: Plugins
+  description: >-
+    The openmediavault plugins on offer for this system, each with whether it is installed, paged,
+    sorted and searched by the backend. Read from OMV's plugin index, which is written after each
+    refresh of the package lists (Apt.update); before the first refresh the index does not exist and
+    OMV fails. Changes nothing.
+  x-omv-rpc:
+    service: Plugin
+    method: getList
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.common.getlist
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/GetListRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PluginList.yaml
+          examples:
+            several:
+              $ref: ../../examples/pluginGetList.several.yaml
+            none:
+              $ref: ../../examples/pluginGetList.none.yaml

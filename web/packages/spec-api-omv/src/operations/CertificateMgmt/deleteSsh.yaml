@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtDeleteSsh
+  tags:
+    - CertificateMgmt
+  summary: Delete an SSH key
+  description: >-
+    Delete one of the NAS's SSH keys, by its UUID. OMV refuses one a setting (such as a copy job)
+    uses. The key files are removed once the pending changes are applied; it marks certificates
+    dirty. After that the key cannot be recovered, and other computers that trust it must be given a
+    new one. Returns the deleted key; the server also sends the private half, and the transport
+    removes it (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: deleteSsh
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-destructive: data
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SshCertificate.yaml
+          examples:
+            deleted:
+              $ref: ../../examples/certificateMgmtDeleteSsh.deleted.yaml

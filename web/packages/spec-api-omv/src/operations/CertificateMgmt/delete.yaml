@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtDelete
+  tags:
+    - CertificateMgmt
+  summary: Delete a certificate
+  description: >-
+    Delete a TLS certificate and its private key, by its UUID. OMV refuses one a setting uses. The
+    files are removed once the pending changes are applied; it marks certificates dirty. After that
+    the key cannot be recovered; discarding the pending changes brings it back before then. Returns
+    the deleted certificate; the server also sends the private key, and the transport removes it
+    (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: delete
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-destructive: data
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SslCertificateStored.yaml
+          examples:
+            deleted:
+              $ref: ../../examples/certificateMgmtDelete.deleted.yaml

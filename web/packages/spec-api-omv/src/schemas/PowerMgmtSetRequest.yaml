@@ -1,0 +1,26 @@
+type: object
+description: >-
+  The power management settings (rpc.powermgmt.set). OMV's request model names only the governor
+  and the power button, but OMV stores every field of the stored model it is sent, so the standby
+  mode is sent and stored with them (read from source). All three are required: the stock form
+  sends all three.
+required: [cpufreqgovernor, powerbtn, standbymode]
+properties:
+  cpufreqgovernor:
+    type: string
+    maxLength: 64
+    pattern: "^[A-Za-z0-9_-]*$"
+    description: >-
+      A governor System.getCpuGovernors lists, or empty to leave the kernel's choice. Stricter than
+      OMV, which takes any text: a governor's name is one word.
+  powerbtn:
+    type: string
+    enum: [nothing, shutdown, standby]
+    description: What a press of the power button does.
+  standbymode:
+    type: string
+    enum: [poweroff, suspend, hibernate, suspendhybrid]
+    description: >-
+      What standby does: one of the modes PowerMgmt.enumerateStandbyModes lists. OMV shuts the
+      system down when it cannot do the mode chosen.
+additionalProperties: false

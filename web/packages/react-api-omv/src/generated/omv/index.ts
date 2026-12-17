@@ -1,3 +1,4 @@
+export * from "./apt/apt.ts";
 export * from "./certificate-mgmt/certificate-mgmt.ts";
 export * from "./config/config.ts";
 export * from "./disk-mgmt/disk-mgmt.ts";
@@ -10,6 +11,10 @@ export * from "./log-file/log-file.ts";
 export * from "./md-mgmt/md-mgmt.ts";
 export * from "./network/network.ts";
 export * from "./nfs/nfs.ts";
+export * from "./notification/notification.ts";
+export * from "./perf-stats/perf-stats.ts";
+export * from "./plugin/plugin.ts";
+export * from "./power-mgmt/power-mgmt.ts";
 export * from "./rsync/rsync.ts";
 export * from "./rsyncd/rsyncd.ts";
 export * from "./services/services.ts";

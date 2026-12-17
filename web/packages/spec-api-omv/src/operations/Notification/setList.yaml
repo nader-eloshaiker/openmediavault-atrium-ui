@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: notificationSetList
+  tags:
+    - Notification
+  summary: Choose the notification events
+  description: >-
+    Store which events send notification e-mail. OMV turns off every event the list leaves out, so
+    the interface always sends every row Notification.getList returned. Nothing changes until the
+    pending changes are applied; it marks apt, apticron, monit, smartmontools and syslog dirty.
+    Returns every event as stored.
+  x-omv-rpc:
+    service: Notification
+    method: setList
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.notification.setList
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/NotificationSetListRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/NotificationEventStoredList.yaml
+          examples:
+            saved:
+              $ref: ../../examples/notificationSetList.saved.yaml

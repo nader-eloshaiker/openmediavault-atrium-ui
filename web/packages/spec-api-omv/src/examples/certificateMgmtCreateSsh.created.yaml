@@ -1,0 +1,10 @@
+summary: "Read from source (OMV 8.6.1), not captured: a new Ed25519 key"
+x-omv-status: 200
+value:
+  uuid: 00000000-0000-4000-8000-000000000013
+  publickey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key
+  privatekey: |-
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    b3Bl...example...
+    -----END OPENSSH PRIVATE KEY-----
+  comment: backup-key

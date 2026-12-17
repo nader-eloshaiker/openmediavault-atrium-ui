@@ -1,0 +1,6 @@
+type: array
+description: >-
+  Every package the next upgrade installs or replaces; empty when the system is up to date. Not
+  paged.
+items:
+  $ref: ./AptUpgradePackage.yaml

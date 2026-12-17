@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemShutdown
+  tags:
+    - System
+  summary: Shut down the NAS
+  description: >-
+    Shut the system down, now or after `delay` seconds. Every service stops and every connection
+    ends; unsaved changes to files open over the shares are lost. The NAS stays off until someone
+    turns it on, so the interface cannot be reached until then. Returns null.
+  x-omv-rpc:
+    service: System
+    method: shutdown
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: access
+  x-omv-source:
+    datamodel: rpc.system.shutdown
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SystemPowerActionRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.

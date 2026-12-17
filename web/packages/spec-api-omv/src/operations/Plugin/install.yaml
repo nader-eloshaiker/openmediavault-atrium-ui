@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: pluginInstall
+  tags:
+    - Plugin
+  summary: Install plugins
+  description: >-
+    Install or reinstall openmediavault plugins, as a background task, with the packages they need.
+    OMV refuses a name that does not start with openmediavault-, and refuses while another program
+    holds the package database. Services may restart, and a plugin can add settings and pages. The
+    task's output is apt's text; it has no result.
+  x-omv-rpc:
+    service: Plugin
+    method: install
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-source:
+    datamodel: rpc.plugin.install
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PluginPackagesRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/pluginInstall.started.yaml

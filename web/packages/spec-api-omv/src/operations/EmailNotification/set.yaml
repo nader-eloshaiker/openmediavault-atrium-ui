@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: emailNotificationSet
+  tags:
+    - EmailNotification
+  summary: Change the e-mail notification settings
+  description: >-
+    Store how the system sends notification e-mail, all ten fields: a password sent empty removes
+    the stored one, so a save with sign-in on carries the password typed again. Nothing changes
+    until the pending changes are applied; it marks postfix, monit and smartmontools dirty. Returns
+    what it stored in the nested shape, the password included; the transport removes it (UI-6).
+  x-omv-rpc:
+    service: EmailNotification
+    method: set
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-omit: ["authentication.password"]
+  x-omv-source:
+    datamodel: rpc.emailnotification.set
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/EmailNotificationSetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/EmailNotificationStored.yaml
+          examples:
+            saved:
+              $ref: ../../examples/emailNotificationSet.saved.yaml

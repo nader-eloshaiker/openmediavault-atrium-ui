@@ -1,4 +1,5 @@
 export * from "@atrium-ui/ts-api-omv";
+export * from "./omv/apt/apt.ts";
 export * from "./omv/certificate-mgmt/certificate-mgmt.ts";
 export * from "./omv/config/config.ts";
 export * from "./omv/disk-mgmt/disk-mgmt.ts";
@@ -12,6 +13,10 @@ export * from "./omv/log-file/log-file.ts";
 export * from "./omv/md-mgmt/md-mgmt.ts";
 export * from "./omv/network/network.ts";
 export * from "./omv/nfs/nfs.ts";
+export * from "./omv/notification/notification.ts";
+export * from "./omv/perf-stats/perf-stats.ts";
+export * from "./omv/plugin/plugin.ts";
+export * from "./omv/power-mgmt/power-mgmt.ts";
 export * from "./omv/rsync/rsync.ts";
 export * from "./omv/rsyncd/rsyncd.ts";
 export * from "./omv/services/services.ts";

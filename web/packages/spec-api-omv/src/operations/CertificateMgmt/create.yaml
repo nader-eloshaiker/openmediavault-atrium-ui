@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtCreate
+  tags:
+    - CertificateMgmt
+  summary: Make a self-signed certificate
+  description: >-
+    Make a new RSA key and a self-signed certificate for it, and store both. It runs OpenSSL before
+    it answers (a 4096-bit key takes some seconds). The common name is also written as the
+    certificate's subject alternative name. Nothing is written to the system until the pending
+    changes are applied; it marks certificates dirty. Returns the stored certificate; the server
+    also sends the new private key, and the transport removes it (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: create
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.certificatemgmt.create
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CertificateMgmtCreateRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SslCertificateStored.yaml
+          examples:
+            created:
+              $ref: ../../examples/certificateMgmtCreate.created.yaml

@@ -1,0 +1,19 @@
+type: object
+description: >-
+  The power management settings (conf.system.powermngmnt). They take effect when the pending
+  changes are applied.
+required: [cpufreqgovernor, powerbtn, standbymode]
+properties:
+  cpufreqgovernor:
+    type: string
+    description: >-
+      The CPU frequency governor (one System.getCpuGovernors lists), or empty when OMV does not set
+      one.
+  powerbtn:
+    type: string
+    description: What a press of the power button does; nothing, shutdown or standby.
+  standbymode:
+    type: string
+    description: >-
+      What standby does; poweroff, suspend, hibernate or suspendhybrid. A mode the system cannot do
+      shuts it down.

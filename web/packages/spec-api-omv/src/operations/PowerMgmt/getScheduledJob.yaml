@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtGetScheduledJob
+  tags:
+    - PowerMgmt
+  summary: A scheduled power job
+  description: >-
+    One scheduled job, by its UUID, with each schedule field as a list, the shape setScheduledJob
+    takes. Fails when there is no such job. Read from the configuration only.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: getScheduledJob
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerScheduledJob.yaml
+          examples:
+            configured:
+              $ref: ../../examples/powerMgmtGetScheduledJob.configured.yaml

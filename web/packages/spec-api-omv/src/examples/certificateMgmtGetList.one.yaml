@@ -1,0 +1,17 @@
+summary: "Read from source (OMV 8.6.1), not captured: one self-signed certificate, used by the web interface"
+x-omv-status: 200
+value:
+  total: 1
+  data:
+    - uuid: 00000000-0000-4000-8000-000000000001
+      certificate: |
+        -----BEGIN CERTIFICATE-----
+        MIIB...example...
+        -----END CERTIFICATE-----
+      comment: nas.example.org
+      name: /C=DE/O=Example/CN=nas.example.org
+      validfrom: 1767225600
+      validto: 1798761600
+      fingerprintsha1: 0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D
+      fingerprintsha256: 0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9
+      _used: true

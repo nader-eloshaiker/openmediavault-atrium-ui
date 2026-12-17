@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtSet
+  tags:
+    - PowerMgmt
+  summary: Change the power settings
+  description: >-
+    Store the CPU frequency governor, what the power button does and what standby does. Nothing
+    changes until the pending changes are applied; it marks cpupower, systemd-logind and cron dirty
+    (a scheduled standby job takes the new mode when applied). Returns the stored settings.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: set
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.powermgmt.set
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PowerMgmtSetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerMgmtSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/powerMgmtSet.saved.yaml

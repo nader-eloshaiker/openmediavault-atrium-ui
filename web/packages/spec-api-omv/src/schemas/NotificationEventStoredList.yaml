@@ -1,0 +1,15 @@
+type: array
+description: >-
+  Every notification event as Notification.setList stored it, each with its UUID (a new one for an
+  event saved for the first time). No title or group.
+items:
+  type: object
+  required: [uuid, id, enable]
+  properties:
+    uuid:
+      type: string
+      x-omv-format: uuidv4
+    id:
+      type: string
+    enable:
+      type: boolean

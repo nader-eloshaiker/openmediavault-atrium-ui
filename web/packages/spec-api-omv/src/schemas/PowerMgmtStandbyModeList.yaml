@@ -1,0 +1,7 @@
+type: array
+description: >-
+  The standby modes this system can do: poweroff always, then suspend, hibernate and suspendhybrid
+  where the kernel reports them (PowerMgmt.enumerateStandbyModes).
+items:
+  type: string
+  description: poweroff, suspend, hibernate or suspendhybrid. Open to other values.

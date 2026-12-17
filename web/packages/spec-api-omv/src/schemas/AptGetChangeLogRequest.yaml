@@ -1,0 +1,12 @@
+type: object
+description: >-
+  The package whose change log to read (rpc.apt.getchangelog). Stricter than OMV, which takes any
+  text: a Debian package file path as Apt.enumerateUpgraded gives it,
+  "<path>/<name>_<version>_<architecture>.deb".
+required: [filename]
+properties:
+  filename:
+    type: string
+    maxLength: 512
+    pattern: '^(?:[A-Za-z0-9][A-Za-z0-9.+_-]*/)*[a-z0-9][a-z0-9.+-]*_[A-Za-z0-9.+~%:-]+_[a-z0-9-]+\.deb$'
+additionalProperties: false

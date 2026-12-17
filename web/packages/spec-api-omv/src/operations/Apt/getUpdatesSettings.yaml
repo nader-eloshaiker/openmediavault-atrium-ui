@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptGetUpdatesSettings
+  tags:
+    - Apt
+  summary: Automatic update settings
+  description: >-
+    Whether security updates are installed automatically, and how often an e-mail lists the
+    available updates. Changes nothing.
+  x-omv-rpc:
+    service: Apt
+    method: getUpdatesSettings
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/AptUpdatesSettings.yaml
+          examples:
+            default:
+              $ref: ../../examples/aptGetUpdatesSettings.default.yaml

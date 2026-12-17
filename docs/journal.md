@@ -1484,3 +1484,15 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - While signed out, the guard of the signed-in routes holds the page asked for in the session's memory (the same place that already held the page a session ended on). Never in the URL or browser storage.
 - After sign-in, the interface goes there only if the route tree knows it as one of its own pages: an in-app path with no scheme or host, not the unknown-path page, not sign-in, and for a classic-only page an entry of the menu's table (`session/ownPage.ts`). Anything else opens the start page.
 - UI-3 in `docs/05-security.md` states the exception; `docs/08-test-and-verification.md` lists its test.
+
+## 2026-12-17 — The System area's methods cleared (owner)
+
+**Question.** Is any of the System area's new contract methods on the private review list: `WebGui.setSettings`; `PowerMgmt.get`, `set`, `enumerateStandbyModes`, `getScheduleList`, `getScheduledJob`, `setScheduledJob`, `deleteScheduledJob`; `System.getCpuGovernors`, `reboot`, `shutdown`, `standby`, `noop`; `PerfStats.get`, `set`; `EmailNotification.set`, `sendTestEmail`; `Notification.getList`, `setList`; `CertificateMgmt.getList`, `getDetail`, `create`, `set`, `delete`, `getSsh`, `createSsh`, `setSsh`, `deleteSsh`; `Apt.enumerateUpgraded`, `update`, `upgrade`, `getChangeLog`, `getSoftwareSettings`, `setSoftwareSettings`, `getUpdatesSettings`, `setUpdatesSettings`; `Plugin.getList`, `install`, `remove`?
+
+**Answer (owner).** None. Go ahead.
+
+**Decision.**
+
+- The methods above are in the contract, read from source (OMV 8.6.1) and not yet captured. `System.getTimeZoneList` and `System.setTimeSettings` come on their own branch.
+- Not used, with the reason in `EXCLUDED.md`: the two uploads, `Apt.install`, `System.setDate`, `CertificateMgmt.copySshId`, `PowerMgmt.executeScheduledJob`, `System.suspend` and `System.hibernate`.
+- `EmailNotification.get` now reports whether an SMTP password is stored (`x-omv-presence`) in place of removing the field, as the proxy passwords do; `EmailNotification.set` and every certificate reply that carries a private key have it removed (`x-omv-omit`).

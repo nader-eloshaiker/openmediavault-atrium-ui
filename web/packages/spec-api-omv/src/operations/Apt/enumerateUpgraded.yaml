@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptEnumerateUpgraded
+  tags:
+    - Apt
+  summary: Available updates
+  description: >-
+    Every package the next upgrade installs or replaces, from OMV's index, which is written after
+    each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in.
+    Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.
+  x-omv-rpc:
+    service: Apt
+    method: enumerateUpgraded
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/AptUpgradeList.yaml
+          examples:
+            two:
+              $ref: ../../examples/aptEnumerateUpgraded.two.yaml
+            none:
+              $ref: ../../examples/aptEnumerateUpgraded.none.yaml

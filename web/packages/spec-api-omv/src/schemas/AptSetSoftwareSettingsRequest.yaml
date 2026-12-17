@@ -1,0 +1,11 @@
+type: object
+description: >-
+  Which extra openmediavault package sources to use (conf.system.apt.distribution, through
+  Config.set). Stricter than OMV, which keeps a field left out: both are sent.
+required: [proposed, partner]
+properties:
+  proposed:
+    type: boolean
+  partner:
+    type: boolean
+additionalProperties: false

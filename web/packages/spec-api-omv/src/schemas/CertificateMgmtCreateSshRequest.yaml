@@ -1,0 +1,13 @@
+type: object
+description: >-
+  A new SSH key pair the server makes (rpc.certificatemgmt.createssh), without a passphrase. OMV
+  also writes the comment into the public key.
+required: [type]
+properties:
+  type:
+    type: string
+    enum: [rsa, ed25519]
+    description: rsa makes a 3072-bit RSA key, ed25519 an Ed25519 key.
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

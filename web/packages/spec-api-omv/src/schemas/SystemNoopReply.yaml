@@ -1,0 +1,2 @@
+type: string
+description: A line of text the server picks at random. It means only that the server answered.

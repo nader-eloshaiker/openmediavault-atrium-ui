@@ -4,8 +4,11 @@
  */
 import type {
   RpcErrorDetail,
+  SystemCpuGovernorList,
   SystemGetTopInfoRequest,
   SystemInformation,
+  SystemNoopReply,
+  SystemPowerActionRequest,
   TimeSettings,
   TopInfo,
 } from "@atrium-ui/ts-api-omv";
@@ -14,14 +17,17 @@ import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
@@ -558,6 +564,604 @@ export function useSystemGetTopInfo<
     systemGetTopInfoRequest,
     options,
   );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
+ * @summary CPU frequency governors
+ */
+export const systemGetCpuGovernors = (
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<SystemCpuGovernorList>(
+    { url: `/rpc/System/getCpuGovernors`, method: "POST", signal },
+    options,
+  );
+};
+
+export const getSystemGetCpuGovernorsQueryKey = () => {
+  return ["POST", `/rpc/System/getCpuGovernors`] as const;
+};
+
+export const getSystemGetCpuGovernorsQueryOptions = <
+  TData = Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSystemGetCpuGovernorsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>
+  > = ({ signal }) => systemGetCpuGovernors(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SystemGetCpuGovernorsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof systemGetCpuGovernors>>
+>;
+export type SystemGetCpuGovernorsQueryError = ErrorType<unknown>;
+
+/**
+ * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
+ * @summary CPU frequency governors
+ */
+export function useSystemGetCpuGovernors<
+  TData = Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetCpuGovernors>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
+ * @summary CPU frequency governors
+ */
+export function useSystemGetCpuGovernors<
+  TData = Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetCpuGovernors>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
+ * @summary CPU frequency governors
+ */
+export function useSystemGetCpuGovernors<
+  TData = Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
+ * @summary CPU frequency governors
+ */
+export function useSystemGetCpuGovernors<
+  TData = Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSystemGetCpuGovernorsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Restart the system, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. With no delay the reply may never come: the page then waits until the server answers again. Returns null.
+ * @summary Restart the NAS
+ */
+export const systemReboot = (
+  systemPowerActionRequest: BodyType<SystemPowerActionRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/System/reboot`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: systemPowerActionRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getSystemRebootMutationKey = () => ["systemReboot"] as const;
+
+export const getSystemRebootMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof systemReboot>>,
+    TError,
+    SystemRebootMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof systemReboot>>,
+  TError,
+  SystemRebootMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSystemRebootMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof systemReboot>>,
+    SystemRebootMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return systemReboot(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SystemRebootMutationResult = NonNullable<
+  Awaited<ReturnType<typeof systemReboot>>
+>;
+export type SystemRebootMutationBody = BodyType<SystemPowerActionRequest>;
+export type SystemRebootMutationError = ErrorType<unknown>;
+export type SystemRebootMutationVariables = {
+  data: BodyType<SystemPowerActionRequest>;
+};
+
+/**
+ * Restart the system, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. With no delay the reply may never come: the page then waits until the server answers again. Returns null.
+ * @summary Restart the NAS
+ */
+export const useSystemReboot = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof systemReboot>>,
+      TError,
+      SystemRebootMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof systemReboot>>,
+  TError,
+  SystemRebootMutationVariables,
+  TContext
+> => {
+  return useMutation(getSystemRebootMutationOptions(options), queryClient);
+};
+/**
+ * Shut the system down, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. The NAS stays off until someone turns it on, so the interface cannot be reached until then. Returns null.
+ * @summary Shut down the NAS
+ */
+export const systemShutdown = (
+  systemPowerActionRequest: BodyType<SystemPowerActionRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/System/shutdown`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: systemPowerActionRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getSystemShutdownMutationKey = () => ["systemShutdown"] as const;
+
+export const getSystemShutdownMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof systemShutdown>>,
+    TError,
+    SystemShutdownMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof systemShutdown>>,
+  TError,
+  SystemShutdownMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSystemShutdownMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof systemShutdown>>,
+    SystemShutdownMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return systemShutdown(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SystemShutdownMutationResult = NonNullable<
+  Awaited<ReturnType<typeof systemShutdown>>
+>;
+export type SystemShutdownMutationBody = BodyType<SystemPowerActionRequest>;
+export type SystemShutdownMutationError = ErrorType<unknown>;
+export type SystemShutdownMutationVariables = {
+  data: BodyType<SystemPowerActionRequest>;
+};
+
+/**
+ * Shut the system down, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. The NAS stays off until someone turns it on, so the interface cannot be reached until then. Returns null.
+ * @summary Shut down the NAS
+ */
+export const useSystemShutdown = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof systemShutdown>>,
+      TError,
+      SystemShutdownMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof systemShutdown>>,
+  TError,
+  SystemShutdownMutationVariables,
+  TContext
+> => {
+  return useMutation(getSystemShutdownMutationOptions(options), queryClient);
+};
+/**
+ * Do what the stored standby mode says (PowerMgmt.get), now or after `delay` seconds: suspend, hibernate, both, or shut down. A mode the system cannot do shuts it down. The interface cannot be reached until the NAS wakes or is turned on. Returns null.
+ * @summary Put the NAS in standby
+ */
+export const systemStandby = (
+  systemPowerActionRequest: BodyType<SystemPowerActionRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/System/standby`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: systemPowerActionRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getSystemStandbyMutationKey = () => ["systemStandby"] as const;
+
+export const getSystemStandbyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof systemStandby>>,
+    TError,
+    SystemStandbyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof systemStandby>>,
+  TError,
+  SystemStandbyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSystemStandbyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof systemStandby>>,
+    SystemStandbyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return systemStandby(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SystemStandbyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof systemStandby>>
+>;
+export type SystemStandbyMutationBody = BodyType<SystemPowerActionRequest>;
+export type SystemStandbyMutationError = ErrorType<unknown>;
+export type SystemStandbyMutationVariables = {
+  data: BodyType<SystemPowerActionRequest>;
+};
+
+/**
+ * Do what the stored standby mode says (PowerMgmt.get), now or after `delay` seconds: suspend, hibernate, both, or shut down. A mode the system cannot do shuts it down. The interface cannot be reached until the NAS wakes or is turned on. Returns null.
+ * @summary Put the NAS in standby
+ */
+export const useSystemStandby = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof systemStandby>>,
+      TError,
+      SystemStandbyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof systemStandby>>,
+  TError,
+  SystemStandbyMutationVariables,
+  TContext
+> => {
+  return useMutation(getSystemStandbyMutationOptions(options), queryClient);
+};
+/**
+ * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
+ * @summary Check that the server answers
+ */
+export const systemNoop = (
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<SystemNoopReply>(
+    { url: `/rpc/System/noop`, method: "POST", signal },
+    options,
+  );
+};
+
+export const getSystemNoopQueryKey = () => {
+  return ["POST", `/rpc/System/noop`] as const;
+};
+
+export const getSystemNoopQueryOptions = <
+  TData = Awaited<ReturnType<typeof systemNoop>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof systemNoop>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSystemNoopQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof systemNoop>>> = ({
+    signal,
+  }) => systemNoop(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof systemNoop>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SystemNoopQueryResult = NonNullable<
+  Awaited<ReturnType<typeof systemNoop>>
+>;
+export type SystemNoopQueryError = ErrorType<unknown>;
+
+/**
+ * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
+ * @summary Check that the server answers
+ */
+export function useSystemNoop<
+  TData = Awaited<ReturnType<typeof systemNoop>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof systemNoop>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemNoop>>,
+          TError,
+          Awaited<ReturnType<typeof systemNoop>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
+ * @summary Check that the server answers
+ */
+export function useSystemNoop<
+  TData = Awaited<ReturnType<typeof systemNoop>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof systemNoop>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemNoop>>,
+          TError,
+          Awaited<ReturnType<typeof systemNoop>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
+ * @summary Check that the server answers
+ */
+export function useSystemNoop<
+  TData = Awaited<ReturnType<typeof systemNoop>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof systemNoop>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
+ * @summary Check that the server answers
+ */
+export function useSystemNoop<
+  TData = Awaited<ReturnType<typeof systemNoop>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof systemNoop>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSystemNoopQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

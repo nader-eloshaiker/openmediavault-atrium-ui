@@ -1,0 +1,10 @@
+type: object
+description: The openmediavault plugins on offer, paged, sorted and searched by the backend.
+required: [total, data]
+properties:
+  total:
+    type: integer
+  data:
+    type: array
+    items:
+      $ref: ./PluginPackage.yaml

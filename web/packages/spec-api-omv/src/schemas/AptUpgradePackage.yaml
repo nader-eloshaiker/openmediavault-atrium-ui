@@ -1,0 +1,51 @@
+type: object
+description: >-
+  One package the next upgrade installs or replaces, from OMV's index of upgradeable packages
+  (written after each refresh of the package lists). It includes new packages the upgrade pulls in,
+  with an empty `oldversion`. The index carries more fields of the package record (dependencies,
+  checksums, download addresses); the interface does not read them.
+required:
+  [
+    name,
+    oldversion,
+    version,
+    repository,
+    summary,
+    extendeddescription,
+    section,
+    size,
+    filename,
+  ]
+properties:
+  name:
+    type: string
+  oldversion:
+    type: string
+    description: The installed version, or empty for a package the upgrade adds.
+  version:
+    type: string
+    description: The version the upgrade installs.
+  repository:
+    type: string
+    description: Where it comes from, as "<label>/<archive>" (such as "Debian/stable"), or empty.
+  summary:
+    type: string
+    description: One line, from the package.
+  extendeddescription:
+    type: string
+    description: The package's long description, as plain text with line breaks.
+  maintainer:
+    type: string
+  homepage:
+    type: string
+    nullable: true
+  section:
+    type: string
+  size:
+    type: integer
+    description: The download's size in bytes.
+  installedsize:
+    type: integer
+  filename:
+    type: string
+    description: The package file's path in its archive; Apt.getChangeLog takes it.

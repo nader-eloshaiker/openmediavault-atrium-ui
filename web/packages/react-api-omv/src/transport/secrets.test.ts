@@ -40,6 +40,8 @@ describe("stored secrets in the examples", () => {
         "networkGetProxy.set",
         "networkSetProxy.saved",
         "networkEnumerateDevicesList.wifi",
+        "emailNotificationGet.configured",
+        "emailNotificationSet.saved",
       ]),
     );
   });
@@ -55,6 +57,8 @@ describe("stored secrets in the examples", () => {
     ["networkGetProxy.set", "httppassword", true],
     ["networkGetProxy.set", "ftppassword", false],
     ["networkGetProxy.none", "httpspassword", false],
+    ["emailNotificationGet.configured", "password", true],
+    ["emailNotificationGet.notConfigured", "password", false],
   ] as const)("%s: %s is %s after the transport", (name, field, isSet) => {
     const reply = replies.find((r) => r.name === name);
     expect(reply).toBeDefined();
@@ -86,4 +90,30 @@ describe("stored secrets in the examples", () => {
       }
     },
   );
+});
+
+// A private key in PEM form, as the certificate examples carry one (a documentation placeholder).
+const PRIVATE_KEY = "PRIVATE KEY-----";
+
+describe("stored private keys in the examples", () => {
+  it("the examples hold private keys to remove (so the sweep below proves something)", () => {
+    const holding = replies.filter(({ value }) =>
+      JSON.stringify(value).includes(PRIVATE_KEY),
+    );
+    expect(holding.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        "certificateMgmtCreate.created",
+        "certificateMgmtSet.imported",
+        "certificateMgmtDelete.deleted",
+        "certificateMgmtCreateSsh.created",
+        "certificateMgmtSetSsh.imported",
+        "certificateMgmtDeleteSsh.deleted",
+      ]),
+    );
+  });
+
+  it.each(replies)("$name reaches the caller without one", ({ op, value }) => {
+    const out = withPresence(withoutOmitted(value, op.omit), op.presence);
+    expect(JSON.stringify(out)).not.toContain(PRIVATE_KEY);
+  });
 });

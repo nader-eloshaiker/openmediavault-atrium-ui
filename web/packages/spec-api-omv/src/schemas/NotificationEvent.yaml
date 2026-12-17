@@ -1,0 +1,22 @@
+type: object
+description: >-
+  One kind of event the system can send notification e-mail about, and whether it does. An event
+  never saved has OMV's placeholder UUID for an object not yet saved and is off.
+required: [uuid, id, enable, title, type]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  id:
+    type: string
+    description: >-
+      The event's identifier, such as authentication, misc, apt, smartmontools or monitloadavg;
+      plugins add their own.
+  enable:
+    type: boolean
+  title:
+    type: string
+    description: Display text, translated by the server.
+  type:
+    type: string
+    description: The event's group, display text translated by the server.

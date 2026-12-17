@@ -1,0 +1,48 @@
+summary: "Read from source (OMV 8.6.1), not captured: the events of the core modules, some never saved"
+x-omv-status: 200
+value:
+  - uuid: 00000000-0000-4000-8000-000000000030
+    id: authentication
+    enable: true
+    title: Authentication
+    type: System
+  - uuid: 00000000-0000-4000-8000-000000000031
+    id: misc
+    enable: true
+    title: Miscellaneous
+    type: General
+  - uuid: 00000000-0000-4000-8000-000000000032
+    id: apt
+    enable: true
+    title: Update management
+    type: System
+  - uuid: 00000000-0000-4000-8000-000000000033
+    id: monitprocevents
+    enable: false
+    title: Monitoring - Processes
+    type: System
+  - uuid: fa4b1c66-ef79-11e5-87a0-0002b3a176b4
+    id: monitloadavg
+    enable: false
+    title: Monitoring - Load average
+    type: System
+  - uuid: fa4b1c66-ef79-11e5-87a0-0002b3a176b4
+    id: monitcpuusage
+    enable: false
+    title: Monitoring - CPU usage
+    type: System
+  - uuid: fa4b1c66-ef79-11e5-87a0-0002b3a176b4
+    id: monitmemoryusage
+    enable: false
+    title: Monitoring - Memory usage
+    type: System
+  - uuid: fa4b1c66-ef79-11e5-87a0-0002b3a176b4
+    id: monitfilesystems
+    enable: false
+    title: Monitoring - File systems
+    type: Storage
+  - uuid: fa4b1c66-ef79-11e5-87a0-0002b3a176b4
+    id: smartmontools
+    enable: false
+    title: S.M.A.R.T.
+    type: Storage

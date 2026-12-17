@@ -1,0 +1,69 @@
+summary: "Read from source (OMV 8.6.1), not captured: a security update and a new package it pulls in"
+x-omv-status: 200
+value:
+  - name: openssl
+    oldversion: 3.5.1-1
+    version: 3.5.1-1+deb13u1
+    repository: Debian/stable-security
+    package: openssl
+    source: openssl
+    sourceversion: 3.5.1-1+deb13u1
+    architecture: amd64
+    summary: Secure Sockets Layer toolkit - cryptographic utility
+    abstract: Secure Sockets Layer toolkit - cryptographic utility
+    description: Secure Sockets Layer toolkit - cryptographic utility
+    extendeddescription: |-
+      This package is part of the OpenSSL project's implementation of the SSL and TLS
+      cryptographic protocols.
+    maintainer: Debian Maintainers <maintainers@example.org>
+    homepage: https://www.example.org/
+    section: utils
+    priority: optional
+    size: 1494424
+    installedsize: 1494424
+    filename: pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb
+    depends: ""
+    suggests: ""
+    conflicts: ""
+    breaks: ""
+    predepends: ""
+    multiarch: ""
+    descriptionmd5: ""
+    md5sum: null
+    sha1: null
+    sha256: null
+    uri: https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb
+    uris:
+      - https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb
+  - name: libexample1
+    oldversion: ""
+    version: 1.2.0-1
+    repository: Debian/stable
+    package: libexample1
+    source: libexample1
+    sourceversion: 1.2.0-1
+    architecture: amd64
+    summary: Example library
+    abstract: Example library
+    description: Example library
+    extendeddescription: A library the upgraded packages need.
+    maintainer: Debian Maintainers <maintainers@example.org>
+    homepage: https://www.example.org/
+    section: libs
+    priority: optional
+    size: 48212
+    installedsize: 48212
+    filename: pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb
+    depends: ""
+    suggests: ""
+    conflicts: ""
+    breaks: ""
+    predepends: ""
+    multiarch: ""
+    descriptionmd5: ""
+    md5sum: null
+    sha1: null
+    sha256: null
+    uri: https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb
+    uris:
+      - https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb

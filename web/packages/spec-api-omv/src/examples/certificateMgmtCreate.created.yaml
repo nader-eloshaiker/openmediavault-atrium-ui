@@ -1,0 +1,13 @@
+summary: "Read from source (OMV 8.6.1), not captured: a certificate for nas.example.org"
+x-omv-status: 200
+value:
+  uuid: 00000000-0000-4000-8000-000000000002
+  certificate: |
+    -----BEGIN CERTIFICATE-----
+    MIIB...example...
+    -----END CERTIFICATE-----
+  privatekey: |
+    -----BEGIN PRIVATE KEY-----
+    MIIE...example...
+    -----END PRIVATE KEY-----
+  comment: /C=DE/O=Example/CN=nas.example.org

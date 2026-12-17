@@ -1,0 +1,22 @@
+summary: "Read from source (OMV 8.6.1), not captured: shortened"
+x-omv-status: 200
+value: |-
+  Certificate:
+      Data:
+          Version: 3 (0x2)
+          Serial Number:
+              0a:1b:2c:3d:4e:5f:60:71:82:93:a4:b5:c6:d7:e8:f9:0a:1b:2c:3d
+          Signature Algorithm: sha256WithRSAEncryption
+          Issuer: C=DE, O=Example, CN=nas.example.org
+          Validity
+              Not Before: Jan  1 00:00:00 2026 GMT
+              Not After : Jan  1 00:00:00 2027 GMT
+          Subject: C=DE, O=Example, CN=nas.example.org
+          X509v3 extensions:
+              X509v3 Subject Alternative Name: 
+                  DNS:nas.example.org
+  Fingerprints:
+      SHA1 Fingerprint:
+          0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D
+      SHA256 Fingerprint:
+          0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9

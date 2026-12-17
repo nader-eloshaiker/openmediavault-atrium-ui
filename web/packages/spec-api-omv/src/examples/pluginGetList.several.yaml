@@ -1,0 +1,94 @@
+summary: "Read from source (OMV 8.6.1), not captured: three plugins, one installed"
+x-omv-status: 200
+value:
+  total: 3
+  data:
+    - name: openmediavault-md
+      package: openmediavault-md
+      version: 8.1.6
+      repository: openmediavault.org archive/synchrony
+      summary: openmediavault Linux MD (Multiple Device) plugin
+      abstract: openmediavault Linux MD (Multiple Device) plugin
+      description: openmediavault Linux MD (Multiple Device) plugin
+      extendeddescription: Software RAID arrays with the Linux MD driver.
+      maintainer: Example Maintainer <maintainer@example.org>
+      homepage: https://www.openmediavault.org
+      section: net
+      pluginsection: filesystems
+      pluginarchitecture: []
+      architecture: all
+      priority: optional
+      size: 25840
+      installedsize: 25840
+      filename: pool/main/o/openmediavault-md/openmediavault-md_8.1.6_all.deb
+      depends: ""
+      suggests: ""
+      conflicts: ""
+      breaks: ""
+      predepends: ""
+      multiarch: ""
+      descriptionmd5: ""
+      md5sum: null
+      sha1: null
+      sha256: null
+      installed: true
+    - name: openmediavault-ftp
+      package: openmediavault-ftp
+      version: 8.0.3
+      repository: openmediavault.org archive/synchrony
+      summary: openmediavault FTP-Server plugin
+      abstract: openmediavault FTP-Server plugin
+      description: openmediavault FTP-Server plugin
+      extendeddescription: FTP server, with FTPS.
+      maintainer: Example Maintainer <maintainer@example.org>
+      homepage: https://www.openmediavault.org
+      section: net
+      pluginsection: services
+      pluginarchitecture: []
+      architecture: all
+      priority: optional
+      size: 30112
+      installedsize: 30112
+      filename: pool/main/o/openmediavault-ftp/openmediavault-ftp_8.0.3_all.deb
+      depends: ""
+      suggests: ""
+      conflicts: ""
+      breaks: ""
+      predepends: ""
+      multiarch: ""
+      descriptionmd5: ""
+      md5sum: null
+      sha1: null
+      sha256: null
+      installed: false
+    - name: openmediavault-photoprism
+      package: openmediavault-photoprism
+      version: 8.0.1
+      repository: openmediavault.org archive/synchrony
+      summary: openmediavault PhotoPrism plugin
+      abstract: openmediavault PhotoPrism plugin
+      description: openmediavault PhotoPrism plugin
+      extendeddescription: Photo management in a container.
+      maintainer: Example Maintainer <maintainer@example.org>
+      homepage: https://www.openmediavault.org
+      section: net
+      pluginsection: multimedia
+      pluginarchitecture:
+        - amd64
+        - arm64
+      architecture: all
+      priority: optional
+      size: 18904
+      installedsize: 18904
+      filename: pool/main/o/openmediavault-photoprism/openmediavault-photoprism_8.0.1_all.deb
+      depends: ""
+      suggests: ""
+      conflicts: ""
+      breaks: ""
+      predepends: ""
+      multiarch: ""
+      descriptionmd5: ""
+      md5sum: null
+      sha1: null
+      sha256: null
+      installed: false

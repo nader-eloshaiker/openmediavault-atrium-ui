@@ -1,0 +1,30 @@
+summary: Read from source (OMV 8.6.1), not captured
+x-omv-status: 200
+value:
+  - uuid: 00000000-0000-4000-8000-000000000030
+    id: authentication
+    enable: true
+  - uuid: 00000000-0000-4000-8000-000000000031
+    id: misc
+    enable: true
+  - uuid: 00000000-0000-4000-8000-000000000032
+    id: apt
+    enable: true
+  - uuid: 00000000-0000-4000-8000-000000000033
+    id: monitprocevents
+    enable: false
+  - uuid: 00000000-0000-4000-8000-000000000034
+    id: monitloadavg
+    enable: false
+  - uuid: 00000000-0000-4000-8000-000000000035
+    id: monitcpuusage
+    enable: false
+  - uuid: 00000000-0000-4000-8000-000000000036
+    id: monitmemoryusage
+    enable: false
+  - uuid: 00000000-0000-4000-8000-000000000037
+    id: monitfilesystems
+    enable: false
+  - uuid: 00000000-0000-4000-8000-000000000038
+    id: smartmontools
+    enable: false

@@ -1,0 +1,10 @@
+type: object
+description: The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend.
+required: [total, data]
+properties:
+  total:
+    type: integer
+  data:
+    type: array
+    items:
+      $ref: ./PowerScheduledJobStored.yaml

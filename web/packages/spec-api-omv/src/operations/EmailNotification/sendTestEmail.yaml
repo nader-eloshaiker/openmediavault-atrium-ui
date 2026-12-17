@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: emailNotificationSendTestEmail
+  tags:
+    - EmailNotification
+  summary: Send a test e-mail
+  description: >-
+    Send a test message to the notification addresses with the applied settings, and wait for the
+    mail system to take it. OMV refuses while the e-mail settings are pending, when notification
+    e-mail is off, and when the server, port, sender or first address is empty. Success means the
+    NAS handed the message on, not that it arrived. Changes no configuration. Returns null.
+  x-omv-rpc:
+    service: EmailNotification
+    method: sendTestEmail
+  x-omv-role: admin
+  x-omv-readonly: false
+  responses:
+    "200":
+      description: The method returns null.

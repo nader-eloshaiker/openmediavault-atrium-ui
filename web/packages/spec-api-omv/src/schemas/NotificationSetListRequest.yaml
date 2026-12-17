@@ -1,0 +1,20 @@
+type: array
+description: >-
+  Which notification events are on (rpc.notification.setList). OMV turns off every event the list
+  leaves out, so the interface sends every row Notification.getList returned, each with its UUID
+  (the placeholder for one never saved) and id as read.
+items:
+  type: object
+  required: [uuid, id, enable]
+  properties:
+    uuid:
+      $ref: ./ObjectUuid.yaml
+    id:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: "^[A-Za-z0-9_.-]+$"
+      description: The event's identifier as read. Stricter than OMV, which takes any text.
+    enable:
+      type: boolean
+  additionalProperties: false

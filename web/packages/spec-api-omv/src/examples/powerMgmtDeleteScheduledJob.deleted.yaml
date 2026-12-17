@@ -1,0 +1,19 @@
+summary: "Read from source (OMV 8.6.1), not captured: the weekly reboot"
+x-omv-status: 200
+value:
+  uuid: 00000000-0000-4000-8000-000000000021
+  enable: true
+  execution: exactly
+  sendemail: false
+  comment: Weekly restart
+  type: reboot
+  minute: "0"
+  everynminute: false
+  hour: "3"
+  everynhour: false
+  month: "*"
+  dayofmonth: "*"
+  everyndayofmonth: false
+  dayofweek: "7"
+  username: root
+  command: systemctl reboot

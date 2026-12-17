@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: perfStatsGet
+  tags:
+    - PerfStats
+  summary: Performance statistics setting
+  description: >-
+    Whether the system collects performance statistics, the data behind the graphs. Changes nothing.
+  x-omv-rpc:
+    service: PerfStats
+    method: get
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PerfStatsSettings.yaml
+          examples:
+            enabled:
+              $ref: ../../examples/perfStatsGet.enabled.yaml
+            disabled:
+              $ref: ../../examples/perfStatsGet.disabled.yaml

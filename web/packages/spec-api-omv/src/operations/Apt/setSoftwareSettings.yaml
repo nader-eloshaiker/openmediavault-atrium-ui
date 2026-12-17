@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptSetSoftwareSettings
+  tags:
+    - Apt
+  summary: Change the extra package sources
+  description: >-
+    Store whether pre-release and community-maintained updates are offered, and apply it at once:
+    OMV rewrites the package sources before it answers, and nothing is left pending. The lists of
+    available updates and plugins change only after the next Apt.update. Returns the stored
+    settings.
+  x-omv-rpc:
+    service: Apt
+    method: setSoftwareSettings
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-source:
+    datamodel: conf.system.apt.distribution
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/AptSetSoftwareSettingsRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/AptSoftwareSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/aptSetSoftwareSettings.saved.yaml
