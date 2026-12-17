@@ -5,7 +5,11 @@ import * as v from "valibot";
 export const CertificateMgmtCreateRequestSchema = v.strictObject({
   size: v.picklist([2048, 4096]),
   days: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(36500)),
-  c: v.pipe(v.string(), v.regex(new RegExp("^(?:[A-Z]{2})?$", "u"))),
+  c: v.pipe(
+    v.string(),
+    v.maxLength(2),
+    v.regex(new RegExp("^(?:[A-Z]{2})?$", "u")),
+  ),
   st: v.pipe(
     v.string(),
     v.maxLength(128),

@@ -258,5 +258,15 @@
     "where": "iptablesSetRules6 (Iptables.setRules6)",
     "message": "$[].protocol: its pattern differs from OMV's",
     "reason": "OMV's pattern ^(!?(tcp|udp|icmp|icmpv6))|all$ is anchored at one end only in each alternative, so it takes any text starting with a protocol name or ending in all. The contract takes exactly tcp, udp, icmp (IPv4) or icmpv6 (IPv6), or all, each optionally preceded by !, the values OMV's firewall script writes correctly; every such value also matches OMV's pattern."
+  },
+  {
+    "where": "powerMgmtSet (PowerMgmt.set)",
+    "message": "$: has a field standbymode that OMV's datamodel does not declare",
+    "reason": "rpc.powermgmt.set does not declare standbymode, but PowerMgmt::set writes $params['standbymode'] into conf.system.powermngmnt, and validation ignores keys a datamodel does not declare. Leaving it out stores no standby mode, so the contract requires it, as one of enumerateStandbyModes' values."
+  },
+  {
+    "where": "certificateMgmtCreate (CertificateMgmt.create)",
+    "message": "$: has a field comment that OMV's datamodel does not declare",
+    "reason": "rpc.certificatemgmt.create does not declare comment, but CertificateMgmt::create stores $params['comment'] with the new certificate, and validation ignores keys a datamodel does not declare. The contract declares it optional, as text."
   }
 ]

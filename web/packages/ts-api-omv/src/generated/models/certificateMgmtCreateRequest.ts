@@ -20,6 +20,7 @@ export interface CertificateMgmtCreateRequest {
   days: number;
   /**
      * The country, as a two-letter ISO 3166 code, or empty.
+     * @maxLength 2
      * @pattern ^(?:[A-Z]{2})?$
      */
   c: string;
