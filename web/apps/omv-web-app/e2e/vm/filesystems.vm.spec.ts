@@ -3,7 +3,7 @@
 // list, the data file system's page with its report read only on request, and Flow A's choices (the
 // system disk and the disk of the mounted file system never offered), left without confirming, so
 // nothing is created. A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel
-// name such as "sdd") AND Flow A itself offers that disk as an empty disk AND nothing is pending: it
+// name such as "vdd") AND Flow A itself offers that disk as an empty disk AND nothing is pending: it
 // creates EXT4 on it, mounts it through the checkpoint, unmounts it, and wipes the disk again, so the
 // disk ends empty and nothing is left pending. Otherwise that test is skipped with the reason.
 //
@@ -222,14 +222,14 @@ test.describe("file systems on the VM", () => {
     const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as vdd); nothing is created.",
     );
     test.setTimeout(420_000);
     const device = `/dev/${name}`;
     const seen = watch(page);
     await signIn(page, vm.admin);
     await page.goto("/ui/storage/filesystems/add");
-    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/sdd".
+    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/vdd".
     const empty = page
       .getByRole("group", { name: copy.addStorage.drives.empty })
       .getByRole("radio", { name: new RegExp(`, ${device}$`) });

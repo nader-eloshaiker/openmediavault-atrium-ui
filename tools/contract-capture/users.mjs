@@ -6,7 +6,7 @@
 // It also signs in as the test people (here, over SSH and SFTP, and to SMB from a client) to see
 // what each change does, and when. ERASES THE DISK IT IS GIVEN.
 //
-//   node tools/contract-capture/users.mjs --disk /dev/sdb --ssh <destination> \
+//   node tools/contract-capture/users.mjs --disk /dev/vdb --ssh <destination> \
 //     --key <private key file> [--smbclient <docker image>] [--many 300]
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
@@ -46,7 +46,7 @@ import {
 const GET_ALL = { start: 0, limit: null, sortfield: null, sortdir: null };
 const GET_ALL_SEARCH = { ...GET_ALL, search: null };
 const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
-const DISK = /^\/dev\/sd[b-z]$/;
+const DISK = /^\/dev\/(sd[b-z]|vd[b-f])$/;
 const SSH_DESTINATION = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const IMAGE = /^[a-z0-9][a-z0-9._/-]*(?::[A-Za-z0-9._-]+)?$/;
 // An account or group name this tool sends to a shell: OMV's own format, nothing else.
@@ -96,7 +96,7 @@ function args(argv) {
     out[flag.slice(2)] = value;
   }
   if (!DISK.test(String(out.disk))) {
-    throw new Error("--disk takes a whole-disk device file such as /dev/sdb");
+    throw new Error("--disk takes a whole-disk device file such as /dev/vdb");
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {
     throw new Error("--ssh takes an ssh destination such as omv8vm");

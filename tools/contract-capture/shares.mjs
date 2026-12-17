@@ -7,7 +7,7 @@
 // client, as the test people, to see what each access choice lets them do. ERASES THE THREE DISKS IT
 // IS GIVEN.
 //
-//   node tools/contract-capture/shares.mjs --ext4 /dev/sdd --btrfs /dev/sdb --zfs /dev/sdc \
+//   node tools/contract-capture/shares.mjs --ext4 /dev/vdd --btrfs /dev/vdb --zfs /dev/vdc \
 //     --ssh <destination> [--smbclient <docker image>]
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
@@ -44,7 +44,7 @@ import {
 const GET_ALL = { start: 0, limit: null, sortfield: null, sortdir: null };
 const GET_ALL_SEARCH = { ...GET_ALL, search: null };
 const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
-const DISK = /^\/dev\/sd[a-z]$/;
+const DISK = /^\/dev\/[sv]d[a-z]$/;
 const BY_ID = /^\/dev\/disk\/by-id\/[A-Za-z0-9._:+-]+$/;
 const SSH_DESTINATION = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const IMAGE = /^[a-z0-9][a-z0-9._/-]*(?::[A-Za-z0-9._-]+)?$/;
@@ -104,7 +104,7 @@ function args(argv) {
   const disks = [out.ext4, out.btrfs, out.zfs];
   if (!disks.every((d) => DISK.test(String(d))) || new Set(disks).size !== 3) {
     throw new Error(
-      "--ext4, --btrfs and --zfs take three different whole-disk device files such as /dev/sdd",
+      "--ext4, --btrfs and --zfs take three different whole-disk device files such as /dev/vdd",
     );
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {

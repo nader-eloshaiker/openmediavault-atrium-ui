@@ -7,7 +7,7 @@
 // the workgroup; the NAS's SSH keys. It also uses each service from a client, the VM itself or a
 // smbclient container on this computer, to see what each choice lets in. ERASES THE DISK IT IS GIVEN.
 //
-//   node tools/contract-capture/services.mjs --disk /dev/sdd --ssh <destination> \
+//   node tools/contract-capture/services.mjs --disk /dev/vdd --ssh <destination> \
 //     [--smbclient <docker image>]
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
@@ -51,7 +51,7 @@ const GET_ALL = { start: 0, limit: null, sortfield: null, sortdir: null };
 const GET_ALL_SEARCH = { ...GET_ALL, search: null };
 const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
 // Only the scratch disks of the test VM; never the system disk or the data disk.
-const DISK = /^\/dev\/sd[b-e]$/;
+const DISK = /^\/dev\/(sd[b-e]|vd[b-f])$/;
 const SSH_DESTINATION = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const IMAGE = /^[a-z0-9][a-z0-9._/-]*(?::[A-Za-z0-9._-]+)?$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -181,7 +181,9 @@ function args(argv) {
     out[flag.slice(2)] = value;
   }
   if (!DISK.test(String(out.disk))) {
-    throw new Error("--disk takes a scratch disk from /dev/sdb to /dev/sde");
+    throw new Error(
+      "--disk takes a scratch disk: /dev/vdb to /dev/vdf, or /dev/sdb to /dev/sde",
+    );
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {
     throw new Error("--ssh takes an ssh destination such as omv8vm");
@@ -2067,7 +2069,7 @@ async function main() {
         `after cleanup: NFS shares ${(await list("NFS", "getShareList")).length}; copy jobs ${(await list("Rsync", "getList")).length}; rsync server folders ${(await list("Rsyncd", "getModuleList")).length}; SMB shares ${(await list("SMB", "getShareList")).length}; SSH keys ${(await list("CertificateMgmt", "getSshList")).length}; key files in /etc/ssh ${await vmLine("ls /etc/ssh/openmediavault-* 2>/dev/null | wc -l")} (was ${vmBefore.sshKeyFiles})`,
       );
       fact(
-        `after cleanup: wipefs -n lines sdb sdc sdd sde: ${await vmLine("for d in sdb sdc sdd sde; do printf '%s ' $(wipefs -n /dev/$d | wc -l); done")}; /tmp/logfile* ${await vmLine("ls /tmp/logfile* 2>/dev/null | wc -l")}; known_hosts ${vmBefore.knownHosts === "absent" ? `absent as before: ${await vmLine(`test -e ${KNOWN_HOSTS} && echo no || echo yes`)}` : `restored: ${(await vmLine(`sha256sum ${KNOWN_HOSTS} | cut -d' ' -f1`)) === vmBefore.knownHosts}`}; rsync log ${await vmLine(`if test -e ${RSYNC_LOG}; then stat -c %s ${RSYNC_LOG}; else echo absent; fi`)} (was ${vmBefore.rsyncLog}); /export mounts ${await vmLine("findmnt -rn -o TARGET | grep -c '^/export' || true")}, entries ${await vmLine("ls -A /export 2>/dev/null | wc -l")}; ${MNT} ${await vmLine(`test -e ${MNT} && echo present || echo absent`)}`,
+        `after cleanup: wipefs -n lines per scratch disk: ${await vmLine("for d in /dev/vd[b-f] /dev/sd[b-e]; do if [ -b $d ]; then printf '%s:%s ' ${d#/dev/} $(wipefs -n $d | wc -l); fi; done")}; /tmp/logfile* ${await vmLine("ls /tmp/logfile* 2>/dev/null | wc -l")}; known_hosts ${vmBefore.knownHosts === "absent" ? `absent as before: ${await vmLine(`test -e ${KNOWN_HOSTS} && echo no || echo yes`)}` : `restored: ${(await vmLine(`sha256sum ${KNOWN_HOSTS} | cut -d' ' -f1`)) === vmBefore.knownHosts}`}; rsync log ${await vmLine(`if test -e ${RSYNC_LOG}; then stat -c %s ${RSYNC_LOG}; else echo absent; fi`)} (was ${vmBefore.rsyncLog}); /export mounts ${await vmLine("findmnt -rn -o TARGET | grep -c '^/export' || true")}, entries ${await vmLine("ls -A /export 2>/dev/null | wc -l")}; ${MNT} ${await vmLine(`test -e ${MNT} && echo present || echo absent`)}`,
       );
       fact(
         `after cleanup: /etc/exports as before ${(await vmLine("sha256sum /etc/exports | cut -d' ' -f1")) === vmBefore.exports}; the rsync cron file as before ${(await vmLine(`sha256sum ${CRON_FILE} 2>/dev/null | cut -d' ' -f1; true`)) === vmBefore.cronFile}; /etc/rsyncd.conf as before ${(await vmLine("sha256sum /etc/rsyncd.conf 2>/dev/null | cut -d' ' -f1; true")) === vmBefore.rsyncdConf}; rsync job scripts ${await vmLine("ls /var/lib/openmediavault/cron.d/ | grep -c '^rsync-' || true")}; recycle scripts ${await vmLine("ls /var/lib/openmediavault/cron.d/ | grep -c '^samba-recycle-' || true")}; home folders of test people ${await vmLine("ls -d /home/alex /home/robin 2>/dev/null | wc -l")}`,

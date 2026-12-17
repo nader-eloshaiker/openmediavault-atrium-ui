@@ -5,7 +5,7 @@
 // Windows and Mac and Linux sections and its delete section, nothing saved), and the add form's
 // questions, left without creating. The existing shared folder and its file system are never changed.
 //
-// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
+// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "vdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it and
 // hands over to "Add a shared folder", which makes a shared folder there with the test person given
 // Read/write and shares it with Windows and Mac computers (turning SMB on when it is off); its
@@ -311,7 +311,7 @@ test.describe("shares on the VM", () => {
     const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as vdd); nothing is created.",
     );
     test.setTimeout(900_000);
     const device = `/dev/${name}`;
@@ -326,7 +326,7 @@ test.describe("shares on the VM", () => {
 
     // A. Flow A on the scratch disk, then its handover to "Add a shared folder".
     await page.goto("/ui/storage/filesystems/add");
-    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/sdd".
+    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/vdd".
     const empty = page
       .getByRole("group", { name: copy.addStorage.drives.empty })
       .getByRole("radio", { name: new RegExp(`, ${device}$`) });

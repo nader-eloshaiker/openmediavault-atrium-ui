@@ -5,7 +5,7 @@
 // disk or the data disk, left without confirming, so nothing is created.
 //
 // The journeys run ONLY when ATRIUM_UI_VM_RAID_DISKS names four scratch disks (kernel names such as
-// "sdb,sdc,sdd,sde"), none of them sda or nvme0n1, AND nothing is pending, AND the create form offers
+// "vdb,vdc,vdd,vde"), none of them a system disk, AND nothing is pending, AND the create form offers
 // all four as empty disks. They erase those disks: a mirror with a file system (synchronise, refuse a
 // delete while mounted, add a spare and take it out, take a working disk out and add it back, check and
 // stop the check, unmount, delete); a stripe (its refusals) and a RAID10 and a RAID6 (their state while
@@ -46,7 +46,8 @@ test.use({
 });
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
-const NEVER = new Set(["sda", "nvme0n1"]);
+/** Never these: the test VM's system and seed disks (vda, vdg), and sda and nvme0n1. */
+const NEVER = new Set(["vda", "vdg", "sda", "nvme0n1"]);
 
 /** The four scratch disks, or why the journeys are skipped. */
 function scratchDisks(): { disks: string[] } | { skip: string } {
@@ -56,7 +57,7 @@ function scratchDisks(): { disks: string[] } | { skip: string } {
     .filter((n) => n !== "");
   if (names.length !== 4 || !names.every((n) => DISK_NAME.test(n))) {
     return {
-      skip: "ATRIUM_UI_VM_RAID_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
+      skip: "ATRIUM_UI_VM_RAID_DISKS does not name four disks (such as vdb,vdc,vdd,vde); nothing is created.",
     };
   }
   if (names.some((n) => NEVER.has(n)) || new Set(names).size !== 4) {
@@ -175,10 +176,10 @@ function say(template: string, values: Record<string, string | number>) {
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A drive card: its name is its size and kind, then its device ("8.0 GiB disk, /dev/sdb"). */
+/** A drive card: its name is its size and kind, then its device ("8.0 GiB disk, /dev/vdb"). */
 const driveName = (device: string) => new RegExp(`, ${escaped(device)}$`);
 
-/** "sdb" for "/dev/sdb", as the forms' buttons and dialog titles say it. */
+/** "vdb" for "/dev/vdb", as the forms' buttons and dialog titles say it. */
 const short = (device: string) => device.replace("/dev/", "");
 
 type Level = keyof typeof copy.raidCreate.levels;
@@ -385,9 +386,9 @@ test.describe("RAID on the VM", () => {
       preflight.or(form).or(page.getByText(copy.raidCreate.notEnough)),
     ).toBeVisible({ timeout: 60_000 });
     if (await form.isVisible()) {
-      for (const never of ["/dev/sda", "/dev/nvme0n1"]) {
+      for (const never of NEVER) {
         await expect(
-          page.getByRole("checkbox", { name: driveName(never) }),
+          page.getByRole("checkbox", { name: driveName(`/dev/${never}`) }),
         ).toHaveCount(0);
       }
     }
