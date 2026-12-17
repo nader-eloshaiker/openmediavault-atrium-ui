@@ -129,7 +129,7 @@
       "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
       "restartLink": "Restart from the classic interface",
       "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
-      "clockLink": "Check Date and time in the classic interface",
+      "clockLink": "Check Date and time",
       "fsFull": "Delete or move files to make space.",
       "fsMissing": "Check that its disk is connected. Computers cannot open its shared folders until then.",
       "fsWarning": "It is {{percent}} full and has reached its warning level of {{threshold}}.",
@@ -8541,5 +8541,57 @@
     "pending": "Not applied yet",
     "blocked": "Blocked",
     "noWay": "No way in"
+  },
+  "system": {
+    "time": {
+      "title": "Date and time",
+      "about": "The clock and time zone of the NAS. Logs, schedules and file times use them. With time servers, the NAS keeps its clock correct by itself.",
+      "loading": "Reading the date and time settings…",
+      "loadFailed": "Cannot read the date and time settings.",
+      "answer": {
+        "synced_one": "Set from {{count}} time server",
+        "synced_other": "Set from {{count}} time servers",
+        "manual": "Not set from time servers"
+      },
+      "zone": "Time zone",
+      "zoneAbout": "The times of the NAS, in logs and in schedules, follow this zone. Type the name of a place to find it.",
+      "region": {
+        "other": "Other",
+        "etc": "UTC and fixed offsets"
+      },
+      "ntp": "Use time servers",
+      "ntpAbout": "The NAS sets its clock from these servers over NTP and keeps it correct. Without them, the clock is set by hand in the classic interface.",
+      "manualWarn": "The clock is not set from time servers, so it can drift.",
+      "servers": "Time servers",
+      "serversHint": "Names or addresses, separated by commas.",
+      "clients": "Gives the time to",
+      "clientsAbout": "Computers that may ask this NAS for the time over NTP: addresses, networks such as 192.0.2.0/24, or names, separated by commas. Empty: none.",
+      "clientsNone": "None",
+      "problem": {
+        "serversNeeded": "Write at least one time server, or turn time servers off.",
+        "serverBad": "“{{entry}}” is not the name or address of a time server.",
+        "clientBad": "“{{entry}}” is not an address, a network or a name."
+      },
+      "save": {
+        "step": "Save the date and time settings",
+        "zone": "the time zone changed",
+        "ntpOn": "time servers turned on",
+        "ntpOff": "time servers turned off",
+        "servers": "the time servers changed",
+        "clients": "the computers that get the time changed",
+        "zoneCut": "After you apply, times in logs and schedules follow the new time zone.",
+        "ntpOffCut": "After you apply, the NAS stops setting its clock from time servers, and its clock can drift."
+      },
+      "picture": {
+        "servers": "Time servers",
+        "nas": "NAS",
+        "time": "Time",
+        "off": "Off",
+        "more": "{{first}} and {{count}} more",
+        "labelOn": "{{nas}} sets its clock from time servers.",
+        "labelOff": "{{nas}} does not use time servers."
+      },
+      "classicLink": "Date and time in the classic interface"
+    }
   }
 }

@@ -227,6 +227,10 @@ export {
   type SystemRebootFormValues,
 } from "./systemReboot.ts";
 export {
+  SystemSetTimeSettingsRequestSchema,
+  type SystemSetTimeSettingsFormValues,
+} from "./systemSetTimeSettings.ts";
+export {
   SystemShutdownRequestSchema,
   type SystemShutdownFormValues,
 } from "./systemShutdown.ts";

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemGetTimeZoneList
+  tags:
+    - System
+  summary: The time zones to choose from
+  description: >-
+    Every time zone name PHP knows, deprecated ones included, in natural order (read from source,
+    OMV 8.x). setTimeSettings refuses any other name.
+  x-omv-rpc:
+    service: System
+    method: getTimeZoneList
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TimeZoneList.yaml
+          examples:
+            some:
+              $ref: ../../examples/systemGetTimeZoneList.some.yaml

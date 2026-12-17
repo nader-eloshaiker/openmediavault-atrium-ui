@@ -1485,14 +1485,14 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - After sign-in, the interface goes there only if the route tree knows it as one of its own pages: an in-app path with no scheme or host, not the unknown-path page, not sign-in, and for a classic-only page an entry of the menu's table (`session/ownPage.ts`). Anything else opens the start page.
 - UI-3 in `docs/05-security.md` states the exception; `docs/08-test-and-verification.md` lists its test.
 
-## 2026-12-17 — The System area's methods cleared (owner)
+## 2026-12-17 — The next stage: the System area (owner)
 
-**Question.** Is any of the System area's new contract methods on the private review list: `WebGui.setSettings`; `PowerMgmt.get`, `set`, `enumerateStandbyModes`, `getScheduleList`, `getScheduledJob`, `setScheduledJob`, `deleteScheduledJob`; `System.getCpuGovernors`, `reboot`, `shutdown`, `standby`, `noop`; `PerfStats.get`, `set`; `EmailNotification.set`, `sendTestEmail`; `Notification.getList`, `setList`; `CertificateMgmt.getList`, `getDetail`, `create`, `set`, `delete`, `getSsh`, `createSsh`, `setSsh`, `deleteSsh`; `Apt.enumerateUpgraded`, `update`, `upgrade`, `getChangeLog`, `getSoftwareSettings`, `setSoftwareSettings`, `getUpdatesSettings`, `setUpdatesSettings`; `Plugin.getList`, `install`, `remove`?
+**Question.** The owner said "lets move to the next stage". The plan's domain order puts System next. Its new backend methods must first be checked against the owner's private review list (`EXCLUDED.md`). Are any of them on it?
 
-**Answer (owner).** None. Go ahead.
+**Answer (owner).** "None: go ahead", for every method listed in `docs/design/redesign-system.md` section 11.
 
 **Decision.**
 
-- The methods above are in the contract, read from source (OMV 8.6.1) and not yet captured. `System.getTimeZoneList` and `System.setTimeSettings` come on their own branch.
-- Not used, with the reason in `EXCLUDED.md`: the two uploads, `Apt.install`, `System.setDate`, `CertificateMgmt.copySshId`, `PowerMgmt.executeScheduledJob`, `System.suspend` and `System.hibernate`.
-- `EmailNotification.get` now reports whether an SMTP password is stored (`x-omv-presence`) in place of removing the field, as the proxy passwords do; `EmailNotification.set` and every certificate reply that carries a private key have it removed (`x-omv-omit`).
+- The System area is built page by page on the owner's standing go-ahead (2026-12-13), one pull request each: Date and time, Monitoring, Web interface, Power, Notifications, Certificates, Updates, Plugins. The design is `docs/design/redesign-system.md`.
+- Left out: package uploads, `Apt.install`, `System.setDate`, `CertificateMgmt.copySshId` and running a power job now. Scheduled tasks stays classic until the owner decides (2026-11-24).
+- Secrets in replies (the mail password, private keys) are omitted in the transport, as the network passwords are. The mail password is typed again to save, as the proxy's.

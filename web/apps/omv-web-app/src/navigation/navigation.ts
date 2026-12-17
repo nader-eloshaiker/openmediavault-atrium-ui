@@ -52,6 +52,7 @@ export interface NavPage {
 
 /** The routes of the pages built in this interface, more specific than `/$group/$item`. */
 export type BuiltRoute =
+  | "/system/date-time"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -92,6 +93,7 @@ export const NAV_PAGES = [
     item: "date-time",
     labelKey: "nav.items.system.date-time",
     classic: "/#/system/date-time",
+    route: "/system/date-time",
     roles: ADMIN,
   },
   {

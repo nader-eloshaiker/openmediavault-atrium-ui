@@ -470,6 +470,28 @@ export const OPERATIONS = {
       $ref: "TimeSettings",
     },
   },
+  "/rpc/System/getTimeZoneList": {
+    operationId: "systemGetTimeZoneList",
+    service: "System",
+    method: "getTimeZoneList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "TimeZoneList",
+    },
+  },
+  "/rpc/System/setTimeSettings": {
+    operationId: "systemSetTimeSettings",
+    service: "System",
+    method: "setTimeSettings",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "StoredTimeSettings",
+    },
+  },
   "/rpc/EmailNotification/get": {
     operationId: "emailNotificationGet",
     service: "EmailNotification",
@@ -6464,6 +6486,30 @@ export const SCHEMAS: SchemaTable = {
       },
     },
   },
+  StoredTimeSettings: {
+    type: "object",
+    required: ["timezone", "ntp"],
+    properties: {
+      timezone: {
+        type: "string",
+      },
+      ntp: {
+        type: "object",
+        required: ["enable", "timeservers", "clients"],
+        properties: {
+          enable: {
+            type: "boolean",
+          },
+          timeservers: {
+            type: "string",
+          },
+          clients: {
+            type: "string",
+          },
+        },
+      },
+    },
+  },
   SystemCpuGovernorList: {
     type: "array",
     items: {
@@ -6594,6 +6640,12 @@ export const SCHEMAS: SchemaTable = {
       ntpclients: {
         type: "string",
       },
+    },
+  },
+  TimeZoneList: {
+    type: "array",
+    items: {
+      type: "string",
     },
   },
   TopInfo: {

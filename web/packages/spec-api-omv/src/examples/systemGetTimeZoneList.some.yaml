@@ -1,0 +1,12 @@
+summary: "Read from source (OMV 8.x), not captured; a few of the names"
+x-omv-status: 200
+value:
+  - Africa/Abidjan
+  - America/New_York
+  - America/Sao_Paulo
+  - Asia/Tokyo
+  - Australia/Sydney
+  - Etc/UTC
+  - Europe/Berlin
+  - Europe/London
+  - Pacific/Auckland

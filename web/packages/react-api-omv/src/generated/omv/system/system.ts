@@ -4,12 +4,15 @@
  */
 import type {
   RpcErrorDetail,
+  StoredTimeSettings,
   SystemCpuGovernorList,
   SystemGetTopInfoRequest,
   SystemInformation,
   SystemNoopReply,
   SystemPowerActionRequest,
+  SystemSetTimeSettingsRequest,
   TimeSettings,
+  TimeZoneList,
   TopInfo,
 } from "@atrium-ui/ts-api-omv";
 
@@ -386,6 +389,272 @@ export function useSystemGetTimeSettings<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
+ * @summary The time zones to choose from
+ */
+export const systemGetTimeZoneList = (
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<TimeZoneList>(
+    { url: `/rpc/System/getTimeZoneList`, method: "POST", signal },
+    options,
+  );
+};
+
+export const getSystemGetTimeZoneListQueryKey = () => {
+  return ["POST", `/rpc/System/getTimeZoneList`] as const;
+};
+
+export const getSystemGetTimeZoneListQueryOptions = <
+  TData = Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSystemGetTimeZoneListQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>
+  > = ({ signal }) => systemGetTimeZoneList(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SystemGetTimeZoneListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof systemGetTimeZoneList>>
+>;
+export type SystemGetTimeZoneListQueryError = ErrorType<unknown>;
+
+/**
+ * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
+ * @summary The time zones to choose from
+ */
+export function useSystemGetTimeZoneList<
+  TData = Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetTimeZoneList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
+ * @summary The time zones to choose from
+ */
+export function useSystemGetTimeZoneList<
+  TData = Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetTimeZoneList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
+ * @summary The time zones to choose from
+ */
+export function useSystemGetTimeZoneList<
+  TData = Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
+ * @summary The time zones to choose from
+ */
+export function useSystemGetTimeZoneList<
+  TData = Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSystemGetTimeZoneListQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Store the time zone and whether, and from which servers, the clock is set. Nothing changes on the system until the pending changes are applied; it marks timezone, chrony and cron dirty (read from source, OMV 8.x). OMV refuses a time zone that getTimeZoneList does not list ("Invalid time zone"). Returns the stored object, in its stored shape (the time server settings under `ntp`), which is not the shape getTimeSettings returns.
+ * @summary Change the time zone and the time servers
+ */
+export const systemSetTimeSettings = (
+  systemSetTimeSettingsRequest: BodyType<SystemSetTimeSettingsRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<StoredTimeSettings>(
+    {
+      url: `/rpc/System/setTimeSettings`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: systemSetTimeSettingsRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getSystemSetTimeSettingsMutationKey = () =>
+  ["systemSetTimeSettings"] as const;
+
+export const getSystemSetTimeSettingsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof systemSetTimeSettings>>,
+    TError,
+    SystemSetTimeSettingsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof systemSetTimeSettings>>,
+  TError,
+  SystemSetTimeSettingsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSystemSetTimeSettingsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof systemSetTimeSettings>>,
+    SystemSetTimeSettingsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return systemSetTimeSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SystemSetTimeSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof systemSetTimeSettings>>
+>;
+export type SystemSetTimeSettingsMutationBody =
+  BodyType<SystemSetTimeSettingsRequest>;
+export type SystemSetTimeSettingsMutationError = ErrorType<unknown>;
+export type SystemSetTimeSettingsMutationVariables = {
+  data: BodyType<SystemSetTimeSettingsRequest>;
+};
+
+/**
+ * Store the time zone and whether, and from which servers, the clock is set. Nothing changes on the system until the pending changes are applied; it marks timezone, chrony and cron dirty (read from source, OMV 8.x). OMV refuses a time zone that getTimeZoneList does not list ("Invalid time zone"). Returns the stored object, in its stored shape (the time server settings under `ntp`), which is not the shape getTimeSettings returns.
+ * @summary Change the time zone and the time servers
+ */
+export const useSystemSetTimeSettings = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof systemSetTimeSettings>>,
+      TError,
+      SystemSetTimeSettingsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof systemSetTimeSettings>>,
+  TError,
+  SystemSetTimeSettingsMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSystemSetTimeSettingsMutationOptions(options),
+    queryClient,
+  );
+};
 /**
  * The system's load, memory and processes, as top reports them at one moment. The server runs top for about a second for each call.
  * @summary Processes

@@ -2347,6 +2347,83 @@
         }
       }
     },
+    "/rpc/System/getTimeZoneList": {
+      "post": {
+        "operationId": "systemGetTimeZoneList",
+        "tags": ["System"],
+        "summary": "The time zones to choose from",
+        "description": "Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "getTimeZoneList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeZoneList"
+                },
+                "examples": {
+                  "some": {
+                    "$ref": "#/components/examples/systemGetTimeZoneList.some"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/System/setTimeSettings": {
+      "post": {
+        "operationId": "systemSetTimeSettings",
+        "tags": ["System"],
+        "summary": "Change the time zone and the time servers",
+        "description": "Store the time zone and whether, and from which servers, the clock is set. Nothing changes on the system until the pending changes are applied; it marks timezone, chrony and cron dirty (read from source, OMV 8.x). OMV refuses a time zone that getTimeZoneList does not list (\"Invalid time zone\"). Returns the stored object, in its stored shape (the time server settings under `ntp`), which is not the shape getTimeSettings returns.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "setTimeSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.system.settimesettings",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemSetTimeSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredTimeSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/systemSetTimeSettings.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/rpc/EmailNotification/get": {
       "post": {
         "operationId": "emailNotificationGet",
@@ -11714,6 +11791,63 @@
           "ntpclients": {
             "type": "string",
             "description": "The networks allowed to use this system as a time server, as OMV stores them."
+          }
+        }
+      },
+      "TimeZoneList": {
+        "type": "array",
+        "description": "Time zone names, such as \"Europe/Berlin\" or \"Etc/UTC\".",
+        "items": {
+          "type": "string"
+        }
+      },
+      "SystemSetTimeSettingsRequest": {
+        "type": "object",
+        "description": "The time settings to store (rpc.system.settimesettings). Stricter than OMV: `ntpclients` is required, because OMV's code reads it whether or not it is sent; send \"\" for none.",
+        "required": ["timezone", "ntpenable", "ntptimeservers", "ntpclients"],
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "description": "A name from getTimeZoneList.",
+            "minLength": 1
+          },
+          "ntpenable": {
+            "type": "boolean",
+            "description": "Whether the clock is set from time servers."
+          },
+          "ntptimeservers": {
+            "type": "string",
+            "description": "The time servers, separated by commas."
+          },
+          "ntpclients": {
+            "type": "string",
+            "description": "Addresses, networks in CIDR notation or host names that may ask this NAS for the time, separated by commas; \"\" for none."
+          }
+        },
+        "additionalProperties": false
+      },
+      "StoredTimeSettings": {
+        "type": "object",
+        "description": "The time settings as OMV stores them (conf.system.time).",
+        "required": ["timezone", "ntp"],
+        "properties": {
+          "timezone": {
+            "type": "string"
+          },
+          "ntp": {
+            "type": "object",
+            "required": ["enable", "timeservers", "clients"],
+            "properties": {
+              "enable": {
+                "type": "boolean"
+              },
+              "timeservers": {
+                "type": "string"
+              },
+              "clients": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -22390,6 +22524,33 @@
           "ntpenable": true,
           "ntptimeservers": "pool.ntp.org",
           "ntpclients": ""
+        }
+      },
+      "systemGetTimeZoneList.some": {
+        "summary": "Read from source (OMV 8.x), not captured; a few of the names",
+        "x-omv-status": 200,
+        "value": [
+          "Africa/Abidjan",
+          "America/New_York",
+          "America/Sao_Paulo",
+          "Asia/Tokyo",
+          "Australia/Sydney",
+          "Etc/UTC",
+          "Europe/Berlin",
+          "Europe/London",
+          "Pacific/Auckland"
+        ]
+      },
+      "systemSetTimeSettings.saved": {
+        "summary": "Read from source (OMV 8.x), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "timezone": "Europe/Berlin",
+          "ntp": {
+            "enable": true,
+            "timeservers": "pool.ntp.org",
+            "clients": ""
+          }
         }
       },
       "emailNotificationGet.notConfigured": {
