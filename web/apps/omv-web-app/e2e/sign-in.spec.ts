@@ -53,6 +53,27 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   expect(rpc.calls).toContain("Session.logout");
 });
 
+test("signed out, a page asked for opens after sign-in; an unknown one opens the dashboard (UI-3)", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/network/interfaces");
+  await expect(page).toHaveURL(/\/ui\/sign-in$/);
+  await signIn(page, "example-admin");
+  await expect(page).toHaveURL(/\/ui\/network\/interfaces$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
+  ).toBeVisible();
+
+  // A new visit to an address that is not one of the interface's pages: the start page.
+  await signOut(page);
+  await page.goto("/ui/no/such/page");
+  await expect(page).toHaveURL(/\/ui\/sign-in$/);
+  await signIn(page, "example-admin");
+  await expectDashboard(page);
+});
+
 test("signed out, a user with a one-time code signs in and out", async ({
   page,
   rpc,

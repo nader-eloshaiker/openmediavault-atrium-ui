@@ -1472,3 +1472,15 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - **The disk names changed.** The system disk is `vda`; the five blank data disks (8 GiB each) are `vdb` to `vdf`, with the `/dev/disk/by-id/` names `virtio-omv8-data1` to `virtio-omv8-data5`. `vdg` is Lima's read-only seed disk; never use it. Before, the data disks were `sda` to `sde` and the system disk `nvme0n1`.
 - **Not installed**: openmediavault-md, openmediavault-zfs and this plugin's package, as before.
 - **Found on the way**: OMV 8.9.1's first database fill fails when a netplan file has `nameservers:` (its `40netplan.sh` sets a property the interface model does not have); the template avoids it. The `openmediavault` package removes cloud-init; the template keeps Lima's boot script running without it. OMV ignores the power button by default, so `limactl stop` ended the VM by force and lost unwritten data; the build sets the power button to shut down (the one change from a stock install), and the scripts fail on a forced stop. Debian 13's `nfsdcld` spins once the NFS server stops; a drop-in stops it with the server.
+
+## 2026-12-17 — Sign-in returns to the page asked for (owner)
+
+**Question.** UI-3 said sign-in never goes to the address the user asked for (no `returnUrl`), so a bookmark or a typed address always opened the dashboard after sign-in. The owner reported it as a fault. May UI-3 allow the page asked for, held in memory only and landed on only if it is one of the interface's own pages?
+
+**Answer (owner).** Yes, as described.
+
+**Decision.**
+
+- While signed out, the guard of the signed-in routes holds the page asked for in the session's memory (the same place that already held the page a session ended on). Never in the URL or browser storage.
+- After sign-in, the interface goes there only if the route tree knows it as one of its own pages: an in-app path with no scheme or host, not the unknown-path page, not sign-in, and for a classic-only page an entry of the menu's table (`session/ownPage.ts`). Anything else opens the start page.
+- UI-3 in `docs/05-security.md` states the exception; `docs/08-test-and-verification.md` lists its test.

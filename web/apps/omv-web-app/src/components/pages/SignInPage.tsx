@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Sign-in: the password form, then, if the server asks for one, the second-factor step for its
-// `kind`. After sign-in the app goes to a fixed route, or back to the route held in memory when the
-// session ended (UI-3). Between Session.login and Session.verify nothing else is sent (A10).
+// `kind`. After sign-in the app goes to the start page, or to the page held in memory (the one the
+// session ended on, or the one asked for while signed out) if it is one of its own (UI-3). Between Session.login and Session.verify nothing else is sent (A10).
 import type {
   SessionAuthenticated,
   SessionLoginReply,
 } from "@atrium-ui/react-api-omv/generated";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
+import { isOwnPage } from "../../session/ownPage.ts";
 import { useSession, useSessionStore } from "../../session/sessionContext.ts";
 import { landingAfterSignIn } from "../../session/sessionStore.ts";
 import { SignInForm } from "../organisms/SignInForm.tsx";
@@ -18,9 +19,12 @@ export function SignInPage() {
   const session = useSession();
   const store = useSessionStore();
   const navigate = useNavigate();
+  const router = useRouter();
 
   const signedIn = (reply: SessionAuthenticated) => {
-    const landing = landingAfterSignIn(store.getState());
+    const landing = landingAfterSignIn(store.getState(), (href) =>
+      isOwnPage(router, href),
+    );
     store.dispatch({
       type: "signedIn",
       username: reply.username,
