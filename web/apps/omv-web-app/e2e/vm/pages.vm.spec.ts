@@ -11,7 +11,7 @@
 // nothing is pending before it starts: it never applies a change it did not make.
 import type { Locator, Page } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { openNavGroup } from "../support/shell.ts";
+import { expectDashboard, openNavGroup } from "../support/shell.ts";
 import { expect, target, test, type RpcLog } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -22,8 +22,6 @@ test.skip(
 
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: copy.app.navigation });
-const dashboard = (page: Page) =>
-  page.getByRole("heading", { level: 1, name: copy.dashboard.title });
 const band = (page: Page) =>
   page.getByRole("region", { name: copy.pending.label });
 
@@ -32,7 +30,7 @@ async function signIn(page: Page, account: Account) {
   await page.getByLabel(copy.signIn.username).fill(account.username);
   await page.getByLabel(copy.signIn.password).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(dashboard(page)).toBeVisible();
+  await expectDashboard(page);
 }
 
 async function signOut(page: Page, rpcLog: RpcLog) {

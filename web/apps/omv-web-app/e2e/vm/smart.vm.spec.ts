@@ -8,6 +8,7 @@
 // Account names, the host name and addresses come from the env file or the VM and are never printed.
 import type { Page, Request } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
+import { expectDashboard } from "../support/shell.ts";
 import { expect, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -116,9 +117,7 @@ async function signIn(page: Page, account: Account) {
   await page.getByLabel(copy.signIn.username).fill(account.username);
   await page.getByLabel(copy.signIn.password).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
 }
 
 function field(value: unknown, key: string): unknown {

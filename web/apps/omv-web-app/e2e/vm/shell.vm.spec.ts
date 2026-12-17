@@ -10,6 +10,7 @@
 import type { Locator, Page } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { breakThePolicy, CANARY_VIOLATIONS } from "../support/observer.ts";
+import { expectDashboard } from "../support/shell.ts";
 import { readSnippet } from "../support/snippetServer.ts";
 import { freshTotp } from "./support/totp.ts";
 import { expect, target, test, type RpcLog } from "./support/vmFixtures.ts";
@@ -31,8 +32,6 @@ const CLASSIC_ONLY = copy.nav.items.system.cron;
 
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: copy.app.navigation });
-const dashboard = (page: Page) =>
-  page.getByRole("heading", { name: copy.dashboard.title });
 const userMenuButton = (page: Page) =>
   page.getByRole("button", { name: ACCOUNT });
 const tasksButton = (page: Page) =>
@@ -78,7 +77,7 @@ async function signOut(page: Page, rpcLog: RpcLog) {
 
 /** The shell for `role`: the top bar with the server's host name, and the menu for that role. */
 async function expectShell(page: Page, rpcLog: RpcLog, role: Role) {
-  await expect(dashboard(page)).toBeVisible();
+  await expectDashboard(page);
   const hostname = stringField(
     await rpcLog.reply("System.getInformation"),
     "hostname",
@@ -158,7 +157,7 @@ async function signInWithCode(
   await expect(code).toBeFocused();
   await code.fill(freshTotp(account.totpSecret));
   await page.getByRole("button", { name: copy.totp.submit }).click();
-  await expect(dashboard(page)).toBeVisible();
+  await expectDashboard(page);
   expect(rpcLog.between("Session.login", "Session.verify")).toEqual([]);
 }
 
@@ -225,7 +224,7 @@ test.describe("an administrator without a second factor", () => {
 
     // A fresh load of the shell: the skip link is the first stop, and shows when focused.
     await page.reload();
-    await expect(dashboard(page)).toBeVisible();
+    await expectDashboard(page);
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: copy.app.skipToMain });
     await expect(skip).toBeFocused();
@@ -419,7 +418,7 @@ test.describe("the idle warning", () => {
     test.setTimeout(6 * 60_000);
     await page.goto("/ui/");
     await signIn(page, vm.admin);
-    await expect(dashboard(page)).toBeVisible();
+    await expectDashboard(page);
     const signedInAt = Date.now();
     const settings = await rpcLog.reply("WebGui.getAutoLogoutSettings");
     const timeout: unknown =
@@ -455,7 +454,7 @@ test.describe("the idle warning", () => {
       Math.max(0, signedInAt + timeoutMs + 10_000 - Date.now()),
     );
     await page.reload();
-    await expect(dashboard(page)).toBeVisible();
+    await expectDashboard(page);
     await expect(page.getByLabel(copy.signIn.username)).toHaveCount(0);
     await signOut(page, rpcLog);
   });

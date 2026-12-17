@@ -30,6 +30,7 @@
 import type { Browser, Locator, Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
+import { expectDashboard } from "../support/shell.ts";
 import { expect, target, test } from "./support/vmFixtures.ts";
 import type { Account, VmTarget } from "./support/vmTarget.ts";
 
@@ -180,9 +181,7 @@ async function signIn(page: Page, account: Account) {
   await page.getByLabel(copy.signIn.username).fill(account.username);
   await page.getByLabel(copy.signIn.password).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
 }
 
 /** A page of its own, for beforeAll and afterAll (the test fixtures are not available there). */

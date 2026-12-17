@@ -8,6 +8,9 @@
 //   passwords and codes.
 // - `observed` (per test, automatic): the shared violation observer (../../support/observer.ts),
 //   with only the console errors listed in VM_ALLOWANCES let through.
+// - `storageState`: the browser starts as one that has seen the dashboard's first visit, as in the
+//   mocked suite (../../support/fixtures.ts). Each test gets a new browser, so without it every
+//   sign-in lands on the welcome, whose h1 is the host name and not "Dashboard".
 import { test as base, expect, type Page } from "@playwright/test";
 import {
   COOP_IGNORED_OVER_HTTP,
@@ -120,6 +123,25 @@ interface TestFixtures {
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  // What the welcome's preference store writes once it has been seen (src/stores/useWelcomeStore.ts,
+  // WELCOME_STORAGE_KEY), set before the page loads.
+  storageState: async ({ vm }, provide) => {
+    await provide({
+      cookies: [],
+      origins: [
+        {
+          origin: vm.origin,
+          localStorage: [
+            {
+              name: "atrium-ui.seen.dashboard-welcome",
+              value: JSON.stringify({ state: { seen: true }, version: 1 }),
+            },
+          ],
+        },
+      ],
+    });
+  },
+
   vm: [
     async ({ browserName: _browser }, provide) => {
       if (target === null) {
