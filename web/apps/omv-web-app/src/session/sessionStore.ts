@@ -8,7 +8,12 @@
 import type { Role } from "@atrium-ui/react-api-omv/generated";
 
 /** Why the sign-in form is showing, when there is something to say. */
-export type SignInNotice = "ended" | "signedOut" | "challengeExpired";
+export type SignInNotice =
+  | "ended"
+  /** The session ended because the NAS restarted from System > Power. */
+  | "restarted"
+  | "signedOut"
+  | "challengeExpired";
 
 export type SessionState =
   | {
@@ -42,8 +47,11 @@ export type SessionEvent =
   | { type: "challengeAbandoned" }
   /** The server no longer holds the pending login (401 from Session.verify). */
   | { type: "challengeExpired" }
-  /** The session ended on the server (a 401) while the user was on `resume`. */
-  | { type: "ended"; resume: string }
+  /**
+   * The session ended on the server (a 401) while the user was on `resume`; `restarted` when this
+   * page session had asked the NAS to restart.
+   */
+  | { type: "ended"; resume: string; restarted?: boolean }
   /** Signed out, the user asked for the page `resume` (an address typed, a bookmark, a link). */
   | { type: "requested"; resume: string }
   | { type: "signedOut" };
@@ -91,7 +99,11 @@ export function sessionReducer(
       // Only a session the interface believed in can end. A 401 while signed out (the first read
       // after a reload, or a pending login being discarded) says nothing new.
       return state.status === "signedIn"
-        ? { status: "signedOut", notice: "ended", resume: event.resume }
+        ? {
+            status: "signedOut",
+            notice: event.restarted === true ? "restarted" : "ended",
+            resume: event.resume,
+          }
         : state;
     case "requested":
       // The latest page asked for wins; during the code step nothing changes.

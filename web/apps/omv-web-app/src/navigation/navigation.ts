@@ -54,6 +54,7 @@ export interface NavPage {
 export type BuiltRoute =
   | "/system/workbench"
   | "/system/date-time"
+  | "/system/powermgmt"
   | "/system/monitoring"
   | "/network/general"
   | "/network/interfaces"
@@ -111,6 +112,7 @@ export const NAV_PAGES = [
     item: "powermgmt",
     labelKey: "nav.items.system.powermgmt",
     classic: "/#/system/powermgmt",
+    route: "/system/powermgmt",
     roles: ADMIN,
   },
   {
@@ -478,6 +480,7 @@ export const CLASSIC = {
   systemInformation: "/#/diagnostics/system-information",
   updates: "/#/system/updatemgmt/updates",
   dateTime: "/#/system/date-time",
+  power: "/#/system/powermgmt",
   performanceStatistics: "/#/diagnostics/performance-statistics",
   notifications: "/#/system/notification/settings",
   networkGeneral: "/#/network/general",

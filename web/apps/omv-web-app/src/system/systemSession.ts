@@ -11,6 +11,11 @@ export const TIME_MODULES = ["timezone", "chrony"] as const;
 /** The modules a monitoring save marks pending (read from source). */
 export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
 
+/**
+ * The modules a power save marks pending (read from source): the settings mark cpupower,
+ * systemd-logind and cron, a scheduled job cron.
+ */
+export const POWER_MODULES = ["cpupower", "systemd-logind", "cron"] as const;
 /** The modules a web interface save marks pending ("webserver" is nginx's alias; read from source). */
 export const WEB_MODULES = ["nginx", "monit"] as const;
 
@@ -19,6 +24,13 @@ export interface SystemSessionState {
   timeSaved: boolean;
   /** This session turned performance statistics on or off, and no apply or undo has run since. */
   perfstatsSaved: boolean;
+  /** This session saved power settings or scheduled jobs, and no apply or undo has run since. */
+  powerSaved: boolean;
+  /**
+   * This session asked the NAS to restart and is waiting for it: the sign-in that follows says the
+   * NAS restarted (app.ts). Emptied with the session, like the rest.
+   */
+  restarting: boolean;
   /** This session saved the web interface settings, and no apply or undo has run since. */
   webSaved: boolean;
 }
@@ -26,6 +38,8 @@ export interface SystemSessionState {
 export const systemSession = createMemoryStore<SystemSessionState>({
   timeSaved: false,
   perfstatsSaved: false,
+  powerSaved: false,
+  restarting: false,
   webSaved: false,
 });
 
@@ -62,6 +76,27 @@ export const perfStatsPending = (
 ): boolean =>
   state.perfstatsSaved && PERFSTATS_MODULES.some((m) => pending.includes(m));
 
+const powerMarks = savedMarks.track(POWER_MODULES, () =>
+  systemSession.set((s) => (s.powerSaved ? { powerSaved: false } : {})),
+);
+
+/** Power settings or scheduled jobs were saved. */
+export const recordPowerSaved = (): void => {
+  powerMarks.saved();
+  systemSession.set((s) => (s.powerSaved ? {} : { powerSaved: true }));
+};
+
+/** The pending mark beside the Power status. */
+export const powerPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.powerSaved && POWER_MODULES.some((m) => pending.includes(m));
+
+/** The NAS was asked to restart: the next sign-in says it restarted. */
+export const recordRestarting = (): void => {
+  systemSession.set({ restarting: true });
+};
 const webMarks = savedMarks.track(WEB_MODULES, () =>
   systemSession.set((s) => (s.webSaved ? { webSaved: false } : {})),
 );

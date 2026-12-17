@@ -5,10 +5,15 @@
 import {
   useCertificateMgmtGetList,
   usePerfStatsGet,
+  usePowerMgmtEnumerateStandbyModes,
+  usePowerMgmtGet,
+  usePowerMgmtGetScheduleList,
+  useSystemGetCpuGovernors,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
   type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
+import { ALL_POWER_JOBS } from "../system/powerModel.ts";
 
 interface ReadOptions {
   /** Read again when the window gets focus (only while nothing on the page is changed). */
@@ -37,6 +42,25 @@ export const useTimeZones = () =>
 export const usePerfStats = (options: ReadOptions = {}) =>
   usePerfStatsGet({ query: onOpen(options) });
 
+/** The power button, the standby mode and the CPU governor (5). */
+export const usePowerSettings = (options: ReadOptions = {}) =>
+  usePowerMgmtGet({ query: onOpen(options) });
+
+/** The scheduled restarts, shutdowns and standbys (5), every one of them. */
+export const usePowerJobs = (options: ReadOptions = {}) =>
+  usePowerMgmtGetScheduleList(ALL_POWER_JOBS, { query: onOpen(options) });
+
+/** The standby modes this NAS can do (5). They do not change while it runs: read once a session. */
+export const useStandbyModes = () =>
+  usePowerMgmtEnumerateStandbyModes({
+    query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
+  });
+
+/** The CPU governors this NAS offers (5). Read once a session, like the standby modes. */
+export const useCpuGovernors = () =>
+  useSystemGetCpuGovernors({
+    query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
+  });
 /** Every TLS certificate, by its description: the choices of the web interface's certificate (4). */
 export const ALL_CERTIFICATES: GetListRequest = {
   start: 0,

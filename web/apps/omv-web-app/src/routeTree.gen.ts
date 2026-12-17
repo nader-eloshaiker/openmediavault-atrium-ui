@@ -28,6 +28,7 @@ import { Route as SignedInServicesSmbRouteImport } from './routes/_signedIn/serv
 import { Route as SignedInServicesSshRouteImport } from './routes/_signedIn/services/ssh'
 import { Route as SignedInSystemDateTimeRouteImport } from './routes/_signedIn/system/date-time'
 import { Route as SignedInSystemMonitoringRouteImport } from './routes/_signedIn/system/monitoring'
+import { Route as SignedInSystemPowermgmtRouteImport } from './routes/_signedIn/system/powermgmt'
 import { Route as SignedInSystemWorkbenchRouteImport } from './routes/_signedIn/system/workbench'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
@@ -173,6 +174,11 @@ const SignedInSystemMonitoringRoute =
     path: '/system/monitoring',
     getParentRoute: () => SignedInRoute,
   } as any)
+const SignedInSystemPowermgmtRoute = SignedInSystemPowermgmtRouteImport.update({
+  id: '/system/powermgmt',
+  path: '/system/powermgmt',
+  getParentRoute: () => SignedInRoute,
+} as any)
 const SignedInSystemWorkbenchRoute = SignedInSystemWorkbenchRouteImport.update({
   id: '/system/workbench',
   path: '/system/workbench',
@@ -471,6 +477,7 @@ export interface FileRoutesByFullPath {
   '/services/ssh': typeof SignedInServicesSshRoute
   '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/system/monitoring': typeof SignedInSystemMonitoringRoute
+  '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -538,6 +545,7 @@ export interface FileRoutesByTo {
   '/services/ssh': typeof SignedInServicesSshRoute
   '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/system/monitoring': typeof SignedInSystemMonitoringRoute
+  '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -607,6 +615,7 @@ export interface FileRoutesById {
   '/_signedIn/services/ssh': typeof SignedInServicesSshRoute
   '/_signedIn/system/date-time': typeof SignedInSystemDateTimeRoute
   '/_signedIn/system/monitoring': typeof SignedInSystemMonitoringRoute
+  '/_signedIn/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/_signedIn/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -676,6 +685,7 @@ export interface FileRouteTypes {
     | '/services/ssh'
     | '/system/date-time'
     | '/system/monitoring'
+    | '/system/powermgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
@@ -743,6 +753,7 @@ export interface FileRouteTypes {
     | '/services/ssh'
     | '/system/date-time'
     | '/system/monitoring'
+    | '/system/powermgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
@@ -811,6 +822,7 @@ export interface FileRouteTypes {
     | '/_signedIn/services/ssh'
     | '/_signedIn/system/date-time'
     | '/_signedIn/system/monitoring'
+    | '/_signedIn/system/powermgmt'
     | '/_signedIn/system/workbench'
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/diagnostics/services/nfs'
@@ -998,6 +1010,13 @@ declare module '@tanstack/react-router' {
       path: '/system/monitoring'
       fullPath: '/system/monitoring'
       preLoaderRoute: typeof SignedInSystemMonitoringRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/powermgmt': {
+      id: '/_signedIn/system/powermgmt'
+      path: '/system/powermgmt'
+      fullPath: '/system/powermgmt'
+      preLoaderRoute: typeof SignedInSystemPowermgmtRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/system/workbench': {
@@ -1350,6 +1369,7 @@ interface SignedInRouteChildren {
   SignedInServicesSshRoute: typeof SignedInServicesSshRoute
   SignedInSystemDateTimeRoute: typeof SignedInSystemDateTimeRoute
   SignedInSystemMonitoringRoute: typeof SignedInSystemMonitoringRoute
+  SignedInSystemPowermgmtRoute: typeof SignedInSystemPowermgmtRoute
   SignedInSystemWorkbenchRoute: typeof SignedInSystemWorkbenchRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
@@ -1417,6 +1437,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInServicesSshRoute: SignedInServicesSshRoute,
   SignedInSystemDateTimeRoute: SignedInSystemDateTimeRoute,
   SignedInSystemMonitoringRoute: SignedInSystemMonitoringRoute,
+  SignedInSystemPowermgmtRoute: SignedInSystemPowermgmtRoute,
   SignedInSystemWorkbenchRoute: SignedInSystemWorkbenchRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,
