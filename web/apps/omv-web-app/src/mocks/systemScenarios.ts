@@ -8,7 +8,10 @@ import type {
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
   CertificateMgmtSetSshRequest,
+  EmailNotificationSetRequest,
   GetListRequest,
+  NotificationEvent,
+  NotificationSetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
@@ -34,6 +37,11 @@ export const SYSTEM_MODULES = {
   "systemd-logind": "",
   nginx: "Nginx, the web server.",
   certificates: "Certificate management.",
+  postfix: "Postfix, the mail transport agent.",
+  smartmontools: "S.M.A.R.T. monitoring of disks.",
+  apt: "Package management.",
+  apticron: "Notifications about pending package updates.",
+  syslog: "The system and kernel log.",
 } as const;
 
 export const SYSTEM_DIRTY = {
@@ -48,6 +56,10 @@ export const SYSTEM_DIRTY = {
   certificates: ["certificates"],
   // CertificateMgmt.set of a stored certificate the web interface uses: nginx listens to its change.
   certificateWeb: ["certificates", "nginx"],
+  // EmailNotification.set: the modules that listen to conf.system.notification.email.
+  mail: ["postfix", "monit", "smartmontools"],
+  // Notification.setList: the modules that listen to conf.system.notification.notification.
+  events: ["apt", "apticron", "monit", "smartmontools", "syslog"],
 } as const satisfies Record<string, readonly (keyof typeof SYSTEM_MODULES)[]>;
 
 export interface SystemMockState {
@@ -75,6 +87,26 @@ export interface SystemMockState {
   usedElsewhere: string[];
   /** The next number of a new certificate's or key's UUID. */
   nextCertificate: number;
+  /** The mail settings (EmailNotification), the password only as whether one is stored. */
+  mail: Omit<EmailNotificationSetRequest, "password"> & {
+    passwordStored: boolean;
+  };
+  /** Every notification event (Notification), as getList returns it. */
+  events: NotificationEvent[];
+  /** The next number of a newly saved event's UUID. */
+  nextEvent: number;
+}
+
+/** The mail settings' first state from one of the contract's examples (the server's raw reply). */
+function mailFrom(
+  value: Omit<EmailNotificationSetRequest, "tls"> & { tls: string },
+): SystemMockState["mail"] {
+  const { password, ...rest } = value;
+  return {
+    ...rest,
+    tls: rest.tls as EmailNotificationSetRequest["tls"],
+    passwordStored: password !== "",
+  };
 }
 
 /**
@@ -82,7 +114,7 @@ export interface SystemMockState {
  * the one certificate); else the captured plain-HTTP settings, on port 80 like the mock's address.
  */
 export function newSystemMockState(
-  options: { https?: boolean } = {},
+  options: { https?: boolean; mailConfigured?: boolean } = {},
 ): SystemMockState {
   const { timezone, ntpenable, ntptimeservers, ntpclients } =
     CONTRACT_EXAMPLES.systemGetTimeSettings.defaults.value;
@@ -109,6 +141,15 @@ export function newSystemMockState(
     // sshcertificateref), the certificate by a plugin's HTTPS where the web interface does not use it.
     usedElsewhere: [SEED_CERTIFICATES[0].uuid, SEED_SSH_KEYS[0].uuid],
     nextCertificate: 40,
+    mail: mailFrom(
+      options.mailConfigured === true
+        ? CONTRACT_EXAMPLES.emailNotificationGet.configured.value
+        : CONTRACT_EXAMPLES.emailNotificationGet.notConfigured.value,
+    ),
+    events: CONTRACT_EXAMPLES.notificationGetList.configured.value.map(
+      (event): NotificationEvent => ({ ...event }),
+    ),
+    nextEvent: 40,
   };
 }
 
@@ -656,4 +697,109 @@ export function deleteSshKeyAnswer(
   }
   state.sshKeys = state.sshKeys.filter((k) => k.uuid !== found.uuid);
   return { status: 200, value: { ...found, privatekey: SSH_PRIVATE_KEY } };
+}
+// ---- Notifications (docs/design/redesign-system.md 6) ---------------------------------------------
+
+/** The stored password's stand-in: the mock keeps only whether one is stored. */
+const STORED_PASSWORD = "EXAMPLE-PASSWORD";
+
+/**
+ * EmailNotification.get: the stored settings, flattened, with a password when one is stored, as the
+ * server sends it before the transport replaces it by whether it is set.
+ */
+export function mailAnswer(state: SystemMockState): FixedAnswer {
+  const { passwordStored, ...rest } = state.mail;
+  return {
+    status: 200,
+    value: { ...rest, password: passwordStored ? STORED_PASSWORD : "" },
+  };
+}
+
+/**
+ * EmailNotification.set: replaces the whole object, as OMV does (an empty password removes the stored
+ * one), and returns it in the stored nested shape, the password included as OMV echoes it.
+ */
+export function setMailAnswer(
+  state: SystemMockState,
+  params: EmailNotificationSetRequest,
+): FixedAnswer {
+  const { password, authenable, username, ...rest } = params;
+  state.mail = {
+    ...rest,
+    authenable,
+    username,
+    passwordStored: password !== "",
+  };
+  return {
+    status: 200,
+    value: {
+      ...rest,
+      authentication: {
+        enable: authenable,
+        username,
+        password: password === "" ? "" : STORED_PASSWORD,
+      },
+    },
+  };
+}
+
+/**
+ * EmailNotification.sendTestEmail, with OMV's refusals: while postfix is pending (the configuration
+ * error the transport knows), while mail is off, and while it is not configured.
+ */
+export function sendTestMailAnswer(
+  state: SystemMockState,
+  pending: readonly string[],
+): FixedAnswer {
+  if (pending.includes("postfix")) {
+    return {
+      status: 500,
+      message: "Please apply the configuration changes first.",
+    };
+  }
+  if (!state.mail.enable) {
+    return { status: 500, message: "Email notification service is disabled." };
+  }
+  if (
+    state.mail.server === "" ||
+    state.mail.sender === "" ||
+    state.mail.primaryemail === ""
+  ) {
+    return {
+      status: 500,
+      message: "Email notification service is not configured.",
+    };
+  }
+  return { status: 200, value: null };
+}
+
+/** Notification.getList: every event, in the server's order. */
+export const eventsAnswer = (state: SystemMockState): FixedAnswer => ({
+  status: 200,
+  value: state.events.map((event) => ({ ...event })),
+});
+
+/**
+ * Notification.setList: every event the server knows, as OMV stores it: on or off as sent, off when
+ * the list leaves it out; an event saved for the first time gets its own UUID.
+ */
+export function setEventsAnswer(
+  state: SystemMockState,
+  params: NotificationSetListRequest,
+): FixedAnswer {
+  state.events = state.events.map((event) => {
+    // A call that is not a list (the mock's own checks) turns every event off, as an empty list does.
+    const sent = (Array.isArray(params) ? params : []).find(
+      (p) => p.id === event.id,
+    );
+    const uuid =
+      event.uuid === NEW_UUID
+        ? `00000000-0000-4000-8000-${String(state.nextEvent++).padStart(12, "0")}`
+        : event.uuid;
+    return { ...event, uuid, enable: sent?.enable ?? false };
+  });
+  return {
+    status: 200,
+    value: state.events.map(({ uuid, id, enable }) => ({ uuid, id, enable })),
+  };
 }

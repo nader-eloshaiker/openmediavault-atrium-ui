@@ -54,6 +54,7 @@ export interface NavPage {
 export type BuiltRoute =
   | "/system/workbench"
   | "/system/date-time"
+  | "/system/notification"
   | "/system/powermgmt"
   | "/system/monitoring"
   | "/system/certificate"
@@ -106,6 +107,7 @@ export const NAV_PAGES = [
     item: "notification",
     labelKey: "nav.items.system.notification",
     classic: "/#/system/notification",
+    route: "/system/notification",
     roles: ADMIN,
   },
   {

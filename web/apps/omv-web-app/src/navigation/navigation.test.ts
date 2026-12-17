@@ -188,6 +188,7 @@ describe("the table", () => {
     ).toEqual([
       "/system/workbench",
       "/system/date-time",
+      "/system/notification",
       "/system/powermgmt",
       "/system/monitoring",
       "/system/certificate",

@@ -11,7 +11,9 @@ import type {
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
   CertificateMgmtSetSshRequest,
+  EmailNotificationSetRequest,
   GetListRequest,
+  NotificationSetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
@@ -118,13 +120,18 @@ import {
   deleteCertificateAnswer,
   deletePowerJobAnswer,
   deleteSshKeyAnswer,
+  eventsAnswer,
+  mailAnswer,
   newSystemMockState,
   perfStatsAnswer,
   powerAnswer,
   powerJobAnswer,
   powerJobsAnswer,
   restartPhase,
+  sendTestMailAnswer,
   setCertificateAnswer,
+  setEventsAnswer,
+  setMailAnswer,
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
@@ -1211,7 +1218,10 @@ export function scenarioAnswers(
     };
   };
   // The System pages' answers remember their settings in every story (systemScenarios.ts).
-  session.system ??= newSystemMockState({ https: name === "httpsOn" });
+  session.system ??= newSystemMockState({
+    https: name === "httpsOn",
+    mailConfigured: name === "alertsConfigured",
+  });
   const systemState = session.system;
   const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
     session.fsDirty = {
@@ -1626,9 +1636,7 @@ export function scenarioAnswers(
               : folderSearch(params),
       )(),
     webGuiGetSettings: sharesRead(() => webGuiSettingsAnswer(systemState)),
-    emailNotificationGet: guarded(
-      name === "alertsConfigured" ? "configured" : "notConfigured",
-    ),
+    emailNotificationGet: sharesRead(() => mailAnswer(systemState)),
     systemGetTimeSettings: sharesRead(() => timeSettingsAnswer(systemState)),
     systemGetTimeZoneList: guarded("some"),
     systemSetTimeSettings: sharesRead(({ params }) => {
@@ -2047,10 +2055,6 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.perfstats);
       return answer;
     }),
-    emailNotificationSet: guarded("saved"),
-    emailNotificationSendTestEmail: guarded("null"),
-    notificationGetList: guarded("configured"),
-    notificationSetList: guarded("saved"),
     // Certificates (systemScenarios.ts): the certificates and keys are remembered; each write marks
     // what OMV marks, and the details are refused while certificates wait, as OMV refuses them.
     certificateMgmtGetList: sharesRead(({ params }) =>
@@ -2125,6 +2129,30 @@ export function scenarioAnswers(
       );
       if (answer.status === 200) {
         systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
+    emailNotificationSet: sharesRead(({ params }) => {
+      const answer = setMailAnswer(
+        systemState,
+        params as EmailNotificationSetRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.mail);
+      }
+      return answer;
+    }),
+    emailNotificationSendTestEmail: sharesRead(() =>
+      sendTestMailAnswer(systemState, Object.keys(session.fsDirty)),
+    ),
+    notificationGetList: sharesRead(() => eventsAnswer(systemState)),
+    notificationSetList: sharesRead(({ params }) => {
+      const answer = setEventsAnswer(
+        systemState,
+        params as NotificationSetListRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.events);
       }
       return answer;
     }),
