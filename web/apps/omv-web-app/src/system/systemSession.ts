@@ -18,6 +18,8 @@ export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
 export const POWER_MODULES = ["cpupower", "systemd-logind", "cron"] as const;
 /** The modules a web interface save marks pending ("webserver" is nginx's alias; read from source). */
 export const WEB_MODULES = ["nginx", "monit"] as const;
+/** The module every certificate and SSH key write marks pending (read from source). */
+export const CERTIFICATE_MODULES = ["certificates"] as const;
 /**
  * The modules a save of the automatic updates marks pending (read from source: both listen to
  * conf.system.apt.updates). The package sources mark apt too, but OMV applies it in the same call.
@@ -62,6 +64,13 @@ export interface SystemSessionState {
   checkedAt: number | null;
   /** The change logs read this session, by "<package> <version>": the same one opens again. */
   updatesChangelogs: Readonly<Record<string, number>>;
+  /** This session wrote a certificate or an SSH key, and no apply or undo has run since. */
+  certificatesSaved: boolean;
+  /**
+   * The certificates and SSH keys this session made or imported since the last apply, by the UUID
+   * OMV returned, for their "Not applied yet" mark. Never a key or a certificate itself.
+   */
+  certificatesAdded: readonly string[];
   /** This session saved the mail settings or the events, and no apply or undo has run since. */
   notificationSaved: boolean;
 }
@@ -77,6 +86,8 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   updatesInstall: null,
   checkedAt: null,
   updatesChangelogs: {},
+  certificatesSaved: false,
+  certificatesAdded: [],
   notificationSaved: false,
 });
 
@@ -167,6 +178,42 @@ export const updatesPending = (
 ): boolean =>
   state.updatesSaved && UPDATES_MODULES.some((m) => pending.includes(m));
 
+const certificateMarks = savedMarks.track(CERTIFICATE_MODULES, () =>
+  systemSession.set((s) =>
+    s.certificatesSaved || s.certificatesAdded.length > 0
+      ? { certificatesSaved: false, certificatesAdded: [] }
+      : {},
+  ),
+);
+
+/** A certificate or SSH key was written; `added` is the UUID of one made or imported. */
+export const recordCertificateSaved = (added?: string): void => {
+  certificateMarks.saved();
+  systemSession.set((s) => ({
+    certificatesSaved: true,
+    certificatesAdded:
+      added === undefined || s.certificatesAdded.includes(added)
+        ? s.certificatesAdded
+        : [...s.certificatesAdded, added],
+  }));
+};
+
+/** The pending mark beside the Certificates status. */
+export const certificatesPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.certificatesSaved &&
+  CERTIFICATE_MODULES.some((m) => pending.includes(m));
+
+/** Whether a certificate or SSH key made or imported here waits for Apply ("Not applied yet"). */
+export const addedNotApplied = (
+  state: SystemSessionState,
+  pending: readonly string[],
+  uuid: string,
+): boolean =>
+  state.certificatesAdded.includes(uuid) &&
+  CERTIFICATE_MODULES.some((m) => pending.includes(m));
 const NOTIFICATION_MODULES = [
   ...new Set<string>([...MAIL_MODULES, ...EVENT_MODULES]),
 ];

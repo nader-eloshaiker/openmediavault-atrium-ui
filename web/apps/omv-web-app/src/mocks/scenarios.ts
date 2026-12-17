@@ -9,7 +9,12 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   AptSetSoftwareSettingsRequest,
   AptSetUpdatesSettingsRequest,
+  CertificateMgmtCreateRequest,
+  CertificateMgmtCreateSshRequest,
+  CertificateMgmtSetRequest,
+  CertificateMgmtSetSshRequest,
   EmailNotificationSetRequest,
+  GetListRequest,
   NotificationSetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
@@ -111,7 +116,13 @@ import {
 } from "./sharesScenarios.ts";
 import {
   aptTaskOutput,
+  certificatesAnswer,
+  certificateSetMarksWeb,
+  createCertificateAnswer,
+  createSshKeyAnswer,
+  deleteCertificateAnswer,
   deletePowerJobAnswer,
+  deleteSshKeyAnswer,
   eventsAnswer,
   mailAnswer,
   newSystemMockState,
@@ -121,16 +132,20 @@ import {
   powerJobsAnswer,
   restartPhase,
   sendTestMailAnswer,
+  setCertificateAnswer,
   setEventsAnswer,
   setMailAnswer,
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
   setSoftwareSettingsAnswer,
+  setSshKeyAnswer,
   setTimeSettingsAnswer,
   setUpdatesSettingsAnswer,
   setWebGuiSettingsAnswer,
   softwareSettingsAnswer,
+  sshKeyAnswer,
+  sshKeysAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
@@ -1981,7 +1996,11 @@ export function scenarioAnswers(
           ? sharesRead(usersReplies.smbGetShare)
           : guarded("stock"),
     smbEmptyRecycleBin: guarded("started"),
-    certificateMgmtGetSshList: guarded("none"),
+    // Certificates (systemScenarios.ts): the SSH keys are remembered (the services stories answer
+    // from their own, below).
+    certificateMgmtGetSshList: sharesRead(({ params }) =>
+      sshKeysAnswer(systemState, params as GetListRequest),
+    ),
     // Power (systemScenarios.ts): the settings and the jobs are remembered; each write marks what
     // OMV marks.
     powerMgmtGet: sharesRead(() => powerAnswer(systemState)),
@@ -2061,6 +2080,83 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.perfstats);
       return answer;
     }),
+    // Certificates (systemScenarios.ts): the certificates and keys are remembered; each write marks
+    // what OMV marks, and the details are refused while certificates wait, as OMV refuses them.
+    certificateMgmtGetList: sharesRead(({ params }) =>
+      certificatesAnswer(systemState, params as GetListRequest),
+    ),
+    certificateMgmtGetDetail: sharesRead(() =>
+      session.fsDirty.certificates === undefined
+        ? {
+            status: 200,
+            value: CONTRACT_EXAMPLES.certificateMgmtGetDetail.selfSigned.value,
+          }
+        : {
+            status: 500,
+            message:
+              "The configuration has been modified. You must apply the changes in order for them to take effect.",
+          },
+    ),
+    certificateMgmtCreate: sharesRead(({ params }) => {
+      const answer = createCertificateAnswer(
+        systemState,
+        params as CertificateMgmtCreateRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.certificates);
+      return answer;
+    }),
+    certificateMgmtSet: sharesRead(({ params }) => {
+      const request = params as CertificateMgmtSetRequest;
+      const web = certificateSetMarksWeb(systemState, request);
+      const answer = setCertificateAnswer(systemState, request);
+      if (answer.status === 200) {
+        systemDirty(
+          web ? SYSTEM_DIRTY.certificateWeb : SYSTEM_DIRTY.certificates,
+        );
+      }
+      return answer;
+    }),
+    certificateMgmtDelete: sharesRead(({ params }) => {
+      const answer = deleteCertificateAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
+    certificateMgmtGetSsh: sharesRead(({ params }) =>
+      sshKeyAnswer(systemState, params as ObjectUuidRequest),
+    ),
+    certificateMgmtCreateSsh: sharesRead(({ params }) => {
+      const answer = createSshKeyAnswer(
+        systemState,
+        params as CertificateMgmtCreateSshRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.certificates);
+      return answer;
+    }),
+    certificateMgmtSetSsh: sharesRead(({ params }) => {
+      const answer = setSshKeyAnswer(
+        systemState,
+        params as CertificateMgmtSetSshRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
+    certificateMgmtDeleteSsh: sharesRead(({ params }) => {
+      const answer = deleteSshKeyAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
     emailNotificationSet: sharesRead(({ params }) => {
       const answer = setMailAnswer(
         systemState,
@@ -2085,15 +2181,6 @@ export function scenarioAnswers(
       }
       return answer;
     }),
-    certificateMgmtGetList: guarded("one"),
-    certificateMgmtGetDetail: guarded("selfSigned"),
-    certificateMgmtCreate: guarded("created"),
-    certificateMgmtSet: guarded("imported"),
-    certificateMgmtDelete: guarded("deleted"),
-    certificateMgmtGetSsh: guarded("one"),
-    certificateMgmtCreateSsh: guarded("created"),
-    certificateMgmtSetSsh: guarded("imported"),
-    certificateMgmtDeleteSsh: guarded("deleted"),
     // Updates (systemScenarios.ts): the settings and the index are remembered; a check refreshes the
     // index, an install empties it. OMV refuses a check while apt is pending (engined/rpc/apt.inc).
     aptEnumerateUpgraded: sharesRead(() => upgradeListAnswer(systemState)),
