@@ -49,7 +49,9 @@ describe("Certificates", () => {
     expect(answer).toHaveTextContent(/certificates? (has|have) expired/u);
     for (const name of ["nas.example.org", "files.example.org", "192.0.2.10"]) {
       expect(
-        within(list()).getByRole("button", { name: new RegExp(`^${name}`) }),
+        within(list()).getByRole("button", {
+          name: (accessible) => accessible.startsWith(name),
+        }),
       ).toBeVisible();
     }
     expect(within(list()).getByText("Imported from the old NAS")).toBeVisible();
