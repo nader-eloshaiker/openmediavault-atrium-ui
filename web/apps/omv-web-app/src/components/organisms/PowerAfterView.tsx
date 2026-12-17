@@ -9,7 +9,7 @@ import {
   ReconnectWatch,
   useElapsedSeconds,
 } from "@atrium-ui/react-ui-components";
-import { LoaderCircle, Moon, Power } from "lucide-react";
+import { Moon, Power, RotateCcw } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useNetworkWords } from "../../hooks/useNetworkWords.ts";
@@ -93,11 +93,8 @@ function Restarting({ onBack }: { onBack: () => void }) {
   const elapsed = useElapsedSeconds(watch.state.phase === "waiting");
   return (
     <section className="flex max-w-2xl flex-col items-start gap-4">
-      <span
-        aria-hidden="true"
-        className="text-area [&_svg]:size-10 motion-safe:[&_svg]:animate-spin"
-      >
-        <LoaderCircle />
+      <span aria-hidden="true" className="text-area [&_svg]:size-10">
+        <RotateCcw />
       </span>
       <h2 className="text-section text-foreground">
         {t("system.power.after.restart.title")}
