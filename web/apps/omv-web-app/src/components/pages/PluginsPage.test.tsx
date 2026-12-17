@@ -118,12 +118,14 @@ describe("Plugins", () => {
     expect(
       await screen.findByText("openmediavault-zfs is installed.", {}, LONG),
     ).toBeVisible();
+    // ZFS has its page here, so the link opens it, not the classic interface.
+    expect(screen.getByRole("link", { name: "Open ZFS" })).toHaveAttribute(
+      "href",
+      "/ui/storage/zfs",
+    );
     expect(
-      screen.getByText("Its pages are in the classic interface."),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: /^Open the classic interface/u }),
-    ).toHaveAttribute("href", "/");
+      screen.queryByText("Its pages are in the classic interface."),
+    ).toBeNull();
     expect(
       await screen.findByText("4 plugins installed", {}, LONG),
     ).toBeVisible();

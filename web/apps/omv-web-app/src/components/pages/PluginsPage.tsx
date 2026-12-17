@@ -396,6 +396,37 @@ function RunButtons({
   );
 }
 
+/**
+ * Where an installed plugin's pages are: the plugins this interface has pages for (RAID, ZFS) open
+ * here; every other plugin's pages are in the classic interface.
+ */
+const PAGES_HERE = {
+  "openmediavault-md": { to: "/storage/md", label: "nav.items.storage.md" },
+  "openmediavault-zfs": { to: "/storage/zfs", label: "nav.items.storage.zfs" },
+} as const;
+
+function AfterInstall({ name }: { name: string }) {
+  const { t } = useTranslation();
+  if (name in PAGES_HERE) {
+    const here = PAGES_HERE[name as keyof typeof PAGES_HERE];
+    return (
+      <p>
+        <Link to={here.to} className={routerLinkClass}>
+          {t("system.plugins.run.openHere", { page: t(here.label) })}
+        </Link>
+      </p>
+    );
+  }
+  return (
+    <p>
+      {t("system.plugins.run.classicPages")}{" "}
+      <ExternalLink href={CLASSIC_HOME} newTabLabel={t("app.newTab")}>
+        {t("system.plugins.run.classicLink")}
+      </ExternalLink>
+    </p>
+  );
+}
+
 /** This session's install or removal: running, done or failed, with its output a press away. */
 function PluginRunView({ tasks }: { tasks: Tasks }) {
   const { t } = useTranslation();
@@ -427,14 +458,7 @@ function PluginRunView({ tasks }: { tasks: Tasks }) {
               ? t("system.plugins.run.installed", { name })
               : t("system.plugins.run.removed", { name })}
           </p>
-          {install ? (
-            <p>
-              {t("system.plugins.run.classicPages")}{" "}
-              <ExternalLink href={CLASSIC_HOME} newTabLabel={t("app.newTab")}>
-                {t("system.plugins.run.classicLink")}
-              </ExternalLink>
-            </p>
-          ) : null}
+          {install ? <AfterInstall name={name} /> : null}
           <RunButtons onShow={show} onDismiss={tasks.dismiss} />
         </div>
       </InlineAlert>

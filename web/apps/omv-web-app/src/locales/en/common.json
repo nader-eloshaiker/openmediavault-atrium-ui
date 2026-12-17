@@ -8910,6 +8910,7 @@
         "installed": "{{name}} is installed.",
         "classicPages": "Its pages are in the classic interface.",
         "classicLink": "Open the classic interface",
+        "openHere": "Open {{page}}",
         "removed": "{{name}} is removed, with its settings.",
         "installFailed": "{{name}} did not install.",
         "removeFailed": "{{name}} was not removed."
