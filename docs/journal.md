@@ -1484,3 +1484,15 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - While signed out, the guard of the signed-in routes holds the page asked for in the session's memory (the same place that already held the page a session ended on). Never in the URL or browser storage.
 - After sign-in, the interface goes there only if the route tree knows it as one of its own pages: an in-app path with no scheme or host, not the unknown-path page, not sign-in, and for a classic-only page an entry of the menu's table (`session/ownPage.ts`). Anything else opens the start page.
 - UI-3 in `docs/05-security.md` states the exception; `docs/08-test-and-verification.md` lists its test.
+
+## 2026-12-17 — The next stage: the System area (owner)
+
+**Question.** The owner said "lets move to the next stage". The plan's domain order puts System next. Its new backend methods must first be checked against the owner's private review list (`EXCLUDED.md`). Are any of them on it?
+
+**Answer (owner).** "None: go ahead", for every method listed in `docs/design/redesign-system.md` section 11.
+
+**Decision.**
+
+- The System area is built page by page on the owner's standing go-ahead (2026-12-13), one pull request each: Date and time, Monitoring, Web interface, Power, Notifications, Certificates, Updates, Plugins. The design is `docs/design/redesign-system.md`.
+- Left out: package uploads, `Apt.install`, `System.setDate`, `CertificateMgmt.copySshId` and running a power job now. Scheduled tasks stays classic until the owner decides (2026-11-24).
+- Secrets in replies (the mail password, private keys) are omitted in the transport, as the network passwords are. The mail password is typed again to save, as the proxy's.
