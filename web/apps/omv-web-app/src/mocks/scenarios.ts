@@ -7,6 +7,8 @@
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
+  EmailNotificationSetRequest,
+  NotificationSetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
@@ -107,12 +109,17 @@ import {
 } from "./sharesScenarios.ts";
 import {
   deletePowerJobAnswer,
+  eventsAnswer,
+  mailAnswer,
   newSystemMockState,
   perfStatsAnswer,
   powerAnswer,
   powerJobAnswer,
   powerJobsAnswer,
   restartPhase,
+  sendTestMailAnswer,
+  setEventsAnswer,
+  setMailAnswer,
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
@@ -1196,7 +1203,10 @@ export function scenarioAnswers(
     };
   };
   // The System pages' answers remember their settings in every story (systemScenarios.ts).
-  session.system ??= newSystemMockState({ https: name === "httpsOn" });
+  session.system ??= newSystemMockState({
+    https: name === "httpsOn",
+    mailConfigured: name === "alertsConfigured",
+  });
   const systemState = session.system;
   const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
     session.fsDirty = {
@@ -1611,9 +1621,7 @@ export function scenarioAnswers(
               : folderSearch(params),
       )(),
     webGuiGetSettings: sharesRead(() => webGuiSettingsAnswer(systemState)),
-    emailNotificationGet: guarded(
-      name === "alertsConfigured" ? "configured" : "notConfigured",
-    ),
+    emailNotificationGet: sharesRead(() => mailAnswer(systemState)),
     systemGetTimeSettings: sharesRead(() => timeSettingsAnswer(systemState)),
     systemGetTimeZoneList: guarded("some"),
     systemSetTimeSettings: sharesRead(({ params }) => {
@@ -2028,10 +2036,30 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.perfstats);
       return answer;
     }),
-    emailNotificationSet: guarded("saved"),
-    emailNotificationSendTestEmail: guarded("null"),
-    notificationGetList: guarded("configured"),
-    notificationSetList: guarded("saved"),
+    emailNotificationSet: sharesRead(({ params }) => {
+      const answer = setMailAnswer(
+        systemState,
+        params as EmailNotificationSetRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.mail);
+      }
+      return answer;
+    }),
+    emailNotificationSendTestEmail: sharesRead(() =>
+      sendTestMailAnswer(systemState, Object.keys(session.fsDirty)),
+    ),
+    notificationGetList: sharesRead(() => eventsAnswer(systemState)),
+    notificationSetList: sharesRead(({ params }) => {
+      const answer = setEventsAnswer(
+        systemState,
+        params as NotificationSetListRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.events);
+      }
+      return answer;
+    }),
     certificateMgmtGetList: guarded("one"),
     certificateMgmtGetDetail: guarded("selfSigned"),
     certificateMgmtCreate: guarded("created"),

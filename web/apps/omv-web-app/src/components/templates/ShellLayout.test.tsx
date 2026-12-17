@@ -237,7 +237,7 @@ describe("the RAID menu item (RAID design 0.10, D1)", () => {
 
 describe("loading a page", () => {
   it("sends no state-changing call (UI-4)", async () => {
-    await shell({ scenario: "pendingChanges", path: "/system/notification" });
+    await shell({ scenario: "pendingChanges", path: "/system/cron" });
     await screen.findByRole("region", { name: "Pending changes" });
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(callNames().filter((c) => !READS.has(c))).toEqual([]);

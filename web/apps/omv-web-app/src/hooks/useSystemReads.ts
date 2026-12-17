@@ -4,6 +4,8 @@
 // like every method here: a normal user's page makes none (UI-4).
 import {
   useCertificateMgmtGetList,
+  useEmailNotificationGet,
+  useNotificationGetList,
   usePerfStatsGet,
   usePowerMgmtEnumerateStandbyModes,
   usePowerMgmtGet,
@@ -72,3 +74,11 @@ export const ALL_CERTIFICATES: GetListRequest = {
 /** The TLS certificates the NAS keeps (4), read on opening like the settings beside them. */
 export const useSslCertificates = (options: ReadOptions = {}) =>
   useCertificateMgmtGetList(ALL_CERTIFICATES, { query: onOpen(options) });
+
+/** How the NAS sends mail (6): the password only as whether one is stored (the transport, UI-6). */
+export const useMailSettings = (options: ReadOptions = {}) =>
+  useEmailNotificationGet({ query: onOpen(options) });
+
+/** Every event the NAS can send mail about, and whether it does (6). */
+export const useNotificationEvents = (options: ReadOptions = {}) =>
+  useNotificationGetList({ query: onOpen(options) });
