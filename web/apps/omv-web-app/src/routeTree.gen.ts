@@ -26,6 +26,7 @@ import { Route as SignedInNetworkProxyRouteImport } from './routes/_signedIn/net
 import { Route as SignedInServicesNfsRouteImport } from './routes/_signedIn/services/nfs'
 import { Route as SignedInServicesSmbRouteImport } from './routes/_signedIn/services/smb'
 import { Route as SignedInServicesSshRouteImport } from './routes/_signedIn/services/ssh'
+import { Route as SignedInSystemDateTimeRouteImport } from './routes/_signedIn/system/date-time'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
 import { Route as SignedInDiagnosticsServicesNfsRouteImport } from './routes/_signedIn/diagnostics/services/nfs'
@@ -157,6 +158,11 @@ const SignedInServicesSmbRoute = SignedInServicesSmbRouteImport.update({
 const SignedInServicesSshRoute = SignedInServicesSshRouteImport.update({
   id: '/services/ssh',
   path: '/services/ssh',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInSystemDateTimeRoute = SignedInSystemDateTimeRouteImport.update({
+  id: '/system/date-time',
+  path: '/system/date-time',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInUsermgmtSettingsRoute =
@@ -450,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/services/nfs': typeof SignedInServicesNfsRoute
   '/services/smb': typeof SignedInServicesSmbRoute
   '/services/ssh': typeof SignedInServicesSshRoute
+  '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
@@ -514,6 +521,7 @@ export interface FileRoutesByTo {
   '/services/nfs': typeof SignedInServicesNfsRoute
   '/services/smb': typeof SignedInServicesSmbRoute
   '/services/ssh': typeof SignedInServicesSshRoute
+  '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
@@ -580,6 +588,7 @@ export interface FileRoutesById {
   '/_signedIn/services/nfs': typeof SignedInServicesNfsRoute
   '/_signedIn/services/smb': typeof SignedInServicesSmbRoute
   '/_signedIn/services/ssh': typeof SignedInServicesSshRoute
+  '/_signedIn/system/date-time': typeof SignedInSystemDateTimeRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/_signedIn/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
@@ -646,6 +655,7 @@ export interface FileRouteTypes {
     | '/services/nfs'
     | '/services/smb'
     | '/services/ssh'
+    | '/system/date-time'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
@@ -710,6 +720,7 @@ export interface FileRouteTypes {
     | '/services/nfs'
     | '/services/smb'
     | '/services/ssh'
+    | '/system/date-time'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
@@ -775,6 +786,7 @@ export interface FileRouteTypes {
     | '/_signedIn/services/nfs'
     | '/_signedIn/services/smb'
     | '/_signedIn/services/ssh'
+    | '/_signedIn/system/date-time'
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/diagnostics/services/nfs'
     | '/_signedIn/diagnostics/services/smb'
@@ -947,6 +959,13 @@ declare module '@tanstack/react-router' {
       path: '/services/ssh'
       fullPath: '/services/ssh'
       preLoaderRoute: typeof SignedInServicesSshRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/date-time': {
+      id: '/_signedIn/system/date-time'
+      path: '/system/date-time'
+      fullPath: '/system/date-time'
+      preLoaderRoute: typeof SignedInSystemDateTimeRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/usermgmt/settings': {
@@ -1290,6 +1309,7 @@ interface SignedInRouteChildren {
   SignedInServicesNfsRoute: typeof SignedInServicesNfsRoute
   SignedInServicesSmbRoute: typeof SignedInServicesSmbRoute
   SignedInServicesSshRoute: typeof SignedInServicesSshRoute
+  SignedInSystemDateTimeRoute: typeof SignedInSystemDateTimeRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
   SignedInDiagnosticsServicesSmbRoute: typeof SignedInDiagnosticsServicesSmbRoute
@@ -1354,6 +1374,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInServicesNfsRoute: SignedInServicesNfsRoute,
   SignedInServicesSmbRoute: SignedInServicesSmbRoute,
   SignedInServicesSshRoute: SignedInServicesSshRoute,
+  SignedInSystemDateTimeRoute: SignedInSystemDateTimeRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,
   SignedInDiagnosticsServicesSmbRoute: SignedInDiagnosticsServicesSmbRoute,

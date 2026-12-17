@@ -1,0 +1,4 @@
+type: array
+description: Time zone names, such as "Europe/Berlin" or "Etc/UTC".
+items:
+  type: string

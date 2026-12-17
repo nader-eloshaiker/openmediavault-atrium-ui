@@ -55,6 +55,7 @@ import { shareDeletes } from "./sharedFolders/deleteRun.ts";
 import { recycleRuns } from "./sharedFolders/recycleRuns.ts";
 import { sharesSession } from "./sharedFolders/sharesSession.ts";
 import { sharedFoldersTable } from "./sharedFolders/tableStore.ts";
+import { systemSession } from "./system/systemSession.ts";
 import { addPersonStore } from "./users/addPersonFlow.ts";
 import { personDeletes } from "./users/deletePersonFlow.ts";
 import { usersSession } from "./users/usersSession.ts";
@@ -94,6 +95,7 @@ const SESSION_VIEW_STATE = [
   jobFlowStore,
   networkSession,
   newIfaceFocus,
+  systemSession,
   savedMarks,
 ];
 const resetViewState = () => {

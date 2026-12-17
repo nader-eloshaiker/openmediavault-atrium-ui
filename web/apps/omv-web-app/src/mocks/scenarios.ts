@@ -6,6 +6,7 @@
 // so that a reload starts at sign-in and the screens of signing in can be walked: every operation
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { SystemSetTimeSettingsRequest } from "@atrium-ui/react-api-omv/generated";
 import type {
   Answers,
   ExampleName,
@@ -97,6 +98,14 @@ import {
   type SharesMockState,
   type SharesModule,
 } from "./sharesScenarios.ts";
+import {
+  newSystemMockState,
+  setTimeSettingsAnswer,
+  SYSTEM_DIRTY,
+  SYSTEM_MODULES,
+  timeSettingsAnswer,
+  type SystemMockState,
+} from "./systemScenarios.ts";
 import {
   isUsersScenario,
   newUsersMockState,
@@ -852,6 +861,8 @@ export interface MockSession {
   services?: ServicesMockState;
   /** What the network answers remember (networkScenarios.ts), in the network stories only. */
   network?: NetworkMockState;
+  /** What the System pages' answers remember (systemScenarios.ts), in every story. */
+  system?: SystemMockState;
 }
 
 export const newMockSession = (
@@ -1164,6 +1175,15 @@ export function scenarioAnswers(
     session.fsDirty = {
       ...session.fsDirty,
       ...Object.fromEntries(modules.map((m) => [m, NETWORK_MODULES[m]])),
+    };
+  };
+  // The System pages' answers remember their settings in every story (systemScenarios.ts).
+  session.system ??= newSystemMockState();
+  const systemState = session.system;
+  const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
+    session.fsDirty = {
+      ...session.fsDirty,
+      ...Object.fromEntries(modules.map((m) => [m, SYSTEM_MODULES[m]])),
     };
   };
   /** A network write outside the network stories: its example, with its modules pending. */
@@ -1576,7 +1596,18 @@ export function scenarioAnswers(
     emailNotificationGet: guarded(
       name === "alertsConfigured" ? "configured" : "notConfigured",
     ),
-    systemGetTimeSettings: guarded("defaults"),
+    systemGetTimeSettings: sharesRead(() => timeSettingsAnswer(systemState)),
+    systemGetTimeZoneList: guarded("some"),
+    systemSetTimeSettings: sharesRead(({ params }) => {
+      const answer = setTimeSettingsAnswer(
+        systemState,
+        params as SystemSetTimeSettingsRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.time);
+      }
+      return answer;
+    }),
     networkGetGeneralSettings: guarded("noDomain"),
     webGuiDismissWelcomeMessage: () => {
       const answer = guarded("null")();

@@ -1,0 +1,22 @@
+type: object
+description: >-
+  The time settings to store (rpc.system.settimesettings). Stricter than OMV: `ntpclients` is
+  required, because OMV's code reads it whether or not it is sent; send "" for none.
+required: [timezone, ntpenable, ntptimeservers, ntpclients]
+properties:
+  timezone:
+    type: string
+    description: A name from getTimeZoneList.
+    minLength: 1
+  ntpenable:
+    type: boolean
+    description: Whether the clock is set from time servers.
+  ntptimeservers:
+    type: string
+    description: The time servers, separated by commas.
+  ntpclients:
+    type: string
+    description: >-
+      Addresses, networks in CIDR notation or host names that may ask this NAS for the time,
+      separated by commas; "" for none.
+additionalProperties: false

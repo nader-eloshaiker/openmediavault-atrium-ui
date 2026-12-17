@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemSetTimeSettings
+  tags:
+    - System
+  summary: Change the time zone and the time servers
+  description: >-
+    Store the time zone and whether, and from which servers, the clock is set. Nothing changes on the
+    system until the pending changes are applied; it marks timezone, chrony and cron dirty (read from
+    source, OMV 8.x). OMV refuses a time zone that getTimeZoneList does not list ("Invalid time
+    zone"). Returns the stored object, in its stored shape (the time server settings under `ntp`),
+    which is not the shape getTimeSettings returns.
+  x-omv-rpc:
+    service: System
+    method: setTimeSettings
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.system.settimesettings
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SystemSetTimeSettingsRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/StoredTimeSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/systemSetTimeSettings.saved.yaml
