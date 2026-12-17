@@ -11,16 +11,22 @@ export const TIME_MODULES = ["timezone", "chrony"] as const;
 /** The modules a monitoring save marks pending (read from source). */
 export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
 
+/** The modules a web interface save marks pending ("webserver" is nginx's alias; read from source). */
+export const WEB_MODULES = ["nginx", "monit"] as const;
+
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
   timeSaved: boolean;
   /** This session turned performance statistics on or off, and no apply or undo has run since. */
   perfstatsSaved: boolean;
+  /** This session saved the web interface settings, and no apply or undo has run since. */
+  webSaved: boolean;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
   timeSaved: false,
   perfstatsSaved: false,
+  webSaved: false,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -55,3 +61,19 @@ export const perfStatsPending = (
   pending: readonly string[],
 ): boolean =>
   state.perfstatsSaved && PERFSTATS_MODULES.some((m) => pending.includes(m));
+
+const webMarks = savedMarks.track(WEB_MODULES, () =>
+  systemSession.set((s) => (s.webSaved ? { webSaved: false } : {})),
+);
+
+/** The web interface settings were saved. */
+export const recordWebSaved = (): void => {
+  webMarks.saved();
+  systemSession.set((s) => (s.webSaved ? {} : { webSaved: true }));
+};
+
+/** The pending mark beside the Web interface status. Monit alone says nothing about this page. */
+export const webPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean => state.webSaved && pending.includes("nginx");

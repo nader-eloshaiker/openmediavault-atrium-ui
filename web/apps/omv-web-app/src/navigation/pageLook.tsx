@@ -6,6 +6,7 @@
 import { type Area, Icon } from "@atrium-ui/react-ui-components";
 import {
   Activity,
+  AppWindow,
   ChartLine,
   Clock,
   Cpu,
@@ -54,6 +55,7 @@ export const ADD_ONS_ICON = <Puzzle />;
 export const PAGE_ICONS: Record<BuiltRoute, ReactElement> = {
   "/network/general": <Globe />,
   "/network/interfaces": <Icon name="net-ethernet" size={24} />,
+  "/system/workbench": <AppWindow />,
   "/system/date-time": <Clock />,
   "/system/monitoring": <ChartLine />,
   "/network/proxy": <Waypoints />,

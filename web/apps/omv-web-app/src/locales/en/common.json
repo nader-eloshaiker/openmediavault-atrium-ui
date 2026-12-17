@@ -8616,6 +8616,93 @@
         "offCut": "After you apply, the NAS stops collecting performance statistics. The graphs keep what is already collected."
       },
       "graphsLink": "Performance statistics in the classic interface"
+    },
+    "web": {
+      "title": "Web interface",
+      "about": "The web server that serves this interface and the classic one. Its ports, HTTPS and the idle sign-out apply to both, and a change takes effect when you apply it.",
+      "loading": "Reading the web interface settings…",
+      "loadFailed": "Cannot read the web interface settings.",
+      "answer": {
+        "both": "HTTPS on port {{sslport}}, plain HTTP on port {{port}}",
+        "httpsOnly": "HTTPS only, on port {{sslport}}",
+        "httpOnly": "Plain HTTP on port {{port}}",
+        "timeout_one": "Signs out after {{count}} minute idle",
+        "timeout_other": "Signs out after {{count}} minutes idle",
+        "timeoutDay": "Signs out after 1 day idle",
+        "timeoutOff": "Does not sign out when idle"
+      },
+      "port": "Port (HTTP)",
+      "portAbout": "The default is 80. While HTTPS only is on, this port sends browsers to HTTPS.",
+      "https": "Secure connection (HTTPS)",
+      "httpsAbout": "Serves the web interface over HTTPS too, so passwords and settings cannot be read on the network. HTTPS needs a certificate.",
+      "sslport": "Port (HTTPS)",
+      "sslportAbout": "The default is 443.",
+      "certificate": "Certificate",
+      "certificateAbout": "The certificate the NAS shows to browsers. Browsers warn about a self-signed certificate until you trust it.",
+      "certificateNone": "No certificate",
+      "certificateUnnamed": "Certificate without a description",
+      "validUntil": "valid until {{date}}",
+      "expired": "expired {{date}}",
+      "certificatesFailed": "Cannot read the certificates.",
+      "noCertificates": "The NAS has no certificate yet.",
+      "manageCertificates": "Manage certificates",
+      "httpsOnly": "HTTPS only",
+      "httpsOnlyAbout": "Plain HTTP sends browsers to HTTPS, so nobody uses the web interface without encryption.",
+      "timeout": "Sign out when idle",
+      "timeoutAbout": "Ends a session in either interface after this long with no activity.",
+      "timeoutWarn": "Anyone at this browser stays signed in.",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "off": "Off",
+      "day": "1 day",
+      "problem": {
+        "portRequired": "Enter a port number.",
+        "portRange": "Enter a number from 1 to 65535.",
+        "samePorts": "HTTP and HTTPS cannot use the same port. Choose another port.",
+        "noCertificate": "Choose a certificate, or turn HTTPS off.",
+        "httpsOnlyOff": "HTTPS only needs HTTPS. Turn HTTPS on, or turn HTTPS only off."
+      },
+      "picture": {
+        "browser": "This browser",
+        "nas": "NAS",
+        "https": "HTTPS",
+        "http": "HTTP",
+        "labelHttps": "This browser opens {{nas}} over HTTPS.",
+        "labelHttp": "This browser opens {{nas}} over plain HTTP, without encryption."
+      },
+      "save": {
+        "step": "Save the web interface settings",
+        "port": "the HTTP port changed",
+        "httpsOn": "HTTPS turned on",
+        "httpsOff": "HTTPS turned off",
+        "sslport": "the HTTPS port changed",
+        "certificate": "the certificate changed",
+        "httpsOnlyOn": "HTTPS only turned on",
+        "httpsOnlyOff": "HTTPS only turned off",
+        "timeout": "the idle sign-out changed",
+        "moves": "After you apply, this page stops answering at this address. Open it at {{url}}.",
+        "certificateCut": "After you apply, browsers get the new certificate and may warn once before they open this page."
+      },
+      "review": {
+        "checkingTitle": "Review the change to the web interface",
+        "checking": "Reading the settings again…",
+        "title": "This change moves this page",
+        "body": "After you apply, this page stops answering at this address. Open it at <new>{{url}}</new> and sign in there.",
+        "type": "Type move to confirm",
+        "typeHint": "The button works when the text matches.",
+        "confirm": "Save the change",
+        "running": "Saving…",
+        "cancel": "Cancel",
+        "close": "Close",
+        "readFailed": "Cannot read the web interface settings again, so nothing was saved.",
+        "failed": "The change was not saved."
+      },
+      "now": "Now",
+      "after": "After",
+      "setting": "Setting",
+      "unchanged": "Unchanged",
+      "tableName": "The change",
+      "classicLink": "Web interface in the classic interface"
     }
   }
 }
