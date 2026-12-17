@@ -130,6 +130,55 @@ test("Power: the power button changed and a job added, saved together to the ban
   expect(rpc.calls).not.toContain("System.reboot");
 });
 
+test("Notifications: mail turned on with sign-in and an event, the password typed in the bar, saved to the band", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/notification");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/notification$/, LONG);
+  const words = copy.system.notifications;
+  await expect(
+    page.getByRole("heading", { level: 1, name: words.title }),
+  ).toBeVisible(LONG);
+  await expect(
+    page.getByRole("group", { name: words.events.legend }),
+  ).toBeVisible(LONG);
+  expect(rpc.calls).not.toContain("EmailNotification.set");
+  expect(rpc.calls).not.toContain("Notification.setList");
+
+  await page.getByRole("switch", { name: words.enable }).press("Space");
+  await page
+    .getByRole("textbox", { name: words.server })
+    .fill("smtp.example.org");
+  await page
+    .getByRole("textbox", { name: words.sender })
+    .fill("nas@example.org");
+  await page
+    .getByRole("textbox", { name: words.to, exact: true })
+    .fill("admin@example.org");
+  await page.getByRole("switch", { name: words.auth }).press("Space");
+  await page
+    .getByRole("textbox", { name: words.username })
+    .fill("example-smtp-user");
+  await page.getByRole("checkbox", { name: "S.M.A.R.T." }).press("Space");
+
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await bar
+    .getByLabel(words.save.passwordFirst, { exact: true })
+    .fill("not-a-real-mail-password");
+  await bar.getByRole("button", { name: /^Save \d+ changes$/ }).press("Enter");
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("EmailNotification.set");
+  expect(rpc.calls).toContain("Notification.setList");
+  expect(rpc.calls).not.toContain("EmailNotification.sendTestEmail");
+});
+
 test("Updates: the install asked about first, and the package sources saved at once", async ({
   page,
   rpc,

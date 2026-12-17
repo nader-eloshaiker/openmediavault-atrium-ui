@@ -23,6 +23,18 @@ export const WEB_MODULES = ["nginx", "monit"] as const;
  * conf.system.apt.updates). The package sources mark apt too, but OMV applies it in the same call.
  */
 export const UPDATES_MODULES = ["apt", "apticron"] as const;
+/**
+ * The modules a notifications save marks pending (read from source): the mail settings mark postfix,
+ * monit and smartmontools; the events apt, apticron, monit, smartmontools and syslog.
+ */
+export const MAIL_MODULES = ["postfix", "monit", "smartmontools"] as const;
+export const EVENT_MODULES = [
+  "apt",
+  "apticron",
+  "monit",
+  "smartmontools",
+  "syslog",
+] as const;
 
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
@@ -50,6 +62,8 @@ export interface SystemSessionState {
   checkedAt: number | null;
   /** The change logs read this session, by "<package> <version>": the same one opens again. */
   updatesChangelogs: Readonly<Record<string, number>>;
+  /** This session saved the mail settings or the events, and no apply or undo has run since. */
+  notificationSaved: boolean;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
@@ -63,6 +77,7 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   updatesInstall: null,
   checkedAt: null,
   updatesChangelogs: {},
+  notificationSaved: false,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -151,3 +166,29 @@ export const updatesPending = (
   pending: readonly string[],
 ): boolean =>
   state.updatesSaved && UPDATES_MODULES.some((m) => pending.includes(m));
+
+const NOTIFICATION_MODULES = [
+  ...new Set<string>([...MAIL_MODULES, ...EVENT_MODULES]),
+];
+
+const notificationMarks = savedMarks.track(NOTIFICATION_MODULES, () =>
+  systemSession.set((s) =>
+    s.notificationSaved ? { notificationSaved: false } : {},
+  ),
+);
+
+/** The mail settings or the events were saved. */
+export const recordNotificationSaved = (): void => {
+  notificationMarks.saved();
+  systemSession.set((s) =>
+    s.notificationSaved ? {} : { notificationSaved: true },
+  );
+};
+
+/** The pending mark beside the Notifications status. */
+export const notificationPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.notificationSaved &&
+  NOTIFICATION_MODULES.some((m) => pending.includes(m));

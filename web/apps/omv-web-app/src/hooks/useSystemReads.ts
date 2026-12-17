@@ -8,6 +8,8 @@ import {
   useAptGetSoftwareSettings,
   useAptGetUpdatesSettings,
   useCertificateMgmtGetList,
+  useEmailNotificationGet,
+  useNotificationGetList,
   usePerfStatsGet,
   usePowerMgmtEnumerateStandbyModes,
   usePowerMgmtGet,
@@ -114,3 +116,11 @@ export const useUpdatesSettings = (options: ReadOptions = {}) =>
 /** Whether pre-release and community-maintained updates are offered (8). */
 export const useSoftwareSettings = (options: ReadOptions = {}) =>
   useAptGetSoftwareSettings({ query: onOpen(options) });
+
+/** How the NAS sends mail (6): the password only as whether one is stored (the transport, UI-6). */
+export const useMailSettings = (options: ReadOptions = {}) =>
+  useEmailNotificationGet({ query: onOpen(options) });
+
+/** Every event the NAS can send mail about, and whether it does (6). */
+export const useNotificationEvents = (options: ReadOptions = {}) =>
+  useNotificationGetList({ query: onOpen(options) });

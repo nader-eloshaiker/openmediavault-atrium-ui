@@ -9,6 +9,8 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   AptSetSoftwareSettingsRequest,
   AptSetUpdatesSettingsRequest,
+  EmailNotificationSetRequest,
+  NotificationSetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
@@ -110,12 +112,17 @@ import {
 import {
   aptTaskOutput,
   deletePowerJobAnswer,
+  eventsAnswer,
+  mailAnswer,
   newSystemMockState,
   perfStatsAnswer,
   powerAnswer,
   powerJobAnswer,
   powerJobsAnswer,
   restartPhase,
+  sendTestMailAnswer,
+  setEventsAnswer,
+  setMailAnswer,
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
@@ -1210,6 +1217,7 @@ export function scenarioAnswers(
   session.system ??= newSystemMockState({
     https: name === "httpsOn",
     notChecked: name === "updatesNotChecked",
+    mailConfigured: name === "alertsConfigured",
   });
   const systemState = session.system;
   const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
@@ -1638,9 +1646,7 @@ export function scenarioAnswers(
               : folderSearch(params),
       )(),
     webGuiGetSettings: sharesRead(() => webGuiSettingsAnswer(systemState)),
-    emailNotificationGet: guarded(
-      name === "alertsConfigured" ? "configured" : "notConfigured",
-    ),
+    emailNotificationGet: sharesRead(() => mailAnswer(systemState)),
     systemGetTimeSettings: sharesRead(() => timeSettingsAnswer(systemState)),
     systemGetTimeZoneList: guarded("some"),
     systemSetTimeSettings: sharesRead(({ params }) => {
@@ -2055,10 +2061,30 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.perfstats);
       return answer;
     }),
-    emailNotificationSet: guarded("saved"),
-    emailNotificationSendTestEmail: guarded("null"),
-    notificationGetList: guarded("configured"),
-    notificationSetList: guarded("saved"),
+    emailNotificationSet: sharesRead(({ params }) => {
+      const answer = setMailAnswer(
+        systemState,
+        params as EmailNotificationSetRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.mail);
+      }
+      return answer;
+    }),
+    emailNotificationSendTestEmail: sharesRead(() =>
+      sendTestMailAnswer(systemState, Object.keys(session.fsDirty)),
+    ),
+    notificationGetList: sharesRead(() => eventsAnswer(systemState)),
+    notificationSetList: sharesRead(({ params }) => {
+      const answer = setEventsAnswer(
+        systemState,
+        params as NotificationSetListRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.events);
+      }
+      return answer;
+    }),
     certificateMgmtGetList: guarded("one"),
     certificateMgmtGetDetail: guarded("selfSigned"),
     certificateMgmtCreate: guarded("created"),
