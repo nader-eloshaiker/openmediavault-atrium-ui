@@ -30,7 +30,7 @@ Some weaknesses in openmediavault's web layer are known privately and not yet fi
 ## Testing
 
 - Check screens and their states on the mock backend (MSW) first.
-- Use a disposable openmediavault 8 virtual machine for what only a real backend can show. Don't test against a NAS that holds data you care about.
+- Use a disposable openmediavault 8 virtual machine for what only a real backend can show. Don't test against a NAS that holds data you care about. On a Mac with Apple silicon, `tools/vm/build.sh` builds one with Lima; see [`tools/vm/README.md`](tools/vm/README.md).
 - In the pull request, say what you tested on: "mock only", or the openmediavault version and what you checked.
 
 ## Commits and pull requests

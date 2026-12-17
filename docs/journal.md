@@ -1464,6 +1464,15 @@ The owner looked at the services redesign (#74 to #79) and accepted it. The loos
 - The seven points stand as written: one save bar per network page; a change that can cut this page off says so in the bar and goes through "Review the change…" in a dialog; firewall rules change in a draft and save together, a list that blocks this page for every computer cannot be saved; interface settings in place with "Now"; the four pictures; Interfaces first in the Network menu; the proxy passwords typed again in the save bar.
 - The build goes in slices, one pull request each, merged on green CI without a further question: Interfaces, an interface's page, Add an interface, General, Firewall, Proxy. Details the spec leaves open are decided in the build and recorded in the pull request.
 
+## 2026-12-17 — The test VM moved to Lima (owner)
+
+The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework), and the repository holds what builds it: `tools/vm/` (see its README). `tools/vm/build.sh` builds it from nothing in about five minutes and saves the snapshot "fresh"; `snapshot.sh` and `restore.sh` take and restore snapshots as APFS clones. The UTM VM of 2026-12-09 had no work that was not saved elsewhere. Its address is still `NAS_HOST` in the env file, and the test accounts are unchanged.
+
+- **A fresh build**: Debian 13, OMV 8.9.1, omv-extras and the two-factor plugin. HTTPS with a self-signed certificate, not forced. The session timeout is 5 minutes. Nothing pending.
+- **The disk names changed.** The system disk is `vda`; the five blank data disks (8 GiB each) are `vdb` to `vdf`, with the `/dev/disk/by-id/` names `virtio-omv8-data1` to `virtio-omv8-data5`. `vdg` is Lima's read-only seed disk; never use it. Before, the data disks were `sda` to `sde` and the system disk `nvme0n1`.
+- **Not installed**: openmediavault-md, openmediavault-zfs and this plugin's package, as before.
+- **Found on the way**: OMV 8.9.1's first database fill fails when a netplan file has `nameservers:` (its `40netplan.sh` sets a property the interface model does not have); the template avoids it. The `openmediavault` package removes cloud-init; the template keeps Lima's boot script running without it. OMV ignores the power button by default, so `limactl stop` ended the VM by force and lost unwritten data; the build sets the power button to shut down (the one change from a stock install), and the scripts fail on a forced stop. Debian 13's `nfsdcld` spins once the NFS server stops; a drop-in stops it with the server.
+
 ## 2026-12-17 — Sign-in returns to the page asked for (owner)
 
 **Question.** UI-3 said sign-in never goes to the address the user asked for (no `returnUrl`), so a bookmark or a typed address always opened the dashboard after sign-in. The owner reported it as a fault. May UI-3 allow the page asked for, held in memory only and landed on only if it is one of the interface's own pages?
