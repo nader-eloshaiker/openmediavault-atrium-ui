@@ -53,6 +53,7 @@ export interface NavPage {
 /** The routes of the pages built in this interface, more specific than `/$group/$item`. */
 export type BuiltRoute =
   | "/system/date-time"
+  | "/system/monitoring"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -115,6 +116,7 @@ export const NAV_PAGES = [
     item: "monitoring",
     labelKey: "nav.items.system.monitoring",
     classic: "/#/system/monitoring",
+    route: "/system/monitoring",
     roles: ADMIN,
   },
   {
@@ -474,6 +476,7 @@ export const CLASSIC = {
   systemInformation: "/#/diagnostics/system-information",
   updates: "/#/system/updatemgmt/updates",
   dateTime: "/#/system/date-time",
+  performanceStatistics: "/#/diagnostics/performance-statistics",
   notifications: "/#/system/notification/settings",
   networkGeneral: "/#/network/general",
   addSharedFolder: "/#/storage/shared-folders/create",

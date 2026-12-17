@@ -8592,6 +8592,30 @@
         "labelOff": "{{nas}} does not use time servers."
       },
       "classicLink": "Date and time in the classic interface"
+    },
+    "monitoring": {
+      "title": "Monitoring",
+      "about": "Whether the NAS collects performance statistics: the data behind the graphs in Diagnostics, such as CPU, memory, network and disk use over days and weeks. The live figures on the dashboard do not depend on it.",
+      "loading": "Reading the monitoring setting…",
+      "loadFailed": "Cannot read the monitoring setting.",
+      "switch": "Collect performance statistics",
+      "answer": {
+        "on": "The NAS collects performance statistics for the graphs.",
+        "off": "The NAS does not collect performance statistics. The graphs show no new data."
+      },
+      "picture": {
+        "graphs": "Graphs",
+        "samples": "Samples",
+        "labelOn": "{{nas}} sends samples to its performance graphs.",
+        "labelOff": "{{nas}} does not collect performance statistics."
+      },
+      "save": {
+        "step": "Save the monitoring setting",
+        "on": "Performance statistics turned on.",
+        "off": "Performance statistics turned off.",
+        "offCut": "After you apply, the NAS stops collecting performance statistics. The graphs keep what is already collected."
+      },
+      "graphsLink": "Performance statistics in the classic interface"
     }
   }
 }

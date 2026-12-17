@@ -100,6 +100,8 @@ import {
 } from "./sharesScenarios.ts";
 import {
   newSystemMockState,
+  perfStatsAnswer,
+  setPerfStatsAnswer,
   setTimeSettingsAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
@@ -1946,8 +1948,15 @@ export function scenarioAnswers(
     systemShutdown: guarded("null"),
     systemStandby: guarded("null"),
     systemNoop: guarded("answered"),
-    perfStatsGet: guarded("enabled"),
-    perfStatsSet: guarded("saved"),
+    perfStatsGet: sharesRead(() => perfStatsAnswer(systemState)),
+    perfStatsSet: sharesRead(({ params }) => {
+      const answer = setPerfStatsAnswer(
+        systemState,
+        params as { enable: boolean },
+      );
+      systemDirty(SYSTEM_DIRTY.perfstats);
+      return answer;
+    }),
     emailNotificationSet: guarded("saved"),
     emailNotificationSendTestEmail: guarded("null"),
     notificationGetList: guarded("configured"),

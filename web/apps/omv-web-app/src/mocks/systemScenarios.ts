@@ -11,20 +11,29 @@ export const SYSTEM_MODULES = {
   timezone: "Time zone.",
   chrony: "Chrony, an implementation of the Network Time Protocol (NTP).",
   cron: "Cron, the job scheduler.",
+  collectd: "Collectd, the collector of performance statistics.",
+  rrdcached: "Rrdcached, the cache of the statistics files.",
+  monit: "Monit, the process and service monitor.",
 } as const;
 
 export const SYSTEM_DIRTY = {
   time: ["timezone", "chrony", "cron"],
+  perfstats: ["collectd", "rrdcached", "monit"],
 } as const satisfies Record<string, readonly (keyof typeof SYSTEM_MODULES)[]>;
 
 export interface SystemMockState {
   time: SystemSetTimeSettingsRequest;
+  /** Whether performance statistics are collected (PerfStats). */
+  perfstats: boolean;
 }
 
 export function newSystemMockState(): SystemMockState {
   const { timezone, ntpenable, ntptimeservers, ntpclients } =
     CONTRACT_EXAMPLES.systemGetTimeSettings.defaults.value;
-  return { time: { timezone, ntpenable, ntptimeservers, ntpclients } };
+  return {
+    time: { timezone, ntpenable, ntptimeservers, ntpclients },
+    perfstats: CONTRACT_EXAMPLES.perfStatsGet.enabled.value.enable,
+  };
 }
 
 /** The NAS's date in OMV's two forms, as getTimeSettings adds it (`%c` and ISO 8601), in UTC. */
@@ -67,4 +76,19 @@ export function setTimeSettingsAnswer(
       },
     },
   };
+}
+
+/** PerfStats.get: whether statistics are collected. */
+export const perfStatsAnswer = (state: SystemMockState): FixedAnswer => ({
+  status: 200,
+  value: { enable: state.perfstats },
+});
+
+/** PerfStats.set: stores the setting and returns it. */
+export function setPerfStatsAnswer(
+  state: SystemMockState,
+  params: { enable: boolean },
+): FixedAnswer {
+  state.perfstats = params.enable;
+  return { status: 200, value: { enable: params.enable } };
 }

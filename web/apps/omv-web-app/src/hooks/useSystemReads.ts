@@ -3,6 +3,7 @@
 // and, while the page holds no unsaved change, on window focus; nothing polls. Administrator-only,
 // like every method here: a normal user's page makes none (UI-4).
 import {
+  usePerfStatsGet,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
 } from "@atrium-ui/react-api-omv/generated";
@@ -29,3 +30,7 @@ export const useTimeZones = () =>
   useSystemGetTimeZoneList({
     query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
   });
+
+/** Whether performance statistics are collected (3). */
+export const usePerfStats = (options: ReadOptions = {}) =>
+  usePerfStatsGet({ query: onOpen(options) });
