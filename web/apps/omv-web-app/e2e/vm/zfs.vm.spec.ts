@@ -151,10 +151,10 @@ function say(template: string, values: Record<string, string | number>) {
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A drive card: its name is its size and kind, then its device ("8.0 GiB disk, /dev/vdb"). */
+/** A drive card: its name is its size and kind, then its device ("8.0 GiB disk, /dev/sdb"). */
 const driveName = (device: string) => new RegExp(`, ${escaped(device)}$`);
 
-/** "vdb" for "/dev/vdb", as the forms' buttons and dialog titles say it. */
+/** "sdb" for "/dev/sdb", as the forms' buttons and dialog titles say it. */
 const short = (device: string) => device.replace("/dev/", "");
 
 const ZFS_LINE = copy.filesystems.zfsLine.replace("{{pool}}", POOL);
@@ -285,15 +285,15 @@ test.describe("a ZFS pool on the VM", () => {
 // ---- The ZFS journeys (ZFS design 15.2), on four scratch disks ---------------------------------
 //
 // They run ONLY when ATRIUM_UI_VM_ZFS_DISKS names four scratch disks (kernel names such as
-// "vdb,vdc,vdd,vde"), none of them a system disk, AND nothing is pending, AND the create form offers
+// "sdb,sdc,sdd,sde"), none of them a system disk, AND nothing is pending, AND the create form offers
 // all four (as empty disks or under "Erase and reuse"). They erase those disks. Each journey ends with
 // its pools deleted, the disks wiped and nothing pending. Otherwise they are skipped with the reason.
 // Create and Replace are one form each; the primary opens the shared erase confirmation, where every
 // device name is typed (redesign-zfs.md 4, 7).
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
-/** Never these: the test VM's system and seed disks (vda, vdg), and sda and nvme0n1. */
-const NEVER = new Set(["vda", "vdg", "sda", "nvme0n1"]);
+/** Never these: the test VM's system disk (vda), its first data disk (sda), and nvme0n1. */
+const NEVER = new Set(["vda", "sda", "nvme0n1"]);
 
 function zfsDisks(): { disks: string[] } | { skip: string } {
   const names = (process.env.ATRIUM_UI_VM_ZFS_DISKS ?? "")
@@ -302,7 +302,7 @@ function zfsDisks(): { disks: string[] } | { skip: string } {
     .filter((n) => n !== "");
   if (names.length !== 4 || !names.every((n) => DISK_NAME.test(n))) {
     return {
-      skip: "ATRIUM_UI_VM_ZFS_DISKS does not name four disks (such as vdb,vdc,vdd,vde); nothing is created.",
+      skip: "ATRIUM_UI_VM_ZFS_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
     };
   }
   if (names.some((n) => NEVER.has(n)) || new Set(names).size !== 4) {

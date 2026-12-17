@@ -7,7 +7,7 @@
 // the workgroup; the NAS's SSH keys. It also uses each service from a client, the VM itself or a
 // smbclient container on this computer, to see what each choice lets in. ERASES THE DISK IT IS GIVEN.
 //
-//   node tools/contract-capture/services.mjs --disk /dev/vdd --ssh <destination> \
+//   node tools/contract-capture/services.mjs --disk /dev/sdd --ssh <destination> \
 //     [--smbclient <docker image>]
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
@@ -182,7 +182,7 @@ function args(argv) {
   }
   if (!DISK.test(String(out.disk))) {
     throw new Error(
-      "--disk takes a scratch disk: /dev/vdb to /dev/vdf, or /dev/sdb to /dev/sde",
+      "--disk takes a scratch disk: /dev/sdb to /dev/sde, or /dev/vdb to /dev/vdf",
     );
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {

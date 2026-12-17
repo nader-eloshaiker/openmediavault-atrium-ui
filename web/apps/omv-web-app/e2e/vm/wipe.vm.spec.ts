@@ -2,7 +2,7 @@
 // Wiping a disk on the test VM (phase 5 disks design 3). Read-only by default: the system disk and the
 // disk holding the VM's mounted file system are refused in words, and a free disk's dialog runs its
 // checks and is cancelled, so nothing is wiped. A real wipe runs ONLY when ATRIUM_UI_VM_WIPE_DISK names
-// a disk (a kernel name such as "vdd") AND the interface itself shows that disk as free to wipe;
+// a disk (a kernel name such as "sdd") AND the interface itself shows that disk as free to wipe;
 // otherwise that test is skipped with the reason. Any CSP or Trusted Types report, console error, page
 // error or request to another origin fails a test (support/vmFixtures.ts).
 //
@@ -221,7 +221,7 @@ test.describe("wiping a disk", () => {
     const name = process.env.ATRIUM_UI_VM_WIPE_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "ATRIUM_UI_VM_WIPE_DISK does not name a disk (such as vdd); no disk is wiped.",
+      "ATRIUM_UI_VM_WIPE_DISK does not name a disk (such as sdd); no disk is wiped.",
     );
     test.setTimeout(120_000);
     const seen = watch(page);
