@@ -14026,6 +14026,772 @@ export const CONTRACT_EXAMPLES = {
       value: null,
     },
   },
+  webGuiSetSettings: {
+    saved: {
+      status: 200,
+      value: {
+        port: 80,
+        enablessl: true,
+        sslport: 443,
+        forcesslonly: false,
+        sslcertificateref: "00000000-0000-4000-8000-000000000001",
+        timeout: 5,
+      },
+    },
+  },
+  powerMgmtGet: {
+    default: {
+      status: 200,
+      value: {
+        cpufreqgovernor: "",
+        powerbtn: "nothing",
+        standbymode: "suspend",
+      },
+    },
+    configured: {
+      status: 200,
+      value: {
+        cpufreqgovernor: "schedutil",
+        powerbtn: "shutdown",
+        standbymode: "poweroff",
+      },
+    },
+  },
+  powerMgmtSet: {
+    saved: {
+      status: 200,
+      value: {
+        cpufreqgovernor: "schedutil",
+        powerbtn: "shutdown",
+        standbymode: "poweroff",
+      },
+    },
+  },
+  powerMgmtEnumerateStandbyModes: {
+    all: {
+      status: 200,
+      value: ["poweroff", "suspend", "hibernate", "suspendhybrid"],
+    },
+    poweroffOnly: {
+      status: 200,
+      value: ["poweroff"],
+    },
+  },
+  powerMgmtGetScheduleList: {
+    scheduled: {
+      status: 200,
+      value: {
+        total: 2,
+        data: [
+          {
+            uuid: "00000000-0000-4000-8000-000000000021",
+            enable: true,
+            execution: "exactly",
+            sendemail: false,
+            comment: "Weekly restart",
+            type: "reboot",
+            minute: "0",
+            everynminute: false,
+            hour: "3",
+            everynhour: false,
+            month: "*",
+            dayofmonth: "*",
+            everyndayofmonth: false,
+            dayofweek: "7",
+            username: "root",
+            command: "systemctl reboot",
+          },
+          {
+            uuid: "00000000-0000-4000-8000-000000000022",
+            enable: false,
+            execution: "daily",
+            sendemail: false,
+            comment: "",
+            type: "shutdown",
+            minute: "30",
+            everynminute: false,
+            hour: "23",
+            everynhour: false,
+            month: "*",
+            dayofmonth: "*",
+            everyndayofmonth: false,
+            dayofweek: "*",
+            username: "root",
+            command: "systemctl poweroff",
+          },
+        ],
+      },
+    },
+    none: {
+      status: 200,
+      value: {
+        total: 0,
+        data: [],
+      },
+    },
+  },
+  powerMgmtGetScheduledJob: {
+    configured: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000021",
+        enable: true,
+        execution: "exactly",
+        sendemail: false,
+        comment: "Weekly restart",
+        type: "reboot",
+        minute: ["0"],
+        everynminute: false,
+        hour: ["3"],
+        everynhour: false,
+        month: ["*"],
+        dayofmonth: ["*"],
+        everyndayofmonth: false,
+        dayofweek: ["7"],
+        username: "root",
+        command: "systemctl reboot",
+      },
+    },
+  },
+  powerMgmtSetScheduledJob: {
+    created: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000021",
+        enable: true,
+        execution: "exactly",
+        sendemail: false,
+        comment: "Weekly restart",
+        type: "reboot",
+        minute: "0",
+        everynminute: false,
+        hour: "3",
+        everynhour: false,
+        month: "*",
+        dayofmonth: "*",
+        everyndayofmonth: false,
+        dayofweek: "7",
+        username: "root",
+        command: "systemctl reboot",
+      },
+    },
+  },
+  powerMgmtDeleteScheduledJob: {
+    deleted: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000021",
+        enable: true,
+        execution: "exactly",
+        sendemail: false,
+        comment: "Weekly restart",
+        type: "reboot",
+        minute: "0",
+        everynminute: false,
+        hour: "3",
+        everynhour: false,
+        month: "*",
+        dayofmonth: "*",
+        everyndayofmonth: false,
+        dayofweek: "7",
+        username: "root",
+        command: "systemctl reboot",
+      },
+    },
+  },
+  systemGetCpuGovernors: {
+    two: {
+      status: 200,
+      value: ["performance", "schedutil"],
+    },
+    none: {
+      status: 200,
+      value: [],
+    },
+  },
+  systemReboot: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  systemShutdown: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  systemStandby: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  systemNoop: {
+    answered: {
+      status: 200,
+      value: "The spice must flow.",
+    },
+  },
+  perfStatsGet: {
+    enabled: {
+      status: 200,
+      value: {
+        enable: true,
+      },
+    },
+    disabled: {
+      status: 200,
+      value: {
+        enable: false,
+      },
+    },
+  },
+  perfStatsSet: {
+    saved: {
+      status: 200,
+      value: {
+        enable: true,
+      },
+    },
+  },
+  emailNotificationSet: {
+    saved: {
+      status: 200,
+      value: {
+        enable: true,
+        server: "smtp.example.com",
+        port: 587,
+        tls: "starttls",
+        sender: "nas@example.com",
+        authentication: {
+          enable: true,
+          username: "example-smtp-user",
+          password: "EXAMPLE-PASSWORD",
+        },
+        primaryemail: "admin@example.com",
+        secondaryemail: "",
+      },
+    },
+  },
+  emailNotificationSendTestEmail: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  notificationGetList: {
+    configured: {
+      status: 200,
+      value: [
+        {
+          uuid: "00000000-0000-4000-8000-000000000030",
+          id: "authentication",
+          enable: true,
+          title: "Authentication",
+          type: "System",
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000031",
+          id: "misc",
+          enable: true,
+          title: "Miscellaneous",
+          type: "General",
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000032",
+          id: "apt",
+          enable: true,
+          title: "Update management",
+          type: "System",
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000033",
+          id: "monitprocevents",
+          enable: false,
+          title: "Monitoring - Processes",
+          type: "System",
+        },
+        {
+          uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+          id: "monitloadavg",
+          enable: false,
+          title: "Monitoring - Load average",
+          type: "System",
+        },
+        {
+          uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+          id: "monitcpuusage",
+          enable: false,
+          title: "Monitoring - CPU usage",
+          type: "System",
+        },
+        {
+          uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+          id: "monitmemoryusage",
+          enable: false,
+          title: "Monitoring - Memory usage",
+          type: "System",
+        },
+        {
+          uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+          id: "monitfilesystems",
+          enable: false,
+          title: "Monitoring - File systems",
+          type: "Storage",
+        },
+        {
+          uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+          id: "smartmontools",
+          enable: false,
+          title: "S.M.A.R.T.",
+          type: "Storage",
+        },
+      ],
+    },
+  },
+  notificationSetList: {
+    saved: {
+      status: 200,
+      value: [
+        {
+          uuid: "00000000-0000-4000-8000-000000000030",
+          id: "authentication",
+          enable: true,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000031",
+          id: "misc",
+          enable: true,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000032",
+          id: "apt",
+          enable: true,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000033",
+          id: "monitprocevents",
+          enable: false,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000034",
+          id: "monitloadavg",
+          enable: false,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000035",
+          id: "monitcpuusage",
+          enable: false,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000036",
+          id: "monitmemoryusage",
+          enable: false,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000037",
+          id: "monitfilesystems",
+          enable: false,
+        },
+        {
+          uuid: "00000000-0000-4000-8000-000000000038",
+          id: "smartmontools",
+          enable: false,
+        },
+      ],
+    },
+  },
+  certificateMgmtGetList: {
+    one: {
+      status: 200,
+      value: {
+        total: 1,
+        data: [
+          {
+            uuid: "00000000-0000-4000-8000-000000000001",
+            certificate:
+              "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+            comment: "nas.example.org",
+            name: "/C=DE/O=Example/CN=nas.example.org",
+            validfrom: 1767225600,
+            validto: 1798761600,
+            fingerprintsha1:
+              "0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D",
+            fingerprintsha256:
+              "0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9",
+            _used: true,
+          },
+        ],
+      },
+    },
+    none: {
+      status: 200,
+      value: {
+        total: 0,
+        data: [],
+      },
+    },
+  },
+  certificateMgmtGetDetail: {
+    selfSigned: {
+      status: 200,
+      value:
+        "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Serial Number:\n            0a:1b:2c:3d:4e:5f:60:71:82:93:a4:b5:c6:d7:e8:f9:0a:1b:2c:3d\n        Signature Algorithm: sha256WithRSAEncryption\n        Issuer: C=DE, O=Example, CN=nas.example.org\n        Validity\n            Not Before: Jan  1 00:00:00 2026 GMT\n            Not After : Jan  1 00:00:00 2027 GMT\n        Subject: C=DE, O=Example, CN=nas.example.org\n        X509v3 extensions:\n            X509v3 Subject Alternative Name: \n                DNS:nas.example.org\nFingerprints:\n    SHA1 Fingerprint:\n        0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D\n    SHA256 Fingerprint:\n        0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9",
+    },
+  },
+  certificateMgmtCreate: {
+    created: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000002",
+        certificate:
+          "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+        privatekey:
+          "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+        comment: "/C=DE/O=Example/CN=nas.example.org",
+      },
+    },
+  },
+  certificateMgmtSet: {
+    imported: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000003",
+        certificate:
+          "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+        privatekey:
+          "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+        comment: "Imported certificate",
+      },
+    },
+  },
+  certificateMgmtDelete: {
+    deleted: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000003",
+        certificate:
+          "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+        privatekey:
+          "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+        comment: "Imported certificate",
+      },
+    },
+  },
+  certificateMgmtGetSsh: {
+    one: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000012",
+        publickey:
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+        comment: "backup-key",
+      },
+    },
+  },
+  certificateMgmtCreateSsh: {
+    created: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000013",
+        publickey:
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+        privatekey:
+          "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+        comment: "backup-key",
+      },
+    },
+  },
+  certificateMgmtSetSsh: {
+    imported: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000014",
+        publickey:
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+        privatekey:
+          "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+        comment: "backup-key",
+      },
+    },
+  },
+  certificateMgmtDeleteSsh: {
+    deleted: {
+      status: 200,
+      value: {
+        uuid: "00000000-0000-4000-8000-000000000014",
+        publickey:
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+        privatekey:
+          "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+        comment: "backup-key",
+      },
+    },
+  },
+  aptEnumerateUpgraded: {
+    two: {
+      status: 200,
+      value: [
+        {
+          name: "openssl",
+          oldversion: "3.5.1-1",
+          version: "3.5.1-1+deb13u1",
+          repository: "Debian/stable-security",
+          package: "openssl",
+          source: "openssl",
+          sourceversion: "3.5.1-1+deb13u1",
+          architecture: "amd64",
+          summary: "Secure Sockets Layer toolkit - cryptographic utility",
+          abstract: "Secure Sockets Layer toolkit - cryptographic utility",
+          description: "Secure Sockets Layer toolkit - cryptographic utility",
+          extendeddescription:
+            "This package is part of the OpenSSL project's implementation of the SSL and TLS\ncryptographic protocols.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "utils",
+          priority: "optional",
+          size: 1494424,
+          installedsize: 1494424,
+          filename:
+            "pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+          depends: "",
+          suggests: "",
+          conflicts: "",
+          breaks: "",
+          predepends: "",
+          multiarch: "",
+          descriptionmd5: "",
+          md5sum: null,
+          sha1: null,
+          sha256: null,
+          uri: "https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+          uris: [
+            "https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+          ],
+        },
+        {
+          name: "libexample1",
+          oldversion: "",
+          version: "1.2.0-1",
+          repository: "Debian/stable",
+          package: "libexample1",
+          source: "libexample1",
+          sourceversion: "1.2.0-1",
+          architecture: "amd64",
+          summary: "Example library",
+          abstract: "Example library",
+          description: "Example library",
+          extendeddescription: "A library the upgraded packages need.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "libs",
+          priority: "optional",
+          size: 48212,
+          installedsize: 48212,
+          filename: "pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb",
+          depends: "",
+          suggests: "",
+          conflicts: "",
+          breaks: "",
+          predepends: "",
+          multiarch: "",
+          descriptionmd5: "",
+          md5sum: null,
+          sha1: null,
+          sha256: null,
+          uri: "https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb",
+          uris: [
+            "https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb",
+          ],
+        },
+      ],
+    },
+    none: {
+      status: 200,
+      value: [],
+    },
+  },
+  aptUpdate: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusKp3Lx9QwEr2TzA7",
+    },
+  },
+  aptUpgrade: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusVb8Nm4RtYu6PqW1",
+    },
+  },
+  aptGetChangeLog: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusHc5Jd2KsLe9MfG3",
+    },
+  },
+  aptGetSoftwareSettings: {
+    default: {
+      status: 200,
+      value: {
+        proposed: false,
+        partner: false,
+      },
+    },
+  },
+  aptSetSoftwareSettings: {
+    saved: {
+      status: 200,
+      value: {
+        proposed: false,
+        partner: true,
+      },
+    },
+  },
+  aptGetUpdatesSettings: {
+    default: {
+      status: 200,
+      value: {
+        unattendedupgrade: true,
+        notificationschedule: "daily",
+      },
+    },
+  },
+  aptSetUpdatesSettings: {
+    saved: {
+      status: 200,
+      value: {
+        unattendedupgrade: true,
+        notificationschedule: "weekly",
+      },
+    },
+  },
+  pluginGetList: {
+    several: {
+      status: 200,
+      value: {
+        total: 3,
+        data: [
+          {
+            name: "openmediavault-md",
+            package: "openmediavault-md",
+            version: "8.1.6",
+            repository: "openmediavault.org archive/synchrony",
+            summary: "openmediavault Linux MD (Multiple Device) plugin",
+            abstract: "openmediavault Linux MD (Multiple Device) plugin",
+            description: "openmediavault Linux MD (Multiple Device) plugin",
+            extendeddescription:
+              "Software RAID arrays with the Linux MD driver.",
+            maintainer: "Example Maintainer <maintainer@example.org>",
+            homepage: "https://www.openmediavault.org",
+            section: "net",
+            pluginsection: "filesystems",
+            pluginarchitecture: [],
+            architecture: "all",
+            priority: "optional",
+            size: 25840,
+            installedsize: 25840,
+            filename:
+              "pool/main/o/openmediavault-md/openmediavault-md_8.1.6_all.deb",
+            depends: "",
+            suggests: "",
+            conflicts: "",
+            breaks: "",
+            predepends: "",
+            multiarch: "",
+            descriptionmd5: "",
+            md5sum: null,
+            sha1: null,
+            sha256: null,
+            installed: true,
+          },
+          {
+            name: "openmediavault-ftp",
+            package: "openmediavault-ftp",
+            version: "8.0.3",
+            repository: "openmediavault.org archive/synchrony",
+            summary: "openmediavault FTP-Server plugin",
+            abstract: "openmediavault FTP-Server plugin",
+            description: "openmediavault FTP-Server plugin",
+            extendeddescription: "FTP server, with FTPS.",
+            maintainer: "Example Maintainer <maintainer@example.org>",
+            homepage: "https://www.openmediavault.org",
+            section: "net",
+            pluginsection: "services",
+            pluginarchitecture: [],
+            architecture: "all",
+            priority: "optional",
+            size: 30112,
+            installedsize: 30112,
+            filename:
+              "pool/main/o/openmediavault-ftp/openmediavault-ftp_8.0.3_all.deb",
+            depends: "",
+            suggests: "",
+            conflicts: "",
+            breaks: "",
+            predepends: "",
+            multiarch: "",
+            descriptionmd5: "",
+            md5sum: null,
+            sha1: null,
+            sha256: null,
+            installed: false,
+          },
+          {
+            name: "openmediavault-photoprism",
+            package: "openmediavault-photoprism",
+            version: "8.0.1",
+            repository: "openmediavault.org archive/synchrony",
+            summary: "openmediavault PhotoPrism plugin",
+            abstract: "openmediavault PhotoPrism plugin",
+            description: "openmediavault PhotoPrism plugin",
+            extendeddescription: "Photo management in a container.",
+            maintainer: "Example Maintainer <maintainer@example.org>",
+            homepage: "https://www.openmediavault.org",
+            section: "net",
+            pluginsection: "multimedia",
+            pluginarchitecture: ["amd64", "arm64"],
+            architecture: "all",
+            priority: "optional",
+            size: 18904,
+            installedsize: 18904,
+            filename:
+              "pool/main/o/openmediavault-photoprism/openmediavault-photoprism_8.0.1_all.deb",
+            depends: "",
+            suggests: "",
+            conflicts: "",
+            breaks: "",
+            predepends: "",
+            multiarch: "",
+            descriptionmd5: "",
+            md5sum: null,
+            sha1: null,
+            sha256: null,
+            installed: false,
+          },
+        ],
+      },
+    },
+    none: {
+      status: 200,
+      value: {
+        total: 0,
+        data: [],
+      },
+    },
+  },
+  pluginInstall: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusWs4Ed7RfTg1YhU6",
+    },
+  },
+  pluginRemove: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusQa2Zs5XdCf8VgB4",
+    },
+  },
 } as const satisfies ContractExampleTable;
 
 export const DEFAULT_EXAMPLE = {
@@ -14190,4 +14956,43 @@ export const DEFAULT_EXAMPLE = {
   zfsDeviceOffline: "null",
   zfsDeviceOnline: "null",
   zfsClearPool: "null",
+  webGuiSetSettings: "saved",
+  powerMgmtGet: "default",
+  powerMgmtSet: "saved",
+  powerMgmtEnumerateStandbyModes: "all",
+  powerMgmtGetScheduleList: "scheduled",
+  powerMgmtGetScheduledJob: "configured",
+  powerMgmtSetScheduledJob: "created",
+  powerMgmtDeleteScheduledJob: "deleted",
+  systemGetCpuGovernors: "two",
+  systemReboot: "null",
+  systemShutdown: "null",
+  systemStandby: "null",
+  systemNoop: "answered",
+  perfStatsGet: "enabled",
+  perfStatsSet: "saved",
+  emailNotificationSet: "saved",
+  emailNotificationSendTestEmail: "null",
+  notificationGetList: "configured",
+  notificationSetList: "saved",
+  certificateMgmtGetList: "one",
+  certificateMgmtGetDetail: "selfSigned",
+  certificateMgmtCreate: "created",
+  certificateMgmtSet: "imported",
+  certificateMgmtDelete: "deleted",
+  certificateMgmtGetSsh: "one",
+  certificateMgmtCreateSsh: "created",
+  certificateMgmtSetSsh: "imported",
+  certificateMgmtDeleteSsh: "deleted",
+  aptEnumerateUpgraded: "two",
+  aptUpdate: "started",
+  aptUpgrade: "started",
+  aptGetChangeLog: "started",
+  aptGetSoftwareSettings: "default",
+  aptSetSoftwareSettings: "saved",
+  aptGetUpdatesSettings: "default",
+  aptSetUpdatesSettings: "saved",
+  pluginGetList: "several",
+  pluginInstall: "started",
+  pluginRemove: "started",
 } as const satisfies Record<keyof typeof CONTRACT_EXAMPLES, string>;

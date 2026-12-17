@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: perfStatsSet
+  tags:
+    - PerfStats
+  summary: Turn performance statistics on or off
+  description: >-
+    Store whether the system collects performance statistics. Nothing changes until the pending
+    changes are applied; it marks collectd, rrdcached and monit dirty. Off stops the collection; the
+    graphs then show no new data. Returns the stored setting.
+  x-omv-rpc:
+    service: PerfStats
+    method: set
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.perfstats.set
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PerfStatsSetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PerfStatsSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/perfStatsSet.saved.yaml

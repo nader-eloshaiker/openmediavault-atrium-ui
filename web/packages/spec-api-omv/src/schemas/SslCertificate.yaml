@@ -1,0 +1,35 @@
+type: object
+description: >-
+  One TLS certificate in the list, as CertificateMgmt.getList returns it: the stored certificate
+  (conf.system.certificate.ssl) with what OMV reads from it. OMV removes the private key before it
+  replies. A certificate OpenSSL cannot read has an empty name, validity times of 0 and no
+  fingerprints.
+required: [uuid, certificate, comment, name, validfrom, validto, _used]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  certificate:
+    type: string
+    description: The certificate in PEM form.
+  comment:
+    type: string
+    description: The certificate's description; for one OMV made, its subject unless one was given.
+  name:
+    type: string
+    description: The certificate's subject, as OpenSSL writes it.
+  validfrom:
+    type: integer
+    description: Start of validity, in seconds since 1970 (UTC).
+  validto:
+    type: integer
+    description: End of validity, in seconds since 1970 (UTC).
+  fingerprintsha1:
+    type: string
+    description: The SHA-1 fingerprint, pairs of hex digits separated by colons.
+  fingerprintsha256:
+    type: string
+    description: The SHA-256 fingerprint, pairs of hex digits separated by colons.
+  _used:
+    type: boolean
+    description: True when a setting (such as the web interface's HTTPS) uses the certificate.

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtSetSsh
+  tags:
+    - CertificateMgmt
+  summary: Import or change an SSH key
+  description: >-
+    Import an SSH key pair (with OMV's placeholder UUID; the private half is then required), or
+    change a stored key's public half or comment; OMV keeps a stored key's private half whatever is
+    sent. Nothing is written to the system until the pending changes are applied; it marks
+    certificates dirty. Returns the stored key; the server also sends the private half, and the
+    transport removes it (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: setSsh
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.certificatemgmt.setssh
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CertificateMgmtSetSshRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SshCertificate.yaml
+          examples:
+            imported:
+              $ref: ../../examples/certificateMgmtSetSsh.imported.yaml

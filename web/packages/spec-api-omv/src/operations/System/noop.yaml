@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemNoop
+  tags:
+    - System
+  summary: Check that the server answers
+  description: >-
+    Does nothing, and answers with a line of text the server picks at random. Used to see when the
+    server is back after a restart. Changes nothing.
+  x-omv-rpc:
+    service: System
+    method: noop
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SystemNoopReply.yaml
+          examples:
+            answered:
+              $ref: ../../examples/systemNoop.answered.yaml

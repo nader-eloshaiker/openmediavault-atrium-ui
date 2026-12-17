@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: webGuiSetSettings
+  tags:
+    - WebGui
+  summary: Change the web interface settings
+  description: >-
+    Store the web interface's ports, HTTPS, its certificate and the session timeout, every field.
+    Nothing changes until the pending changes are applied; it marks the web server and monit dirty.
+    Once applied, a changed port, HTTPS turned on or off, a changed certificate or HTTPS forced can
+    end the page's connection, and the page must be opened again at the new address. Returns the
+    stored settings.
+  x-omv-rpc:
+    service: WebGui
+    method: setSettings
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-destructive: access
+  x-omv-source:
+    datamodel: rpc.webgui.setsettings
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/WebGuiSetSettingsRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/WebGuiSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/webGuiSetSettings.saved.yaml

@@ -1,0 +1,39 @@
+type: object
+description: >-
+  The e-mail settings as EmailNotification.set stored them, in the stored nested shape (the
+  sign-in fields under `authentication`), not the flat shape EmailNotification.get returns. The
+  server echoes the password; the transport removes it (`x-omv-omit`, UI-6).
+required:
+  [
+    enable,
+    server,
+    port,
+    tls,
+    sender,
+    primaryemail,
+    secondaryemail,
+    authentication,
+  ]
+properties:
+  enable:
+    type: boolean
+  server:
+    type: string
+  port:
+    type: integer
+  tls:
+    type: string
+  sender:
+    type: string
+  primaryemail:
+    type: string
+  secondaryemail:
+    type: string
+  authentication:
+    type: object
+    required: [enable, username]
+    properties:
+      enable:
+        type: boolean
+      username:
+        type: string

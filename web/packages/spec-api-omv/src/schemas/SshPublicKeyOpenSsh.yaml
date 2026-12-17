@@ -1,0 +1,8 @@
+type: string
+description: >-
+  A public SSH key in OpenSSH's one-line form (RSA, Ed25519 or a security-key Ed25519), with an
+  optional comment after a space. OMV's own check lets more through after the key; this is a
+  subset of it: one line only.
+x-omv-format: sshpubkey-openssh
+maxLength: 16384
+pattern: '^(?:sk-ssh-ed25519@openssh\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\r\n]*)?$'

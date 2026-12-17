@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemStandby
+  tags:
+    - System
+  summary: Put the NAS in standby
+  description: >-
+    Do what the stored standby mode says (PowerMgmt.get), now or after `delay` seconds: suspend,
+    hibernate, both, or shut down. A mode the system cannot do shuts it down. The interface cannot
+    be reached until the NAS wakes or is turned on. Returns null.
+  x-omv-rpc:
+    service: System
+    method: standby
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: access
+  x-omv-source:
+    datamodel: rpc.system.standby
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SystemPowerActionRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.

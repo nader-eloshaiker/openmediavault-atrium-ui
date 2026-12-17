@@ -1,0 +1,6 @@
+type: array
+description: >-
+  The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency
+  scaling (as in many virtual machines).
+items:
+  type: string

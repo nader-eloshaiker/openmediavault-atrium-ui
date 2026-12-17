@@ -1,0 +1,51 @@
+type: object
+description: >-
+  One openmediavault plugin from OMV's plugin index (written after each refresh of the package
+  lists), with whether it is installed. `version` is the version on offer, not the installed one.
+  The index carries more fields of the package record; the interface does not read them.
+required:
+  [
+    name,
+    version,
+    summary,
+    extendeddescription,
+    installed,
+    pluginsection,
+    repository,
+  ]
+properties:
+  name:
+    type: string
+    description: The package name, openmediavault-<plugin>.
+  version:
+    type: string
+  summary:
+    type: string
+  extendeddescription:
+    type: string
+    description: The package's long description, as plain text with line breaks.
+  pluginsection:
+    type: string
+    description: The plugin's group as its package declares it (such as filesystems), or empty.
+  pluginarchitecture:
+    type: array
+    items:
+      type: string
+    description: >-
+      The processor architectures the plugin supports, for plugins that declare them; the index
+      lists only plugins for this system's architecture.
+  installed:
+    type: boolean
+  repository:
+    type: string
+    description: Where it comes from, as "<label>/<archive>", or empty.
+  maintainer:
+    type: string
+  homepage:
+    type: string
+    nullable: true
+  size:
+    type: integer
+    description: The download's size in bytes.
+  section:
+    type: string

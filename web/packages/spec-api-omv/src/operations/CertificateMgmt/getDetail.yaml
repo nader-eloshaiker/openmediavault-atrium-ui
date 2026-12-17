@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtGetDetail
+  tags:
+    - CertificateMgmt
+  summary: A certificate's details
+  description: >-
+    OpenSSL's report on one certificate, by its UUID, as display text, with its fingerprints. It
+    reads the certificate file written at the last apply, so OMV refuses while certificates are
+    pending. Changes nothing.
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: getDetail
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SslCertificateDetailText.yaml
+          examples:
+            selfSigned:
+              $ref: ../../examples/certificateMgmtGetDetail.selfSigned.yaml

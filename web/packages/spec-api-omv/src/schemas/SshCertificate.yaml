@@ -1,0 +1,16 @@
+type: object
+description: >-
+  One of the NAS's SSH keys (conf.system.certificate.ssh). getSsh returns it without the private
+  half (OMV removes it); createSsh, setSsh and deleteSsh return the stored key with it, and the
+  transport removes it (`x-omv-omit`, UI-6).
+required: [uuid, publickey, comment]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  publickey:
+    type: string
+    description: The public half, in OpenSSH's one-line form, to add to another computer.
+  comment:
+    type: string
+    description: The key's name, as given when it was made.

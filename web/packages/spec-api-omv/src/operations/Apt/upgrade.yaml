@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptUpgrade
+  tags:
+    - Apt
+  summary: Install all updates
+  description: >-
+    Install every available update, as a background task, keeping changed configuration files. It
+    also installs the new packages the updates need and removes packages nothing needs any more. OMV
+    stops before it starts when the upgrade would remove openmediavault itself, and refuses while
+    another program holds the package database. Services restart, the web server among them, so the
+    task's progress may stop arriving: read the state again afterwards. The task's output is apt's
+    text; it has no result.
+  x-omv-rpc:
+    service: Apt
+    method: upgrade
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-destructive: service
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/aptUpgrade.started.yaml

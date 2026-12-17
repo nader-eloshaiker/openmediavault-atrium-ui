@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: notificationGetList
+  tags:
+    - Notification
+  summary: Notification events
+  description: >-
+    Every kind of event the system can send notification e-mail about, and whether it does, with a
+    title and group translated by the server. Plugins add their own events. An event never saved has
+    OMV's placeholder UUID and is off. Not paged. Changes nothing.
+  x-omv-rpc:
+    service: Notification
+    method: getList
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/NotificationEventList.yaml
+          examples:
+            configured:
+              $ref: ../../examples/notificationGetList.configured.yaml

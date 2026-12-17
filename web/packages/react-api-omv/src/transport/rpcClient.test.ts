@@ -15,10 +15,21 @@ import {
 } from "vitest";
 import { CONTRACT_EXAMPLES } from "../examples/generated/examples.ts";
 import {
+  certificateMgmtCreate,
+  certificateMgmtCreateSsh,
+  certificateMgmtDelete,
+  certificateMgmtDeleteSsh,
+  certificateMgmtSet,
+  certificateMgmtSetSsh,
+} from "../generated/omv/certificate-mgmt/certificate-mgmt.ts";
+import {
   configApplyChangesBg,
   configIsDirty,
 } from "../generated/omv/config/config.ts";
-import { emailNotificationGet } from "../generated/omv/email-notification/email-notification.ts";
+import {
+  emailNotificationGet,
+  emailNotificationSet,
+} from "../generated/omv/email-notification/email-notification.ts";
 import { execGetOutput, execStop } from "../generated/omv/exec/exec.ts";
 import { mdMgmtEnumerateDevices } from "../generated/omv/md-mgmt/md-mgmt.ts";
 import { networkEnumerateDevicesList } from "../generated/omv/network/network.ts";
@@ -428,42 +439,24 @@ describe("task handles (UI-5)", () => {
   });
 });
 
-describe("fields the contract omits (x-omv-omit, UI-6)", () => {
-  // A value no example contains, so finding it anywhere means the strip failed.
-  const SECRET = "not-a-real-smtp-password-7f3a";
+describe("EmailNotification.get: the stored password as whether it is set (x-omv-presence, UI-6)", () => {
+  // A value no example contains, so finding it anywhere means the replacement failed.
+  const SECRET = "not-a-real-smtp-password-2b9e";
 
   it.each([
-    {
-      name: "EmailNotification.get, configured",
-      call: () => emailNotificationGet(),
-      answers: { emailNotificationGet: "configured" } satisfies Answers,
-      raw: CONTRACT_EXAMPLES.emailNotificationGet.configured.value,
-    },
-    {
-      name: "EmailNotification.get, not configured",
-      call: () => emailNotificationGet(),
-      answers: { emailNotificationGet: "notConfigured" } satisfies Answers,
-      raw: CONTRACT_EXAMPLES.emailNotificationGet.notConfigured.value,
-    },
-    {
-      name: "UserMgmt.setUserByContext",
-      call: () => userMgmtSetUserByContext({ email: "", comment: "" }),
-      answers: { userMgmtSetUserByContext: "saved" } satisfies Answers,
-      raw: CONTRACT_EXAMPLES.userMgmtSetUserByContext.saved.value,
-    },
-  ])(
-    "$name: the server's reply carries password, the caller never gets it",
-    async ({ call, answers, raw }) => {
+    { example: "configured", isSet: true },
+    { example: "notConfigured", isSet: false },
+  ] as const)(
+    "$example: the caller gets password $isSet, never the string",
+    async ({ example, isSet }) => {
+      const raw = CONTRACT_EXAMPLES.emailNotificationGet[example].value;
       expect(raw).toHaveProperty("password");
-      answer(answers);
-      const value: object = await call();
-      expect(value).not.toHaveProperty("password");
-      const { password: _dropped, ...rest } = raw;
-      expect(value).toEqual(rest);
+      answer({ emailNotificationGet: example });
+      expect(await emailNotificationGet()).toEqual({ ...raw, password: isSet });
     },
   );
 
-  it("removes the field before validation, so a mismatch report never carries it", async () => {
+  it("replaces the field before validation, so a mismatch report never carries it", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     answer({
       emailNotificationGet: {
@@ -482,24 +475,177 @@ describe("fields the contract omits (x-omv-omit, UI-6)", () => {
     );
     expect(JSON.stringify(warn.mock.calls)).not.toContain(SECRET);
     expect(JSON.stringify(value)).not.toContain(SECRET);
+    expect(value.password).toBe(true);
   });
 
   it.each([
     {
       name: "a reply without the field",
       value: { enable: false },
-      want: { enable: false },
+      want: { enable: false, password: false },
     },
-    { name: "PHP's [] for an empty map", value: [], want: {} },
     {
-      name: "only the named field",
-      value: { password: SECRET, passwordHint: "kept", username: "u" },
-      want: { passwordHint: "kept", username: "u" },
+      name: "an empty password",
+      value: { enable: true, password: "" },
+      want: { enable: true, password: false },
     },
   ])("handles $name", async ({ value, want }) => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     answer({ emailNotificationGet: { status: 200, value } });
     expect(await emailNotificationGet()).toEqual(want);
+  });
+});
+
+describe("fields the contract omits (x-omv-omit, UI-6)", () => {
+  // A value no example contains, so finding it anywhere means the strip failed.
+  const SECRET = "not-a-real-smtp-password-7f3a";
+
+  it.each([
+    {
+      name: "UserMgmt.setUserByContext",
+      call: () => userMgmtSetUserByContext({ email: "", comment: "" }),
+      answers: { userMgmtSetUserByContext: "saved" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.userMgmtSetUserByContext.saved.value,
+    },
+  ])(
+    "$name: the server's reply carries password, the caller never gets it",
+    async ({ call, answers, raw }) => {
+      expect(raw).toHaveProperty("password");
+      answer(answers);
+      const value: object = await call();
+      expect(value).not.toHaveProperty("password");
+      const { password: _dropped, ...rest } = raw;
+      expect(value).toEqual(rest);
+    },
+  );
+
+  it("EmailNotification.set: the stored password in the nested reply never reaches the caller", async () => {
+    const raw = CONTRACT_EXAMPLES.emailNotificationSet.saved.value;
+    expect(raw.authentication).toHaveProperty("password");
+    answer({ emailNotificationSet: "saved" });
+    const value = await emailNotificationSet({
+      enable: true,
+      server: "smtp.example.com",
+      port: 587,
+      tls: "starttls",
+      sender: "nas@example.com",
+      primaryemail: "admin@example.com",
+      secondaryemail: "",
+      authenable: true,
+      username: "example-smtp-user",
+      password: "typed-again",
+    });
+    const { password: _dropped, ...authentication } = raw.authentication;
+    expect(value).toEqual({ ...raw, authentication });
+  });
+
+  const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+  it.each([
+    {
+      name: "CertificateMgmt.create",
+      call: () =>
+        certificateMgmtCreate({
+          size: 2048,
+          days: 365,
+          c: "",
+          st: "",
+          l: "",
+          o: "",
+          ou: "",
+          cn: "nas.example.org",
+          email: "",
+        }),
+      answers: { certificateMgmtCreate: "created" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtCreate.created.value,
+    },
+    {
+      name: "CertificateMgmt.set",
+      call: () =>
+        certificateMgmtSet({ uuid: NEW, certificate: "PEM", comment: "" }),
+      answers: { certificateMgmtSet: "imported" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtSet.imported.value,
+    },
+    {
+      name: "CertificateMgmt.delete",
+      call: () => certificateMgmtDelete({ uuid: NEW }),
+      answers: { certificateMgmtDelete: "deleted" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtDelete.deleted.value,
+    },
+    {
+      name: "CertificateMgmt.createSsh",
+      call: () => certificateMgmtCreateSsh({ type: "ed25519" }),
+      answers: { certificateMgmtCreateSsh: "created" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtCreateSsh.created.value,
+    },
+    {
+      name: "CertificateMgmt.setSsh",
+      call: () =>
+        certificateMgmtSetSsh({
+          uuid: NEW,
+          publickey: "ssh-ed25519 AAAA",
+          comment: "",
+        }),
+      answers: { certificateMgmtSetSsh: "imported" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtSetSsh.imported.value,
+    },
+    {
+      name: "CertificateMgmt.deleteSsh",
+      call: () => certificateMgmtDeleteSsh({ uuid: NEW }),
+      answers: { certificateMgmtDeleteSsh: "deleted" } satisfies Answers,
+      raw: CONTRACT_EXAMPLES.certificateMgmtDeleteSsh.deleted.value,
+    },
+  ])(
+    "$name: the server's reply carries the private key, the caller never gets it",
+    async ({ call, answers, raw }) => {
+      expect(raw).toHaveProperty("privatekey");
+      answer(answers);
+      const value: object = await call();
+      expect(value).not.toHaveProperty("privatekey");
+      expect(JSON.stringify(value)).not.toContain("PRIVATE KEY");
+      const { privatekey: _dropped, ...rest } = raw;
+      expect(value).toEqual(rest);
+    },
+  );
+
+  it("removes the field before validation, so a mismatch report never carries it", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    answer({
+      userMgmtSetUserByContext: {
+        status: 200,
+        value: {
+          ...CONTRACT_EXAMPLES.userMgmtSetUserByContext.saved.value,
+          uid: "1001",
+          password: SECRET,
+        },
+      },
+    });
+    const value = await userMgmtSetUserByContext({ email: "", comment: "" });
+    expect(warn).toHaveBeenCalledWith(
+      "[contract] userMgmtSetUserByContext: the reply does not match the contract",
+      ["$.uid: expected integer, got string"],
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(SECRET);
+    expect(JSON.stringify(value)).not.toContain(SECRET);
+  });
+
+  it.each([
+    {
+      name: "a reply without the field",
+      value: { name: "u" },
+      want: { name: "u" },
+    },
+    { name: "PHP's [] for an empty map", value: [], want: {} },
+    {
+      name: "only the named field",
+      value: { password: SECRET, passwordHint: "kept", name: "u" },
+      want: { passwordHint: "kept", name: "u" },
+    },
+  ])("handles $name", async ({ value, want }) => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    answer({ userMgmtSetUserByContext: { status: 200, value } });
+    expect(await userMgmtSetUserByContext({ email: "", comment: "" })).toEqual(
+      want,
+    );
   });
 
   it.each([

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtGetScheduleList
+  tags:
+    - PowerMgmt
+  summary: Scheduled power jobs
+  description: >-
+    The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend; `limit` null
+    lists every job. Each job's schedule fields are comma-separated text. Changes nothing.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: getScheduleList
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.cron.getlist
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PowerMgmtGetScheduleListRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerScheduleList.yaml
+          examples:
+            scheduled:
+              $ref: ../../examples/powerMgmtGetScheduleList.scheduled.yaml
+            none:
+              $ref: ../../examples/powerMgmtGetScheduleList.none.yaml

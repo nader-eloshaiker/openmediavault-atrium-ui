@@ -499,7 +499,7 @@ export const OPERATIONS = {
     role: "admin",
     readonly: true,
     dirty: false,
-    omit: ["password"],
+    presence: ["password"],
     response: {
       $ref: "EmailNotificationSettings",
     },
@@ -1815,11 +1815,535 @@ export const OPERATIONS = {
     dirty: false,
     response: null,
   },
+  "/rpc/WebGui/setSettings": {
+    operationId: "webGuiSetSettings",
+    service: "WebGui",
+    method: "setSettings",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    destructive: "access",
+    response: {
+      $ref: "WebGuiSettings",
+    },
+  },
+  "/rpc/PowerMgmt/get": {
+    operationId: "powerMgmtGet",
+    service: "PowerMgmt",
+    method: "get",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PowerMgmtSettings",
+    },
+  },
+  "/rpc/PowerMgmt/set": {
+    operationId: "powerMgmtSet",
+    service: "PowerMgmt",
+    method: "set",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "PowerMgmtSettings",
+    },
+  },
+  "/rpc/PowerMgmt/enumerateStandbyModes": {
+    operationId: "powerMgmtEnumerateStandbyModes",
+    service: "PowerMgmt",
+    method: "enumerateStandbyModes",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PowerMgmtStandbyModeList",
+    },
+  },
+  "/rpc/PowerMgmt/getScheduleList": {
+    operationId: "powerMgmtGetScheduleList",
+    service: "PowerMgmt",
+    method: "getScheduleList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PowerScheduleList",
+    },
+  },
+  "/rpc/PowerMgmt/getScheduledJob": {
+    operationId: "powerMgmtGetScheduledJob",
+    service: "PowerMgmt",
+    method: "getScheduledJob",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PowerScheduledJob",
+    },
+  },
+  "/rpc/PowerMgmt/setScheduledJob": {
+    operationId: "powerMgmtSetScheduledJob",
+    service: "PowerMgmt",
+    method: "setScheduledJob",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "PowerScheduledJobStored",
+    },
+  },
+  "/rpc/PowerMgmt/deleteScheduledJob": {
+    operationId: "powerMgmtDeleteScheduledJob",
+    service: "PowerMgmt",
+    method: "deleteScheduledJob",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "PowerScheduledJobStored",
+    },
+  },
+  "/rpc/System/getCpuGovernors": {
+    operationId: "systemGetCpuGovernors",
+    service: "System",
+    method: "getCpuGovernors",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SystemCpuGovernorList",
+    },
+  },
+  "/rpc/System/reboot": {
+    operationId: "systemReboot",
+    service: "System",
+    method: "reboot",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "service",
+    response: null,
+  },
+  "/rpc/System/shutdown": {
+    operationId: "systemShutdown",
+    service: "System",
+    method: "shutdown",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "access",
+    response: null,
+  },
+  "/rpc/System/standby": {
+    operationId: "systemStandby",
+    service: "System",
+    method: "standby",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "access",
+    response: null,
+  },
+  "/rpc/System/noop": {
+    operationId: "systemNoop",
+    service: "System",
+    method: "noop",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SystemNoopReply",
+    },
+  },
+  "/rpc/PerfStats/get": {
+    operationId: "perfStatsGet",
+    service: "PerfStats",
+    method: "get",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PerfStatsSettings",
+    },
+  },
+  "/rpc/PerfStats/set": {
+    operationId: "perfStatsSet",
+    service: "PerfStats",
+    method: "set",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "PerfStatsSettings",
+    },
+  },
+  "/rpc/EmailNotification/set": {
+    operationId: "emailNotificationSet",
+    service: "EmailNotification",
+    method: "set",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    omit: ["authentication.password"],
+    response: {
+      $ref: "EmailNotificationStored",
+    },
+  },
+  "/rpc/EmailNotification/sendTestEmail": {
+    operationId: "emailNotificationSendTestEmail",
+    service: "EmailNotification",
+    method: "sendTestEmail",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    response: null,
+  },
+  "/rpc/Notification/getList": {
+    operationId: "notificationGetList",
+    service: "Notification",
+    method: "getList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "NotificationEventList",
+    },
+  },
+  "/rpc/Notification/setList": {
+    operationId: "notificationSetList",
+    service: "Notification",
+    method: "setList",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "NotificationEventStoredList",
+    },
+  },
+  "/rpc/CertificateMgmt/getList": {
+    operationId: "certificateMgmtGetList",
+    service: "CertificateMgmt",
+    method: "getList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SslCertificateList",
+    },
+  },
+  "/rpc/CertificateMgmt/getDetail": {
+    operationId: "certificateMgmtGetDetail",
+    service: "CertificateMgmt",
+    method: "getDetail",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SslCertificateDetailText",
+    },
+  },
+  "/rpc/CertificateMgmt/create": {
+    operationId: "certificateMgmtCreate",
+    service: "CertificateMgmt",
+    method: "create",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    omit: ["privatekey"],
+    response: {
+      $ref: "SslCertificateStored",
+    },
+  },
+  "/rpc/CertificateMgmt/set": {
+    operationId: "certificateMgmtSet",
+    service: "CertificateMgmt",
+    method: "set",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    omit: ["privatekey"],
+    response: {
+      $ref: "SslCertificateStored",
+    },
+  },
+  "/rpc/CertificateMgmt/delete": {
+    operationId: "certificateMgmtDelete",
+    service: "CertificateMgmt",
+    method: "delete",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    destructive: "data",
+    omit: ["privatekey"],
+    response: {
+      $ref: "SslCertificateStored",
+    },
+  },
+  "/rpc/CertificateMgmt/getSsh": {
+    operationId: "certificateMgmtGetSsh",
+    service: "CertificateMgmt",
+    method: "getSsh",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SshCertificate",
+    },
+  },
+  "/rpc/CertificateMgmt/createSsh": {
+    operationId: "certificateMgmtCreateSsh",
+    service: "CertificateMgmt",
+    method: "createSsh",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    omit: ["privatekey"],
+    response: {
+      $ref: "SshCertificate",
+    },
+  },
+  "/rpc/CertificateMgmt/setSsh": {
+    operationId: "certificateMgmtSetSsh",
+    service: "CertificateMgmt",
+    method: "setSsh",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    omit: ["privatekey"],
+    response: {
+      $ref: "SshCertificate",
+    },
+  },
+  "/rpc/CertificateMgmt/deleteSsh": {
+    operationId: "certificateMgmtDeleteSsh",
+    service: "CertificateMgmt",
+    method: "deleteSsh",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    destructive: "data",
+    omit: ["privatekey"],
+    response: {
+      $ref: "SshCertificate",
+    },
+  },
+  "/rpc/Apt/enumerateUpgraded": {
+    operationId: "aptEnumerateUpgraded",
+    service: "Apt",
+    method: "enumerateUpgraded",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "AptUpgradeList",
+    },
+  },
+  "/rpc/Apt/update": {
+    operationId: "aptUpdate",
+    service: "Apt",
+    method: "update",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
+  "/rpc/Apt/upgrade": {
+    operationId: "aptUpgrade",
+    service: "Apt",
+    method: "upgrade",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    destructive: "service",
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
+  "/rpc/Apt/getChangeLog": {
+    operationId: "aptGetChangeLog",
+    service: "Apt",
+    method: "getChangeLog",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
+  "/rpc/Apt/getSoftwareSettings": {
+    operationId: "aptGetSoftwareSettings",
+    service: "Apt",
+    method: "getSoftwareSettings",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "AptSoftwareSettings",
+    },
+  },
+  "/rpc/Apt/setSoftwareSettings": {
+    operationId: "aptSetSoftwareSettings",
+    service: "Apt",
+    method: "setSoftwareSettings",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    response: {
+      $ref: "AptSoftwareSettings",
+    },
+  },
+  "/rpc/Apt/getUpdatesSettings": {
+    operationId: "aptGetUpdatesSettings",
+    service: "Apt",
+    method: "getUpdatesSettings",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "AptUpdatesSettings",
+    },
+  },
+  "/rpc/Apt/setUpdatesSettings": {
+    operationId: "aptSetUpdatesSettings",
+    service: "Apt",
+    method: "setUpdatesSettings",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "AptUpdatesSettings",
+    },
+  },
+  "/rpc/Plugin/getList": {
+    operationId: "pluginGetList",
+    service: "Plugin",
+    method: "getList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PluginList",
+    },
+  },
+  "/rpc/Plugin/install": {
+    operationId: "pluginInstall",
+    service: "Plugin",
+    method: "install",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
+  "/rpc/Plugin/remove": {
+    operationId: "pluginRemove",
+    service: "Plugin",
+    method: "remove",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    destructive: "data",
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
 } as const satisfies OperationTable;
 
 export type OperationUrl = keyof typeof OPERATIONS;
 
 export const SCHEMAS: SchemaTable = {
+  AptSoftwareSettings: {
+    type: "object",
+    required: ["proposed", "partner"],
+    properties: {
+      proposed: {
+        type: "boolean",
+      },
+      partner: {
+        type: "boolean",
+      },
+    },
+  },
+  AptUpdatesSettings: {
+    type: "object",
+    required: ["unattendedupgrade", "notificationschedule"],
+    properties: {
+      unattendedupgrade: {
+        type: "boolean",
+      },
+      notificationschedule: {
+        type: "string",
+      },
+    },
+  },
+  AptUpgradeList: {
+    type: "array",
+    items: {
+      $ref: "AptUpgradePackage",
+    },
+  },
+  AptUpgradePackage: {
+    type: "object",
+    required: [
+      "name",
+      "oldversion",
+      "version",
+      "repository",
+      "summary",
+      "extendeddescription",
+      "section",
+      "size",
+      "filename",
+    ],
+    properties: {
+      name: {
+        type: "string",
+      },
+      oldversion: {
+        type: "string",
+      },
+      version: {
+        type: "string",
+      },
+      repository: {
+        type: "string",
+      },
+      summary: {
+        type: "string",
+      },
+      extendeddescription: {
+        type: "string",
+      },
+      maintainer: {
+        type: "string",
+      },
+      homepage: {
+        type: "string",
+        nullable: true,
+      },
+      section: {
+        type: "string",
+      },
+      size: {
+        type: "integer",
+      },
+      installedsize: {
+        type: "integer",
+      },
+      filename: {
+        type: "string",
+      },
+    },
+  },
   AutoLogoutSettings: {
     type: "object",
     required: ["timeout"],
@@ -2285,6 +2809,57 @@ export const SCHEMAS: SchemaTable = {
       },
       username: {
         type: "string",
+      },
+      password: {
+        type: "boolean",
+      },
+    },
+  },
+  EmailNotificationStored: {
+    type: "object",
+    required: [
+      "enable",
+      "server",
+      "port",
+      "tls",
+      "sender",
+      "primaryemail",
+      "secondaryemail",
+      "authentication",
+    ],
+    properties: {
+      enable: {
+        type: "boolean",
+      },
+      server: {
+        type: "string",
+      },
+      port: {
+        type: "integer",
+      },
+      tls: {
+        type: "string",
+      },
+      sender: {
+        type: "string",
+      },
+      primaryemail: {
+        type: "string",
+      },
+      secondaryemail: {
+        type: "string",
+      },
+      authentication: {
+        type: "object",
+        required: ["enable", "username"],
+        properties: {
+          enable: {
+            type: "boolean",
+          },
+          username: {
+            type: "string",
+          },
+        },
       },
     },
   },
@@ -3747,10 +4322,320 @@ export const SCHEMAS: SchemaTable = {
       },
     ],
   },
+  NotificationEvent: {
+    type: "object",
+    required: ["uuid", "id", "enable", "title", "type"],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      id: {
+        type: "string",
+      },
+      enable: {
+        type: "boolean",
+      },
+      title: {
+        type: "string",
+      },
+      type: {
+        type: "string",
+      },
+    },
+  },
+  NotificationEventList: {
+    type: "array",
+    items: {
+      $ref: "NotificationEvent",
+    },
+  },
+  NotificationEventStoredList: {
+    type: "array",
+    items: {
+      type: "object",
+      required: ["uuid", "id", "enable"],
+      properties: {
+        uuid: {
+          type: "string",
+        },
+        id: {
+          type: "string",
+        },
+        enable: {
+          type: "boolean",
+        },
+      },
+    },
+  },
   ObjectUuid: {
     type: "string",
     pattern:
       "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+  },
+  PerfStatsSettings: {
+    type: "object",
+    required: ["enable"],
+    properties: {
+      enable: {
+        type: "boolean",
+      },
+    },
+  },
+  PluginList: {
+    type: "object",
+    required: ["total", "data"],
+    properties: {
+      total: {
+        type: "integer",
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "PluginPackage",
+        },
+      },
+    },
+  },
+  PluginPackage: {
+    type: "object",
+    required: [
+      "name",
+      "version",
+      "summary",
+      "extendeddescription",
+      "installed",
+      "pluginsection",
+      "repository",
+    ],
+    properties: {
+      name: {
+        type: "string",
+      },
+      version: {
+        type: "string",
+      },
+      summary: {
+        type: "string",
+      },
+      extendeddescription: {
+        type: "string",
+      },
+      pluginsection: {
+        type: "string",
+      },
+      pluginarchitecture: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      installed: {
+        type: "boolean",
+      },
+      repository: {
+        type: "string",
+      },
+      maintainer: {
+        type: "string",
+      },
+      homepage: {
+        type: "string",
+        nullable: true,
+      },
+      size: {
+        type: "integer",
+      },
+      section: {
+        type: "string",
+      },
+    },
+  },
+  PowerMgmtSettings: {
+    type: "object",
+    required: ["cpufreqgovernor", "powerbtn", "standbymode"],
+    properties: {
+      cpufreqgovernor: {
+        type: "string",
+      },
+      powerbtn: {
+        type: "string",
+      },
+      standbymode: {
+        type: "string",
+      },
+    },
+  },
+  PowerMgmtStandbyModeList: {
+    type: "array",
+    items: {
+      type: "string",
+    },
+  },
+  PowerScheduleList: {
+    type: "object",
+    required: ["total", "data"],
+    properties: {
+      total: {
+        type: "integer",
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "PowerScheduledJobStored",
+        },
+      },
+    },
+  },
+  PowerScheduledJob: {
+    type: "object",
+    required: [
+      "uuid",
+      "enable",
+      "type",
+      "execution",
+      "minute",
+      "everynminute",
+      "hour",
+      "everynhour",
+      "dayofmonth",
+      "everyndayofmonth",
+      "month",
+      "dayofweek",
+      "comment",
+    ],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      enable: {
+        type: "boolean",
+      },
+      type: {
+        type: "string",
+      },
+      execution: {
+        type: "string",
+      },
+      minute: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everynminute: {
+        type: "boolean",
+      },
+      hour: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everynhour: {
+        type: "boolean",
+      },
+      dayofmonth: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everyndayofmonth: {
+        type: "boolean",
+      },
+      month: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      dayofweek: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      comment: {
+        type: "string",
+      },
+      sendemail: {
+        type: "boolean",
+      },
+      username: {
+        type: "string",
+      },
+      command: {
+        type: "string",
+      },
+    },
+  },
+  PowerScheduledJobStored: {
+    type: "object",
+    required: [
+      "uuid",
+      "enable",
+      "type",
+      "execution",
+      "minute",
+      "everynminute",
+      "hour",
+      "everynhour",
+      "dayofmonth",
+      "everyndayofmonth",
+      "month",
+      "dayofweek",
+      "comment",
+    ],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      enable: {
+        type: "boolean",
+      },
+      type: {
+        type: "string",
+      },
+      execution: {
+        type: "string",
+      },
+      minute: {
+        type: "string",
+      },
+      everynminute: {
+        type: "boolean",
+      },
+      hour: {
+        type: "string",
+      },
+      everynhour: {
+        type: "boolean",
+      },
+      dayofmonth: {
+        type: "string",
+      },
+      everyndayofmonth: {
+        type: "boolean",
+      },
+      month: {
+        type: "string",
+      },
+      dayofweek: {
+        type: "string",
+      },
+      comment: {
+        type: "string",
+      },
+      sendemail: {
+        type: "boolean",
+      },
+      username: {
+        type: "string",
+      },
+      command: {
+        type: "string",
+      },
+    },
   },
   Role: {
     type: "string",
@@ -5441,6 +6326,21 @@ export const SCHEMAS: SchemaTable = {
       },
     ],
   },
+  SshCertificate: {
+    type: "object",
+    required: ["uuid", "publickey", "comment"],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      publickey: {
+        type: "string",
+      },
+      comment: {
+        type: "string",
+      },
+    },
+  },
   SshCertificateList: {
     type: "object",
     required: ["total", "data"],
@@ -5512,6 +6412,80 @@ export const SCHEMAS: SchemaTable = {
       },
     },
   },
+  SslCertificate: {
+    type: "object",
+    required: [
+      "uuid",
+      "certificate",
+      "comment",
+      "name",
+      "validfrom",
+      "validto",
+      "_used",
+    ],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      certificate: {
+        type: "string",
+      },
+      comment: {
+        type: "string",
+      },
+      name: {
+        type: "string",
+      },
+      validfrom: {
+        type: "integer",
+      },
+      validto: {
+        type: "integer",
+      },
+      fingerprintsha1: {
+        type: "string",
+      },
+      fingerprintsha256: {
+        type: "string",
+      },
+      _used: {
+        type: "boolean",
+      },
+    },
+  },
+  SslCertificateDetailText: {
+    type: "string",
+  },
+  SslCertificateList: {
+    type: "object",
+    required: ["total", "data"],
+    properties: {
+      total: {
+        type: "integer",
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "SslCertificate",
+        },
+      },
+    },
+  },
+  SslCertificateStored: {
+    type: "object",
+    required: ["uuid", "certificate", "comment"],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      certificate: {
+        type: "string",
+      },
+      comment: {
+        type: "string",
+      },
+    },
+  },
   StoredTimeSettings: {
     type: "object",
     required: ["timezone", "ntp"],
@@ -5534,6 +6508,12 @@ export const SCHEMAS: SchemaTable = {
           },
         },
       },
+    },
+  },
+  SystemCpuGovernorList: {
+    type: "array",
+    items: {
+      type: "string",
     },
   },
   SystemInformation: {
@@ -5625,6 +6605,9 @@ export const SCHEMAS: SchemaTable = {
         type: "boolean",
       },
     },
+  },
+  SystemNoopReply: {
+    type: "string",
   },
   TaskHandle: {
     type: "string",

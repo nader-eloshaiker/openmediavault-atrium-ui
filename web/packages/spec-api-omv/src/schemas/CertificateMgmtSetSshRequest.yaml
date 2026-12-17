@@ -1,0 +1,16 @@
+type: object
+description: >-
+  An SSH key pair to import or change (rpc.certificatemgmt.setssh). To import, send OMV's
+  placeholder UUID, the public key and the private key. To change one, send its UUID and the public
+  key as read; OMV always keeps the stored private key, so it is left out.
+required: [uuid, publickey, comment]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  publickey:
+    $ref: ./SshPublicKeyOpenSsh.yaml
+  privatekey:
+    $ref: ./SshPrivateKeyPem.yaml
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

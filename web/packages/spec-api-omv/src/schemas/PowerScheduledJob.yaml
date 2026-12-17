@@ -1,0 +1,66 @@
+type: object
+description: >-
+  One scheduled job as PowerMgmt.getScheduledJob returns it: the stored job with each schedule field
+  split into a list ("0,30" becomes ["0", "30"]), the shape setScheduledJob takes.
+required:
+  [
+    uuid,
+    enable,
+    type,
+    execution,
+    minute,
+    everynminute,
+    hour,
+    everynhour,
+    dayofmonth,
+    everyndayofmonth,
+    month,
+    dayofweek,
+    comment,
+  ]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  enable:
+    type: boolean
+  type:
+    type: string
+    description: reboot, shutdown or standby. Open to other values.
+  execution:
+    type: string
+    description: exactly, hourly, daily, weekly, monthly or yearly. Open to other values.
+  minute:
+    type: array
+    items:
+      type: string
+  everynminute:
+    type: boolean
+  hour:
+    type: array
+    items:
+      type: string
+  everynhour:
+    type: boolean
+  dayofmonth:
+    type: array
+    items:
+      type: string
+  everyndayofmonth:
+    type: boolean
+  month:
+    type: array
+    items:
+      type: string
+  dayofweek:
+    type: array
+    items:
+      type: string
+  comment:
+    type: string
+  sendemail:
+    type: boolean
+  username:
+    type: string
+  command:
+    type: string

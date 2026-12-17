@@ -1,0 +1,60 @@
+type: object
+description: >-
+  A new self-signed certificate (rpc.certificatemgmt.create). The server makes the key and the
+  certificate at once and stores them. Every subject field is required by OMV and may be empty,
+  except the common name. Stricter than OMV: the country is two capital letters or empty, the
+  validity is at least one day, and each subject field is one line. `comment` is not in OMV's
+  request model, which lets other fields through; OMV uses it, and the subject when it is empty.
+required: [size, days, c, st, l, o, ou, cn, email]
+properties:
+  size:
+    type: integer
+    enum: [2048, 4096]
+    description: The RSA key's size in bits.
+  days:
+    type: integer
+    minimum: 1
+    maximum: 36500
+    description: Days the certificate is valid, from now.
+  c:
+    type: string
+    maxLength: 2
+    pattern: "^(?:[A-Z]{2})?$"
+    description: The country, as a two-letter ISO 3166 code, or empty.
+  st:
+    type: string
+    maxLength: 128
+    pattern: '^[^\r\n]*$'
+    description: The state or province, or empty.
+  l:
+    type: string
+    maxLength: 128
+    pattern: '^[^\r\n]*$'
+    description: The city, or empty.
+  o:
+    type: string
+    maxLength: 64
+    pattern: '^[^\r\n]*$'
+    description: The organisation, or empty.
+  ou:
+    type: string
+    maxLength: 64
+    pattern: '^[^\r\n]*$'
+    description: The organisational unit, or empty.
+  cn:
+    type: string
+    minLength: 1
+    maxLength: 64
+    pattern: '^[^\r\n]+$'
+    description: >-
+      The common name: the name or IP address the NAS is reached by. OMV also writes it as the
+      certificate's subject alternative name.
+  email:
+    description: An e-mail address, or empty.
+    oneOf:
+      - $ref: ./Email.yaml
+      - type: string
+        maxLength: 0
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

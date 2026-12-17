@@ -1,0 +1,11 @@
+type: object
+description: >-
+  Which extra openmediavault package sources the system uses (conf.system.apt.distribution).
+required: [proposed, partner]
+properties:
+  proposed:
+    type: boolean
+    description: Whether pre-release updates of openmediavault are offered.
+  partner:
+    type: boolean
+    description: Whether community-maintained updates from openmediavault's partner source are offered.

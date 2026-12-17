@@ -1,0 +1,9 @@
+type: object
+description: >-
+  Whether the system collects performance statistics (conf.system.monitoring.perfstats): the data
+  behind the graphs of CPU, memory, network and disk use. Takes effect when the pending changes are
+  applied.
+required: [enable]
+properties:
+  enable:
+    type: boolean

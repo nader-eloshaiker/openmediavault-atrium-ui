@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtCreateSsh
+  tags:
+    - CertificateMgmt
+  summary: Make an SSH key
+  description: >-
+    Make a new SSH key pair without a passphrase, and store it. It runs ssh-keygen before it
+    answers. Nothing is written to the system until the pending changes are applied; it marks
+    certificates dirty. Returns the stored key; the server also sends the private half, and the
+    transport removes it (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: createSsh
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.certificatemgmt.createssh
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CertificateMgmtCreateSshRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SshCertificate.yaml
+          examples:
+            created:
+              $ref: ../../examples/certificateMgmtCreateSsh.created.yaml

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: certificateMgmtSet
+  tags:
+    - CertificateMgmt
+  summary: Import or change a certificate
+  description: >-
+    Import a TLS certificate with its private key (with OMV's placeholder UUID), or change a stored
+    one: an empty or missing key keeps the stored key. OMV refuses a certificate or key OpenSSL
+    cannot read, and a key that does not belong to the certificate. Nothing is written to the system
+    until the pending changes are applied; it marks certificates dirty, and the web server too when
+    HTTPS uses the certificate. Returns the stored certificate; the server also sends the private
+    key, and the transport removes it (UI-6).
+  x-omv-rpc:
+    service: CertificateMgmt
+    method: set
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-omit: ["privatekey"]
+  x-omv-source:
+    datamodel: rpc.certificatemgmt.set
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CertificateMgmtSetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value, without the fields in x-omv-omit."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SslCertificateStored.yaml
+          examples:
+            imported:
+              $ref: ../../examples/certificateMgmtSet.imported.yaml

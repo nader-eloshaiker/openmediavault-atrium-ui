@@ -1,0 +1,12 @@
+type: object
+description: >-
+  How the system handles updates by itself (conf.system.apt.updates). Takes effect when the
+  pending changes are applied.
+required: [unattendedupgrade, notificationschedule]
+properties:
+  unattendedupgrade:
+    type: boolean
+    description: Whether security updates are installed automatically.
+  notificationschedule:
+    type: string
+    description: How often an e-mail lists the available updates; daily or weekly.

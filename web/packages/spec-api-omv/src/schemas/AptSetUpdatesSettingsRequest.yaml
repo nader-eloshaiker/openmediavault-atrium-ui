@@ -1,0 +1,12 @@
+type: object
+description: >-
+  How the system handles updates by itself (conf.system.apt.updates, through Config.set). Stricter
+  than OMV, which keeps a field left out: both are sent.
+required: [unattendedupgrade, notificationschedule]
+properties:
+  unattendedupgrade:
+    type: boolean
+  notificationschedule:
+    type: string
+    enum: [daily, weekly]
+additionalProperties: false

@@ -86,6 +86,21 @@
     },
     {
       "name": "Zfs"
+    },
+    {
+      "name": "PowerMgmt"
+    },
+    {
+      "name": "PerfStats"
+    },
+    {
+      "name": "Notification"
+    },
+    {
+      "name": "Apt"
+    },
+    {
+      "name": "Plugin"
     }
   ],
   "paths": {
@@ -2414,17 +2429,17 @@
         "operationId": "emailNotificationGet",
         "tags": ["EmailNotification"],
         "summary": "E-mail notification settings",
-        "description": "How the system sends notification e-mail. The server's reply also carries the SMTP password in plain text; the transport removes it before the reply is validated, cached or returned (UI-6), so no page can show or keep it.",
+        "description": "How the system sends notification e-mail. The server's reply also carries the SMTP password in plain text; the transport replaces it by whether one is set before the reply is validated, cached or returned (UI-6), so a page can show \"Set\" and never holds the password. Changes nothing.",
         "x-omv-rpc": {
           "service": "EmailNotification",
           "method": "get"
         },
         "x-omv-role": "admin",
         "x-omv-readonly": true,
-        "x-omv-omit": ["password"],
+        "x-omv-presence": ["password"],
         "responses": {
           "200": {
-            "description": "The method's response value, without the fields in x-omv-omit.",
+            "description": "The method's response value, with the fields in x-omv-presence as whether they are set.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8315,6 +8330,1603 @@
           }
         }
       }
+    },
+    "/rpc/WebGui/setSettings": {
+      "post": {
+        "operationId": "webGuiSetSettings",
+        "tags": ["WebGui"],
+        "summary": "Change the web interface settings",
+        "description": "Store the web interface's ports, HTTPS, its certificate and the session timeout, every field. Nothing changes until the pending changes are applied; it marks the web server and monit dirty. Once applied, a changed port, HTTPS turned on or off, a changed certificate or HTTPS forced can end the page's connection, and the page must be opened again at the new address. Returns the stored settings.",
+        "x-omv-rpc": {
+          "service": "WebGui",
+          "method": "setSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-destructive": "access",
+        "x-omv-source": {
+          "datamodel": "rpc.webgui.setsettings",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebGuiSetSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGuiSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/webGuiSetSettings.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/get": {
+      "post": {
+        "operationId": "powerMgmtGet",
+        "tags": ["PowerMgmt"],
+        "summary": "Power settings",
+        "description": "The CPU frequency governor, what the power button does and what standby does. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "get"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerMgmtSettings"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/powerMgmtGet.default"
+                  },
+                  "configured": {
+                    "$ref": "#/components/examples/powerMgmtGet.configured"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/set": {
+      "post": {
+        "operationId": "powerMgmtSet",
+        "tags": ["PowerMgmt"],
+        "summary": "Change the power settings",
+        "description": "Store the CPU frequency governor, what the power button does and what standby does. Nothing changes until the pending changes are applied; it marks cpupower, systemd-logind and cron dirty (a scheduled standby job takes the new mode when applied). Returns the stored settings.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "set"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.powermgmt.set",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowerMgmtSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerMgmtSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/powerMgmtSet.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/enumerateStandbyModes": {
+      "post": {
+        "operationId": "powerMgmtEnumerateStandbyModes",
+        "tags": ["PowerMgmt"],
+        "summary": "Standby modes this system can do",
+        "description": "The standby modes the kernel reports for this system; poweroff is always one. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "enumerateStandbyModes"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerMgmtStandbyModeList"
+                },
+                "examples": {
+                  "all": {
+                    "$ref": "#/components/examples/powerMgmtEnumerateStandbyModes.all"
+                  },
+                  "poweroffOnly": {
+                    "$ref": "#/components/examples/powerMgmtEnumerateStandbyModes.poweroffOnly"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/getScheduleList": {
+      "post": {
+        "operationId": "powerMgmtGetScheduleList",
+        "tags": ["PowerMgmt"],
+        "summary": "Scheduled power jobs",
+        "description": "The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend; `limit` null lists every job. Each job's schedule fields are comma-separated text. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "getScheduleList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.cron.getlist",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowerMgmtGetScheduleListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerScheduleList"
+                },
+                "examples": {
+                  "scheduled": {
+                    "$ref": "#/components/examples/powerMgmtGetScheduleList.scheduled"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/powerMgmtGetScheduleList.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/getScheduledJob": {
+      "post": {
+        "operationId": "powerMgmtGetScheduledJob",
+        "tags": ["PowerMgmt"],
+        "summary": "A scheduled power job",
+        "description": "One scheduled job, by its UUID, with each schedule field as a list, the shape setScheduledJob takes. Fails when there is no such job. Read from the configuration only.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "getScheduledJob"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerScheduledJob"
+                },
+                "examples": {
+                  "configured": {
+                    "$ref": "#/components/examples/powerMgmtGetScheduledJob.configured"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/setScheduledJob": {
+      "post": {
+        "operationId": "powerMgmtSetScheduledJob",
+        "tags": ["PowerMgmt"],
+        "summary": "Save a scheduled power job",
+        "description": "Create a scheduled reboot, shutdown or standby (with OMV's placeholder UUID) or change one. The server sets the user and the command; standby uses the standby mode stored at that time. Nothing changes until the pending changes are applied; it marks cron dirty. Once applied, the job reboots, shuts down or suspends the NAS on its schedule. Returns the stored job, its schedule fields as comma-separated text.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "setScheduledJob"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.powermgmt.setscheduledjob",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowerMgmtSetScheduledJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerScheduledJobStored"
+                },
+                "examples": {
+                  "created": {
+                    "$ref": "#/components/examples/powerMgmtSetScheduledJob.created"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PowerMgmt/deleteScheduledJob": {
+      "post": {
+        "operationId": "powerMgmtDeleteScheduledJob",
+        "tags": ["PowerMgmt"],
+        "summary": "Delete a scheduled power job",
+        "description": "Delete one scheduled job, by its UUID. The job stops once the pending changes are applied; it marks cron dirty, and discarding the pending changes brings it back. Returns the deleted job.",
+        "x-omv-rpc": {
+          "service": "PowerMgmt",
+          "method": "deleteScheduledJob"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowerScheduledJobStored"
+                },
+                "examples": {
+                  "deleted": {
+                    "$ref": "#/components/examples/powerMgmtDeleteScheduledJob.deleted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/System/getCpuGovernors": {
+      "post": {
+        "operationId": "systemGetCpuGovernors",
+        "tags": ["System"],
+        "summary": "CPU frequency governors",
+        "description": "The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "getCpuGovernors"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemCpuGovernorList"
+                },
+                "examples": {
+                  "two": {
+                    "$ref": "#/components/examples/systemGetCpuGovernors.two"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/systemGetCpuGovernors.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/System/reboot": {
+      "post": {
+        "operationId": "systemReboot",
+        "tags": ["System"],
+        "summary": "Restart the NAS",
+        "description": "Restart the system, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. With no delay the reply may never come: the page then waits until the server answers again. Returns null.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "reboot"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "service",
+        "x-omv-source": {
+          "datamodel": "rpc.system.reboot",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemPowerActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/System/shutdown": {
+      "post": {
+        "operationId": "systemShutdown",
+        "tags": ["System"],
+        "summary": "Shut down the NAS",
+        "description": "Shut the system down, now or after `delay` seconds. Every service stops and every connection ends; unsaved changes to files open over the shares are lost. The NAS stays off until someone turns it on, so the interface cannot be reached until then. Returns null.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "shutdown"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "access",
+        "x-omv-source": {
+          "datamodel": "rpc.system.shutdown",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemPowerActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/System/standby": {
+      "post": {
+        "operationId": "systemStandby",
+        "tags": ["System"],
+        "summary": "Put the NAS in standby",
+        "description": "Do what the stored standby mode says (PowerMgmt.get), now or after `delay` seconds: suspend, hibernate, both, or shut down. A mode the system cannot do shuts it down. The interface cannot be reached until the NAS wakes or is turned on. Returns null.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "standby"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "access",
+        "x-omv-source": {
+          "datamodel": "rpc.system.standby",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemPowerActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/System/noop": {
+      "post": {
+        "operationId": "systemNoop",
+        "tags": ["System"],
+        "summary": "Check that the server answers",
+        "description": "Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "System",
+          "method": "noop"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemNoopReply"
+                },
+                "examples": {
+                  "answered": {
+                    "$ref": "#/components/examples/systemNoop.answered"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PerfStats/get": {
+      "post": {
+        "operationId": "perfStatsGet",
+        "tags": ["PerfStats"],
+        "summary": "Performance statistics setting",
+        "description": "Whether the system collects performance statistics, the data behind the graphs. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "PerfStats",
+          "method": "get"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfStatsSettings"
+                },
+                "examples": {
+                  "enabled": {
+                    "$ref": "#/components/examples/perfStatsGet.enabled"
+                  },
+                  "disabled": {
+                    "$ref": "#/components/examples/perfStatsGet.disabled"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/PerfStats/set": {
+      "post": {
+        "operationId": "perfStatsSet",
+        "tags": ["PerfStats"],
+        "summary": "Turn performance statistics on or off",
+        "description": "Store whether the system collects performance statistics. Nothing changes until the pending changes are applied; it marks collectd, rrdcached and monit dirty. Off stops the collection; the graphs then show no new data. Returns the stored setting.",
+        "x-omv-rpc": {
+          "service": "PerfStats",
+          "method": "set"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.perfstats.set",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfStatsSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfStatsSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/perfStatsSet.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/EmailNotification/set": {
+      "post": {
+        "operationId": "emailNotificationSet",
+        "tags": ["EmailNotification"],
+        "summary": "Change the e-mail notification settings",
+        "description": "Store how the system sends notification e-mail, all ten fields: a password sent empty removes the stored one, so a save with sign-in on carries the password typed again. Nothing changes until the pending changes are applied; it marks postfix, monit and smartmontools dirty. Returns what it stored in the nested shape, the password included; the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "EmailNotification",
+          "method": "set"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-omit": ["authentication.password"],
+        "x-omv-source": {
+          "datamodel": "rpc.emailnotification.set",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailNotificationSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotificationStored"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/emailNotificationSet.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/EmailNotification/sendTestEmail": {
+      "post": {
+        "operationId": "emailNotificationSendTestEmail",
+        "tags": ["EmailNotification"],
+        "summary": "Send a test e-mail",
+        "description": "Send a test message to the notification addresses with the applied settings, and wait for the mail system to take it. OMV refuses while the e-mail settings are pending, when notification e-mail is off, and when the server, port, sender or first address is empty. Success means the NAS handed the message on, not that it arrived. Changes no configuration. Returns null.",
+        "x-omv-rpc": {
+          "service": "EmailNotification",
+          "method": "sendTestEmail"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/Notification/getList": {
+      "post": {
+        "operationId": "notificationGetList",
+        "tags": ["Notification"],
+        "summary": "Notification events",
+        "description": "Every kind of event the system can send notification e-mail about, and whether it does, with a title and group translated by the server. Plugins add their own events. An event never saved has OMV's placeholder UUID and is off. Not paged. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Notification",
+          "method": "getList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationEventList"
+                },
+                "examples": {
+                  "configured": {
+                    "$ref": "#/components/examples/notificationGetList.configured"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Notification/setList": {
+      "post": {
+        "operationId": "notificationSetList",
+        "tags": ["Notification"],
+        "summary": "Choose the notification events",
+        "description": "Store which events send notification e-mail. OMV turns off every event the list leaves out, so the interface always sends every row Notification.getList returned. Nothing changes until the pending changes are applied; it marks apt, apticron, monit, smartmontools and syslog dirty. Returns every event as stored.",
+        "x-omv-rpc": {
+          "service": "Notification",
+          "method": "setList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.notification.setList",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSetListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationEventStoredList"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/notificationSetList.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/getList": {
+      "post": {
+        "operationId": "certificateMgmtGetList",
+        "tags": ["CertificateMgmt"],
+        "summary": "The NAS's TLS certificates",
+        "description": "The TLS certificates the NAS keeps, each with its subject, validity, fingerprints and whether a setting uses it, paged and sorted by the backend. OMV removes the private keys before it replies. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "getList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.getlist",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SslCertificateList"
+                },
+                "examples": {
+                  "one": {
+                    "$ref": "#/components/examples/certificateMgmtGetList.one"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/certificateMgmtGetList.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/getDetail": {
+      "post": {
+        "operationId": "certificateMgmtGetDetail",
+        "tags": ["CertificateMgmt"],
+        "summary": "A certificate's details",
+        "description": "OpenSSL's report on one certificate, by its UUID, as display text, with its fingerprints. It reads the certificate file written at the last apply, so OMV refuses while certificates are pending. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "getDetail"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SslCertificateDetailText"
+                },
+                "examples": {
+                  "selfSigned": {
+                    "$ref": "#/components/examples/certificateMgmtGetDetail.selfSigned"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/create": {
+      "post": {
+        "operationId": "certificateMgmtCreate",
+        "tags": ["CertificateMgmt"],
+        "summary": "Make a self-signed certificate",
+        "description": "Make a new RSA key and a self-signed certificate for it, and store both. It runs OpenSSL before it answers (a 4096-bit key takes some seconds). The common name is also written as the certificate's subject alternative name. Nothing is written to the system until the pending changes are applied; it marks certificates dirty. Returns the stored certificate; the server also sends the new private key, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "create"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.certificatemgmt.create",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateMgmtCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SslCertificateStored"
+                },
+                "examples": {
+                  "created": {
+                    "$ref": "#/components/examples/certificateMgmtCreate.created"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/set": {
+      "post": {
+        "operationId": "certificateMgmtSet",
+        "tags": ["CertificateMgmt"],
+        "summary": "Import or change a certificate",
+        "description": "Import a TLS certificate with its private key (with OMV's placeholder UUID), or change a stored one: an empty or missing key keeps the stored key. OMV refuses a certificate or key OpenSSL cannot read, and a key that does not belong to the certificate. Nothing is written to the system until the pending changes are applied; it marks certificates dirty, and the web server too when HTTPS uses the certificate. Returns the stored certificate; the server also sends the private key, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "set"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.certificatemgmt.set",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateMgmtSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SslCertificateStored"
+                },
+                "examples": {
+                  "imported": {
+                    "$ref": "#/components/examples/certificateMgmtSet.imported"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/delete": {
+      "post": {
+        "operationId": "certificateMgmtDelete",
+        "tags": ["CertificateMgmt"],
+        "summary": "Delete a certificate",
+        "description": "Delete a TLS certificate and its private key, by its UUID. OMV refuses one a setting uses. The files are removed once the pending changes are applied; it marks certificates dirty. After that the key cannot be recovered; discarding the pending changes brings it back before then. Returns the deleted certificate; the server also sends the private key, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "delete"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-destructive": "data",
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SslCertificateStored"
+                },
+                "examples": {
+                  "deleted": {
+                    "$ref": "#/components/examples/certificateMgmtDelete.deleted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/getSsh": {
+      "post": {
+        "operationId": "certificateMgmtGetSsh",
+        "tags": ["CertificateMgmt"],
+        "summary": "An SSH key",
+        "description": "One of the NAS's SSH keys, by its UUID, with its public half and comment. OMV removes the private half before it replies. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "getSsh"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshCertificate"
+                },
+                "examples": {
+                  "one": {
+                    "$ref": "#/components/examples/certificateMgmtGetSsh.one"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/createSsh": {
+      "post": {
+        "operationId": "certificateMgmtCreateSsh",
+        "tags": ["CertificateMgmt"],
+        "summary": "Make an SSH key",
+        "description": "Make a new SSH key pair without a passphrase, and store it. It runs ssh-keygen before it answers. Nothing is written to the system until the pending changes are applied; it marks certificates dirty. Returns the stored key; the server also sends the private half, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "createSsh"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.certificatemgmt.createssh",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateMgmtCreateSshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshCertificate"
+                },
+                "examples": {
+                  "created": {
+                    "$ref": "#/components/examples/certificateMgmtCreateSsh.created"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/setSsh": {
+      "post": {
+        "operationId": "certificateMgmtSetSsh",
+        "tags": ["CertificateMgmt"],
+        "summary": "Import or change an SSH key",
+        "description": "Import an SSH key pair (with OMV's placeholder UUID; the private half is then required), or change a stored key's public half or comment; OMV keeps a stored key's private half whatever is sent. Nothing is written to the system until the pending changes are applied; it marks certificates dirty. Returns the stored key; the server also sends the private half, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "setSsh"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.certificatemgmt.setssh",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateMgmtSetSshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshCertificate"
+                },
+                "examples": {
+                  "imported": {
+                    "$ref": "#/components/examples/certificateMgmtSetSsh.imported"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/CertificateMgmt/deleteSsh": {
+      "post": {
+        "operationId": "certificateMgmtDeleteSsh",
+        "tags": ["CertificateMgmt"],
+        "summary": "Delete an SSH key",
+        "description": "Delete one of the NAS's SSH keys, by its UUID. OMV refuses one a setting (such as a copy job) uses. The key files are removed once the pending changes are applied; it marks certificates dirty. After that the key cannot be recovered, and other computers that trust it must be given a new one. Returns the deleted key; the server also sends the private half, and the transport removes it (UI-6).",
+        "x-omv-rpc": {
+          "service": "CertificateMgmt",
+          "method": "deleteSsh"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-destructive": "data",
+        "x-omv-omit": ["privatekey"],
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value, without the fields in x-omv-omit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SshCertificate"
+                },
+                "examples": {
+                  "deleted": {
+                    "$ref": "#/components/examples/certificateMgmtDeleteSsh.deleted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/enumerateUpgraded": {
+      "post": {
+        "operationId": "aptEnumerateUpgraded",
+        "tags": ["Apt"],
+        "summary": "Available updates",
+        "description": "Every package the next upgrade installs or replaces, from OMV's index, which is written after each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in. Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "enumerateUpgraded"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AptUpgradeList"
+                },
+                "examples": {
+                  "two": {
+                    "$ref": "#/components/examples/aptEnumerateUpgraded.two"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/aptEnumerateUpgraded.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/update": {
+      "post": {
+        "operationId": "aptUpdate",
+        "tags": ["Apt"],
+        "summary": "Check for updates",
+        "description": "Refresh the package lists from their sources, as a background task, and so OMV's lists of available updates and plugins. OMV refuses while the package sources are pending, and while another program holds the package database. The task's output is apt's text; it has no result. Changes no configuration.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "update"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/aptUpdate.started"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/upgrade": {
+      "post": {
+        "operationId": "aptUpgrade",
+        "tags": ["Apt"],
+        "summary": "Install all updates",
+        "description": "Install every available update, as a background task, keeping changed configuration files. It also installs the new packages the updates need and removes packages nothing needs any more. OMV stops before it starts when the upgrade would remove openmediavault itself, and refuses while another program holds the package database. Services restart, the web server among them, so the task's progress may stop arriving: read the state again afterwards. The task's output is apt's text; it has no result.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "upgrade"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-destructive": "service",
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/aptUpgrade.started"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/getChangeLog": {
+      "post": {
+        "operationId": "aptGetChangeLog",
+        "tags": ["Apt"],
+        "summary": "A package's change log",
+        "description": "Read the change log of a package Apt.enumerateUpgraded lists, by its file, as a background task: it downloads the package first when it is not in the cache. The task's output is the change log text; it has no result. Changes no configuration.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "getChangeLog"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-source": {
+          "datamodel": "rpc.apt.getchangelog",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AptGetChangeLogRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/aptGetChangeLog.started"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/getSoftwareSettings": {
+      "post": {
+        "operationId": "aptGetSoftwareSettings",
+        "tags": ["Apt"],
+        "summary": "Extra package sources",
+        "description": "Whether pre-release and community-maintained updates of openmediavault are offered. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "getSoftwareSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AptSoftwareSettings"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/aptGetSoftwareSettings.default"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/setSoftwareSettings": {
+      "post": {
+        "operationId": "aptSetSoftwareSettings",
+        "tags": ["Apt"],
+        "summary": "Change the extra package sources",
+        "description": "Store whether pre-release and community-maintained updates are offered, and apply it at once: OMV rewrites the package sources before it answers, and nothing is left pending. The lists of available updates and plugins change only after the next Apt.update. Returns the stored settings.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "setSoftwareSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-source": {
+          "datamodel": "conf.system.apt.distribution",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AptSetSoftwareSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AptSoftwareSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/aptSetSoftwareSettings.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/getUpdatesSettings": {
+      "post": {
+        "operationId": "aptGetUpdatesSettings",
+        "tags": ["Apt"],
+        "summary": "Automatic update settings",
+        "description": "Whether security updates are installed automatically, and how often an e-mail lists the available updates. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "getUpdatesSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AptUpdatesSettings"
+                },
+                "examples": {
+                  "default": {
+                    "$ref": "#/components/examples/aptGetUpdatesSettings.default"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Apt/setUpdatesSettings": {
+      "post": {
+        "operationId": "aptSetUpdatesSettings",
+        "tags": ["Apt"],
+        "summary": "Change the automatic update settings",
+        "description": "Store whether security updates are installed automatically, and how often an e-mail lists the available updates. Nothing changes until the pending changes are applied; it marks apt and apticron dirty. Returns the stored settings.",
+        "x-omv-rpc": {
+          "service": "Apt",
+          "method": "setUpdatesSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "conf.system.apt.updates",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AptSetUpdatesSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AptUpdatesSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/aptSetUpdatesSettings.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Plugin/getList": {
+      "post": {
+        "operationId": "pluginGetList",
+        "tags": ["Plugin"],
+        "summary": "Plugins",
+        "description": "The openmediavault plugins on offer for this system, each with whether it is installed, paged, sorted and searched by the backend. Read from OMV's plugin index, which is written after each refresh of the package lists (Apt.update); before the first refresh the index does not exist and OMV fails. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Plugin",
+          "method": "getList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.getlist",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluginList"
+                },
+                "examples": {
+                  "several": {
+                    "$ref": "#/components/examples/pluginGetList.several"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/pluginGetList.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Plugin/install": {
+      "post": {
+        "operationId": "pluginInstall",
+        "tags": ["Plugin"],
+        "summary": "Install plugins",
+        "description": "Install or reinstall openmediavault plugins, as a background task, with the packages they need. OMV refuses a name that does not start with openmediavault-, and refuses while another program holds the package database. Services may restart, and a plugin can add settings and pages. The task's output is apt's text; it has no result.",
+        "x-omv-rpc": {
+          "service": "Plugin",
+          "method": "install"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-source": {
+          "datamodel": "rpc.plugin.install",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PluginPackagesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/pluginInstall.started"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Plugin/remove": {
+      "post": {
+        "operationId": "pluginRemove",
+        "tags": ["Plugin"],
+        "summary": "Remove plugins",
+        "description": "Remove openmediavault plugins, as a background task, with their settings: apt purges each plugin, so its settings are lost, and also removes packages nothing needs any more. Data on the disks is not touched. OMV refuses a name that does not start with openmediavault-, and refuses while another program holds the package database. Services may restart. The task's output is apt's text; it has no result.",
+        "x-omv-rpc": {
+          "service": "Plugin",
+          "method": "remove"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-destructive": "data",
+        "x-omv-source": {
+          "datamodel": "rpc.plugin.remove",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PluginPackagesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/pluginRemove.started"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10241,7 +11853,7 @@
       },
       "EmailNotificationSettings": {
         "type": "object",
-        "description": "How the system sends notification e-mail (conf.system.notification.email). The server also sends the SMTP password in plain text; the contract leaves it out and the transport removes it from the reply before anything else sees it (`x-omv-omit` on EmailNotification.get).",
+        "description": "How the system sends notification e-mail (conf.system.notification.email), flattened by EmailNotification.get. The server also sends the SMTP password in plain text; the transport replaces it by whether one is set before anything else sees the reply (`x-omv-presence` on EmailNotification.get, UI-6).",
         "required": [
           "enable",
           "server",
@@ -10291,6 +11903,10 @@
           "username": {
             "type": "string",
             "description": "The user name for the SMTP server, or empty."
+          },
+          "password": {
+            "type": "boolean",
+            "description": "Whether a password is stored for the SMTP server."
           }
         }
       },
@@ -17147,6 +18763,1184 @@
           },
           "device": {
             "$ref": "#/components/schemas/ZfsDiskById"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebGuiSetSettingsRequest": {
+        "type": "object",
+        "description": "The web administration settings (rpc.webgui.setsettings), every field required: OMV replaces the whole object. Stricter than OMV: the certificate is a configuration object's UUID or empty, as OMV's stored model (conf.webadmin) demands. A change to a port, to HTTPS or to the certificate can end the page's connection once the pending changes are applied.",
+        "required": [
+          "port",
+          "enablessl",
+          "sslport",
+          "forcesslonly",
+          "sslcertificateref",
+          "timeout"
+        ],
+        "properties": {
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "The HTTP port."
+          },
+          "enablessl": {
+            "type": "boolean",
+            "description": "Whether the web interface is also served over HTTPS."
+          },
+          "sslport": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "The HTTPS port."
+          },
+          "forcesslonly": {
+            "type": "boolean",
+            "description": "Whether HTTP is redirected to HTTPS."
+          },
+          "sslcertificateref": {
+            "description": "The UUID of the certificate used for HTTPS, or empty when none is chosen.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ObjectUuid"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440,
+            "description": "Minutes an idle session lasts. 0 means the server never ends an idle session."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowerMgmtSettings": {
+        "type": "object",
+        "description": "The power management settings (conf.system.powermngmnt). They take effect when the pending changes are applied.",
+        "required": ["cpufreqgovernor", "powerbtn", "standbymode"],
+        "properties": {
+          "cpufreqgovernor": {
+            "type": "string",
+            "description": "The CPU frequency governor (one System.getCpuGovernors lists), or empty when OMV does not set one."
+          },
+          "powerbtn": {
+            "type": "string",
+            "description": "What a press of the power button does; nothing, shutdown or standby."
+          },
+          "standbymode": {
+            "type": "string",
+            "description": "What standby does; poweroff, suspend, hibernate or suspendhybrid. A mode the system cannot do shuts it down."
+          }
+        }
+      },
+      "PowerMgmtSetRequest": {
+        "type": "object",
+        "description": "The power management settings (rpc.powermgmt.set). OMV's request model names only the governor and the power button, but OMV stores every field of the stored model it is sent, so the standby mode is sent and stored with them (read from source). All three are required: the stock form sends all three.",
+        "required": ["cpufreqgovernor", "powerbtn", "standbymode"],
+        "properties": {
+          "cpufreqgovernor": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "description": "A governor System.getCpuGovernors lists, or empty to leave the kernel's choice. Stricter than OMV, which takes any text: a governor's name is one word."
+          },
+          "powerbtn": {
+            "type": "string",
+            "enum": ["nothing", "shutdown", "standby"],
+            "description": "What a press of the power button does."
+          },
+          "standbymode": {
+            "type": "string",
+            "enum": ["poweroff", "suspend", "hibernate", "suspendhybrid"],
+            "description": "What standby does: one of the modes PowerMgmt.enumerateStandbyModes lists. OMV shuts the system down when it cannot do the mode chosen."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowerMgmtStandbyModeList": {
+        "type": "array",
+        "description": "The standby modes this system can do: poweroff always, then suspend, hibernate and suspendhybrid where the kernel reports them (PowerMgmt.enumerateStandbyModes).",
+        "items": {
+          "type": "string",
+          "description": "poweroff, suspend, hibernate or suspendhybrid. Open to other values."
+        }
+      },
+      "PowerMgmtGetScheduleListRequest": {
+        "type": "object",
+        "description": "Paging and sorting for the scheduled power jobs (rpc.cron.getlist, which PowerMgmt.getScheduleList hands its parameters to), and the kinds of job to list. OMV takes no search text here. Stricter than OMV: only the three power kinds, never user-defined scripts, at least one of them.",
+        "required": ["start", "limit", "type"],
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0
+          },
+          "sortfield": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortdir": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["asc", "desc"]
+          },
+          "type": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "The kinds of job to list; the stock page sends all three.",
+            "items": {
+              "type": "string",
+              "enum": ["reboot", "shutdown", "standby"]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowerScheduledJobStored": {
+        "type": "object",
+        "description": "A scheduled job as stored (conf.system.cron.job): its schedule fields are comma-separated text (\"*\", or numbers such as \"0,30\"). PowerMgmt.getScheduleList rows, and the replies of setScheduledJob and deleteScheduledJob, have this shape. The server fills in `username` and `command`. The job runs on its schedule once the pending changes are applied.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "reboot, shutdown or standby. Open to other values."
+          },
+          "execution": {
+            "type": "string",
+            "description": "exactly (on the schedule in the fields below), or hourly, daily, weekly, monthly or yearly (the fields below are then not used). Open to other values."
+          },
+          "minute": {
+            "type": "string",
+            "description": "\"*\", or minutes from \"0\" to \"59\", separated by commas."
+          },
+          "everynminute": {
+            "type": "boolean",
+            "description": "Whether the one minute value means \"every N minutes\"."
+          },
+          "hour": {
+            "type": "string",
+            "description": "\"*\", or hours from \"0\" to \"23\", separated by commas."
+          },
+          "everynhour": {
+            "type": "boolean",
+            "description": "Whether the one hour value means \"every N hours\"."
+          },
+          "dayofmonth": {
+            "type": "string",
+            "description": "\"*\", or days from \"1\" to \"31\", separated by commas."
+          },
+          "everyndayofmonth": {
+            "type": "boolean",
+            "description": "Whether the one day value means \"every N days\"."
+          },
+          "month": {
+            "type": "string",
+            "description": "\"*\", or months from \"1\" (January) to \"12\", separated by commas."
+          },
+          "dayofweek": {
+            "type": "string",
+            "description": "\"*\", or days from \"1\" (Monday) to \"7\" (Sunday), separated by commas."
+          },
+          "comment": {
+            "type": "string"
+          },
+          "sendemail": {
+            "type": "boolean",
+            "description": "Always false for a power job."
+          },
+          "username": {
+            "type": "string",
+            "description": "Always root for a power job."
+          },
+          "command": {
+            "type": "string",
+            "description": "The command the server chose for the kind of job; written again at apply."
+          }
+        }
+      },
+      "PowerScheduleList": {
+        "type": "object",
+        "description": "The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend.",
+        "required": ["total", "data"],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PowerScheduledJobStored"
+            }
+          }
+        }
+      },
+      "PowerScheduledJob": {
+        "type": "object",
+        "description": "One scheduled job as PowerMgmt.getScheduledJob returns it: the stored job with each schedule field split into a list (\"0,30\" becomes [\"0\", \"30\"]), the shape setScheduledJob takes.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "reboot, shutdown or standby. Open to other values."
+          },
+          "execution": {
+            "type": "string",
+            "description": "exactly, hourly, daily, weekly, monthly or yearly. Open to other values."
+          },
+          "minute": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everynminute": {
+            "type": "boolean"
+          },
+          "hour": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everynhour": {
+            "type": "boolean"
+          },
+          "dayofmonth": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everyndayofmonth": {
+            "type": "boolean"
+          },
+          "month": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dayofweek": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comment": {
+            "type": "string"
+          },
+          "sendemail": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          }
+        }
+      },
+      "PowerMgmtSetScheduledJobRequest": {
+        "type": "object",
+        "description": "A scheduled reboot, shutdown or standby (rpc.powermgmt.setscheduledjob). Every field is required. Stricter than OMV: the kind is one of the three, never null, and the schedule values are anchored to exactly what the stock form offers (\"*\" or an unpadded number); OMV's own patterns are not anchored. With an execution other than exactly, the schedule fields are stored and not used.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["reboot", "shutdown", "standby"],
+            "description": "What the job does. Standby does what the stored standby mode says at the time the job is saved."
+          },
+          "execution": {
+            "type": "string",
+            "enum": [
+              "exactly",
+              "hourly",
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly"
+            ]
+          },
+          "minute": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[0-9]|[1-5][0-9])$"
+            },
+            "description": "\"*\", or minutes \"0\" to \"59\"."
+          },
+          "everynminute": {
+            "type": "boolean",
+            "description": "With one minute value, run every that many minutes."
+          },
+          "hour": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[0-9]|1[0-9]|2[0-3])$"
+            },
+            "description": "\"*\", or hours \"0\" to \"23\"."
+          },
+          "everynhour": {
+            "type": "boolean",
+            "description": "With one hour value, run every that many hours."
+          },
+          "dayofmonth": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-9]|[12][0-9]|3[01])$"
+            },
+            "description": "\"*\", or days \"1\" to \"31\"."
+          },
+          "everyndayofmonth": {
+            "type": "boolean",
+            "description": "With one day value, run every that many days."
+          },
+          "month": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-9]|1[0-2])$"
+            },
+            "description": "\"*\", or months \"1\" (January) to \"12\"."
+          },
+          "dayofweek": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-7])$"
+            },
+            "description": "\"*\", or days \"1\" (Monday) to \"7\" (Sunday)."
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SystemCpuGovernorList": {
+        "type": "array",
+        "description": "The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling (as in many virtual machines).",
+        "items": {
+          "type": "string"
+        }
+      },
+      "SystemPowerActionRequest": {
+        "type": "object",
+        "description": "When to act (rpc.system.reboot, rpc.system.shutdown, rpc.system.standby). Stricter than OMV, which lets the delay out: always sent, 0 for now.",
+        "required": ["delay"],
+        "properties": {
+          "delay": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Seconds to wait. With more than 0 the server answers at once and acts later; with 0 it acts before it answers, so the reply may never come."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SystemNoopReply": {
+        "type": "string",
+        "description": "A line of text the server picks at random. It means only that the server answered."
+      },
+      "PerfStatsSettings": {
+        "type": "object",
+        "description": "Whether the system collects performance statistics (conf.system.monitoring.perfstats): the data behind the graphs of CPU, memory, network and disk use. Takes effect when the pending changes are applied.",
+        "required": ["enable"],
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PerfStatsSetRequest": {
+        "type": "object",
+        "description": "Whether to collect performance statistics (rpc.perfstats.set).",
+        "required": ["enable"],
+        "properties": {
+          "enable": {
+            "type": "boolean",
+            "description": "False stops the collection; the graphs then show no new data."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailNotificationSetRequest": {
+        "type": "object",
+        "description": "How the system sends notification e-mail (rpc.emailnotification.set), all ten fields required: OMV replaces the whole object, so a password sent empty removes the stored one, and a save with sign-in on carries the password typed again.",
+        "required": [
+          "enable",
+          "server",
+          "port",
+          "tls",
+          "sender",
+          "primaryemail",
+          "secondaryemail",
+          "authenable",
+          "username",
+          "password"
+        ],
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "server": {
+            "type": "string",
+            "description": "The SMTP server's name or address, or empty."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "tls": {
+            "type": "string",
+            "enum": ["none", "ssl", "starttls", "auto"],
+            "description": "How the connection to the SMTP server is encrypted."
+          },
+          "sender": {
+            "description": "The sender's e-mail address, or empty.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Email"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "primaryemail": {
+            "description": "The address notifications go to, or empty.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Email"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "secondaryemail": {
+            "description": "A second address notifications go to, or empty.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Email"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "authenable": {
+            "type": "boolean",
+            "description": "Whether the system signs in to the SMTP server."
+          },
+          "username": {
+            "type": "string",
+            "description": "The user name for the SMTP server, or empty."
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "x-omv-secret": true,
+            "x-omv-format": "no-multi-line",
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The password for the SMTP server, or empty. One line."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailNotificationStored": {
+        "type": "object",
+        "description": "The e-mail settings as EmailNotification.set stored them, in the stored nested shape (the sign-in fields under `authentication`), not the flat shape EmailNotification.get returns. The server echoes the password; the transport removes it (`x-omv-omit`, UI-6).",
+        "required": [
+          "enable",
+          "server",
+          "port",
+          "tls",
+          "sender",
+          "primaryemail",
+          "secondaryemail",
+          "authentication"
+        ],
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "server": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "tls": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "primaryemail": {
+            "type": "string"
+          },
+          "secondaryemail": {
+            "type": "string"
+          },
+          "authentication": {
+            "type": "object",
+            "required": ["enable", "username"],
+            "properties": {
+              "enable": {
+                "type": "boolean"
+              },
+              "username": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "NotificationEvent": {
+        "type": "object",
+        "description": "One kind of event the system can send notification e-mail about, and whether it does. An event never saved has OMV's placeholder UUID for an object not yet saved and is off.",
+        "required": ["uuid", "id", "enable", "title", "type"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "id": {
+            "type": "string",
+            "description": "The event's identifier, such as authentication, misc, apt, smartmontools or monitloadavg; plugins add their own."
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "description": "Display text, translated by the server."
+          },
+          "type": {
+            "type": "string",
+            "description": "The event's group, display text translated by the server."
+          }
+        }
+      },
+      "NotificationEventList": {
+        "type": "array",
+        "description": "Every kind of notification event, in the server's order. Not paged.",
+        "items": {
+          "$ref": "#/components/schemas/NotificationEvent"
+        }
+      },
+      "NotificationSetListRequest": {
+        "type": "array",
+        "description": "Which notification events are on (rpc.notification.setList). OMV turns off every event the list leaves out, so the interface sends every row Notification.getList returned, each with its UUID (the placeholder for one never saved) and id as read.",
+        "items": {
+          "type": "object",
+          "required": ["uuid", "id", "enable"],
+          "properties": {
+            "uuid": {
+              "$ref": "#/components/schemas/ObjectUuid"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_.-]+$",
+              "description": "The event's identifier as read. Stricter than OMV, which takes any text."
+            },
+            "enable": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "NotificationEventStoredList": {
+        "type": "array",
+        "description": "Every notification event as Notification.setList stored it, each with its UUID (a new one for an event saved for the first time). No title or group.",
+        "items": {
+          "type": "object",
+          "required": ["uuid", "id", "enable"],
+          "properties": {
+            "uuid": {
+              "type": "string",
+              "x-omv-format": "uuidv4"
+            },
+            "id": {
+              "type": "string"
+            },
+            "enable": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "SslCertificate": {
+        "type": "object",
+        "description": "One TLS certificate in the list, as CertificateMgmt.getList returns it: the stored certificate (conf.system.certificate.ssl) with what OMV reads from it. OMV removes the private key before it replies. A certificate OpenSSL cannot read has an empty name, validity times of 0 and no fingerprints.",
+        "required": [
+          "uuid",
+          "certificate",
+          "comment",
+          "name",
+          "validfrom",
+          "validto",
+          "_used"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "certificate": {
+            "type": "string",
+            "description": "The certificate in PEM form."
+          },
+          "comment": {
+            "type": "string",
+            "description": "The certificate's description; for one OMV made, its subject unless one was given."
+          },
+          "name": {
+            "type": "string",
+            "description": "The certificate's subject, as OpenSSL writes it."
+          },
+          "validfrom": {
+            "type": "integer",
+            "description": "Start of validity, in seconds since 1970 (UTC)."
+          },
+          "validto": {
+            "type": "integer",
+            "description": "End of validity, in seconds since 1970 (UTC)."
+          },
+          "fingerprintsha1": {
+            "type": "string",
+            "description": "The SHA-1 fingerprint, pairs of hex digits separated by colons."
+          },
+          "fingerprintsha256": {
+            "type": "string",
+            "description": "The SHA-256 fingerprint, pairs of hex digits separated by colons."
+          },
+          "_used": {
+            "type": "boolean",
+            "description": "True when a setting (such as the web interface's HTTPS) uses the certificate."
+          }
+        }
+      },
+      "SslCertificateList": {
+        "type": "object",
+        "description": "The TLS certificates the NAS keeps, paged and sorted by the backend.",
+        "required": ["total", "data"],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SslCertificate"
+            }
+          }
+        }
+      },
+      "SslCertificateDetailText": {
+        "type": "string",
+        "description": "OpenSSL's report on the certificate as applied (`openssl x509 -text`), then its SHA-1 and SHA-256 fingerprints, as display text in English. Read it as text: the layout is OpenSSL's."
+      },
+      "CertificateMgmtCreateRequest": {
+        "type": "object",
+        "description": "A new self-signed certificate (rpc.certificatemgmt.create). The server makes the key and the certificate at once and stores them. Every subject field is required by OMV and may be empty, except the common name. Stricter than OMV: the country is two capital letters or empty, the validity is at least one day, and each subject field is one line. `comment` is not in OMV's request model, which lets other fields through; OMV uses it, and the subject when it is empty.",
+        "required": ["size", "days", "c", "st", "l", "o", "ou", "cn", "email"],
+        "properties": {
+          "size": {
+            "type": "integer",
+            "enum": [2048, 4096],
+            "description": "The RSA key's size in bits."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36500,
+            "description": "Days the certificate is valid, from now."
+          },
+          "c": {
+            "type": "string",
+            "maxLength": 2,
+            "pattern": "^(?:[A-Z]{2})?$",
+            "description": "The country, as a two-letter ISO 3166 code, or empty."
+          },
+          "st": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The state or province, or empty."
+          },
+          "l": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The city, or empty."
+          },
+          "o": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The organisation, or empty."
+          },
+          "ou": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The organisational unit, or empty."
+          },
+          "cn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\r\\n]+$",
+            "description": "The common name: the name or IP address the NAS is reached by. OMV also writes it as the certificate's subject alternative name."
+          },
+          "email": {
+            "description": "An e-mail address, or empty.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Email"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SslCertificateStored": {
+        "type": "object",
+        "description": "A TLS certificate as stored (conf.system.certificate.ssl), the reply of create, set and delete. The server also sends the private key; the transport removes it (`x-omv-omit`, UI-6).",
+        "required": ["uuid", "certificate", "comment"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "certificate": {
+            "type": "string",
+            "description": "The certificate in PEM form."
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "CertificateMgmtSetRequest": {
+        "type": "object",
+        "description": "A TLS certificate to import or change (rpc.certificatemgmt.set). To import, send OMV's placeholder UUID, the certificate and its private key. To change one, send its UUID, the certificate as read, and the private key empty or left out to keep the stored one. OMV checks that the certificate and the key are PEM data that belong together.",
+        "required": ["uuid", "certificate", "comment"],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "certificate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "The certificate in PEM form; a chain may follow it."
+          },
+          "privatekey": {
+            "type": "string",
+            "format": "password",
+            "x-omv-secret": true,
+            "maxLength": 65536,
+            "description": "The private key in PEM form, unencrypted. Required for an import; empty or left out keeps the stored key."
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SshCertificate": {
+        "type": "object",
+        "description": "One of the NAS's SSH keys (conf.system.certificate.ssh). getSsh returns it without the private half (OMV removes it); createSsh, setSsh and deleteSsh return the stored key with it, and the transport removes it (`x-omv-omit`, UI-6).",
+        "required": ["uuid", "publickey", "comment"],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "publickey": {
+            "type": "string",
+            "description": "The public half, in OpenSSH's one-line form, to add to another computer."
+          },
+          "comment": {
+            "type": "string",
+            "description": "The key's name, as given when it was made."
+          }
+        }
+      },
+      "CertificateMgmtCreateSshRequest": {
+        "type": "object",
+        "description": "A new SSH key pair the server makes (rpc.certificatemgmt.createssh), without a passphrase. OMV also writes the comment into the public key.",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["rsa", "ed25519"],
+            "description": "rsa makes a 3072-bit RSA key, ed25519 an Ed25519 key."
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SshPublicKeyOpenSsh": {
+        "type": "string",
+        "description": "A public SSH key in OpenSSH's one-line form (RSA, Ed25519 or a security-key Ed25519), with an optional comment after a space. OMV's own check lets more through after the key; this is a subset of it: one line only.",
+        "x-omv-format": "sshpubkey-openssh",
+        "maxLength": 16384,
+        "pattern": "^(?:sk-ssh-ed25519@openssh\\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\\r\\n]*)?$"
+      },
+      "SshPrivateKeyPem": {
+        "type": "string",
+        "description": "A private SSH key in PEM form, unencrypted: an OPENSSH or RSA PRIVATE KEY block. OMV's own check matches the block anywhere in the text; this is a subset of it: the block is the whole text.",
+        "format": "password",
+        "x-omv-secret": true,
+        "x-omv-format": "sshprivkey-pem",
+        "maxLength": 65536,
+        "pattern": "^-----BEGIN (?:OPENSSH|RSA) PRIVATE KEY-----[\\n\\r\\f][\\s\\S]+[\\n\\r\\f]-----END (?:OPENSSH|RSA) PRIVATE KEY-----$"
+      },
+      "CertificateMgmtSetSshRequest": {
+        "type": "object",
+        "description": "An SSH key pair to import or change (rpc.certificatemgmt.setssh). To import, send OMV's placeholder UUID, the public key and the private key. To change one, send its UUID and the public key as read; OMV always keeps the stored private key, so it is left out.",
+        "required": ["uuid", "publickey", "comment"],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "publickey": {
+            "$ref": "#/components/schemas/SshPublicKeyOpenSsh"
+          },
+          "privatekey": {
+            "$ref": "#/components/schemas/SshPrivateKeyPem"
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AptUpgradePackage": {
+        "type": "object",
+        "description": "One package the next upgrade installs or replaces, from OMV's index of upgradeable packages (written after each refresh of the package lists). It includes new packages the upgrade pulls in, with an empty `oldversion`. The index carries more fields of the package record (dependencies, checksums, download addresses); the interface does not read them.",
+        "required": [
+          "name",
+          "oldversion",
+          "version",
+          "repository",
+          "summary",
+          "extendeddescription",
+          "section",
+          "size",
+          "filename"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "oldversion": {
+            "type": "string",
+            "description": "The installed version, or empty for a package the upgrade adds."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version the upgrade installs."
+          },
+          "repository": {
+            "type": "string",
+            "description": "Where it comes from, as \"<label>/<archive>\" (such as \"Debian/stable\"), or empty."
+          },
+          "summary": {
+            "type": "string",
+            "description": "One line, from the package."
+          },
+          "extendeddescription": {
+            "type": "string",
+            "description": "The package's long description, as plain text with line breaks."
+          },
+          "maintainer": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string",
+            "nullable": true
+          },
+          "section": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "description": "The download's size in bytes."
+          },
+          "installedsize": {
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string",
+            "description": "The package file's path in its archive; Apt.getChangeLog takes it."
+          }
+        }
+      },
+      "AptUpgradeList": {
+        "type": "array",
+        "description": "Every package the next upgrade installs or replaces; empty when the system is up to date. Not paged.",
+        "items": {
+          "$ref": "#/components/schemas/AptUpgradePackage"
+        }
+      },
+      "AptGetChangeLogRequest": {
+        "type": "object",
+        "description": "The package whose change log to read (rpc.apt.getchangelog). Stricter than OMV, which takes any text: a Debian package file path as Apt.enumerateUpgraded gives it, \"<path>/<name>_<version>_<architecture>.deb\".",
+        "required": ["filename"],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9.+_-]*/)*[a-z0-9][a-z0-9.+-]*_[A-Za-z0-9.+~%:-]+_[a-z0-9-]+\\.deb$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AptSoftwareSettings": {
+        "type": "object",
+        "description": "Which extra openmediavault package sources the system uses (conf.system.apt.distribution).",
+        "required": ["proposed", "partner"],
+        "properties": {
+          "proposed": {
+            "type": "boolean",
+            "description": "Whether pre-release updates of openmediavault are offered."
+          },
+          "partner": {
+            "type": "boolean",
+            "description": "Whether community-maintained updates from openmediavault's partner source are offered."
+          }
+        }
+      },
+      "AptSetSoftwareSettingsRequest": {
+        "type": "object",
+        "description": "Which extra openmediavault package sources to use (conf.system.apt.distribution, through Config.set). Stricter than OMV, which keeps a field left out: both are sent.",
+        "required": ["proposed", "partner"],
+        "properties": {
+          "proposed": {
+            "type": "boolean"
+          },
+          "partner": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AptUpdatesSettings": {
+        "type": "object",
+        "description": "How the system handles updates by itself (conf.system.apt.updates). Takes effect when the pending changes are applied.",
+        "required": ["unattendedupgrade", "notificationschedule"],
+        "properties": {
+          "unattendedupgrade": {
+            "type": "boolean",
+            "description": "Whether security updates are installed automatically."
+          },
+          "notificationschedule": {
+            "type": "string",
+            "description": "How often an e-mail lists the available updates; daily or weekly."
+          }
+        }
+      },
+      "AptSetUpdatesSettingsRequest": {
+        "type": "object",
+        "description": "How the system handles updates by itself (conf.system.apt.updates, through Config.set). Stricter than OMV, which keeps a field left out: both are sent.",
+        "required": ["unattendedupgrade", "notificationschedule"],
+        "properties": {
+          "unattendedupgrade": {
+            "type": "boolean"
+          },
+          "notificationschedule": {
+            "type": "string",
+            "enum": ["daily", "weekly"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PluginPackage": {
+        "type": "object",
+        "description": "One openmediavault plugin from OMV's plugin index (written after each refresh of the package lists), with whether it is installed. `version` is the version on offer, not the installed one. The index carries more fields of the package record; the interface does not read them.",
+        "required": [
+          "name",
+          "version",
+          "summary",
+          "extendeddescription",
+          "installed",
+          "pluginsection",
+          "repository"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The package name, openmediavault-<plugin>."
+          },
+          "version": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "extendeddescription": {
+            "type": "string",
+            "description": "The package's long description, as plain text with line breaks."
+          },
+          "pluginsection": {
+            "type": "string",
+            "description": "The plugin's group as its package declares it (such as filesystems), or empty."
+          },
+          "pluginarchitecture": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The processor architectures the plugin supports, for plugins that declare them; the index lists only plugins for this system's architecture."
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "repository": {
+            "type": "string",
+            "description": "Where it comes from, as \"<label>/<archive>\", or empty."
+          },
+          "maintainer": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "description": "The download's size in bytes."
+          },
+          "section": {
+            "type": "string"
+          }
+        }
+      },
+      "PluginList": {
+        "type": "object",
+        "description": "The openmediavault plugins on offer, paged, sorted and searched by the backend.",
+        "required": ["total", "data"],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PluginPackage"
+            }
+          }
+        }
+      },
+      "PluginPackagesRequest": {
+        "type": "object",
+        "description": "The plugins to install or remove (rpc.plugin.install, rpc.plugin.remove). OMV refuses a name that does not start with \"openmediavault-\". Stricter than OMV: at least one, each a Debian package name.",
+        "required": ["packages"],
+        "properties": {
+          "packages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^openmediavault-[a-z0-9][a-z0-9.+-]*$"
+            }
           }
         },
         "additionalProperties": false
@@ -30991,6 +33785,698 @@
           "code": 0,
           "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool offline 'tank' '/dev/disk/by-id/ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003-part1' 2>&1' with exit code '1': cannot offline /dev/disk/by-id/ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003-part1: no valid replicas"
         }
+      },
+      "webGuiSetSettings.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured: HTTPS on with a certificate, the session timeout 5 minutes",
+        "x-omv-status": 200,
+        "value": {
+          "port": 80,
+          "enablessl": true,
+          "sslport": 443,
+          "forcesslonly": false,
+          "sslcertificateref": "00000000-0000-4000-8000-000000000001",
+          "timeout": 5
+        }
+      },
+      "powerMgmtGet.default": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the settings of a new installation",
+        "x-omv-status": 200,
+        "value": {
+          "cpufreqgovernor": "",
+          "powerbtn": "nothing",
+          "standbymode": "suspend"
+        }
+      },
+      "powerMgmtGet.configured": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "cpufreqgovernor": "schedutil",
+          "powerbtn": "shutdown",
+          "standbymode": "poweroff"
+        }
+      },
+      "powerMgmtSet.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "cpufreqgovernor": "schedutil",
+          "powerbtn": "shutdown",
+          "standbymode": "poweroff"
+        }
+      },
+      "powerMgmtEnumerateStandbyModes.all": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a system that can do every mode",
+        "x-omv-status": 200,
+        "value": ["poweroff", "suspend", "hibernate", "suspendhybrid"]
+      },
+      "powerMgmtEnumerateStandbyModes.poweroffOnly": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a system that cannot sleep",
+        "x-omv-status": 200,
+        "value": ["poweroff"]
+      },
+      "powerMgmtGetScheduleList.scheduled": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a weekly reboot and a daily shutdown that is off",
+        "x-omv-status": 200,
+        "value": {
+          "total": 2,
+          "data": [
+            {
+              "uuid": "00000000-0000-4000-8000-000000000021",
+              "enable": true,
+              "execution": "exactly",
+              "sendemail": false,
+              "comment": "Weekly restart",
+              "type": "reboot",
+              "minute": "0",
+              "everynminute": false,
+              "hour": "3",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "7",
+              "username": "root",
+              "command": "systemctl reboot"
+            },
+            {
+              "uuid": "00000000-0000-4000-8000-000000000022",
+              "enable": false,
+              "execution": "daily",
+              "sendemail": false,
+              "comment": "",
+              "type": "shutdown",
+              "minute": "30",
+              "everynminute": false,
+              "hour": "23",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "*",
+              "username": "root",
+              "command": "systemctl poweroff"
+            }
+          ]
+        }
+      },
+      "powerMgmtGetScheduleList.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "total": 0,
+          "data": []
+        }
+      },
+      "powerMgmtGetScheduledJob.configured": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the weekly reboot",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000021",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": false,
+          "comment": "Weekly restart",
+          "type": "reboot",
+          "minute": ["0"],
+          "everynminute": false,
+          "hour": ["3"],
+          "everynhour": false,
+          "month": ["*"],
+          "dayofmonth": ["*"],
+          "everyndayofmonth": false,
+          "dayofweek": ["7"],
+          "username": "root",
+          "command": "systemctl reboot"
+        }
+      },
+      "powerMgmtSetScheduledJob.created": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a new weekly reboot, Sunday 03:00",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000021",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": false,
+          "comment": "Weekly restart",
+          "type": "reboot",
+          "minute": "0",
+          "everynminute": false,
+          "hour": "3",
+          "everynhour": false,
+          "month": "*",
+          "dayofmonth": "*",
+          "everyndayofmonth": false,
+          "dayofweek": "7",
+          "username": "root",
+          "command": "systemctl reboot"
+        }
+      },
+      "powerMgmtDeleteScheduledJob.deleted": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the weekly reboot",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000021",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": false,
+          "comment": "Weekly restart",
+          "type": "reboot",
+          "minute": "0",
+          "everynminute": false,
+          "hour": "3",
+          "everynhour": false,
+          "month": "*",
+          "dayofmonth": "*",
+          "everyndayofmonth": false,
+          "dayofweek": "7",
+          "username": "root",
+          "command": "systemctl reboot"
+        }
+      },
+      "systemGetCpuGovernors.two": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": ["performance", "schedutil"]
+      },
+      "systemGetCpuGovernors.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a virtual machine without frequency scaling",
+        "x-omv-status": 200,
+        "value": []
+      },
+      "systemNoop.answered": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the text varies",
+        "x-omv-status": 200,
+        "value": "The spice must flow."
+      },
+      "perfStatsGet.enabled": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the setting of a new installation",
+        "x-omv-status": 200,
+        "value": {
+          "enable": true
+        }
+      },
+      "perfStatsGet.disabled": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "enable": false
+        }
+      },
+      "perfStatsSet.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "enable": true
+        }
+      },
+      "emailNotificationSet.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "enable": true,
+          "server": "smtp.example.com",
+          "port": 587,
+          "tls": "starttls",
+          "sender": "nas@example.com",
+          "authentication": {
+            "enable": true,
+            "username": "example-smtp-user",
+            "password": "EXAMPLE-PASSWORD"
+          },
+          "primaryemail": "admin@example.com",
+          "secondaryemail": ""
+        }
+      },
+      "notificationGetList.configured": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the events of the core modules, some never saved",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "uuid": "00000000-0000-4000-8000-000000000030",
+            "id": "authentication",
+            "enable": true,
+            "title": "Authentication",
+            "type": "System"
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000031",
+            "id": "misc",
+            "enable": true,
+            "title": "Miscellaneous",
+            "type": "General"
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000032",
+            "id": "apt",
+            "enable": true,
+            "title": "Update management",
+            "type": "System"
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000033",
+            "id": "monitprocevents",
+            "enable": false,
+            "title": "Monitoring - Processes",
+            "type": "System"
+          },
+          {
+            "uuid": "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+            "id": "monitloadavg",
+            "enable": false,
+            "title": "Monitoring - Load average",
+            "type": "System"
+          },
+          {
+            "uuid": "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+            "id": "monitcpuusage",
+            "enable": false,
+            "title": "Monitoring - CPU usage",
+            "type": "System"
+          },
+          {
+            "uuid": "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+            "id": "monitmemoryusage",
+            "enable": false,
+            "title": "Monitoring - Memory usage",
+            "type": "System"
+          },
+          {
+            "uuid": "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+            "id": "monitfilesystems",
+            "enable": false,
+            "title": "Monitoring - File systems",
+            "type": "Storage"
+          },
+          {
+            "uuid": "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+            "id": "smartmontools",
+            "enable": false,
+            "title": "S.M.A.R.T.",
+            "type": "Storage"
+          }
+        ]
+      },
+      "notificationSetList.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "uuid": "00000000-0000-4000-8000-000000000030",
+            "id": "authentication",
+            "enable": true
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000031",
+            "id": "misc",
+            "enable": true
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000032",
+            "id": "apt",
+            "enable": true
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000033",
+            "id": "monitprocevents",
+            "enable": false
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000034",
+            "id": "monitloadavg",
+            "enable": false
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000035",
+            "id": "monitcpuusage",
+            "enable": false
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000036",
+            "id": "monitmemoryusage",
+            "enable": false
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000037",
+            "id": "monitfilesystems",
+            "enable": false
+          },
+          {
+            "uuid": "00000000-0000-4000-8000-000000000038",
+            "id": "smartmontools",
+            "enable": false
+          }
+        ]
+      },
+      "certificateMgmtGetList.one": {
+        "summary": "Read from source (OMV 8.6.1), not captured: one self-signed certificate, used by the web interface",
+        "x-omv-status": 200,
+        "value": {
+          "total": 1,
+          "data": [
+            {
+              "uuid": "00000000-0000-4000-8000-000000000001",
+              "certificate": "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+              "comment": "nas.example.org",
+              "name": "/C=DE/O=Example/CN=nas.example.org",
+              "validfrom": 1767225600,
+              "validto": 1798761600,
+              "fingerprintsha1": "0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D",
+              "fingerprintsha256": "0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9",
+              "_used": true
+            }
+          ]
+        }
+      },
+      "certificateMgmtGetList.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "total": 0,
+          "data": []
+        }
+      },
+      "certificateMgmtGetDetail.selfSigned": {
+        "summary": "Read from source (OMV 8.6.1), not captured: shortened",
+        "x-omv-status": 200,
+        "value": "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Serial Number:\n            0a:1b:2c:3d:4e:5f:60:71:82:93:a4:b5:c6:d7:e8:f9:0a:1b:2c:3d\n        Signature Algorithm: sha256WithRSAEncryption\n        Issuer: C=DE, O=Example, CN=nas.example.org\n        Validity\n            Not Before: Jan  1 00:00:00 2026 GMT\n            Not After : Jan  1 00:00:00 2027 GMT\n        Subject: C=DE, O=Example, CN=nas.example.org\n        X509v3 extensions:\n            X509v3 Subject Alternative Name: \n                DNS:nas.example.org\nFingerprints:\n    SHA1 Fingerprint:\n        0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D\n    SHA256 Fingerprint:\n        0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9:0A:1B:2C:3D:4E:5F:60:71:82:93:A4:B5:C6:D7:E8:F9"
+      },
+      "certificateMgmtCreate.created": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a certificate for nas.example.org",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000002",
+          "certificate": "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+          "privatekey": "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+          "comment": "/C=DE/O=Example/CN=nas.example.org"
+        }
+      },
+      "certificateMgmtSet.imported": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000003",
+          "certificate": "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+          "privatekey": "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+          "comment": "Imported certificate"
+        }
+      },
+      "certificateMgmtDelete.deleted": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000003",
+          "certificate": "-----BEGIN CERTIFICATE-----\nMIIB...example...\n-----END CERTIFICATE-----\n",
+          "privatekey": "-----BEGIN PRIVATE KEY-----\nMIIE...example...\n-----END PRIVATE KEY-----\n",
+          "comment": "Imported certificate"
+        }
+      },
+      "certificateMgmtGetSsh.one": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000012",
+          "publickey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+          "comment": "backup-key"
+        }
+      },
+      "certificateMgmtCreateSsh.created": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a new Ed25519 key",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000013",
+          "publickey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+          "privatekey": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+          "comment": "backup-key"
+        }
+      },
+      "certificateMgmtSetSsh.imported": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000014",
+          "publickey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+          "privatekey": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+          "comment": "backup-key"
+        }
+      },
+      "certificateMgmtDeleteSsh.deleted": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000014",
+          "publickey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE backup-key",
+          "privatekey": "-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl...example...\n-----END OPENSSH PRIVATE KEY-----",
+          "comment": "backup-key"
+        }
+      },
+      "aptEnumerateUpgraded.two": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a security update and a new package it pulls in",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "name": "openssl",
+            "oldversion": "3.5.1-1",
+            "version": "3.5.1-1+deb13u1",
+            "repository": "Debian/stable-security",
+            "package": "openssl",
+            "source": "openssl",
+            "sourceversion": "3.5.1-1+deb13u1",
+            "architecture": "amd64",
+            "summary": "Secure Sockets Layer toolkit - cryptographic utility",
+            "abstract": "Secure Sockets Layer toolkit - cryptographic utility",
+            "description": "Secure Sockets Layer toolkit - cryptographic utility",
+            "extendeddescription": "This package is part of the OpenSSL project's implementation of the SSL and TLS\ncryptographic protocols.",
+            "maintainer": "Debian Maintainers <maintainers@example.org>",
+            "homepage": "https://www.example.org/",
+            "section": "utils",
+            "priority": "optional",
+            "size": 1494424,
+            "installedsize": 1494424,
+            "filename": "pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+            "depends": "",
+            "suggests": "",
+            "conflicts": "",
+            "breaks": "",
+            "predepends": "",
+            "multiarch": "",
+            "descriptionmd5": "",
+            "md5sum": null,
+            "sha1": null,
+            "sha256": null,
+            "uri": "https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+            "uris": [
+              "https://deb.example.org/debian/pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb"
+            ]
+          },
+          {
+            "name": "libexample1",
+            "oldversion": "",
+            "version": "1.2.0-1",
+            "repository": "Debian/stable",
+            "package": "libexample1",
+            "source": "libexample1",
+            "sourceversion": "1.2.0-1",
+            "architecture": "amd64",
+            "summary": "Example library",
+            "abstract": "Example library",
+            "description": "Example library",
+            "extendeddescription": "A library the upgraded packages need.",
+            "maintainer": "Debian Maintainers <maintainers@example.org>",
+            "homepage": "https://www.example.org/",
+            "section": "libs",
+            "priority": "optional",
+            "size": 48212,
+            "installedsize": 48212,
+            "filename": "pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb",
+            "depends": "",
+            "suggests": "",
+            "conflicts": "",
+            "breaks": "",
+            "predepends": "",
+            "multiarch": "",
+            "descriptionmd5": "",
+            "md5sum": null,
+            "sha1": null,
+            "sha256": null,
+            "uri": "https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb",
+            "uris": [
+              "https://deb.example.org/debian/pool/main/libe/libexample/libexample1_1.2.0-1_amd64.deb"
+            ]
+          }
+        ]
+      },
+      "aptEnumerateUpgraded.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the system is up to date",
+        "x-omv-status": 200,
+        "value": []
+      },
+      "aptUpdate.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusKp3Lx9QwEr2TzA7"
+      },
+      "aptUpgrade.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusVb8Nm4RtYu6PqW1"
+      },
+      "aptGetChangeLog.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusHc5Jd2KsLe9MfG3"
+      },
+      "aptGetSoftwareSettings.default": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the settings of a new installation",
+        "x-omv-status": 200,
+        "value": {
+          "proposed": false,
+          "partner": false
+        }
+      },
+      "aptSetSoftwareSettings.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "proposed": false,
+          "partner": true
+        }
+      },
+      "aptGetUpdatesSettings.default": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the settings of a new installation",
+        "x-omv-status": 200,
+        "value": {
+          "unattendedupgrade": true,
+          "notificationschedule": "daily"
+        }
+      },
+      "aptSetUpdatesSettings.saved": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "unattendedupgrade": true,
+          "notificationschedule": "weekly"
+        }
+      },
+      "pluginGetList.several": {
+        "summary": "Read from source (OMV 8.6.1), not captured: three plugins, one installed",
+        "x-omv-status": 200,
+        "value": {
+          "total": 3,
+          "data": [
+            {
+              "name": "openmediavault-md",
+              "package": "openmediavault-md",
+              "version": "8.1.6",
+              "repository": "openmediavault.org archive/synchrony",
+              "summary": "openmediavault Linux MD (Multiple Device) plugin",
+              "abstract": "openmediavault Linux MD (Multiple Device) plugin",
+              "description": "openmediavault Linux MD (Multiple Device) plugin",
+              "extendeddescription": "Software RAID arrays with the Linux MD driver.",
+              "maintainer": "Example Maintainer <maintainer@example.org>",
+              "homepage": "https://www.openmediavault.org",
+              "section": "net",
+              "pluginsection": "filesystems",
+              "pluginarchitecture": [],
+              "architecture": "all",
+              "priority": "optional",
+              "size": 25840,
+              "installedsize": 25840,
+              "filename": "pool/main/o/openmediavault-md/openmediavault-md_8.1.6_all.deb",
+              "depends": "",
+              "suggests": "",
+              "conflicts": "",
+              "breaks": "",
+              "predepends": "",
+              "multiarch": "",
+              "descriptionmd5": "",
+              "md5sum": null,
+              "sha1": null,
+              "sha256": null,
+              "installed": true
+            },
+            {
+              "name": "openmediavault-ftp",
+              "package": "openmediavault-ftp",
+              "version": "8.0.3",
+              "repository": "openmediavault.org archive/synchrony",
+              "summary": "openmediavault FTP-Server plugin",
+              "abstract": "openmediavault FTP-Server plugin",
+              "description": "openmediavault FTP-Server plugin",
+              "extendeddescription": "FTP server, with FTPS.",
+              "maintainer": "Example Maintainer <maintainer@example.org>",
+              "homepage": "https://www.openmediavault.org",
+              "section": "net",
+              "pluginsection": "services",
+              "pluginarchitecture": [],
+              "architecture": "all",
+              "priority": "optional",
+              "size": 30112,
+              "installedsize": 30112,
+              "filename": "pool/main/o/openmediavault-ftp/openmediavault-ftp_8.0.3_all.deb",
+              "depends": "",
+              "suggests": "",
+              "conflicts": "",
+              "breaks": "",
+              "predepends": "",
+              "multiarch": "",
+              "descriptionmd5": "",
+              "md5sum": null,
+              "sha1": null,
+              "sha256": null,
+              "installed": false
+            },
+            {
+              "name": "openmediavault-photoprism",
+              "package": "openmediavault-photoprism",
+              "version": "8.0.1",
+              "repository": "openmediavault.org archive/synchrony",
+              "summary": "openmediavault PhotoPrism plugin",
+              "abstract": "openmediavault PhotoPrism plugin",
+              "description": "openmediavault PhotoPrism plugin",
+              "extendeddescription": "Photo management in a container.",
+              "maintainer": "Example Maintainer <maintainer@example.org>",
+              "homepage": "https://www.openmediavault.org",
+              "section": "net",
+              "pluginsection": "multimedia",
+              "pluginarchitecture": ["amd64", "arm64"],
+              "architecture": "all",
+              "priority": "optional",
+              "size": 18904,
+              "installedsize": 18904,
+              "filename": "pool/main/o/openmediavault-photoprism/openmediavault-photoprism_8.0.1_all.deb",
+              "depends": "",
+              "suggests": "",
+              "conflicts": "",
+              "breaks": "",
+              "predepends": "",
+              "multiarch": "",
+              "descriptionmd5": "",
+              "md5sum": null,
+              "sha1": null,
+              "sha256": null,
+              "installed": false
+            }
+          ]
+        }
+      },
+      "pluginGetList.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 200,
+        "value": {
+          "total": 0,
+          "data": []
+        }
+      },
+      "pluginInstall.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusWs4Ed7RfTg1YhU6"
+      },
+      "pluginRemove.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusQa2Zs5XdCf8VgB4"
       }
     }
   }

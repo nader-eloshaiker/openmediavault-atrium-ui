@@ -1,0 +1,78 @@
+type: object
+description: >-
+  A scheduled reboot, shutdown or standby (rpc.powermgmt.setscheduledjob). Every field is required.
+  Stricter than OMV: the kind is one of the three, never null, and the schedule values are anchored
+  to exactly what the stock form offers ("*" or an unpadded number); OMV's own patterns are not
+  anchored. With an execution other than exactly, the schedule fields are stored and not used.
+required:
+  [
+    uuid,
+    enable,
+    type,
+    execution,
+    minute,
+    everynminute,
+    hour,
+    everynhour,
+    dayofmonth,
+    everyndayofmonth,
+    month,
+    dayofweek,
+    comment,
+  ]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  enable:
+    type: boolean
+  type:
+    type: string
+    enum: [reboot, shutdown, standby]
+    description: >-
+      What the job does. Standby does what the stored standby mode says at the time the job is
+      saved.
+  execution:
+    type: string
+    enum: [exactly, hourly, daily, weekly, monthly, yearly]
+  minute:
+    type: array
+    items:
+      type: string
+      pattern: "^(?:[*]|[0-9]|[1-5][0-9])$"
+    description: '"*", or minutes "0" to "59".'
+  everynminute:
+    type: boolean
+    description: With one minute value, run every that many minutes.
+  hour:
+    type: array
+    items:
+      type: string
+      pattern: "^(?:[*]|[0-9]|1[0-9]|2[0-3])$"
+    description: '"*", or hours "0" to "23".'
+  everynhour:
+    type: boolean
+    description: With one hour value, run every that many hours.
+  dayofmonth:
+    type: array
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-9]|[12][0-9]|3[01])$"
+    description: '"*", or days "1" to "31".'
+  everyndayofmonth:
+    type: boolean
+    description: With one day value, run every that many days.
+  month:
+    type: array
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-9]|1[0-2])$"
+    description: '"*", or months "1" (January) to "12".'
+  dayofweek:
+    type: array
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-7])$"
+    description: '"*", or days "1" (Monday) to "7" (Sunday).'
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

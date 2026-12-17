@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtGet
+  tags:
+    - PowerMgmt
+  summary: Power settings
+  description: >-
+    The CPU frequency governor, what the power button does and what standby does. Changes nothing.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: get
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerMgmtSettings.yaml
+          examples:
+            default:
+              $ref: ../../examples/powerMgmtGet.default.yaml
+            configured:
+              $ref: ../../examples/powerMgmtGet.configured.yaml

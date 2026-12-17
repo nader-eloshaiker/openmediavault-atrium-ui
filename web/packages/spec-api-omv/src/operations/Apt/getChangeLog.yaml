@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptGetChangeLog
+  tags:
+    - Apt
+  summary: A package's change log
+  description: >-
+    Read the change log of a package Apt.enumerateUpgraded lists, by its file, as a background task:
+    it downloads the package first when it is not in the cache. The task's output is the change log
+    text; it has no result. Changes no configuration.
+  x-omv-rpc:
+    service: Apt
+    method: getChangeLog
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-source:
+    datamodel: rpc.apt.getchangelog
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/AptGetChangeLogRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/aptGetChangeLog.started.yaml

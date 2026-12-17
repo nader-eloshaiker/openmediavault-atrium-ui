@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtEnumerateStandbyModes
+  tags:
+    - PowerMgmt
+  summary: Standby modes this system can do
+  description: >-
+    The standby modes the kernel reports for this system; poweroff is always one. Changes nothing.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: enumerateStandbyModes
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerMgmtStandbyModeList.yaml
+          examples:
+            all:
+              $ref: ../../examples/powerMgmtEnumerateStandbyModes.all.yaml
+            poweroffOnly:
+              $ref: ../../examples/powerMgmtEnumerateStandbyModes.poweroffOnly.yaml

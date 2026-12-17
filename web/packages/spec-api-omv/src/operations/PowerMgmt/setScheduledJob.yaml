@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtSetScheduledJob
+  tags:
+    - PowerMgmt
+  summary: Save a scheduled power job
+  description: >-
+    Create a scheduled reboot, shutdown or standby (with OMV's placeholder UUID) or change one. The
+    server sets the user and the command; standby uses the standby mode stored at that time. Nothing
+    changes until the pending changes are applied; it marks cron dirty. Once applied, the job
+    reboots, shuts down or suspends the NAS on its schedule. Returns the stored job, its schedule
+    fields as comma-separated text.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: setScheduledJob
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.powermgmt.setscheduledjob
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PowerMgmtSetScheduledJobRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerScheduledJobStored.yaml
+          examples:
+            created:
+              $ref: ../../examples/powerMgmtSetScheduledJob.created.yaml

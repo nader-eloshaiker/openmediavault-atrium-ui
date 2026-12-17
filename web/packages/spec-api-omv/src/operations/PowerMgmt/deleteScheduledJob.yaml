@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: powerMgmtDeleteScheduledJob
+  tags:
+    - PowerMgmt
+  summary: Delete a scheduled power job
+  description: >-
+    Delete one scheduled job, by its UUID. The job stops once the pending changes are applied; it
+    marks cron dirty, and discarding the pending changes brings it back. Returns the deleted job.
+  x-omv-rpc:
+    service: PowerMgmt
+    method: deleteScheduledJob
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PowerScheduledJobStored.yaml
+          examples:
+            deleted:
+              $ref: ../../examples/powerMgmtDeleteScheduledJob.deleted.yaml

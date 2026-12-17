@@ -1,0 +1,14 @@
+summary: Read from source (OMV 8.6.1), not captured
+x-omv-status: 200
+value:
+  enable: true
+  server: smtp.example.com
+  port: 587
+  tls: starttls
+  sender: nas@example.com
+  authentication:
+    enable: true
+    username: example-smtp-user
+    password: EXAMPLE-PASSWORD
+  primaryemail: admin@example.com
+  secondaryemail: ""

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: aptUpdate
+  tags:
+    - Apt
+  summary: Check for updates
+  description: >-
+    Refresh the package lists from their sources, as a background task, and so OMV's lists of
+    available updates and plugins. OMV refuses while the package sources are pending, and while
+    another program holds the package database. The task's output is apt's text; it has no result.
+    Changes no configuration.
+  x-omv-rpc:
+    service: Apt
+    method: update
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/aptUpdate.started.yaml

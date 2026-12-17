@@ -1,0 +1,26 @@
+type: object
+description: >-
+  A TLS certificate to import or change (rpc.certificatemgmt.set). To import, send OMV's placeholder
+  UUID, the certificate and its private key. To change one, send its UUID, the certificate as read,
+  and the private key empty or left out to keep the stored one. OMV checks that the certificate
+  and the key are PEM data that belong together.
+required: [uuid, certificate, comment]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  certificate:
+    type: string
+    minLength: 1
+    maxLength: 65536
+    description: The certificate in PEM form; a chain may follow it.
+  privatekey:
+    type: string
+    format: password
+    x-omv-secret: true
+    maxLength: 65536
+    description: >-
+      The private key in PEM form, unencrypted. Required for an import; empty or left out keeps
+      the stored key.
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

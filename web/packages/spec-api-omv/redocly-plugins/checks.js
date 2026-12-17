@@ -26,6 +26,7 @@ export const OMV_FORMATS = [
   "dirpath",
   "sshpubkey-openssh",
   "sshpubkey-rfc4716",
+  "sshprivkey-pem",
   "sharename",
   "domainname",
   "netbiosname",

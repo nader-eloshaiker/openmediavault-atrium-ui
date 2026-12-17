@@ -1,0 +1,4 @@
+summary: "Read from source (OMV 8.6.1), not captured: the setting of a new installation"
+x-omv-status: 200
+value:
+  enable: true

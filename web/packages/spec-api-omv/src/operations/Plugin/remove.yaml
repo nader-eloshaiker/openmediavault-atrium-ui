@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: pluginRemove
+  tags:
+    - Plugin
+  summary: Remove plugins
+  description: >-
+    Remove openmediavault plugins, as a background task, with their settings: apt purges each
+    plugin, so its settings are lost, and also removes packages nothing needs any more. Data on the
+    disks is not touched. OMV refuses a name that does not start with openmediavault-, and refuses
+    while another program holds the package database. Services may restart. The task's output is
+    apt's text; it has no result.
+  x-omv-rpc:
+    service: Plugin
+    method: remove
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-destructive: data
+  x-omv-source:
+    datamodel: rpc.plugin.remove
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/PluginPackagesRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/pluginRemove.started.yaml

@@ -1,0 +1,14 @@
+type: object
+description: >-
+  A TLS certificate as stored (conf.system.certificate.ssl), the reply of create, set and delete.
+  The server also sends the private key; the transport removes it (`x-omv-omit`, UI-6).
+required: [uuid, certificate, comment]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  certificate:
+    type: string
+    description: The certificate in PEM form.
+  comment:
+    type: string
