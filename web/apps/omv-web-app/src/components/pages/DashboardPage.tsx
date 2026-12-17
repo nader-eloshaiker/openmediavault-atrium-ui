@@ -120,10 +120,11 @@ import { useDashboardFirstVisit } from "../../hooks/useFirstTime.ts";
 import { useNasFrontWords } from "../../hooks/useNasFront.tsx";
 import { useNasWords } from "../../hooks/useNasWords.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
-import { CLASSIC, CLASSIC_HOME } from "../../navigation/navigation.ts";
+import { CLASSIC_HOME } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { MAIN_ID } from "../../shell/ids.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { usePageFocus } from "../../shell/pageFocus.ts";
 import {
@@ -1151,12 +1152,9 @@ function ThisNas({
             <FactListLabel>{t("dashboard.facts.updates")}</FactListLabel>
             <FactListValue className="font-normal">
               {updates > 0 ? (
-                <ExternalLink
-                  href={CLASSIC.updates}
-                  newTabLabel={t("app.newTab")}
-                >
+                <Link to="/system/updatemgmt" className={routerLinkClass}>
                   {t("dashboard.facts.updatesCount", { count: updates })}
-                </ExternalLink>
+                </Link>
               ) : (
                 t("dashboard.facts.updatesNone")
               )}

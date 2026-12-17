@@ -129,3 +129,51 @@ test("Power: the power button changed and a job added, saved together to the ban
   expect(rpc.calls).toContain("PowerMgmt.setScheduledJob");
   expect(rpc.calls).not.toContain("System.reboot");
 });
+
+test("Updates: the install asked about first, and the package sources saved at once", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/updatemgmt");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/updatemgmt$/, LONG);
+  const updates = copy.system.updates;
+  await expect(
+    page.getByRole("heading", { level: 1, name: updates.title }),
+  ).toBeVisible(LONG);
+  await expect(page.getByText("2 updates ready")).toBeVisible(LONG);
+  for (const write of [
+    "Apt.update",
+    "Apt.upgrade",
+    "Apt.setSoftwareSettings",
+  ]) {
+    expect(rpc.calls).not.toContain(write);
+  }
+
+  // The install asks first and says what happens; Cancel installs nothing.
+  await page.getByRole("button", { name: "Install 2 updates…" }).press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Install 2 updates?" });
+  await expect(dialog).toContainText(updates.confirm.text);
+  await dialog
+    .getByRole("button", { name: updates.confirm.cancel })
+    .press("Enter");
+  await expect(dialog).toBeHidden();
+  expect(rpc.calls).not.toContain("Apt.upgrade");
+
+  // The package sources apply at once: the bar says so before the save, and a check follows it.
+  await page
+    .getByRole("switch", { name: updates.settings.partner })
+    .press("Space");
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await expect(bar).toContainText(updates.save.atOnce);
+  await bar.getByRole("button", { name: "Save the change" }).press("Enter");
+  await expect(page.getByText(updates.save.savedAtOnce).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("Apt.setSoftwareSettings");
+  await expect.poll(() => rpc.calls.includes("Apt.update"), LONG).toBe(true);
+  expect(rpc.calls).not.toContain("Apt.upgrade");
+});

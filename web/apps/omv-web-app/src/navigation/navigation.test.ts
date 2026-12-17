@@ -190,6 +190,7 @@ describe("the table", () => {
       "/system/date-time",
       "/system/powermgmt",
       "/system/monitoring",
+      "/system/updatemgmt",
       "/network/interfaces",
       "/network/general",
       "/network/firewall",

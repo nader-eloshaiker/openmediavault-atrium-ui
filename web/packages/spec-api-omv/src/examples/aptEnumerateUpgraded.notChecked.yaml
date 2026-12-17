@@ -1,0 +1,5 @@
+summary: "Read from source (OMV 8.6.1), not captured: the package lists were never refreshed, so the index does not exist"
+x-omv-status: 500
+value:
+  code: 0
+  message: The index of upgradeable packages does not exist. Please re-synchronize the package index files from their sources.

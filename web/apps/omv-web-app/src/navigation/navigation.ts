@@ -56,6 +56,7 @@ export type BuiltRoute =
   | "/system/date-time"
   | "/system/powermgmt"
   | "/system/monitoring"
+  | "/system/updatemgmt"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -142,6 +143,7 @@ export const NAV_PAGES = [
     item: "updatemgmt",
     labelKey: "nav.items.system.updatemgmt",
     classic: "/#/system/updatemgmt",
+    route: "/system/updatemgmt",
     roles: ADMIN,
   },
   {

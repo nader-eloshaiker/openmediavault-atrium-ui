@@ -9,6 +9,7 @@ import type {
   AptSoftwareSettings,
   AptUpdatesSettings,
   AptUpgradeList,
+  RpcErrorDetail,
   TaskHandle,
 } from "@atrium-ui/ts-api-omv";
 
@@ -75,7 +76,7 @@ export const getAptEnumerateUpgradedQueryKey = () => {
 
 export const getAptEnumerateUpgradedQueryOptions = <
   TData = Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -104,7 +105,7 @@ export const getAptEnumerateUpgradedQueryOptions = <
 export type AptEnumerateUpgradedQueryResult = NonNullable<
   Awaited<ReturnType<typeof aptEnumerateUpgraded>>
 >;
-export type AptEnumerateUpgradedQueryError = ErrorType<unknown>;
+export type AptEnumerateUpgradedQueryError = ErrorType<RpcErrorDetail>;
 
 /**
  * Every package the next upgrade installs or replaces, from OMV's index, which is written after each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in. Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.
@@ -112,7 +113,7 @@ export type AptEnumerateUpgradedQueryError = ErrorType<unknown>;
  */
 export function useAptEnumerateUpgraded<
   TData = Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   options: {
     query: Partial<
@@ -142,7 +143,7 @@ export function useAptEnumerateUpgraded<
  */
 export function useAptEnumerateUpgraded<
   TData = Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   options?: {
     query?: Partial<
@@ -172,7 +173,7 @@ export function useAptEnumerateUpgraded<
  */
 export function useAptEnumerateUpgraded<
   TData = Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   options?: {
     query?: Partial<
@@ -194,7 +195,7 @@ export function useAptEnumerateUpgraded<
  */
 export function useAptEnumerateUpgraded<
   TData = Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   options?: {
     query?: Partial<
