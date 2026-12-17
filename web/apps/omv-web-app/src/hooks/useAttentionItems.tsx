@@ -248,8 +248,8 @@ export function useAttentionItems(
           health: "unknown",
           body: t("dashboard.attention.clock"),
           next: {
-            kind: "classic",
-            href: CLASSIC.dateTime,
+            kind: "route",
+            link: <Link to="/system/date-time" />,
             words: t("dashboard.attention.clockLink"),
           },
         };

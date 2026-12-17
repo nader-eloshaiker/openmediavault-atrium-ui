@@ -123,6 +123,10 @@ paths:
     $ref: ./operations/Network/getGeneralSettings.yaml
   /rpc/System/getTimeSettings:
     $ref: ./operations/System/getTimeSettings.yaml
+  /rpc/System/getTimeZoneList:
+    $ref: ./operations/System/getTimeZoneList.yaml
+  /rpc/System/setTimeSettings:
+    $ref: ./operations/System/setTimeSettings.yaml
   /rpc/EmailNotification/get:
     $ref: ./operations/EmailNotification/get.yaml
   /rpc/FileSystemMgmt/enumerateMountedFilesystems:

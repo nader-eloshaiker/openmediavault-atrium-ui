@@ -1,0 +1,16 @@
+type: object
+description: The time settings as OMV stores them (conf.system.time).
+required: [timezone, ntp]
+properties:
+  timezone:
+    type: string
+  ntp:
+    type: object
+    required: [enable, timeservers, clients]
+    properties:
+      enable:
+        type: boolean
+      timeservers:
+        type: string
+      clients:
+        type: string

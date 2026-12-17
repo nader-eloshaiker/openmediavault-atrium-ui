@@ -186,6 +186,7 @@ describe("the table", () => {
         return route ? [route] : [];
       }),
     ).toEqual([
+      "/system/date-time",
       "/network/interfaces",
       "/network/general",
       "/network/firewall",

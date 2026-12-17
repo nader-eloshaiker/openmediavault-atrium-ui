@@ -124,7 +124,7 @@ test("an administrator's dashboard: its regions and the set-up checklist, by key
   const names = await tabThroughMain(page);
   expectInOrder(names, [
     copy.dashboard.map.actions.checkHealth,
-    /^Check Date and time in the classic interface/,
+    copy.dashboard.attention.clockLink,
     `${copy.dashboard.steps.https.action} ${copy.app.newTab}`,
     `${copy.dashboard.steps.alerts.action} ${copy.app.newTab}`,
     copy.checklist.hide,

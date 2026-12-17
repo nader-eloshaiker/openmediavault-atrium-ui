@@ -2530,6 +2530,35 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  systemGetTimeZoneList: {
+    some: {
+      status: 200,
+      value: [
+        "Africa/Abidjan",
+        "America/New_York",
+        "America/Sao_Paulo",
+        "Asia/Tokyo",
+        "Australia/Sydney",
+        "Etc/UTC",
+        "Europe/Berlin",
+        "Europe/London",
+        "Pacific/Auckland",
+      ],
+    },
+  },
+  systemSetTimeSettings: {
+    saved: {
+      status: 200,
+      value: {
+        timezone: "Europe/Berlin",
+        ntp: {
+          enable: true,
+          timeservers: "pool.ntp.org",
+          clients: "",
+        },
+      },
+    },
+  },
   emailNotificationGet: {
     notConfigured: {
       status: 200,
@@ -14042,6 +14071,8 @@ export const DEFAULT_EXAMPLE = {
   userMgmtSetPasswordByContext: "null",
   networkGetGeneralSettings: "noDomain",
   systemGetTimeSettings: "defaults",
+  systemGetTimeZoneList: "some",
+  systemSetTimeSettings: "saved",
   emailNotificationGet: "notConfigured",
   fileSystemMgmtEnumerateMountedFilesystems: "withRoot",
   fileSystemMgmtGetList: "configured",
