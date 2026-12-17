@@ -3958,8 +3958,8 @@
     "classicLink": "RAID in the classic interface",
     "notInstalled": {
       "title": "RAID needs the openmediavault-md plugin.",
-      "body": "Install openmediavault-md under System > Plugins in the classic interface.",
-      "link": "Plugins in the classic interface"
+      "body": "Install openmediavault-md on the Plugins page.",
+      "link": "Go to Plugins"
     },
     "otherRun": "Another RAID change is in progress. Wait for it to end or dismiss its result on its page.",
     "otherRunLink": "Show that change"
@@ -4593,8 +4593,8 @@
     "classicLink": "ZFS in the classic interface",
     "notInstalled": {
       "title": "ZFS needs the openmediavault-zfs plugin.",
-      "body": "Install openmediavault-zfs (from OMV-Extras) under System > Plugins in the classic interface.",
-      "link": "Plugins in the classic interface"
+      "body": "Install openmediavault-zfs on the Plugins page. It is in the list once the OMV-Extras package source is installed.",
+      "link": "Go to Plugins"
     },
     "otherRun": "Another ZFS change is in progress. Wait for it to end or dismiss its result on its page.",
     "otherRunLink": "Show that change",
@@ -8872,6 +8872,98 @@
       "unchanged": "Unchanged",
       "tableName": "The change",
       "classicLink": "Web interface in the classic interface"
+    },
+    "plugins": {
+      "title": "Plugins",
+      "about": "Plugins add features to openmediavault, such as more file systems, services and backups. The NAS gets them from openmediavault's package sources. A plugin's own pages are in the classic interface.",
+      "loading": "Reading the plugins…",
+      "loadFailed": "Cannot read the plugins.",
+      "busy": "Wait until the work on {{name}} has finished.",
+      "answer": {
+        "installed_one": "{{count}} plugin installed",
+        "installed_other": "{{count}} plugins installed",
+        "noneInstalled": "No plugins installed",
+        "available_one": "{{count}} more available",
+        "available_other": "{{count}} more available",
+        "noIndex": "No plugin list yet",
+        "noIndexText": "The NAS has not refreshed its package lists yet, so it has no list of plugins. Check for updates to get one.",
+        "empty": "No plugins on offer",
+        "emptyText": "The list of plugins is empty. Check for updates to refresh it.",
+        "updatesLink": "Check for updates on the Updates page"
+      },
+      "picture": {
+        "sources": "Package sources",
+        "plugins": "Plugins",
+        "installing": "Installing",
+        "removing": "Removing",
+        "label": "{{nas}} gets its plugins from openmediavault's package sources."
+      },
+      "task": {
+        "install": "Installing {{name}}",
+        "remove": "Removing {{name}}"
+      },
+      "run": {
+        "showOutput": "Show output",
+        "dismiss": "Dismiss",
+        "installing": "Installing {{name}}… Services can restart while it runs.",
+        "removing": "Removing {{name}}… Services can restart while it runs.",
+        "installed": "{{name}} is installed.",
+        "classicPages": "Its pages are in the classic interface.",
+        "classicLink": "Open the classic interface",
+        "openHere": "Open {{page}}",
+        "removed": "{{name}} is removed, with its settings.",
+        "installFailed": "{{name}} did not install.",
+        "removeFailed": "{{name}} was not removed."
+      },
+      "list": {
+        "heading": "Plugins",
+        "search": "Search plugins",
+        "searchHint": "Name, description or section",
+        "clear": "Clear the search",
+        "installed": "Installed",
+        "installedLabel": "Installed plugins",
+        "available": "Available",
+        "availableLabel": "Available plugins",
+        "noneInstalled": "No plugins are installed.",
+        "allInstalled": "Every plugin on offer is installed.",
+        "noInstalledMatch": "No installed plugin matches the search.",
+        "noAvailableMatch": "No available plugin matches the search.",
+        "version": "Version",
+        "details": "Details",
+        "detailsNamed": "Details of {{name}}",
+        "install": "Install…",
+        "installNamed": "Install {{name}}…",
+        "remove": "Remove…",
+        "removeNamed": "Remove {{name}}…"
+      },
+      "facts": {
+        "maintainer": "Maintainer",
+        "homepage": "Home page",
+        "size": "Download size",
+        "architectures": "Processors",
+        "repository": "Source"
+      },
+      "confirm": {
+        "cancel": "Cancel",
+        "install": {
+          "title": "Install {{name}}?",
+          "text": "The NAS downloads the plugin with the packages it needs and installs it. Services can restart while it installs. Its pages are in the classic interface.",
+          "confirm": "Install plugin"
+        },
+        "remove": {
+          "title": "Remove {{name}}?",
+          "text": "The plugin is removed together with its settings. You cannot undo this.",
+          "goes": "What goes",
+          "goesSettings": "Its settings in openmediavault's configuration. If you install it again, it starts from its defaults.",
+          "goesPages": "Its pages in the classic interface.",
+          "goesPackages": "Packages that nothing else on the NAS needs any more.",
+          "stays": "What stays",
+          "staysFiles": "Your files on the disks and in the shared folders.",
+          "typePrompt": "Type {{name}} to confirm.",
+          "confirm": "Remove plugin"
+        }
+      },
+      "classicLink": "Plugins in the classic interface"
     },
     "certificates": {
       "title": "Certificates",

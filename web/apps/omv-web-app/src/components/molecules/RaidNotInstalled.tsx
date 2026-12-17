@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What every RAID address shows when the RAID plugin is not installed (phase 5 RAID design 0.10;
 // redesign-raid 2): the empty state's picture greyed, the words that say what is missing and where to
-// install it, and the classic Plugins page as a fixed link (UI-3). No other call is made and no array
-// is resolved.
-import { ExternalLink } from "@atrium-ui/react-ui-components";
+// install it, and the way to the Plugins page. No other call is made and no array is resolved.
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { NAV_PAGES } from "../../navigation/navigation.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import { RaidGhostPicture } from "./RaidGhostPicture.tsx";
-
-const PLUGINS =
-  NAV_PAGES.find((p) => p.item === "plugins")?.classic ?? "/#/system/plugins";
 
 export function RaidNotInstalled() {
   const { t } = useTranslation();
@@ -22,9 +18,9 @@ export function RaidNotInstalled() {
         </p>
         <p>{t("raid.notInstalled.body")}</p>
         <p className="mt-pair">
-          <ExternalLink href={PLUGINS} newTabLabel={t("app.newTab")}>
+          <Link to="/system/plugins" className={routerLinkClass}>
             {t("raid.notInstalled.link")}
-          </ExternalLink>
+          </Link>
         </p>
       </div>
     </div>

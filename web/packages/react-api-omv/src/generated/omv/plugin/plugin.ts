@@ -6,6 +6,7 @@ import type {
   GetListRequest,
   PluginList,
   PluginPackagesRequest,
+  RpcErrorDetail,
   TaskHandle,
 } from "@atrium-ui/ts-api-omv";
 
@@ -81,7 +82,7 @@ export const getPluginGetListQueryKey = (
 
 export const getPluginGetListQueryOptions = <
   TData = Awaited<ReturnType<typeof pluginGetList>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   getListRequest: BodyType<GetListRequest>,
   options?: {
@@ -110,7 +111,7 @@ export const getPluginGetListQueryOptions = <
 export type PluginGetListQueryResult = NonNullable<
   Awaited<ReturnType<typeof pluginGetList>>
 >;
-export type PluginGetListQueryError = ErrorType<unknown>;
+export type PluginGetListQueryError = ErrorType<RpcErrorDetail>;
 
 /**
  * The openmediavault plugins on offer for this system, each with whether it is installed, paged, sorted and searched by the backend. Read from OMV's plugin index, which is written after each refresh of the package lists (Apt.update); before the first refresh the index does not exist and OMV fails. Changes nothing.
@@ -118,7 +119,7 @@ export type PluginGetListQueryError = ErrorType<unknown>;
  */
 export function usePluginGetList<
   TData = Awaited<ReturnType<typeof pluginGetList>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   getListRequest: BodyType<GetListRequest>,
   options: {
@@ -145,7 +146,7 @@ export function usePluginGetList<
  */
 export function usePluginGetList<
   TData = Awaited<ReturnType<typeof pluginGetList>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   getListRequest: BodyType<GetListRequest>,
   options?: {
@@ -172,7 +173,7 @@ export function usePluginGetList<
  */
 export function usePluginGetList<
   TData = Awaited<ReturnType<typeof pluginGetList>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   getListRequest: BodyType<GetListRequest>,
   options?: {
@@ -191,7 +192,7 @@ export function usePluginGetList<
  */
 export function usePluginGetList<
   TData = Awaited<ReturnType<typeof pluginGetList>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<RpcErrorDetail>,
 >(
   getListRequest: BodyType<GetListRequest>,
   options?: {

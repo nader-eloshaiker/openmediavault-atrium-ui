@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.6.1), not captured: the last poll of Plugin.remove, apt-get remove --auto-remove --purge's text for openmediavault-nut"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusQa2Zs5XdCf8VgB4
+  pos: 742
+  output: "Reading package lists...\nBuilding dependency tree...\nReading state information...\nThe following packages will be REMOVED:\n  nut-client* nut-server* openmediavault-nut*\n0 upgraded, 0 newly installed, 3 to remove and 0 not upgraded.\nAfter this operation, 3,522 kB disk space will be freed.\n(Reading database ... 81234 files and directories currently installed.)\nRemoving openmediavault-nut (8.0.2) ...\nRemoving nut-server (2.8.1-5) ...\nRemoving nut-client (2.8.1-5) ...\nProcessing triggers for openmediavault (8.6.1-1) ...\n(Reading database ... 81102 files and directories currently installed.)\nPurging configuration files for openmediavault-nut (8.0.2) ...\nPurging configuration files for nut-server (2.8.1-5) ...\nRestarting engine daemon ...\n"
+  pendingOutput: false
+  running: false

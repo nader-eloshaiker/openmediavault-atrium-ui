@@ -17,6 +17,7 @@ import type {
   GetListRequest,
   NotificationSetListRequest,
   ObjectUuidRequest,
+  PluginPackagesRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
@@ -125,11 +126,17 @@ import {
   deleteSshKeyAnswer,
   eventsAnswer,
   mailAnswer,
+  newPluginsMockState,
   newSystemMockState,
   perfStatsAnswer,
+  pluginInstalled,
+  pluginListAnswer,
+  pluginTaskOutput,
+  pluginTaskStart,
   powerAnswer,
   powerJobAnswer,
   powerJobsAnswer,
+  refreshPluginIndex,
   restartPhase,
   sendTestMailAnswer,
   setCertificateAnswer,
@@ -153,6 +160,7 @@ import {
   upgradeListAnswer,
   webGuiSettingsAnswer,
   withUpdates,
+  type PluginsMockState,
   type SystemMockState,
 } from "./systemScenarios.ts";
 import {
@@ -914,6 +922,8 @@ export interface MockSession {
   network?: NetworkMockState;
   /** What the System pages' answers remember (systemScenarios.ts), in every story. */
   system?: SystemMockState;
+  /** Which plugins are installed (systemScenarios.ts), in every story. */
+  plugins?: PluginsMockState;
 }
 
 export const newMockSession = (
@@ -1235,6 +1245,13 @@ export function scenarioAnswers(
     mailConfigured: name === "alertsConfigured",
   });
   const systemState = session.system;
+  // The plugin index remembers what is installed in every story; openmediavault-md as the RAID probe.
+  // A NAS that never checked for updates has no plugin index either: Apt.update writes both.
+  session.plugins ??= newPluginsMockState({
+    notChecked: name === "updatesNotChecked",
+    raidPlugin: name !== "disksNoRaidPlugin" && name !== "raidNoPlugin",
+  });
+  const pluginsState = session.plugins;
   const systemDirty = (modules: readonly (keyof typeof SYSTEM_MODULES)[]) => {
     session.fsDirty = {
       ...session.fsDirty,
@@ -1349,7 +1366,20 @@ export function scenarioAnswers(
       }
       // Only a signed-in call reaches the state.
       const gate = guarded<never>({ status: 200 })();
-      return gate.status === 200 ? reply({ params }) : gate;
+      if (gate.status !== 200) {
+        return gate;
+      }
+      // The RAID plugin removed on the Plugins page: OMV no longer knows the MdMgmt service.
+      if (
+        operationId.startsWith("mdMgmt") &&
+        !pluginInstalled(pluginsState, "openmediavault-md")
+      ) {
+        return {
+          status: 404,
+          ...CONTRACT_EXAMPLES.mdMgmtEnumerateDevices.notInstalled.value,
+        };
+      }
+      return reply({ params });
     };
   /** A disk operation's answer for this scenario, behind the sign-in guard. */
   const diskRead =
@@ -1506,6 +1536,10 @@ export function scenarioAnswers(
         const gate = guarded<never>({ status: 200 })();
         const task =
           gate.status === 200 ? aptTaskOutput(systemState, params) : undefined;
+        if (task !== undefined) {
+          // A finished check for updates wrote the plugin index too.
+          refreshPluginIndex(pluginsState, systemState.apt.upgradable !== null);
+        }
         if (gate.status !== 200 || task !== undefined) {
           return task ?? gate;
         }
@@ -1525,6 +1559,17 @@ export function scenarioAnswers(
         const task =
           gate.status === 200
             ? networkTaskOutput(networkState, params)
+            : undefined;
+        if (gate.status !== 200 || task !== undefined) {
+          return task ?? gate;
+        }
+      }
+      // The Plugin tasks (systemScenarios.ts), in every story.
+      {
+        const gate = guarded<never>({ status: 200 })();
+        const task =
+          gate.status === 200
+            ? pluginTaskOutput(pluginsState, params)
             : undefined;
         if (gate.status !== 200 || task !== undefined) {
           return task ?? gate;
@@ -1794,9 +1839,13 @@ export function scenarioAnswers(
     // probe (getCandidates) answers the 404 where the arrays do.
     mdMgmtGetDetail: guarded("mirror"),
     mdMgmtGetSlaves: guarded("mirror"),
-    mdMgmtGetCandidates: guarded(
-      name === "disksNoRaidPlugin" ? "notInstalled" : "vmScratch",
-    ),
+    // Installed as the plugin index says: removing openmediavault-md on the Plugins page hides RAID.
+    mdMgmtGetCandidates: () =>
+      guarded(
+        pluginInstalled(pluginsState, "openmediavault-md")
+          ? "vmScratch"
+          : "notInstalled",
+      )(),
     mdMgmtCreate: mdPending("mirror"),
     mdMgmtAdd: mdPending("spare"),
     mdMgmtGrow: mdPending("reshaping"),
@@ -2216,9 +2265,22 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.updates);
       return answer;
     }),
-    pluginGetList: guarded("several"),
-    pluginInstall: guarded("started"),
-    pluginRemove: guarded("started"),
+    // Plugins (systemScenarios.ts): the index remembers what the install and removal tasks changed.
+    pluginGetList: sharesRead(() => pluginListAnswer(pluginsState)),
+    pluginInstall: sharesRead(({ params }) =>
+      pluginTaskStart(
+        pluginsState,
+        "install",
+        params as Partial<PluginPackagesRequest> | null,
+      ),
+    ),
+    pluginRemove: sharesRead(({ params }) =>
+      pluginTaskStart(
+        pluginsState,
+        "remove",
+        params as Partial<PluginPackagesRequest> | null,
+      ),
+    ),
     ...(servicesReplies === undefined
       ? {}
       : Object.fromEntries(

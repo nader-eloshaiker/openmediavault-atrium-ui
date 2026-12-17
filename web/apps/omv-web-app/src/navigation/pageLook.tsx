@@ -66,6 +66,7 @@ export const PAGE_ICONS: Record<BuiltRoute, ReactElement> = {
   "/system/monitoring": <ChartLine />,
   "/system/updatemgmt": <Package />,
   "/system/certificate": <FileBadge />,
+  "/system/plugins": <Puzzle />,
   "/network/proxy": <Waypoints />,
   "/network/firewall": <ShieldCheck />,
   "/services/ssh": <Icon name="service-ssh" size={24} />,

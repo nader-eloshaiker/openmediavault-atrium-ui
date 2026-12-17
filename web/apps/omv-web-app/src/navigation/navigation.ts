@@ -59,6 +59,7 @@ export type BuiltRoute =
   | "/system/monitoring"
   | "/system/updatemgmt"
   | "/system/certificate"
+  | "/system/plugins"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -155,6 +156,7 @@ export const NAV_PAGES = [
     item: "plugins",
     labelKey: "nav.items.system.plugins",
     classic: "/#/system/plugins",
+    route: "/system/plugins",
     roles: ADMIN,
   },
   {
@@ -516,4 +518,5 @@ export const CLASSIC = {
   rsyncServerModules: "/#/services/rsync/server/modules",
   systemLogs: "/#/diagnostics/system-logs/logs",
   remoteLogging: "/#/diagnostics/system-logs/remote",
+  plugins: "/#/system/plugins",
 } as const satisfies Record<string, `/#/${string}`>;

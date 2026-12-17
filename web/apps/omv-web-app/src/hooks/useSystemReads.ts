@@ -11,6 +11,7 @@ import {
   useEmailNotificationGet,
   useNotificationGetList,
   usePerfStatsGet,
+  usePluginGetList,
   usePowerMgmtEnumerateStandbyModes,
   usePowerMgmtGet,
   usePowerMgmtGetScheduleList,
@@ -20,6 +21,7 @@ import {
   type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import { useQuery } from "@tanstack/react-query";
+import { ALL_PLUGINS } from "../system/pluginsModel.ts";
 import { ALL_POWER_JOBS } from "../system/powerModel.ts";
 
 interface ReadOptions {
@@ -124,3 +126,12 @@ export const useMailSettings = (options: ReadOptions = {}) =>
 /** Every event the NAS can send mail about, and whether it does (6). */
 export const useNotificationEvents = (options: ReadOptions = {}) =>
   useNotificationGetList({ query: onOpen(options) });
+
+/**
+ * Every plugin on offer, with whether it is installed (9). Before the NAS ever refreshed its package
+ * lists OMV refuses the read, so it is not tried again: the page points to Updates.
+ */
+export const usePluginList = (options: ReadOptions = {}) =>
+  usePluginGetList(ALL_PLUGINS, {
+    query: { ...onOpen(options), retry: false },
+  });

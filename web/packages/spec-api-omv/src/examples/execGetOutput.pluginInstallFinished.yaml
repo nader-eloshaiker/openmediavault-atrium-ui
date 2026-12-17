@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.6.1), not captured: the last poll of Plugin.install, apt-get install's text for openmediavault-nut, with documentation addresses"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusWs4Ed7RfTg1YhU6
+  pos: 1053
+  output: "Reading package lists...\nBuilding dependency tree...\nReading state information...\nThe following additional packages will be installed:\n  nut-client nut-server\nThe following NEW packages will be installed:\n  nut-client nut-server openmediavault-nut\n0 upgraded, 3 newly installed, 0 to remove and 0 not upgraded.\nNeed to get 1,204 kB of archives.\nGet:1 http://deb.example.org/debian trixie/main amd64 nut-client amd64 2.8.1-5 [212 kB]\nGet:2 http://deb.example.org/debian trixie/main amd64 nut-server amd64 2.8.1-5 [961 kB]\nGet:3 http://packages.example.org/public synchrony/main amd64 openmediavault-nut all 8.0.2 [31.2 kB]\nFetched 1,204 kB in 1s (1,180 kB/s)\nSelecting previously unselected package nut-client.\nUnpacking nut-client (2.8.1-5) ...\nUnpacking nut-server (2.8.1-5) ...\nUnpacking openmediavault-nut (8.0.2) ...\nSetting up nut-client (2.8.1-5) ...\nSetting up nut-server (2.8.1-5) ...\nSetting up openmediavault-nut (8.0.2) ...\nUpdating configuration database ...\nProcessing triggers for openmediavault (8.6.1-1) ...\nRestarting engine daemon ...\n"
+  pendingOutput: false
+  running: false
