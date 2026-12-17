@@ -5,6 +5,8 @@ import { cn } from "../../utils";
 
 /** The areas of the menu, each with its own hue (design/tokens.css, "Areas"). */
 type Area = "brand" | "storage" | "network" | "users" | "services" | "system";
+/** An area, or `neutral`: the secondary ink, for a menu group the reader is not in. */
+type AreaOrNeutral = Area | "neutral";
 
 /*
  * The icon fills its box: there is no tile behind it (owner, 2026-12-07). The box keeps the size the
@@ -29,7 +31,7 @@ const tileVariants = cva("inline-grid shrink-0 place-items-center text-area", {
 
 interface AreaTileProps extends React.ComponentProps<"span"> {
   /** Its area, for its hue. Left out, the area of the enclosing `data-area`. */
-  area?: Area;
+  area?: AreaOrNeutral;
   size?: "nav" | "section" | "page";
   /** The icon, lucide or the custom set: decorative, beside words that name the thing. */
   children: React.ReactElement;
@@ -69,4 +71,4 @@ function AreaTile({
 }
 
 export { AreaTile };
-export type { Area, AreaTileProps };
+export type { Area, AreaOrNeutral, AreaTileProps };

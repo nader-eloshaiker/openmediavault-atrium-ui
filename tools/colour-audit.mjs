@@ -354,13 +354,16 @@ const PAIRS = [
   // Charts.
   ...[1, 2, 3, 4].flatMap((n) => onGrounds(`theme-series-${n}`, "ui", "chart mark", GROUNDS.slice(0, 3))),
   // Areas: each area's ink on the grounds. Its icon stands on the page, a card, the current menu row
-  // and a hovered one, with no tile (owner, 2026-12-07); the outline is read against its own fill
+  // (over the area's wash) and a hovered one, with no tile (owner, 2026-12-07); the outline is read against its own fill
   // too, as the trace is against its area. The things in a page's picture (FlowPicture) stand the
   // same way: the one the reader acts on takes the ink, the others the secondary ink of a row's icon.
   ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
     ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
+    ...onGrounds(`theme-area-${a}-title`, "text", `a ${a} page's title`, GROUNDS.slice(0, 2)),
     [`theme-area-${a}`, "theme-muted-strong", "ui", `the ${a} menu icon on a hovered row`],
-    [`theme-area-${a}`, on("theme-page", "theme-selected"), "ui", `the ${a} menu icon on the current row`],
+    // The current page's row in the menu: its words and icon in the ink over the area's wash, on the
+    // page (the wide menu) and a surface (the drawer).
+    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", `the current ${a} page's words in the menu, over its wash`]),
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [

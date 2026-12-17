@@ -1,5 +1,8 @@
-/* Areas (owner, 2026-12-07): each area of the menu has its own hue (design/tokens.css, "Areas").
- * An element with `data-area="<name>"` sets `--area` and `--area-fill` for everything
+/* Areas (owner, 2026-12-07; reworked 2026-12-17): each area of the menu has its own hue, and the hue
+ * marks where the reader is (design/tokens.css, "Areas"): the current menu group and page, the page's
+ * icon, its sections' icons and its picture. The menu's other groups are `neutral`.
+ * An element with `data-area="<name>"` sets `--area`, `--area-fill`, `--area-wash` and `--area-title` (the
+ * page title's deep ink) for everything
  * inside it, so a page, a menu group or a section draws its icons in its area's colour with
  * `text-area` and never names the area itself. Outside any area the brand stands in.
  *
@@ -23,6 +26,8 @@
 @theme inline {
   --color-area: var(--area);
   --color-area-fill: var(--area-fill);
+  --color-area-wash: var(--area-wash);
+  --color-area-title: var(--area-title);
 }
 
 @layer base {
@@ -30,26 +35,46 @@
   [data-area="brand"] {
     --area: var(--theme-area-brand);
     --area-fill: var(--theme-area-brand-fill);
+    --area-wash: var(--theme-area-brand-wash);
+    --area-title: var(--theme-area-brand-title);
   }
   [data-area="storage"] {
     --area: var(--theme-area-storage);
     --area-fill: var(--theme-area-storage-fill);
+    --area-wash: var(--theme-area-storage-wash);
+    --area-title: var(--theme-area-storage-title);
   }
   [data-area="network"] {
     --area: var(--theme-area-network);
     --area-fill: var(--theme-area-network-fill);
+    --area-wash: var(--theme-area-network-wash);
+    --area-title: var(--theme-area-network-title);
   }
   [data-area="users"] {
     --area: var(--theme-area-users);
     --area-fill: var(--theme-area-users-fill);
+    --area-wash: var(--theme-area-users-wash);
+    --area-title: var(--theme-area-users-title);
   }
   [data-area="services"] {
     --area: var(--theme-area-services);
     --area-fill: var(--theme-area-services-fill);
+    --area-wash: var(--theme-area-services-wash);
+    --area-title: var(--theme-area-services-title);
+  }
+  /* Not where the reader is: the menu's other groups draw their icons in the secondary ink, with
+     the neutral step inside their closed shapes. */
+  [data-area="neutral"] {
+    --area: var(--theme-muted-foreground);
+    --area-fill: var(--theme-muted);
+    --area-wash: var(--theme-selected);
+    --area-title: var(--theme-foreground);
   }
   [data-area="system"] {
     --area: var(--theme-area-system);
     --area-fill: var(--theme-area-system-fill);
+    --area-wash: var(--theme-area-system-wash);
+    --area-title: var(--theme-area-system-title);
   }
 }
 

@@ -17,6 +17,19 @@ export async function openNavGroup(page: Page, group: NavGroupKey) {
   if ((await head.getAttribute("aria-expanded")) === "false") {
     await head.click();
   }
+  await expect(head).toHaveAttribute("aria-expanded", "true");
+  // The group's pages slide open; a press during the slide can miss its link on a slow machine, so
+  // wait until the group has no running animation or transition.
+  await head
+    .locator("xpath=ancestor::*[@data-slot='side-nav-group'][1]")
+    .evaluate(async (group) => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await Promise.all(
+        group
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished.catch(() => undefined)),
+      );
+    });
 }
 
 /**

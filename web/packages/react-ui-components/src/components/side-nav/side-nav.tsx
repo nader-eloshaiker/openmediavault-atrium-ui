@@ -45,7 +45,10 @@ function SideNavList({ className, ...props }: React.ComponentProps<"ul">) {
 interface SideNavGroupProps {
   /** The group's name: System, Network, Storage, Services, Users, Diagnostics. */
   label: React.ReactNode;
-  /** An icon before the name, decorative, in the group's area colour (`AreaTile`, size `nav`). */
+  /**
+   * An icon before the name, decorative (`AreaTile`, size `nav`): in the secondary ink, and in the
+   * group's area colour while the group is current.
+   */
   icon?: React.ReactElement;
   /** The group's area, whose hue its icon takes (design/tokens.css, "Areas"). */
   area?: Area;
@@ -97,7 +100,8 @@ function SideNavGroup({
     <Collapsible.Root
       data-slot="side-nav-group"
       data-current={current || undefined}
-      data-area={area}
+      // Where the reader is takes the area's hue; the other groups stay neutral (tokens, "Areas").
+      data-area={area ? (current ? area : "neutral") : undefined}
       open={open}
       onOpenChange={(next) => {
         setOwn(next);
@@ -111,7 +115,7 @@ function SideNavGroup({
         className={cn(
           "group/nav-trigger flex min-h-9 w-full items-center gap-2.5 rounded-control px-2 py-1 text-start font-semibold text-foreground compact:min-h-8 compact:py-1",
           "transition-colors hover:bg-muted-strong",
-          "group-data-current/nav-group:text-selected-label",
+          "group-data-current/nav-group:text-area",
           // Its own glyph (the chevron); the area icon sizes itself.
           "[&>svg]:size-4 [&>svg]:shrink-0",
         )}
@@ -149,8 +153,8 @@ function SideNavGroup({
 
 interface SideNavItemProps extends useRender.ComponentProps<"a"> {
   /**
-   * This item's page is the one shown: Sky's selected tint, `selected-label` and a heavier weight,
-   * besides `aria-current` (style guide 3.10). No leading bar (style guide 10).
+   * This item's page is the one shown: its area's wash and ink (the enclosing group's, or `area`'s)
+   * and a heavier weight, besides `aria-current` (style guide 3.10). No leading bar (style guide 10).
    */
   current?: boolean;
   /**
@@ -158,16 +162,19 @@ interface SideNavItemProps extends useRender.ComponentProps<"a"> {
    * and the external mark, so the reader knows before following it that it leaves this interface.
    */
   classicOnly?: { label: string };
-  /** An icon before the label, decorative, in `area`'s colour (`AreaTile`, size `nav`). */
+  /**
+   * An icon before the label, decorative (`AreaTile`, size `nav`): in the secondary ink, and in
+   * `area`'s colour while the item is current.
+   */
   icon?: React.ReactElement;
-  /** The item's area, whose hue its icon takes. */
+  /** The item's area, whose hue it takes while current (an item outside a group). */
   area?: Area;
 }
 
 const itemClass =
   "group/nav-item relative flex min-h-8 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5 " +
   "transition-colors hover:bg-muted-strong hover:text-foreground " +
-  "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-selected-label " +
+  "aria-[current=page]:bg-area-wash aria-[current=page]:font-semibold aria-[current=page]:text-area " +
   "[&>svg]:size-4 [&>svg]:shrink-0";
 
 /**
@@ -200,7 +207,6 @@ function SideNavItem({
             {icon ? (
               <AreaTile
                 size="nav"
-                area={area}
                 className="transition-[scale] duration-base ease-settle group-hover/nav-item:scale-110"
               >
                 {icon}
@@ -221,7 +227,14 @@ function SideNavItem({
       props,
     ),
   });
-  return <li data-slot="side-nav-item">{element}</li>;
+  return (
+    <li
+      data-slot="side-nav-item"
+      data-area={area ? (current ? area : "neutral") : undefined}
+    >
+      {element}
+    </li>
+  );
 }
 
 interface SideNavDrawerProps {
