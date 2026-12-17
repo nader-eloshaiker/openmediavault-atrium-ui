@@ -18,6 +18,18 @@ export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
 export const POWER_MODULES = ["cpupower", "systemd-logind", "cron"] as const;
 /** The modules a web interface save marks pending ("webserver" is nginx's alias; read from source). */
 export const WEB_MODULES = ["nginx", "monit"] as const;
+/**
+ * The modules a notifications save marks pending (read from source): the mail settings mark postfix,
+ * monit and smartmontools; the events apt, apticron, monit, smartmontools and syslog.
+ */
+export const MAIL_MODULES = ["postfix", "monit", "smartmontools"] as const;
+export const EVENT_MODULES = [
+  "apt",
+  "apticron",
+  "monit",
+  "smartmontools",
+  "syslog",
+] as const;
 
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
@@ -33,6 +45,8 @@ export interface SystemSessionState {
   restarting: boolean;
   /** This session saved the web interface settings, and no apply or undo has run since. */
   webSaved: boolean;
+  /** This session saved the mail settings or the events, and no apply or undo has run since. */
+  notificationSaved: boolean;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
@@ -41,6 +55,7 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   powerSaved: false,
   restarting: false,
   webSaved: false,
+  notificationSaved: false,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -112,3 +127,29 @@ export const webPending = (
   state: SystemSessionState,
   pending: readonly string[],
 ): boolean => state.webSaved && pending.includes("nginx");
+
+const NOTIFICATION_MODULES = [
+  ...new Set<string>([...MAIL_MODULES, ...EVENT_MODULES]),
+];
+
+const notificationMarks = savedMarks.track(NOTIFICATION_MODULES, () =>
+  systemSession.set((s) =>
+    s.notificationSaved ? { notificationSaved: false } : {},
+  ),
+);
+
+/** The mail settings or the events were saved. */
+export const recordNotificationSaved = (): void => {
+  notificationMarks.saved();
+  systemSession.set((s) =>
+    s.notificationSaved ? {} : { notificationSaved: true },
+  );
+};
+
+/** The pending mark beside the Notifications status. */
+export const notificationPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.notificationSaved &&
+  NOTIFICATION_MODULES.some((m) => pending.includes(m));
