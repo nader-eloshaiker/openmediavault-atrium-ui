@@ -26,6 +26,7 @@ import { Route as SignedInNetworkProxyRouteImport } from './routes/_signedIn/net
 import { Route as SignedInServicesNfsRouteImport } from './routes/_signedIn/services/nfs'
 import { Route as SignedInServicesSmbRouteImport } from './routes/_signedIn/services/smb'
 import { Route as SignedInServicesSshRouteImport } from './routes/_signedIn/services/ssh'
+import { Route as SignedInSystemCertificateRouteImport } from './routes/_signedIn/system/certificate'
 import { Route as SignedInSystemDateTimeRouteImport } from './routes/_signedIn/system/date-time'
 import { Route as SignedInSystemMonitoringRouteImport } from './routes/_signedIn/system/monitoring'
 import { Route as SignedInSystemNotificationRouteImport } from './routes/_signedIn/system/notification'
@@ -165,6 +166,12 @@ const SignedInServicesSshRoute = SignedInServicesSshRouteImport.update({
   path: '/services/ssh',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInSystemCertificateRoute =
+  SignedInSystemCertificateRouteImport.update({
+    id: '/system/certificate',
+    path: '/system/certificate',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInSystemDateTimeRoute = SignedInSystemDateTimeRouteImport.update({
   id: '/system/date-time',
   path: '/system/date-time',
@@ -488,6 +495,7 @@ export interface FileRoutesByFullPath {
   '/services/nfs': typeof SignedInServicesNfsRoute
   '/services/smb': typeof SignedInServicesSmbRoute
   '/services/ssh': typeof SignedInServicesSshRoute
+  '/system/certificate': typeof SignedInSystemCertificateRoute
   '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/system/monitoring': typeof SignedInSystemMonitoringRoute
   '/system/notification': typeof SignedInSystemNotificationRoute
@@ -558,6 +566,7 @@ export interface FileRoutesByTo {
   '/services/nfs': typeof SignedInServicesNfsRoute
   '/services/smb': typeof SignedInServicesSmbRoute
   '/services/ssh': typeof SignedInServicesSshRoute
+  '/system/certificate': typeof SignedInSystemCertificateRoute
   '/system/date-time': typeof SignedInSystemDateTimeRoute
   '/system/monitoring': typeof SignedInSystemMonitoringRoute
   '/system/notification': typeof SignedInSystemNotificationRoute
@@ -630,6 +639,7 @@ export interface FileRoutesById {
   '/_signedIn/services/nfs': typeof SignedInServicesNfsRoute
   '/_signedIn/services/smb': typeof SignedInServicesSmbRoute
   '/_signedIn/services/ssh': typeof SignedInServicesSshRoute
+  '/_signedIn/system/certificate': typeof SignedInSystemCertificateRoute
   '/_signedIn/system/date-time': typeof SignedInSystemDateTimeRoute
   '/_signedIn/system/monitoring': typeof SignedInSystemMonitoringRoute
   '/_signedIn/system/notification': typeof SignedInSystemNotificationRoute
@@ -702,6 +712,7 @@ export interface FileRouteTypes {
     | '/services/nfs'
     | '/services/smb'
     | '/services/ssh'
+    | '/system/certificate'
     | '/system/date-time'
     | '/system/monitoring'
     | '/system/notification'
@@ -772,6 +783,7 @@ export interface FileRouteTypes {
     | '/services/nfs'
     | '/services/smb'
     | '/services/ssh'
+    | '/system/certificate'
     | '/system/date-time'
     | '/system/monitoring'
     | '/system/notification'
@@ -843,6 +855,7 @@ export interface FileRouteTypes {
     | '/_signedIn/services/nfs'
     | '/_signedIn/services/smb'
     | '/_signedIn/services/ssh'
+    | '/_signedIn/system/certificate'
     | '/_signedIn/system/date-time'
     | '/_signedIn/system/monitoring'
     | '/_signedIn/system/notification'
@@ -1021,6 +1034,13 @@ declare module '@tanstack/react-router' {
       path: '/services/ssh'
       fullPath: '/services/ssh'
       preLoaderRoute: typeof SignedInServicesSshRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/certificate': {
+      id: '/_signedIn/system/certificate'
+      path: '/system/certificate'
+      fullPath: '/system/certificate'
+      preLoaderRoute: typeof SignedInSystemCertificateRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/system/date-time': {
@@ -1406,6 +1426,7 @@ interface SignedInRouteChildren {
   SignedInServicesNfsRoute: typeof SignedInServicesNfsRoute
   SignedInServicesSmbRoute: typeof SignedInServicesSmbRoute
   SignedInServicesSshRoute: typeof SignedInServicesSshRoute
+  SignedInSystemCertificateRoute: typeof SignedInSystemCertificateRoute
   SignedInSystemDateTimeRoute: typeof SignedInSystemDateTimeRoute
   SignedInSystemMonitoringRoute: typeof SignedInSystemMonitoringRoute
   SignedInSystemNotificationRoute: typeof SignedInSystemNotificationRoute
@@ -1476,6 +1497,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInServicesNfsRoute: SignedInServicesNfsRoute,
   SignedInServicesSmbRoute: SignedInServicesSmbRoute,
   SignedInServicesSshRoute: SignedInServicesSshRoute,
+  SignedInSystemCertificateRoute: SignedInSystemCertificateRoute,
   SignedInSystemDateTimeRoute: SignedInSystemDateTimeRoute,
   SignedInSystemMonitoringRoute: SignedInSystemMonitoringRoute,
   SignedInSystemNotificationRoute: SignedInSystemNotificationRoute,
