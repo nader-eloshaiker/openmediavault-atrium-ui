@@ -57,6 +57,7 @@ export type BuiltRoute =
   | "/system/notification"
   | "/system/powermgmt"
   | "/system/monitoring"
+  | "/system/certificate"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -137,6 +138,7 @@ export const NAV_PAGES = [
     item: "certificate",
     labelKey: "nav.items.system.certificate",
     classic: "/#/system/certificate",
+    route: "/system/certificate",
     roles: ADMIN,
   },
   {
@@ -507,7 +509,7 @@ export const CLASSIC = {
   nfsSettings: "/#/services/nfs/settings",
   rsyncServerSettings: "/#/services/rsync/server/settings",
   rsyncTasks: "/#/services/rsync/tasks",
-  sshCertificates: "/#/system/certificates/ssh",
+  sshCertificates: "/#/system/certificate/ssh",
   sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
   systemLogs: "/#/diagnostics/system-logs/logs",

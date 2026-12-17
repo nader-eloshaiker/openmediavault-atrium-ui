@@ -4,7 +4,12 @@
 // marks the modules OMV marks (read from source, OMV 8.x), which System.getInformation then reports.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
+  CertificateMgmtCreateRequest,
+  CertificateMgmtCreateSshRequest,
+  CertificateMgmtSetRequest,
+  CertificateMgmtSetSshRequest,
   EmailNotificationSetRequest,
+  GetListRequest,
   NotificationEvent,
   NotificationSetListRequest,
   ObjectUuidRequest,
@@ -12,6 +17,8 @@ import type {
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
   PowerScheduledJobStored,
+  SshCertificate,
+  SslCertificate,
   SystemSetTimeSettingsRequest,
   WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
@@ -29,6 +36,7 @@ export const SYSTEM_MODULES = {
   // OMV gives this module no description of its own (engined/module/systemdlogind.inc).
   "systemd-logind": "",
   nginx: "Nginx, the web server.",
+  certificates: "Certificate management.",
   postfix: "Postfix, the mail transport agent.",
   smartmontools: "S.M.A.R.T. monitoring of disks.",
   apt: "Package management.",
@@ -44,6 +52,10 @@ export const SYSTEM_DIRTY = {
   // PowerMgmt.setScheduledJob and deleteScheduledJob: cron listens to conf.system.cron.job.
   powerJobs: ["cron"],
   webgui: ["nginx", "monit"],
+  // Every CertificateMgmt write: the certificates module listens to both kinds of certificate.
+  certificates: ["certificates"],
+  // CertificateMgmt.set of a stored certificate the web interface uses: nginx listens to its change.
+  certificateWeb: ["certificates", "nginx"],
   // EmailNotification.set: the modules that listen to conf.system.notification.email.
   mail: ["postfix", "monit", "smartmontools"],
   // Notification.setList: the modules that listen to conf.system.notification.notification.
@@ -64,6 +76,17 @@ export interface SystemMockState {
   restartAt: number | null;
   /** The web interface's settings (WebGui). */
   webgui: WebGuiSetSettingsRequest;
+  /** The TLS certificates as stored, without their private keys (OMV adds `_used` when it lists). */
+  certificates: Omit<SslCertificate, "_used">[];
+  /** The NAS's SSH keys, without their private halves. */
+  sshKeys: SshCertificate[];
+  /**
+   * Certificates and keys another setting refers to: a plugin's HTTPS for a certificate, a copy job
+   * for an SSH key. The web interface's own reference is read from `webgui`.
+   */
+  usedElsewhere: string[];
+  /** The next number of a new certificate's or key's UUID. */
+  nextCertificate: number;
   /** The mail settings (EmailNotification), the password only as whether one is stored. */
   mail: Omit<EmailNotificationSetRequest, "password"> & {
     passwordStored: boolean;
@@ -112,6 +135,12 @@ export function newSystemMockState(
         ? CONTRACT_EXAMPLES.webGuiGetSettings.https.value
         : CONTRACT_EXAMPLES.webGuiGetSettings.http.value),
     },
+    certificates: SEED_CERTIFICATES.map((c) => ({ ...c })),
+    sshKeys: SEED_SSH_KEYS.map((k) => ({ ...k })),
+    // The captured certificate and key are in use: the key by the default story's push job (its
+    // sshcertificateref), the certificate by a plugin's HTTPS where the web interface does not use it.
+    usedElsewhere: [SEED_CERTIFICATES[0].uuid, SEED_SSH_KEYS[0].uuid],
+    nextCertificate: 40,
     mail: mailFrom(
       options.mailConfigured === true
         ? CONTRACT_EXAMPLES.emailNotificationGet.configured.value
@@ -358,6 +387,317 @@ export function setWebGuiSettingsAnswer(
   return { status: 200, value: { ...params } };
 }
 
+// ---- Certificates (docs/design/redesign-system.md 7) ---------------------------------------------
+
+const PEM_CERTIFICATE =
+  CONTRACT_EXAMPLES.certificateMgmtCreate.created.value.certificate;
+// The reply's private keys, as OMV sends them; the transport removes them (x-omv-omit).
+const PRIVATE_KEY =
+  CONTRACT_EXAMPLES.certificateMgmtCreate.created.value.privatekey;
+const SSH_PRIVATE_KEY =
+  CONTRACT_EXAMPLES.certificateMgmtCreateSsh.created.value.privatekey;
+
+const { _used: _capturedUse, ...CAPTURED } =
+  CONTRACT_EXAMPLES.certificateMgmtGetList.one.value.data[0];
+
+/**
+ * The certificates every story starts with: the captured one (its year ends in days on the day this
+ * was written), one imported from another NAS that has expired, and a newer one for the NAS's address,
+ * valid for ten years. Documentation names and addresses only.
+ */
+const SEED_CERTIFICATES: [
+  Omit<SslCertificate, "_used">,
+  ...Omit<SslCertificate, "_used">[],
+] = [
+  { ...CAPTURED },
+  {
+    uuid: "00000000-0000-4000-8000-000000000004",
+    certificate: PEM_CERTIFICATE,
+    comment: "Imported from the old NAS",
+    name: "/O=Example/CN=files.example.org",
+    validfrom: 1709251200,
+    validto: 1740787200,
+  },
+  {
+    uuid: "00000000-0000-4000-8000-000000000005",
+    certificate: PEM_CERTIFICATE,
+    comment: "/C=DE/CN=192.0.2.10",
+    name: "/C=DE/CN=192.0.2.10",
+    validfrom: 1796083200,
+    validto: 2111529600,
+  },
+];
+
+const SEED_SSH_KEYS: [SshCertificate, ...SshCertificate[]] =
+  CONTRACT_EXAMPLES.certificateMgmtGetSshList.one.value.data.map(
+    ({ uuid, publickey, comment }) => ({ uuid, publickey, comment }),
+  ) as [SshCertificate, ...SshCertificate[]];
+
+const nextUuid = (state: SystemMockState): string =>
+  `00000000-0000-4000-8000-${String(state.nextCertificate++).padStart(12, "0")}`;
+
+/** OMV's refusal of an object a setting refers to (Database::assertIsNotReferenced). */
+const referenced = (uuid: string): FixedAnswer => ({
+  status: 500,
+  message: `The configuration object '${uuid}' is referenced.`,
+});
+
+const NO_OBJECT: FixedAnswer = {
+  status: 500,
+  message: "Failed to execute XPath query.",
+};
+
+const pageOf = <T>(rows: readonly T[], params: GetListRequest | undefined) => {
+  const start = params?.start ?? 0;
+  const limit = params?.limit;
+  return limit === null || limit === undefined
+    ? rows.slice(start)
+    : rows.slice(start, start + limit);
+};
+
+const certificateUsed = (state: SystemMockState, uuid: string): boolean =>
+  state.webgui.sslcertificateref === uuid || state.usedElsewhere.includes(uuid);
+
+/** CertificateMgmt.getList: the certificates with `_used`, without private keys. */
+export function certificatesAnswer(
+  state: SystemMockState,
+  params: GetListRequest | undefined,
+): FixedAnswer {
+  const all = state.certificates.map((c) => ({
+    ...c,
+    _used: certificateUsed(state, c.uuid),
+  }));
+  return {
+    status: 200,
+    value: { total: all.length, data: pageOf(all, params) },
+  };
+}
+
+/**
+ * CertificateMgmt.create: a certificate for the subject, valid from now for the days asked, stored
+ * with the subject as its description unless one is sent. The reply carries the new private key, as
+ * OMV's does.
+ */
+export function createCertificateAnswer(
+  state: SystemMockState,
+  params: CertificateMgmtCreateRequest,
+  now: number = Date.now(),
+): FixedAnswer {
+  const subject = (["c", "st", "l", "o", "ou", "cn"] as const)
+    .filter((field) => params[field] !== "")
+    .map((field) => `/${field.toUpperCase()}=${params[field]}`)
+    .join("");
+  const from = Math.floor(now / 1000);
+  const stored = {
+    uuid: nextUuid(state),
+    certificate: PEM_CERTIFICATE,
+    comment:
+      params.comment !== undefined && params.comment !== ""
+        ? params.comment
+        : subject,
+    name: subject,
+    validfrom: from,
+    validto: from + params.days * 86_400,
+  };
+  state.certificates = [...state.certificates, stored];
+  return {
+    status: 200,
+    value: {
+      uuid: stored.uuid,
+      certificate: stored.certificate,
+      privatekey: PRIVATE_KEY,
+      comment: stored.comment,
+    },
+  };
+}
+
+/** Whether a set of this certificate marks nginx too: it changes one the web interface uses. */
+export const certificateSetMarksWeb = (
+  state: SystemMockState,
+  params: CertificateMgmtSetRequest,
+): boolean => state.webgui.sslcertificateref === params.uuid;
+
+/**
+ * CertificateMgmt.set: an import (the placeholder UUID) needs a certificate and its key; a stored one
+ * keeps its key when none is sent. The mock reads nothing from the PEM text: an import is listed as
+ * import.example.org, valid for a year from now.
+ */
+export function setCertificateAnswer(
+  state: SystemMockState,
+  params: CertificateMgmtSetRequest,
+  now: number = Date.now(),
+): FixedAnswer {
+  // The scenario check sends no params at all; OMV refuses a missing certificate the same way.
+  if (!(params.certificate ?? "").includes("-----BEGIN CERTIFICATE-----")) {
+    return {
+      status: 500,
+      message:
+        "Invalid certificate: error:0480006C:PEM routines::no start line",
+    };
+  }
+  if (params.uuid === NEW_UUID) {
+    if (params.privatekey === undefined || params.privatekey === "") {
+      return { status: 500, message: "Private key does not exist." };
+    }
+    const from = Math.floor(now / 1000);
+    const stored = {
+      uuid: nextUuid(state),
+      certificate: params.certificate,
+      comment: params.comment,
+      name: "/O=Example/CN=import.example.org",
+      validfrom: from,
+      validto: from + 365 * 86_400,
+    };
+    state.certificates = [...state.certificates, stored];
+    return {
+      status: 200,
+      value: {
+        uuid: stored.uuid,
+        certificate: stored.certificate,
+        privatekey: PRIVATE_KEY,
+        comment: stored.comment,
+      },
+    };
+  }
+  const found = state.certificates.find((c) => c.uuid === params.uuid);
+  if (found === undefined) {
+    return NO_OBJECT;
+  }
+  const changed = {
+    ...found,
+    certificate: params.certificate,
+    comment: params.comment,
+  };
+  state.certificates = state.certificates.map((c) =>
+    c.uuid === changed.uuid ? changed : c,
+  );
+  return {
+    status: 200,
+    value: {
+      uuid: changed.uuid,
+      certificate: changed.certificate,
+      privatekey: PRIVATE_KEY,
+      comment: changed.comment,
+    },
+  };
+}
+
+/** CertificateMgmt.delete: refused while a setting refers to it, as OMV refuses. */
+export function deleteCertificateAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+): FixedAnswer {
+  const found = state.certificates.find((c) => c.uuid === params.uuid);
+  if (found === undefined) {
+    return NO_OBJECT;
+  }
+  if (certificateUsed(state, found.uuid)) {
+    return referenced(found.uuid);
+  }
+  state.certificates = state.certificates.filter((c) => c.uuid !== found.uuid);
+  return {
+    status: 200,
+    value: {
+      uuid: found.uuid,
+      certificate: found.certificate,
+      privatekey: PRIVATE_KEY,
+      comment: found.comment,
+    },
+  };
+}
+
+/** CertificateMgmt.getSshList: the keys with `_used`, without private halves. */
+export function sshKeysAnswer(
+  state: SystemMockState,
+  params: GetListRequest | undefined,
+): FixedAnswer {
+  const all = state.sshKeys.map((k) => ({
+    ...k,
+    _used: state.usedElsewhere.includes(k.uuid),
+  }));
+  return {
+    status: 200,
+    value: { total: all.length, data: pageOf(all, params) },
+  };
+}
+
+/** CertificateMgmt.getSsh: one key without its private half. */
+export function sshKeyAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+): FixedAnswer {
+  const found = state.sshKeys.find((k) => k.uuid === params.uuid);
+  return found === undefined ? NO_OBJECT : { status: 200, value: { ...found } };
+}
+
+const NEW_PUBLIC = {
+  ed25519:
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+  rsa: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+} as const;
+
+/** CertificateMgmt.createSsh: a new pair, its comment written at the end of the public key. */
+export function createSshKeyAnswer(
+  state: SystemMockState,
+  params: CertificateMgmtCreateSshRequest,
+): FixedAnswer {
+  const comment = params.comment ?? "";
+  const key: SshCertificate = {
+    uuid: nextUuid(state),
+    publickey: `${NEW_PUBLIC[params.type]} ${comment}`.trim(),
+    comment,
+  };
+  state.sshKeys = [...state.sshKeys, key];
+  return { status: 200, value: { ...key, privatekey: SSH_PRIVATE_KEY } };
+}
+
+/** CertificateMgmt.setSsh: an import needs the private half; a stored key keeps its own. */
+export function setSshKeyAnswer(
+  state: SystemMockState,
+  params: CertificateMgmtSetSshRequest,
+): FixedAnswer {
+  if (params.uuid === NEW_UUID) {
+    if (params.privatekey === undefined || params.privatekey === "") {
+      return { status: 500, message: "Private key does not exist." };
+    }
+    const key: SshCertificate = {
+      uuid: nextUuid(state),
+      publickey: params.publickey,
+      comment: params.comment,
+    };
+    state.sshKeys = [...state.sshKeys, key];
+    return { status: 200, value: { ...key, privatekey: SSH_PRIVATE_KEY } };
+  }
+  const found = state.sshKeys.find((k) => k.uuid === params.uuid);
+  if (found === undefined) {
+    return NO_OBJECT;
+  }
+  const changed: SshCertificate = {
+    uuid: found.uuid,
+    publickey: params.publickey,
+    comment: params.comment,
+  };
+  state.sshKeys = state.sshKeys.map((k) =>
+    k.uuid === changed.uuid ? changed : k,
+  );
+  return { status: 200, value: { ...changed, privatekey: SSH_PRIVATE_KEY } };
+}
+
+/** CertificateMgmt.deleteSsh: refused while a copy job uses it, as OMV refuses. */
+export function deleteSshKeyAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+): FixedAnswer {
+  const found = state.sshKeys.find((k) => k.uuid === params.uuid);
+  if (found === undefined) {
+    return NO_OBJECT;
+  }
+  if (state.usedElsewhere.includes(found.uuid)) {
+    return referenced(found.uuid);
+  }
+  state.sshKeys = state.sshKeys.filter((k) => k.uuid !== found.uuid);
+  return { status: 200, value: { ...found, privatekey: SSH_PRIVATE_KEY } };
+}
 // ---- Notifications (docs/design/redesign-system.md 6) ---------------------------------------------
 
 /** The stored password's stand-in: the mock keeps only whether one is stored. */

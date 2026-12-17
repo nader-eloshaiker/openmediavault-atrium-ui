@@ -46,6 +46,7 @@ import {
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { AppWindow, CircleAlert, LockKeyhole } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -53,10 +54,7 @@ import { useWebPortsSettings } from "../../hooks/useNetworkReads.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useSslCertificates } from "../../hooks/useSystemReads.ts";
-import {
-  CLASSIC,
-  CLASSIC_HTTPS_SETTINGS,
-} from "../../navigation/navigation.ts";
+import { CLASSIC_HTTPS_SETTINGS } from "../../navigation/navigation.ts";
 import { readPageLocation } from "../../network/pageLocation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -720,13 +718,12 @@ function WebForm({
                       {t("system.web.noCertificates")}
                     </p>
                   ) : null}
-                  <ExternalLink
-                    href={CLASSIC.sslCertificates}
-                    newTabLabel={t("app.newTab")}
-                    className="text-sm"
+                  <Link
+                    to="/system/certificate"
+                    className="text-sm text-link underline underline-offset-3"
                   >
                     {t("system.web.manageCertificates")}
-                  </ExternalLink>
+                  </Link>
                 </div>
               </ServiceSettingRow>
             </>
