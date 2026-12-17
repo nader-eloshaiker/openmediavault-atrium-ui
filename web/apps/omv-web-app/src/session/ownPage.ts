@@ -16,8 +16,6 @@ const NOT_A_PAGE: ReadonlySet<string> = new Set([
   "/sign-in",
 ]);
 
-const BASE = "https://interface.invalid";
-
 /** Whether `href` (as the router writes a location: path, search and hash) is one of our pages. */
 export function isOwnPage(
   router: Pick<AnyRouter, "getMatchedRoutes">,
@@ -26,13 +24,15 @@ export function isOwnPage(
   if (!/^\/(?![/\\])/.test(href) || href.includes("\\")) {
     return false;
   }
+  // Read against this page's own origin: an address that leaves it is not one of our pages.
+  const origin = window.location.origin;
   let url: URL;
   try {
-    url = new URL(href, BASE);
+    url = new URL(href, origin);
   } catch {
     return false;
   }
-  if (url.origin !== BASE) {
+  if (url.origin !== origin) {
     return false;
   }
   const [, params, found] = router.getMatchedRoutes(url.pathname);
