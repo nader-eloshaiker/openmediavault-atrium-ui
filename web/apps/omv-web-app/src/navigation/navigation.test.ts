@@ -192,6 +192,7 @@ describe("the table", () => {
       "/system/powermgmt",
       "/system/monitoring",
       "/system/certificate",
+      "/system/updatemgmt",
       "/network/interfaces",
       "/network/general",
       "/network/firewall",

@@ -7,6 +7,8 @@
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
+  AptSetSoftwareSettingsRequest,
+  AptSetUpdatesSettingsRequest,
   CertificateMgmtCreateRequest,
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
@@ -113,6 +115,7 @@ import {
   type SharesModule,
 } from "./sharesScenarios.ts";
 import {
+  aptTaskOutput,
   certificatesAnswer,
   certificateSetMarksWeb,
   createCertificateAnswer,
@@ -135,15 +138,21 @@ import {
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
+  setSoftwareSettingsAnswer,
   setSshKeyAnswer,
   setTimeSettingsAnswer,
+  setUpdatesSettingsAnswer,
   setWebGuiSettingsAnswer,
+  softwareSettingsAnswer,
   sshKeyAnswer,
   sshKeysAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
+  updatesSettingsAnswer,
+  upgradeListAnswer,
   webGuiSettingsAnswer,
+  withUpdates,
   type SystemMockState,
 } from "./systemScenarios.ts";
 import {
@@ -183,6 +192,7 @@ export const SCENARIOS = [
   "checklistHidden",
   "alertsConfigured",
   "httpsOn",
+  "updatesNotChecked",
   "attention",
   "noSharedFolders",
   "folderProblems",
@@ -276,6 +286,7 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   checklistHidden: "Administrator, set-up checklist hidden",
   alertsConfigured: "Administrator, email alerts set up",
   httpsOn: "Administrator, HTTPS on",
+  updatesNotChecked: "Administrator, never checked for updates",
   attention: "Administrator, restart needed and clocks differ",
   noSharedFolders: "Administrator, no shared folders",
   folderProblems: "Administrator, shared folders that cannot be reached",
@@ -1220,6 +1231,7 @@ export function scenarioAnswers(
   // The System pages' answers remember their settings in every story (systemScenarios.ts).
   session.system ??= newSystemMockState({
     https: name === "httpsOn",
+    notChecked: name === "updatesNotChecked",
     mailConfigured: name === "alertsConfigured",
   });
   const systemState = session.system;
@@ -1431,22 +1443,26 @@ export function scenarioAnswers(
             live(
               withHost(
                 withSmartDirty(
-                  information(
-                    user
-                      ? "user"
-                      : session.dirty
-                        ? "adminPendingChanges"
-                        : name === "checklistHidden" ||
-                            DASHBOARD_WELCOME_DISMISSED.has(name) ||
-                            session.welcomeDismissed
-                          ? "adminWelcomeDismissed"
-                          : "admin",
-                    {
-                      now:
-                        name !== "attention" && !DASHBOARD_ATTENTION.has(name),
-                      rebootRequired:
-                        name === "attention" || DASHBOARD_ATTENTION.has(name),
-                    },
+                  withUpdates(
+                    systemState,
+                    information(
+                      user
+                        ? "user"
+                        : session.dirty
+                          ? "adminPendingChanges"
+                          : name === "checklistHidden" ||
+                              DASHBOARD_WELCOME_DISMISSED.has(name) ||
+                              session.welcomeDismissed
+                            ? "adminWelcomeDismissed"
+                            : "admin",
+                      {
+                        now:
+                          name !== "attention" &&
+                          !DASHBOARD_ATTENTION.has(name),
+                        rebootRequired:
+                          name === "attention" || DASHBOARD_ATTENTION.has(name),
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -1485,6 +1501,15 @@ export function scenarioAnswers(
     // apply or undo, after which nothing is pending.
     execGetOutput: ({ params }) => {
       const filename = (params as { filename?: unknown } | null)?.filename;
+      // The Apt tasks (systemScenarios.ts), in every story.
+      {
+        const gate = guarded<never>({ status: 200 })();
+        const task =
+          gate.status === 200 ? aptTaskOutput(systemState, params) : undefined;
+        if (gate.status !== 200 || task !== undefined) {
+          return task ?? gate;
+        }
+      }
       if (servicesState !== undefined) {
         const gate = guarded<never>({ status: 200 })();
         const task =
@@ -2156,14 +2181,41 @@ export function scenarioAnswers(
       }
       return answer;
     }),
-    aptEnumerateUpgraded: guarded("two"),
-    aptUpdate: guarded("started"),
+    // Updates (systemScenarios.ts): the settings and the index are remembered; a check refreshes the
+    // index, an install empties it. OMV refuses a check while apt is pending (engined/rpc/apt.inc).
+    aptEnumerateUpgraded: sharesRead(() => upgradeListAnswer(systemState)),
+    aptUpdate: sharesRead(() =>
+      "apt" in session.fsDirty
+        ? {
+            status: 500,
+            message: "Please apply the configuration changes first.",
+          }
+        : { status: 200, value: CONTRACT_EXAMPLES.aptUpdate.started.value },
+    ),
     aptUpgrade: guarded("started"),
     aptGetChangeLog: guarded("started"),
-    aptGetSoftwareSettings: guarded("default"),
-    aptSetSoftwareSettings: guarded("saved"),
-    aptGetUpdatesSettings: guarded("default"),
-    aptSetUpdatesSettings: guarded("saved"),
+    aptGetSoftwareSettings: sharesRead(() =>
+      softwareSettingsAnswer(systemState),
+    ),
+    // OMV applies apt in the same call (applyChanges, forced): apt is no longer pending after it.
+    aptSetSoftwareSettings: sharesRead(({ params }) => {
+      const answer = setSoftwareSettingsAnswer(
+        systemState,
+        params as AptSetSoftwareSettingsRequest,
+      );
+      const { apt: _applied, ...rest } = session.fsDirty;
+      session.fsDirty = rest;
+      return answer;
+    }),
+    aptGetUpdatesSettings: sharesRead(() => updatesSettingsAnswer(systemState)),
+    aptSetUpdatesSettings: sharesRead(({ params }) => {
+      const answer = setUpdatesSettingsAnswer(
+        systemState,
+        params as AptSetUpdatesSettingsRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.updates);
+      return answer;
+    }),
     pluginGetList: guarded("several"),
     pluginInstall: guarded("started"),
     pluginRemove: guarded("started"),

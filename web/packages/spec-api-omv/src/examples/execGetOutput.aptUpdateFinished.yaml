@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.6.1), not captured: the last poll of Apt.update, apt-get update's text, with documentation addresses"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusKp3Lx9QwEr2TzA7
+  pos: 586
+  output: "Hit:1 http://deb.example.org/debian trixie InRelease\nGet:2 http://deb.example.org/debian trixie-updates InRelease [47.1 kB]\nGet:3 http://security.example.org/debian-security trixie-security InRelease [43.4 kB]\nHit:4 http://packages.example.org/public synchrony InRelease\nGet:5 http://security.example.org/debian-security trixie-security/main amd64 Packages [96.5 kB]\nGet:6 http://deb.example.org/debian trixie-updates/main amd64 Packages [5,412 B]\nGet:7 http://packages.example.org/public synchrony/main amd64 Packages [12.8 kB]\nFetched 205 kB in 2s (102 kB/s)\nReading package lists...\n"
+  pendingOutput: false
+  running: false

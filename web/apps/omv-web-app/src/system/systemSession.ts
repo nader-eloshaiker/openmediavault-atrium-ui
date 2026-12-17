@@ -21,6 +21,11 @@ export const WEB_MODULES = ["nginx", "monit"] as const;
 /** The module every certificate and SSH key write marks pending (read from source). */
 export const CERTIFICATE_MODULES = ["certificates"] as const;
 /**
+ * The modules a save of the automatic updates marks pending (read from source: both listen to
+ * conf.system.apt.updates). The package sources mark apt too, but OMV applies it in the same call.
+ */
+export const UPDATES_MODULES = ["apt", "apticron"] as const;
+/**
  * The modules a notifications save marks pending (read from source): the mail settings mark postfix,
  * monit and smartmontools; the events apt, apticron, monit, smartmontools and syslog.
  */
@@ -47,6 +52,18 @@ export interface SystemSessionState {
   restarting: boolean;
   /** This session saved the web interface settings, and no apply or undo has run since. */
   webSaved: boolean;
+  /** This session saved the automatic update settings, and no apply or undo has run since. */
+  updatesSaved: boolean;
+  /**
+   * The task registry's ids of this session's last check for updates and last install of them, so
+   * the Updates page shows how they stand when it is opened again. Never the handle (UI-5).
+   */
+  updatesCheck: number | null;
+  updatesInstall: number | null;
+  /** When this session's last check for updates ended well (ms since the epoch). */
+  checkedAt: number | null;
+  /** The change logs read this session, by "<package> <version>": the same one opens again. */
+  updatesChangelogs: Readonly<Record<string, number>>;
   /** This session wrote a certificate or an SSH key, and no apply or undo has run since. */
   certificatesSaved: boolean;
   /**
@@ -64,6 +81,11 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   powerSaved: false,
   restarting: false,
   webSaved: false,
+  updatesSaved: false,
+  updatesCheck: null,
+  updatesInstall: null,
+  checkedAt: null,
+  updatesChangelogs: {},
   certificatesSaved: false,
   certificatesAdded: [],
   notificationSaved: false,
@@ -138,6 +160,23 @@ export const webPending = (
   state: SystemSessionState,
   pending: readonly string[],
 ): boolean => state.webSaved && pending.includes("nginx");
+
+const updatesMarks = savedMarks.track(UPDATES_MODULES, () =>
+  systemSession.set((s) => (s.updatesSaved ? { updatesSaved: false } : {})),
+);
+
+/** The automatic update settings were saved. */
+export const recordUpdatesSaved = (): void => {
+  updatesMarks.saved();
+  systemSession.set((s) => (s.updatesSaved ? {} : { updatesSaved: true }));
+};
+
+/** The pending mark beside the Updates status. */
+export const updatesPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.updatesSaved && UPDATES_MODULES.some((m) => pending.includes(m));
 
 const certificateMarks = savedMarks.track(CERTIFICATE_MODULES, () =>
   systemSession.set((s) =>

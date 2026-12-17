@@ -4,6 +4,11 @@
 // marks the modules OMV marks (read from source, OMV 8.x), which System.getInformation then reports.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
+  AptSetSoftwareSettingsRequest,
+  AptSetUpdatesSettingsRequest,
+  AptSoftwareSettings,
+  AptUpdatesSettings,
+  AptUpgradePackage,
   CertificateMgmtCreateRequest,
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
@@ -52,6 +57,8 @@ export const SYSTEM_DIRTY = {
   // PowerMgmt.setScheduledJob and deleteScheduledJob: cron listens to conf.system.cron.job.
   powerJobs: ["cron"],
   webgui: ["nginx", "monit"],
+  // Apt.setUpdatesSettings: apt and apticron listen to conf.system.apt.updates.
+  updates: ["apt", "apticron"],
   // Every CertificateMgmt write: the certificates module listens to both kinds of certificate.
   certificates: ["certificates"],
   // CertificateMgmt.set of a stored certificate the web interface uses: nginx listens to its change.
@@ -76,6 +83,8 @@ export interface SystemMockState {
   restartAt: number | null;
   /** The web interface's settings (WebGui). */
   webgui: WebGuiSetSettingsRequest;
+  /** Updates (Apt): the settings, and the index of upgradeable packages. */
+  apt: AptMockState;
   /** The TLS certificates as stored, without their private keys (OMV adds `_used` when it lists). */
   certificates: Omit<SslCertificate, "_used">[];
   /** The NAS's SSH keys, without their private halves. */
@@ -97,6 +106,15 @@ export interface SystemMockState {
   nextEvent: number;
 }
 
+export interface AptMockState {
+  updates: AptUpdatesSettings;
+  software: AptSoftwareSettings;
+  /** The packages the next upgrade installs; null before the package lists were ever refreshed. */
+  upgradable: AptUpgradePackage[] | null;
+  /** The NAS reports a restart needed (an install put a new kernel on it). */
+  restartNeeded: boolean;
+}
+
 /** The mail settings' first state from one of the contract's examples (the server's raw reply). */
 function mailFrom(
   value: Omit<EmailNotificationSetRequest, "tls"> & { tls: string },
@@ -112,9 +130,14 @@ function mailFrom(
 /**
  * The System answers' first state. `https`: the web interface as in the httpsOn story (HTTPS on with
  * the one certificate); else the captured plain-HTTP settings, on port 80 like the mock's address.
+ * `notChecked`: the NAS never refreshed its package lists, as on a new installation (updatesNotChecked).
  */
 export function newSystemMockState(
-  options: { https?: boolean; mailConfigured?: boolean } = {},
+  options: {
+    https?: boolean;
+    notChecked?: boolean;
+    mailConfigured?: boolean;
+  } = {},
 ): SystemMockState {
   const { timezone, ntpenable, ntptimeservers, ntpclients } =
     CONTRACT_EXAMPLES.systemGetTimeSettings.defaults.value;
@@ -134,6 +157,12 @@ export function newSystemMockState(
       ...(options.https === true
         ? CONTRACT_EXAMPLES.webGuiGetSettings.https.value
         : CONTRACT_EXAMPLES.webGuiGetSettings.http.value),
+    },
+    apt: {
+      updates: { ...CONTRACT_EXAMPLES.aptGetUpdatesSettings.default.value },
+      software: { ...CONTRACT_EXAMPLES.aptGetSoftwareSettings.default.value },
+      upgradable: options.notChecked === true ? null : upgradeExample(),
+      restartNeeded: false,
     },
     certificates: SEED_CERTIFICATES.map((c) => ({ ...c })),
     sshKeys: SEED_SSH_KEYS.map((k) => ({ ...k })),
@@ -385,6 +414,142 @@ export function setWebGuiSettingsAnswer(
 ): FixedAnswer {
   state.webgui = { ...params };
   return { status: 200, value: { ...params } };
+}
+
+// ---- Updates (docs/design/redesign-system.md 8) ---------------------------------------------------
+
+/** The list every refresh of the package lists finds: openmediavault itself, a new kernel and more. */
+const upgradeExample = (): AptUpgradePackage[] =>
+  CONTRACT_EXAMPLES.aptEnumerateUpgraded.kernel.value.map((p) => ({ ...p }));
+
+/** Apt.enumerateUpgraded: the index, or OMV's refusal before the first refresh. */
+export function upgradeListAnswer(state: SystemMockState): FixedAnswer {
+  if (state.apt.upgradable === null) {
+    const { message, code } =
+      CONTRACT_EXAMPLES.aptEnumerateUpgraded.notChecked.value;
+    return { status: 500, message, code };
+  }
+  return { status: 200, value: state.apt.upgradable.map((p) => ({ ...p })) };
+}
+
+/** Apt.getUpdatesSettings and getSoftwareSettings: the stored settings. */
+export const updatesSettingsAnswer = (state: SystemMockState): FixedAnswer => ({
+  status: 200,
+  value: { ...state.apt.updates },
+});
+export const softwareSettingsAnswer = (
+  state: SystemMockState,
+): FixedAnswer => ({
+  status: 200,
+  value: { ...state.apt.software },
+});
+
+/** Apt.setUpdatesSettings: stores both fields and returns them (the caller marks apt and apticron). */
+export function setUpdatesSettingsAnswer(
+  state: SystemMockState,
+  params: AptSetUpdatesSettingsRequest,
+): FixedAnswer {
+  state.apt.updates = { ...params };
+  return { status: 200, value: { ...params } };
+}
+
+/** Apt.setSoftwareSettings: stores both fields and applies them in the same call: nothing is pending. */
+export function setSoftwareSettingsAnswer(
+  state: SystemMockState,
+  params: AptSetSoftwareSettingsRequest,
+): FixedAnswer {
+  state.apt.software = { ...params };
+  return { status: 200, value: { ...params } };
+}
+
+/** The handles of the three Apt tasks (the contract's examples), and the last poll each ends with. */
+export const APT_TASKS = {
+  [CONTRACT_EXAMPLES.aptUpdate.started.value]: "aptUpdateFinished",
+  [CONTRACT_EXAMPLES.aptUpgrade.started.value]: "aptUpgradeFinished",
+  [CONTRACT_EXAMPLES.aptGetChangeLog.started.value]: "aptChangeLogFinished",
+} as const;
+
+/** How many lines of an Apt task's output each poll gives, so its output is seen to arrive. */
+const LINES_A_POLL = 4;
+
+/**
+ * Exec.getOutput for the Apt tasks; undefined for any other handle. The output arrives a few lines a
+ * poll from the asked position, then the last poll ends the task and changes what OMV then reports:
+ * after a check the index holds the example list; after an install it is empty, and a restart is
+ * needed when the list held a kernel.
+ */
+export function aptTaskOutput(
+  state: SystemMockState,
+  params: unknown,
+): FixedAnswer | undefined {
+  const { filename, pos } = (params ?? {}) as {
+    filename?: unknown;
+    pos?: unknown;
+  };
+  if (typeof filename !== "string" || !(filename in APT_TASKS)) {
+    return undefined;
+  }
+  const last = CONTRACT_EXAMPLES.execGetOutput[
+    APT_TASKS[filename as keyof typeof APT_TASKS]
+  ].value as { output: string };
+  const output = last.output;
+  const from = typeof pos === "number" && pos > 0 ? pos : 0;
+  let end = from;
+  for (let i = 0; i < LINES_A_POLL && end < output.length; i++) {
+    const next = output.indexOf("\n", end);
+    end = next === -1 ? output.length : next + 1;
+  }
+  const running = end < output.length;
+  if (!running) {
+    finishAptTask(state, filename);
+  }
+  return {
+    status: 200,
+    value: {
+      filename,
+      pos: end,
+      output: output.slice(from, end),
+      pendingOutput: false,
+      running,
+    },
+  };
+}
+
+function finishAptTask(state: SystemMockState, handle: string): void {
+  if (handle === CONTRACT_EXAMPLES.aptUpdate.started.value) {
+    state.apt.upgradable = upgradeExample();
+  } else if (handle === CONTRACT_EXAMPLES.aptUpgrade.started.value) {
+    const kernel = (state.apt.upgradable ?? []).some((p) =>
+      p.name.startsWith("linux-image-"),
+    );
+    state.apt.upgradable = [];
+    state.apt.restartNeeded ||= kernel;
+  }
+}
+
+/**
+ * System.getInformation as the Updates state leaves it: the count of upgradeable packages (an
+ * administrator's answer only) and the restart an install made needed.
+ */
+export function withUpdates(
+  state: SystemMockState,
+  answer: FixedAnswer,
+): FixedAnswer {
+  if (answer.status !== 200) {
+    return answer;
+  }
+  const value = answer.value as Record<string, unknown>;
+  if (!("availablePkgUpdates" in value)) {
+    return answer;
+  }
+  return {
+    ...answer,
+    value: {
+      ...value,
+      availablePkgUpdates: state.apt.upgradable?.length ?? 0,
+      ...(state.apt.restartNeeded ? { rebootRequired: true } : {}),
+    },
+  };
 }
 
 // ---- Certificates (docs/design/redesign-system.md 7) ---------------------------------------------

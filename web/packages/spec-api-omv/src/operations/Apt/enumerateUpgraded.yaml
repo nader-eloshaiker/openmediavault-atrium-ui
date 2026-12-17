@@ -25,3 +25,14 @@ post:
               $ref: ../../examples/aptEnumerateUpgraded.two.yaml
             none:
               $ref: ../../examples/aptEnumerateUpgraded.none.yaml
+            kernel:
+              $ref: ../../examples/aptEnumerateUpgraded.kernel.yaml
+    "500":
+      description: "The package lists were never refreshed, so OMV has no index of upgradeable packages yet."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            notChecked:
+              $ref: ../../examples/aptEnumerateUpgraded.notChecked.yaml

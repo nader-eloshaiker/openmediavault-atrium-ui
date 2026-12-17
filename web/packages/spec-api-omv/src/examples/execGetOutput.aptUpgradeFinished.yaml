@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.6.1), not captured: the last poll of Apt.upgrade, apt-get dist-upgrade's text for the kernel example's list, shortened"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusVb8Nm4RtYu6PqW1
+  pos: 1034
+  output: "Reading package lists...\nBuilding dependency tree...\nReading state information...\nCalculating upgrade...\nThe following NEW packages will be installed:\n  linux-image-6.12.6-amd64\nThe following packages will be upgraded:\n  libssl3t64 linux-image-amd64 openmediavault openssl tzdata\n5 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.\nNeed to get 114 MB of archives.\nGet:1 http://security.example.org/debian-security trixie-security/main amd64 linux-image-6.12.6-amd64 amd64 6.12.6-1 [105 MB]\nGet:2 http://packages.example.org/public synchrony/main amd64 openmediavault all 8.6.2-1 [5,242 kB]\nFetched 114 MB in 9s (12.7 MB/s)\nUnpacking linux-image-6.12.6-amd64 (6.12.6-1) ...\nUnpacking openmediavault (8.6.2-1) over (8.6.1-1) ...\nSetting up linux-image-6.12.6-amd64 (6.12.6-1) ...\nupdate-initramfs: Generating /boot/initrd.img-6.12.6-amd64\nGenerating grub configuration file ...\ndone\nSetting up openmediavault (8.6.2-1) ...\nUpdating configuration database ...\nRestarting engine daemon ...\nProcessing triggers for libc-bin ...\n"
+  pendingOutput: false
+  running: false

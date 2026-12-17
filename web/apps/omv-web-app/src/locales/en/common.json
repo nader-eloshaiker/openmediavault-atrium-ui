@@ -9172,6 +9172,107 @@
         "labelSent": "{{nas}} sent a test message through {{server}} to {{to}}."
       },
       "classicLink": "Notifications in the classic interface"
+    },
+    "updates": {
+      "title": "Updates",
+      "about": "Install the updates of openmediavault, Debian and the installed plugins. openmediavault installs all available updates together. The NAS also checks for updates once a day by itself.",
+      "loading": "Reading the available updates…",
+      "loadFailed": "Cannot read the available updates.",
+      "answer": {
+        "count_one": "{{count}} update ready",
+        "count_other": "{{count}} updates ready",
+        "none": "Up to date",
+        "notChecked": "Not checked yet",
+        "notCheckedText": "The NAS has no list of updates yet. Check for updates to get one.",
+        "checkedAt": "Checked at {{time}}",
+        "restartNeeded": "Restart needed after updates",
+        "restartLink": "Restart the NAS on the Power page"
+      },
+      "picture": {
+        "sources": "Package sources",
+        "updates": "Updates",
+        "checking": "Checking",
+        "installing": "Installing",
+        "label": "{{nas}} gets its updates from the package sources."
+      },
+      "check": "Check for updates",
+      "install_one": "Install {{count}} update…",
+      "install_other": "Install {{count}} updates…",
+      "blocked": {
+        "pending": "Apply the pending changes first. openmediavault does not check for updates while package settings wait to be applied.",
+        "running": "A check for updates is running.",
+        "installing": "The updates are installing."
+      },
+      "task": {
+        "check": "Checking for updates",
+        "install": "Installing updates",
+        "changelog": "Change log of {{name}}"
+      },
+      "run": {
+        "showOutput": "Show output",
+        "dismiss": "Dismiss",
+        "checking": "Checking for updates…",
+        "checkFailed": "The check for updates failed.",
+        "installing": "Installing updates… Services restart while it runs.",
+        "installed": "The updates are installed.",
+        "installFailed": "The updates did not install.",
+        "lost": "The connection to the NAS dropped while the updates installed. Checking whether they finished…",
+        "back": "The NAS answers again. The list shows the updates that are still to install."
+      },
+      "confirm": {
+        "title_one": "Install {{count}} update?",
+        "title_other": "Install {{count}} updates?",
+        "text": "Services restart while the updates install, and this page can lose its connection for a moment.",
+        "restart": {
+          "kernel": "The list includes a new Linux kernel, so the NAS needs a restart after the install.",
+          "openmediavault": "The list includes openmediavault itself, so the NAS can need a restart after the install.",
+          "both": "The list includes a new Linux kernel and openmediavault itself, so the NAS needs a restart after the install."
+        },
+        "confirm_one": "Install {{count}} update",
+        "confirm_other": "Install {{count}} updates",
+        "cancel": "Cancel"
+      },
+      "list": {
+        "heading": "Available updates",
+        "search": "Search updates",
+        "searchHint": "Name, summary or source",
+        "clear": "Clear the search",
+        "noMatch": "No update matches the search.",
+        "new": "New",
+        "versions": "{{old}} to {{new}}",
+        "newVersion": "New, {{version}}",
+        "changelog": "Change log",
+        "changelogNamed": "Change log of {{name}}"
+      },
+      "settings": {
+        "heading": "Settings",
+        "unattended": "Install security updates automatically",
+        "unattendedAbout": "The NAS installs Debian security updates by itself each day. Other updates wait until you install them here.",
+        "schedule": "E-mail about updates",
+        "scheduleAbout": "How often the NAS e-mails the list of available updates. It sends e-mail only when notifications are set up.",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "proposed": "Offer pre-release updates",
+        "proposedAbout": "Updates of openmediavault before their release, from its proposed source. They can contain errors. This setting applies at once when you save.",
+        "partner": "Offer community-maintained updates",
+        "partnerAbout": "Packages from openmediavault's partner source, which the community maintains. This setting applies at once when you save."
+      },
+      "save": {
+        "stepUpdates": "Save the automatic update settings",
+        "stepSoftware": "Save and apply the package sources",
+        "unattendedOn": "security updates install automatically",
+        "unattendedOff": "security updates do not install automatically",
+        "scheduleDaily": "update e-mails daily",
+        "scheduleWeekly": "update e-mails weekly",
+        "proposedOn": "pre-release updates offered",
+        "proposedOff": "pre-release updates not offered",
+        "partnerOn": "community-maintained updates offered",
+        "partnerOff": "community-maintained updates not offered",
+        "atOnce": "The package sources change at once when you save and do not wait for Apply. Then the NAS checks for updates.",
+        "unattendedOffCut": "After you apply, security updates do not install by themselves. Install them here.",
+        "savedAtOnce": "Saved. The NAS uses the new package sources now."
+      },
+      "classicLink": "Updates in the classic interface"
     }
   }
 }

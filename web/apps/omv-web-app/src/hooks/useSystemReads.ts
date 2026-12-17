@@ -3,6 +3,10 @@
 // and, while the page holds no unsaved change, on window focus; nothing polls. Administrator-only,
 // like every method here: a normal user's page makes none (UI-4).
 import {
+  getAptEnumerateUpgradedQueryOptions,
+  useAptEnumerateUpgraded,
+  useAptGetSoftwareSettings,
+  useAptGetUpdatesSettings,
   useCertificateMgmtGetList,
   useEmailNotificationGet,
   useNotificationGetList,
@@ -15,6 +19,7 @@ import {
   useSystemGetTimeZoneList,
   type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
+import { useQuery } from "@tanstack/react-query";
 import { ALL_POWER_JOBS } from "../system/powerModel.ts";
 
 interface ReadOptions {
@@ -74,6 +79,43 @@ export const ALL_CERTIFICATES: GetListRequest = {
 /** The TLS certificates the NAS keeps (4), read on opening like the settings beside them. */
 export const useSslCertificates = (options: ReadOptions = {}) =>
   useCertificateMgmtGetList(ALL_CERTIFICATES, { query: onOpen(options) });
+
+/**
+ * The packages the next upgrade installs or replaces (8). Before the NAS ever refreshed its package
+ * lists OMV refuses the read, so it is not tried again: the page says "Not checked yet".
+ */
+export const useUpgradeList = (options: ReadOptions = {}) =>
+  useAptEnumerateUpgraded({ query: { ...onOpen(options), retry: false } });
+
+/** How often the list is read again while the NAS does not answer after an install (8). */
+export const UPGRADE_WAIT_MS = 3_000;
+
+/**
+ * The wait after an install lost the connection (8): a second observer of the list, enabled only
+ * while `active`, as a background read every few seconds until the NAS answers again.
+ */
+export const useUpgradeListWait = (active: boolean) =>
+  useQuery({
+    ...getAptEnumerateUpgradedQueryOptions({
+      request: { background: true },
+    }),
+    enabled: active,
+    refetchInterval: active ? UPGRADE_WAIT_MS : false,
+    refetchIntervalInBackground: true,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  });
+
+/** Whether security updates install by themselves, and how often the NAS e-mails the list (8). */
+export const useUpdatesSettings = (options: ReadOptions = {}) =>
+  useAptGetUpdatesSettings({ query: onOpen(options) });
+
+/** Whether pre-release and community-maintained updates are offered (8). */
+export const useSoftwareSettings = (options: ReadOptions = {}) =>
+  useAptGetSoftwareSettings({ query: onOpen(options) });
 
 /** How the NAS sends mail (6): the password only as whether one is stored (the transport, UI-6). */
 export const useMailSettings = (options: ReadOptions = {}) =>

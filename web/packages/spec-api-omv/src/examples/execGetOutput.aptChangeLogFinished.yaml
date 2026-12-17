@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.6.1), not captured: the last poll of Apt.getChangeLog, the start of a Debian change log, with documentation names"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusHc5Jd2KsLe9MfG3
+  pos: 487
+  output: "openssl (3.5.1-1+deb13u1) trixie-security; urgency=medium\n\n  * Non-maintainer upload by the Security Team.\n  * Fix a timing side channel in the RSA decryption code.\n  * Fix a possible out-of-bounds read in the X.509 name checks.\n\n -- Security Team <security@example.org>  Mon, 01 Dec 2025 10:00:00 +0000\n\nopenssl (3.5.1-1) unstable; urgency=medium\n\n  * New upstream release.\n  * Update the symbols file.\n\n -- Debian Maintainers <maintainers@example.org>  Tue, 01 Jul 2025 09:00:00 +0000\n"
+  pendingOutput: false
+  running: false
