@@ -7,6 +7,11 @@
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
+  CertificateMgmtCreateRequest,
+  CertificateMgmtCreateSshRequest,
+  CertificateMgmtSetRequest,
+  CertificateMgmtSetSshRequest,
+  GetListRequest,
   ObjectUuidRequest,
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
@@ -106,18 +111,28 @@ import {
   type SharesModule,
 } from "./sharesScenarios.ts";
 import {
+  certificatesAnswer,
+  certificateSetMarksWeb,
+  createCertificateAnswer,
+  createSshKeyAnswer,
+  deleteCertificateAnswer,
   deletePowerJobAnswer,
+  deleteSshKeyAnswer,
   newSystemMockState,
   perfStatsAnswer,
   powerAnswer,
   powerJobAnswer,
   powerJobsAnswer,
   restartPhase,
+  setCertificateAnswer,
   setPerfStatsAnswer,
   setPowerAnswer,
   setPowerJobAnswer,
+  setSshKeyAnswer,
   setTimeSettingsAnswer,
   setWebGuiSettingsAnswer,
+  sshKeyAnswer,
+  sshKeysAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
@@ -1948,7 +1963,11 @@ export function scenarioAnswers(
           ? sharesRead(usersReplies.smbGetShare)
           : guarded("stock"),
     smbEmptyRecycleBin: guarded("started"),
-    certificateMgmtGetSshList: guarded("none"),
+    // Certificates (systemScenarios.ts): the SSH keys are remembered (the services stories answer
+    // from their own, below).
+    certificateMgmtGetSshList: sharesRead(({ params }) =>
+      sshKeysAnswer(systemState, params as GetListRequest),
+    ),
     // Power (systemScenarios.ts): the settings and the jobs are remembered; each write marks what
     // OMV marks.
     powerMgmtGet: sharesRead(() => powerAnswer(systemState)),
@@ -2032,15 +2051,83 @@ export function scenarioAnswers(
     emailNotificationSendTestEmail: guarded("null"),
     notificationGetList: guarded("configured"),
     notificationSetList: guarded("saved"),
-    certificateMgmtGetList: guarded("one"),
-    certificateMgmtGetDetail: guarded("selfSigned"),
-    certificateMgmtCreate: guarded("created"),
-    certificateMgmtSet: guarded("imported"),
-    certificateMgmtDelete: guarded("deleted"),
-    certificateMgmtGetSsh: guarded("one"),
-    certificateMgmtCreateSsh: guarded("created"),
-    certificateMgmtSetSsh: guarded("imported"),
-    certificateMgmtDeleteSsh: guarded("deleted"),
+    // Certificates (systemScenarios.ts): the certificates and keys are remembered; each write marks
+    // what OMV marks, and the details are refused while certificates wait, as OMV refuses them.
+    certificateMgmtGetList: sharesRead(({ params }) =>
+      certificatesAnswer(systemState, params as GetListRequest),
+    ),
+    certificateMgmtGetDetail: sharesRead(() =>
+      session.fsDirty.certificates === undefined
+        ? {
+            status: 200,
+            value: CONTRACT_EXAMPLES.certificateMgmtGetDetail.selfSigned.value,
+          }
+        : {
+            status: 500,
+            message:
+              "The configuration has been modified. You must apply the changes in order for them to take effect.",
+          },
+    ),
+    certificateMgmtCreate: sharesRead(({ params }) => {
+      const answer = createCertificateAnswer(
+        systemState,
+        params as CertificateMgmtCreateRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.certificates);
+      return answer;
+    }),
+    certificateMgmtSet: sharesRead(({ params }) => {
+      const request = params as CertificateMgmtSetRequest;
+      const web = certificateSetMarksWeb(systemState, request);
+      const answer = setCertificateAnswer(systemState, request);
+      if (answer.status === 200) {
+        systemDirty(
+          web ? SYSTEM_DIRTY.certificateWeb : SYSTEM_DIRTY.certificates,
+        );
+      }
+      return answer;
+    }),
+    certificateMgmtDelete: sharesRead(({ params }) => {
+      const answer = deleteCertificateAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
+    certificateMgmtGetSsh: sharesRead(({ params }) =>
+      sshKeyAnswer(systemState, params as ObjectUuidRequest),
+    ),
+    certificateMgmtCreateSsh: sharesRead(({ params }) => {
+      const answer = createSshKeyAnswer(
+        systemState,
+        params as CertificateMgmtCreateSshRequest,
+      );
+      systemDirty(SYSTEM_DIRTY.certificates);
+      return answer;
+    }),
+    certificateMgmtSetSsh: sharesRead(({ params }) => {
+      const answer = setSshKeyAnswer(
+        systemState,
+        params as CertificateMgmtSetSshRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
+    certificateMgmtDeleteSsh: sharesRead(({ params }) => {
+      const answer = deleteSshKeyAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.certificates);
+      }
+      return answer;
+    }),
     aptEnumerateUpgraded: guarded("two"),
     aptUpdate: guarded("started"),
     aptUpgrade: guarded("started"),

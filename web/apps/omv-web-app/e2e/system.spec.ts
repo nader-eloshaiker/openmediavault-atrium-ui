@@ -129,3 +129,43 @@ test("Power: the power button changed and a job added, saved together to the ban
   expect(rpc.calls).toContain("PowerMgmt.setScheduledJob");
   expect(rpc.calls).not.toContain("System.reboot");
 });
+
+test("Certificates: a self-signed certificate created from the keyboard", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/certificate");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/certificate$/, LONG);
+  const certificates = copy.system.certificates;
+  await expect(
+    page.getByRole("heading", { level: 1, name: certificates.title }),
+  ).toBeVisible(LONG);
+  await expect(
+    page.getByRole("list", { name: certificates.tab.ssl }),
+  ).toBeVisible(LONG);
+  expect(rpc.calls).not.toContain("CertificateMgmt.create");
+  expect(rpc.calls).not.toContain("CertificateMgmt.delete");
+
+  await page
+    .getByRole("button", { name: certificates.ssl.create })
+    .press("Enter");
+  const dialog = page.getByRole("dialog", {
+    name: certificates.create.title,
+  });
+  await expect(dialog).toBeVisible();
+  const cn = dialog.getByRole("textbox", { name: certificates.create.cn });
+  await cn.fill("nas.example.org");
+  await dialog
+    .getByRole("button", { name: certificates.create.submit })
+    .press("Enter");
+  await expect(dialog).toBeHidden(LONG);
+  await expect(page.getByText(certificates.create.done).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("CertificateMgmt.create");
+  expect(rpc.calls).not.toContain("CertificateMgmt.delete");
+});
