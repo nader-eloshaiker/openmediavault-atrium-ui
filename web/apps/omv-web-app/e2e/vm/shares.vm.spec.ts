@@ -21,7 +21,7 @@
 // fails a test (support/vmFixtures.ts), except the replies listed below.
 import type { Page, Response } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { revealPendingBand } from "../support/shell.ts";
+import { expectDashboard, revealPendingBand } from "../support/shell.ts";
 import { expect, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -56,9 +56,7 @@ async function signIn(page: Page, account: Account) {
   await page.getByLabel(copy.signIn.username).fill(account.username);
   await page.getByLabel(copy.signIn.password).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
 }
 
 function field(value: unknown, key: string): unknown {
