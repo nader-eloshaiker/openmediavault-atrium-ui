@@ -134,7 +134,12 @@ export async function bootApp(): Promise<App> {
     if (session.getState().status !== "signedIn") {
       return;
     }
-    session.dispatch({ type: "ended", resume: router.state.location.href });
+    session.dispatch({
+      type: "ended",
+      resume: router.state.location.href,
+      // System > Power asked the NAS to restart: the sign-in says so (redesign-system.md 5).
+      restarted: systemSession.getState().restarting,
+    });
     void router.navigate({ to: "/sign-in" });
   });
 

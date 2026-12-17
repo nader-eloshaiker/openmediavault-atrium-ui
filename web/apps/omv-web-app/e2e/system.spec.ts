@@ -43,3 +43,48 @@ test("Date and time: a new time zone, chosen by typing a place, saved to the ban
   );
   expect(rpc.calls).toContain("System.setTimeSettings");
 });
+
+test("Power: the power button changed and a job added, saved together to the band", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/powermgmt");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/powermgmt$/, LONG);
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.system.power.title }),
+  ).toBeVisible(LONG);
+  const power = copy.system.power;
+  await expect(
+    page.getByRole("list", { name: power.jobs.heading }),
+  ).toBeVisible(LONG);
+  expect(rpc.calls).not.toContain("PowerMgmt.set");
+  expect(rpc.calls).not.toContain("System.reboot");
+
+  const button = page.getByRole("combobox", { name: power.powerButton });
+  await button.focus();
+  await button.press("Enter");
+  await page
+    .getByRole("option", { name: power.powerButtonOption.standby })
+    .press("Enter");
+  await expect(button).toHaveText(power.powerButtonOption.standby);
+
+  await page.getByRole("button", { name: power.jobs.add }).press("Enter");
+  const dialog = page.getByRole("dialog", { name: power.dialog.addTitle });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: power.dialog.add }).press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(power.jobs.new)).toBeVisible();
+
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await bar.getByRole("button", { name: "Save 2 changes" }).press("Enter");
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("PowerMgmt.set");
+  expect(rpc.calls).toContain("PowerMgmt.setScheduledJob");
+  expect(rpc.calls).not.toContain("System.reboot");
+});

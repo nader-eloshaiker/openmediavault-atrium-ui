@@ -82,7 +82,8 @@
     "signedOutNotice": "You have signed out.",
     "challengeExpiredNotice": "The sign-in stopped at the code step. Sign in again.",
     "rejectedBody": "Check the user name and password and try again.",
-    "unreachableBody": "Check that the NAS is on and connected to the network. Then try again."
+    "unreachableBody": "Check that the NAS is on and connected to the network. Then try again.",
+    "restartedNotice": "The NAS restarted. Sign in again."
   },
   "totp": {
     "title": "Enter your code",
@@ -620,7 +621,7 @@
         "workbench": "Web interface",
         "date-time": "Date and time",
         "notification": "Notifications",
-        "powermgmt": "Power management",
+        "powermgmt": "Power",
         "monitoring": "Monitoring",
         "cron": "Scheduled tasks",
         "certificate": "Certificates",
@@ -8616,6 +8617,174 @@
         "offCut": "After you apply, the NAS stops collecting performance statistics. The graphs keep what is already collected."
       },
       "graphsLink": "Performance statistics in the classic interface"
+    },
+    "power": {
+      "title": "Power",
+      "about": "Restart, shut down or put the NAS in standby, and set what the power button and standby do. Scheduled jobs do the same at set times.",
+      "loading": "Reading the power settings…",
+      "loadFailed": "Cannot read the power settings.",
+      "settings": "Power settings",
+      "answer": {
+        "up": "Running for {{time}}",
+        "running": "Running",
+        "restartNeeded": "Restart needed after updates"
+      },
+      "actions": {
+        "restart": "Restart…",
+        "shutdown": "Shut down…",
+        "standby": "Standby…"
+      },
+      "confirm": {
+        "cancel": "Cancel",
+        "typed": "shut down",
+        "typedPrompt": "Type {{text}} to confirm.",
+        "restart": {
+          "title": "Restart the NAS?",
+          "text": "Every connection stops: shared folders, copy jobs and this page. The NAS is back in a few minutes.",
+          "notApplied": "Changes not applied stay not applied.",
+          "confirm": "Restart",
+          "failed": "The NAS did not restart."
+        },
+        "shutdown": {
+          "title": "Shut down the NAS?",
+          "text": "Every connection stops: shared folders, copy jobs and this page. Nobody can reach the NAS until someone turns it on again at the NAS itself.",
+          "confirm": "Shut down",
+          "failed": "The NAS did not shut down."
+        },
+        "standby": {
+          "title": "Put the NAS in standby?",
+          "text": {
+            "suspend": "The NAS suspends: it keeps its state in memory and uses very little power. Every connection stops until it wakes from its power button or by Wake-on-LAN.",
+            "hibernate": "The NAS hibernates: it writes its state to disk and turns off. Every connection stops until it is turned on at the NAS itself or by Wake-on-LAN.",
+            "suspendhybrid": "The NAS suspends and also writes its state to disk, so a power cut loses nothing. Every connection stops until it wakes from its power button or by Wake-on-LAN.",
+            "poweroff": "This NAS cannot suspend or hibernate, so standby shuts it down. Every connection stops, and nobody can reach the NAS until someone turns it on again at the NAS itself."
+          },
+          "confirm": {
+            "suspend": "Suspend",
+            "hibernate": "Hibernate",
+            "suspendhybrid": "Suspend and hibernate"
+          },
+          "failed": "The NAS did not go into standby."
+        }
+      },
+      "after": {
+        "backToPage": "Open Power again",
+        "restart": {
+          "title": "Restarting…",
+          "text": "The NAS is restarting. This page checks every 5 seconds whether it answers, and shows sign-in when it is back.",
+          "waiting": "Waiting for the NAS… {{elapsed}}",
+          "stop": "Stop waiting",
+          "stopped": "This page stopped checking. Check again when the NAS is back.",
+          "again": "Check again",
+          "back": "The NAS restarted, and this page is still signed in."
+        },
+        "shutdown": {
+          "title": "The NAS is shutting down.",
+          "text": "Nobody can reach the NAS until someone turns it on again at the NAS itself. Then open this page again."
+        },
+        "standby": {
+          "title": {
+            "suspend": "The NAS is suspending.",
+            "hibernate": "The NAS is hibernating.",
+            "suspendhybrid": "The NAS is suspending and hibernating."
+          },
+          "text": "Wake it from its power button or by Wake-on-LAN, then open Power again."
+        }
+      },
+      "powerButton": "Power button",
+      "powerButtonAbout": "What the NAS does when someone presses its power button.",
+      "powerButtonOption": {
+        "nothing": "Nothing",
+        "shutdown": "Shut down",
+        "standby": "Standby"
+      },
+      "standby": "Standby means",
+      "standbyAbout": "What standby does, from this page, the power button or a scheduled job. The list holds only what this NAS can do.",
+      "standbyMode": {
+        "poweroff": "Shut down",
+        "suspend": "Suspend",
+        "hibernate": "Hibernate",
+        "suspendhybrid": "Suspend and hibernate"
+      },
+      "standbyFallback": "This NAS cannot do “{{mode}}”, so standby shuts it down.",
+      "cpu": "CPU speed",
+      "cpuAbout": "How the processor changes its speed with the load (the CPU frequency governor). “Not managed” leaves the choice to the kernel.",
+      "cpuNotManaged": "Not managed",
+      "cpuRecommended": "{{governor}} (recommended)",
+      "cpuNone": "This NAS does not offer CPU frequency scaling.",
+      "jobs": {
+        "heading": "Scheduled",
+        "lead": "Jobs that restart, shut down or put the NAS in standby at set times, by the NAS's clock. A job starts to run after you save and apply.",
+        "loading": "Reading the scheduled jobs…",
+        "loadFailed": "Cannot read the scheduled jobs.",
+        "none": "Nothing scheduled.",
+        "add": "Add a job…",
+        "type": {
+          "reboot": "Restart",
+          "shutdown": "Shut down",
+          "standby": "Standby"
+        },
+        "name": "{{action}}, {{when}}",
+        "yearly": "Every year on {{date}} at {{time}}",
+        "off": "Off",
+        "new": "New, not saved",
+        "changed": "Changed, not saved",
+        "deleted": "Deleted when you save",
+        "delete": "Delete",
+        "deleteNamed": "Delete {{name}}",
+        "keep": "Keep",
+        "keepNamed": "Keep {{name}}",
+        "drop": "Do not add",
+        "dropNamed": "Do not add {{name}}"
+      },
+      "deleteJob": {
+        "title": "Delete the job “{{name}}”?",
+        "text": "The job is deleted when you save. It stops after you apply.",
+        "confirm": "Delete the job"
+      },
+      "dialog": {
+        "addTitle": "Add a scheduled job",
+        "changeTitle": "Change the scheduled job",
+        "lead": "The job is saved with the other changes on this page.",
+        "action": "Action",
+        "standbyIs": "On this NAS, standby means {{mode}}.",
+        "standbyShutsDown": "This NAS cannot suspend or hibernate, so this job shuts it down.",
+        "everyMinute": "A job that runs every minute keeps the NAS from staying up. Choose a minute.",
+        "enable": "Run this job",
+        "enableHint": "A job that is off stays in the list and does not run.",
+        "note": "Note",
+        "noteHint": "Shown in the list under the time.",
+        "noteTooLong": "Write at most 255 characters.",
+        "noteLine": "Write the note on one line.",
+        "cancel": "Cancel",
+        "add": "Add the job",
+        "change": "Change the job"
+      },
+      "save": {
+        "step": "Save the power settings",
+        "addStep": "Add {{name}}",
+        "changeStep": "Change {{name}}",
+        "deleteStep": "Delete {{name}}",
+        "powerbtn": "the power button changed",
+        "standbymode": "standby changed",
+        "cpufreqgovernor": "the CPU speed changed",
+        "jobsAdded_one": "{{count}} job added",
+        "jobsAdded_other": "{{count}} jobs added",
+        "jobsChanged_one": "{{count}} job changed",
+        "jobsChanged_other": "{{count}} jobs changed",
+        "jobsDeleted_one": "{{count}} job deleted",
+        "jobsDeleted_other": "{{count}} jobs deleted",
+        "shutdownCut": "After you apply, a scheduled job shuts the NAS down. Nobody can reach it until someone turns it on again at the NAS itself.",
+        "cannotSend": "The NAS holds a power setting this page cannot send. Change it in the classic interface."
+      },
+      "picture": {
+        "none": "Nothing scheduled",
+        "midnight": "Midnight",
+        "noon": "Noon",
+        "more_one": "And {{count}} more job",
+        "more_other": "And {{count}} more jobs"
+      },
+      "classicLink": "Power in the classic interface"
     }
   }
 }

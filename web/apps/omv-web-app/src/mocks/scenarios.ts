@@ -6,7 +6,13 @@
 // so that a reload starts at sign-in and the screens of signing in can be walked: every operation
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
-import type { SystemSetTimeSettingsRequest } from "@atrium-ui/react-api-omv/generated";
+import type {
+  ObjectUuidRequest,
+  PowerMgmtGetScheduleListRequest,
+  PowerMgmtSetRequest,
+  PowerMgmtSetScheduledJobRequest,
+  SystemSetTimeSettingsRequest,
+} from "@atrium-ui/react-api-omv/generated";
 import type {
   Answers,
   ExampleName,
@@ -99,9 +105,16 @@ import {
   type SharesModule,
 } from "./sharesScenarios.ts";
 import {
+  deletePowerJobAnswer,
   newSystemMockState,
   perfStatsAnswer,
+  powerAnswer,
+  powerJobAnswer,
+  powerJobsAnswer,
+  restartPhase,
   setPerfStatsAnswer,
+  setPowerAnswer,
+  setPowerJobAnswer,
   setTimeSettingsAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
@@ -1933,21 +1946,71 @@ export function scenarioAnswers(
           : guarded("stock"),
     smbEmptyRecycleBin: guarded("started"),
     certificateMgmtGetSshList: guarded("none"),
-    // The System area (contract only, no pages yet): each operation answers its default example. No
-    // write marks anything pending and nothing is remembered.
+    // The System area: the pages not built yet answer their default example, remember nothing and
+    // mark nothing pending.
     webGuiSetSettings: guarded("saved"),
-    powerMgmtGet: guarded("default"),
-    powerMgmtSet: guarded("saved"),
+    // Power (systemScenarios.ts): the settings and the jobs are remembered; each write marks what
+    // OMV marks.
+    powerMgmtGet: sharesRead(() => powerAnswer(systemState)),
+    powerMgmtSet: sharesRead(({ params }) => {
+      const answer = setPowerAnswer(systemState, params as PowerMgmtSetRequest);
+      systemDirty(SYSTEM_DIRTY.power);
+      return answer;
+    }),
     powerMgmtEnumerateStandbyModes: guarded("all"),
-    powerMgmtGetScheduleList: guarded("scheduled"),
-    powerMgmtGetScheduledJob: guarded("configured"),
-    powerMgmtSetScheduledJob: guarded("created"),
-    powerMgmtDeleteScheduledJob: guarded("deleted"),
+    powerMgmtGetScheduleList: sharesRead(({ params }) =>
+      powerJobsAnswer(systemState, params as PowerMgmtGetScheduleListRequest),
+    ),
+    powerMgmtGetScheduledJob: sharesRead(({ params }) =>
+      powerJobAnswer(systemState, params as ObjectUuidRequest),
+    ),
+    powerMgmtSetScheduledJob: sharesRead(({ params }) => {
+      const answer = setPowerJobAnswer(
+        systemState,
+        params as PowerMgmtSetScheduledJobRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.powerJobs);
+      }
+      return answer;
+    }),
+    powerMgmtDeleteScheduledJob: sharesRead(({ params }) => {
+      const answer = deletePowerJobAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+      );
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.powerJobs);
+      }
+      return answer;
+    }),
     systemGetCpuGovernors: guarded("two"),
-    systemReboot: guarded("null"),
+    // A restart answers, then the NAS stops answering, then it is back and the session has gone
+    // (systemScenarios.ts restartPhase), so the wait and the sign-in after it can be seen.
+    systemReboot: () => {
+      const answer = guarded("null")();
+      if (answer === "null") {
+        systemState.restartAt = Date.now();
+      }
+      return answer;
+    },
     systemShutdown: guarded("null"),
     systemStandby: guarded("null"),
-    systemNoop: guarded("answered"),
+    systemNoop: sharesRead(() => {
+      switch (restartPhase(systemState, Date.now())) {
+        case "down":
+          return { status: 0, networkError: true };
+        case "back":
+          systemState.restartAt = null;
+          session.signedIn = false;
+          return NOT_SIGNED_IN;
+        default:
+          return {
+            status: 200,
+            value: CONTRACT_EXAMPLES.systemNoop.answered.value,
+          };
+      }
+    }),
     perfStatsGet: sharesRead(() => perfStatsAnswer(systemState)),
     perfStatsSet: sharesRead(({ params }) => {
       const answer = setPerfStatsAnswer(

@@ -32,6 +32,7 @@ interface SignInFormProps {
 
 const NOTICE_KEY = {
   ended: "signIn.endedNotice",
+  restarted: "signIn.restartedNotice",
   signedOut: "signIn.signedOutNotice",
   challengeExpired: "signIn.challengeExpiredNotice",
 } as const;

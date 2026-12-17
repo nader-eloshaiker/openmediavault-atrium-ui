@@ -53,6 +53,20 @@ describe("sessionReducer", () => {
     });
   });
 
+  it("says the NAS restarted when the session ended with a restart asked for here", () => {
+    expect(
+      sessionReducer(ADMIN, {
+        type: "ended",
+        resume: "/system/powermgmt",
+        restarted: true,
+      }),
+    ).toEqual({
+      status: "signedOut",
+      notice: "restarted",
+      resume: "/system/powermgmt",
+    });
+  });
+
   it("ignores a 401 when no session was believed in (the first read after a reload)", () => {
     expect(sessionReducer(SIGNED_OUT, { type: "ended", resume: "/" })).toBe(
       SIGNED_OUT,
