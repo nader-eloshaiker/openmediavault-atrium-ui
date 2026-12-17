@@ -187,6 +187,7 @@ describe("the table", () => {
       }),
     ).toEqual([
       "/system/date-time",
+      "/system/monitoring",
       "/network/interfaces",
       "/network/general",
       "/network/firewall",

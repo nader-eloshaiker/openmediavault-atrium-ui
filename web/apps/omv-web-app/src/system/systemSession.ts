@@ -8,13 +8,19 @@ import { createMemoryStore } from "../shell/memoryStore.ts";
 /** The modules a time save marks pending that say the change is not in use yet (read from source). */
 export const TIME_MODULES = ["timezone", "chrony"] as const;
 
+/** The modules a monitoring save marks pending (read from source). */
+export const PERFSTATS_MODULES = ["collectd", "rrdcached"] as const;
+
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
   timeSaved: boolean;
+  /** This session turned performance statistics on or off, and no apply or undo has run since. */
+  perfstatsSaved: boolean;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
   timeSaved: false,
+  perfstatsSaved: false,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -32,3 +38,20 @@ export const timePending = (
   state: SystemSessionState,
   pending: readonly string[],
 ): boolean => state.timeSaved && TIME_MODULES.some((m) => pending.includes(m));
+
+const perfstatsMarks = savedMarks.track(PERFSTATS_MODULES, () =>
+  systemSession.set((s) => (s.perfstatsSaved ? { perfstatsSaved: false } : {})),
+);
+
+/** Performance statistics were turned on or off. */
+export const recordPerfStatsSaved = (): void => {
+  perfstatsMarks.saved();
+  systemSession.set((s) => (s.perfstatsSaved ? {} : { perfstatsSaved: true }));
+};
+
+/** The pending mark beside the Monitoring status. */
+export const perfStatsPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.perfstatsSaved && PERFSTATS_MODULES.some((m) => pending.includes(m));

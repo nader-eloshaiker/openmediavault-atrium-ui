@@ -6,6 +6,7 @@
 import { type Area, Icon } from "@atrium-ui/react-ui-components";
 import {
   Activity,
+  ChartLine,
   Clock,
   Cpu,
   Globe,
@@ -54,6 +55,7 @@ export const PAGE_ICONS: Record<BuiltRoute, ReactElement> = {
   "/network/general": <Globe />,
   "/network/interfaces": <Icon name="net-ethernet" size={24} />,
   "/system/date-time": <Clock />,
+  "/system/monitoring": <ChartLine />,
   "/network/proxy": <Waypoints />,
   "/network/firewall": <ShieldCheck />,
   "/services/ssh": <Icon name="service-ssh" size={24} />,
