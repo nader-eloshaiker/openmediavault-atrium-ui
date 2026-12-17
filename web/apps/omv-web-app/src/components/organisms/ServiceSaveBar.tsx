@@ -11,7 +11,10 @@
 // Shared by the SMB, NFS, rsync server and SSH pages and a copy job's page: the page gives the
 // sentence, the cuts and the flow (useServiceSaveFlow); the bar's own words are the locale's
 // `services.save`. A copy job's page also gives the save's own label ("Save and try it"), a line on
-// what the save needs, and a password field before the buttons (redesign-services 8.5).
+// what the save needs, and a password field before the buttons (redesign-services 8.5). The Web
+// interface page gives what keeps Save unavailable while a setting is refused (redesign-system 4), and
+// "Review the change…" in the destructive look for a change that moves the page, as a network page's
+// bar does.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -19,7 +22,7 @@ import {
   RunSteps,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { ServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
@@ -34,6 +37,8 @@ export function ServiceSaveBar({
   saveLabel,
   note,
   extra,
+  blocked,
+  review = false,
 }: {
   /** How many changes the page holds. */
   count: number;
@@ -50,8 +55,13 @@ export function ServiceSaveBar({
   note?: ReactNode;
   /** Before the buttons: a field the save sends once, such as a password typed again. */
   extra?: ReactNode;
+  /** Why Save is unavailable now (a refused setting); the button stays off and points here. */
+  blocked?: ReactNode;
+  /** Save opens a review of a change that moves this page: the button in the destructive look. */
+  review?: boolean;
 }) {
   const { t } = useTranslation();
+  const blockedId = useId();
   const running = flow.kind === "running";
   const failed = flow.kind === "failed" ? flow : null;
   const refused = flow.kind === "problems";
@@ -124,6 +134,11 @@ export function ServiceSaveBar({
           {count > 0 && note ? (
             <span className="mt-1 text-sm text-foreground">{note}</span>
           ) : null}
+          {count > 0 && blocked ? (
+            <span id={blockedId} className="mt-1 text-sm text-foreground">
+              {blocked}
+            </span>
+          ) : null}
           {count > 0 && !running && cuts.length > 0 ? (
             <div className="mt-1 flex flex-col gap-line">
               {cuts.map((cut) => (
@@ -140,7 +155,18 @@ export function ServiceSaveBar({
             <Button variant="neutral" disabled={running} onClick={onDiscard}>
               {t("services.save.discard")}
             </Button>
-            <Button variant="primary" loading={running} onClick={onSave}>
+            <Button
+              variant={review ? "destructive" : "primary"}
+              loading={running}
+              disabled={blocked ? true : undefined}
+              focusableWhenDisabled
+              aria-describedby={blocked ? blockedId : undefined}
+              onClick={() => {
+                if (!blocked) {
+                  onSave();
+                }
+              }}
+            >
               {running
                 ? t("services.save.saving")
                 : failed !== null
