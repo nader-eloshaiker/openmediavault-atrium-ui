@@ -481,6 +481,39 @@ export const CONTRACT_EXAMPLES = {
         running: false,
       },
     },
+    aptUpdateFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusKp3Lx9QwEr2TzA7",
+        pos: 586,
+        output:
+          "Hit:1 http://deb.example.org/debian trixie InRelease\nGet:2 http://deb.example.org/debian trixie-updates InRelease [47.1 kB]\nGet:3 http://security.example.org/debian-security trixie-security InRelease [43.4 kB]\nHit:4 http://packages.example.org/public synchrony InRelease\nGet:5 http://security.example.org/debian-security trixie-security/main amd64 Packages [96.5 kB]\nGet:6 http://deb.example.org/debian trixie-updates/main amd64 Packages [5,412 B]\nGet:7 http://packages.example.org/public synchrony/main amd64 Packages [12.8 kB]\nFetched 205 kB in 2s (102 kB/s)\nReading package lists...\n",
+        pendingOutput: false,
+        running: false,
+      },
+    },
+    aptUpgradeFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusVb8Nm4RtYu6PqW1",
+        pos: 1034,
+        output:
+          "Reading package lists...\nBuilding dependency tree...\nReading state information...\nCalculating upgrade...\nThe following NEW packages will be installed:\n  linux-image-6.12.6-amd64\nThe following packages will be upgraded:\n  libssl3t64 linux-image-amd64 openmediavault openssl tzdata\n5 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.\nNeed to get 114 MB of archives.\nGet:1 http://security.example.org/debian-security trixie-security/main amd64 linux-image-6.12.6-amd64 amd64 6.12.6-1 [105 MB]\nGet:2 http://packages.example.org/public synchrony/main amd64 openmediavault all 8.6.2-1 [5,242 kB]\nFetched 114 MB in 9s (12.7 MB/s)\nUnpacking linux-image-6.12.6-amd64 (6.12.6-1) ...\nUnpacking openmediavault (8.6.2-1) over (8.6.1-1) ...\nSetting up linux-image-6.12.6-amd64 (6.12.6-1) ...\nupdate-initramfs: Generating /boot/initrd.img-6.12.6-amd64\nGenerating grub configuration file ...\ndone\nSetting up openmediavault (8.6.2-1) ...\nUpdating configuration database ...\nRestarting engine daemon ...\nProcessing triggers for libc-bin ...\n",
+        pendingOutput: false,
+        running: false,
+      },
+    },
+    aptChangeLogFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusHc5Jd2KsLe9MfG3",
+        pos: 487,
+        output:
+          "openssl (3.5.1-1+deb13u1) trixie-security; urgency=medium\n\n  * Non-maintainer upload by the Security Team.\n  * Fix a timing side channel in the RSA decryption code.\n  * Fix a possible out-of-bounds read in the X.509 name checks.\n\n -- Security Team <security@example.org>  Mon, 01 Dec 2025 10:00:00 +0000\n\nopenssl (3.5.1-1) unstable; urgency=medium\n\n  * New upstream release.\n  * Update the symbols file.\n\n -- Debian Maintainers <maintainers@example.org>  Tue, 01 Jul 2025 09:00:00 +0000\n",
+        pendingOutput: false,
+        running: false,
+      },
+    },
     applyFailed: {
       status: 500,
       value: {
@@ -14632,6 +14665,158 @@ export const CONTRACT_EXAMPLES = {
     none: {
       status: 200,
       value: [],
+    },
+    kernel: {
+      status: 200,
+      value: [
+        {
+          name: "openmediavault",
+          oldversion: "8.6.1-1",
+          version: "8.6.2-1",
+          repository: "openmediavault.org archive/synchrony",
+          package: "openmediavault",
+          source: "openmediavault",
+          sourceversion: "8.6.2-1",
+          architecture: "all",
+          summary:
+            "openmediavault - The open network attached storage solution",
+          abstract:
+            "openmediavault - The open network attached storage solution",
+          description:
+            "openmediavault - The open network attached storage solution",
+          extendeddescription:
+            "openmediavault is the next generation network attached storage (NAS) solution based on Debian Linux.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "admin",
+          priority: "optional",
+          size: 5241812,
+          installedsize: 31283200,
+          filename: "pool/main/o/openmediavault/openmediavault_8.6.2-1_all.deb",
+        },
+        {
+          name: "linux-image-6.12.6-amd64",
+          oldversion: "",
+          version: "6.12.6-1",
+          repository: "Debian/stable-security",
+          package: "linux-image-6.12.6-amd64",
+          source: "linux-signed-amd64",
+          sourceversion: "6.12.6-1",
+          architecture: "amd64",
+          summary: "Linux 6.12 for 64-bit PCs (signed)",
+          abstract: "Linux 6.12 for 64-bit PCs (signed)",
+          description: "Linux 6.12 for 64-bit PCs (signed)",
+          extendeddescription:
+            "The Linux kernel 6.12 and modules for use on PCs with AMD64, Intel 64 or VIA Nano processors.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "kernel",
+          priority: "optional",
+          size: 104857600,
+          installedsize: 438304768,
+          filename:
+            "pool/updates/main/l/linux-signed-amd64/linux-image-6.12.6-amd64_6.12.6-1_amd64.deb",
+        },
+        {
+          name: "linux-image-amd64",
+          oldversion: "6.12.4-1",
+          version: "6.12.6-1",
+          repository: "Debian/stable-security",
+          package: "linux-image-amd64",
+          source: "linux-signed-amd64",
+          sourceversion: "6.12.6-1",
+          architecture: "amd64",
+          summary: "Linux for 64-bit PCs (meta-package)",
+          abstract: "Linux for 64-bit PCs (meta-package)",
+          description: "Linux for 64-bit PCs (meta-package)",
+          extendeddescription:
+            "This package depends on the latest Linux kernel and modules for use on PCs with AMD64, Intel 64 or VIA Nano processors.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "kernel",
+          priority: "optional",
+          size: 1480,
+          installedsize: 14336,
+          filename:
+            "pool/updates/main/l/linux-signed-amd64/linux-image-amd64_6.12.6-1_amd64.deb",
+        },
+        {
+          name: "openssl",
+          oldversion: "3.5.1-1",
+          version: "3.5.1-1+deb13u1",
+          repository: "Debian/stable-security",
+          package: "openssl",
+          source: "openssl",
+          sourceversion: "3.5.1-1+deb13u1",
+          architecture: "amd64",
+          summary: "Secure Sockets Layer toolkit - cryptographic utility",
+          abstract: "Secure Sockets Layer toolkit - cryptographic utility",
+          description: "Secure Sockets Layer toolkit - cryptographic utility",
+          extendeddescription:
+            "This package is part of the OpenSSL project's implementation of the SSL and TLS\ncryptographic protocols.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "utils",
+          priority: "optional",
+          size: 1494424,
+          installedsize: 1494424,
+          filename:
+            "pool/updates/main/o/openssl/openssl_3.5.1-1+deb13u1_amd64.deb",
+        },
+        {
+          name: "libssl3t64",
+          oldversion: "3.5.1-1",
+          version: "3.5.1-1+deb13u1",
+          repository: "Debian/stable-security",
+          package: "libssl3t64",
+          source: "openssl",
+          sourceversion: "3.5.1-1+deb13u1",
+          architecture: "amd64",
+          summary: "Secure Sockets Layer toolkit - shared libraries",
+          abstract: "Secure Sockets Layer toolkit - shared libraries",
+          description: "Secure Sockets Layer toolkit - shared libraries",
+          extendeddescription:
+            "This package is part of the OpenSSL project's implementation of the SSL and TLS\ncryptographic protocols. It provides the libssl and libcrypto shared libraries.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "libs",
+          priority: "optional",
+          size: 2318840,
+          installedsize: 7712768,
+          filename:
+            "pool/updates/main/o/openssl/libssl3t64_3.5.1-1+deb13u1_amd64.deb",
+        },
+        {
+          name: "tzdata",
+          oldversion: "2025b-4",
+          version: "2025c-0+deb13u1",
+          repository: "Debian/stable-updates",
+          package: "tzdata",
+          source: "tzdata",
+          sourceversion: "2025c-0+deb13u1",
+          architecture: "all",
+          summary: "time zone and daylight-saving time data",
+          abstract: "time zone and daylight-saving time data",
+          description: "time zone and daylight-saving time data",
+          extendeddescription:
+            "This package contains data required for the implementation of standard local time for many representative locations around the globe.",
+          maintainer: "Debian Maintainers <maintainers@example.org>",
+          homepage: "https://www.example.org/",
+          section: "localization",
+          priority: "optional",
+          size: 262144,
+          installedsize: 1736704,
+          filename: "pool/main/t/tzdata/tzdata_2025c-0+deb13u1_all.deb",
+        },
+      ],
+    },
+    notChecked: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "The index of upgradeable packages does not exist. Please re-synchronize the package index files from their sources.",
+      },
     },
   },
   aptUpdate: {

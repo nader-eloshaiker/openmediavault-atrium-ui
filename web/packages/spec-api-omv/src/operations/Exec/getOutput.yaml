@@ -73,6 +73,12 @@ post:
               $ref: ../../examples/execGetOutput.emptyRecycleBinFinished.yaml
             emptyRecycleBinNothingFinished:
               $ref: ../../examples/execGetOutput.emptyRecycleBinNothingFinished.yaml
+            aptUpdateFinished:
+              $ref: ../../examples/execGetOutput.aptUpdateFinished.yaml
+            aptUpgradeFinished:
+              $ref: ../../examples/execGetOutput.aptUpgradeFinished.yaml
+            aptChangeLogFinished:
+              $ref: ../../examples/execGetOutput.aptChangeLogFinished.yaml
     "500":
       description: "The task failed: the message is the task's whole output (for an apply, the Salt log). Also the answer for a handle the server has already deleted (A6)."
       content:

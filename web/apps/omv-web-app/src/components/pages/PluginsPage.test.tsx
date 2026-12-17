@@ -319,8 +319,8 @@ describe("Plugins", () => {
     expect(list.querySelector("script, b, i, img, a")).toBeNull();
   });
 
-  it("points to Updates when the NAS has no plugin list yet", async () => {
-    await pluginsPage({ scenario: "pluginsNotChecked" });
+  it("points to Updates when the NAS has no plugin list yet, and a check there gets one", async () => {
+    const { user } = await pluginsPage({ scenario: "updatesNotChecked" });
     expect(
       await screen.findByText("No plugin list yet", {}, LONG),
     ).toBeVisible();
@@ -339,6 +339,24 @@ describe("Plugins", () => {
       screen.queryByRole("list", { name: "Available plugins" }),
     ).toBeNull();
     expect(callNames()).not.toContain("Apt.update");
+    await user.click(
+      screen.getByRole("link", {
+        name: "Check for updates on the Updates page",
+      }),
+    );
+    await screen.findByRole("heading", { level: 1, name: "Updates" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: /^Check for updates/u }, LONG),
+    );
+    expect(await screen.findByText(/^Checked at /u, {}, LONG)).toBeVisible();
+    await user.click(
+      within(
+        screen.getByRole("navigation", { name: "Main navigation" }),
+      ).getByRole("link", { name: "Plugins" }),
+    );
+    expect(
+      await screen.findByText("3 plugins installed", {}, LONG),
+    ).toBeVisible();
   });
 
   it("points to Updates when the plugin list is empty", async () => {

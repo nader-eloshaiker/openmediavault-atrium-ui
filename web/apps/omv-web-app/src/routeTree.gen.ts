@@ -32,6 +32,7 @@ import { Route as SignedInSystemMonitoringRouteImport } from './routes/_signedIn
 import { Route as SignedInSystemNotificationRouteImport } from './routes/_signedIn/system/notification'
 import { Route as SignedInSystemPluginsRouteImport } from './routes/_signedIn/system/plugins'
 import { Route as SignedInSystemPowermgmtRouteImport } from './routes/_signedIn/system/powermgmt'
+import { Route as SignedInSystemUpdatemgmtRouteImport } from './routes/_signedIn/system/updatemgmt'
 import { Route as SignedInSystemWorkbenchRouteImport } from './routes/_signedIn/system/workbench'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
@@ -199,6 +200,12 @@ const SignedInSystemPowermgmtRoute = SignedInSystemPowermgmtRouteImport.update({
   path: '/system/powermgmt',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInSystemUpdatemgmtRoute =
+  SignedInSystemUpdatemgmtRouteImport.update({
+    id: '/system/updatemgmt',
+    path: '/system/updatemgmt',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInSystemWorkbenchRoute = SignedInSystemWorkbenchRouteImport.update({
   id: '/system/workbench',
   path: '/system/workbench',
@@ -501,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/system/notification': typeof SignedInSystemNotificationRoute
   '/system/plugins': typeof SignedInSystemPluginsRoute
   '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
+  '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -572,6 +580,7 @@ export interface FileRoutesByTo {
   '/system/notification': typeof SignedInSystemNotificationRoute
   '/system/plugins': typeof SignedInSystemPluginsRoute
   '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
+  '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -645,6 +654,7 @@ export interface FileRoutesById {
   '/_signedIn/system/notification': typeof SignedInSystemNotificationRoute
   '/_signedIn/system/plugins': typeof SignedInSystemPluginsRoute
   '/_signedIn/system/powermgmt': typeof SignedInSystemPowermgmtRoute
+  '/_signedIn/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/_signedIn/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
@@ -718,6 +728,7 @@ export interface FileRouteTypes {
     | '/system/notification'
     | '/system/plugins'
     | '/system/powermgmt'
+    | '/system/updatemgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
@@ -789,6 +800,7 @@ export interface FileRouteTypes {
     | '/system/notification'
     | '/system/plugins'
     | '/system/powermgmt'
+    | '/system/updatemgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/diagnostics/services/nfs'
@@ -861,6 +873,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/notification'
     | '/_signedIn/system/plugins'
     | '/_signedIn/system/powermgmt'
+    | '/_signedIn/system/updatemgmt'
     | '/_signedIn/system/workbench'
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/diagnostics/services/nfs'
@@ -1076,6 +1089,13 @@ declare module '@tanstack/react-router' {
       path: '/system/powermgmt'
       fullPath: '/system/powermgmt'
       preLoaderRoute: typeof SignedInSystemPowermgmtRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/updatemgmt': {
+      id: '/_signedIn/system/updatemgmt'
+      path: '/system/updatemgmt'
+      fullPath: '/system/updatemgmt'
+      preLoaderRoute: typeof SignedInSystemUpdatemgmtRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/system/workbench': {
@@ -1432,6 +1452,7 @@ interface SignedInRouteChildren {
   SignedInSystemNotificationRoute: typeof SignedInSystemNotificationRoute
   SignedInSystemPluginsRoute: typeof SignedInSystemPluginsRoute
   SignedInSystemPowermgmtRoute: typeof SignedInSystemPowermgmtRoute
+  SignedInSystemUpdatemgmtRoute: typeof SignedInSystemUpdatemgmtRoute
   SignedInSystemWorkbenchRoute: typeof SignedInSystemWorkbenchRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
@@ -1503,6 +1524,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemNotificationRoute: SignedInSystemNotificationRoute,
   SignedInSystemPluginsRoute: SignedInSystemPluginsRoute,
   SignedInSystemPowermgmtRoute: SignedInSystemPowermgmtRoute,
+  SignedInSystemUpdatemgmtRoute: SignedInSystemUpdatemgmtRoute,
   SignedInSystemWorkbenchRoute: SignedInSystemWorkbenchRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,

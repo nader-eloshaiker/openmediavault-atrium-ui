@@ -278,11 +278,7 @@ function NoPluginList({ noIndex }: { noIndex: boolean }) {
               ? t("system.plugins.answer.noIndexText")
               : t("system.plugins.answer.emptyText")}
           </p>
-          <Link
-            to="/$group/$item"
-            params={{ group: "system", item: "updatemgmt" }}
-            className={routerLinkClass}
-          >
+          <Link to="/system/updatemgmt" className={routerLinkClass}>
             {t("system.plugins.answer.updatesLink")}
           </Link>
         </div>

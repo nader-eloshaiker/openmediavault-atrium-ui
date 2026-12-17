@@ -42,6 +42,9 @@ const FINISHES = {
   emptyRecycleBinFinished: "smbEmptyRecycleBin",
   emptyRecycleBinNothingFinished: "smbEmptyRecycleBin",
   identifyFinished: "networkIdentify",
+  aptUpdateFinished: "aptUpdate",
+  aptUpgradeFinished: "aptUpgrade",
+  aptChangeLogFinished: "aptGetChangeLog",
 } as const satisfies Partial<Record<PollExample, string>>;
 
 /** Tasks with no result whose output is a log to show: the commands' text, never parsed. */
@@ -57,6 +60,9 @@ const LOG_OUTPUT: ReadonlySet<keyof typeof FINISHES> = new Set([
   "rsyncPullRsyncdFinished",
   "emptyRecycleBinFinished",
   "emptyRecycleBinNothingFinished",
+  "aptUpdateFinished",
+  "aptUpgradeFinished",
+  "aptChangeLogFinished",
 ]);
 
 // The table, widened to its declared shape so every entry may carry a task.

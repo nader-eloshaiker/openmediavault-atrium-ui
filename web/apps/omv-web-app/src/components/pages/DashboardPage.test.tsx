@@ -299,9 +299,10 @@ describe("System", () => {
     expect(fact(nas, "Time on the NAS")).toHaveTextContent(
       "Fri Nov 20 09:48:04 2026",
     );
+    // The count is the Updates page's own list (the mock's index), and the link opens that page.
     expect(
-      within(nas).getByRole("link", { name: /34 to install/ }),
-    ).toHaveAttribute("href", "/#/system/updatemgmt/updates");
+      within(nas).getByRole("link", { name: /6 to install/ }),
+    ).toHaveAttribute("href", "/ui/system/updatemgmt");
   });
 });
 
