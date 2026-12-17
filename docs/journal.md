@@ -1496,3 +1496,16 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - The System area is built page by page on the owner's standing go-ahead (2026-12-13), one pull request each: Date and time, Monitoring, Web interface, Power, Notifications, Certificates, Updates, Plugins. The design is `docs/design/redesign-system.md`.
 - Left out: package uploads, `Apt.install`, `System.setDate`, `CertificateMgmt.copySshId` and running a power job now. Scheduled tasks stays classic until the owner decides (2026-11-24).
 - Secrets in replies (the mail password, private keys) are omitted in the transport, as the network passwords are. The mail password is typed again to save, as the proxy's.
+
+## 2026-12-17 — The test VM moved back to UTM (owner)
+
+**Question.** The Lima VM tied the test VM to scripts in this repository and to Lima's own way of working. Should it stay?
+
+**Answer (owner).** "ok then, lets switch back to utm". UTM is loosely coupled: the VM is a plain Debian install, and nothing from the host tool stays inside it.
+
+**Decision.**
+
+- The test VM runs in UTM again (QEMU backend), built and snapshotted with UTM's own scripting (AppleScript and `utmctl`). Its address is still `NAS_HOST` in the env file, and the test accounts are unchanged.
+- `tools/vm/` is removed: the repository no longer holds a VM builder. Any disposable OMV 8 machine will do.
+- **The disk names changed again.** The system disk is `vda`; the five blank data disks (8 GiB each) are `sda` to `sde`. The specs and captures never use `vda` or `sda`, so `sdb` to `sde` are the scratch disks. They still accept `vdb` to `vdf`.
+- The snapshot "fresh" holds the same state as the Lima build: Debian 13, OMV 8.9.1, omv-extras and the two-factor plugin, HTTPS not forced, a 5-minute session timeout, the power button set to shut down, nothing pending.

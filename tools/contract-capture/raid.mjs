@@ -7,7 +7,7 @@
 // four with one and then two members failed; a RAID10 of four; a stripe of two. ERASES THE FOUR
 // DISKS IT IS GIVEN.
 //
-//   node tools/contract-capture/raid.mjs --disks /dev/vdb,/dev/vdc,/dev/vdd,/dev/vde --ssh <destination>
+//   node tools/contract-capture/raid.mjs --disks /dev/sdb,/dev/sdc,/dev/sdd,/dev/sde --ssh <destination>
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending or any array exists, and
@@ -61,7 +61,7 @@ function args(argv) {
     !out.disks.every((d) => DISK.test(d))
   ) {
     throw new Error(
-      "--disks takes four different whole-disk device files such as /dev/vdb,/dev/vdc,/dev/vdd,/dev/vde",
+      "--disks takes four different whole-disk device files such as /dev/sdb,/dev/sdc,/dev/sdd,/dev/sde",
     );
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {

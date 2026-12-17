@@ -6,7 +6,7 @@
 // It also signs in as the test people (here, over SSH and SFTP, and to SMB from a client) to see
 // what each change does, and when. ERASES THE DISK IT IS GIVEN.
 //
-//   node tools/contract-capture/users.mjs --disk /dev/vdb --ssh <destination> \
+//   node tools/contract-capture/users.mjs --disk /dev/sdb --ssh <destination> \
 //     --key <private key file> [--smbclient <docker image>] [--many 300]
 //
 // Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
@@ -96,7 +96,7 @@ function args(argv) {
     out[flag.slice(2)] = value;
   }
   if (!DISK.test(String(out.disk))) {
-    throw new Error("--disk takes a whole-disk device file such as /dev/vdb");
+    throw new Error("--disk takes a whole-disk device file such as /dev/sdb");
   }
   if (!SSH_DESTINATION.test(String(out.ssh))) {
     throw new Error("--ssh takes an ssh destination such as omv8vm");
