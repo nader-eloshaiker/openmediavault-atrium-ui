@@ -3,10 +3,10 @@
 // set up, with the classic links to the email settings and the notification events. Email stays in the
 // classic interface for this slice (D10); the events setting is mentioned, not read.
 import type { EmailNotificationSettings } from "@atrium-ui/react-api-omv/generated";
-import { ExternalLink } from "@atrium-ui/react-ui-components";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { emailConfigured } from "../../disks/setupPlan.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import { Slotted } from "../atoms/Slotted.tsx";
 
 export function SetUpEmailLine({
@@ -40,21 +40,19 @@ export function SetUpEmailLine({
         <p className="text-sm">{t("smart.setup.emailLater")}</p>
       ) : null}
       <p>
-        <ExternalLink
-          href={CLASSIC.notifications}
-          newTabLabel={t("app.newTab")}
-        >
+        <Link to="/system/notification" className={routerLinkClass}>
           {t("smart.overview.emailLink")}
-        </ExternalLink>
+        </Link>
       </p>
       <p className="text-sm text-muted-foreground">
         {t("smart.overview.eventsNote")}{" "}
-        <ExternalLink
-          href={CLASSIC.notificationEvents}
-          newTabLabel={t("app.newTab")}
+        <Link
+          to="/system/notification"
+          hash="events"
+          className={routerLinkClass}
         >
           {t("smart.overview.eventsLink")}
-        </ExternalLink>
+        </Link>
       </p>
     </div>
   );

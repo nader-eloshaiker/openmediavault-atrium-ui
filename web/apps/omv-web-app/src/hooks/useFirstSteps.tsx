@@ -35,7 +35,7 @@ import {
   FACTORY_ACCOUNT,
   httpsState,
 } from "../dashboard/dashboard.ts";
-import { CLASSIC, CLASSIC_HTTPS_SETTINGS } from "../navigation/navigation.ts";
+import { CLASSIC_HTTPS_SETTINGS } from "../navigation/navigation.ts";
 
 export type StepId = "storage" | "folder" | "password" | "https" | "alerts";
 
@@ -176,9 +176,8 @@ export function useFirstSteps({
           onAction: () => void email.refetch(),
         }
       : {
-          actionLabel: external(t("dashboard.steps.alerts.action")),
-          render: classic(CLASSIC.notifications),
-          external: true,
+          actionLabel: t("dashboard.steps.alerts.action"),
+          render: <Link to="/system/notification" />,
         }),
   });
 

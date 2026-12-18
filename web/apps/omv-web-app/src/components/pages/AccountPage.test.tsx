@@ -269,9 +269,9 @@ describe("an administrator's account", () => {
     );
     expect(
       within(details).getByRole("link", {
-        name: "Open Notifications in the classic interface (opens in a new tab)",
+        name: "Open Notifications",
       }),
-    ).toHaveAttribute("href", "/#/system/notification/settings");
+    ).toHaveAttribute("href", "/ui/system/notification");
     expect(newPassword()).toBeInTheDocument();
     const keys = section("SSH public keys");
     expect(keys).toHaveTextContent("No SSH public keys.");
