@@ -22,20 +22,14 @@ import {
 import { useToast, type FirstStep } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  BellRing,
-  ExternalLink as ExternalIcon,
-  KeyRound,
-  Lock,
-} from "lucide-react";
-import { useState, type ReactElement, type ReactNode } from "react";
+import { BellRing, KeyRound, Lock } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   emailAlerts,
   FACTORY_ACCOUNT,
   httpsState,
 } from "../dashboard/dashboard.ts";
-import { CLASSIC_HTTPS_SETTINGS } from "../navigation/navigation.ts";
 
 export type StepId = "storage" | "folder" | "password" | "https" | "alerts";
 
@@ -76,17 +70,6 @@ export function useFirstSteps({
   const email = useEmailNotificationGet({ query: { enabled: eligible } });
   const dismiss = useWebGuiDismissWelcomeMessage();
   const [confirming, setConfirming] = useState(false);
-
-  const classic = (href: string): ReactElement => (
-    <a href={href} target="_blank" rel="noopener noreferrer" />
-  );
-  const external = (words: string) => (
-    <>
-      {words}
-      <ExternalIcon aria-hidden="true" />
-      <span className="sr-only"> {t("app.newTab")}</span>
-    </>
-  );
 
   const steps: DashboardStep[] = [];
   if (newNas) {
@@ -147,9 +130,8 @@ export function useFirstSteps({
           onAction: () => void webGui.refetch(),
         }
       : {
-          actionLabel: external(t("dashboard.steps.https.action")),
-          render: classic(CLASSIC_HTTPS_SETTINGS),
-          external: true,
+          actionLabel: t("dashboard.steps.https.action"),
+          render: <Link to="/system/workbench" />,
         }),
   });
 

@@ -125,8 +125,8 @@ test("an administrator's dashboard: its regions and the set-up checklist, by key
   expectInOrder(names, [
     copy.dashboard.map.actions.checkHealth,
     copy.dashboard.attention.clockLink,
-    `${copy.dashboard.steps.https.action} ${copy.app.newTab}`,
-    `${copy.dashboard.steps.alerts.action} ${copy.app.newTab}`,
+    copy.dashboard.steps.https.action,
+    copy.dashboard.steps.alerts.action,
     copy.checklist.hide,
     copy.dashboard.facts.showAround,
     /^33 to install/,
