@@ -5,6 +5,7 @@ import {
   loadFigures,
   positiveNumber,
   presentText,
+  processorReported,
 } from "./systemFacts.ts";
 
 describe("loadFigures", () => {
@@ -45,6 +46,19 @@ describe("positiveNumber and presentText", () => {
     [undefined, null],
   ])("presentText(%o) is %o", (value, expected) => {
     expect(presentText(value)).toBe(expected);
+  });
+});
+
+describe("processorReported", () => {
+  it.each([
+    [{ cpuModelName: null, cpuCores: null, cpuMhz: null }, false],
+    [{}, false],
+    [{ cpuModelName: "", cpuCores: 0 }, false],
+    [{ cpuModelName: "Cortex-A72" }, true],
+    [{ cpuCores: 4 }, true],
+    [{ cpuMhz: 1500 }, true],
+  ])("%o is %o", (info, expected) => {
+    expect(processorReported(info)).toBe(expected);
   });
 });
 

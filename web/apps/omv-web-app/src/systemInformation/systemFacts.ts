@@ -33,6 +33,17 @@ export const positiveNumber = (
 export const presentText = (value: string | null | undefined): string | null =>
   typeof value === "string" && value.trim() !== "" ? value : null;
 
+/**
+ * Whether the reply says anything about the processor: its model, its cores or its clock speed. Some
+ * boards (the captured ARM one) report none of the three; the page then gives the processor one row.
+ */
+export const processorReported = (
+  info: Pick<SystemInformation, "cpuModelName" | "cpuCores" | "cpuMhz">,
+): boolean =>
+  presentText(info.cpuModelName) !== null ||
+  positiveNumber(info.cpuCores) !== null ||
+  positiveNumber(info.cpuMhz) !== null;
+
 // Plain text keeps to one line per fact: a line break or a no-break space in a value becomes a space,
 // so a value cannot add a line of its own.
 const oneLine = (text: string): string =>

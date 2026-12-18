@@ -40,6 +40,7 @@ import {
   loadFigures,
   positiveNumber,
   presentText,
+  processorReported,
 } from "../../systemInformation/systemFacts.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
@@ -158,21 +159,26 @@ function useFactGroups(info: SystemInformation): Group[] {
         label: label("processor"),
         value: presentText(info.cpuModelName),
       },
-      {
-        id: "cores",
-        label: label("cores"),
-        value: cores === null ? null : format.count(cores),
-      },
-      {
-        id: "speed",
-        label: label("speed"),
-        value:
-          mhz === null
-            ? null
-            : t("systemInformation.mhz", {
-                value: format.count(Math.round(mhz)),
-              }),
-      },
+      // A board that reports nothing of its processor gets the one "Not reported" row, not three.
+      ...(processorReported(info)
+        ? [
+            {
+              id: "cores",
+              label: label("cores"),
+              value: cores === null ? null : format.count(cores),
+            } as const,
+            {
+              id: "speed",
+              label: label("speed"),
+              value:
+                mhz === null
+                  ? null
+                  : t("systemInformation.mhz", {
+                      value: format.count(Math.round(mhz)),
+                    }),
+            } as const,
+          ]
+        : []),
       {
         id: "memory",
         label: label("memory"),

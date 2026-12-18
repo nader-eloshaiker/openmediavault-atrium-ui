@@ -99,8 +99,8 @@ describe("System information", () => {
   });
 
   it("says Not reported for each fact the reply leaves out, and for that fact only", async () => {
-    // The captured ARM board reports no processor model, cores or speed. (`version` is always in an
-    // administrator's reply: it is what tells the role.)
+    // The captured ARM board reports no processor model, cores or speed: the processor gets one row.
+    // (`version` is always in an administrator's reply: it is what tells the role.)
     const { kernel: _kernel, loadAverage: _load, ...rest } = ADMIN;
     await systemInformation({
       answers: {
@@ -110,20 +110,36 @@ describe("System information", () => {
     await within(section("This NAS")).findByText("nas", { selector: "dd" });
     for (const [region, label] of [
       ["Hardware", "Processor"],
-      ["Hardware", "Processor cores"],
-      ["Hardware", "Clock speed"],
       ["Software", "Kernel"],
       ["Load and memory", "Average load"],
     ] as const) {
       expect(fact(region, label)).toHaveTextContent(/^Not reported$/);
     }
-    expect(screen.getAllByText("Not reported")).toHaveLength(5);
+    expect(screen.getAllByText("Not reported")).toHaveLength(3);
+    expect(
+      within(section("Hardware"))
+        .getAllByRole("term")
+        .map((term) => term.textContent),
+    ).toEqual(["Processor", "Memory"]);
     expect(fact("Software", "openmediavault version")).toHaveTextContent(
       "8.6.1-1 (Synchrony)",
     );
   });
 
-  it("copies the facts as plain text lines, Label: value", async () => {
+  it("keeps the processor rows when the reply gives any of them, with Not reported for the rest", async () => {
+    await systemInformation({ answers: reply({ cpuCores: 4 }) });
+    await within(section("This NAS")).findByText("nas", { selector: "dd" });
+    expect(
+      within(section("Hardware"))
+        .getAllByRole("term")
+        .map((term) => term.textContent),
+    ).toEqual(["Processor", "Processor cores", "Clock speed", "Memory"]);
+    expect(fact("Hardware", "Processor")).toHaveTextContent(/^Not reported$/);
+    expect(fact("Hardware", "Processor cores")).toHaveTextContent(/^4$/);
+    expect(fact("Hardware", "Clock speed")).toHaveTextContent(/^Not reported$/);
+  });
+
+  it("copies the facts as plain text lines, Label: value, with one processor line when none is reported", async () => {
     const { user } = await systemInformation({
       answers: reply({ rebootRequired: true, configDirty: true }),
     });
@@ -138,8 +154,6 @@ describe("System information", () => {
         "Time on the NAS: Thu Nov 19 11:50:29 2026",
         "Running for: 5 hours, 25 minutes",
         "Processor: Not reported",
-        "Processor cores: Not reported",
-        "Clock speed: Not reported",
         "Memory: 3.8 GiB",
         "openmediavault version: 8.6.1-1 (Synchrony)",
         "Kernel: Linux 6.12.117+deb13-arm64",
@@ -155,6 +169,27 @@ describe("System information", () => {
     expect(
       screen.getByText("Selected. Press Ctrl+C to copy."),
     ).toBeInTheDocument();
+  });
+
+  it("copies every processor line when the reply gives the processor", async () => {
+    const { user } = await systemInformation({
+      answers: reply({
+        cpuModelName: "Intel(R) Celeron(R) N5105 @ 2.00GHz",
+        cpuCores: 4,
+        cpuMhz: 2800,
+      }),
+    });
+    await within(section("This NAS")).findByText("nas", { selector: "dd" });
+    await user.click(screen.getByRole("button", { name: "Copy as text" }));
+    const field = await screen.findByRole("textbox", { name: "Copy as text" });
+    expect((field as HTMLTextAreaElement).value).toContain(
+      [
+        "Processor: Intel(R) Celeron(R) N5105 @ 2.00GHz",
+        "Processor cores: 4",
+        "Clock speed: 2,800 MHz",
+        "Memory: 3.8 GiB",
+      ].join("\n"),
+    );
   });
 
   it("shows server text as text", async () => {
