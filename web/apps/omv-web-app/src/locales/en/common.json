@@ -2430,6 +2430,46 @@
     "loadFailed": "Cannot read the processes.",
     "filteredEmpty": "No processes match \"{{search}}\"."
   },
+  "systemInformation": {
+    "title": "System information",
+    "intro": "What the NAS is, what it runs and how busy it is now. Copy the facts as text to paste them into a forum post or a support request.",
+    "group": {
+      "nas": "This NAS",
+      "hardware": "Hardware",
+      "software": "Software",
+      "load": "Load and memory"
+    },
+    "fact": {
+      "name": "Name",
+      "time": "Time on the NAS",
+      "uptime": "Running for",
+      "processor": "Processor",
+      "cores": "Processor cores",
+      "speed": "Clock speed",
+      "memory": "Memory",
+      "version": "openmediavault version",
+      "kernel": "Kernel",
+      "updates": "Updates",
+      "restart": "Restart",
+      "changes": "Configuration changes",
+      "cpu": "Processor use",
+      "load": "Average load",
+      "memoryUsed": "Memory in use",
+      "memoryAvailable": "Memory available"
+    },
+    "mhz": "{{value}} MHz",
+    "restartNeeded": "Needed to finish installing updates",
+    "restartNotNeeded": "Not needed",
+    "changesWaiting": "Saved, waiting to be applied",
+    "changesApplied": "All applied",
+    "copy": "Copy as text",
+    "copied": "Copied. Paste it where you need it.",
+    "fresh_one": "Updated every second. Last update {{time}}.",
+    "fresh_other": "Updated every {{count}} seconds. Last update {{time}}.",
+    "stale": "Not updated since {{time}}.",
+    "loading": "Loading the system information…",
+    "loadFailed": "Cannot read the system information."
+  },
   "serviceDetails": {
     "title": "Services",
     "intro": "The status of SMB, NFS and SSH.",
