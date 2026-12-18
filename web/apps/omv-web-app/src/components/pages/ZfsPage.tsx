@@ -228,18 +228,15 @@ function Zfs() {
                 {emailSetUp(email.data)
                   ? t("zfs.alerts.on")
                   : t("zfs.alerts.off")}{" "}
-                <ExternalLink
-                  href={
-                    emailSetUp(email.data)
-                      ? CLASSIC.notificationEvents
-                      : CLASSIC.notifications
-                  }
-                  newTabLabel={t("app.newTab")}
+                <Link
+                  to="/system/notification"
+                  hash={emailSetUp(email.data) ? "events" : undefined}
+                  className={routerLinkClass}
                 >
                   {emailSetUp(email.data)
                     ? t("zfs.alerts.onLink")
                     : t("zfs.alerts.offLink")}
-                </ExternalLink>
+                </Link>
               </p>
             )}
           </PairStack>

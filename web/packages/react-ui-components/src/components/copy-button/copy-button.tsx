@@ -36,12 +36,15 @@ type CopyButtonProps = Omit<
 
 // How long "Copied" stays. It is also announced, so nothing depends on seeing it in time.
 const CONFIRMATION_MS = 4000;
+// The most rows the fallback text area shows before it scrolls.
+const MAX_FIELD_ROWS = 12;
 
 /**
  * Copies a value to the clipboard (a path, a key). Where the browser has no clipboard, it shows the
  * value in a read-only field beside the button, selected and focused, and says "Press Ctrl+C to copy",
- * as the task log does with its output. The field goes when focus leaves it. The result is shown
- * beside the button and announced politely.
+ * as the task log does with its output. Text of several lines gets a read-only text area instead, so
+ * the line breaks are kept. The field goes when focus leaves it. The result is shown beside the button
+ * and announced politely.
  */
 function CopyButton({
   text,
@@ -56,7 +59,7 @@ function CopyButton({
   ...buttonProps
 }: CopyButtonProps) {
   const [state, setState] = React.useState<CopyState>("idle");
-  const fieldRef = React.useRef<HTMLInputElement>(null);
+  const fieldRef = React.useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const noticeId = React.useId();
 
   React.useEffect(() => {
@@ -95,6 +98,8 @@ function CopyButton({
     void copy();
   };
   const iconOnly = size === "icon-sm" || size === "icon";
+  // An input drops line breaks, so text of several lines falls back to a text area.
+  const lines = text.split("\n").length;
 
   return (
     <span
@@ -137,7 +142,21 @@ function CopyButton({
             ? selectedLabel
             : ""}
       </span>
-      {state === "selected" ? (
+      {state === "selected" && lines > 1 ? (
+        <textarea
+          ref={fieldRef}
+          readOnly
+          value={text}
+          rows={Math.min(lines, MAX_FIELD_ROWS)}
+          aria-label={label}
+          aria-describedby={noticeId}
+          onBlur={() => setState("idle")}
+          className={cn(
+            controlClass,
+            "mt-1 h-auto min-h-0 basis-full resize-y py-1.5 font-mono text-sm leading-normal",
+          )}
+        />
+      ) : state === "selected" ? (
         <input
           ref={fieldRef}
           readOnly

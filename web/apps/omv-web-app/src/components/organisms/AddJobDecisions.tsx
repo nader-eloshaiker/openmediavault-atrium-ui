@@ -19,7 +19,6 @@ import {
   ErrorSummary,
   Explain,
   ExplainText,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -33,7 +32,7 @@ import {
   Switch,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState, type ReactElement } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
@@ -44,7 +43,6 @@ import { useJobsApi } from "../../hooks/useJobsApi.ts";
 import { useJobScheduleField } from "../../hooks/useJobScheduleField.ts";
 import { useJobSummary } from "../../hooks/useJobSummary.ts";
 import { useJobWords } from "../../hooks/useJobWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   jobFlowStore,
   startJobFlow,
@@ -59,6 +57,7 @@ import {
   type JobChoices,
   type Side,
 } from "../../services/jobModel.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { JobSideView, SlotText } from "../molecules/JobDirection.tsx";
 import { JobPicture } from "../molecules/JobPicture.tsx";
@@ -440,12 +439,12 @@ export function AddJobDecisions({
                   emailOff ? (
                     <>
                       {t("addJob.emailNotSetUp")}{" "}
-                      <ExternalLink
-                        href={CLASSIC.notifications}
-                        newTabLabel={t("app.newTab")}
+                      <Link
+                        to="/system/notification"
+                        className={routerLinkClass}
                       >
                         {t("addJob.emailLink")}
-                      </ExternalLink>
+                      </Link>
                     </>
                   ) : undefined
                 }

@@ -136,6 +136,14 @@ function Notifications() {
   const pending = notificationPending(memory, pendingList);
   const stored = mail.data;
   const nasName = info.data?.hostname ?? t("system.notifications.picture.nas");
+  // A link to "#events" from another page arrives before the reads: the router's own scroll lands
+  // on the skeleton. Scroll to the section once both reads are in and the page has its height.
+  const ready = stored !== undefined && events.data !== undefined;
+  useEffect(() => {
+    if (ready && window.location.hash === "#events") {
+      document.getElementById("events")?.scrollIntoView({ block: "start" });
+    }
+  }, [ready]);
   const and = (a: string, b: string) =>
     new Intl.ListFormat(i18n.language, {
       style: "long",
@@ -966,6 +974,8 @@ function NotificationsForm({
       </PageSection>
 
       <PageSection
+        id="events"
+        className="scroll-mt-20"
         heading={t("system.notifications.events.heading")}
         lead={t("system.notifications.events.lead")}
       >

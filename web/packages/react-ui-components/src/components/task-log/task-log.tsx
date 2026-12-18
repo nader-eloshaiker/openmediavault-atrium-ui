@@ -267,7 +267,31 @@ function TaskLog({
 
   return (
     <div data-slot="task-log" className={cn("flex flex-col gap-2", className)}>
-      <div className="relative">
+      {/* The copy and save buttons sit in their own strip at the top of the frame, never over the
+          text: an unwrapped line scrolls sideways under the strip, not under the buttons. */}
+      <div className="flex flex-col rounded-card bg-terminal">
+        <div className="flex justify-end gap-1 px-2 pt-2">
+          <IconButton
+            label={copyLabel}
+            icon={<Copy />}
+            size="icon-sm"
+            disabled={lines.length === 0}
+            onClick={() => {
+              void copy();
+            }}
+            className="bg-terminal text-terminal-muted hover:bg-terminal hover:text-terminal-foreground focus-visible:outline-terminal-foreground data-disabled:bg-terminal data-disabled:opacity-50"
+          />
+          {download ? (
+            <IconButton
+              label={download.label}
+              icon={<Download />}
+              size="icon-sm"
+              disabled={lines.length === 0}
+              onClick={save}
+              className="bg-terminal text-terminal-muted hover:bg-terminal hover:text-terminal-foreground focus-visible:outline-terminal-foreground data-disabled:bg-terminal data-disabled:opacity-50"
+            />
+          ) : null}
+        </div>
         <div
           ref={scrollRef}
           role="region"
@@ -281,7 +305,7 @@ function TaskLog({
           data-size={size}
           onScroll={onScroll}
           className={cn(
-            "min-h-24 overflow-auto rounded-card bg-terminal py-3 ps-3.5 pe-20 font-mono text-sm leading-relaxed text-terminal-foreground",
+            "min-h-16 overflow-auto pt-0 pb-3 ps-3.5 pe-3.5 font-mono text-sm leading-relaxed text-terminal-foreground",
             wrap
               ? "whitespace-pre-wrap [overflow-wrap:anywhere]"
               : "whitespace-pre",
@@ -305,28 +329,6 @@ function TaskLog({
               {stripControl(typeof line === "string" ? line : line.text)}
             </div>
           ))}
-        </div>
-        <div className="absolute end-2 top-2 flex gap-1">
-          <IconButton
-            label={copyLabel}
-            icon={<Copy />}
-            size="icon-sm"
-            disabled={lines.length === 0}
-            onClick={() => {
-              void copy();
-            }}
-            className="bg-terminal text-terminal-muted hover:bg-terminal hover:text-terminal-foreground focus-visible:outline-terminal-foreground data-disabled:bg-terminal data-disabled:opacity-50"
-          />
-          {download ? (
-            <IconButton
-              label={download.label}
-              icon={<Download />}
-              size="icon-sm"
-              disabled={lines.length === 0}
-              onClick={save}
-              className="bg-terminal text-terminal-muted hover:bg-terminal hover:text-terminal-foreground focus-visible:outline-terminal-foreground data-disabled:bg-terminal data-disabled:opacity-50"
-            />
-          ) : null}
         </div>
       </div>
       {partial ? (
