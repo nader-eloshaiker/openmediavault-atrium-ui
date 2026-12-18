@@ -261,9 +261,9 @@ describe("the unencrypted-connection notice (UI-12)", () => {
     expect(notice).toHaveTextContent("This connection is not encrypted.");
     expect(
       within(notice).getByRole("link", {
-        name: "Turn on HTTPS (opens in a new tab)",
+        name: "Turn on HTTPS",
       }),
-    ).toHaveAttribute("href", "/#/system/workbench/settings");
+    ).toHaveAttribute("href", "/ui/system/workbench");
   });
 
   it("tells a normal user who can change it", async () => {

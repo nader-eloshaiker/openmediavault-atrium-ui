@@ -2269,7 +2269,7 @@
     "detailsSaved": "Details saved.",
     "detailsFailed": "Your details were not saved.",
     "adminNote": "This page cannot change an administrator's details. Set the notification address under Notifications.",
-    "adminNoteLink": "Open Notifications in the classic interface",
+    "adminNoteLink": "Open Notifications",
     "lockedNote": "Your administrator locked your details and password. Ask them for changes.",
     "password": "Change password",
     "passwordIntro": "The new password works at once here, in the classic interface and over SMB.",
@@ -2430,6 +2430,46 @@
     "loadFailed": "Cannot read the processes.",
     "filteredEmpty": "No processes match \"{{search}}\"."
   },
+  "systemInformation": {
+    "title": "System information",
+    "intro": "What the NAS is, what it runs and how busy it is now. Copy the facts as text to paste them into a forum post or a support request.",
+    "group": {
+      "nas": "This NAS",
+      "hardware": "Hardware",
+      "software": "Software",
+      "load": "Load and memory"
+    },
+    "fact": {
+      "name": "Name",
+      "time": "Time on the NAS",
+      "uptime": "Running for",
+      "processor": "Processor",
+      "cores": "Processor cores",
+      "speed": "Clock speed",
+      "memory": "Memory",
+      "version": "openmediavault version",
+      "kernel": "Kernel",
+      "updates": "Updates",
+      "restart": "Restart",
+      "changes": "Configuration changes",
+      "cpu": "Processor use",
+      "load": "Average load",
+      "memoryUsed": "Memory in use",
+      "memoryAvailable": "Memory available"
+    },
+    "mhz": "{{value}} MHz",
+    "restartNeeded": "Needed to finish installing updates",
+    "restartNotNeeded": "Not needed",
+    "changesWaiting": "Saved, waiting to be applied",
+    "changesApplied": "All applied",
+    "copy": "Copy as text",
+    "copied": "Copied. Paste it where you need it.",
+    "fresh_one": "Updated every second. Last update {{time}}.",
+    "fresh_other": "Updated every {{count}} seconds. Last update {{time}}.",
+    "stale": "Not updated since {{time}}.",
+    "loading": "Loading the system information…",
+    "loadFailed": "Cannot read the system information."
+  },
   "serviceDetails": {
     "title": "Services",
     "intro": "The status of SMB, NFS and SSH.",
@@ -2467,6 +2507,24 @@
       "ssh": "Open SSH settings"
     },
     "documentTitle": "{{tab}} – Services"
+  },
+  "report": {
+    "title": "Report",
+    "intro": "The diagnostic report of this NAS as text, for a forum post or a support request.",
+    "holds": "The report lists the software versions, network settings and connections, RAID arrays, disks, file systems, and installed packages and plugins.",
+    "cautionTitle": "The report hides nothing",
+    "caution": "It shows the host name, the IP and MAC addresses of this NAS and the addresses of the computers connected to it. Read it before you post it in a public forum.",
+    "make": "Make the report",
+    "busy": "Making the report. This can take a minute.",
+    "outputLabel": "Diagnostic report",
+    "copy": "Copy the report",
+    "copied": "Report copied",
+    "selected": "Report selected. Press Ctrl+C to copy.",
+    "save": "Save as file",
+    "madeAt": "Made at {{time}}.",
+    "again": "Make it again",
+    "failed": "Cannot make the report.",
+    "empty": "The report is empty."
   },
   "diskHealth": {
     "reason": {
@@ -2885,9 +2943,9 @@
       "addTest": "Add a self-test",
       "emailOn": "Problems are emailed to {{address}}.",
       "emailOff": "Problems go only to the log because email is not set up.",
-      "emailLink": "Email settings in the classic interface",
+      "emailLink": "Email settings",
       "eventsNote": "Alerts need \"S.M.A.R.T.\" ticked under Notification > Events.",
-      "eventsLink": "Notification events in the classic interface",
+      "eventsLink": "Notification events",
       "emailFailed": "Cannot read the email settings.",
       "disks": "Disks",
       "tableLabel": "Disks and their monitoring",
@@ -3945,9 +4003,9 @@
     },
     "alerts": {
       "on": "The NAS emails you when a disk fails.",
-      "onLink": "Notification events in the classic interface",
+      "onLink": "Notification events",
       "off": "Email is off. A failed disk shows only here.",
-      "offLink": "Notification settings in the classic interface"
+      "offLink": "Notification settings"
     },
     "unfinished": {
       "noFs": "RAID {{device}} has no file system yet.",
@@ -4580,9 +4638,9 @@
     "checkAdvice": "Scrub pools monthly.",
     "alerts": {
       "on": "The NAS emails you when a disk fails if ZFS alerts are on.",
-      "onLink": "Notification events in the classic interface",
+      "onLink": "Notification events",
       "off": "Email is off. A failed disk shows only here and on the dashboard.",
-      "offLink": "Notification settings in the classic interface"
+      "offLink": "Notification settings"
     },
     "unfinished": {
       "noFs": "Pool <pool></pool> has no file system for shared folders.",
@@ -7126,7 +7184,7 @@
     "nasClockZone": ", {{zone}}",
     "email": "Email the output after each run",
     "emailNotSetUp": "Set up email notifications first.",
-    "emailLink": "Notifications in the classic interface",
+    "emailLink": "Open Notifications",
     "note": "Note",
     "noteHint": "Names the job in lists. The name is {{auto}} when this is empty.",
     "folderReason": {

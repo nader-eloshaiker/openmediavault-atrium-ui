@@ -19,6 +19,8 @@ import { Route as SignedInGroupItemRouteImport } from './routes/_signedIn/$group
 import { Route as SignedInAccountPasswordRouteImport } from './routes/_signedIn/account/password'
 import { Route as SignedInAccountSettingsRouteImport } from './routes/_signedIn/account/settings'
 import { Route as SignedInDiagnosticsProcessesRouteImport } from './routes/_signedIn/diagnostics/processes'
+import { Route as SignedInDiagnosticsReportRouteImport } from './routes/_signedIn/diagnostics/report'
+import { Route as SignedInDiagnosticsSystemInformationRouteImport } from './routes/_signedIn/diagnostics/system-information'
 import { Route as SignedInDiagnosticsSystemLogsRouteImport } from './routes/_signedIn/diagnostics/system-logs'
 import { Route as SignedInNetworkFirewallRouteImport } from './routes/_signedIn/network/firewall'
 import { Route as SignedInNetworkGeneralRouteImport } from './routes/_signedIn/network/general'
@@ -132,6 +134,18 @@ const SignedInDiagnosticsProcessesRoute =
   SignedInDiagnosticsProcessesRouteImport.update({
     id: '/diagnostics/processes',
     path: '/diagnostics/processes',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsReportRoute =
+  SignedInDiagnosticsReportRouteImport.update({
+    id: '/diagnostics/report',
+    path: '/diagnostics/report',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsSystemInformationRoute =
+  SignedInDiagnosticsSystemInformationRouteImport.update({
+    id: '/diagnostics/system-information',
+    path: '/diagnostics/system-information',
     getParentRoute: () => SignedInRoute,
   } as any)
 const SignedInDiagnosticsSystemLogsRoute =
@@ -513,6 +527,8 @@ export interface FileRoutesByFullPath {
   '/account/password': typeof SignedInAccountPasswordRoute
   '/account/settings': typeof SignedInAccountSettingsRoute
   '/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
+  '/diagnostics/report': typeof SignedInDiagnosticsReportRoute
+  '/diagnostics/system-information': typeof SignedInDiagnosticsSystemInformationRoute
   '/diagnostics/system-logs': typeof SignedInDiagnosticsSystemLogsRoute
   '/network/firewall': typeof SignedInNetworkFirewallRoute
   '/network/general': typeof SignedInNetworkGeneralRoute
@@ -588,6 +604,8 @@ export interface FileRoutesByTo {
   '/account/password': typeof SignedInAccountPasswordRoute
   '/account/settings': typeof SignedInAccountSettingsRoute
   '/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
+  '/diagnostics/report': typeof SignedInDiagnosticsReportRoute
+  '/diagnostics/system-information': typeof SignedInDiagnosticsSystemInformationRoute
   '/diagnostics/system-logs': typeof SignedInDiagnosticsSystemLogsRoute
   '/network/firewall': typeof SignedInNetworkFirewallRoute
   '/network/general': typeof SignedInNetworkGeneralRoute
@@ -665,6 +683,8 @@ export interface FileRoutesById {
   '/_signedIn/account/password': typeof SignedInAccountPasswordRoute
   '/_signedIn/account/settings': typeof SignedInAccountSettingsRoute
   '/_signedIn/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
+  '/_signedIn/diagnostics/report': typeof SignedInDiagnosticsReportRoute
+  '/_signedIn/diagnostics/system-information': typeof SignedInDiagnosticsSystemInformationRoute
   '/_signedIn/diagnostics/system-logs': typeof SignedInDiagnosticsSystemLogsRoute
   '/_signedIn/network/firewall': typeof SignedInNetworkFirewallRoute
   '/_signedIn/network/general': typeof SignedInNetworkGeneralRoute
@@ -742,6 +762,8 @@ export interface FileRouteTypes {
     | '/account/password'
     | '/account/settings'
     | '/diagnostics/processes'
+    | '/diagnostics/report'
+    | '/diagnostics/system-information'
     | '/diagnostics/system-logs'
     | '/network/firewall'
     | '/network/general'
@@ -817,6 +839,8 @@ export interface FileRouteTypes {
     | '/account/password'
     | '/account/settings'
     | '/diagnostics/processes'
+    | '/diagnostics/report'
+    | '/diagnostics/system-information'
     | '/diagnostics/system-logs'
     | '/network/firewall'
     | '/network/general'
@@ -893,6 +917,8 @@ export interface FileRouteTypes {
     | '/_signedIn/account/password'
     | '/_signedIn/account/settings'
     | '/_signedIn/diagnostics/processes'
+    | '/_signedIn/diagnostics/report'
+    | '/_signedIn/diagnostics/system-information'
     | '/_signedIn/diagnostics/system-logs'
     | '/_signedIn/network/firewall'
     | '/_signedIn/network/general'
@@ -1034,6 +1060,20 @@ declare module '@tanstack/react-router' {
       path: '/diagnostics/processes'
       fullPath: '/diagnostics/processes'
       preLoaderRoute: typeof SignedInDiagnosticsProcessesRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/report': {
+      id: '/_signedIn/diagnostics/report'
+      path: '/diagnostics/report'
+      fullPath: '/diagnostics/report'
+      preLoaderRoute: typeof SignedInDiagnosticsReportRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/system-information': {
+      id: '/_signedIn/diagnostics/system-information'
+      path: '/diagnostics/system-information'
+      fullPath: '/diagnostics/system-information'
+      preLoaderRoute: typeof SignedInDiagnosticsSystemInformationRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/diagnostics/system-logs': {
@@ -1496,6 +1536,8 @@ interface SignedInRouteChildren {
   SignedInAccountPasswordRoute: typeof SignedInAccountPasswordRoute
   SignedInAccountSettingsRoute: typeof SignedInAccountSettingsRoute
   SignedInDiagnosticsProcessesRoute: typeof SignedInDiagnosticsProcessesRoute
+  SignedInDiagnosticsReportRoute: typeof SignedInDiagnosticsReportRoute
+  SignedInDiagnosticsSystemInformationRoute: typeof SignedInDiagnosticsSystemInformationRoute
   SignedInDiagnosticsSystemLogsRoute: typeof SignedInDiagnosticsSystemLogsRoute
   SignedInNetworkFirewallRoute: typeof SignedInNetworkFirewallRoute
   SignedInNetworkGeneralRoute: typeof SignedInNetworkGeneralRoute
@@ -1571,6 +1613,9 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInAccountPasswordRoute: SignedInAccountPasswordRoute,
   SignedInAccountSettingsRoute: SignedInAccountSettingsRoute,
   SignedInDiagnosticsProcessesRoute: SignedInDiagnosticsProcessesRoute,
+  SignedInDiagnosticsReportRoute: SignedInDiagnosticsReportRoute,
+  SignedInDiagnosticsSystemInformationRoute:
+    SignedInDiagnosticsSystemInformationRoute,
   SignedInDiagnosticsSystemLogsRoute: SignedInDiagnosticsSystemLogsRoute,
   SignedInNetworkFirewallRoute: SignedInNetworkFirewallRoute,
   SignedInNetworkGeneralRoute: SignedInNetworkGeneralRoute,

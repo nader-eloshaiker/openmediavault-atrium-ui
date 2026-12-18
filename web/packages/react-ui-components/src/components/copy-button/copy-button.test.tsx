@@ -60,6 +60,21 @@ describe("CopyButton", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
+  it("keeps the line breaks of text with several lines in a text area", async () => {
+    const user = userEvent.setup();
+    secureContext(false);
+    const text = "Name: nas\nKernel: Linux 6.12";
+    render(<CopyButton {...words} label="Copy as text" text={text} />);
+    await user.click(screen.getByRole("button", { name: "Copy as text" }));
+    const field = screen.getByRole("textbox", { name: "Copy as text" });
+    expect(field.tagName).toBe("TEXTAREA");
+    expect(field).toHaveValue(text);
+    expect(field).toHaveAttribute("rows", "2");
+    expect(field).toHaveFocus();
+    const area = field as HTMLTextAreaElement;
+    expect([area.selectionStart, area.selectionEnd]).toEqual([0, text.length]);
+  });
+
   it("falls back the same way when the browser refuses the write", async () => {
     const user = userEvent.setup();
     secureContext(true);

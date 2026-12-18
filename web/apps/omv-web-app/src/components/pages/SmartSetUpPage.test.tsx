@@ -468,9 +468,9 @@ describe("Set up S.M.A.R.T. monitoring", () => {
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     expect(
       screen.getByRole("link", {
-        name: "Set up email (opens in a new tab)",
+        name: "Set up email",
       }),
-    ).toHaveAttribute("href", "/#/system/notification/settings");
+    ).toHaveAttribute("href", "/ui/system/notification");
   });
 
   it.each([

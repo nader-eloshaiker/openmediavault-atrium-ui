@@ -39,6 +39,7 @@ export * from './detectedFilesystem.ts';
 export * from './detectedFilesystemList.ts';
 export * from './deviceFile.ts';
 export * from './deviceFileRequest.ts';
+export * from './diagnosticReportText.ts';
 export * from './dirPath.ts';
 export * from './diskDevice.ts';
 export * from './diskDeviceList.ts';

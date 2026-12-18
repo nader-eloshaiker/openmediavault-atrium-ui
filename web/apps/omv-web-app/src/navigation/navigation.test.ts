@@ -213,9 +213,11 @@ describe("the table", () => {
       "/usermgmt/settings",
       "/usermgmt/users",
       "/usermgmt/groups",
+      "/diagnostics/system-information",
       "/diagnostics/system-logs",
       "/diagnostics/processes",
       "/diagnostics/services",
+      "/diagnostics/report",
       "/account/settings",
     ]);
   });

@@ -242,6 +242,7 @@ export const SCENARIOS = [
   "serviceOutputsEmpty",
   "cronPending",
   "cronNone",
+  "reportFails",
   ...DISK_SCENARIOS,
   ...FS_SCENARIOS,
   ...RAID_SCENARIOS,
@@ -338,6 +339,7 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   serviceOutputsEmpty: "Service details: on, nothing to show",
   cronPending: "Scheduled tasks: changes not applied",
   cronNone: "Scheduled tasks: none yet",
+  reportFails: "Report: a script of the report fails",
   ...DISK_SCENARIO_LABELS,
   ...FS_SCENARIO_LABELS,
   ...RAID_SCENARIO_LABELS,
@@ -1827,6 +1829,10 @@ export function scenarioAnswers(
       return guarded(log)();
     },
     systemGetTopInfo: guarded(name === "processesBusy" ? BUSY_TOP : "json"),
+    // The report takes its time in the browser mock (reportScenarios.ts), not here.
+    systemGetDiagnosticReport: guarded(
+      name === "reportFails" ? "scriptFailed" : "report",
+    ),
     // Disks and disk health (Phase 5): the test VM as captured. A saved setting is pending, as on
     // OMV, where each of these marks the smartmontools module dirty.
     diskMgmtEnumerateDevices: guarded("vmDisks"),

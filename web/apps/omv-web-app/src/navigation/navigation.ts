@@ -77,9 +77,11 @@ export type BuiltRoute =
   | "/storage/zfs"
   | "/storage/filesystems"
   | "/account/settings"
+  | "/diagnostics/system-information"
   | "/diagnostics/system-logs"
   | "/diagnostics/processes"
   | "/diagnostics/services"
+  | "/diagnostics/report"
   | "/usermgmt/users"
   | "/usermgmt/groups"
   | "/usermgmt/settings";
@@ -316,6 +318,7 @@ export const NAV_PAGES = [
     item: "system-information",
     labelKey: "nav.items.diagnostics.system-information",
     classic: "/#/diagnostics/system-information",
+    route: "/diagnostics/system-information",
     roles: ADMIN,
   },
   {
@@ -355,6 +358,7 @@ export const NAV_PAGES = [
     item: "report",
     labelKey: "nav.items.diagnostics.report",
     classic: "/#/diagnostics/report",
+    route: "/diagnostics/report",
     roles: ADMIN,
   },
   {

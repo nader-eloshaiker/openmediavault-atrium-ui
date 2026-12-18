@@ -2,7 +2,7 @@
 // The Phase 5 dashboard and Diagnostics pages in the production build, under the snippet's headers
 // (UI-1, Trusted Types enforced), on the contract's examples: the dashboard's regions and a disk
 // check on request, a log read and searched by keyboard, a log too long for the NAS to send, the
-// process list paused, and the service tabs. Any CSP or Trusted Types violation, console error, page error or request to another origin
+// process list paused, the service tabs, and the system information copied as text. Any CSP or Trusted Types violation, console error, page error or request to another origin
 // fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways scroll.
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
@@ -253,6 +253,42 @@ test("the process list, paused and resumed", async ({ page, rpc }) => {
   await expect(
     page.getByRole("button", { name: copy.processes.pause }),
   ).toBeFocused();
+  await expectNoSidewaysScroll(page);
+});
+
+test("the system information in four lists, copied as text", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await signIn(page);
+  await openNavGroup(page, "diagnostics");
+  await navigation(page)
+    .getByRole("link", {
+      name: copy.nav.items.diagnostics["system-information"],
+    })
+    .click();
+  await expect(page).toHaveURL(/\/ui\/diagnostics\/system-information$/);
+  for (const group of Object.values(copy.systemInformation.group)) {
+    await expect(
+      page.getByRole("heading", { level: 2, name: group }),
+    ).toBeVisible();
+  }
+  await expect(
+    page.getByRole("region", { name: copy.systemInformation.group.software }),
+  ).toContainText("8.6.1-1 (Synchrony)");
+  const button = page.getByRole("button", {
+    name: copy.systemInformation.copy,
+  });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  // With a clipboard it says so; without one (as over plain HTTP) the lines are selected to copy.
+  await expect(
+    page
+      .getByText(copy.systemInformation.copied)
+      .or(page.getByRole("textbox", { name: copy.systemInformation.copy })),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("System information – openmediavault");
   await expectNoSidewaysScroll(page);
 });
 

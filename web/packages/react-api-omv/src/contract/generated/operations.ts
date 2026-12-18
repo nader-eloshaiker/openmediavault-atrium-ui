@@ -1174,6 +1174,17 @@ export const OPERATIONS = {
       $ref: "TopInfo",
     },
   },
+  "/rpc/System/getDiagnosticReport": {
+    operationId: "systemGetDiagnosticReport",
+    service: "System",
+    method: "getDiagnosticReport",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "DiagnosticReportText",
+    },
+  },
   "/rpc/DiskMgmt/enumerateDevices": {
     operationId: "diskMgmtEnumerateDevices",
     service: "DiskMgmt",
@@ -2899,6 +2910,9 @@ export const SCHEMAS: SchemaTable = {
     items: {
       $ref: "DetectedFilesystem",
     },
+  },
+  DiagnosticReportText: {
+    type: "string",
   },
   DiskDevice: {
     type: "object",
