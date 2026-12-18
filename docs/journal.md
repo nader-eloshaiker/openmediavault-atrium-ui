@@ -1509,3 +1509,15 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - `tools/vm/` is removed: the repository no longer holds a VM builder. Any disposable OMV 8 machine will do.
 - **The disk names changed again.** The system disk is `vda`; the five blank data disks (8 GiB each) are `sda` to `sde`. The specs and captures never use `vda` or `sda`, so `sdb` to `sde` are the scratch disks. They still accept `vdb` to `vdf`.
 - The snapshot "fresh" holds the same state as the Lima build: Debian 13, OMV 8.9.1, omv-extras and the two-factor plugin, HTTPS not forced, a 5-minute session timeout, the power button set to shut down, nothing pending.
+
+## 2026-12-18 — Report, Performance statistics and Scheduled tasks (owner)
+
+**Question.** Three classic-only Diagnostics and System pages needed the owner's decision (2026-11-24). Report: in OMV 8 it shows the output of `omv-sysinfo`, from one admin-only read, `System.getDiagnosticReport`, that answers with plain text and does not use the download endpoint. May it enter the contract? Performance statistics: OMV keeps its history only as RRD images; should the new page show them? Scheduled tasks: an administrator can run any command as any user (root by default), and its Run button runs the job at once; should it be built here?
+
+**Answer (owner).** Report: "Add it". Performance statistics: "Stay classic". Scheduled tasks: "Build it".
+
+**Decision.**
+
+- **Report** is built here at `/diagnostics/report`. `System.getDiagnosticReport` enters the contract (admin, read-only, no parameters, no dirty marks, no task). It is not on the private review list. The call runs `omv-sysinfo` and answers when it ends, so the page never calls it on open: "Make the report" asks for it. Copy and "Save as file" work in the browser; the file is a blob, not the download endpoint. This replaces the 2026-11-21 note that left the report in the classic interface as a download.
+- **Performance statistics** stays in the classic interface. The dashboard and Monitoring show live charts. No change to the Content Security Policy for the RRD images.
+- **Scheduled tasks** is built here with the `Cron` methods. Run and delete use a confirmation where the administrator types the task's name.

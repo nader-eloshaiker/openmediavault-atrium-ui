@@ -246,6 +246,8 @@ paths:
     $ref: ./operations/LogFile/getList.yaml
   /rpc/System/getTopInfo:
     $ref: ./operations/System/getTopInfo.yaml
+  /rpc/System/getDiagnosticReport:
+    $ref: ./operations/System/getDiagnosticReport.yaml
   /rpc/DiskMgmt/enumerateDevices:
     $ref: ./operations/DiskMgmt/enumerateDevices.yaml
   /rpc/DiskMgmt/getList:

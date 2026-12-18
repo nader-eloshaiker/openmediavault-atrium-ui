@@ -2468,6 +2468,24 @@
     },
     "documentTitle": "{{tab}} – Services"
   },
+  "report": {
+    "title": "Report",
+    "intro": "The diagnostic report of this NAS as text, for a forum post or a support request.",
+    "holds": "The report lists the software versions, network settings and connections, RAID arrays, disks, file systems, and installed packages and plugins.",
+    "cautionTitle": "The report hides nothing",
+    "caution": "It shows the host name, the IP and MAC addresses of this NAS and the addresses of the computers connected to it. Read it before you post it in a public forum.",
+    "make": "Make the report",
+    "busy": "Making the report. This can take a minute.",
+    "outputLabel": "Diagnostic report",
+    "copy": "Copy the report",
+    "copied": "Report copied",
+    "selected": "Report selected. Press Ctrl+C to copy.",
+    "save": "Save as file",
+    "madeAt": "Made at {{time}}.",
+    "again": "Make it again",
+    "failed": "Cannot make the report.",
+    "empty": "The report is empty."
+  },
   "diskHealth": {
     "reason": {
       "BAD_SECTOR": "A few bad sectors. Keep your backup current.",

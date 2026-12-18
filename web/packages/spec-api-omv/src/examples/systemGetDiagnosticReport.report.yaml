@@ -1,0 +1,247 @@
+summary: "Written by hand in the shape of omv-sysinfo's output (OMV 8.6.1, every stock section in run-parts order); the long lists (connections, block devices, mounts, packages, indexes) are cut short. Not captured: this page is new. Documentation names, addresses and UUIDs only."
+x-omv-status: 200
+value: |-
+  ================================================================================
+  = OS/Debian information
+  ================================================================================
+  Distributor ID:	Debian
+  Description:	Debian GNU/Linux 13 (trixie)
+  Release:	13
+  Codename:	trixie
+
+  ================================================================================
+  = openmediavault information
+  ================================================================================
+  Release: 8.6.1-1
+  Codename: Synchrony
+
+  ================================================================================
+  = Date
+  ================================================================================
+  Fri Dec 18 09:41:12 UTC 2026
+
+  ================================================================================
+  = Hostname
+  ================================================================================
+  nas.example.org
+
+  ================================================================================
+  = Locale
+  ================================================================================
+  C.UTF-8
+
+  ================================================================================
+  = System information
+  ================================================================================
+  Linux nas 6.12.57+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.57-1 (2026-11-02) x86_64 GNU/Linux
+
+  ================================================================================
+  = Uptime
+  ================================================================================
+   09:41:12 up 5 days,  2:17,  0 user,  load average: 0.08, 0.05, 0.01
+
+  ================================================================================
+  = Network interfaces
+  ================================================================================
+  1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+      link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+      inet 127.0.0.1/8 scope host lo
+         valid_lft forever preferred_lft forever
+      inet6 ::1/128 scope host noprefixroute
+         valid_lft forever preferred_lft forever
+  2: enp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+      link/ether 00:00:5e:00:53:01 brd ff:ff:ff:ff:ff:ff
+      inet 192.0.2.10/24 brd 192.0.2.255 scope global enp2s0
+         valid_lft forever preferred_lft forever
+      inet6 2001:db8::10/64 scope global dynamic mngtmpaddr noprefixroute
+         valid_lft 86234sec preferred_lft 14234sec
+      inet6 fe80::200:5eff:fe00:5301/64 scope link
+         valid_lft forever preferred_lft forever
+  --------------------------------------------------------------------------------
+  Interface information enp2s0:
+  =============================
+  Settings for enp2s0:
+  	Supported ports: [ TP ]
+  	Supported link modes:   10baseT/Half 10baseT/Full
+  	                        100baseT/Half 100baseT/Full
+  	                        1000baseT/Full
+  	Speed: 1000Mb/s
+  	Duplex: Full
+  	Auto-negotiation: on
+  	Port: Twisted Pair
+  	Link detected: yes
+  --------------------------------------------------------------------------------
+  Driver information enp2s0:
+  ==========================
+  driver: r8169
+  version: 6.12.57+deb13-amd64
+  firmware-version: rtl8168h-2_0.0.2 02/26/15
+  bus-info: 0000:02:00.0
+
+  ================================================================================
+  = IP packet filter
+  ================================================================================
+  IPv4:
+  =====
+  Chain INPUT (policy ACCEPT)
+  target     prot opt source               destination
+
+  Chain FORWARD (policy ACCEPT)
+  target     prot opt source               destination
+
+  Chain OUTPUT (policy ACCEPT)
+  target     prot opt source               destination
+  --------------------------------------------------------------------------------
+  IPv6:
+  =====
+  Chain INPUT (policy ACCEPT)
+  target     prot opt source               destination
+
+  Chain FORWARD (policy ACCEPT)
+  target     prot opt source               destination
+
+  Chain OUTPUT (policy ACCEPT)
+  target     prot opt source               destination
+
+  ================================================================================
+  = IP routing table
+  ================================================================================
+  default via 192.0.2.1 dev enp2s0 proto static
+  192.0.2.0/24 dev enp2s0 proto kernel scope link src 192.0.2.10
+
+  ================================================================================
+  = Network connections
+  ================================================================================
+  Netid State  Recv-Q Send-Q      Local Address:Port    Peer Address:Port Process
+  tcp   LISTEN 0      4096              0.0.0.0:22           0.0.0.0:*
+  tcp   LISTEN 0      511               0.0.0.0:80           0.0.0.0:*
+  tcp   LISTEN 0      50                0.0.0.0:445          0.0.0.0:*
+  tcp   ESTAB  0      0             192.0.2.10:445       192.0.2.20:51234
+  tcp   ESTAB  0      36            192.0.2.10:22        192.0.2.20:50122
+
+  ================================================================================
+  = Linux Software RAID
+  ================================================================================
+  Not used
+
+  ================================================================================
+  = Monit status
+  ================================================================================
+  Monit 5.34.3 uptime: 5d 2h 16m
+
+  System 'nas.example.org'
+    status                       OK
+    monitoring status            Monitored
+    load average                 [0.08] [0.05] [0.01]
+    cpu                          0.4%usr 0.3%sys 0.0%nice 0.1%iowait
+    memory usage                 412.6 MB [10.3%]
+    swap usage                   0 B [0.0%]
+
+  Filesystem 'filesystem_srv_dev-disk-by-uuid-00000000-0000-4000-8000-000000000001'
+    status                       OK
+    monitoring status            Monitored
+    space free for non superuser 3.1 TB [85.0%]
+
+  ================================================================================
+  = Block device attributes
+  ================================================================================
+  /dev/sda1: UUID="00000000-0000-4000-8000-000000000010" BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="00000000-0000-4000-8000-000000000011"
+  /dev/sda5: UUID="00000000-0000-4000-8000-000000000012" TYPE="swap" PARTUUID="00000000-0000-4000-8000-000000000013"
+  /dev/sdb1: LABEL="data" UUID="00000000-0000-4000-8000-000000000001" BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="00000000-0000-4000-8000-000000000014"
+
+  ================================================================================
+  = File system disk space usage
+  ================================================================================
+  Filesystem     Type     1024-blocks       Used  Available Capacity Mounted on
+  udev           devtmpfs     1963512          0    1963512       0% /dev
+  tmpfs          tmpfs         400748       1012     399736       1% /run
+  /dev/sda1      ext4        28703652    3412040   23807308      13% /
+  tmpfs          tmpfs        2003736          0    2003736       0% /dev/shm
+  /dev/sdb1      ext4      3844640564  576214828 3268425736      15% /srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001
+
+  ================================================================================
+  = Static information about the file systems
+  ================================================================================
+  # /etc/fstab: static file system information.
+  UUID=00000000-0000-4000-8000-000000000010 /               ext4    errors=remount-ro 0       1
+  UUID=00000000-0000-4000-8000-000000000012 none            swap    sw              0       0
+  # >>> [openmediavault]
+  /dev/disk/by-uuid/00000000-0000-4000-8000-000000000001		/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001	ext4	defaults,nofail,user_xattr,usrjquota=aquota.user,grpjquota=aquota.group,jqfmt=vfsv0,acl	0 2
+  # <<< [openmediavault]
+
+  ================================================================================
+  = Mount information
+  ================================================================================
+  22 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remount-ro
+  45 22 8:17 / /srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001 rw,relatime shared:25 - ext4 /dev/sdb1 rw,quota,usrquota,grpquota
+  --------------------------------------------------------------------------------
+  8:1 /dev/sda1 00000000-0000-4000-8000-000000000010 /
+  8:17 /dev/sdb1 00000000-0000-4000-8000-000000000001 /srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001
+
+  ================================================================================
+  = Partitions
+  ================================================================================
+  major minor  #blocks  name
+
+     8        0   31266648 sda
+     8        1   29321216 sda1
+     8        5     998400 sda5
+     8       16 3907018584 sdb
+     8       17 3907017728 sdb1
+
+  ================================================================================
+  = Configured APT data sources
+  ================================================================================
+  /etc/apt/sources.list:
+  ======================
+  --------------------------------------------------------------------------------
+  /etc/apt/sources.list.d:
+  ========================
+  total 16K
+  drwxr-xr-x 2 root root 4.0K Nov 19 10:02 .
+  drwxr-xr-x 8 root root 4.0K Nov 19 10:02 ..
+  -rw-r--r-- 1 root root  312 Nov 19 10:02 debian.sources
+  -rw-r--r-- 1 root root  276 Nov 19 10:02 openmediavault.list
+  --------------------------------------------------------------------------------
+  /etc/apt/sources.list.d/openmediavault.list:
+  ============================================
+  deb [signed-by=/usr/share/keyrings/openmediavault-archive-keyring.gpg] http://packages.openmediavault.org/public synchrony main
+
+  ================================================================================
+  = Packages
+  ================================================================================
+  Desired=Unknown/Install/Remove/Purge/Hold
+  | Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend
+  |/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)
+  ||/ Name                    Version                 Architecture Description
+  +++-=======================-=======================-============-=======================================
+  ii  base-files              13.8+deb13u2            amd64        Debian base system miscellaneous files
+  ii  nginx                   1.26.3-3+deb13u1        amd64        small, powerful, scalable web/proxy server
+  ii  openmediavault          8.6.1-1                 all          openmediavault - The open network attached storage solution
+  ii  samba                   2:4.22.4+dfsg-1~deb13u1 amd64        SMB/CIFS file, print, and login server for Unix
+  --------------------------------------------------------------------------------
+  Diversions:
+  ===========
+  diversion of /usr/share/man/man1/sh.1.gz to /usr/share/man/man1/sh.distrib.1.gz by dash
+  diversion of /bin/sh to /bin/sh.distrib by dash
+  --------------------------------------------------------------------------------
+  Integrity:
+  ==========
+  --------------------------------------------------------------------------------
+  Upgradeable packages index:
+  ===========================
+  []
+
+  ================================================================================
+  = openmediavault plugins
+  ================================================================================
+  Desired=Unknown/Install/Remove/Purge/Hold
+  | Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend
+  |/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)
+  ||/ Name                       Version      Architecture Description
+  +++-==========================-============-============-==============================================
+  ii  openmediavault-keyring     1.0.2-2      all          GnuPG archive keys of the openmediavault archive
+  --------------------------------------------------------------------------------
+  Plugins index:
+  ==============
+  []
