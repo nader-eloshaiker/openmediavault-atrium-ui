@@ -2269,7 +2269,7 @@
     "detailsSaved": "Details saved.",
     "detailsFailed": "Your details were not saved.",
     "adminNote": "This page cannot change an administrator's details. Set the notification address under Notifications.",
-    "adminNoteLink": "Open Notifications in the classic interface",
+    "adminNoteLink": "Open Notifications",
     "lockedNote": "Your administrator locked your details and password. Ask them for changes.",
     "password": "Change password",
     "passwordIntro": "The new password works at once here, in the classic interface and over SMB.",
@@ -2885,9 +2885,9 @@
       "addTest": "Add a self-test",
       "emailOn": "Problems are emailed to {{address}}.",
       "emailOff": "Problems go only to the log because email is not set up.",
-      "emailLink": "Email settings in the classic interface",
+      "emailLink": "Email settings",
       "eventsNote": "Alerts need \"S.M.A.R.T.\" ticked under Notification > Events.",
-      "eventsLink": "Notification events in the classic interface",
+      "eventsLink": "Notification events",
       "emailFailed": "Cannot read the email settings.",
       "disks": "Disks",
       "tableLabel": "Disks and their monitoring",
@@ -3945,9 +3945,9 @@
     },
     "alerts": {
       "on": "The NAS emails you when a disk fails.",
-      "onLink": "Notification events in the classic interface",
+      "onLink": "Notification events",
       "off": "Email is off. A failed disk shows only here.",
-      "offLink": "Notification settings in the classic interface"
+      "offLink": "Notification settings"
     },
     "unfinished": {
       "noFs": "RAID {{device}} has no file system yet.",
@@ -4580,9 +4580,9 @@
     "checkAdvice": "Scrub pools monthly.",
     "alerts": {
       "on": "The NAS emails you when a disk fails if ZFS alerts are on.",
-      "onLink": "Notification events in the classic interface",
+      "onLink": "Notification events",
       "off": "Email is off. A failed disk shows only here and on the dashboard.",
-      "offLink": "Notification settings in the classic interface"
+      "offLink": "Notification settings"
     },
     "unfinished": {
       "noFs": "Pool <pool></pool> has no file system for shared folders.",
@@ -7126,7 +7126,7 @@
     "nasClockZone": ", {{zone}}",
     "email": "Email the output after each run",
     "emailNotSetUp": "Set up email notifications first.",
-    "emailLink": "Notifications in the classic interface",
+    "emailLink": "Open Notifications",
     "note": "Note",
     "noteHint": "Names the job in lists. The name is {{auto}} when this is empty.",
     "folderReason": {

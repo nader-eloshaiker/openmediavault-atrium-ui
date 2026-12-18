@@ -11,7 +11,6 @@ import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
   Button,
-  ExternalLink,
   Identifier,
   JobFailure,
   JobResult,
@@ -31,7 +30,6 @@ import {
 } from "../../disks/setupPlan.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import type { useSetUpRun } from "../../hooks/useSetUpRun.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { Slotted } from "../atoms/Slotted.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
@@ -384,12 +382,9 @@ export function SetUpRun({
       phase.kind === "undone" ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {phase.kind === "done" && !emailOn ? (
-            <ExternalLink
-              href={CLASSIC.notifications}
-              newTabLabel={t("app.newTab")}
-            >
+            <Link to="/system/notification" className={routerLinkClass}>
               {t("smart.setup.emailLink")}
-            </ExternalLink>
+            </Link>
           ) : null}
           <Link to="/storage/smart/overview" className={routerLinkClass}>
             {t("smart.setup.toOverview")}

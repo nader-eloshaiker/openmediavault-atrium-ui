@@ -257,18 +257,15 @@ function Raid() {
             {emailSetUp(email.data)
               ? t("raid.alerts.on")
               : t("raid.alerts.off")}{" "}
-            <ExternalLink
-              href={
-                emailSetUp(email.data)
-                  ? CLASSIC.notificationEvents
-                  : CLASSIC.notifications
-              }
-              newTabLabel={t("app.newTab")}
+            <Link
+              to="/system/notification"
+              hash={emailSetUp(email.data) ? "events" : undefined}
+              className={routerLinkClass}
             >
               {emailSetUp(email.data)
                 ? t("raid.alerts.onLink")
                 : t("raid.alerts.offLink")}
-            </ExternalLink>
+            </Link>
           </p>
         )}
 

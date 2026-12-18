@@ -85,14 +85,14 @@ describe("S.M.A.R.T. overview", () => {
     ).toBeInTheDocument();
     expect(
       within(card()).getByRole("link", {
-        name: "Email settings in the classic interface (opens in a new tab)",
+        name: "Email settings",
       }),
-    ).toHaveAttribute("href", "/#/system/notification/settings");
+    ).toHaveAttribute("href", "/ui/system/notification");
     expect(
       within(card()).getByRole("link", {
-        name: "Notification events in the classic interface (opens in a new tab)",
+        name: "Notification events",
       }),
-    ).toHaveAttribute("href", "/#/system/notification/events");
+    ).toHaveAttribute("href", "/ui/system/notification#events");
     // The menu marks S.M.A.R.T.
     expect(
       screen
@@ -315,7 +315,7 @@ describe("S.M.A.R.T. overview", () => {
     ).toBeInTheDocument();
     expect(
       within(card()).getByRole("link", {
-        name: "Email settings in the classic interface (opens in a new tab)",
+        name: "Email settings",
       }),
     ).toBeInTheDocument();
   });
