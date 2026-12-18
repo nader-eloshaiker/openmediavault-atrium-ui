@@ -10,7 +10,6 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
-  ExternalLink,
   FactList,
   FactListItem,
   FactListLabel,
@@ -21,7 +20,7 @@ import {
   PageHeader,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   useEffect,
   useId,
@@ -32,8 +31,8 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { detailsEditable, type DetailsValues } from "../../account/account.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
@@ -227,12 +226,9 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
               <InlineAlert tone="neutral" role="note">
                 <p>{t("account.adminNote")}</p>
                 <p>
-                  <ExternalLink
-                    href={CLASSIC.notifications}
-                    newTabLabel={t("app.newTab")}
-                  >
+                  <Link to="/system/notification" className={routerLinkClass}>
                     {t("account.adminNoteLink")}
-                  </ExternalLink>
+                  </Link>
                 </p>
               </InlineAlert>
             ) : (

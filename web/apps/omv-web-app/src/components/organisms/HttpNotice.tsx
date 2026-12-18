@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // UI-12: on a page not served over HTTPS, a persistent notice says the connection is not encrypted.
-// An administrator gets a fixed link to OMV's HTTPS setting in the classic interface; a normal user
+// An administrator gets a fixed link to OMV's HTTPS setting on the Web interface page; a normal user
 // is told who can change it.
 import type { Role } from "@atrium-ui/react-api-omv/generated";
-import { ExternalLink, NoticeBanner } from "@atrium-ui/react-ui-components";
+import { NoticeBanner } from "@atrium-ui/react-ui-components";
+import { Link } from "@tanstack/react-router";
 import { LockOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CLASSIC_HTTPS_SETTINGS } from "../../navigation/navigation.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 
 export function HttpNotice({ role }: { role: Role }) {
   const { t } = useTranslation();
@@ -21,12 +22,9 @@ export function HttpNotice({ role }: { role: Role }) {
       icon={<LockOpen />}
       action={
         role === "admin" ? (
-          <ExternalLink
-            href={CLASSIC_HTTPS_SETTINGS}
-            newTabLabel={t("app.newTab")}
-          >
+          <Link to="/system/workbench" className={routerLinkClass}>
             {t("httpNotice.adminLink")}
-          </ExternalLink>
+          </Link>
         ) : undefined
       }
     >
