@@ -2,9 +2,8 @@
 
 Status (2026-12-17): **building, one pull request per page, on the owner's standing go-ahead**
 (journal 2026-12-13 and 2026-12-17: "lets move to the next stage"; every method in section 11 cleared).
-Order: Date and time, Monitoring, Workbench, Power, Notifications, Certificates, Updates, Plugins.
-Scheduled tasks (commands run as root) stays in the classic interface until the owner decides
-(journal 2026-11-24).
+Order: Date and time, Monitoring, Workbench, Power, Notifications, Certificates, Updates, Plugins,
+Scheduled tasks (section 13; its methods cleared by the owner on 2026-12-18).
 
 Scope: the System menu's pages that come with OMV. Each takes the service page pattern of
 [redesign-services.md](redesign-services.md) 2 (the header, the status said once, a picture beside the
@@ -241,7 +240,7 @@ Two tabs: **HTTPS certificates** and **SSH keys**.
 ## 10. Navigation
 
 The System menu keeps OMV's order and names its pages as in section 1. Built pages replace their
-classic links one slice at a time; Scheduled tasks keeps its classic link.
+classic links one slice at a time.
 
 ## 11. Methods
 
@@ -251,7 +250,9 @@ enumerateStandbyModes, getScheduleList, getScheduledJob, setScheduledJob, delete
 PerfStats.get, set; EmailNotification.set, sendTestEmail; Notification.getList, setList;
 CertificateMgmt.getList, getDetail, create, set, delete, getSsh, createSsh, setSsh, deleteSsh;
 Apt.enumerateUpgraded, update, upgrade, getChangeLog, getSoftwareSettings, setSoftwareSettings,
-getUpdatesSettings, setUpdatesSettings; Plugin.getList, install, remove. Already in the contract:
+getUpdatesSettings, setUpdatesSettings; Plugin.getList, install, remove. Cleared on 2026-12-18 for
+Scheduled tasks: Cron.getList, get, set, delete, execute; UserMgmt.enumerateAllUsers. Already in the
+contract:
 System.getTimeSettings, getInformation; WebGui.getSettings; EmailNotification.get;
 CertificateMgmt.getSshList.
 
@@ -267,3 +268,45 @@ a power job now (PowerMgmt.executeScheduledJob), System.suspend and hibernate (S
 4. That `CertificateMgmt.create` accepts `comment`, and the refusal text of a delete while in use.
 5. `PowerMgmt.set` stores `standbymode`.
 6. That turning monitoring off keeps the collected data.
+
+## 13. Scheduled tasks (`/system/cron`)
+
+```
+ [calendar] Scheduled tasks (i)                                   [schedule ─ runs ─ NAS]
+ ✓ 4 scheduled tasks   3 on
+ 3 run as root, with full rights over the NAS.
+ [+ Add a scheduled task]
+ Every day at 3:00 AM (NAS time)                                       as root   ✓ On   >
+ /srv/scripts/backup-photos.sh --quiet
+ backup
+```
+
+- **The list**: `Cron.getList` with the user-defined kind only (power jobs belong to Power). Each row
+  says when the task runs in words, its command in monospace (cut at the row's end), its tags, the
+  account and on or off. The whole row opens the task. Empty: "No scheduled tasks yet" and "Add a
+  scheduled task".
+- **Add and edit**: `/system/cron/add` and `/system/cron/$uuid` (the UUID only, checked against the
+  pattern; a value that fails it calls nothing). Settings rows, one save bar and the question before
+  leaving: on or off; when it runs; the account it runs as (`UserMgmt.enumerateAllUsers`, root first,
+  then people, then system accounts); the command (one line, monospace); mail the output; tags (the
+  classic interface's comment). `Cron.get` also answers for power jobs: any task that is not of the
+  user-defined kind reads as "This scheduled task no longer exists". An edit reads the task just before
+  the write and replaces only what changed. Every save goes to the pending band; a save that leaves a
+  command running as root says so in the bar.
+- **When it runs**: the frequency first (at times I choose, cron's own hourly to yearly, at every
+  restart). For times I choose, each part (minute, hour, day of the month, month, weekday) is every,
+  every N (minute, hour and day only, as OMV stores it) or set values on a grid. Under the parts, the
+  schedule in words, live, and the cron line in small type. A value set elsewhere that the grid cannot
+  show (a range) is shown as stored and kept until that part is changed.
+- **Run now…**: a confirmation that names the command and the account ("Runs `<command>` as root
+  now"); for root, "run" is typed. Then `Cron.execute` as a task, its output streamed into a log under
+  the button; the end says the command finished, or its exit code, and the output stays until
+  Dismiss. While cron has pending changes OMV refuses to run a task, so a line replaces the button:
+  "Apply the pending changes before you run this task." `Cron.execute` is not called then. With unsaved
+  changes on the page the button waits for the save.
+- **Delete task…**: typed confirmation with the first tag, or the program's name when there is none.
+  It says the task stops running once the change is applied and its schedule, account, tags and mail
+  setting go; the command and any script it uses on the NAS stay. `Cron.delete` goes to the band.
+- **Contract**: `Cron.set` takes the user-defined kind only, a command of one line (OMV writes it into a
+  script line by line) and anchored schedule patterns, tighter than OMV's. `Cron.execute` is marked
+  destructive (data): it runs any command as the task's account.

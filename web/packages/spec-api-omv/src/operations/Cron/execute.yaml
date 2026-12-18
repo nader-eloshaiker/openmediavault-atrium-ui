@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: cronExecute
+  tags:
+    - Cron
+  summary: Run a scheduled task now
+  description: >-
+    Run a scheduled task's script now, as a background task, whether or not the task is on: its
+    command runs through sudo as the task's user (root included), and the task's output is what the
+    command prints. The script is the one written at the last apply, so OMV refuses while cron is
+    pending. A command that fails ends the task with its exit code. The command can change or
+    delete anything its user may. Changes no configuration.
+  x-omv-rpc:
+    service: Cron
+    method: execute
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-destructive: data
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/cronExecute.started.yaml
+            startedFailing:
+              $ref: ../../examples/cronExecute.startedFailing.yaml
+    "500":
+      description: >-
+        OMV refused because the pending changes have not been applied.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            pending:
+              $ref: ../../examples/cronExecute.pending.yaml

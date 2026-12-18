@@ -8965,6 +8965,248 @@
       },
       "classicLink": "Plugins in the classic interface"
     },
+    "cron": {
+      "title": "Scheduled tasks",
+      "about": "A scheduled task runs a command on the NAS at set times, or each time it starts, as the account you choose. openmediavault writes the tasks into cron's table when you apply the changes.",
+      "loading": "Reading the scheduled tasks…",
+      "loadFailed": "Cannot read the scheduled tasks.",
+      "classicLink": "Open Scheduled tasks in the classic interface",
+      "add": "Add a scheduled task",
+      "addTitle": "Add a scheduled task",
+      "list": "Scheduled tasks",
+      "task": "Scheduled task",
+      "answer": {
+        "none": "No scheduled tasks",
+        "count_one": "{{count}} scheduled task",
+        "count_other": "{{count}} scheduled tasks",
+        "on_one": "{{count}} on",
+        "on_other": "{{count}} on",
+        "asRoot_one": "{{count}} runs as root, with full rights over the NAS.",
+        "asRoot_other": "{{count}} run as root, with full rights over the NAS."
+      },
+      "picture": {
+        "schedule": "Schedule",
+        "nas": "NAS",
+        "runs": "Runs",
+        "off": "Off",
+        "labelOn": "{{nas}} runs commands on their schedules.",
+        "labelOff": "{{nas}} has no scheduled task turned on."
+      },
+      "empty": {
+        "title": "No scheduled tasks yet",
+        "text": "Add a task to run a command on the NAS at set times, such as a script that cleans up or backs up."
+      },
+      "row": {
+        "as": "as {{user}}",
+        "on": "On",
+        "off": "Off"
+      },
+      "gone": {
+        "title": "This scheduled task no longer exists",
+        "text": "It was deleted, or the address does not name a scheduled task.",
+        "back": "Show the scheduled tasks"
+      },
+      "job": {
+        "loading": "Reading the scheduled task…",
+        "loadFailed": "Cannot read this scheduled task.",
+        "form": "Settings of the scheduled task",
+        "answer": "{{when}}, as {{user}}"
+      },
+      "form": {
+        "enable": "On",
+        "enableAbout": "When off, the task keeps its settings and does not run on its schedule. You can still run it now.",
+        "frequency": "Runs",
+        "frequencyAbout": "Choose set times, or one of cron's own times. Cron's own times are fixed: every day means at midnight.",
+        "execution": {
+          "exactly": "At times I choose",
+          "hourly": "Every hour, on the hour",
+          "daily": "Every day at midnight",
+          "weekly": "Every Sunday at midnight",
+          "monthly": "On the 1st of each month at midnight",
+          "yearly": "On 1 January each year at midnight",
+          "reboot": "At every restart"
+        },
+        "part": {
+          "minute": {
+            "label": "Minute",
+            "every": "Every minute",
+            "step": "Every N minutes",
+            "at": "At set minutes",
+            "unit": "minutes",
+            "choose": "Minutes past the hour"
+          },
+          "hour": {
+            "label": "Hour",
+            "every": "Every hour",
+            "step": "Every N hours",
+            "at": "At set hours",
+            "unit": "hours",
+            "choose": "Hours of the day"
+          },
+          "day": {
+            "label": "Day of the month",
+            "every": "Every day",
+            "step": "Every N days",
+            "at": "On set days",
+            "unit": "days",
+            "choose": "Days of the month"
+          },
+          "month": {
+            "label": "Month",
+            "every": "Every month",
+            "at": "In set months",
+            "choose": "Months"
+          },
+          "weekday": {
+            "label": "Weekday",
+            "every": "Any weekday",
+            "at": "On set weekdays",
+            "choose": "Weekdays"
+          }
+        },
+        "every": "Every",
+        "kept": "Set elsewhere, and kept as it is until you change it here:",
+        "runs": "The schedule in words",
+        "cronLine": "Cron line:",
+        "user": "Runs as",
+        "userAbout": "The account the command runs as. Root can change anything on the NAS; an account with fewer rights can only change what it may.",
+        "rootWarn": "The command runs as root, with full rights over the NAS.",
+        "systemAccount": "(system account)",
+        "command": "Command",
+        "commandAbout": "One line, run by the shell (sh) in the account's login environment. Give the full path of a script or program.",
+        "mail": "Mail the output",
+        "mailAbout": "Mails what the command prints to the account it runs as. The NAS needs working mail settings (Notifications) for this.",
+        "tags": "Tags",
+        "tagsAbout": "Words that describe the task, separated by commas. The first tag names the task on this page.",
+        "tagsPlaceholder": "backup, photos"
+      },
+      "when": {
+        "reboot": "At every restart",
+        "shortcut": {
+          "hourly": "Every hour, on the hour",
+          "daily": "Every day at {{time}}",
+          "weekly": "Every {{weekday}} at {{time}}",
+          "monthly": "On day 1 of every month at {{time}}",
+          "yearly": "Every year on 1 {{month}} at {{time}}"
+        },
+        "lead": {
+          "every": "Every day",
+          "weekdays": "Every {{weekdays}}",
+          "days_one": "On day {{days}} of every month",
+          "days_other": "On days {{days}} of every month",
+          "daysInMonths_one": "On day {{days}}",
+          "daysInMonths_other": "On days {{days}}",
+          "daysOrWeekdays_one": "On day {{days}} of the month and every {{weekdays}}",
+          "daysOrWeekdays_other": "On days {{days}} of the month and every {{weekdays}}",
+          "everyNDays_one": "Every day",
+          "everyNDays_other": "Every {{count}} days",
+          "kept": "On day {{day}}, weekday {{weekday}}"
+        },
+        "trail": {
+          "weekdays": "on {{weekdays}}",
+          "days_one": "on day {{days}} of the month",
+          "days_other": "on days {{days}} of the month",
+          "daysOrWeekdays_one": "on day {{days}} of the month and on {{weekdays}}",
+          "daysOrWeekdays_other": "on days {{days}} of the month and on {{weekdays}}",
+          "everyNDays_one": "every day",
+          "everyNDays_other": "every {{count}} days",
+          "kept": "on day {{day}}, weekday {{weekday}}"
+        },
+        "atTimes": "{{days}} at {{times}}",
+        "withDays": "{{times}}, {{days}}",
+        "inMonths": "{{when}}, in {{months}}",
+        "everyMinute": "Every minute",
+        "everyNMinutes_one": "Every minute",
+        "everyNMinutes_other": "Every {{count}} minutes",
+        "hourly_one": "Every hour at {{minutes}} minutes past",
+        "hourly_other": "Every hour at {{minutes}} minutes past",
+        "everyNHours_one": "Every hour at {{minutes}} minutes past",
+        "everyNHours_other": "Every {{count}} hours at {{minutes}} minutes past",
+        "everyNHoursOnHour_one": "Every hour, on the hour",
+        "everyNHoursOnHour_other": "Every {{count}} hours, on the hour",
+        "between": "{{what}} from {{from}} to {{to}}",
+        "inHours": "{{what}} in the hours starting {{hours}}",
+        "keptTime": "At minute {{minute}} of hour {{hour}}"
+      },
+      "save": {
+        "step": "Save the scheduled task",
+        "stepAdd": "Add the scheduled task",
+        "add": "Add task",
+        "added": "Scheduled task added. It runs once you apply the pending changes.",
+        "enable": "turned on or off",
+        "schedule": "the schedule changed",
+        "username": "the account changed",
+        "command": "the command changed",
+        "sendemail": "mailing the output changed",
+        "comment": "the tags changed",
+        "rootCut": "After you apply, the command runs as root, with full rights over the NAS.",
+        "rootCommandCut": "After you apply, the new command runs as root, with full rights over the NAS."
+      },
+      "problem": {
+        "command": {
+          "empty": "Enter the command to run.",
+          "oneLine": "Enter the command on one line."
+        },
+        "username": {
+          "empty": "Choose the account the command runs as.",
+          "unknown": "This account does not exist on the NAS. Choose another."
+        },
+        "comment": {
+          "oneLine": "Enter the tags on one line.",
+          "tooLong": "Use at most {{max}} characters for the tags."
+        },
+        "part": {
+          "noValue": "{{part}}: choose at least one value.",
+          "badStep": "{{part}}: enter a whole number from 1 up to the highest value of this part.",
+          "kept": "{{part}}: this value was set elsewhere and cannot be saved here. Choose new values."
+        },
+        "unsendable": "This task has a value this page cannot save. Choose the schedule again, or change the task in the classic interface."
+      },
+      "run": {
+        "heading": "Run now",
+        "lead": "Runs the command once, now, as the task was last applied, whether the task is on or off. Its output shows here.",
+        "button": "Run now…",
+        "pending": "Apply the pending changes before you run this task. Until then the NAS still holds the task as it was.",
+        "unsaved": "Save your changes and apply them before you run the task.",
+        "title": "Run {{name}} now?",
+        "body": "Runs <command>{{command}}</command> as <user>{{user}}</user> now.",
+        "note": "The command can change or delete anything this account may.",
+        "rootNote": "As root, the command can change or delete anything on the NAS.",
+        "typePrompt": "Type {{word}} to confirm.",
+        "confirm": "Run now",
+        "cancel": "Cancel",
+        "task": "Running {{name}}",
+        "outputLabel": "Output of {{name}}",
+        "file": "scheduled-task.log",
+        "done": "The command finished.",
+        "exitCode": "The command failed with exit code {{code}}. Its output stays above.",
+        "failed": "The command did not run. Its output stays above.",
+        "stopped": "The run was stopped.",
+        "stop": "Stop",
+        "stopTitle": "Stop {{name}}?",
+        "stopBody": "The command stops where it is. What it changed so far stays changed.",
+        "stopConfirm": "Stop the command",
+        "again": "Run again…",
+        "dismiss": "Dismiss"
+      },
+      "delete": {
+        "heading": "Delete",
+        "lead": "Deleting the task stops it from running once you apply the change. The command and its files on the NAS stay.",
+        "button": "Delete task…",
+        "title": "Delete the scheduled task {{name}}?",
+        "text": "The task stops running once you apply the pending changes. Until then you can undo it in the pending changes.",
+        "goes": "What goes",
+        "goesTask": "The task: it no longer runs at its times.",
+        "goesSchedule": "Its schedule, account, tags and mail setting.",
+        "stays": "What stays",
+        "staysCommand": "The command itself, and any script or file it uses on the NAS.",
+        "typePrompt": "Type {{word}} to confirm.",
+        "confirm": "Delete task",
+        "cancel": "Cancel",
+        "failed": "The task was not deleted.",
+        "done": "Scheduled task {{name}} deleted. It stops once you apply the pending changes."
+      }
+    },
     "certificates": {
       "title": "Certificates",
       "about": "HTTPS certificates let browsers check that they are connected to this NAS. SSH keys let the NAS sign in to other computers, for example for an Rsync job. A new or deleted certificate or key reaches the system when you apply the changes.",

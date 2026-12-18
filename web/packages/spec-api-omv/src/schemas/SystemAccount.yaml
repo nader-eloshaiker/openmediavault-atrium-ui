@@ -1,0 +1,24 @@
+type: object
+description: >-
+  An account on the NAS with its basic details (UserMgmt.enumerateAllUsers). The interface shows
+  only the name, and whether it is a system account.
+required: [name]
+properties:
+  name:
+    type: string
+  uid:
+    type: integer
+  gid:
+    type: integer
+  comment:
+    type: string
+  dir:
+    type: string
+  shell:
+    type: string
+  groups:
+    type: array
+    items:
+      type: string
+  system:
+    type: boolean

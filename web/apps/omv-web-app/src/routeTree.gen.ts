@@ -61,6 +61,9 @@ import { Route as SignedInStorageSmartSetUpRouteImport } from './routes/_signedI
 import { Route as SignedInStorageSmartSettingsRouteImport } from './routes/_signedIn/storage/smart/settings'
 import { Route as SignedInStorageZfsIndexRouteImport } from './routes/_signedIn/storage/zfs/index'
 import { Route as SignedInStorageZfsCreateRouteImport } from './routes/_signedIn/storage/zfs/create'
+import { Route as SignedInSystemCronIndexRouteImport } from './routes/_signedIn/system/cron/index'
+import { Route as SignedInSystemCronUuidRouteImport } from './routes/_signedIn/system/cron/$uuid'
+import { Route as SignedInSystemCronAddRouteImport } from './routes/_signedIn/system/cron/add'
 import { Route as SignedInUsermgmtGroupsIndexRouteImport } from './routes/_signedIn/usermgmt/groups/index'
 import { Route as SignedInUsermgmtGroupsGroupRouteImport } from './routes/_signedIn/usermgmt/groups/$group'
 import { Route as SignedInUsermgmtGroupsAddRouteImport } from './routes/_signedIn/usermgmt/groups/add'
@@ -370,6 +373,21 @@ const SignedInStorageZfsCreateRoute =
     path: '/storage/zfs/create',
     getParentRoute: () => SignedInRoute,
   } as any)
+const SignedInSystemCronIndexRoute = SignedInSystemCronIndexRouteImport.update({
+  id: '/system/cron/',
+  path: '/system/cron/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInSystemCronUuidRoute = SignedInSystemCronUuidRouteImport.update({
+  id: '/system/cron/$uuid',
+  path: '/system/cron/$uuid',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInSystemCronAddRoute = SignedInSystemCronAddRouteImport.update({
+  id: '/system/cron/add',
+  path: '/system/cron/add',
+  getParentRoute: () => SignedInRoute,
+} as any)
 const SignedInUsermgmtGroupsIndexRoute =
   SignedInUsermgmtGroupsIndexRouteImport.update({
     id: '/usermgmt/groups/',
@@ -528,6 +546,8 @@ export interface FileRoutesByFullPath {
   '/storage/smart/set-up': typeof SignedInStorageSmartSetUpRoute
   '/storage/smart/settings': typeof SignedInStorageSmartSettingsRoute
   '/storage/zfs/create': typeof SignedInStorageZfsCreateRoute
+  '/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
+  '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
@@ -541,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/storage/shared-folders/': typeof SignedInStorageSharedFoldersIndexRoute
   '/storage/smart/': typeof SignedInStorageSmartIndexRoute
   '/storage/zfs/': typeof SignedInStorageZfsIndexRoute
+  '/system/cron/': typeof SignedInSystemCronIndexRoute
   '/usermgmt/groups/': typeof SignedInUsermgmtGroupsIndexRoute
   '/usermgmt/users/': typeof SignedInUsermgmtUsersIndexRoute
   '/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
@@ -600,6 +621,8 @@ export interface FileRoutesByTo {
   '/storage/smart/set-up': typeof SignedInStorageSmartSetUpRoute
   '/storage/smart/settings': typeof SignedInStorageSmartSettingsRoute
   '/storage/zfs/create': typeof SignedInStorageZfsCreateRoute
+  '/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
+  '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
@@ -613,6 +636,7 @@ export interface FileRoutesByTo {
   '/storage/shared-folders': typeof SignedInStorageSharedFoldersIndexRoute
   '/storage/smart': typeof SignedInStorageSmartIndexRoute
   '/storage/zfs': typeof SignedInStorageZfsIndexRoute
+  '/system/cron': typeof SignedInSystemCronIndexRoute
   '/usermgmt/groups': typeof SignedInUsermgmtGroupsIndexRoute
   '/usermgmt/users': typeof SignedInUsermgmtUsersIndexRoute
   '/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
@@ -674,6 +698,8 @@ export interface FileRoutesById {
   '/_signedIn/storage/smart/set-up': typeof SignedInStorageSmartSetUpRoute
   '/_signedIn/storage/smart/settings': typeof SignedInStorageSmartSettingsRoute
   '/_signedIn/storage/zfs/create': typeof SignedInStorageZfsCreateRoute
+  '/_signedIn/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
+  '/_signedIn/system/cron/add': typeof SignedInSystemCronAddRoute
   '/_signedIn/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/_signedIn/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/_signedIn/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
@@ -687,6 +713,7 @@ export interface FileRoutesById {
   '/_signedIn/storage/shared-folders/': typeof SignedInStorageSharedFoldersIndexRoute
   '/_signedIn/storage/smart/': typeof SignedInStorageSmartIndexRoute
   '/_signedIn/storage/zfs/': typeof SignedInStorageZfsIndexRoute
+  '/_signedIn/system/cron/': typeof SignedInSystemCronIndexRoute
   '/_signedIn/usermgmt/groups/': typeof SignedInUsermgmtGroupsIndexRoute
   '/_signedIn/usermgmt/users/': typeof SignedInUsermgmtUsersIndexRoute
   '/_signedIn/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
@@ -748,6 +775,8 @@ export interface FileRouteTypes {
     | '/storage/smart/set-up'
     | '/storage/smart/settings'
     | '/storage/zfs/create'
+    | '/system/cron/$uuid'
+    | '/system/cron/add'
     | '/usermgmt/groups/$group'
     | '/usermgmt/groups/add'
     | '/usermgmt/users/$name'
@@ -761,6 +790,7 @@ export interface FileRouteTypes {
     | '/storage/shared-folders/'
     | '/storage/smart/'
     | '/storage/zfs/'
+    | '/system/cron/'
     | '/usermgmt/groups/'
     | '/usermgmt/users/'
     | '/network/interfaces/add/bond'
@@ -820,6 +850,8 @@ export interface FileRouteTypes {
     | '/storage/smart/set-up'
     | '/storage/smart/settings'
     | '/storage/zfs/create'
+    | '/system/cron/$uuid'
+    | '/system/cron/add'
     | '/usermgmt/groups/$group'
     | '/usermgmt/groups/add'
     | '/usermgmt/users/$name'
@@ -833,6 +865,7 @@ export interface FileRouteTypes {
     | '/storage/shared-folders'
     | '/storage/smart'
     | '/storage/zfs'
+    | '/system/cron'
     | '/usermgmt/groups'
     | '/usermgmt/users'
     | '/network/interfaces/add/bond'
@@ -893,6 +926,8 @@ export interface FileRouteTypes {
     | '/_signedIn/storage/smart/set-up'
     | '/_signedIn/storage/smart/settings'
     | '/_signedIn/storage/zfs/create'
+    | '/_signedIn/system/cron/$uuid'
+    | '/_signedIn/system/cron/add'
     | '/_signedIn/usermgmt/groups/$group'
     | '/_signedIn/usermgmt/groups/add'
     | '/_signedIn/usermgmt/users/$name'
@@ -906,6 +941,7 @@ export interface FileRouteTypes {
     | '/_signedIn/storage/shared-folders/'
     | '/_signedIn/storage/smart/'
     | '/_signedIn/storage/zfs/'
+    | '/_signedIn/system/cron/'
     | '/_signedIn/usermgmt/groups/'
     | '/_signedIn/usermgmt/users/'
     | '/_signedIn/network/interfaces/add/bond'
@@ -1294,6 +1330,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInStorageZfsCreateRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/system/cron/': {
+      id: '/_signedIn/system/cron/'
+      path: '/system/cron'
+      fullPath: '/system/cron/'
+      preLoaderRoute: typeof SignedInSystemCronIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/cron/$uuid': {
+      id: '/_signedIn/system/cron/$uuid'
+      path: '/system/cron/$uuid'
+      fullPath: '/system/cron/$uuid'
+      preLoaderRoute: typeof SignedInSystemCronUuidRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/system/cron/add': {
+      id: '/_signedIn/system/cron/add'
+      path: '/system/cron/add'
+      fullPath: '/system/cron/add'
+      preLoaderRoute: typeof SignedInSystemCronAddRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signedIn/usermgmt/groups/': {
       id: '/_signedIn/usermgmt/groups/'
       path: '/usermgmt/groups'
@@ -1472,6 +1529,8 @@ interface SignedInRouteChildren {
   SignedInStorageSmartSetUpRoute: typeof SignedInStorageSmartSetUpRoute
   SignedInStorageSmartSettingsRoute: typeof SignedInStorageSmartSettingsRoute
   SignedInStorageZfsCreateRoute: typeof SignedInStorageZfsCreateRoute
+  SignedInSystemCronUuidRoute: typeof SignedInSystemCronUuidRoute
+  SignedInSystemCronAddRoute: typeof SignedInSystemCronAddRoute
   SignedInUsermgmtGroupsGroupRoute: typeof SignedInUsermgmtGroupsGroupRoute
   SignedInUsermgmtGroupsAddRoute: typeof SignedInUsermgmtGroupsAddRoute
   SignedInUsermgmtUsersNameRoute: typeof SignedInUsermgmtUsersNameRoute
@@ -1485,6 +1544,7 @@ interface SignedInRouteChildren {
   SignedInStorageSharedFoldersIndexRoute: typeof SignedInStorageSharedFoldersIndexRoute
   SignedInStorageSmartIndexRoute: typeof SignedInStorageSmartIndexRoute
   SignedInStorageZfsIndexRoute: typeof SignedInStorageZfsIndexRoute
+  SignedInSystemCronIndexRoute: typeof SignedInSystemCronIndexRoute
   SignedInUsermgmtGroupsIndexRoute: typeof SignedInUsermgmtGroupsIndexRoute
   SignedInUsermgmtUsersIndexRoute: typeof SignedInUsermgmtUsersIndexRoute
   SignedInNetworkInterfacesAddBondRoute: typeof SignedInNetworkInterfacesAddBondRoute
@@ -1546,6 +1606,8 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInStorageSmartSetUpRoute: SignedInStorageSmartSetUpRoute,
   SignedInStorageSmartSettingsRoute: SignedInStorageSmartSettingsRoute,
   SignedInStorageZfsCreateRoute: SignedInStorageZfsCreateRoute,
+  SignedInSystemCronUuidRoute: SignedInSystemCronUuidRoute,
+  SignedInSystemCronAddRoute: SignedInSystemCronAddRoute,
   SignedInUsermgmtGroupsGroupRoute: SignedInUsermgmtGroupsGroupRoute,
   SignedInUsermgmtGroupsAddRoute: SignedInUsermgmtGroupsAddRoute,
   SignedInUsermgmtUsersNameRoute: SignedInUsermgmtUsersNameRoute,
@@ -1560,6 +1622,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
     SignedInStorageSharedFoldersIndexRoute,
   SignedInStorageSmartIndexRoute: SignedInStorageSmartIndexRoute,
   SignedInStorageZfsIndexRoute: SignedInStorageZfsIndexRoute,
+  SignedInSystemCronIndexRoute: SignedInSystemCronIndexRoute,
   SignedInUsermgmtGroupsIndexRoute: SignedInUsermgmtGroupsIndexRoute,
   SignedInUsermgmtUsersIndexRoute: SignedInUsermgmtUsersIndexRoute,
   SignedInNetworkInterfacesAddBondRoute: SignedInNetworkInterfacesAddBondRoute,

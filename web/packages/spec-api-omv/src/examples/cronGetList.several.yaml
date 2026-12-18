@@ -1,0 +1,69 @@
+summary: "Read from source (OMV 8.6.1), not captured: a nightly backup as root, a sync every 15 minutes as alex, a clean-up that is off, and a command at every restart"
+x-omv-status: 200
+value:
+  total: 4
+  data:
+    - uuid: 00000000-0000-4000-8000-000000000051
+      enable: true
+      execution: exactly
+      sendemail: true
+      comment: "backup"
+      type: userdefined
+      minute: "0"
+      everynminute: false
+      hour: "3"
+      everynhour: false
+      month: "*"
+      dayofmonth: "*"
+      everyndayofmonth: false
+      dayofweek: "*"
+      username: root
+      command: "/srv/scripts/backup-photos.sh --quiet"
+    - uuid: 00000000-0000-4000-8000-000000000052
+      enable: true
+      execution: exactly
+      sendemail: false
+      comment: ""
+      type: userdefined
+      minute: "15"
+      everynminute: true
+      hour: "*"
+      everynhour: false
+      month: "*"
+      dayofmonth: "*"
+      everyndayofmonth: false
+      dayofweek: "*"
+      username: alex
+      command: "/home/alex/bin/sync-notes.sh"
+    - uuid: 00000000-0000-4000-8000-000000000053
+      enable: false
+      execution: weekly
+      sendemail: false
+      comment: "cleanup,disk space"
+      type: userdefined
+      minute: "0"
+      everynminute: false
+      hour: "0"
+      everynhour: false
+      month: "*"
+      dayofmonth: "*"
+      everyndayofmonth: false
+      dayofweek: "*"
+      username: root
+      command: "apt-get clean"
+    - uuid: 00000000-0000-4000-8000-000000000054
+      enable: true
+      execution: reboot
+      sendemail: false
+      comment: "hardware"
+      type: userdefined
+      minute: "0"
+      everynminute: false
+      hour: "0"
+      everynhour: false
+      month: "*"
+      dayofmonth: "*"
+      everyndayofmonth: false
+      dayofweek: "*"
+      username: root
+      command: "/usr/local/bin/fan-curve --apply"

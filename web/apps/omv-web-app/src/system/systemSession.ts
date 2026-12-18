@@ -38,6 +38,9 @@ export const EVENT_MODULES = [
   "syslog",
 ] as const;
 
+/** The module a scheduled task's save or deletion marks pending (read from source). */
+export const CRON_MODULES = ["cron"] as const;
+
 export interface SystemSessionState {
   /** This session saved the time settings, and no apply or undo has run since. */
   timeSaved: boolean;
@@ -73,6 +76,13 @@ export interface SystemSessionState {
   certificatesAdded: readonly string[];
   /** This session saved the mail settings or the events, and no apply or undo has run since. */
   notificationSaved: boolean;
+  /** This session saved or deleted a scheduled task, and no apply or undo has run since. */
+  cronSaved: boolean;
+  /**
+   * The task registry's id of this session's last run of each scheduled task, by the task's UUID, so
+   * its page shows the run when it is opened again. Never the handle (UI-5).
+   */
+  cronRuns: Readonly<Record<string, number>>;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
@@ -89,6 +99,8 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   certificatesSaved: false,
   certificatesAdded: [],
   notificationSaved: false,
+  cronSaved: false,
+  cronRuns: {},
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>
@@ -239,3 +251,32 @@ export const notificationPending = (
 ): boolean =>
   state.notificationSaved &&
   NOTIFICATION_MODULES.some((m) => pending.includes(m));
+
+const cronMarks = savedMarks.track(CRON_MODULES, () =>
+  systemSession.set((s) => (s.cronSaved ? { cronSaved: false } : {})),
+);
+
+/** A scheduled task was saved or deleted. */
+export const recordCronSaved = (): void => {
+  cronMarks.saved();
+  systemSession.set((s) => (s.cronSaved ? {} : { cronSaved: true }));
+};
+
+/** The pending mark beside the Scheduled tasks status. */
+export const cronPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean => state.cronSaved && CRON_MODULES.some((m) => pending.includes(m));
+
+/** A scheduled task was run now: its page shows the run while the registry keeps it. */
+export const recordCronRun = (uuid: string, taskId: number): void => {
+  systemSession.set((s) => ({ cronRuns: { ...s.cronRuns, [uuid]: taskId } }));
+};
+
+/** The run's result was put away. */
+export const forgetCronRun = (uuid: string): void => {
+  systemSession.set((s) => {
+    const { [uuid]: _gone, ...rest } = s.cronRuns;
+    return { cronRuns: rest };
+  });
+};

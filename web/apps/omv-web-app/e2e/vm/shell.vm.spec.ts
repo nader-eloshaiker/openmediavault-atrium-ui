@@ -27,8 +27,9 @@ const ACCOUNT = new RegExp(`^${copy.user.menu.split("{{name}}")[0] ?? ""}`);
 const ADMIN_GROUPS = Object.values(copy.nav.groups);
 const USER_GROUPS = [copy.nav.groups.account];
 const SSH = copy.nav.items.services.ssh;
-// A page only the classic interface has (SSH is built here since Phase 3).
-const CLASSIC_ONLY = copy.nav.items.system.cron;
+// A page only the classic interface has (SSH is built here since Phase 3, Scheduled tasks since
+// the System slice).
+const CLASSIC_ONLY = copy.nav.items.diagnostics["performance-statistics"];
 
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: copy.app.navigation });
@@ -142,7 +143,7 @@ async function expectClassicOnlyPage(page: Page) {
     page.getByRole("link", {
       name: `${copy.classicOnly.link.replace("{{page}}", CLASSIC_ONLY)} ${copy.app.newTab}`,
     }),
-  ).toHaveAttribute("href", "/#/system/cron");
+  ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
 }
 
 /** Sign in with a second factor; nothing may be called between login and verify (A10). */

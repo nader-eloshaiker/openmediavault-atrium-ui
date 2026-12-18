@@ -1,0 +1,24 @@
+summary: "Read from source (OMV 8.6.1), not captured: the nightly backup, each schedule field as a list"
+x-omv-status: 200
+value:
+  uuid: 00000000-0000-4000-8000-000000000051
+  enable: true
+  execution: exactly
+  sendemail: true
+  comment: backup
+  type: userdefined
+  minute:
+    - "0"
+  everynminute: false
+  hour:
+    - "3"
+  everynhour: false
+  month:
+    - "*"
+  dayofmonth:
+    - "*"
+  everyndayofmonth: false
+  dayofweek:
+    - "*"
+  username: root
+  command: /srv/scripts/backup-photos.sh --quiet

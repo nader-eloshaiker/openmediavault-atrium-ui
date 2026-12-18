@@ -1,0 +1,43 @@
+summary: "Read from source (OMV 8.6.1), not captured: root, two system accounts and two people"
+x-omv-status: 200
+value:
+  - name: root
+    uid: 0
+    gid: 0
+    comment: root
+    dir: /root
+    shell: /bin/bash
+    groups: [root]
+    system: true
+  - name: backup
+    uid: 34
+    gid: 34
+    comment: backup
+    dir: /var/backups
+    shell: /usr/sbin/nologin
+    groups: [backup]
+    system: true
+  - name: www-data
+    uid: 33
+    gid: 33
+    comment: www-data
+    dir: /var/www
+    shell: /usr/sbin/nologin
+    groups: [www-data]
+    system: true
+  - name: alex
+    uid: 1000
+    gid: 100
+    comment: Alex at home
+    dir: /home/alex
+    shell: /bin/bash
+    groups: [users]
+    system: false
+  - name: sam
+    uid: 1001
+    gid: 100
+    comment: ""
+    dir: /home/sam
+    shell: /usr/sbin/nologin
+    groups: [users]
+    system: false

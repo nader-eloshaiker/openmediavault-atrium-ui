@@ -13,6 +13,9 @@ import type {
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
   CertificateMgmtSetSshRequest,
+  CronGetListRequest,
+  CronJobStored,
+  CronSetRequest,
   EmailNotificationSetRequest,
   GetListRequest,
   NotificationEvent,
@@ -69,6 +72,8 @@ export const SYSTEM_DIRTY = {
   mail: ["postfix", "monit", "smartmontools"],
   // Notification.setList: the modules that listen to conf.system.notification.notification.
   events: ["apt", "apticron", "monit", "smartmontools", "syslog"],
+  // Cron.set and Cron.delete: cron listens to conf.system.cron.job.
+  cron: ["cron"],
 } as const satisfies Record<string, readonly (keyof typeof SYSTEM_MODULES)[]>;
 
 export interface SystemMockState {
@@ -106,6 +111,12 @@ export interface SystemMockState {
   events: NotificationEvent[];
   /** The next number of a newly saved event's UUID. */
   nextEvent: number;
+  /** The scheduled tasks (Cron), as stored (comma-separated fields). */
+  cronJobs: CronJobStored[];
+  /** The next number of a new task's UUID. */
+  nextCron: number;
+  /** The task each Cron.execute handle runs, by its handle: the output names it. */
+  cronRuns: Record<string, string>;
 }
 
 export interface AptMockState {
@@ -139,6 +150,8 @@ export function newSystemMockState(
     https?: boolean;
     notChecked?: boolean;
     mailConfigured?: boolean;
+    /** No scheduled task yet (cronNone). */
+    noCron?: boolean;
   } = {},
 ): SystemMockState {
   const { timezone, ntpenable, ntptimeservers, ntpclients } =
@@ -181,6 +194,14 @@ export function newSystemMockState(
       (event): NotificationEvent => ({ ...event }),
     ),
     nextEvent: 40,
+    cronJobs:
+      options.noCron === true
+        ? []
+        : CONTRACT_EXAMPLES.cronGetList.several.value.data.map((job) => ({
+            ...job,
+          })),
+    nextCron: 61,
+    cronRuns: {},
   };
 }
 
@@ -1114,6 +1135,185 @@ export function pluginTaskOutput(
       output: output.slice(from, end),
       pendingOutput: false,
       running,
+    },
+  };
+}
+
+// ---- Scheduled tasks (docs/design/redesign-system.md 13) --------------------------------------------
+
+/** Cron.getList: the user-defined tasks, paged as OMV pages them. */
+export function cronListAnswer(
+  state: SystemMockState,
+  params: CronGetListRequest | undefined,
+): FixedAnswer {
+  const start = params?.start ?? 0;
+  const limit = params?.limit;
+  const all = state.cronJobs;
+  const data =
+    limit === null || limit === undefined
+      ? all.slice(start)
+      : all.slice(start, start + limit);
+  return {
+    status: 200,
+    value: { total: all.length, data: data.map((job) => ({ ...job })) },
+  };
+}
+
+const asLists = (job: CronJobStored) => ({
+  ...job,
+  minute: listOf(job.minute),
+  hour: listOf(job.hour),
+  dayofmonth: listOf(job.dayofmonth),
+  month: listOf(job.month),
+  dayofweek: listOf(job.dayofweek),
+});
+
+/** Cron.get: one job with its schedule fields as lists; a power job too, as on OMV. */
+export function cronJobAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+): FixedAnswer {
+  const job =
+    state.cronJobs.find((j) => j.uuid === params.uuid) ??
+    state.powerJobs.find((j) => j.uuid === params.uuid);
+  if (job === undefined) {
+    return NO_JOB;
+  }
+  return {
+    status: 200,
+    value: asLists({
+      ...job,
+      username: job.username ?? "root",
+      command: job.command ?? "",
+      sendemail: job.sendemail ?? false,
+    }),
+  };
+}
+
+/** Cron.set: creates a task for the placeholder UUID, else replaces the stored one. */
+export function setCronAnswer(
+  state: SystemMockState,
+  params: CronSetRequest,
+): FixedAnswer {
+  const creating = params.uuid === NEW_UUID;
+  if (!creating && !state.cronJobs.some((j) => j.uuid === params.uuid)) {
+    return NO_JOB;
+  }
+  const uuid = creating
+    ? `00000000-0000-4000-8000-${String(state.nextCron++).padStart(12, "0")}`
+    : params.uuid;
+  const job: CronJobStored = {
+    uuid,
+    enable: params.enable,
+    execution: params.execution,
+    sendemail: params.sendemail,
+    comment: params.comment,
+    type: params.type,
+    minute: params.minute.join(","),
+    everynminute: params.everynminute,
+    hour: params.hour.join(","),
+    everynhour: params.everynhour,
+    month: params.month.join(","),
+    dayofmonth: params.dayofmonth.join(","),
+    everyndayofmonth: params.everyndayofmonth,
+    dayofweek: params.dayofweek.join(","),
+    username: params.username,
+    command: params.command,
+  };
+  state.cronJobs = creating
+    ? [...state.cronJobs, job]
+    : state.cronJobs.map((j) => (j.uuid === uuid ? job : j));
+  return { status: 200, value: { ...job } };
+}
+
+/** Cron.delete: removes the task and returns it. */
+export function deleteCronAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+): FixedAnswer {
+  const job = state.cronJobs.find((j) => j.uuid === params.uuid);
+  if (job === undefined) {
+    return NO_JOB;
+  }
+  state.cronJobs = state.cronJobs.filter((j) => j.uuid !== params.uuid);
+  return { status: 200, value: { ...job } };
+}
+
+/** The task whose command fails in the mock: the one at every restart (its fan controller is missing). */
+const FAILING_TASK = "00000000-0000-4000-8000-000000000054";
+const CRON_RUN = CONTRACT_EXAMPLES.cronExecute.started.value;
+const CRON_FAIL = CONTRACT_EXAMPLES.cronExecute.startedFailing.value;
+
+/**
+ * Cron.execute: OMV refuses while cron is pending (`pending`); else the task's handle. The task at
+ * every restart fails, any other finishes with the example's output.
+ */
+export function cronExecuteAnswer(
+  state: SystemMockState,
+  params: ObjectUuidRequest,
+  pending: boolean,
+): FixedAnswer {
+  if (pending) {
+    const { message, code } = CONTRACT_EXAMPLES.cronExecute.pending.value;
+    return { status: 500, message, code };
+  }
+  if (!state.cronJobs.some((j) => j.uuid === params.uuid)) {
+    return NO_JOB;
+  }
+  const handle = params.uuid === FAILING_TASK ? CRON_FAIL : CRON_RUN;
+  state.cronRuns[handle] = params.uuid;
+  return { status: 200, value: handle };
+}
+
+/** How many lines of a run's output each poll gives, so its output is seen to arrive. */
+const CRON_LINES_A_POLL = 2;
+
+/**
+ * Exec.getOutput for the Cron runs; undefined for any other handle. The output arrives a few lines a
+ * poll; a failing run gives its first line, then ends with OMV's failure, the exit code and the output.
+ */
+export function cronTaskOutput(params: unknown): FixedAnswer | undefined {
+  const { filename, pos } = (params ?? {}) as {
+    filename?: unknown;
+    pos?: unknown;
+  };
+  if (filename !== CRON_RUN && filename !== CRON_FAIL) {
+    return undefined;
+  }
+  const from = typeof pos === "number" && pos > 0 ? pos : 0;
+  if (filename === CRON_FAIL) {
+    const failure = CONTRACT_EXAMPLES.execGetOutput.cronRunFailed.value;
+    const first = "Reading the fan settings\n";
+    if (from < first.length) {
+      return {
+        status: 200,
+        value: {
+          filename,
+          pos: first.length,
+          output: first,
+          pendingOutput: false,
+          running: true,
+        },
+      };
+    }
+    return { status: 500, message: failure.message, code: failure.code };
+  }
+  const output = (
+    CONTRACT_EXAMPLES.execGetOutput.cronRunFinished.value as { output: string }
+  ).output;
+  let end = from;
+  for (let i = 0; i < CRON_LINES_A_POLL && end < output.length; i++) {
+    const next = output.indexOf("\n", end);
+    end = next === -1 ? output.length : next + 1;
+  }
+  return {
+    status: 200,
+    value: {
+      filename,
+      pos: end,
+      output: output.slice(from, end),
+      pendingOutput: false,
+      running: end < output.length,
     },
   };
 }

@@ -152,6 +152,7 @@ export { typedMatches } from "./components/type-to-confirm/typed-matches";
 export * from "./components/ui-provider/ui-provider";
 export type { UiWords } from "./components/ui-provider/ui-words";
 export * from "./components/used-by/used-by-panel";
+export * from "./components/values-choice/values-choice";
 // The hand-drawn charts the owner chose (journal 2026-11-26, "The charts are settled"): no Recharts.
 export * from "./components/disk-temperatures/disk-temperatures";
 export * from "./components/disk-temperatures/disk-temperatures-model";

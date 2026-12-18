@@ -1,0 +1,74 @@
+type: object
+description: >-
+  A cron job as stored (conf.system.cron.job): its schedule fields are comma-separated text ("*",
+  or numbers such as "0,30"). Cron.getList rows, and the replies of Cron.set and Cron.delete, have
+  this shape. The job runs on its schedule once the pending changes are applied.
+required:
+  [
+    uuid,
+    enable,
+    type,
+    execution,
+    minute,
+    everynminute,
+    hour,
+    everynhour,
+    dayofmonth,
+    everyndayofmonth,
+    month,
+    dayofweek,
+    username,
+    command,
+    sendemail,
+    comment,
+  ]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  enable:
+    type: boolean
+  type:
+    type: string
+    description: userdefined for a scheduled task. Open to other values.
+  execution:
+    type: string
+    description: >-
+      exactly (on the schedule in the fields below), or hourly, daily, weekly, monthly, yearly or
+      reboot (cron's own times; the fields below are then not used). Open to other values.
+  minute:
+    type: string
+    description: '"*", or minutes from "0" to "59", separated by commas.'
+  everynminute:
+    type: boolean
+    description: Whether the one minute value means "every N minutes".
+  hour:
+    type: string
+    description: '"*", or hours from "0" to "23", separated by commas.'
+  everynhour:
+    type: boolean
+    description: Whether the one hour value means "every N hours".
+  dayofmonth:
+    type: string
+    description: '"*", or days from "1" to "31", separated by commas.'
+  everyndayofmonth:
+    type: boolean
+    description: Whether the one day value means "every N days".
+  month:
+    type: string
+    description: '"*", or months from "1" (January) to "12", separated by commas.'
+  dayofweek:
+    type: string
+    description: '"*", or days from "1" (Monday) to "7" (Sunday), separated by commas.'
+  username:
+    type: string
+    description: The account the command runs as.
+  command:
+    type: string
+    description: The command, run by the shell.
+  sendemail:
+    type: boolean
+    description: Whether what the command prints is mailed to the account it runs as.
+  comment:
+    type: string
+    description: The tags, separated by commas; may be empty.

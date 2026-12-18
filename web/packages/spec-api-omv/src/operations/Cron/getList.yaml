@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: cronGetList
+  tags:
+    - Cron
+  summary: Scheduled tasks
+  description: >-
+    The scheduled tasks (cron jobs of the user-defined kind), paged and sorted by the backend; `limit`
+    null lists every one. Each task's schedule fields are comma-separated text. Changes nothing.
+  x-omv-rpc:
+    service: Cron
+    method: getList
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.cron.getlist
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CronGetListRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/CronJobList.yaml
+          examples:
+            several:
+              $ref: ../../examples/cronGetList.several.yaml
+            none:
+              $ref: ../../examples/cronGetList.none.yaml

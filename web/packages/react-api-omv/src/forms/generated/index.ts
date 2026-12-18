@@ -32,6 +32,11 @@ export {
   type CertificateMgmtSetSshFormValues,
 } from "./certificateMgmtSetSsh.ts";
 export {
+  CronDeleteRequestSchema,
+  type CronDeleteFormValues,
+} from "./cronDelete.ts";
+export { CronSetRequestSchema, type CronSetFormValues } from "./cronSet.ts";
+export {
   DiskMgmtSetHdParmRequestSchema,
   type DiskMgmtSetHdParmFormValues,
 } from "./diskMgmtSetHdParm.ts";

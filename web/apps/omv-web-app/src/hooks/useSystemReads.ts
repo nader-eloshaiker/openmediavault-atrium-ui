@@ -8,6 +8,8 @@ import {
   useAptGetSoftwareSettings,
   useAptGetUpdatesSettings,
   useCertificateMgmtGetList,
+  useCronGet,
+  useCronGetList,
   useEmailNotificationGet,
   useNotificationGetList,
   usePerfStatsGet,
@@ -18,9 +20,11 @@ import {
   useSystemGetCpuGovernors,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
+  useUserMgmtEnumerateAllUsers,
   type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import { useQuery } from "@tanstack/react-query";
+import { ALL_ACCOUNTS, ALL_CRON_JOBS } from "../system/cronModel.ts";
 import { ALL_PLUGINS } from "../system/pluginsModel.ts";
 import { ALL_POWER_JOBS } from "../system/powerModel.ts";
 
@@ -134,4 +138,24 @@ export const useNotificationEvents = (options: ReadOptions = {}) =>
 export const usePluginList = (options: ReadOptions = {}) =>
   usePluginGetList(ALL_PLUGINS, {
     query: { ...onOpen(options), retry: false },
+  });
+
+/** Every scheduled task (10), each as stored. */
+export const useCronJobs = (options: ReadOptions = {}) =>
+  useCronGetList(ALL_CRON_JOBS, { query: onOpen(options) });
+
+/**
+ * One scheduled task (10), by the UUID from the page's address, already checked against the UUID
+ * pattern; null makes no call (UI-4). OMV's own refusal of an unknown UUID is not tried again.
+ */
+export const useCronJob = (uuid: string | null, options: ReadOptions = {}) =>
+  useCronGet(
+    { uuid: uuid ?? "" },
+    { query: { ...onOpen(options), enabled: uuid !== null, retry: false } },
+  );
+
+/** Every account on the NAS, for "Runs as" (10). Read once a session; accounts change rarely. */
+export const useAllAccounts = () =>
+  useUserMgmtEnumerateAllUsers(ALL_ACCOUNTS, {
+    query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
   });

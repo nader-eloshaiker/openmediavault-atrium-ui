@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: cronSet
+  tags:
+    - Cron
+  summary: Save a scheduled task
+  description: >-
+    Create a scheduled task (with OMV's placeholder UUID) or change one. The command runs as the
+    chosen user, root included, on the schedule, once the pending changes are applied: until then the
+    NAS runs the task as it was. It marks cron dirty. Returns the stored task, its schedule fields as
+    comma-separated text.
+  x-omv-rpc:
+    service: Cron
+    method: set
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.cron.set
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/CronSetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/CronJobStored.yaml
+          examples:
+            created:
+              $ref: ../../examples/cronSet.created.yaml

@@ -6,6 +6,7 @@ import type {
   GetListRequest,
   HomeFolderSettings,
   RpcErrorDetail,
+  SystemAccountList,
   UserAccount,
   UserAccountList,
   UserByContext,
@@ -13,6 +14,7 @@ import type {
   UserGroup,
   UserGroupList,
   UserGroupSaved,
+  UserMgmtEnumerateRequest,
   UserMgmtGetUserListRequest,
   UserMgmtNameRequest,
   UserMgmtSetGroupRequest,
@@ -1473,6 +1475,197 @@ export const useUserMgmtSetSettings = <
     queryClient,
   );
 };
+/**
+ * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
+ * @summary Every account on the NAS
+ */
+export const userMgmtEnumerateAllUsers = (
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<SystemAccountList>(
+    {
+      url: `/rpc/UserMgmt/enumerateAllUsers`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: userMgmtEnumerateRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getUserMgmtEnumerateAllUsersQueryKey = (
+  userMgmtEnumerateRequest?: BodyType<UserMgmtEnumerateRequest>,
+) => {
+  return [
+    "POST",
+    `/rpc/UserMgmt/enumerateAllUsers`,
+    userMgmtEnumerateRequest,
+  ] as const;
+};
+
+export const getUserMgmtEnumerateAllUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getUserMgmtEnumerateAllUsersQueryKey(userMgmtEnumerateRequest);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>
+  > = ({ signal }) =>
+    userMgmtEnumerateAllUsers(userMgmtEnumerateRequest, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type UserMgmtEnumerateAllUsersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>
+>;
+export type UserMgmtEnumerateAllUsersQueryError = ErrorType<unknown>;
+
+/**
+ * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
+ * @summary Every account on the NAS
+ */
+export function useUserMgmtEnumerateAllUsers<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
+ * @summary Every account on the NAS
+ */
+export function useUserMgmtEnumerateAllUsers<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
+ * @summary Every account on the NAS
+ */
+export function useUserMgmtEnumerateAllUsers<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
+ * @summary Every account on the NAS
+ */
+export function useUserMgmtEnumerateAllUsers<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+  TError = ErrorType<unknown>,
+>(
+  userMgmtEnumerateRequest: BodyType<UserMgmtEnumerateRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getUserMgmtEnumerateAllUsersQueryOptions(
+    userMgmtEnumerateRequest,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 /**
  * The signed-in user's own account.
  * @summary My account

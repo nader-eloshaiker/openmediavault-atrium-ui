@@ -7,6 +7,7 @@ import { type Area, Icon } from "@atrium-ui/react-ui-components";
 import {
   Activity,
   AppWindow,
+  CalendarClock,
   ChartLine,
   Clock,
   Cpu,
@@ -67,6 +68,7 @@ export const PAGE_ICONS: Record<BuiltRoute, ReactElement> = {
   "/system/updatemgmt": <Package />,
   "/system/certificate": <FileBadge />,
   "/system/plugins": <Puzzle />,
+  "/system/cron": <CalendarClock />,
   "/network/proxy": <Waypoints />,
   "/network/firewall": <ShieldCheck />,
   "/services/ssh": <Icon name="service-ssh" size={24} />,

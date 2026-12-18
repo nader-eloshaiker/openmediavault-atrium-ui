@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: cronDelete
+  tags:
+    - Cron
+  summary: Delete a scheduled task
+  description: >-
+    Delete one cron job, by its UUID. The task stops running once the pending changes are applied; it
+    marks cron dirty, and discarding the pending changes brings it back. The command itself (a script
+    on the NAS, say) is not touched. Returns the deleted job.
+  x-omv-rpc:
+    service: Cron
+    method: delete
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/CronJobStored.yaml
+          examples:
+            deleted:
+              $ref: ../../examples/cronDelete.deleted.yaml

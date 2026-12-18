@@ -1,0 +1,19 @@
+summary: "Read from source (OMV 8.6.1), not captured: the clean-up, deleted"
+x-omv-status: 200
+value:
+  uuid: 00000000-0000-4000-8000-000000000053
+  enable: false
+  execution: weekly
+  sendemail: false
+  comment: cleanup,disk space
+  type: userdefined
+  minute: "0"
+  everynminute: false
+  hour: "0"
+  everynhour: false
+  month: "*"
+  dayofmonth: "*"
+  everyndayofmonth: false
+  dayofweek: "*"
+  username: root
+  command: apt-get clean

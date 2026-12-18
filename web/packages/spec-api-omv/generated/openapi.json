@@ -91,6 +91,9 @@
       "name": "PowerMgmt"
     },
     {
+      "name": "Cron"
+    },
+    {
       "name": "PerfStats"
     },
     {
@@ -607,6 +610,9 @@
                   },
                   "aptChangeLogFinished": {
                     "$ref": "#/components/examples/execGetOutput.aptChangeLogFinished"
+                  },
+                  "cronRunFinished": {
+                    "$ref": "#/components/examples/execGetOutput.cronRunFinished"
                   }
                 }
               }
@@ -652,6 +658,9 @@
                   },
                   "rsyncPushSshFailed": {
                     "$ref": "#/components/examples/execGetOutput.rsyncPushSshFailed"
+                  },
+                  "cronRunFailed": {
+                    "$ref": "#/components/examples/execGetOutput.cronRunFailed"
                   },
                   "emptyRecycleBinBinOffFailed": {
                     "$ref": "#/components/examples/execGetOutput.emptyRecycleBinBinOffFailed"
@@ -1709,6 +1718,51 @@
                   },
                   "turnedOff": {
                     "$ref": "#/components/examples/userMgmtSetSettings.turnedOff"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/UserMgmt/enumerateAllUsers": {
+      "post": {
+        "operationId": "userMgmtEnumerateAllUsers",
+        "tags": ["UserMgmt"],
+        "summary": "Every account on the NAS",
+        "description": "Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "UserMgmt",
+          "method": "enumerateAllUsers"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.usermgmt.enumerate",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserMgmtEnumerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemAccountList"
+                },
+                "examples": {
+                  "some": {
+                    "$ref": "#/components/examples/userMgmtEnumerateAllUsers.some"
                   }
                 }
               }
@@ -8692,6 +8746,262 @@
         }
       }
     },
+    "/rpc/Cron/getList": {
+      "post": {
+        "operationId": "cronGetList",
+        "tags": ["Cron"],
+        "summary": "Scheduled tasks",
+        "description": "The scheduled tasks (cron jobs of the user-defined kind), paged and sorted by the backend; `limit` null lists every one. Each task's schedule fields are comma-separated text. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Cron",
+          "method": "getList"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.cron.getlist",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CronGetListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CronJobList"
+                },
+                "examples": {
+                  "several": {
+                    "$ref": "#/components/examples/cronGetList.several"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/cronGetList.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Cron/get": {
+      "post": {
+        "operationId": "cronGet",
+        "tags": ["Cron"],
+        "summary": "A scheduled task",
+        "description": "One cron job, by its UUID, with each schedule field as a list, the shape Cron.set takes. OMV returns a job of any kind, a scheduled restart or shutdown too; the interface uses only a job of the user-defined kind. Fails when there is no such job. Read from the configuration only.",
+        "x-omv-rpc": {
+          "service": "Cron",
+          "method": "get"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CronJob"
+                },
+                "examples": {
+                  "backup": {
+                    "$ref": "#/components/examples/cronGet.backup"
+                  },
+                  "atRestart": {
+                    "$ref": "#/components/examples/cronGet.atRestart"
+                  },
+                  "powerJob": {
+                    "$ref": "#/components/examples/cronGet.powerJob"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Cron/set": {
+      "post": {
+        "operationId": "cronSet",
+        "tags": ["Cron"],
+        "summary": "Save a scheduled task",
+        "description": "Create a scheduled task (with OMV's placeholder UUID) or change one. The command runs as the chosen user, root included, on the schedule, once the pending changes are applied: until then the NAS runs the task as it was. It marks cron dirty. Returns the stored task, its schedule fields as comma-separated text.",
+        "x-omv-rpc": {
+          "service": "Cron",
+          "method": "set"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.cron.set",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CronSetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CronJobStored"
+                },
+                "examples": {
+                  "created": {
+                    "$ref": "#/components/examples/cronSet.created"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Cron/delete": {
+      "post": {
+        "operationId": "cronDelete",
+        "tags": ["Cron"],
+        "summary": "Delete a scheduled task",
+        "description": "Delete one cron job, by its UUID. The task stops running once the pending changes are applied; it marks cron dirty, and discarding the pending changes brings it back. The command itself (a script on the NAS, say) is not touched. Returns the deleted job.",
+        "x-omv-rpc": {
+          "service": "Cron",
+          "method": "delete"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CronJobStored"
+                },
+                "examples": {
+                  "deleted": {
+                    "$ref": "#/components/examples/cronDelete.deleted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Cron/execute": {
+      "post": {
+        "operationId": "cronExecute",
+        "tags": ["Cron"],
+        "summary": "Run a scheduled task now",
+        "description": "Run a scheduled task's script now, as a background task, whether or not the task is on: its command runs through sudo as the task's user (root included), and the task's output is what the command prints. The script is the one written at the last apply, so OMV refuses while cron is pending. A command that fails ends the task with its exit code. The command can change or delete anything its user may. Changes no configuration.",
+        "x-omv-rpc": {
+          "service": "Cron",
+          "method": "execute"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-destructive": "data",
+        "x-omv-source": {
+          "datamodel": "rpc.common.objectuuid",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectUuidRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/cronExecute.started"
+                  },
+                  "startedFailing": {
+                    "$ref": "#/components/examples/cronExecute.startedFailing"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "OMV refused because the pending changes have not been applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcErrorDetail"
+                },
+                "examples": {
+                  "pending": {
+                    "$ref": "#/components/examples/cronExecute.pending"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/rpc/System/getCpuGovernors": {
       "post": {
         "operationId": "systemGetCpuGovernors",
@@ -11167,6 +11477,59 @@
             "additionalProperties": false
           }
         ]
+      },
+      "UserMgmtEnumerateRequest": {
+        "type": "object",
+        "description": "The detail of each account (rpc.usermgmt.enumerate). Stricter than OMV: only the basic details, and the field is required (OMV defaults to basic).",
+        "required": ["detail"],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": ["basic"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SystemAccount": {
+        "type": "object",
+        "description": "An account on the NAS with its basic details (UserMgmt.enumerateAllUsers). The interface shows only the name, and whether it is a system account.",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "integer"
+          },
+          "gid": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "shell": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "system": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SystemAccountList": {
+        "type": "array",
+        "description": "Every account on the NAS, system accounts and root included, as OMV enumerates them.",
+        "items": {
+          "$ref": "#/components/schemas/SystemAccount"
+        }
       },
       "SmbSettings": {
         "type": "object",
@@ -19243,6 +19606,356 @@
         },
         "additionalProperties": false
       },
+      "CronGetListRequest": {
+        "type": "object",
+        "description": "Paging and sorting for the cron jobs (rpc.cron.getlist), and the kinds of job to list. Stricter than OMV: only the user-defined kind, the scheduled tasks; the power kinds are listed by PowerMgmt.getScheduleList.",
+        "required": ["start", "limit", "type"],
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0
+          },
+          "sortfield": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortdir": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["asc", "desc"]
+          },
+          "type": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "The kinds of job to list; the stock page sends this one.",
+            "items": {
+              "type": "string",
+              "enum": ["userdefined"]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CronJobStored": {
+        "type": "object",
+        "description": "A cron job as stored (conf.system.cron.job): its schedule fields are comma-separated text (\"*\", or numbers such as \"0,30\"). Cron.getList rows, and the replies of Cron.set and Cron.delete, have this shape. The job runs on its schedule once the pending changes are applied.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "username",
+          "command",
+          "sendemail",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "userdefined for a scheduled task. Open to other values."
+          },
+          "execution": {
+            "type": "string",
+            "description": "exactly (on the schedule in the fields below), or hourly, daily, weekly, monthly, yearly or reboot (cron's own times; the fields below are then not used). Open to other values."
+          },
+          "minute": {
+            "type": "string",
+            "description": "\"*\", or minutes from \"0\" to \"59\", separated by commas."
+          },
+          "everynminute": {
+            "type": "boolean",
+            "description": "Whether the one minute value means \"every N minutes\"."
+          },
+          "hour": {
+            "type": "string",
+            "description": "\"*\", or hours from \"0\" to \"23\", separated by commas."
+          },
+          "everynhour": {
+            "type": "boolean",
+            "description": "Whether the one hour value means \"every N hours\"."
+          },
+          "dayofmonth": {
+            "type": "string",
+            "description": "\"*\", or days from \"1\" to \"31\", separated by commas."
+          },
+          "everyndayofmonth": {
+            "type": "boolean",
+            "description": "Whether the one day value means \"every N days\"."
+          },
+          "month": {
+            "type": "string",
+            "description": "\"*\", or months from \"1\" (January) to \"12\", separated by commas."
+          },
+          "dayofweek": {
+            "type": "string",
+            "description": "\"*\", or days from \"1\" (Monday) to \"7\" (Sunday), separated by commas."
+          },
+          "username": {
+            "type": "string",
+            "description": "The account the command runs as."
+          },
+          "command": {
+            "type": "string",
+            "description": "The command, run by the shell."
+          },
+          "sendemail": {
+            "type": "boolean",
+            "description": "Whether what the command prints is mailed to the account it runs as."
+          },
+          "comment": {
+            "type": "string",
+            "description": "The tags, separated by commas; may be empty."
+          }
+        }
+      },
+      "CronJobList": {
+        "type": "object",
+        "description": "The scheduled tasks, paged and sorted by the backend.",
+        "required": ["total", "data"],
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CronJobStored"
+            }
+          }
+        }
+      },
+      "CronJob": {
+        "type": "object",
+        "description": "One cron job as Cron.get returns it: the stored job with each schedule field split into a list (\"0,30\" becomes [\"0\", \"30\"]), the shape Cron.set takes.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "username",
+          "command",
+          "sendemail",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-omv-format": "uuidv4"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "userdefined for a scheduled task; reboot, shutdown or standby for a power job."
+          },
+          "execution": {
+            "type": "string",
+            "description": "exactly, hourly, daily, weekly, monthly, yearly or reboot. Open to other values."
+          },
+          "minute": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everynminute": {
+            "type": "boolean"
+          },
+          "hour": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everynhour": {
+            "type": "boolean"
+          },
+          "dayofmonth": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everyndayofmonth": {
+            "type": "boolean"
+          },
+          "month": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dayofweek": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "username": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "sendemail": {
+            "type": "boolean"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "CronSetRequest": {
+        "type": "object",
+        "description": "A scheduled task (rpc.cron.set). Every field is required. Stricter than OMV: the kind is always userdefined (power jobs are saved through PowerMgmt), the schedule values are anchored to exactly what the stock form offers (\"*\" or an unpadded number; OMV's own patterns are not anchored), at least one value in each, the command is one line and not empty, and the tags are one line. With an execution other than exactly, the schedule fields are stored and not used.",
+        "required": [
+          "uuid",
+          "enable",
+          "type",
+          "execution",
+          "minute",
+          "everynminute",
+          "hour",
+          "everynhour",
+          "dayofmonth",
+          "everyndayofmonth",
+          "month",
+          "dayofweek",
+          "username",
+          "command",
+          "sendemail",
+          "comment"
+        ],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "enable": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["userdefined"]
+          },
+          "execution": {
+            "type": "string",
+            "enum": [
+              "exactly",
+              "hourly",
+              "daily",
+              "weekly",
+              "monthly",
+              "yearly",
+              "reboot"
+            ],
+            "description": "exactly runs on the fields below; the others run at cron's own times (hourly at minute 0, daily at 00:00, weekly on Sunday at 00:00, monthly on the 1st at 00:00, yearly on 1 January at 00:00, reboot each time the NAS starts)."
+          },
+          "minute": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[0-9]|[1-5][0-9])$"
+            },
+            "description": "\"*\", or minutes \"0\" to \"59\"."
+          },
+          "everynminute": {
+            "type": "boolean",
+            "description": "With one minute value, run every that many minutes."
+          },
+          "hour": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[0-9]|1[0-9]|2[0-3])$"
+            },
+            "description": "\"*\", or hours \"0\" to \"23\"."
+          },
+          "everynhour": {
+            "type": "boolean",
+            "description": "With one hour value, run every that many hours."
+          },
+          "dayofmonth": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-9]|[12][0-9]|3[01])$"
+            },
+            "description": "\"*\", or days \"1\" to \"31\"."
+          },
+          "everyndayofmonth": {
+            "type": "boolean",
+            "description": "With one day value, run every that many days."
+          },
+          "month": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-9]|1[0-2])$"
+            },
+            "description": "\"*\", or months \"1\" (January) to \"12\"."
+          },
+          "dayofweek": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:[*]|[1-7])$"
+            },
+            "description": "\"*\", or days \"1\" (Monday) to \"7\" (Sunday)."
+          },
+          "username": {
+            "$ref": "#/components/schemas/Username"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]*[^\\s][^\\r\\n]*$",
+            "description": "The command, one line, run by the shell as the user. OMV takes any text; a second line would break the script OMV writes from it."
+          },
+          "sendemail": {
+            "type": "boolean",
+            "description": "Mail what the command prints to the account it runs as."
+          },
+          "comment": {
+            "$ref": "#/components/schemas/OneLineComment"
+          }
+        },
+        "additionalProperties": false
+      },
       "SystemCpuGovernorList": {
         "type": "array",
         "description": "The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling (as in many virtual machines).",
@@ -20623,6 +21336,17 @@
           "running": false
         }
       },
+      "execGetOutput.cronRunFinished": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the last poll of the nightly backup run now",
+        "x-omv-status": 200,
+        "value": {
+          "filename": "/tmp/bgstatuscronrun0q7Lm2xKd",
+          "pos": 213,
+          "output": "Backing up Photos to /srv/dev-disk-by-uuid-00000000-0000-4000-8000-00000000000e/Backup/Photos\nChecking 1,284 files\nCopying 12 new files\nCopying 3 changed files\nRemoving 0 old copies\nBackup finished in 41 seconds.\n",
+          "pendingOutput": false,
+          "running": false
+        }
+      },
       "execGetOutput.applyFailed": {
         "summary": "Written by hand from the A6 observation (OMV 8.6.1): a failed apply makes getOutput itself fail with HTTP 500, and the message is the whole Salt log. This one is shortened, with documentation names only.",
         "x-omv-status": 500,
@@ -20709,6 +21433,14 @@
         "value": {
           "code": 0,
           "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; export SHELL=/bin/sh; sudo --shell --non-interactive -- /var/lib/openmediavault/cron.d/rsync-00000000-0000-4000-8000-000000000011 2>&1' with exit code '23': Please wait, syncing </srv/dev-disk-by-uuid-00000000-0000-4000-8000-00000000000e/Media/> to <alex@backup.example.org:/srv/dev-disk-by-uuid-00000000-0000-4000-8000-00000000000e/Copies/> ...\n\nCould not chdir to home directory /home/alex: No such file or directory\nsending incremental file list\nrsync: [generator] failed to set times on \"/srv/dev-disk-by-uuid-00000000-0000-4000-8000-00000000000e/Copies/.\": Operation not permitted (1)\n./\nmanual.txt\nnew.txt\none.txt\nreadme.txt\ntwo.txt\nInner/\nopen/\nsub/\nsub/three.txt\n\nsent 625 bytes  received 153 bytes  1,556.00 bytes/sec\ntotal size is 53  speedup is 0.07\nrsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1394) [sender=3.5.0]\n[ERROR] The synchronisation failed."
+        }
+      },
+      "execGetOutput.cronRunFailed": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a command that ends with exit code 1",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; export SHELL=/bin/sh; sudo --shell --non-interactive --user='root' -- /var/lib/openmediavault/cron.d/userdefined-00000000-0000-4000-8000-000000000054 2>&1' with exit code '1': Reading the fan settings\nfan-curve: no PWM controller found\n"
         }
       },
       "execGetOutput.emptyRecycleBinBinOffFailed": {
@@ -22157,6 +22889,62 @@
           "enable": false,
           "sharedfolderref": "00000000-0000-4000-8000-000000000003"
         }
+      },
+      "userMgmtEnumerateAllUsers.some": {
+        "summary": "Read from source (OMV 8.6.1), not captured: root, two system accounts and two people",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "name": "root",
+            "uid": 0,
+            "gid": 0,
+            "comment": "root",
+            "dir": "/root",
+            "shell": "/bin/bash",
+            "groups": ["root"],
+            "system": true
+          },
+          {
+            "name": "backup",
+            "uid": 34,
+            "gid": 34,
+            "comment": "backup",
+            "dir": "/var/backups",
+            "shell": "/usr/sbin/nologin",
+            "groups": ["backup"],
+            "system": true
+          },
+          {
+            "name": "www-data",
+            "uid": 33,
+            "gid": 33,
+            "comment": "www-data",
+            "dir": "/var/www",
+            "shell": "/usr/sbin/nologin",
+            "groups": ["www-data"],
+            "system": true
+          },
+          {
+            "name": "alex",
+            "uid": 1000,
+            "gid": 100,
+            "comment": "Alex at home",
+            "dir": "/home/alex",
+            "shell": "/bin/bash",
+            "groups": ["users"],
+            "system": false
+          },
+          {
+            "name": "sam",
+            "uid": 1001,
+            "gid": 100,
+            "comment": "",
+            "dir": "/home/sam",
+            "shell": "/usr/sbin/nologin",
+            "groups": ["users"],
+            "system": false
+          }
+        ]
       },
       "smbGetSettings.off": {
         "summary": "Captured from the test VM (OMV 8.6.1), scrubbed",
@@ -34058,6 +34846,223 @@
           "dayofweek": "7",
           "username": "root",
           "command": "systemctl reboot"
+        }
+      },
+      "cronGetList.several": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a nightly backup as root, a sync every 15 minutes as alex, a clean-up that is off, and a command at every restart",
+        "x-omv-status": 200,
+        "value": {
+          "total": 4,
+          "data": [
+            {
+              "uuid": "00000000-0000-4000-8000-000000000051",
+              "enable": true,
+              "execution": "exactly",
+              "sendemail": true,
+              "comment": "backup",
+              "type": "userdefined",
+              "minute": "0",
+              "everynminute": false,
+              "hour": "3",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "*",
+              "username": "root",
+              "command": "/srv/scripts/backup-photos.sh --quiet"
+            },
+            {
+              "uuid": "00000000-0000-4000-8000-000000000052",
+              "enable": true,
+              "execution": "exactly",
+              "sendemail": false,
+              "comment": "",
+              "type": "userdefined",
+              "minute": "15",
+              "everynminute": true,
+              "hour": "*",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "*",
+              "username": "alex",
+              "command": "/home/alex/bin/sync-notes.sh"
+            },
+            {
+              "uuid": "00000000-0000-4000-8000-000000000053",
+              "enable": false,
+              "execution": "weekly",
+              "sendemail": false,
+              "comment": "cleanup,disk space",
+              "type": "userdefined",
+              "minute": "0",
+              "everynminute": false,
+              "hour": "0",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "*",
+              "username": "root",
+              "command": "apt-get clean"
+            },
+            {
+              "uuid": "00000000-0000-4000-8000-000000000054",
+              "enable": true,
+              "execution": "reboot",
+              "sendemail": false,
+              "comment": "hardware",
+              "type": "userdefined",
+              "minute": "0",
+              "everynminute": false,
+              "hour": "0",
+              "everynhour": false,
+              "month": "*",
+              "dayofmonth": "*",
+              "everyndayofmonth": false,
+              "dayofweek": "*",
+              "username": "root",
+              "command": "/usr/local/bin/fan-curve --apply"
+            }
+          ]
+        }
+      },
+      "cronGetList.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured: no scheduled task",
+        "x-omv-status": 200,
+        "value": {
+          "total": 0,
+          "data": []
+        }
+      },
+      "cronGet.backup": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the nightly backup, each schedule field as a list",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000051",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": true,
+          "comment": "backup",
+          "type": "userdefined",
+          "minute": ["0"],
+          "everynminute": false,
+          "hour": ["3"],
+          "everynhour": false,
+          "month": ["*"],
+          "dayofmonth": ["*"],
+          "everyndayofmonth": false,
+          "dayofweek": ["*"],
+          "username": "root",
+          "command": "/srv/scripts/backup-photos.sh --quiet"
+        }
+      },
+      "cronGet.atRestart": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the command at every restart",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000054",
+          "enable": true,
+          "execution": "reboot",
+          "sendemail": false,
+          "comment": "hardware",
+          "type": "userdefined",
+          "minute": ["0"],
+          "everynminute": false,
+          "hour": ["0"],
+          "everynhour": false,
+          "month": ["*"],
+          "dayofmonth": ["*"],
+          "everyndayofmonth": false,
+          "dayofweek": ["*"],
+          "username": "root",
+          "command": "/usr/local/bin/fan-curve --apply"
+        }
+      },
+      "cronGet.powerJob": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a scheduled restart, which Cron.get returns too",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000021",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": false,
+          "comment": "Weekly restart",
+          "type": "reboot",
+          "minute": ["0"],
+          "everynminute": false,
+          "hour": ["3"],
+          "everynhour": false,
+          "month": ["*"],
+          "dayofmonth": ["*"],
+          "everyndayofmonth": false,
+          "dayofweek": ["7"],
+          "username": "root",
+          "command": "systemctl reboot"
+        }
+      },
+      "cronSet.created": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a new task, every Monday at 06:30 as alex",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000055",
+          "enable": true,
+          "execution": "exactly",
+          "sendemail": false,
+          "comment": "",
+          "type": "userdefined",
+          "minute": "30",
+          "everynminute": false,
+          "hour": "6",
+          "everynhour": false,
+          "month": "*",
+          "dayofmonth": "*",
+          "everyndayofmonth": false,
+          "dayofweek": "1",
+          "username": "alex",
+          "command": "/home/alex/bin/weekly-report.sh"
+        }
+      },
+      "cronDelete.deleted": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the clean-up, deleted",
+        "x-omv-status": 200,
+        "value": {
+          "uuid": "00000000-0000-4000-8000-000000000053",
+          "enable": false,
+          "execution": "weekly",
+          "sendemail": false,
+          "comment": "cleanup,disk space",
+          "type": "userdefined",
+          "minute": "0",
+          "everynminute": false,
+          "hour": "0",
+          "everynhour": false,
+          "month": "*",
+          "dayofmonth": "*",
+          "everyndayofmonth": false,
+          "dayofweek": "*",
+          "username": "root",
+          "command": "apt-get clean"
+        }
+      },
+      "cronExecute.started": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatuscronrun0q7Lm2xKd"
+      },
+      "cronExecute.startedFailing": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the handle of a task whose command fails",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatuscronfail4Hs9TyWv"
+      },
+      "cronExecute.pending": {
+        "summary": "Read from source (OMV 8.6.1), not captured",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Please apply the configuration changes first."
         }
       },
       "systemGetCpuGovernors.two": {

@@ -13,6 +13,8 @@ import type {
   CertificateMgmtCreateSshRequest,
   CertificateMgmtSetRequest,
   CertificateMgmtSetSshRequest,
+  CronGetListRequest,
+  CronSetRequest,
   EmailNotificationSetRequest,
   GetListRequest,
   NotificationSetListRequest,
@@ -121,7 +123,12 @@ import {
   certificateSetMarksWeb,
   createCertificateAnswer,
   createSshKeyAnswer,
+  cronExecuteAnswer,
+  cronJobAnswer,
+  cronListAnswer,
+  cronTaskOutput,
   deleteCertificateAnswer,
+  deleteCronAnswer,
   deletePowerJobAnswer,
   deleteSshKeyAnswer,
   eventsAnswer,
@@ -140,6 +147,7 @@ import {
   restartPhase,
   sendTestMailAnswer,
   setCertificateAnswer,
+  setCronAnswer,
   setEventsAnswer,
   setMailAnswer,
   setPerfStatsAnswer,
@@ -232,6 +240,8 @@ export const SCENARIOS = [
   "processesBusy",
   "serviceOutputs",
   "serviceOutputsEmpty",
+  "cronPending",
+  "cronNone",
   ...DISK_SCENARIOS,
   ...FS_SCENARIOS,
   ...RAID_SCENARIOS,
@@ -326,6 +336,8 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   processesBusy: "Processes: stopped, zombie, swap, long command",
   serviceOutputs: "Service details: SMB, NFS and SSH in use",
   serviceOutputsEmpty: "Service details: on, nothing to show",
+  cronPending: "Scheduled tasks: changes not applied",
+  cronNone: "Scheduled tasks: none yet",
   ...DISK_SCENARIO_LABELS,
   ...FS_SCENARIO_LABELS,
   ...RAID_SCENARIO_LABELS,
@@ -924,6 +936,8 @@ export interface MockSession {
   system?: SystemMockState;
   /** Which plugins are installed (systemScenarios.ts), in every story. */
   plugins?: PluginsMockState;
+  /** cronPending's pending cron was set once (a finished apply or undo then clears it). */
+  cronPendingSet?: boolean;
 }
 
 export const newMockSession = (
@@ -1243,6 +1257,7 @@ export function scenarioAnswers(
     https: name === "httpsOn",
     notChecked: name === "updatesNotChecked",
     mailConfigured: name === "alertsConfigured",
+    noCron: name === "cronNone",
   });
   const systemState = session.system;
   // The plugin index remembers what is installed in every story; openmediavault-md as the RAID probe.
@@ -1258,6 +1273,11 @@ export function scenarioAnswers(
       ...Object.fromEntries(modules.map((m) => [m, SYSTEM_MODULES[m]])),
     };
   };
+  // A scheduled task saved and not applied: cron pending from the start (cronPending), once.
+  if (name === "cronPending" && session.cronPendingSet !== true) {
+    session.cronPendingSet = true;
+    systemDirty(SYSTEM_DIRTY.cron);
+  }
   /** A network write outside the network stories: its example, with its modules pending. */
   const networkPending =
     <T extends string>(reply: T, modules: readonly NetworkModule[]) =>
@@ -1560,6 +1580,14 @@ export function scenarioAnswers(
           gate.status === 200
             ? networkTaskOutput(networkState, params)
             : undefined;
+        if (gate.status !== 200 || task !== undefined) {
+          return task ?? gate;
+        }
+      }
+      // The scheduled task runs (systemScenarios.ts), in every story.
+      {
+        const gate = guarded<never>({ status: 200 })();
+        const task = gate.status === 200 ? cronTaskOutput(params) : undefined;
         if (gate.status !== 200 || task !== undefined) {
           return task ?? gate;
         }
@@ -2265,6 +2293,36 @@ export function scenarioAnswers(
       systemDirty(SYSTEM_DIRTY.updates);
       return answer;
     }),
+    // Scheduled tasks (systemScenarios.ts): the tasks are remembered; a save or a deletion marks cron,
+    // and a run is refused while cron is pending, as on OMV.
+    cronGetList: sharesRead(({ params }) =>
+      cronListAnswer(systemState, params as CronGetListRequest),
+    ),
+    cronGet: sharesRead(({ params }) =>
+      cronJobAnswer(systemState, params as ObjectUuidRequest),
+    ),
+    cronSet: sharesRead(({ params }) => {
+      const answer = setCronAnswer(systemState, params as CronSetRequest);
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.cron);
+      }
+      return answer;
+    }),
+    cronDelete: sharesRead(({ params }) => {
+      const answer = deleteCronAnswer(systemState, params as ObjectUuidRequest);
+      if (answer.status === 200) {
+        systemDirty(SYSTEM_DIRTY.cron);
+      }
+      return answer;
+    }),
+    cronExecute: sharesRead(({ params }) =>
+      cronExecuteAnswer(
+        systemState,
+        params as ObjectUuidRequest,
+        "cron" in session.fsDirty,
+      ),
+    ),
+    userMgmtEnumerateAllUsers: guarded("some"),
     // Plugins (systemScenarios.ts): the index remembers what the install and removal tasks changed.
     pluginGetList: sharesRead(() => pluginListAnswer(pluginsState)),
     pluginInstall: sharesRead(({ params }) =>

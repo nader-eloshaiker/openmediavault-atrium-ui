@@ -38,6 +38,8 @@ const TRACE = "#0 mock trace for the browser test";
 const APPLY_HANDLE = CONTRACT_EXAMPLES.configApplyChangesBg.applied.value;
 /** The handle the contract's disk-health example returns. */
 const SMART_HANDLE = CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value;
+/** The handle the contract's scheduled-task run example returns. */
+const CRON_HANDLE = CONTRACT_EXAMPLES.cronExecute.started.value;
 
 /** The captured logs answer as captured; another stock log is empty, as smartd was on the VM. */
 const LOG_EXAMPLES: Readonly<
@@ -281,6 +283,9 @@ export class RpcMock {
         const { params } = body as { params?: { filename?: unknown } };
         if (params?.filename === SMART_HANDLE) {
           return exampleReply(operationId, "smartDevicesFinished");
+        }
+        if (params?.filename === CRON_HANDLE) {
+          return exampleReply(operationId, "cronRunFinished");
         }
         this.dirty = false;
         return exampleReply(

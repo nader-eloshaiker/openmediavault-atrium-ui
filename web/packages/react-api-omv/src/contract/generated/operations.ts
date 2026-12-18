@@ -308,6 +308,17 @@ export const OPERATIONS = {
       $ref: "HomeFolderSettings",
     },
   },
+  "/rpc/UserMgmt/enumerateAllUsers": {
+    operationId: "userMgmtEnumerateAllUsers",
+    service: "UserMgmt",
+    method: "enumerateAllUsers",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SystemAccountList",
+    },
+  },
   "/rpc/SMB/getSettings": {
     operationId: "smbGetSettings",
     service: "SMB",
@@ -1904,6 +1915,63 @@ export const OPERATIONS = {
       $ref: "PowerScheduledJobStored",
     },
   },
+  "/rpc/Cron/getList": {
+    operationId: "cronGetList",
+    service: "Cron",
+    method: "getList",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "CronJobList",
+    },
+  },
+  "/rpc/Cron/get": {
+    operationId: "cronGet",
+    service: "Cron",
+    method: "get",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "CronJob",
+    },
+  },
+  "/rpc/Cron/set": {
+    operationId: "cronSet",
+    service: "Cron",
+    method: "set",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "CronJobStored",
+    },
+  },
+  "/rpc/Cron/delete": {
+    operationId: "cronDelete",
+    service: "Cron",
+    method: "delete",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "CronJobStored",
+    },
+  },
+  "/rpc/Cron/execute": {
+    operationId: "cronExecute",
+    service: "Cron",
+    method: "execute",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    destructive: "data",
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
   "/rpc/System/getCpuGovernors": {
     operationId: "systemGetCpuGovernors",
     service: "System",
@@ -2523,6 +2591,178 @@ export const SCHEMAS: SchemaTable = {
         items: {
           $ref: "ConfiguredFilesystem",
         },
+      },
+    },
+  },
+  CronJob: {
+    type: "object",
+    required: [
+      "uuid",
+      "enable",
+      "type",
+      "execution",
+      "minute",
+      "everynminute",
+      "hour",
+      "everynhour",
+      "dayofmonth",
+      "everyndayofmonth",
+      "month",
+      "dayofweek",
+      "username",
+      "command",
+      "sendemail",
+      "comment",
+    ],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      enable: {
+        type: "boolean",
+      },
+      type: {
+        type: "string",
+      },
+      execution: {
+        type: "string",
+      },
+      minute: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everynminute: {
+        type: "boolean",
+      },
+      hour: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everynhour: {
+        type: "boolean",
+      },
+      dayofmonth: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      everyndayofmonth: {
+        type: "boolean",
+      },
+      month: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      dayofweek: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      username: {
+        type: "string",
+      },
+      command: {
+        type: "string",
+      },
+      sendemail: {
+        type: "boolean",
+      },
+      comment: {
+        type: "string",
+      },
+    },
+  },
+  CronJobList: {
+    type: "object",
+    required: ["total", "data"],
+    properties: {
+      total: {
+        type: "integer",
+      },
+      data: {
+        type: "array",
+        items: {
+          $ref: "CronJobStored",
+        },
+      },
+    },
+  },
+  CronJobStored: {
+    type: "object",
+    required: [
+      "uuid",
+      "enable",
+      "type",
+      "execution",
+      "minute",
+      "everynminute",
+      "hour",
+      "everynhour",
+      "dayofmonth",
+      "everyndayofmonth",
+      "month",
+      "dayofweek",
+      "username",
+      "command",
+      "sendemail",
+      "comment",
+    ],
+    properties: {
+      uuid: {
+        type: "string",
+      },
+      enable: {
+        type: "boolean",
+      },
+      type: {
+        type: "string",
+      },
+      execution: {
+        type: "string",
+      },
+      minute: {
+        type: "string",
+      },
+      everynminute: {
+        type: "boolean",
+      },
+      hour: {
+        type: "string",
+      },
+      everynhour: {
+        type: "boolean",
+      },
+      dayofmonth: {
+        type: "string",
+      },
+      everyndayofmonth: {
+        type: "boolean",
+      },
+      month: {
+        type: "string",
+      },
+      dayofweek: {
+        type: "string",
+      },
+      username: {
+        type: "string",
+      },
+      command: {
+        type: "string",
+      },
+      sendemail: {
+        type: "boolean",
+      },
+      comment: {
+        type: "string",
       },
     },
   },
@@ -6508,6 +6748,45 @@ export const SCHEMAS: SchemaTable = {
           },
         },
       },
+    },
+  },
+  SystemAccount: {
+    type: "object",
+    required: ["name"],
+    properties: {
+      name: {
+        type: "string",
+      },
+      uid: {
+        type: "integer",
+      },
+      gid: {
+        type: "integer",
+      },
+      comment: {
+        type: "string",
+      },
+      dir: {
+        type: "string",
+      },
+      shell: {
+        type: "string",
+      },
+      groups: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      system: {
+        type: "boolean",
+      },
+    },
+  },
+  SystemAccountList: {
+    type: "array",
+    items: {
+      $ref: "SystemAccount",
     },
   },
   SystemCpuGovernorList: {

@@ -266,3 +266,68 @@ test("Updates: the install asked about first, and the package sources saved at o
   await expect.poll(() => rpc.calls.includes("Apt.update"), LONG).toBe(true);
   expect(rpc.calls).not.toContain("Apt.upgrade");
 });
+
+test("Scheduled tasks: a task opened from the list, run as root with run typed, and its command saved", async ({
+  page,
+  rpc,
+}) => {
+  rpc.loginWith("authenticated");
+  await page.goto("/ui/system/cron");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/cron$/, LONG);
+  const cron = copy.system.cron;
+  await expect(
+    page.getByRole("heading", { level: 1, name: cron.title }),
+  ).toBeVisible(LONG);
+  const rows = page.getByRole("list", { name: cron.list });
+  await expect(rows.getByRole("listitem")).toHaveCount(4, LONG);
+  await expect(rows).toContainText("Every 15 minutes");
+  for (const write of ["Cron.set", "Cron.delete", "Cron.execute"]) {
+    expect(rpc.calls).not.toContain(write);
+  }
+
+  // The whole row opens the task.
+  await rows.getByRole("link", { name: /, backup$/ }).press("Enter");
+  await expect(page).toHaveURL(/\/ui\/system\/cron\/[0-9a-f-]{36}$/, LONG);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "backup" }),
+  ).toBeVisible(LONG);
+
+  // Run now asks first; as root, run must be typed.
+  await page.getByRole("button", { name: cron.run.button }).press("Enter");
+  const dialog = page.getByRole("alertdialog", { name: "Run backup now?" });
+  await expect(dialog).toContainText("/srv/scripts/backup-photos.sh --quiet");
+  const confirm = dialog.getByRole("button", {
+    name: cron.run.confirm,
+    exact: true,
+  });
+  await expect(confirm).toBeDisabled();
+  expect(rpc.calls).not.toContain("Cron.execute");
+  await dialog.getByRole("textbox").fill("run");
+  await confirm.press("Enter");
+  await expect(dialog).toBeHidden(LONG);
+  await expect(page.getByText("Backup finished in 41 seconds.")).toBeVisible(
+    LONG,
+  );
+  await expect(page.getByText(cron.run.done)).toBeVisible(LONG);
+  expect(rpc.calls).toContain("Cron.execute");
+
+  // An edit is read just before the write, then saved to the band.
+  const reads = rpc.calls.filter((c) => c === "Cron.get").length;
+  await page
+    .getByRole("textbox", { name: cron.form.command })
+    .fill("/srv/scripts/backup-photos.sh");
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await expect(bar).toContainText(cron.save.rootCommandCut);
+  await bar.getByRole("button", { name: "Save the change" }).press("Enter");
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
+  expect(rpc.calls).toContain("Cron.set");
+  expect(rpc.calls.filter((c) => c === "Cron.get").length).toBeGreaterThan(
+    reads,
+  );
+  expect(rpc.calls).not.toContain("Cron.delete");
+});
