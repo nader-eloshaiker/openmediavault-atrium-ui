@@ -80,6 +80,7 @@ export type BuiltRoute =
   | "/diagnostics/system-logs"
   | "/diagnostics/processes"
   | "/diagnostics/services"
+  | "/diagnostics/report"
   | "/usermgmt/users"
   | "/usermgmt/groups"
   | "/usermgmt/settings";
@@ -355,6 +356,7 @@ export const NAV_PAGES = [
     item: "report",
     labelKey: "nav.items.diagnostics.report",
     classic: "/#/diagnostics/report",
+    route: "/diagnostics/report",
     roles: ADMIN,
   },
   {

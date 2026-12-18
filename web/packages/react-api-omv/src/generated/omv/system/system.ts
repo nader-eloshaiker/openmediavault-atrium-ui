@@ -3,6 +3,7 @@
  * openmediavault-atrium-ui contract
  */
 import type {
+  DiagnosticReportText,
   RpcErrorDetail,
   StoredTimeSettings,
   SystemCpuGovernorList,
@@ -833,6 +834,172 @@ export function useSystemGetTopInfo<
     systemGetTopInfoRequest,
     options,
   );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
+ * @summary Diagnostic report
+ */
+export const systemGetDiagnosticReport = (
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<DiagnosticReportText>(
+    { url: `/rpc/System/getDiagnosticReport`, method: "POST", signal },
+    options,
+  );
+};
+
+export const getSystemGetDiagnosticReportQueryKey = () => {
+  return ["POST", `/rpc/System/getDiagnosticReport`] as const;
+};
+
+export const getSystemGetDiagnosticReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+  TError = ErrorType<RpcErrorDetail>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSystemGetDiagnosticReportQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>
+  > = ({ signal }) => systemGetDiagnosticReport(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SystemGetDiagnosticReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof systemGetDiagnosticReport>>
+>;
+export type SystemGetDiagnosticReportQueryError = ErrorType<RpcErrorDetail>;
+
+/**
+ * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
+ * @summary Diagnostic report
+ */
+export function useSystemGetDiagnosticReport<
+  TData = Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+  TError = ErrorType<RpcErrorDetail>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetDiagnosticReport>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
+ * @summary Diagnostic report
+ */
+export function useSystemGetDiagnosticReport<
+  TData = Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+  TError = ErrorType<RpcErrorDetail>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+          TError,
+          Awaited<ReturnType<typeof systemGetDiagnosticReport>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
+ * @summary Diagnostic report
+ */
+export function useSystemGetDiagnosticReport<
+  TData = Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+  TError = ErrorType<RpcErrorDetail>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
+ * @summary Diagnostic report
+ */
+export function useSystemGetDiagnosticReport<
+  TData = Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+  TError = ErrorType<RpcErrorDetail>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSystemGetDiagnosticReportQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

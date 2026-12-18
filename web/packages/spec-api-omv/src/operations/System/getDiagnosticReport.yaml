@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: systemGetDiagnosticReport
+  tags:
+    - System
+  summary: Diagnostic report
+  description: >-
+    The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and
+    answers when it ends, which can take many seconds; it is not a background task. Changes nothing.
+    It fails when one of the report's scripts fails.
+  x-omv-rpc:
+    service: System
+    method: getDiagnosticReport
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/DiagnosticReportText.yaml
+          examples:
+            report:
+              $ref: ../../examples/systemGetDiagnosticReport.report.yaml
+
+    "500":
+      description: >-
+        A script of the report failed (ExecException): the command line, its exit code and the
+        output so far.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            scriptFailed:
+              $ref: ../../examples/systemGetDiagnosticReport.scriptFailed.yaml

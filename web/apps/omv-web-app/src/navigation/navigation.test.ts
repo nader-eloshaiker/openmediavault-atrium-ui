@@ -216,6 +216,7 @@ describe("the table", () => {
       "/diagnostics/system-logs",
       "/diagnostics/processes",
       "/diagnostics/services",
+      "/diagnostics/report",
       "/account/settings",
     ]);
   });

@@ -8,6 +8,7 @@ import { setApparentPageLocation } from "../network/pageLocation.ts";
 import { useMockScenarioStore } from "../stores/useMockScenarioStore.ts";
 import { dashboardDelayHandlers } from "./dashboardScenarios.ts";
 import { networkPageAddress } from "./networkScenarios.ts";
+import { reportDelayHandlers } from "./reportScenarios.ts";
 import {
   newMockSession,
   scenarioAnswers,
@@ -33,6 +34,7 @@ export async function startMockWorker(): Promise<void> {
     ...dashboardDelayHandlers(scenario),
     ...sharesDelayHandlers(scenario),
     ...usersDelayHandlers(scenario),
+    ...reportDelayHandlers(),
     ...createRpcHandlers(scenarioAnswers(scenario, session)),
   );
   await worker.start({
