@@ -1,0 +1,10 @@
+type: object
+description: >-
+  The detail of each account (rpc.usermgmt.enumerate). Stricter than OMV: only the basic details,
+  and the field is required (OMV defaults to basic).
+required: [detail]
+properties:
+  detail:
+    type: string
+    enum: [basic]
+additionalProperties: false

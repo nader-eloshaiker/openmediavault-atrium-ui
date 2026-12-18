@@ -98,10 +98,10 @@ describe("the side navigation", () => {
       );
     }
     // A page still in the classic interface keeps its mark.
-    openGroup("System");
+    openGroup("Diagnostics");
     openGroup("Services");
     expect(
-      within(nav()).getByRole("link", { name: /^Scheduled tasks/ }),
+      within(nav()).getByRole("link", { name: /^Performance statistics/ }),
     ).toHaveTextContent("Classic");
     expect(
       within(nav()).getByRole("link", { name: "NFS" }),
@@ -132,21 +132,26 @@ describe("a page only the classic interface has", () => {
     const { user } = await shell();
     await findDashboard();
     const before = seenCalls.length;
-    openGroup("System");
+    openGroup("Diagnostics");
     await user.click(
-      within(nav()).getByRole("link", { name: /^Scheduled tasks/ }),
+      within(nav()).getByRole("link", { name: /^Performance statistics/ }),
     );
     const title = await screen.findByRole("heading", {
-      name: "Scheduled tasks",
+      name: "Performance statistics",
     });
     await waitFor(() => expect(title).toHaveFocus());
-    expect(document.title).toBe("Scheduled tasks – openmediavault");
-    expect(window.location.pathname).toBe("/ui/system/cron");
+    expect(document.title).toBe("Performance statistics – openmediavault");
+    expect(window.location.pathname).toBe(
+      "/ui/diagnostics/performance-statistics",
+    );
     // The classic interface routes by hash: its pages are at /#/<group>/<item>.
     const link = screen.getByRole("link", {
-      name: "Open Scheduled tasks in the classic interface (opens in a new tab)",
+      name: "Open Performance statistics in the classic interface (opens in a new tab)",
     });
-    expect(link).toHaveAttribute("href", "/#/system/cron");
+    expect(link).toHaveAttribute(
+      "href",
+      "/#/diagnostics/performance-statistics",
+    );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     // The drive-kind store may still be saving what the dashboard read before the jump; that is
@@ -237,7 +242,10 @@ describe("the RAID menu item (RAID design 0.10, D1)", () => {
 
 describe("loading a page", () => {
   it("sends no state-changing call (UI-4)", async () => {
-    await shell({ scenario: "pendingChanges", path: "/system/cron" });
+    await shell({
+      scenario: "pendingChanges",
+      path: "/diagnostics/performance-statistics",
+    });
     await screen.findByRole("region", { name: "Pending changes" });
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(callNames().filter((c) => !READS.has(c))).toEqual([]);
@@ -512,8 +520,10 @@ describe("the command palette and the jump keys (foundation 13)", () => {
       name: "Search pages and actions",
     });
     await waitFor(() => expect(input).toHaveFocus());
-    const cron = screen.getByRole("option", { name: /Scheduled tasks/ });
-    expect(cron).toHaveTextContent("System, classic interface");
+    const stats = screen.getByRole("option", {
+      name: /Performance statistics/,
+    });
+    expect(stats).toHaveTextContent("Diagnostics, classic interface");
     // The shortcut beside a page teaches it.
     expect(screen.getByRole("option", { name: /^Disks/ })).toHaveTextContent(
       "gd",

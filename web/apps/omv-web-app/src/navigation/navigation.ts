@@ -60,6 +60,7 @@ export type BuiltRoute =
   | "/system/updatemgmt"
   | "/system/certificate"
   | "/system/plugins"
+  | "/system/cron"
   | "/network/general"
   | "/network/interfaces"
   | "/network/proxy"
@@ -135,6 +136,7 @@ export const NAV_PAGES = [
     item: "cron",
     labelKey: "nav.items.system.cron",
     classic: "/#/system/cron",
+    route: "/system/cron",
     roles: ADMIN,
   },
   {
@@ -523,4 +525,5 @@ export const CLASSIC = {
   systemLogs: "/#/diagnostics/system-logs/logs",
   remoteLogging: "/#/diagnostics/system-logs/remote",
   plugins: "/#/system/plugins",
+  cron: "/#/system/cron",
 } as const satisfies Record<string, `/#/${string}`>;

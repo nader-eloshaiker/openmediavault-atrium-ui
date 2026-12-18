@@ -2,6 +2,7 @@ export * from "@atrium-ui/ts-api-omv";
 export * from "./omv/apt/apt.ts";
 export * from "./omv/certificate-mgmt/certificate-mgmt.ts";
 export * from "./omv/config/config.ts";
+export * from "./omv/cron/cron.ts";
 export * from "./omv/disk-mgmt/disk-mgmt.ts";
 export * from "./omv/email-notification/email-notification.ts";
 export * from "./omv/exec/exec.ts";

@@ -1,0 +1,69 @@
+type: object
+description: >-
+  One cron job as Cron.get returns it: the stored job with each schedule field split into a list
+  ("0,30" becomes ["0", "30"]), the shape Cron.set takes.
+required:
+  [
+    uuid,
+    enable,
+    type,
+    execution,
+    minute,
+    everynminute,
+    hour,
+    everynhour,
+    dayofmonth,
+    everyndayofmonth,
+    month,
+    dayofweek,
+    username,
+    command,
+    sendemail,
+    comment,
+  ]
+properties:
+  uuid:
+    type: string
+    x-omv-format: uuidv4
+  enable:
+    type: boolean
+  type:
+    type: string
+    description: userdefined for a scheduled task; reboot, shutdown or standby for a power job.
+  execution:
+    type: string
+    description: exactly, hourly, daily, weekly, monthly, yearly or reboot. Open to other values.
+  minute:
+    type: array
+    items:
+      type: string
+  everynminute:
+    type: boolean
+  hour:
+    type: array
+    items:
+      type: string
+  everynhour:
+    type: boolean
+  dayofmonth:
+    type: array
+    items:
+      type: string
+  everyndayofmonth:
+    type: boolean
+  month:
+    type: array
+    items:
+      type: string
+  dayofweek:
+    type: array
+    items:
+      type: string
+  username:
+    type: string
+  command:
+    type: string
+  sendemail:
+    type: boolean
+  comment:
+    type: string

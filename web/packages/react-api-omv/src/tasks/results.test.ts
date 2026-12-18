@@ -45,6 +45,7 @@ const FINISHES = {
   aptUpdateFinished: "aptUpdate",
   aptUpgradeFinished: "aptUpgrade",
   aptChangeLogFinished: "aptGetChangeLog",
+  cronRunFinished: "cronExecute",
 } as const satisfies Partial<Record<PollExample, string>>;
 
 /** Tasks with no result whose output is a log to show: the commands' text, never parsed. */
@@ -63,6 +64,7 @@ const LOG_OUTPUT: ReadonlySet<keyof typeof FINISHES> = new Set([
   "aptUpdateFinished",
   "aptUpgradeFinished",
   "aptChangeLogFinished",
+  "cronRunFinished",
 ]);
 
 // The table, widened to its declared shape so every entry may carry a task.

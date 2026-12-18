@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: cronGet
+  tags:
+    - Cron
+  summary: A scheduled task
+  description: >-
+    One cron job, by its UUID, with each schedule field as a list, the shape Cron.set takes. OMV
+    returns a job of any kind, a scheduled restart or shutdown too; the interface uses only a job of
+    the user-defined kind. Fails when there is no such job. Read from the configuration only.
+  x-omv-rpc:
+    service: Cron
+    method: get
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.common.objectuuid
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ObjectUuidRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/CronJob.yaml
+          examples:
+            backup:
+              $ref: ../../examples/cronGet.backup.yaml
+            atRestart:
+              $ref: ../../examples/cronGet.atRestart.yaml
+            powerJob:
+              $ref: ../../examples/cronGet.powerJob.yaml

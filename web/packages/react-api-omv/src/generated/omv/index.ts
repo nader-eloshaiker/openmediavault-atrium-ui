@@ -1,6 +1,7 @@
 export * from "./apt/apt.ts";
 export * from "./certificate-mgmt/certificate-mgmt.ts";
 export * from "./config/config.ts";
+export * from "./cron/cron.ts";
 export * from "./disk-mgmt/disk-mgmt.ts";
 export * from "./email-notification/email-notification.ts";
 export * from "./exec/exec.ts";

@@ -39,6 +39,7 @@ tags:
   - name: FsTab
   - name: Zfs
   - name: PowerMgmt
+  - name: Cron
   - name: PerfStats
   - name: Notification
   - name: Apt
@@ -98,6 +99,8 @@ paths:
     $ref: ./operations/UserMgmt/getSettings.yaml
   /rpc/UserMgmt/setSettings:
     $ref: ./operations/UserMgmt/setSettings.yaml
+  /rpc/UserMgmt/enumerateAllUsers:
+    $ref: ./operations/UserMgmt/enumerateAllUsers.yaml
   /rpc/SMB/getSettings:
     $ref: ./operations/SMB/getSettings.yaml
   /rpc/SMB/setSettings:
@@ -384,6 +387,16 @@ paths:
     $ref: ./operations/PowerMgmt/setScheduledJob.yaml
   /rpc/PowerMgmt/deleteScheduledJob:
     $ref: ./operations/PowerMgmt/deleteScheduledJob.yaml
+  /rpc/Cron/getList:
+    $ref: ./operations/Cron/getList.yaml
+  /rpc/Cron/get:
+    $ref: ./operations/Cron/get.yaml
+  /rpc/Cron/set:
+    $ref: ./operations/Cron/set.yaml
+  /rpc/Cron/delete:
+    $ref: ./operations/Cron/delete.yaml
+  /rpc/Cron/execute:
+    $ref: ./operations/Cron/execute.yaml
   /rpc/System/getCpuGovernors:
     $ref: ./operations/System/getCpuGovernors.yaml
   /rpc/System/reboot:

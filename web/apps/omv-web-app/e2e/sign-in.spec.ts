@@ -128,19 +128,18 @@ test("an administrator uses the shell: menus, a classic-only page, and applying 
   // A page only the classic interface has: a fixed link out, in the classic interface's hash form,
   // and no call.
   const before = rpc.calls.length;
-  await openNavGroup(page, "system");
+  const stats = copy.nav.items.diagnostics["performance-statistics"];
+  await openNavGroup(page, "diagnostics");
   await page
     .getByRole("navigation", { name: copy.app.navigation })
-    .getByRole("link", { name: new RegExp(`^${copy.nav.items.system.cron}`) })
+    .getByRole("link", { name: new RegExp(`^${stats}`) })
     .click();
-  await expect(
-    page.getByRole("heading", { name: copy.nav.items.system.cron }),
-  ).toBeFocused();
+  await expect(page.getByRole("heading", { name: stats })).toBeFocused();
   await expect(
     page.getByRole("link", {
-      name: `${copy.classicOnly.link.replace("{{page}}", copy.nav.items.system.cron)} ${copy.app.newTab}`,
+      name: `${copy.classicOnly.link.replace("{{page}}", stats)} ${copy.app.newTab}`,
     }),
-  ).toHaveAttribute("href", "/#/system/cron");
+  ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
   expect(
     rpc.calls.slice(before).filter((c) => c !== "System.getInformation"),
   ).toEqual([]);

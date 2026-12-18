@@ -1,0 +1,100 @@
+type: object
+description: >-
+  A scheduled task (rpc.cron.set). Every field is required. Stricter than OMV: the kind is always
+  userdefined (power jobs are saved through PowerMgmt), the schedule values are anchored to exactly
+  what the stock form offers ("*" or an unpadded number; OMV's own patterns are not anchored), at
+  least one value in each, the command is one line and not empty, and the tags are one line. With
+  an execution other than exactly, the schedule fields are stored and not used.
+required:
+  [
+    uuid,
+    enable,
+    type,
+    execution,
+    minute,
+    everynminute,
+    hour,
+    everynhour,
+    dayofmonth,
+    everyndayofmonth,
+    month,
+    dayofweek,
+    username,
+    command,
+    sendemail,
+    comment,
+  ]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  enable:
+    type: boolean
+  type:
+    type: string
+    enum: [userdefined]
+  execution:
+    type: string
+    enum: [exactly, hourly, daily, weekly, monthly, yearly, reboot]
+    description: >-
+      exactly runs on the fields below; the others run at cron's own times (hourly at minute 0,
+      daily at 00:00, weekly on Sunday at 00:00, monthly on the 1st at 00:00, yearly on 1 January at
+      00:00, reboot each time the NAS starts).
+  minute:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(?:[*]|[0-9]|[1-5][0-9])$"
+    description: '"*", or minutes "0" to "59".'
+  everynminute:
+    type: boolean
+    description: With one minute value, run every that many minutes.
+  hour:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(?:[*]|[0-9]|1[0-9]|2[0-3])$"
+    description: '"*", or hours "0" to "23".'
+  everynhour:
+    type: boolean
+    description: With one hour value, run every that many hours.
+  dayofmonth:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-9]|[12][0-9]|3[01])$"
+    description: '"*", or days "1" to "31".'
+  everyndayofmonth:
+    type: boolean
+    description: With one day value, run every that many days.
+  month:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-9]|1[0-2])$"
+    description: '"*", or months "1" (January) to "12".'
+  dayofweek:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: "^(?:[*]|[1-7])$"
+    description: '"*", or days "1" (Monday) to "7" (Sunday).'
+  username:
+    $ref: ./Username.yaml
+  command:
+    type: string
+    minLength: 1
+    pattern: '^[^\r\n]*[^\s][^\r\n]*$'
+    description: >-
+      The command, one line, run by the shell as the user. OMV takes any text; a second line would
+      break the script OMV writes from it.
+  sendemail:
+    type: boolean
+    description: Mail what the command prints to the account it runs as.
+  comment:
+    $ref: ./OneLineComment.yaml
+additionalProperties: false

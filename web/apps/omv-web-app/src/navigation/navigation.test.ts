@@ -191,6 +191,7 @@ describe("the table", () => {
       "/system/notification",
       "/system/powermgmt",
       "/system/monitoring",
+      "/system/cron",
       "/system/certificate",
       "/system/updatemgmt",
       "/system/plugins",
@@ -315,9 +316,13 @@ describe("the jump keys", () => {
 describe("isCurrentPage", () => {
   it("marks a built page by its routes and a classic-only page by its own address", () => {
     const disks = findNavPage("storage", "disks")!;
-    const cron = findNavPage("system", "cron")!;
+    const stats = findNavPage("diagnostics", "performance-statistics")!;
     expect(isCurrentPage("/storage/disks/sdb", disks)).toBe(true);
-    expect(isCurrentPage("/system/cron", cron)).toBe(true);
-    expect(isCurrentPage("/system/cron", disks)).toBe(false);
+    expect(isCurrentPage("/diagnostics/performance-statistics", stats)).toBe(
+      true,
+    );
+    expect(isCurrentPage("/diagnostics/performance-statistics", disks)).toBe(
+      false,
+    );
   });
 });

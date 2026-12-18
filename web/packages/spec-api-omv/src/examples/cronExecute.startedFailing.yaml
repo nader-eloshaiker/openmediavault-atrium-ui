@@ -1,0 +1,3 @@
+summary: "Read from source (OMV 8.6.1), not captured: the handle of a task whose command fails"
+x-omv-status: 200
+value: /tmp/bgstatuscronfail4Hs9TyWv
