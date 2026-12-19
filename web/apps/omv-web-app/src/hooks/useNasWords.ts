@@ -16,6 +16,7 @@ import type {
 import { useTranslation } from "react-i18next";
 import type { NasModelWords } from "../dashboard/nasModel.ts";
 import { useFormat } from "../format/useFormat.ts";
+import { levelKey } from "../raid/raidModel.ts";
 
 const NUMBER_WORDS = new Set(["2", "3", "4", "5", "6", "7", "8", "9", "10"]);
 
@@ -303,8 +304,22 @@ export function useNasWords() {
 
   const groupTitle = (g: DiskGroup): string => {
     switch (g.from) {
-      case "md":
-        return t("dashboard.temps.arrayTitle", { name: g.name ?? g.device });
+      case "md": {
+        // mdadm's own name for an array made here is its number ("nas:0" gives "0"), which says
+        // nothing beside the device: the device names it then ("md0, RAID 1").
+        const name =
+          g.name === null || /^\d+$/u.test(g.name) ? g.device : g.name;
+        const key = levelKey(g.level);
+        return t("dashboard.temps.arrayTitle", {
+          name,
+          level:
+            key === "other"
+              ? g.level
+              : key === "unknown"
+                ? t("dashboard.temps.raid")
+                : t(`raid.level.${key}`),
+        });
+      }
       case "zfs":
         return t("dashboard.temps.poolTitle", {
           name: g.name,

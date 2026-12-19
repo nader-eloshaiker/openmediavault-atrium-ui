@@ -450,7 +450,8 @@
         "unknown": "Disks of unknown kind"
       },
       "poolTitle": "{{name}}, ZFS pool ({{layout}})",
-      "arrayTitle": "{{name}}, RAID",
+      "arrayTitle": "{{name}}, {{level}}",
+      "raid": "RAID",
       "layout": {
         "single": "single disk",
         "stripe": "stripe",
@@ -2636,7 +2637,8 @@
       "connection": "Connection",
       "removable": "Removable (USB or hot-swap)",
       "builtIn": "Built in",
-      "kind": "Kind"
+      "kind": "Kind",
+      "kindUnknown": "Not known"
     },
     "names": {
       "show": "Show other names",
