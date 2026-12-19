@@ -6877,8 +6877,10 @@
       "jobFrom": "Copied by the rsync job",
       "jobTo": "Copied to by the rsync job"
     },
-    "openRsyncd": "Open the Rsync server that offers it as {{name}}",
+    "openRsyncd": "Offered to the Rsync server as {{name}}",
     "openJobLabel": "Open the rsync job {{job}}",
+    "openJobFrom": "Copied by the rsync job {{job}}",
+    "openJobTo": "Copied to by the rsync job {{job}}",
     "addOn": "Used by an add-on. See the classic interface."
   },
   "folderDelete": {
