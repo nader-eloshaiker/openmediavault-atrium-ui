@@ -109,12 +109,15 @@ export function spaceSegments(
     const mine = sorted.find((p) => p.name === highlight);
     const rest = sorted.filter((p) => p.name !== highlight);
     if (mine) {
+      // The colour it has on its pool's page, so one file system keeps one colour on both pages.
+      const place = sorted.indexOf(mine);
       out.push({
         key: `fs-${mine.name}`,
         kind: "fs",
         name: mine.name,
         used: mine.used,
-        series: 1,
+        series:
+          sorted.length > 4 && place >= 3 ? 4 : ((place + 1) as 1 | 2 | 3),
         limit: mine.limit ?? null,
         count: 1,
       });
