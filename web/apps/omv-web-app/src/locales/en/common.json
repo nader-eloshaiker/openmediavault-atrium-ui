@@ -6957,6 +6957,7 @@
       "deleted": "Deleted"
     },
     "lastRunUnknown": "Results of earlier runs are in the Rsync jobs log.",
+    "notRun": "Not run",
     "logLine": "This page cannot tell whether a job's last run worked. Each run's output is in the Rsync jobs log.",
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",

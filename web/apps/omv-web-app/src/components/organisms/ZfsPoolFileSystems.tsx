@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What a pool holds (redesign-zfs 3.3; phase 5 ZFS design 2.6): its space split by file system, then
 // its file systems and volumes as a table, each with its state (mounted, locked, not mounted, or no
-// folder), what it holds, the snapshot count once its page has counted them this session (the snapshot
-// list is not read here, 0.6), and how many shared folders use it; the pool's own folder last. "Add a
+// folder), what it holds, its snapshot count, and how many shared folders use it; the pool's own folder
+// last. The snapshot list is read once when the page opens, as a file system's page reads it (0.6: a
+// read that may touch the disks only on a page the reader opened, never polled); until it answers the
+// count this session's file-system pages saw stands, and a failed read says so in words. "Add a
 // file system" under it, in the accent while the pool holds none, unavailable with the reason when
 // refused. "What is a file system?" once, as a disclosure. A narrow table stacks: the name on top, each
 // other column a line under it after its word.
@@ -20,6 +22,7 @@ import {
   Identifier,
   PageSection,
   RowLink,
+  Skeleton,
   StatusLabel,
   Table,
   TableBody,
@@ -33,6 +36,7 @@ import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
 import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
+import { useZfsSnapshots } from "../../hooks/useZfsReads.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import {
@@ -42,6 +46,7 @@ import {
   isVolumeRow,
   onPool,
   sharesOn,
+  snapshotsOf,
   type PoolBlocker,
 } from "../../zfs/zfsModel.ts";
 import type { PoolSpace } from "../../zfs/zfsPages.ts";
@@ -75,8 +80,8 @@ export function FsName({ row }: { row: ZfsObject }) {
 }
 
 /**
- * A file system's state: a problem as its icon and word in its label ink with why beside it; OK as
- * the word alone in secondary text, since a healthy row needs no mark (style guide 10).
+ * A file system's state: its icon and word in its label ink, OK too (style guide 5.5); a problem with
+ * why beside it.
  */
 export function FsState({ row }: { row: ZfsObject }) {
   const { t } = useTranslation();
@@ -102,7 +107,11 @@ export function FsState({ row }: { row: ZfsObject }) {
       </span>
     );
   }
-  return <span className="text-muted-foreground">{t("health.ok")}</span>;
+  return (
+    <StatusLabel status="ok" className="whitespace-nowrap">
+      {t("health.ok")}
+    </StatusLabel>
+  );
 }
 
 export function ZfsPoolFileSystems({
@@ -126,7 +135,22 @@ export function ZfsPoolFileSystems({
   const page = useZfsPageWords();
   const reasonId = useId();
   const memory = useMemoryStore(zfsSession);
+  const snapshots = useZfsSnapshots();
   const [whatOpen, setWhatOpen] = useState(false);
+  const snapshotCount = (row: ZfsObject) => {
+    if (snapshots.data !== undefined) {
+      return String(snapshotsOf(snapshots.data.data, row.path).length);
+    }
+    const seen = memory.snapshotCounts[row.path];
+    if (seen !== undefined) {
+      return String(seen);
+    }
+    return snapshots.isError ? (
+      <span className="text-muted-foreground">{t("common.notAvailable")}</span>
+    ) : (
+      <Skeleton className="w-6" />
+    );
+  };
   const all = onPool(rows, pool);
   // The pool's own folder last (3.3): what is kept in file systems comes first.
   const list = [
@@ -178,7 +202,6 @@ export function ZfsPoolFileSystems({
         <TableBody>
           {list.map((row) => {
             const found = sharesOn(row, shares);
-            const count = memory.snapshotCounts[row.path];
             return (
               <TableRow key={row.path}>
                 <TableCell
@@ -218,7 +241,7 @@ export function ZfsPoolFileSystems({
                   label={t("zfsPool.fs.col.snapshots")}
                   className="tabular-nums"
                 >
-                  {count === undefined ? "" : String(count)}
+                  {snapshotCount(row)}
                 </TableCell>
                 <TableCell label={t("zfsPool.fs.col.shared")}>
                   {isVolumeRow(row)
