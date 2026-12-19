@@ -28,7 +28,7 @@ import {
   NewPasswordFields,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
@@ -328,7 +328,7 @@ export function AddPersonQuestions({
               setSuggested(true);
             }}
           >
-            <Sparkles aria-hidden="true" />
+            <KeyRound aria-hidden="true" />
             {t("addPersonForm.suggest")}
           </Button>
           {suggested ? (
