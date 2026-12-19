@@ -56,8 +56,11 @@ interface Retry {
 }
 
 interface UsedByPanelProps {
-  /** "Used by". */
-  title: React.ReactNode;
+  /**
+   * "Used by". Leave it out when a page section around the panel names it with its own heading (and
+   * section icon), so the heading is not said twice.
+   */
+  title?: React.ReactNode;
   /** The heading's level in the page outline. */
   headingLevel?: 2 | 3 | 4;
   referrers: readonly Referrer[];
@@ -152,7 +155,8 @@ function ReferrerWords({ referrer }: { referrer: Referrer }) {
 /**
  * Pattern G, "Used by" (UX audit 4.8): on a file system, shared folder, user or certificate, what
  * refers to it, so a delete, unmount or wipe that is unavailable says why. A state it could not read
- * is never shown as "nothing uses it".
+ * is never shown as "nothing uses it". It stands on the page ground like any other facts of the page
+ * (style guide 10 #7), never in a card.
  */
 function UsedByPanel({
   title,
@@ -180,17 +184,13 @@ function UsedByPanel({
     body = <RetryNotice notice={error} />;
   } else if (referrers.length > 0) {
     body = (
-      // The rows reach into the card's padding by their own, so the words line up with the title
-      // and the hover fill stands clear of them.
-      <List className="-mx-cell-x border-y-0">
+      // Rows on the page ground: the words line up with the heading and the sentences around them,
+      // and the hover fill reaches past them on both sides.
+      <List className="border-y-0">
         {referrers.map((referrer) => {
           const words = <ReferrerWords referrer={referrer} />;
           return (
-            <ListRow
-              key={referrer.id}
-              ground="surface"
-              className="[--row-radius:var(--radius-sm)]"
-            >
+            <ListRow key={referrer.id}>
               {referrer.open ? (
                 <RowLink
                   render={referrer.open.render}
@@ -227,14 +227,13 @@ function UsedByPanel({
     <section
       data-slot="used-by-panel"
       aria-busy={loading ? true : undefined}
-      className={cn(
-        "flex flex-col gap-3 rounded-card surface-raised p-card",
-        className,
-      )}
+      className={cn("flex flex-col gap-3", className)}
     >
-      <Heading className="text-base font-semibold text-foreground">
-        {title}
-      </Heading>
+      {title === undefined || title === null ? null : (
+        <Heading className="text-base font-semibold text-foreground">
+          {title}
+        </Heading>
+      )}
       <span role="status" className="sr-only">
         {loading?.label}
       </span>
