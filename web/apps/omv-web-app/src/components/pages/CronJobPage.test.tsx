@@ -169,7 +169,7 @@ describe("A scheduled task", () => {
       name: "Delete the scheduled task cleanup, disk space?",
     });
     expect(dialog).toHaveTextContent(
-      "Its schedule, account, tags and mail setting.",
+      "Its schedule, account, tags and email setting.",
     );
     expect(dialog).toHaveTextContent(
       "The command itself, and any script or file it uses on the NAS.",
