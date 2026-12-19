@@ -151,7 +151,7 @@ export function PersonGroupRows({
   const count = all.filter((g) => value.includes(g.name)).length;
 
   return (
-    <div className="flex max-w-[44rem] min-w-0 flex-col gap-pair">
+    <div className="flex max-w-3xl min-w-0 flex-col gap-pair">
       <p className="text-sm text-muted-foreground tabular-nums">
         {t("personGroups.count", { count, total: all.length })}
       </p>

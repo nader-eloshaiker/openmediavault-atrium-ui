@@ -1118,6 +1118,7 @@ function InterfaceFormBody({
         <IfaceCandidateSelect
           field="port"
           label={t("ifaceForm.port")}
+          labelHidden
           placeholder={t("ifaceForm.portPlaceholder")}
           candidates={candidates}
           value={draft.port}

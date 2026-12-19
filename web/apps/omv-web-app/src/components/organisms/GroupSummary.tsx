@@ -158,7 +158,7 @@ export function GroupAside({
 }) {
   return (
     <div
-      className={`flex w-full max-w-full min-w-0 justify-center ${layout === "column" ? "" : "lg:w-[31rem]"}`}
+      className={`flex w-full max-w-full min-w-0 justify-center ${layout === "column" ? "" : "lg:w-[27rem]"}`}
     >
       <GroupPicture
         {...picture}

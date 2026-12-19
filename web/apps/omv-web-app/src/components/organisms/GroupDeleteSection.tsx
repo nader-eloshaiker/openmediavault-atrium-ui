@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Delete, last on a group's page (redesign-users 6.4, 3.9; phase 5 users design 11.1, 11.2; 0.10; P10,
-// P16): one row, as a shared folder's ways to go: the bin on its plate, "Delete family", users 11's
+// P16): one row under the heading and its bin (no second bin on the row): "Delete family", users 11's
 // sentence, and one neutral button, "Delete…" (heard as "Delete family…"; the destructive form is only
 // on the dialog's confirm button),
 // unavailable (aria-disabled, still focusable) with its reason beside it when a read it rests on
@@ -13,7 +13,6 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   PageSection,
-  RowIcon,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import { Trash2 } from "lucide-react";
@@ -199,10 +198,8 @@ export function GroupDeleteSection({
       heading={t("group.page.delete.title")}
       icon={<Trash2 />}
     >
-      <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
-        <RowIcon size="lg">
-          <Trash2 />
-        </RowIcon>
+      {/* The bin is on the heading: the row has no second one (one icon per heading). */}
+      <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold text-foreground">
             {t("group.page.delete.row", { group: isolateName(name) })}
@@ -229,7 +226,7 @@ export function GroupDeleteSection({
             </div>
           ) : null}
         </div>
-        <div className="col-start-2 sm:col-start-3">
+        <div>
           <Button
             ref={openRef}
             variant="neutral"

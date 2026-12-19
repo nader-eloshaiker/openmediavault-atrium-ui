@@ -208,11 +208,9 @@ export function PersonPasswordSection({
   }
 
   return (
-    <PageSection id={id} heading={t("password.title")}>
+    <PageSection id={id} heading={t("password.title")} icon={<KeyRound />}>
       {self === "self" ? (
         <ActionRow
-          icon={<KeyRound aria-hidden="true" />}
-          title={t("password.title")}
           line={
             <>
               {t("password.self")}{" "}
@@ -224,8 +222,6 @@ export function PersonPasswordSection({
         />
       ) : (
         <ActionRow
-          icon={<KeyRound aria-hidden="true" />}
-          title={t("password.title")}
           line={t("personPage.password.line", { name: isolateName(name) })}
           action={
             <Button

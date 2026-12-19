@@ -420,7 +420,11 @@ describe("6: join a Wi-Fi network", () => {
 
   it("says when there is no free Wi-Fi hardware", async () => {
     await open("networkTwo", "wifi");
-    expect(await screen.findByText("No free Wi-Fi hardware.")).toBeVisible();
+    expect(
+      await screen.findByText(
+        "Every Wi-Fi device is set up, or the NAS has none.",
+      ),
+    ).toBeVisible();
   });
 });
 

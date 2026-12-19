@@ -57,6 +57,10 @@ describe("PortsPicture", () => {
     );
     expect(container.querySelectorAll('[data-part="cable"]')).toHaveLength(0);
     expect(screen.getByText("This browser")).toBeInTheDocument();
+    // Joined to the NAS, not to a port.
+    expect(
+      container.querySelectorAll('[data-part="browser-lead"]'),
+    ).toHaveLength(1);
   });
 
   it("draws a group as a bracket under its ports, with its name", () => {

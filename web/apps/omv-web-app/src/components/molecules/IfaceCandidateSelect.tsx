@@ -58,10 +58,16 @@ export function IfaceCandidateSelect({
   onBlur,
   error,
   disabled,
+  labelHidden = false,
 }: {
   /** The form's field, for focus after Save. */
   field: string;
   label: ReactNode;
+  /**
+   * Name the rows for assistive technology only: the section's heading above already says the same
+   * words ("Port" under "Port").
+   */
+  labelHidden?: boolean;
   /** Kept for the callers; choice rows need no placeholder. */
   placeholder?: string;
   candidates: readonly Candidate[];
@@ -85,7 +91,12 @@ export function IfaceCandidateSelect({
         }
       }}
     >
-      <span id={labelId} className="text-sm font-medium text-foreground">
+      <span
+        id={labelId}
+        className={
+          labelHidden ? "sr-only" : "text-sm font-medium text-foreground"
+        }
+      >
         {label}
       </span>
       <ChoiceCards<string>

@@ -142,9 +142,10 @@ function CopyRow({
       )}
       {...props}
     >
-      <RowSide side={from} />
-      {/* The arrow stays with the destination when the line wraps, so the second line reads "→ to". */}
+      {/* The arrow stays with the source when the line wraps: the first line reads "from →" and the
+          second starts with the destination, as a sentence wraps. A line never starts with the arrow. */}
       <span className="inline-flex min-w-0 items-center gap-2">
+        <RowSide side={from} />
         <svg
           aria-hidden="true"
           viewBox="0 0 44 12"
@@ -192,8 +193,8 @@ function CopyRow({
           {from.broken ? <RowCut cx={7.5} /> : null}
           {to.broken ? <RowCut cx={31} /> : null}
         </svg>
-        <RowSide side={to} />
       </span>
+      <RowSide side={to} />
     </div>
   );
 }

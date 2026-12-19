@@ -99,7 +99,7 @@ describe("adding a job (redesign-services 9)", () => {
     );
     expect(
       screen.getByText(
-        "So the job is saved for trial runs only. You see what it deletes first.",
+        "Files are lost for good if a folder or the direction is wrong.",
       ),
     ).toBeVisible();
     // The rail's summary follows the form: the direction with "from" and "to", and the deletion.

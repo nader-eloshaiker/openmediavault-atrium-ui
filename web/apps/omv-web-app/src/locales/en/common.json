@@ -6502,7 +6502,7 @@
       "reservedHere": "{{group}} is the address of “Add a group” here. Choose another name."
     },
     "q": {
-      "name": "Name",
+      "name": "Details",
       "who": "Members",
       "open": "Shared folders"
     },
@@ -7088,6 +7088,9 @@
       "close": "Close",
       "notChosen": "Not chosen yet"
     },
+    "more": {
+      "title": "Email and note"
+    },
     "save": {
       "word": {
         "from": "the source changed",
@@ -7149,9 +7152,8 @@
       "incomplete": "Choose both sides to see what the job does."
     },
     "replace": "A file in <src></src> replaces the file of the same name in <dest></dest> even when that file is newer.",
-    "deleteWarn1": "Every run deletes each file in <dest></dest> that is not in <src></src>. This starts with the first run.",
-    "deleteWarn2": "Those files are lost if the folder or direction is wrong. An rsync job keeps no earlier versions.",
-    "deleteWarn3": "So the job is saved for trial runs only. You see what it deletes first.",
+    "deleteAbout": "Every run deletes each file in <dest></dest> that is not in <src></src>. The job is saved for trial runs only, and a trial shows what it would delete.",
+    "deleteLoss": "Files are lost for good if a folder or the direction is wrong.",
     "placeholder": {
       "src": "the source",
       "dest": "the destination"
@@ -7671,7 +7673,7 @@
       "vlan": "VLAN",
       "bridge": "Bridge",
       "noPort": "Every port is set up.",
-      "noWifi": "No free Wi-Fi hardware.",
+      "noWifi": "Every Wi-Fi device is set up, or the NAS has none.",
       "noBond": "A bond needs a port with no settings.",
       "noVlan": "A VLAN needs an interface that is set up.",
       "noBridge": "A bridge needs an interface with no settings."
@@ -7778,7 +7780,7 @@
     "sshSome": "SSH: blocked for <who></who>.",
     "sshUnread": "SSH is not checked because the SSH settings cannot be read.",
     "otherScheme": "The address with <scheme></scheme> stops working; this page uses <current></current>.",
-    "none": "No rules. The NAS accepts all traffic.",
+    "none": "This list has no rules. The NAS accepts all traffic.",
     "tabs": "Rule lists",
     "tab": {
       "ipv4": "IPv4",
@@ -7851,7 +7853,7 @@
     "saveFailed": "The rules were not saved.",
     "rowLabel": "Rule {{n}}",
     "noRule": "No rule",
-    "empty": "No rules. Every computer that can reach the NAS can use all its services.",
+    "empty": "This list has no rules. Every computer that can reach the NAS can use all its services.",
     "loadFailed": "Cannot read the firewall rules.",
     "classicLink": "Firewall in the classic interface",
     "position": "Position {{n}}",
@@ -8260,7 +8262,7 @@
     "candidatesFailed": "Cannot read which ports are free.",
     "none": {
       "port": "Every port is set up.",
-      "wifi": "No free Wi-Fi hardware.",
+      "wifi": "Every Wi-Fi device is set up, or the NAS has none.",
       "bond": "A bond needs a port with no settings.",
       "vlan": "A VLAN needs an interface that is set up."
     },
@@ -8530,7 +8532,7 @@
     "q": {
       "who": "Details",
       "signIn": "Sign-in",
-      "open": "Shared folders",
+      "open": "Access",
       "change": "Permissions"
     },
     "who": {

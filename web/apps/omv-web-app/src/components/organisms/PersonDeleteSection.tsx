@@ -64,9 +64,12 @@ export function PersonDeleteSection({
     : deleteBlocker({ self, person, unread, running });
 
   return (
-    <PageSection id={id} heading={t("personPage.delete.title")}>
+    <PageSection
+      id={id}
+      heading={t("personPage.delete.title")}
+      icon={<Trash2 />}
+    >
       <ActionRow
-        icon={<Trash2 aria-hidden="true" />}
         title={t("personPage.delete.row", { name: isolateName(name) })}
         line={
           <Trans

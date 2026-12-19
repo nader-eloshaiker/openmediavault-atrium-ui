@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Remove its settings" on an interface's page (phase 5 network design 4.2 item 8, 10; 0.5, 0.8, D7,
-// P13): a card apart at the end, with one sentence and "Remove settings…", or the refusal's reason in
+// P13): a section apart at the end, after a rule, with one sentence and "Remove settings…", or the refusal's reason in
 // its place (10.1): this page's interface or one under it (with how to do it safely), or a VLAN that
 // runs on it (with a router link to the VLAN). The confirmation is the destructive form without typing
 // (nothing on a disk is lost, and Undo brings it back before apply), naming the interface and what is
@@ -9,13 +9,14 @@
 // the call (0.8); the write goes through useNetworkApi with the removal's class (for the band, 1.8).
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
+  AreaTile,
   Button,
-  Card,
   ConfirmDialog,
   IsolatedIdentifier,
   useToast,
   type NowAfterRow,
 } from "@atrium-ui/react-ui-components";
+import { Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
@@ -321,13 +322,19 @@ export function IfaceRemoveSection({
   };
 
   return (
-    <Card
-      render={<section aria-labelledby={headingId} />}
-      className="flex max-w-3xl flex-col gap-group p-4"
+    // On the page ground after a rule, as the other pages' delete sections (no card round it).
+    <section
+      aria-labelledby={headingId}
+      className="flex max-w-3xl flex-col gap-pair border-t border-border pt-6"
     >
-      <h2 id={headingId} className="text-section text-foreground">
-        {t("ifaceDelete.section")}
-      </h2>
+      <div className="flex min-w-0 items-center gap-2">
+        <AreaTile size="section">
+          <Trash2 />
+        </AreaTile>
+        <h2 id={headingId} className="text-section text-foreground">
+          {t("ifaceDelete.section")}
+        </h2>
+      </div>
       {refused?.class === "refused" ? (
         <RemovalRefusalText refusal={refused.refusal} />
       ) : (
@@ -394,6 +401,6 @@ export function IfaceRemoveSection({
           </ul>
         )}
       </ConfirmDialog>
-    </Card>
+    </section>
   );
 }

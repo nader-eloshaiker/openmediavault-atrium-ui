@@ -191,7 +191,7 @@ describe("3.2 item 4: Set up…", () => {
     expect(port).toHaveAttribute("aria-disabled", "true");
     expect(
       within(menu).getByRole("menuitem", { name: /Wi-Fi/u }),
-    ).toHaveTextContent("No free Wi-Fi hardware.");
+    ).toHaveTextContent("Every Wi-Fi device is set up, or the NAS has none.");
     expect(
       within(menu).getByRole("menuitem", { name: /^Bond/u }),
     ).toHaveTextContent("A bond needs a port with no settings.");

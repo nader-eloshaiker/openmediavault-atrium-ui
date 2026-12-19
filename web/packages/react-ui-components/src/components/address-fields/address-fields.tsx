@@ -263,7 +263,8 @@ function FamilyNote({ id, note }: { id: string; note?: React.ReactNode }) {
 }
 
 const fieldsetClass = "flex min-w-0 flex-col gap-4";
-const legendClass = "mb-3 text-section text-foreground";
+// A part of the section the caller heads ("Settings", "Addresses"): the level-3 look of PageSection.
+const legendClass = "mb-3 text-body font-semibold text-foreground";
 
 /**
  * How an interface gets its addresses (phase 5 network design 5.2): the IPv4, IPv6 and name-server

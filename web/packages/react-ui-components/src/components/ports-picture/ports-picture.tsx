@@ -227,17 +227,26 @@ function PortsPicture({
           </span>
         </span>
         {known ? null : (
-          // Not known which port this page uses: this browser stands apart, in a column of its own
-          // past the last port, with no cable.
+          // Not known which port this page uses: this browser stands in a column of its own past
+          // the last port. A dashed line joins it to the side of the NAS, not to a port: it reaches
+          // the NAS, by a way this page cannot see.
           <span
             aria-hidden="true"
             data-part="browser-apart"
-            className="row-start-1 flex flex-col items-center justify-center gap-0.5 self-center text-foreground opacity-85 [grid-column:var(--c)] [&_svg]:size-10 [&_svg]:[stroke-width:1.4]"
+            className="row-span-2 row-start-1 grid grid-rows-subgrid [grid-column:var(--c)]"
             style={place(ports.length + 1)}
           >
-            <Laptop />
-            <span className="text-caption whitespace-nowrap text-muted-foreground">
-              {browserLabel}
+            <span className="flex flex-col items-center justify-end gap-0.5 text-foreground [&_svg]:size-10 [&_svg]:[stroke-width:1.4]">
+              <Laptop />
+              <span className="text-caption whitespace-nowrap text-muted-foreground">
+                {browserLabel}
+              </span>
+            </span>
+            <span className="relative">
+              <span
+                data-part="browser-lead"
+                className="absolute -top-2 start-2.5 end-1/2 bottom-1/2 rounded-ee-lg border-e-[1.5px] border-b-[1.5px] border-dashed border-art-line @max-[30rem]:start-1.5"
+              />
             </span>
           </span>
         )}

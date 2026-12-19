@@ -95,8 +95,8 @@ export function GroupMembersPicker({
     return (
       <div role="status" aria-busy="true" className="flex flex-col gap-pair">
         <span className="sr-only">{t("group.members.loading")}</span>
-        <Skeleton shape="block" className="h-14 w-full max-w-[44rem]" />
-        <Skeleton shape="block" className="h-14 w-full max-w-[44rem]" />
+        <Skeleton shape="block" className="h-14 w-full max-w-3xl" />
+        <Skeleton shape="block" className="h-14 w-full max-w-3xl" />
       </div>
     );
   }
@@ -161,7 +161,7 @@ export function GroupMembersPicker({
   const memberCount = people.filter((u) => isMember(u.name)).length;
 
   return (
-    <div className="flex max-w-[44rem] min-w-0 flex-col gap-pair">
+    <div className="flex max-w-3xl min-w-0 flex-col gap-pair">
       <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="font-semibold text-foreground">
           {t("group.page.who.people")}
@@ -282,7 +282,7 @@ export function GroupMembersSection({
         />
       }
     >
-      <div className="flex max-w-[44rem] min-w-0 flex-col gap-group">
+      <div className="flex max-w-3xl min-w-0 flex-col gap-group">
         <GroupMembersPicker
           group={group}
           users={users}

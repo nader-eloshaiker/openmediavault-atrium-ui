@@ -637,19 +637,24 @@ function Sections({
       </PageHeader>
 
       {todo === null ? null : (
-        <PersonTodoCard
-          todo={todo}
-          name={name}
-          onChooseFolders={() => {
-            const list = listRef.current;
-            list?.scrollIntoView?.({ block: "center" });
-            (
-              list?.querySelector<HTMLElement>("[role=radio][tabindex='0']") ??
-              list?.querySelector<HTMLElement>("[role=radio], button") ??
-              list
-            )?.focus();
-          }}
-        />
+        // The notice keeps the sections' right edge.
+        <div className="max-w-3xl">
+          <PersonTodoCard
+            todo={todo}
+            name={name}
+            onChooseFolders={() => {
+              const list = listRef.current;
+              list?.scrollIntoView?.({ block: "center" });
+              (
+                list?.querySelector<HTMLElement>(
+                  "[role=radio][tabindex='0']",
+                ) ??
+                list?.querySelector<HTMLElement>("[role=radio], button") ??
+                list
+              )?.focus();
+            }}
+          />
+        </div>
       )}
 
       <PersonAccessSection

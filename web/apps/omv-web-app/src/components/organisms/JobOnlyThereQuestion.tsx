@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What happens to files that are only at a copy job's destination (redesign-services 9 question 3,
 // 8.4; phase 5 services design 0.6, 5.4), shared by Add a job and a job's page: two cards, "Keep them"
-// (the default, never "Delete" preselected) and "Delete them to make Backup an exact copy" in the
-// warning shape with 5.4's three lines, part of the card so they are heard when it is reached. 0.6's
+// (the default, never "Delete" preselected) and "Delete them to make Backup an exact copy" with what
+// each run deletes as body text and the loss as one line in the warning shape, part of the card so
+// they are heard when it is reached (finish rule 10: warning ink for the consequence only). 0.6's
 // line on what each run replaces holds whichever is chosen: the page puts it behind the question's (i).
 import { ChoiceCard, ChoiceCards } from "@atrium-ui/react-ui-components";
 import type { ReactElement } from "react";
@@ -46,25 +47,10 @@ export function JobOnlyThereQuestion({
           title={
             <Trans i18nKey="addJob.onlyThere.delete" components={{ dest }} />
           }
-          warning={
-            <span className="flex flex-col gap-1">
-              <span>
-                <Trans
-                  i18nKey="addJob.deleteWarn1"
-                  components={{ src, dest }}
-                />
-              </span>
-              <span>
-                <Trans
-                  i18nKey="addJob.deleteWarn2"
-                  components={{ src, dest }}
-                />
-              </span>
-              <span>
-                <Trans i18nKey="addJob.deleteWarn3" />
-              </span>
-            </span>
+          line={
+            <Trans i18nKey="addJob.deleteAbout" components={{ src, dest }} />
           }
+          warning={t("addJob.deleteLoss")}
         />
       </ChoiceCards>
     </div>
