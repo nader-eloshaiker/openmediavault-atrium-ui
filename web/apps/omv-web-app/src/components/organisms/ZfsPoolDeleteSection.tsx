@@ -18,6 +18,7 @@ import {
   Identifier,
   PageSection,
 } from "@atrium-ui/react-ui-components";
+import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { labelSize } from "../../disks/diskWords.ts";
@@ -343,6 +344,7 @@ export function ZfsPoolDeleteSection({
     <PageSection
       id={id}
       heading={t("zfsDelete.pool.title")}
+      icon={<Trash2 />}
       lead={t("zfsDelete.pool.intro")}
       // What deleting loses stays in view.
       leadVisible

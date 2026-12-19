@@ -20,6 +20,7 @@ import {
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { labelSize } from "../../disks/diskWords.ts";
@@ -324,6 +325,7 @@ export function ArrayDeleteSection({
     <PageSection
       id="array-delete"
       heading={t("raidDelete.title")}
+      icon={<Trash2 />}
       lead={t("raidDelete.intro")}
       // What deleting loses stays in view.
       leadVisible

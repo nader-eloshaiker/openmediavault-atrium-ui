@@ -6,6 +6,7 @@
 import {
   Button,
   buttonClass,
+  Icon,
   PageSection,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -32,6 +33,7 @@ export function ArrayAddSection({
     <PageSection
       id="array-add"
       heading={t("raidAdd.section")}
+      icon={<Icon name="disk" mark="create" size={20} motion="none" />}
       lead={
         decision.allowed && address !== null
           ? t(`raidAdd.sec.${decision.mode}`)

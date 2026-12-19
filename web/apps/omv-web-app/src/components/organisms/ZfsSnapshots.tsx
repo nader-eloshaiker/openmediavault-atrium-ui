@@ -27,6 +27,7 @@ import {
   TableRow,
   TableSkeletonRows,
 } from "@atrium-ui/react-ui-components";
+import { History } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";
@@ -481,6 +482,7 @@ export function ZfsSnapshots({
     <PageSection
       id={id}
       heading={t("zfsSnap.title")}
+      icon={<History />}
       lead={t("zfs.term.snapshot")}
     >
       {/* The line first (redesign-zfs 5.2): Now and the snapshots placed by their time. */}

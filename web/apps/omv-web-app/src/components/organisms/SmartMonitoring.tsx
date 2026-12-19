@@ -10,6 +10,7 @@ import type {
 import {
   buttonClass,
   FactListSkeleton,
+  Icon,
   InlineAlert,
   PageSection,
   Skeleton,
@@ -132,6 +133,7 @@ export function SmartMonitoring({
   return (
     <PageSection
       heading={t("smart.overview.monitoring")}
+      icon={<Icon name="check-health" size={20} motion="none" />}
       aria-busy={settings === undefined || undefined}
     >
       {content}

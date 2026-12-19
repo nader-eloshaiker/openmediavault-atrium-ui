@@ -16,6 +16,7 @@ import {
   ServerMessage,
   SizeField,
 } from "@atrium-ui/react-ui-components";
+import { SlidersHorizontal } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
@@ -178,7 +179,11 @@ export function ZfsFsSettings({
   const locked = (chosen: boolean) =>
     readOnly && !chosen ? t("zfsFsSettings.readOnly") : undefined;
   return (
-    <PageSection id={id} heading={t("zfsFsSettings.title")}>
+    <PageSection
+      id={id}
+      heading={t("zfsFsSettings.title")}
+      icon={<SlidersHorizontal />}
+    >
       {readOnly ? (
         <p className="max-w-prose">{t("zfsFsSettings.readOnly")}</p>
       ) : null}

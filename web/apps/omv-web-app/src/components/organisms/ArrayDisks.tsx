@@ -11,6 +11,7 @@
 import type { DiskDevice, MdDisk } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
+  AreaTile,
   Button,
   Icon,
   Identifier,
@@ -381,14 +382,19 @@ export function ArrayDisks({
       aria-labelledby="array-disks"
       className="flex min-w-0 flex-col gap-group"
     >
-      <h2
-        id="array-disks"
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-section text-foreground outline-hidden"
-      >
-        {t("array.disks.title")}
-      </h2>
+      <div className="flex min-w-0 items-center gap-2">
+        <AreaTile size="section">
+          <Icon name="disk" size={20} />
+        </AreaTile>
+        <h2
+          id="array-disks"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-section text-foreground outline-hidden"
+        >
+          {t("array.disks.title")}
+        </h2>
+      </div>
       {done === null ? null : (
         <JobResult
           result={{

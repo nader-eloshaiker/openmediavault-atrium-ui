@@ -13,6 +13,7 @@ import { useEmailNotificationGet } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   ExternalLink,
+  Icon,
   PageSection,
   Skeleton,
   StatusLabel,
@@ -263,7 +264,11 @@ function Overview() {
         email={email.data}
         emailFailed={email.data === undefined && email.isError}
       />
-      <PageSection heading={t("smart.overview.disks")} className="min-w-0">
+      <PageSection
+        heading={t("smart.overview.disks")}
+        icon={<Icon name="disk" size={20} />}
+        className="min-w-0"
+      >
         {watched.failedCount > 0 ? (
           <p className="flex flex-wrap items-center gap-2 text-sm">
             {t("smart.overview.watchFailed", { count: watched.failedCount })}

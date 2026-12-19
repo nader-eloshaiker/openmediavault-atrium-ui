@@ -14,6 +14,7 @@ import {
   ServerMessage,
   TaskLog,
 } from "@atrium-ui/react-ui-components";
+import { ClipboardList } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { reportLines } from "../../zfs/zfsChoices.ts";
@@ -58,6 +59,7 @@ export function ZfsDetails({
       // The jump links and the pool's "What to do now" link here (#zfs-details).
       id={id}
       heading={t("zfsPool.details.title")}
+      icon={<ClipboardList />}
       lead={intro}
       leadVisible={introVisible}
     >

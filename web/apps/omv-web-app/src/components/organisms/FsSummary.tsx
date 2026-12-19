@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A file system's summary card (phase 5 file-systems design 2.3): its state, how full it is, its
+// A file system's summary (phase 5 file-systems design 2.3): its state, how full it is, its
 // warning level and tags, its type, the disks it is on, its device name and its folder on the NAS, and
 // behind a disclosure the names a support forum asks for. A missing file system shows only what can be
 // known without its disk (2.3.1). Everything from the server is text.
@@ -8,7 +8,6 @@ import type {
   DiskDevice,
 } from "@atrium-ui/react-api-omv/generated";
 import {
-  Card,
   CopyButton,
   Disclosure,
   DisclosurePanel,
@@ -106,7 +105,8 @@ export function FsSummary({
   const level = fs.usagewarnthreshold ?? 0;
   const tags = splitTags(fs.comment);
   return (
-    <Card className="flex max-w-3xl flex-col gap-4 p-4">
+    // On the page ground under the title, as a disk's facts are (style guide 10 #7: no card).
+    <div className="flex max-w-3xl flex-col gap-group">
       <FactList>
         <FactListItem>
           <FactListLabel>{t("filesystem.fact.state")}</FactListLabel>
@@ -209,6 +209,6 @@ export function FsSummary({
         </FactListItem>
       </FactList>
       {missing ? null : <OtherNames fs={fs} />}
-    </Card>
+    </div>
   );
 }

@@ -7,6 +7,7 @@
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
+  Icon,
   PageSection,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
@@ -121,6 +122,7 @@ export function ArrayCheckSection({
     <PageSection
       id="array-check"
       heading={t("raidCheck.title")}
+      icon={<Icon name="check-health" size={20} motion="none" />}
       lead={t("raidCheck.intro")}
     >
       {decision.allowed ? (

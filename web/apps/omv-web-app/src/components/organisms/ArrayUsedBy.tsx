@@ -210,7 +210,11 @@ export function ArrayUsedBy({
   }
 
   return (
-    <PageSection id="array-holds" heading={t("array.holds.title")}>
+    <PageSection
+      id="array-holds"
+      heading={t("array.holds.title")}
+      icon={<Icon name="file-system" size={20} />}
+    >
       {content}
     </PageSection>
   );
