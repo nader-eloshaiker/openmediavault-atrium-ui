@@ -18,11 +18,12 @@ import {
   Page,
   PageHeader,
   Skeleton,
+  Switch,
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChartLine } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
@@ -40,7 +41,10 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
+import {
+  SETTING_FORM,
+  ServiceSettingRow,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -61,6 +65,7 @@ function Monitoring() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [draft, setDraft] = useState<boolean | null>(null);
+  const switchId = useId();
   const stats = usePerfStats({ focus: draft === null });
   const info = useSystemInformation();
   const memory = useMemoryStore(systemSession);
@@ -129,18 +134,29 @@ function Monitoring() {
             </p>
           }
         />
-        <ServiceSwitch
-          label={t("system.monitoring.switch")}
-          checked={value}
-          changed={count > 0}
-          onCheckedChange={(next) => {
-            save.reset();
-            setDraft(next);
-          }}
-        />
       </>
     );
   }
+  // The switch in a settings row, as on every other settings page: its state is said once, by the
+  // answer above, so the switch has no On or Off word of its own.
+  const setting =
+    stored === undefined ? null : (
+      <div className={SETTING_FORM}>
+        <ServiceSettingRow
+          label={t("system.monitoring.switch")}
+          labelFor={switchId}
+        >
+          <Switch
+            id={switchId}
+            checked={value}
+            onCheckedChange={(next) => {
+              save.reset();
+              setDraft(next);
+            }}
+          />
+        </ServiceSettingRow>
+      </div>
+    );
 
   const graphs = {
     id: "graphs",
@@ -184,6 +200,7 @@ function Monitoring() {
       >
         <div className="flex flex-col gap-4">{answer}</div>
       </PageHeader>
+      {setting}
       <ServiceSaveBar
         count={count}
         words={
