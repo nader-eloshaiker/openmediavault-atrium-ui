@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The drawing of the NAS's front (journal 2026-11-27): a chassis with one bay per disk, each disk in
 // its caddy drawn as its kind; the NVMe stick in an M.2 slot on the mainboard under them, held by its
-// socket and standoff screw as a disk is by its caddy; under the chassis each disk's words and, at the
-// large size, a bracket per drive spanning the disks it is made of.
+// socket and standoff screw as a disk is by its caddy. Each drive's words sit with its own drawing: a
+// disk's under its bay, on the chassis; the stick's beside its slot (owner, 2026-12-19). Under the
+// chassis, at the large size, a bracket per drive spans the disks it is made of.
 //
 // Every drive is drawn as tall as the hard disk and as wide as its own device's proportion
 // (`DrivePicture`), the stick upright. The board row keeps the bays' columns (a subgrid), so the M.2
-// slot is exactly a bay wide and tall and its words sit in the columns beside it.
+// slot is exactly a bay wide and tall and its name sits in the columns beside it, at both sizes.
 //
 // The library knows no OMV read: the caller passes the bays, the sticks, the brackets
 // (`nasFrontGroups` makes them from the caller's runs) and every word. The look is Tailwind on the
@@ -281,7 +282,7 @@ const stickPictureVariants = cva("my-auto h-auto", {
 const wordsVariants = cva(cn("m-0 list-none p-0", columns), {
   variants: {
     size: {
-      // Inset by the chassis's padding and edge, so each column sits under its bay.
+      // The brackets: inset by the chassis's padding and edge, so each column sits under its bay.
       large:
         "gap-x-2 px-4 @max-[32rem]/nasfront:gap-x-1.5 @max-[32rem]/nasfront:px-3",
       small: "gap-1 px-2.5",
@@ -297,6 +298,20 @@ const deviceVariants = cva("font-mono text-foreground", {
     },
   },
 });
+
+// A bay's words, on the chassis under its bay: its name and, large, its kind and size and its
+// temperature.
+const labelVariants = cva(
+  "flex w-full min-w-0 flex-col items-center gap-0.5 text-center",
+  {
+    variants: {
+      size: {
+        large: "mt-2 @max-[32rem]/nasfront:mt-1.5",
+        small: "mt-1",
+      },
+    },
+  },
+);
 
 const VENTS = ["a", "b", "c", "d", "e", "f"] as const;
 
@@ -320,7 +335,11 @@ function Bay({
       className="flex min-w-0 flex-col items-center"
       style={{ "--i": index } as React.CSSProperties}
     >
-      <span data-part="slot" className={slotVariants({ size })}>
+      <span
+        data-part="slot"
+        aria-hidden="true"
+        className={slotVariants({ size })}
+      >
         <span data-part="caddy" className={caddyVariants({ size, outline })}>
           <DrivePicture
             kind={bay.kind}
@@ -339,6 +358,35 @@ function Bay({
             ) : null}
           </span>
         </span>
+      </span>
+      {/* The disk's words under its own bay, on the chassis, as a bay's label is printed under it
+          (owner, 2026-12-19): never in a row of their own below the board, where the name under the
+          first bay read as the name of the stick above it. */}
+      <span data-part="label" className={labelVariants({ size })}>
+        <span data-part="device" className={deviceVariants({ size })}>
+          {bay.device}
+        </span>
+        {size === "large" ? (
+          <>
+            {bay.summary ? (
+              <span
+                data-part="fact"
+                data-fact="kind"
+                className={cn(
+                  factClass,
+                  "compact:hidden @max-[32rem]/nasfront:hidden",
+                )}
+              >
+                {bay.summary}
+              </span>
+            ) : null}
+            {bay.detail ? (
+              <span data-part="fact" className={factClass}>
+                {bay.detail}
+              </span>
+            ) : null}
+          </>
+        ) : null}
       </span>
     </li>
   );
@@ -371,27 +419,25 @@ function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
           <span data-part="socket" className={socketVariants({ size })} />
         </span>
       </span>
-      {size === "large" ? (
-        <span
-          data-part="stick-words"
-          className="col-[2/-1] flex min-w-0 flex-col gap-0.5"
-        >
-          <span data-part="device" className={deviceVariants({ size })}>
-            {stick.device}
-          </span>
-          {stick.detail ? (
-            <span
-              data-part="fact"
-              className={cn(
-                factClass,
-                "[&_strong]:font-semibold [&_strong]:text-foreground",
-              )}
-            >
-              {stick.detail}
-            </span>
-          ) : null}
+      <span
+        data-part="stick-words"
+        className="col-[2/-1] flex min-w-0 flex-col gap-0.5"
+      >
+        <span data-part="device" className={deviceVariants({ size })}>
+          {stick.device}
         </span>
-      ) : null}
+        {size === "large" && stick.detail ? (
+          <span
+            data-part="fact"
+            className={cn(
+              factClass,
+              "[&_strong]:font-semibold [&_strong]:text-foreground",
+            )}
+          >
+            {stick.detail}
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }
@@ -475,10 +521,11 @@ interface NasFrontProps extends Omit<
 }
 
 /**
- * The NAS's front: the chassis with its host name, a bay per disk drawn as its kind, the NVMe sticks
- * in their M.2 slots on the board, the disks' words under their bays and, large, the brackets naming
- * the storage each run of disks makes (dashed for unused). The large drawing is a figure whose words
- * are lists (the pictures are hidden); the small one is a single image named by `label`.
+ * The NAS's front: the chassis with its host name, a bay per disk drawn as its kind with its words
+ * under it, the NVMe sticks in their M.2 slots on the board with their names beside them and, large,
+ * the brackets naming the storage each run of disks makes (dashed for unused). The large drawing is a
+ * figure whose words are lists (the pictures are hidden); the small one is a single image named by
+ * `label`.
  */
 function NasFront({
   host,
@@ -551,7 +598,7 @@ function NasFront({
         </span>
         <ol
           data-part="bays"
-          aria-hidden="true"
+          aria-hidden={small || undefined}
           className={baysVariants({ size })}
         >
           {bays.map((bay, i) => (
@@ -576,44 +623,6 @@ function NasFront({
           </div>
         ) : null}
       </div>
-      <ol
-        data-part="labels"
-        aria-hidden={small || undefined}
-        className={cn(wordsVariants({ size }), !small && "mt-0.5")}
-      >
-        {bays.map((bay) => (
-          <li
-            key={bay.id}
-            data-part="label"
-            className="flex min-w-0 flex-col items-center gap-0.5 text-center"
-          >
-            <span data-part="device" className={deviceVariants({ size })}>
-              {bay.device}
-            </span>
-            {small ? null : (
-              <>
-                {bay.summary ? (
-                  <span
-                    data-part="fact"
-                    data-fact="kind"
-                    className={cn(
-                      factClass,
-                      "compact:hidden @max-[32rem]/nasfront:hidden",
-                    )}
-                  >
-                    {bay.summary}
-                  </span>
-                ) : null}
-                {bay.detail ? (
-                  <span data-part="fact" className={factClass}>
-                    {bay.detail}
-                  </span>
-                ) : null}
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
       {!small && groups.length > 0 ? (
         <ol data-part="groups" className={wordsVariants({ size })}>
           {groups.map((group, i) => (
