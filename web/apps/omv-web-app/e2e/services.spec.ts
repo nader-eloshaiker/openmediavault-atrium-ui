@@ -263,7 +263,7 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
     page.getByRole("button", { name: copy.addJob.saveOn }),
   ).toBeVisible();
   await page.getByRole("radio", { name: /^Delete them to make / }).click();
-  await expect(page.getByText(copy.addJob.deleteWarn3)).toBeVisible();
+  await expect(page.getByText(copy.addJob.deleteLoss)).toBeVisible();
   // A job that deletes starts with a trial: "Save and turn on" goes (P7).
   await expect(
     page.getByRole("button", { name: copy.addJob.saveOn }),

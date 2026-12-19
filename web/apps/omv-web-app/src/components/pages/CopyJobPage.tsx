@@ -50,7 +50,15 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { KeyRound, Monitor, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  FileX2,
+  FolderSync,
+  KeyRound,
+  Mail,
+  Monitor,
+  Trash2,
+} from "lucide-react";
 import {
   useEffect,
   useId,
@@ -333,6 +341,9 @@ function JobLoaded({
   const passwordId = useId();
   const emailId = useId();
   const onlyThereId = useId();
+  const whenId = useId();
+  const moreId = useId();
+  const deleteTitleId = useId();
   const sideRowId = useId();
 
   // "Change the job" from the list or a trial's result opens this page at What it copies. Read once,
@@ -827,115 +838,135 @@ function JobLoaded({
 
       <section
         aria-labelledby="job-copies-title"
-        className="flex min-w-0 flex-col gap-group"
+        className="flex min-w-0 flex-col gap-pair"
       >
-        <h2
-          id="job-copies-title"
-          ref={copiesRef}
-          tabIndex={-1}
-          className="text-section text-foreground outline-hidden"
-        >
-          {t("job.copies.title")}
-        </h2>
+        <SectionHead icon={<FolderSync />}>
+          <h2
+            id="job-copies-title"
+            ref={copiesRef}
+            tabIndex={-1}
+            className="text-section text-foreground outline-hidden"
+          >
+            {t("job.copies.title")}
+          </h2>
+        </SectionHead>
         {values === null || before === null ? (
           <p>{t("job.sentence.unknown")}</p>
         ) : (
-          <div className="flex max-w-3xl min-w-0 flex-col gap-section">
-            <div className="flex min-w-0 flex-col gap-group">
-              {(["from", "to"] as const).map((which) => {
-                const side = values[which];
-                const other = values[which === "from" ? "to" : "from"];
-                const isOpen = open === which;
-                const rowId = `${sideRowId}-${which}`;
-                return (
-                  <div
-                    key={which}
-                    id={PLACE_ID[which]}
-                    className="flex min-w-0 flex-col gap-3"
+          <div className="flex max-w-3xl min-w-0 flex-col gap-group">
+            {(["from", "to"] as const).map((which) => {
+              const side = values[which];
+              const other = values[which === "from" ? "to" : "from"];
+              const isOpen = open === which;
+              const rowId = `${sideRowId}-${which}`;
+              return (
+                <div
+                  key={which}
+                  id={PLACE_ID[which]}
+                  className="flex min-w-0 flex-col gap-3"
+                >
+                  <StatementRow
+                    icon={<SideIcon side={side} />}
+                    action={
+                      <Button
+                        variant="plain"
+                        size="sm"
+                        aria-expanded={isOpen}
+                        aria-describedby={rowId}
+                        disabled={ownRun !== null}
+                        onClick={() => setOpen(isOpen ? null : which)}
+                      >
+                        {isOpen
+                          ? t("job.copies.close")
+                          : t("job.copies.change")}
+                      </Button>
+                    }
                   >
-                    <StatementRow
-                      icon={<SideIcon side={side} />}
-                      action={
-                        <Button
-                          variant="plain"
-                          size="sm"
-                          aria-expanded={isOpen}
-                          aria-describedby={rowId}
-                          disabled={ownRun !== null}
-                          onClick={() => setOpen(isOpen ? null : which)}
-                        >
-                          {isOpen
-                            ? t("job.copies.close")
-                            : t("job.copies.change")}
-                        </Button>
-                      }
-                    >
-                      <span id={rowId} className="flex min-w-0 flex-col">
-                        <span className="text-sm text-muted-foreground">
-                          {t(
-                            which === "from" ? "job.fromLabel" : "job.toLabel",
-                          )}
-                        </span>
-                        <span className="min-w-0 [overflow-wrap:anywhere]">
-                          <SideWords side={side} folders={folders} />
-                        </span>
+                    <span id={rowId} className="flex min-w-0 flex-col">
+                      <span className="text-sm text-muted-foreground">
+                        {t(which === "from" ? "job.fromLabel" : "job.toLabel")}
                       </span>
-                    </StatementRow>
-                    {isOpen ? (
-                      <div className="ms-0 border-s-2 border-border ps-4 sm:ms-8">
-                        <JobSideQuestion
-                          which={which}
-                          value={side}
-                          other={other}
-                          reads={reads}
-                          busy={save.running}
-                          errors={refusalWords.sideErrors(
-                            refusals,
-                            which,
-                            values,
-                          )}
-                          onChange={(next: SideChoice) =>
-                            edit({ [which]: next })
-                          }
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex min-w-0 flex-col gap-3">
-              <h3 className="inline-flex items-center gap-1 font-semibold text-foreground">
+                      <span className="min-w-0 [overflow-wrap:anywhere]">
+                        <SideWords side={side} folders={folders} />
+                      </span>
+                    </span>
+                  </StatementRow>
+                  {isOpen ? (
+                    <div className="ms-0 border-s-2 border-border ps-4 sm:ms-8">
+                      <JobSideQuestion
+                        which={which}
+                        value={side}
+                        other={other}
+                        reads={reads}
+                        busy={save.running}
+                        errors={refusalWords.sideErrors(
+                          refusals,
+                          which,
+                          values,
+                        )}
+                        onChange={(next: SideChoice) => edit({ [which]: next })}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {values === null || before === null ? null : (
+        <>
+          <section
+            aria-labelledby={onlyThereId}
+            className="flex max-w-3xl min-w-0 flex-col gap-pair"
+          >
+            <SectionHead icon={<FileX2 />}>
+              <h2 className="text-section text-foreground">
                 <span id={onlyThereId}>{t("addJob.q.onlyThere")}</span>
-                <Explain nameId={onlyThereId}>
-                  <Trans
-                    i18nKey="addJob.replace"
-                    components={{ src: draftSrc, dest: draftDest }}
-                  />
-                </Explain>
-              </h3>
-              <ExplainText>
+              </h2>
+              <Explain nameId={onlyThereId}>
                 <Trans
                   i18nKey="addJob.replace"
                   components={{ src: draftSrc, dest: draftDest }}
                 />
-              </ExplainText>
-              <JobOnlyThereQuestion
-                deletes={values.deletes}
-                src={draftSrc}
-                dest={draftDest}
-                labelledBy={onlyThereId}
-                busy={save.running}
-                onChange={(deletes) => edit({ deletes })}
+              </Explain>
+            </SectionHead>
+            <ExplainText>
+              <Trans
+                i18nKey="addJob.replace"
+                components={{ src: draftSrc, dest: draftDest }}
               />
-              {deletion === "extra" && !values.deletes ? (
-                <ServiceWarnLine>
-                  {t("changeJob.extraStillDeletes")}
-                </ServiceWarnLine>
-              ) : null}
-            </div>
+            </ExplainText>
+            <JobOnlyThereQuestion
+              deletes={values.deletes}
+              src={draftSrc}
+              dest={draftDest}
+              labelledBy={onlyThereId}
+              busy={save.running}
+              onChange={(deletes) => edit({ deletes })}
+            />
+            {deletion === "extra" && !values.deletes ? (
+              <ServiceWarnLine>
+                {t("changeJob.extraStillDeletes")}
+              </ServiceWarnLine>
+            ) : null}
+          </section>
+
+          <section
+            aria-labelledby={whenId}
+            className="flex max-w-3xl min-w-0 flex-col gap-pair"
+          >
+            <SectionHead icon={<CalendarClock />}>
+              <h2 id={whenId} className="text-section text-foreground">
+                {t("addJob.q.when")}
+              </h2>
+            </SectionHead>
             <ScheduleField
-              labels={schedule.labels}
+              labels={{
+                ...schedule.labels,
+                legend: <span className="sr-only">{t("addJob.when")}</span>,
+              }}
               weekdayNames={schedule.weekdayNames}
               weekdayShortNames={schedule.weekdayShortNames}
               monthNames={schedule.monthNames}
@@ -945,6 +976,17 @@ function JobLoaded({
               clock={schedule.clock}
               disabled={save.running}
             />
+          </section>
+
+          <section
+            aria-labelledby={moreId}
+            className="flex max-w-3xl min-w-0 flex-col gap-pair"
+          >
+            <SectionHead icon={<Mail />}>
+              <h2 id={moreId} className="text-section text-foreground">
+                {t("job.more.title")}
+              </h2>
+            </SectionHead>
             <div className="flex min-w-0 flex-col">
               <ServiceSettingRow
                 label={t("addJob.email")}
@@ -1009,55 +1051,56 @@ function JobLoaded({
                 </ServiceSettingRow>
               ) : null}
             </div>
-          </div>
-        )}
-      </section>
+          </section>
+        </>
+      )}
 
       {remote === undefined ? null : (
-        <PageSection heading={t("job.signIn.title")}>
+        <PageSection heading={t("job.signIn.title")} icon={<KeyRound />}>
           <SignIn job={job} reads={reads} via={remote.via} />
         </PageSection>
       )}
 
-      <div className="flex max-w-3xl flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-border pt-6">
-        <div className="flex min-w-0 flex-[1_1_20rem] items-start gap-3">
-          <Trash2
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-          />
-          <div className="flex min-w-0 flex-col gap-line">
-            <h2 className="font-semibold text-foreground">
-              {t("job.delete.title")}
-            </h2>
-            {sides === null ? null : (
-              <p className="max-w-prose text-muted-foreground">
-                <Trans i18nKey="job.delete.line" components={{ src, dest }} />
-              </p>
-            )}
+      <section
+        aria-labelledby={deleteTitleId}
+        className="flex max-w-3xl min-w-0 flex-col gap-pair border-t border-border pt-6"
+      >
+        <SectionHead icon={<Trash2 />}>
+          <h2 id={deleteTitleId} className="text-section text-foreground">
+            {t("job.delete.title")}
+          </h2>
+        </SectionHead>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {sides === null ? null : (
+            <p className="max-w-prose min-w-0 flex-[1_1_20rem]">
+              <Trans i18nKey="job.delete.line" components={{ src, dest }} />
+            </p>
+          )}
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <Button
+              variant="neutral"
+              disabled={running}
+              focusableWhenDisabled
+              aria-describedby={running ? deleteReasonId : undefined}
+              onClick={() => {
+                if (!running) {
+                  setDeleting(true);
+                }
+              }}
+            >
+              {t("job.delete.button")}
+            </Button>
+            {running ? (
+              <span
+                id={deleteReasonId}
+                className="text-sm text-muted-foreground"
+              >
+                {t("deleteJob.running")}
+              </span>
+            ) : null}
           </div>
         </div>
-        {/* In line with the words, not the icon, when it wraps under them on a phone. */}
-        <div className="ms-8 flex flex-col items-end gap-1">
-          <Button
-            variant="neutral"
-            disabled={running}
-            focusableWhenDisabled
-            aria-describedby={running ? deleteReasonId : undefined}
-            onClick={() => {
-              if (!running) {
-                setDeleting(true);
-              }
-            }}
-          >
-            {t("job.delete.button")}
-          </Button>
-          {running ? (
-            <span id={deleteReasonId} className="text-sm text-muted-foreground">
-              {t("deleteJob.running")}
-            </span>
-          ) : null}
-        </div>
-      </div>
+      </section>
 
       {ownRun !== null ? (
         <div
@@ -1271,6 +1314,26 @@ function SignIn({
         className="mt-0.5 size-5 shrink-0 text-muted-foreground"
       />
       {words}
+    </div>
+  );
+}
+
+/**
+ * A section's heading row on a job's page, as PageSection draws it: the section's icon in the area's
+ * ink, then the heading (a level-2 heading the caller passes, so it can hold a ref or an id of its
+ * own), then an (i) when there is one.
+ */
+function SectionHead({
+  icon,
+  children,
+}: {
+  icon: ReactElement;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <AreaTile size="section">{icon}</AreaTile>
+      {children}
     </div>
   );
 }
