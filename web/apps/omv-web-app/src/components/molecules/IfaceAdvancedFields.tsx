@@ -170,6 +170,7 @@ export function IfaceAdvancedFields({
           </FieldLabel>
           <FieldControl
             data-field="comment"
+            width="wide"
             value={address.comment}
             onValueChange={(comment) => set({ comment })}
             dir="auto"

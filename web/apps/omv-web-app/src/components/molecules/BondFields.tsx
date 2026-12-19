@@ -198,7 +198,7 @@ export function BondFields({
               placeholder={t("bond.primaryPlaceholder")}
               aria-invalid={errors.bondprimary ? true : undefined}
               aria-describedby={errors.bondprimary ? primaryErrorId : undefined}
-              className="w-full max-w-sm"
+              width="name"
             />
             <SelectContent>
               {draft.slaves.map((s) => (
