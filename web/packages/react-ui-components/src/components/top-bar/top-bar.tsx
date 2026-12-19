@@ -5,7 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../../utils";
 
-interface TopBarProps extends Omit<React.ComponentProps<"header">, "children"> {
+const topBarVariants = cva(
+  "sticky top-0 z-40 flex h-15 items-center gap-2 border-b border-border px-2 text-foreground sm:gap-3 sm:px-4 lg:px-5 compact:h-13",
+  {
+    variants: {
+      /**
+       * `start`: the shell's bar, the brand at the start and the controls at the end, on the page
+       * ground. `center`: the brand alone in the middle on the raised ground, for a page with no
+       * controls (sign-in, after the stock sign-in's bar); the other slots are not drawn.
+       */
+      align: { start: "bg-page", center: "justify-center bg-surface" },
+    },
+    defaultVariants: { align: "start" },
+  },
+);
+
+interface TopBarProps
+  extends
+    Omit<React.ComponentProps<"header">, "children">,
+    VariantProps<typeof topBarVariants> {
   /** The product mark, name and host: a `TopBarBrand`. */
   brand: React.ReactNode;
   /** The control that opens the navigation drawer under 1024px. Hidden from 1024px. */
@@ -31,6 +49,7 @@ interface TopBarProps extends Omit<React.ComponentProps<"header">, "children"> {
  * page changes.
  */
 function TopBar({
+  align,
   brand,
   navToggle,
   search,
@@ -44,23 +63,30 @@ function TopBar({
   return (
     <header
       data-slot="top-bar"
+      data-align={align ?? "start"}
       className={cn(
-        "sticky top-0 z-40 flex h-15 items-center gap-2 border-b border-border bg-page px-2 text-foreground sm:gap-3 sm:px-4 lg:px-5 compact:h-13",
+        topBarVariants({ align }),
         "[view-transition-name:shell-top]",
         className,
       )}
       {...props}
     >
-      {navToggle ? <div className="flex lg:hidden">{navToggle}</div> : null}
-      {brand}
-      <span className="flex-1" />
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-        {search}
-        {density}
-        {pending}
-        {tasks}
-        {user}
-      </div>
+      {align === "center" ? (
+        brand
+      ) : (
+        <>
+          {navToggle ? <div className="flex lg:hidden">{navToggle}</div> : null}
+          {brand}
+          <span className="flex-1" />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {search}
+            {density}
+            {pending}
+            {tasks}
+            {user}
+          </div>
+        </>
+      )}
     </header>
   );
 }
