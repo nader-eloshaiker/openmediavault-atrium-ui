@@ -139,7 +139,7 @@ export function ShareDeleteSection({
       icon={<Trash2 />}
       ruled
     >
-      <div className="flex max-w-[44rem] flex-col">
+      <div className="flex max-w-xl flex-col">
         <GoneRow
           icon={<Unlink aria-hidden="true" />}
           title={t("sharedFolder.page.gone.keepTitle")}

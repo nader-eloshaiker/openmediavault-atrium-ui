@@ -48,7 +48,8 @@ export function SettingSwitch({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-4 border-t border-border py-3.5 first:border-t-0 first:pt-0",
+        // Capped so the switch stands near its words, and the switches of a list share one edge.
+        "flex max-w-md items-start justify-between gap-4 border-t border-border py-3.5 first:border-t-0 first:pt-0",
         className,
       )}
     >
