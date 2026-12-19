@@ -520,6 +520,9 @@
   --theme-terminal: #131619;
   --theme-terminal-foreground: var(--color-slate-200);
   --theme-terminal-muted: var(--color-slate-500);
+  /* The frame's edge: none to see in light, where the dark block stands out from the page; in dark,
+     where the block is nearly the page's own ground, an edge that reads (decorative). */
+  --theme-terminal-edge: #131619;
 
   /* Elevation (foundation 6), by meaning; the light theme's ink is slate, never black.
      control: something pressable, at rest. raised: cards, panels, tables, as a layered soft shadow.
@@ -640,6 +643,7 @@
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
 
   --theme-terminal: #0b0e11;
+  --theme-terminal-edge: var(--color-slate-750);
 
   /* Elevation in dark: a 1px inner top highlight (light from above), a faint edge and a soft long
      shadow. */
@@ -755,6 +759,7 @@
     --theme-art-chassis-bottom: var(--color-slate-900);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-terminal: #0b0e11;
+    --theme-terminal-edge: var(--color-slate-750);
     --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
     --theme-shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
     --theme-shadow-floating: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 60px rgb(0 0 0 / 0.55);
@@ -849,6 +854,7 @@
   --theme-art-chassis-bottom: var(--color-slate-200);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-terminal: #131619;
+  --theme-terminal-edge: #131619;
   --theme-shadow-control: 0 1px 2px rgb(17 26 39 / 0.07);
   --theme-shadow-raised: 0 0 0 1px rgb(17 26 39 / 0.05), 0 1px 2px rgb(17 26 39 / 0.05), 0 10px 28px rgb(17 26 39 / 0.06);
   --theme-shadow-floating: 0 0 0 1px rgb(17 26 39 / 0.06), 0 24px 56px rgb(17 26 39 / 0.18);
@@ -980,6 +986,7 @@
   --color-terminal: var(--theme-terminal);
   --color-terminal-foreground: var(--theme-terminal-foreground);
   --color-terminal-muted: var(--theme-terminal-muted);
+  --color-terminal-edge: var(--theme-terminal-edge);
   --shadow-control: var(--theme-shadow-control);
   --shadow-raised: var(--theme-shadow-raised);
   --shadow-floating: var(--theme-shadow-floating);

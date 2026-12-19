@@ -402,6 +402,7 @@ const PAIRS = [
   // Task output.
   ["theme-terminal-foreground", "theme-terminal", "text", "task and log output"],
   ["theme-terminal-muted", "theme-terminal", "text", "timestamps in task output"],
+  ["theme-terminal-edge", "theme-page", "deco", "the output frame's edge on the page (decorative)"],
 ];
 const BAR = { text: 4.5, ui: 3 };
 

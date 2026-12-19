@@ -516,6 +516,9 @@
   --theme-terminal: #131619;
   --theme-terminal-foreground: var(--color-slate-200);
   --theme-terminal-muted: var(--color-slate-500);
+  /* The frame's edge: none to see in light, where the dark block stands out from the page; in dark,
+     where the block is nearly the page's own ground, an edge that reads (decorative). */
+  --theme-terminal-edge: #131619;
 
   /* Elevation (foundation 6), by meaning; the light theme's ink is slate, never black.
      control: something pressable, at rest. raised: cards, panels, tables, as a layered soft shadow.
@@ -636,6 +639,7 @@
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
 
   --theme-terminal: #0b0e11;
+  --theme-terminal-edge: var(--color-slate-750);
 
   /* Elevation in dark: a 1px inner top highlight (light from above), a faint edge and a soft long
      shadow. */

@@ -618,7 +618,7 @@ export function DiskHealthDetails({ disk }: { disk: DiskDevice }) {
     reportBody = (
       <div
         aria-busy="true"
-        className="flex flex-col gap-2 rounded-card bg-terminal p-3.5"
+        className="flex flex-col gap-2 rounded-card border border-terminal-edge bg-terminal p-3.5"
       >
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <span
