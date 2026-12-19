@@ -228,14 +228,14 @@
   }
   [data-motion="reduced"] [data-slot="nas-map-row"] [data-part="wire"]::after,
   [data-slot="nas-map"][data-motion="reduced"] [data-part="wire"]::after {
-    animation: none !important;
+    animation-name: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-slot="nas-map-row"] [data-part="wire"]::before {
       transition: none !important;
     }
     [data-slot="nas-map-row"] [data-part="wire"]::after {
-      animation: none !important;
+      animation-name: none !important;
     }
   }
 

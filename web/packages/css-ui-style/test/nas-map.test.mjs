@@ -116,6 +116,10 @@ describe("the NAS map's motions", () => {
     );
     // No glow, blur, edge or colour of its own: the selected tint, from the tokens.
     assert.match(source, /background-color: var\(--theme-selected\);/);
-    assert.doesNotMatch(source, /blur|box-shadow|border-inline-start/);
+    assert.doesNotMatch(source, /blur|box-shadow/);
+    // The plates have no edge of their own (the lit wires draw a line, the plates never do).
+    for (const [, body] of source.matchAll(/\[data-plate\][^{]*\{([^}]*)\}/g)) {
+      assert.doesNotMatch(body, /border(?!-radius)/);
+    }
   });
 });
