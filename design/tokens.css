@@ -499,6 +499,7 @@
   /* Drawings and maps (foundation 9): ink from currentColor, fills and lines from these. */
   --theme-art-surface: var(--color-slate-50); /* the body of a part: a disk, a node */
   --theme-art-line: var(--color-slate-600); /* outlines that must read: 3:1 */
+  --theme-art-idle: var(--color-slate-550); /* a line that is there but idle, an off cable: 3:1 */
   --theme-art-faint: var(--color-slate-300); /* secondary structure, dimmed lines (decorative) */
   --theme-art-path: var(--color-brand-600); /* the lineage being traced on a map */
   /* The drive-bay chassis: a flat fill (`art-chassis-top`). The bottom step is kept for the lab's
@@ -627,6 +628,7 @@
 
   --theme-art-surface: var(--color-slate-900);
   --theme-art-line: var(--color-slate-550);
+  --theme-art-idle: var(--color-slate-600);
   --theme-art-faint: var(--color-slate-800);
   --theme-art-path: var(--color-brand-300);
   --theme-art-chassis-top: var(--color-slate-850);
