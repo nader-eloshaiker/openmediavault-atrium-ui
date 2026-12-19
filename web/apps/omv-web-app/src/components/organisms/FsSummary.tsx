@@ -27,7 +27,7 @@ import {
 } from "../../filesystems/fsModel.ts";
 import { FsTypeView } from "../atoms/FsNameView.tsx";
 import { FsOnDisks } from "../molecules/FsOnDisks.tsx";
-import { FsStateView, FsUsageView } from "../molecules/FsStatus.tsx";
+import { FsUsageView } from "../molecules/FsStatus.tsx";
 
 function OtherNames({ fs }: { fs: ConfiguredFilesystem }) {
   const { t } = useTranslation();
@@ -107,13 +107,8 @@ export function FsSummary({
   return (
     // On the page ground under the title, as a disk's facts are (style guide 10 #7: no card).
     <div className="flex max-w-3xl flex-col gap-group">
+      {/* The state is not repeated here: the page header shows it, under the title. */}
       <FactList>
-        <FactListItem>
-          <FactListLabel>{t("filesystem.fact.state")}</FactListLabel>
-          <FactListValue>
-            <FsStateView state={state} />
-          </FactListValue>
-        </FactListItem>
         {missing ? null : (
           <FactListItem>
             <FactListLabel>{t("filesystem.fact.usage")}</FactListLabel>
