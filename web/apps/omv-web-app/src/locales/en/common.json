@@ -8791,7 +8791,7 @@
         "new": "New, not saved",
         "changed": "Changed, not saved",
         "deleted": "Deleted when you save",
-        "delete": "Delete",
+        "delete": "Delete…",
         "deleteNamed": "Delete {{name}}",
         "keep": "Keep",
         "keepNamed": "Keep {{name}}",
