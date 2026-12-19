@@ -42,6 +42,7 @@ import {
 import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { DashboardTemperatures } from "../organisms/DashboardTemperatures.tsx";
 import { DiskHealthLine } from "../organisms/DiskHealthLine.tsx";
 import { DisksTable } from "../organisms/DisksTable.tsx";
@@ -153,21 +154,17 @@ function Disks() {
             >
               {looking ? t("disks.rescanning") : t("disks.rescan")}
             </Button>
-            <Button
-              variant="neutral"
-              loading={refreshing}
-              onClick={busy ? undefined : () => void refresh()}
-            >
-              {refreshing ? t("disks.refreshing") : t("disks.refresh")}
-            </Button>
-            <p
-              role="status"
-              className="ms-auto text-xs text-muted-foreground tabular-nums"
-            >
-              {hasRows && list.dataUpdatedAt > 0
-                ? t("disks.readAt", { time: format.clock(list.dataUpdatedAt) })
-                : ""}
-            </p>
+            <ReadAtRefresh
+              className="ms-auto"
+              at={hasRows ? list.dataUpdatedAt : 0}
+              refreshing={refreshing}
+              onRefresh={() => {
+                if (!busy) {
+                  void refresh();
+                }
+              }}
+              live
+            />
           </TableToolbar>
 
           <p role="status" className="text-sm empty:hidden">

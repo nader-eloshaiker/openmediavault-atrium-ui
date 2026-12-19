@@ -8,7 +8,6 @@
 // after an action and on window focus; nothing polls. A normal user who types the address gets the
 // "only administrators" page, and nothing is called first (UI-4).
 import {
-  Button,
   buttonClass,
   ExternalLink,
   Icon,
@@ -51,6 +50,7 @@ import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { Slotted } from "../atoms/Slotted.tsx";
 import { FolderGhostPicture } from "../molecules/FolderGhostPicture.tsx";
+import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { SharedFoldersTable } from "../organisms/SharedFoldersTable.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -88,17 +88,12 @@ function SharedFolders() {
 
   const refresh = async () => {
     await list.refresh();
-    setAnnouncement(
-      t("sharedFolders.readAt", { time: format.clock(Date.now()) }),
-    );
+    setAnnouncement(t("common.readAt", { time: format.clock(Date.now()) }));
   };
 
   const title = <PageTitle>{t("sharedFolders.title")}</PageTitle>;
 
-  const readAt =
-    folders.data !== undefined && folders.dataUpdatedAt > 0
-      ? format.clock(folders.dataUpdatedAt)
-      : null;
+  const read = folders.data !== undefined && folders.dataUpdatedAt > 0;
 
   return (
     <Page>
@@ -114,21 +109,13 @@ function SharedFolders() {
                 facts={items === undefined ? undefined : listSummary(items)}
                 loading={items === undefined && !folders.isError}
               />
-              {readAt === null ? null : (
-                <p className="flex items-center gap-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-                  <span>{t("sharedFolders.readAt", { time: readAt })}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    loading={list.refreshing}
-                    onClick={list.refreshing ? undefined : () => void refresh()}
-                  >
-                    {list.refreshing
-                      ? t("sharedFolders.refreshing")
-                      : t("sharedFolders.refresh")}
-                  </Button>
-                </p>
-              )}
+              {read ? (
+                <ReadAtRefresh
+                  at={folders.dataUpdatedAt}
+                  refreshing={list.refreshing}
+                  onRefresh={() => void refresh()}
+                />
+              ) : null}
             </div>
             <SmbOffLine kind={list.smb.kind} />
           </div>

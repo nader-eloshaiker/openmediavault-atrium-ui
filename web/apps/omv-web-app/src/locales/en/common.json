@@ -14,6 +14,9 @@
   },
   "common": {
     "tryAgain": "Try again",
+    "readAt": "Read at {{time}}.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
     "save": "Save",
     "saving": "Saving…",
     "discard": "Discard changes",
