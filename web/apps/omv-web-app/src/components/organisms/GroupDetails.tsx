@@ -57,7 +57,7 @@ export function GroupDetails({
       icon={<IdCard />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
-      <div className="flex max-w-[44rem] min-w-0 flex-col gap-group">
+      <div className="flex max-w-3xl min-w-0 flex-col gap-group">
         <Field
           invalid={problem === null ? undefined : true}
           className="w-full max-w-md"

@@ -6502,7 +6502,7 @@
       "reservedHere": "{{group}} is the address of “Add a group” here. Choose another name."
     },
     "q": {
-      "name": "Name",
+      "name": "Details",
       "who": "Members",
       "open": "Shared folders"
     },
@@ -8532,7 +8532,7 @@
     "q": {
       "who": "Details",
       "signIn": "Sign-in",
-      "open": "Shared folders",
+      "open": "Access",
       "change": "Permissions"
     },
     "who": {

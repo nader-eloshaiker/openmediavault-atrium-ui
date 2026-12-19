@@ -247,8 +247,10 @@ export function PersonAside({
   state?: "present" | "new";
 }) {
   const words = useAccessPictureWords();
+  // 27rem keeps the picture at its wide drawing and leaves the words column room for the six jump
+  // links on one line at 1280 wide.
   return (
-    <div className="flex w-full max-w-full min-w-0 justify-center lg:w-[31rem]">
+    <div className="flex w-full max-w-full min-w-0 justify-center lg:w-[27rem]">
       <AccessPicture
         person={{
           name: inertBidi(name),

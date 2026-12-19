@@ -343,9 +343,10 @@ function GroupRow({ item }: { item: GroupItem }) {
         {item.members.length === 0 ? (
           <Muted>{t("groups.nobodyYet")}</Muted>
         ) : (
-          <span className="flex flex-col items-start gap-line">
+          // The avatars beside the names, as the Users list puts a person's avatar beside the name.
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-line">
             <AvatarStack names={item.members} />
-            <span className="[overflow-wrap:anywhere]">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {namesText(item.members, 5)}
             </span>
           </span>

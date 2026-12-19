@@ -116,8 +116,8 @@ export function GroupAccessPicker({
     return (
       <div role="status" aria-busy="true" className="flex flex-col gap-pair">
         <span className="sr-only">{t("personAccess.loading")}</span>
-        <Skeleton shape="block" className="h-14 w-full max-w-[44rem]" />
-        <Skeleton shape="block" className="h-14 w-full max-w-[44rem]" />
+        <Skeleton shape="block" className="h-14 w-full max-w-3xl" />
+        <Skeleton shape="block" className="h-14 w-full max-w-3xl" />
       </div>
     );
   }
@@ -322,7 +322,7 @@ export function GroupAccessPicker({
           saving={saving ? { label: t("access.saving") } : undefined}
         />
       ) : (
-        <div className="max-w-[44rem]">
+        <div className="max-w-3xl">
           <PeoplePicker<Access>
             aria-label={label}
             options={options}

@@ -136,7 +136,7 @@ export function PersonDetails({
       heading={t("personPage.details.title")}
       icon={<IdCard />}
     >
-      <div className="flex max-w-[40rem] flex-col gap-group">
+      <div className="flex max-w-3xl flex-col gap-group">
         <div className="flex flex-col gap-4">
           <Field invalid={problems.description === null ? undefined : true}>
             <FieldLabel>

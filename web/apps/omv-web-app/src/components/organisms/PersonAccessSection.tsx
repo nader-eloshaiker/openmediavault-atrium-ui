@@ -145,7 +145,7 @@ export function PersonAccessSection({
       besideHeading={pending ? <PendingMark /> : undefined}
       lead={t("personPage.open.intro", { name: shown })}
     >
-      <div className="flex max-w-[48rem] min-w-0 flex-col gap-pair">{body}</div>
+      <div className="flex max-w-3xl min-w-0 flex-col gap-pair">{body}</div>
     </PageSection>
   );
 }
