@@ -4,6 +4,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { segmentTrackInsetClass } from "../segmented-choice/segment-thumb";
 
 interface ValuesChoiceOption {
   value: string;
@@ -36,11 +37,13 @@ interface ValuesChoiceProps {
 }
 
 // The columns where the space allows, then fewer under the container widths a button stays 36px in.
+// The grid is never wider than its buttons need (about 2.75rem each, 3.4rem for seven weekdays), so
+// a minute "0" is not a 70px cell across a wide column (owner, 2026-12-19, no negative space).
 const COLUMNS: Record<ValuesChoiceColumns, string> = {
-  6: "grid-cols-6 @max-[14rem]:grid-cols-4",
-  7: "grid-cols-7 @max-[17rem]:grid-cols-5",
-  10: "grid-cols-10 @max-[24rem]:grid-cols-6",
-  12: "grid-cols-12 @max-[28rem]:grid-cols-6",
+  6: "max-w-[17rem] grid-cols-6 @max-[14rem]:grid-cols-4",
+  7: "max-w-sm grid-cols-7 @max-[17rem]:grid-cols-5",
+  10: "max-w-[29rem] grid-cols-10 @max-[24rem]:grid-cols-6",
+  12: "max-w-[34rem] grid-cols-12 @max-[28rem]:grid-cols-6",
 };
 
 /**
@@ -113,7 +116,7 @@ function ValuesChoice({
   return (
     <div
       data-slot="values-choice"
-      className={cn("@container flex min-w-0 flex-col gap-1", className)}
+      className={cn("@container flex w-full min-w-0 flex-col gap-1", className)}
       // Arrow keys stop here, so an enclosing choice does not move too.
       onKeyDown={(event) => {
         if (event.key.startsWith("Arrow")) {
@@ -145,9 +148,11 @@ function ValuesChoice({
         {...(unavailable ? { "aria-disabled": true } : null)}
         onKeyDownCapture={onKeyDownCapture}
         className={cn(
-          // The values meet the edge with no padding, as the segments of a segmented choice do; a
-          // hairline of the track between them keeps two chosen neighbours apart.
-          "grid w-full gap-px rounded-control border border-input bg-muted",
+          // The values sit inside the track with a 3px gap all round, as the segments of a segmented
+          // choice do (owner, 2026-12-19); a 2px gap of the track between them keeps two chosen
+          // neighbours apart. Several can be chosen, so each fills itself: there is no sliding fill.
+          "grid w-full gap-0.5 rounded-control border border-input bg-muted",
+          segmentTrackInsetClass,
           COLUMNS[columns],
           error && "border-critical-stroke",
           unavailable && "border-border",
@@ -168,7 +173,7 @@ function ValuesChoice({
             }}
             data-slot="values-choice-item"
             className={cn(
-              "relative flex min-h-9 min-w-0 items-center justify-center rounded-control-inner text-sm text-foreground tabular-nums select-none",
+              "relative flex min-h-9 min-w-0 items-center justify-center rounded-control-thumb text-sm text-foreground tabular-nums select-none",
               "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10",
               // Pressed is more than colour, as on DayChoice: filled, the words in the fill's ink and
               // semibold, plus aria-pressed.

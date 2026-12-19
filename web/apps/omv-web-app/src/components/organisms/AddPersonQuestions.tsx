@@ -233,6 +233,7 @@ export function AddPersonQuestions({
           <FieldLabel>{t("addPersonForm.who.label")}</FieldLabel>
           <FieldControl
             ref={refs.comment}
+            width="wide"
             autoComplete="off"
             dir="auto"
             readOnly={busy}

@@ -196,6 +196,7 @@ function ImportForm({
       <Field invalid={problemOf("comment") === undefined ? undefined : true}>
         <FieldLabel>{t("system.certificates.import.tags")}</FieldLabel>
         <FieldControl
+          width="wide"
           dir="auto"
           autoComplete="off"
           readOnly={running}

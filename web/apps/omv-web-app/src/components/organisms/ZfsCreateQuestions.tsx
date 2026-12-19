@@ -277,6 +277,7 @@ export function ZfsCreateQuestions({
             </p>
           ) : null}
           <ChoiceCards<CreateLayout>
+            width="column"
             aria-label={t("zfsCreate.layoutLabel")}
             aria-describedby={layoutProblem ? ids.layout : undefined}
             invalid={layoutProblem !== undefined}
@@ -354,6 +355,7 @@ export function ZfsCreateQuestions({
       <FormSection question={t("zfsCreate.question.hold")}>
         {holdOpen ? (
           <ChoiceCards<Hold>
+            width="column"
             aria-label={t("zfsCreate.hold.label")}
             value={form.hold}
             onValueChange={(hold) => {

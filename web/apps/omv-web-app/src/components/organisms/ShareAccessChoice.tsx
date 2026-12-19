@@ -163,6 +163,9 @@ export function ShareAccessChoice({
       {noPeople ? null : (
         <div ref={cardsRef}>
           <ChoiceCards<WhoPreset>
+            // In the add flow the cards line up with the questions above them; on a folder's page they
+            // are as wide as their words.
+            width={newFolder ? "column" : "fit"}
             aria-label={
               labelledBy === undefined ? t("shareWho.cards") : undefined
             }

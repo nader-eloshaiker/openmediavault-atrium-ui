@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type * as React from "react";
+import { selectWidthFor } from "../field/control-class";
 import {
   Field,
   FieldControl,
@@ -94,7 +95,7 @@ function SizeField({
           width="number"
           className="tabular-nums"
         />
-        <Field disabled={disabled} className="w-24 shrink-0">
+        <Field disabled={disabled} className="shrink-0">
           <Select
             items={units}
             value={unit}
@@ -106,7 +107,11 @@ function SizeField({
             disabled={disabled}
             readOnly={readOnly}
           >
-            <SelectTrigger data-slot="size-field-unit" aria-label={unitLabel} />
+            <SelectTrigger
+              data-slot="size-field-unit"
+              aria-label={unitLabel}
+              width={selectWidthFor(units.map((option) => option.label))}
+            />
             <SelectContent>
               {units.map((option) => (
                 <SelectItem key={option.value} value={option.value}>

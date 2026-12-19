@@ -215,6 +215,7 @@ function JobForm({
       <Field invalid={tried && noteError !== undefined ? true : undefined}>
         <FieldLabel>{t("system.power.dialog.note")}</FieldLabel>
         <FieldControl
+          width="full"
           dir="auto"
           autoComplete="off"
           value={draft.comment}

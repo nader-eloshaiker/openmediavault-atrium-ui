@@ -6,6 +6,18 @@ import { describe, expect, it } from "vitest";
 import { SecretField, type StoredSecretAnswer } from "./secret-field";
 
 describe("SecretField", () => {
+  it("is a name's width, with the reveal toggle inside the field's end, not the row's", () => {
+    render(<SecretField label="Password" revealLabel="Show password" />);
+    const input = screen.getByLabelText("Password");
+    // The input fills the wrapper; the wrapper takes the width, and the toggle sits in it.
+    expect(input).toHaveAttribute("data-width", "full");
+    const wrapper = input.closest('[data-slot="masked-input"]');
+    expect(wrapper).toHaveClass("w-[calc(24ch+1.625rem)]", "relative");
+    expect(wrapper).toContainElement(
+      screen.getByRole("button", { name: "Show password" }),
+    );
+  });
+
   it("is never pre-filled, whatever a caller passes", () => {
     // A caller casting its way past the type must still get an empty field.
     const forced = { value: "hunter2", defaultValue: "hunter2" } as object;

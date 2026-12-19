@@ -21,6 +21,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  selectWidthFor,
   Table,
   TableBody,
   TableCell,
@@ -402,10 +403,16 @@ export function LogViewer() {
   return (
     <PairStack>
       <TableToolbar className="items-end gap-x-3 gap-y-3">
-        <div className="flex w-full max-w-sm flex-col gap-1">
+        <div className="flex max-w-full min-w-0 flex-col gap-1">
           <Select items={items} value={id ?? null} onValueChange={choose}>
             <SelectLabel>{t("logs.picker")}</SelectLabel>
-            <SelectTrigger placeholder={t("logs.pickerPlaceholder")} />
+            <SelectTrigger
+              placeholder={t("logs.pickerPlaceholder")}
+              width={selectWidthFor([
+                ...items.map((item) => item.label),
+                t("logs.pickerPlaceholder"),
+              ])}
+            />
             <SelectContent>
               {LOG_GROUPS.map((group) => (
                 <SelectGroup key={group.group}>

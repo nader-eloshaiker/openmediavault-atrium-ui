@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { fieldWidthFor } from "../field/control-class";
 import { Field, FieldControl, FieldLabel } from "../field/field";
 
 interface TypeToConfirmFieldProps {
@@ -51,6 +52,8 @@ export function TypeToConfirmField({
       </FieldLabel>
       <FieldControl
         data-slot="type-to-confirm-input"
+        // As wide as the name to type, so it fits without a gap beyond it.
+        width={fieldWidthFor(confirmText.length, 2)}
         value={value}
         onValueChange={(next) => onValueChange(next)}
         autoComplete="off"

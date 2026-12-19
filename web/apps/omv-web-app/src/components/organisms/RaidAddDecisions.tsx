@@ -339,6 +339,7 @@ export function RaidAddDecisions({
         className="flex flex-col gap-3"
       >
         <ChoiceCards<AddPurpose>
+          width="column"
           aria-label={t("raidAdd.purpose")}
           aria-describedby={purposeProblem ? purposeErrorId : undefined}
           invalid={purposeProblem !== undefined}

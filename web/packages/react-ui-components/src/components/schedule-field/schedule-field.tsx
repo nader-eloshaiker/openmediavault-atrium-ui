@@ -3,6 +3,7 @@ import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { DayChoice, type DayChoiceOption } from "../day-choice/day-choice";
+import { type FieldWidth, selectWidthFor } from "../field/control-class";
 import {
   RadioGroupField,
   RadioOption,
@@ -146,10 +147,12 @@ interface ScheduleSelectProps {
   /** Ids of lines outside the select that describe it (a group's error). */
   describedBy?: string;
   unavailable: boolean;
+  /** The trigger's width; by default the step its longest option fits (a time is short). */
+  width?: FieldWidth;
   className?: string;
 }
 
-/** One labelled select of the field, on the library's Select. */
+/** One labelled select of the field, on the library's Select, as wide as its longest option. */
 function ScheduleSelect({
   label,
   labelHidden = false,
@@ -160,6 +163,7 @@ function ScheduleSelect({
   error,
   describedBy: outerDescribedBy,
   unavailable,
+  width,
   className,
 }: ScheduleSelectProps) {
   const id = React.useId();
@@ -200,6 +204,7 @@ function ScheduleSelect({
           aria-invalid={error ? true : undefined}
           {...(unavailable ? { "aria-disabled": true } : null)}
           data-odd={odd !== null || undefined}
+          width={width ?? selectWidthFor(options.map((option) => option.label))}
           className={cn(
             odd !== null && "font-mono",
             unavailable &&
@@ -362,8 +367,6 @@ function ScheduleField({
           onValueChange={(hour) => set({ hour })}
           unavailable={disabled}
           describedBy={errors.time ? timeErrorId : undefined}
-          // A whole hour reads "03:00" or "03:00 AM" in the trigger, so it needs the wider box.
-          className={withMinutes ? "w-24" : "w-36"}
         />
         {withMinutes ? (
           <ScheduleSelect
@@ -374,7 +377,6 @@ function ScheduleField({
             onValueChange={(minute) => set({ minute })}
             unavailable={disabled}
             describedBy={errors.time ? timeErrorId : undefined}
-            className="w-24"
           />
         ) : null}
       </div>
@@ -395,7 +397,6 @@ function ScheduleField({
           onValueChange={(minute) => set({ minute })}
           error={errors.minutesPast}
           unavailable={disabled}
-          className="w-24"
         />
       ) : null;
       break;
@@ -422,7 +423,6 @@ function ScheduleField({
               onValueChange={(weekday) => set({ weekday })}
               error={errors.weekday}
               unavailable={disabled}
-              className="max-w-xs"
             />
           )}
           {time}
@@ -451,7 +451,6 @@ function ScheduleField({
               note={Number(value.day) > 28 ? labels.dayNote : undefined}
               error={errors.day}
               unavailable={disabled}
-              className="max-w-xs"
             />
           )}
           {time}
@@ -493,7 +492,8 @@ function ScheduleField({
               {labels.customNote}
             </p>
           ) : null}
-          <div className="grid gap-3 sm:grid-cols-2">
+          {/* Side by side, each as wide as its values, wrapping where the row is full. */}
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
             {withMinutes ? (
               <ScheduleSelect
                 label={labels.custom.minute}
@@ -557,7 +557,6 @@ function ScheduleField({
         }}
         error={errors.frequency}
         unavailable={disabled}
-        className="max-w-xs"
       />
       {parts}
     </div>

@@ -51,6 +51,7 @@ export function FolderDescription({
             {t("sharedFolder.description.label")}
           </FieldLabel>
           <FieldControl
+            width="full"
             autoFocus
             value={shown}
             dir="auto"

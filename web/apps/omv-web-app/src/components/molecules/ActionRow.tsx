@@ -5,7 +5,9 @@
 // section heading that already has the icon and says the same words, the row leaves out its own icon
 // and title (one icon per heading; no label that repeats the heading). The
 // button is the caller's, so it keeps its own ref, its dialog and its unavailable state. The row
-// opens nothing, so it has no hover.
+// opens nothing, so it has no hover. The row is as wide as its words and its button, so the button
+// stands at the end of the words, never at the far edge of the column (owner, 2026-12-19: no
+// negative space as a pattern).
 import { RowIcon } from "@atrium-ui/react-ui-components";
 import type { ReactElement, ReactNode } from "react";
 
@@ -31,8 +33,8 @@ export function ActionRow({
     <div
       className={
         iconed
-          ? "grid max-w-3xl grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center"
-          : "grid max-w-3xl grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+          ? "grid max-w-3xl grid-cols-[36px_minmax(0,1fr)] sm:w-fit items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center"
+          : "grid max-w-3xl grid-cols-[minmax(0,1fr)] sm:w-fit items-start gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
       }
     >
       {iconed ? <RowIcon size="lg">{icon}</RowIcon> : null}

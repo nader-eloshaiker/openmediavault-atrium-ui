@@ -243,6 +243,7 @@ export function RaidCreateQuestions({
           className="flex flex-col gap-3"
         >
           <ChoiceCards<CreateLevel>
+            width="column"
             aria-label={t("raidCreate.levelLabel")}
             aria-describedby={levelProblem ? ids.level : undefined}
             invalid={levelProblem !== undefined}
@@ -283,6 +284,7 @@ export function RaidCreateQuestions({
       <FormSection question={t("raidCreate.question.hold")}>
         {formatsOpen ? (
           <ChoiceCards<Hold>
+            width="column"
             aria-label={t("raidCreate.hold.label")}
             value={form.hold}
             onValueChange={(hold) => {

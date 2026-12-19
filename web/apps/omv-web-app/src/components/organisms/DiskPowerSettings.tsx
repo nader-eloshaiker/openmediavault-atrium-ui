@@ -24,6 +24,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  selectWidthFor,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
@@ -263,7 +264,11 @@ function PowerForm({
           onValueChange={(value) => edit({ spindowntime: Number(value) })}
         >
           <SelectLabel>{t("disk.power.spindown")}</SelectLabel>
-          <SelectTrigger ref={firstRef} aria-describedby={spindownHintId} />
+          <SelectTrigger
+            ref={firstRef}
+            aria-describedby={spindownHintId}
+            width={selectWidthFor(spinDownItems.map((item) => item.label))}
+          />
           <SelectContent>
             <SelectItem value="0">{t("disk.power.never")}</SelectItem>
             <SelectGroup>
@@ -318,7 +323,10 @@ function PowerForm({
           onValueChange={(value) => edit({ apm: Number(value) })}
         >
           <SelectLabel>{t("disk.power.apm.label")}</SelectLabel>
-          <SelectTrigger aria-describedby={apmHintId} />
+          <SelectTrigger
+            aria-describedby={apmHintId}
+            width={selectWidthFor(apmItems.map((item) => item.label))}
+          />
           <SelectContent>
             <SelectItem value="0">{apmLabel(0)}</SelectItem>
             <SelectGroup>
@@ -361,7 +369,10 @@ function PowerForm({
           onValueChange={(value) => edit({ aam: Number(value) as Aam })}
         >
           <SelectLabel>{t("disk.power.aam.label")}</SelectLabel>
-          <SelectTrigger aria-describedby={aamHintId} />
+          <SelectTrigger
+            aria-describedby={aamHintId}
+            width={selectWidthFor(aamItems.map((item) => item.label))}
+          />
           <SelectContent>
             {aamItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>

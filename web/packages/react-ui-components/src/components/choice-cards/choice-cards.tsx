@@ -28,6 +28,12 @@ interface ChoiceCardsBaseProps {
   invalid?: boolean;
   /** Identifies the value when a form is submitted. */
   name?: string;
+  /**
+   * `fit` (the default): as wide as the widest card, so a short choice is not a band of selection
+   * across the page. `column`: the column's width, for a flow's questions whose lists stand one under
+   * another beside a rail and must line up.
+   */
+  width?: "fit" | "column";
   className?: string;
   /**
    * The `ChoiceCard`s in reading order, or `ChoiceCardGroup` sections of them ("Empty", "Holds
@@ -78,6 +84,7 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
     "aria-describedby": describedBy,
     invalid = false,
     name,
+    width = "fit",
     className,
     children,
   } = props;
@@ -89,13 +96,18 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
       {children}
     </div>
   );
+  // As wide as the widest card, not the column, as RadioGroupField's rows are: a short choice is not
+  // a filled band across the page (owner, 2026-12-19). Long lines wrap at a readable measure, and
+  // every group of a grouped choice takes the same width.
   const rootClass = cn(
     "flex min-w-0 flex-col gap-4.5 compact:gap-3.5",
+    width === "fit" && "w-fit max-w-full min-w-[min(100%,16rem)] sm:max-w-xl",
     className,
   );
   const shared = {
     "data-slot": "choice-cards",
     "data-invalid": invalid || undefined,
+    "data-width": width,
     "aria-label": ariaLabel,
     "aria-labelledby": labelledBy,
     "aria-describedby": describedBy,

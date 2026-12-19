@@ -469,7 +469,8 @@ function NameCard({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="w-[24ch] max-w-full font-mono"
+              width="name"
+              className="font-mono"
               onChange={(event) => edit({ hostname: event.target.value })}
               onBlur={() => setChecked((c) => ({ ...c, hostname: true }))}
             />
@@ -505,7 +506,8 @@ function NameCard({
               autoCapitalize="none"
               spellCheck={false}
               placeholder="example.org"
-              className="w-[24ch] max-w-full font-mono"
+              width="name"
+              className="font-mono"
               onChange={(event) => edit({ domainname: event.target.value })}
               onBlur={() => setChecked((c) => ({ ...c, domainname: true }))}
             />

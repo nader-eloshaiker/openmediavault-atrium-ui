@@ -3,6 +3,7 @@ import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { Button } from "../button/button";
+import type { FieldWidth } from "../field/control-class";
 import {
   Field,
   FieldControl,
@@ -186,6 +187,17 @@ function inputModeOf(family: ClientFieldFamily) {
   return family === "ipv4" ? ("decimal" as const) : undefined;
 }
 
+/**
+ * How wide an address field is: an IPv6 address or network takes 40ch; an IPv4 one, a network with
+ * its size (192.0.2.0/24) or a host name a name's 24ch. A range's ends are single IPv4 addresses.
+ */
+function clientWidth(family: ClientFieldFamily, single = false): FieldWidth {
+  if (family === "ipv6") {
+    return "wide";
+  }
+  return single && family === "ipv4" ? "address" : "name";
+}
+
 /** The text field under `one` or `network`, on Base UI's Field. */
 function ChoiceTextField({
   choice,
@@ -198,7 +210,7 @@ function ChoiceTextField({
   inputRef,
 }: ChoiceTextFieldProps) {
   return (
-    <Field invalid={choice.error ? true : undefined} className="max-w-sm">
+    <Field invalid={choice.error ? true : undefined}>
       <FieldLabel
         className={cn(
           "text-sm",
@@ -222,6 +234,7 @@ function ChoiceTextField({
         readOnly={unavailable}
         {...(unavailable ? { "aria-disabled": true } : null)}
         aria-describedby={describedBy}
+        width={clientWidth(family)}
         className={cn(
           "font-mono",
           unavailable && "cursor-not-allowed bg-muted text-subtle-foreground",
@@ -277,7 +290,7 @@ function RangeFields({
   ) => (
     <Field
       invalid={error || choice.error ? true : undefined}
-      className="w-full max-w-60 min-w-0"
+      className="max-w-full min-w-0"
     >
       <FieldLabel
         className={cn(
@@ -304,6 +317,7 @@ function RangeFields({
         readOnly={unavailable}
         {...(unavailable ? { "aria-disabled": true } : null)}
         aria-describedby={pairDescribedBy}
+        width={clientWidth(family, true)}
         className={cn(
           "font-mono",
           unavailable && "cursor-not-allowed bg-muted text-subtle-foreground",

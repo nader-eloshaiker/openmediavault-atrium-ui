@@ -30,6 +30,14 @@ describe("TextareaField", () => {
     );
   });
 
+  it("takes its column: lines of free text are long", () => {
+    render(<TextareaField label="Public key" />);
+    expect(screen.getByRole("textbox", { name: "Public key" })).toHaveAttribute(
+      "data-width",
+      "full",
+    );
+  });
+
   it("works controlled, and Enter adds a line instead of submitting", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());

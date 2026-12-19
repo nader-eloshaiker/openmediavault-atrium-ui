@@ -50,6 +50,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  selectWidthFor,
   ServerMessage,
   Skeleton,
   Switch,
@@ -892,9 +893,9 @@ function NotificationsForm({
               }}
             >
               <SelectTrigger
+                width={selectWidthFor(tlsItems.map((item) => item.label))}
                 id={ids.tls}
                 aria-label={t("system.notifications.tls")}
-                width="name"
               />
               <SelectContent>
                 {tlsItems.map((item) => (

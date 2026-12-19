@@ -605,6 +605,7 @@ export function FirewallRuleDialog({
             <Field>
               <FieldLabel>{t("fwRule.note")}</FieldLabel>
               <FieldControl
+                width="wide"
                 value={form.comment}
                 maxLength={255}
                 dir="auto"

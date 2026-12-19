@@ -8,6 +8,7 @@ import { cn } from "../../utils";
 import {
   segmentThumbClass,
   segmentThumbLayerClass,
+  segmentTrackInsetClass,
   useSegmentThumb,
 } from "./segment-thumb";
 
@@ -20,10 +21,10 @@ interface SegmentedChoiceOption<V extends string = string> {
 }
 
 const trackClass = cva(
-  // The joined buttons sit in one track with the control edge (3:1 on every ground), edge to edge:
-  // no gap between the edge and the chosen segment (owner, 2026-12-16). No overflow clipping
-  // anywhere, so a segment's focus ring is drawn whole, outside the track's edge.
-  "relative isolate flex max-w-full rounded-control border border-input bg-muted " +
+  // The joined buttons sit in one track with the control edge (3:1 on every ground), held with a 3px
+  // gap all round, so the chosen segment's fill sits inside the edge (owner, 2026-12-19). No overflow
+  // clipping on the track, so a segment's focus ring is drawn whole.
+  `relative isolate flex max-w-full rounded-control border border-input bg-muted ${segmentTrackInsetClass} ` +
     "aria-invalid:border-critical-stroke data-disabled:border-border data-disabled:bg-muted",
   {
     variants: {
@@ -39,7 +40,7 @@ const trackClass = cva(
 const segmentClass = cva(
   // A segment may shrink below its label in a row: that is how "it does not fit" is measured
   // (`overflow-hidden` clips the label, never the segment's own focus ring). It then stacks.
-  "relative z-[1] flex min-w-0 shrink items-center overflow-hidden rounded-control-inner text-foreground select-none " +
+  "relative z-[1] flex min-w-0 shrink items-center overflow-hidden rounded-control-thumb text-foreground select-none " +
     "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10 " +
     // Checked is more than colour: the fill (the thumb under it, which slides from the last choice),
     // the words in the fill's ink and semibold, plus aria-checked. The segment itself stays clear.
@@ -49,9 +50,10 @@ const segmentClass = cva(
   {
     variants: {
       size: {
-        // In a table row (36px): a 30px track, 24px segments (the WCAG 2.5.8 minimum target).
+        // In a table row (36px): a 32px track, 24px segments (the WCAG 2.5.8 minimum target).
         sm: "min-h-6 px-2 py-0.5 text-sm",
-        md: "min-h-[calc(var(--density-control)-2px)] px-3 py-0.5 text-base",
+        // The small control height of the density (28px, 24px compact), inside the 3px gap.
+        md: "min-h-control-sm px-3 py-0.5 text-base",
       },
       layout: {
         row: "justify-center text-center",
@@ -328,11 +330,12 @@ function SegmentedChoice<V extends string = string>({
         // the labels wraps (so its narrowest need is the widest label) but would lie in one line if
         // it could (so its widest need is the row). A container that sizes by content, such as the
         // access grid's column, then still offers the row width, and the choice can unstack. The
-        // extra 4px at the end is the slack the unstack check needs. `-mt-1` cancels the gap.
+        // extra 4px at the end is the slack the unstack check needs; 3px a side is the track's inset.
+        // `-mt-1` cancels the gap.
         <div
           aria-hidden="true"
           data-slot="segmented-choice-sizer"
-          className="invisible -mt-1 flex h-0 flex-wrap gap-0.5 overflow-hidden border-x border-transparent ps-0.5 pe-1.5"
+          className="invisible -mt-1 flex h-0 flex-wrap gap-0.5 overflow-hidden border-x border-transparent ps-1.25 pe-2.25"
         >
           {options.map((option) => (
             <span

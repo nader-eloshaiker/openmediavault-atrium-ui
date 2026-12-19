@@ -65,6 +65,7 @@ export function GroupDetails({
           <FieldLabel>{t("group.description.label")}</FieldLabel>
           <FieldControl
             id={fieldId}
+            width="wide"
             value={shown}
             dir="auto"
             autoComplete="off"

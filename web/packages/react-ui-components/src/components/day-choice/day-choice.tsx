@@ -7,6 +7,7 @@ import { cn } from "../../utils";
 import {
   segmentThumbClass,
   segmentThumbLayerClass,
+  segmentTrackInsetClass,
   useSegmentThumb,
 } from "../segmented-choice/segment-thumb";
 
@@ -63,8 +64,8 @@ function DayChoice({
 
   const groupRef = React.useRef<HTMLDivElement>(null);
   const thumbRef = React.useRef<HTMLSpanElement>(null);
-  // The chosen day is filled edge to edge and the fill slides to the next choice, across rows too,
-  // as on the segmented choice (owner, 2026-12-16).
+  // The chosen day is filled, inside the track's 3px gap, and the fill slides to the next choice,
+  // across rows too, as on the segmented choice (owner, 2026-12-19).
   useSegmentThumb(groupRef, thumbRef, itemsRef, value, "grid");
   // The columns as laid out now: seven, or five in a narrow space. Seven where layout is not known.
   const columns = () => {
@@ -116,7 +117,7 @@ function DayChoice({
   return (
     <div
       data-slot="day-choice"
-      className={cn("@container flex min-w-0 flex-col gap-1", className)}
+      className={cn("@container flex w-full min-w-0 flex-col gap-1", className)}
       // Left and Right are the group's; they stop here so an enclosing When choice does not move too.
       onKeyDown={(event) => {
         if (event.key.startsWith("Arrow")) {
@@ -151,8 +152,10 @@ function DayChoice({
         className={cn(
           // Seven equal columns across the width it is given, up to 24rem. A day is never under 36px,
           // so seven need 17rem; in less (320px, a radio's indent) five, the working week over the weekend.
-          // The days meet the edge with no padding or gap, as the segments of a segmented choice do.
+          // The days sit inside the track with a 3px gap all round, as the segments of a segmented
+          // choice do.
           "relative isolate grid w-full max-w-sm grid-cols-7 rounded-control border border-input bg-muted @max-[17rem]:grid-cols-5",
+          segmentTrackInsetClass,
           error && "border-critical-stroke",
           unavailable && "border-border",
         )}
@@ -180,7 +183,7 @@ function DayChoice({
             }}
             data-slot="day-choice-item"
             className={cn(
-              "relative z-[1] flex min-h-10 min-w-0 items-center justify-center rounded-control-inner text-base text-foreground tabular-nums select-none",
+              "relative z-[1] flex min-h-9 min-w-0 items-center justify-center rounded-control-thumb text-base text-foreground tabular-nums select-none",
               "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10",
               // Checked is more than colour, as on the segmented choice: the fill under it (the
               // thumb), the words in the fill's ink and semibold, plus aria-checked.
