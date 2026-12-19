@@ -155,7 +155,6 @@ function HomeFolders() {
   const header = (aside?: ReactNode, answer?: ReactNode) => (
     <PageHeader
       title={<PageTitle>{t("homeFolders.title")}</PageTitle>}
-      subtitle={t("homeFolders.subtitle")}
       about={t("users.term.home")}
       aside={aside}
     >

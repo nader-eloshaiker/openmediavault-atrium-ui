@@ -650,7 +650,7 @@
         "ssh": "SSH"
       },
       "usermgmt": {
-        "settings": "Settings",
+        "settings": "Home folders",
         "users": "Users",
         "groups": "Groups"
       },
@@ -6613,7 +6613,6 @@
   },
   "homeFolders": {
     "title": "Home folders",
-    "subtitle": "User settings",
     "state": {
       "off": "Home folders are off.",
       "gone": "Home folders are on but their shared folder does not exist."
