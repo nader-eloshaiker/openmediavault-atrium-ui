@@ -118,6 +118,7 @@ export function AccountDetailsForm({
       <Field invalid={shown.comment || undefined}>
         <FieldLabel>{t("account.comment")}</FieldLabel>
         <FieldControl
+          width="full"
           ref={commentRef}
           name="comment"
           dir="auto"
@@ -138,6 +139,7 @@ export function AccountDetailsForm({
       <Field invalid={shown.email || undefined}>
         <FieldLabel>{t("account.email")}</FieldLabel>
         <FieldControl
+          width="wide"
           ref={emailRef}
           name="email"
           type="email"

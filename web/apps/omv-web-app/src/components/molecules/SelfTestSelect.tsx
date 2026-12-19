@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One choice of the self-test dialog (phase 5 disks design 6.4): a visible label, the library's Select,
 // a hint linked to it, and an error. An option can carry a quiet second line (the test kinds' meanings)
-// and be unavailable with its reason in its words ("Not watched").
+// and be unavailable with its reason in its words ("Not watched"). The trigger is as wide as its
+// longest option, not the column; the list is at least as wide as the trigger, and a second line wraps.
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  selectWidthFor,
+  type FieldWidth,
 } from "@atrium-ui/react-ui-components";
 import { CircleAlert } from "lucide-react";
 import { useId, type ReactNode } from "react";
@@ -29,6 +32,7 @@ export function SelfTestSelect({
   hint,
   error,
   disabled = false,
+  width,
 }: {
   label: string;
   value: string;
@@ -37,6 +41,8 @@ export function SelfTestSelect({
   hint?: ReactNode;
   error?: ReactNode;
   disabled?: boolean;
+  /** The trigger's step of the field width scale; by default the one its longest option fits. */
+  width?: FieldWidth;
 }) {
   const hintId = useId();
   const errorId = useId();
@@ -59,9 +65,9 @@ export function SelfTestSelect({
         <SelectTrigger
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
-          className="w-full max-w-sm"
+          width={width ?? selectWidthFor(options.map((o) => o.label))}
         />
-        <SelectContent>
+        <SelectContent className="max-w-[max(var(--anchor-width),24rem)]">
           {options.map((o) => (
             <SelectItem key={o.value} value={o.value} disabled={o.disabled}>
               <span className="flex flex-col">

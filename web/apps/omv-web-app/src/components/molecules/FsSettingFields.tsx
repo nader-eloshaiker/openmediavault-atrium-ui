@@ -13,6 +13,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  selectWidthFor,
 } from "@atrium-ui/react-ui-components";
 import { useId, type Ref } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,7 +57,11 @@ export function LevelField({
         onValueChange={(next) => onChange(Number(next))}
       >
         <SelectLabel>{t("filesystem.settings.level")}</SelectLabel>
-        <SelectTrigger ref={triggerRef} aria-describedby={hintId} />
+        <SelectTrigger
+          ref={triggerRef}
+          aria-describedby={hintId}
+          width={selectWidthFor(items.map((item) => item.label))}
+        />
         <SelectContent>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
@@ -93,6 +98,7 @@ export function TagsField({
     <Field invalid={tooLong ? true : undefined} className="max-w-[40rem]">
       <FieldLabel>{t("filesystem.settings.tags")}</FieldLabel>
       <FieldControl
+        width="wide"
         ref={inputRef}
         autoComplete="off"
         dir="auto"

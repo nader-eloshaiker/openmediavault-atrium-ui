@@ -381,6 +381,7 @@ export function ZfsReplaceDecisions({
         className="flex flex-col gap-3"
       >
         <ChoiceCards<string>
+          width="column"
           aria-label={t("zfsReplace.oldLabel")}
           aria-describedby={oldProblem ? oldErrorId : undefined}
           invalid={oldProblem !== undefined}

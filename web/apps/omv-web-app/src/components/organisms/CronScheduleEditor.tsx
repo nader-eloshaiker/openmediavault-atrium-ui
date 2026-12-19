@@ -12,6 +12,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  selectWidthFor,
   ValuesChoice,
 } from "@atrium-ui/react-ui-components";
 import { useId } from "react";
@@ -136,7 +137,7 @@ export function CronScheduleEditor({
           <SelectTrigger
             id={selectId}
             aria-label={t("system.cron.form.frequency")}
-            width="wide"
+            width={selectWidthFor(items.map((item) => item.label))}
           />
           <SelectContent>
             {items.map((item) => (
@@ -167,7 +168,8 @@ export function CronScheduleEditor({
       ) : null}
       {/* The schedule in words stands in the controls' column, under the parts it reads. */}
       <div className={`${SETTING_COLUMNS} mb-4`}>
-        <div className="flex max-w-3xl flex-col gap-1 rounded-card border border-border bg-muted px-4 py-3 sm:col-start-2">
+        {/* As wide as the words it holds, not the column. */}
+        <div className="flex w-fit max-w-full min-w-[min(100%,20rem)] flex-col gap-1 rounded-card border border-border bg-muted px-4 py-3 sm:col-start-2">
           <p className="text-sm text-muted-foreground">
             {t("system.cron.form.runs")}
           </p>
@@ -289,7 +291,6 @@ function PartEditor({
             }
             error={error}
             disabled={disabled}
-            className="w-full"
           />
         ) : null}
       </div>

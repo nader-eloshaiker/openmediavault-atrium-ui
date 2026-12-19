@@ -316,6 +316,7 @@ export function RepointDialog({
           >
             <FieldLabel>{t("addShare.path.label")}</FieldLabel>
             <FieldControl
+              width="full"
               autoComplete="off"
               dir="auto"
               readOnly={saving}

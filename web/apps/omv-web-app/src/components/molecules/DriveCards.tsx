@@ -101,6 +101,7 @@ export function DriveCards({
 }) {
   return multiple ? (
     <ChoiceCards
+      width="column"
       type="checkbox"
       aria-label={label}
       aria-describedby={errorId}
@@ -112,6 +113,7 @@ export function DriveCards({
     </ChoiceCards>
   ) : (
     <ChoiceCards
+      width="column"
       aria-label={label}
       aria-describedby={errorId}
       invalid={invalid}

@@ -227,6 +227,7 @@ export function AddStorageQuestions({
         }
       >
         <ChoiceCards<FlowKind>
+          width="column"
           aria-label={t("addStorage.mode.label")}
           value={form.mode}
           onValueChange={onMode}
@@ -262,6 +263,7 @@ export function AddStorageQuestions({
       {several ? (
         <FormSection question={t("addStorage.question.way")}>
           <ChoiceCards
+            width="column"
             aria-label={t("addStorage.multi.way")}
             value={form.profile}
             onValueChange={(profile) => {
@@ -329,6 +331,7 @@ export function AddStorageQuestions({
           </StatementRow>
         ) : formatsOpen ? (
           <ChoiceCards
+            width="column"
             aria-label={t("addStorage.formatLegend")}
             value={form.format}
             onValueChange={(format) => {

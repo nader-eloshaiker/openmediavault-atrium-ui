@@ -182,6 +182,7 @@ export function AddShareQuestions({
     storage = (
       <div ref={refs.storage} className="flex flex-col gap-2">
         <ChoiceCards
+          width="column"
           aria-label={t("addShare.where.label")}
           aria-describedby={fsError ? `${baseId}-fs-error` : undefined}
           invalid={fsError !== undefined}
@@ -373,6 +374,7 @@ export function AddShareQuestions({
           <Field invalid={has("comment") ? true : undefined}>
             <FieldLabel>{t("sharedFolder.description.label")}</FieldLabel>
             <FieldControl
+              width="full"
               ref={refs.comment}
               autoComplete="off"
               dir="auto"
@@ -409,6 +411,7 @@ export function AddShareQuestions({
           >
             <FieldLabel>{t("addShare.path.label")}</FieldLabel>
             <FieldControl
+              width="full"
               ref={refs.path}
               className="font-mono"
               autoComplete="off"

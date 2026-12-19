@@ -23,6 +23,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  selectWidthFor,
   ServerMessage,
   StatusPill,
 } from "@atrium-ui/react-ui-components";
@@ -71,7 +72,7 @@ function Picker({
     label: o.label,
   }));
   return (
-    <div className="flex min-w-36 flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <Select
         items={items}
         value={String(value)}
@@ -83,7 +84,10 @@ function Picker({
         }}
       >
         <SelectLabel>{label}</SelectLabel>
-        <SelectTrigger />
+        {/* As wide as its longest choice (a time, a weekday), not the column. */}
+        <SelectTrigger
+          width={selectWidthFor(items.map((item) => item.label))}
+        />
         <SelectContent>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>

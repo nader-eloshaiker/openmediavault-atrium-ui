@@ -39,6 +39,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  selectWidthFor,
   ServerMessage,
   Skeleton,
   Switch,
@@ -777,9 +778,9 @@ function WebForm({
               }}
             >
               <SelectTrigger
+                width={selectWidthFor(timeoutItems.map((item) => item.label))}
                 id={timeoutId}
                 aria-label={t("system.web.timeout")}
-                width="name"
               />
               <SelectContent>
                 {timeoutItems.map((item) => (

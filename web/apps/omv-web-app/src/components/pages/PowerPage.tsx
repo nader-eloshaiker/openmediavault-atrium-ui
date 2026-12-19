@@ -35,6 +35,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  selectWidthFor,
   Skeleton,
   StatusLabel,
   useToast,
@@ -755,9 +756,9 @@ function SettingSelect({
         }}
       >
         <SelectTrigger
+          width={selectWidthFor(options.map((option) => option.label))}
           id={id}
           aria-label={label}
-          width="wide"
           className={mono ? "font-mono" : undefined}
         />
         <SelectContent>

@@ -202,6 +202,7 @@ export function ZfsFsAddDecisions({
 
       <FormSection question={t("zfsFsAdd.question.limit")}>
         <ChoiceCards<Limit>
+          width="column"
           aria-label={t("zfsFsAdd.limitLabel")}
           value={shown.limit}
           onValueChange={(next) => {

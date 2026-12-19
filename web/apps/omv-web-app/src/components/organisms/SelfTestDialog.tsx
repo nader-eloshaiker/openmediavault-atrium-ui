@@ -311,6 +311,7 @@ function DialogForm({
       <Field invalid={problems.noteTooLong ? true : undefined}>
         <FieldLabel>{t("smart.tests.dialog.note")}</FieldLabel>
         <FieldControl
+          width="full"
           dir="auto"
           autoComplete="off"
           readOnly={saving}

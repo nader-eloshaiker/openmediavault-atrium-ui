@@ -166,6 +166,7 @@ function TagsField({
     <Field invalid={error === undefined ? undefined : true}>
       <FieldLabel>{t("system.certificates.ssh.dialog.tags")}</FieldLabel>
       <FieldControl
+        width="wide"
         dir="auto"
         autoComplete="off"
         readOnly={readOnly}
