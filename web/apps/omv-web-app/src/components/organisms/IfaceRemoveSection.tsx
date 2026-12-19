@@ -323,7 +323,7 @@ export function IfaceRemoveSection({
   return (
     <Card
       render={<section aria-labelledby={headingId} />}
-      className="flex flex-col gap-group p-4"
+      className="flex max-w-3xl flex-col gap-group p-4"
     >
       <h2 id={headingId} className="text-section text-foreground">
         {t("ifaceDelete.section")}

@@ -28,7 +28,7 @@ export function FsUsedBy({
   const handover =
     used.kind === "none" && fs.status === 1 && (fs.mounted || created);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex max-w-3xl flex-col gap-3">
       <UsedByPanel
         title={t("filesystem.usedBy.title")}
         headingLevel={2}

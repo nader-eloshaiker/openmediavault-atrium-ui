@@ -1332,8 +1332,11 @@ function InterfaceFormBody({
           />
         </InlineAlert>
       ) : null}
-      {kindFields}
-      {addressFields}
+      {/* A settings form is no wider than its choices and fields need. */}
+      <div className="flex max-w-3xl min-w-0 flex-col gap-6">
+        {kindFields}
+        {addressFields}
+      </div>
       {/* 5.8: a refusal by OMV under the form, the values kept. */}
       {failureView}
       <NetworkSaveBar

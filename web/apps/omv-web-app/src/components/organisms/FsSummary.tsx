@@ -106,8 +106,8 @@ export function FsSummary({
   const level = fs.usagewarnthreshold ?? 0;
   const tags = splitTags(fs.comment);
   return (
-    <Card className="flex flex-col gap-4 p-4">
-      <FactList className="lg:grid-cols-2">
+    <Card className="flex max-w-3xl flex-col gap-4 p-4">
+      <FactList>
         <FactListItem>
           <FactListLabel>{t("filesystem.fact.state")}</FactListLabel>
           <FactListValue>

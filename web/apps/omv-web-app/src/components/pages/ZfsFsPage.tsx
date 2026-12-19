@@ -742,7 +742,7 @@ function ZfsFs({ address }: { address: string | null }) {
         />
       </PageHeader>
 
-      <div id={FS_SECTIONS.shared} className="flex flex-col gap-pair">
+      <div id={FS_SECTIONS.shared} className="flex max-w-3xl flex-col gap-pair">
         <FsUsedByPanel used={used} onRetry={() => void refresh()} />
         {handover && omvRow !== undefined ? (
           <p>
