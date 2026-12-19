@@ -59,7 +59,7 @@ describe("Storage > RAID", () => {
     expect(row).toHaveTextContent("RAID 1");
     expect(row).toHaveTextContent("8.0 GiB");
     expect(row).toHaveTextContent("2 of 2 working");
-    expect(row).toHaveTextContent("Nothing yet");
+    expect(row).toHaveTextContent("No file system yet.");
     // The disks are drawn small beside their counts; the drawing is decorative.
     expect(
       row.querySelector('[data-slot="array-picture"][aria-hidden="true"]'),

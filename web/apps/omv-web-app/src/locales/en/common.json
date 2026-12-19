@@ -1143,7 +1143,8 @@
       "label": "Space on {{name}}",
       "value": "{{percent}} used, {{free}} free of {{size}}.",
       "notMounted": "Not mounted",
-      "unknown": "Not known",
+      "unknown": "Its file system is not known.",
+      "spaceUnknown": "Free space is not known.",
       "gone": "Not set up"
     },
     "group": {
@@ -2607,7 +2608,7 @@
       "unknown": "Not reported"
     },
     "health": {
-      "intro": "Not checked. Checking will wake any disk that is sleeping.",
+      "intro": "Health not checked yet. Checking wakes any disk that is sleeping.",
       "checkedAt": "Checked at {{time}}."
     },
     "classicLink": "Disks in the classic interface",
@@ -2827,7 +2828,7 @@
     },
     "addStorage": "Add storage on this disk",
     "answer": {
-      "notChecked": "Not checked. Checking will wake any disk that is sleeping.",
+      "notChecked": "Health not checked yet. Checking wakes any disk that is sleeping.",
       "check": "Check disk health",
       "ok": "This disk reports no problems.",
       "notReported": "This disk does not report its health."
@@ -3940,12 +3941,12 @@
       "separator": ", "
     },
     "holds": {
-      "none": "Nothing yet",
+      "none": "No file system yet.",
       "addStorage": "Add storage on it",
       "addStorageName": "Add storage on it: {{device}}",
       "other": "Other storage",
       "found": "A file system not used here",
-      "unknown": "Not known"
+      "unknown": "Could not read what it holds."
     },
     "summary": {
       "reading": "Reading the arrays…",

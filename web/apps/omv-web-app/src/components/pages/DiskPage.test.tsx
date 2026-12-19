@@ -220,7 +220,7 @@ describe("what the page says about the disk", () => {
       ),
     );
     expect(healthAnswer()).toHaveTextContent(
-      /^Not checked\. Checking will wake any disk that is sleeping\.Check disk health$/,
+      /^Health not checked yet\. Checking wakes any disk that is sleeping\.Check disk health$/,
     );
     expect(
       within(healthAnswer()).getByRole("link", { name: "Check disk health" }),

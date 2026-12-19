@@ -305,7 +305,7 @@ describe("Storage > Disks", () => {
     await rows();
     expect(
       screen.getByText(
-        "Not checked. Checking will wake any disk that is sleeping.",
+        "Health not checked yet. Checking wakes any disk that is sleeping.",
       ),
     ).toBeInTheDocument();
     expect(waking()).toEqual([]);
