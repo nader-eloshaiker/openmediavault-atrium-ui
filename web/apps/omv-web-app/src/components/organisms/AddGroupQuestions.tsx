@@ -105,6 +105,7 @@ export function AddGroupQuestions({
             <FieldLabel>{t("group.description.label")}</FieldLabel>
             <FieldControl
               ref={refs.comment}
+              width="wide"
               autoComplete="off"
               dir="auto"
               readOnly={running}

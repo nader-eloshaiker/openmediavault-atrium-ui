@@ -398,7 +398,7 @@ function SshView({
       </PageSection>
 
       <PageSection heading={t("ssh.how.title")}>
-        <div className="grid max-w-3xl gap-group sm:grid-cols-2">
+        <div className="grid max-w-2xl gap-group sm:w-fit sm:grid-cols-2">
           <SshWayCard
             glyph={<KeyRound className="size-5" />}
             title={t("ssh.how.key")}

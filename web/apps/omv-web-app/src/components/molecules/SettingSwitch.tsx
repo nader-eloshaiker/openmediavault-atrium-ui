@@ -5,7 +5,7 @@
 // The switch is named by the label and described by the line and the warning, so a screen reader hears
 // the consequence when it reaches the switch. A switch that cannot be used now stays focusable with its
 // reason as its line (`unavailable`). Changing it changes the page's draft; the save bar saves it.
-import { Switch } from "@atrium-ui/react-ui-components";
+import { cn, Switch } from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useId, type ReactNode, type Ref } from "react";
 
@@ -17,6 +17,7 @@ export function SettingSwitch({
   onCheckedChange,
   unavailable,
   switchRef,
+  className,
   children,
 }: {
   label: ReactNode;
@@ -28,6 +29,11 @@ export function SettingSwitch({
   /** Why it cannot be changed now; shown in place of the line. */
   unavailable?: ReactNode;
   switchRef?: Ref<HTMLElement>;
+  /**
+   * Caps the row's width where it stands alone, so its switch stays near its words instead of at the
+   * far end of a wide column (owner, 2026-12-19: no negative space).
+   */
+  className?: string;
   /** More under the words: a field the setting opens, a link. */
   children?: ReactNode;
 }) {
@@ -40,7 +46,12 @@ export function SettingSwitch({
       .filter(Boolean)
       .join(" ") || undefined;
   return (
-    <div className="flex items-start justify-between gap-4 border-t border-border py-3.5 first:border-t-0 first:pt-0">
+    <div
+      className={cn(
+        "flex items-start justify-between gap-4 border-t border-border py-3.5 first:border-t-0 first:pt-0",
+        className,
+      )}
+    >
       <div className="flex min-w-0 max-w-prose flex-col gap-0.5">
         <label htmlFor={id} className="font-medium text-foreground">
           {label}

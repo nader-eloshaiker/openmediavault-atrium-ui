@@ -199,7 +199,7 @@ export function GroupDeleteSection({
       icon={<Trash2 />}
     >
       {/* The bin is on the heading: the row has no second one (one icon per heading). */}
-      <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] items-start sm:w-fit gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold text-foreground">
             {t("group.page.delete.row", { group: isolateName(name) })}

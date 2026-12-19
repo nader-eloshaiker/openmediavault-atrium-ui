@@ -202,6 +202,7 @@ export function SshSetting({
 
   return (
     <SettingSwitch
+      className="max-w-md"
       label={t("personCan.ssh")}
       hint={<Trans i18nKey="personCan.sshHint" components={slot} />}
       warning={
