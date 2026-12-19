@@ -559,7 +559,7 @@ function Interface({
           <RowIcon>
             <Lightbulb />
           </RowIcon>
-          <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-0.5">
+          <div className="flex max-w-prose min-w-0 flex-[0_1_auto] flex-col gap-0.5">
             <h2 id={findId} className="font-medium text-foreground">
               {t("iface.find")}
             </h2>
