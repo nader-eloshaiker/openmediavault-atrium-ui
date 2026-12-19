@@ -294,10 +294,17 @@ function Figure({
         <StrokeKey stroke={stroke} className="h-2 w-5" />
         {name}
       </span>
-      <span className="font-mono text-figure leading-[1.1] font-medium text-foreground tabular-nums">
-        {parts === null ? (
-          missing
-        ) : (
+      {parts === null ? (
+        // No reading is words, not a value: the body face in the secondary ink, as LiveFigure sets
+        // it, on a line as tall as the figure's so the chart under it does not move.
+        <span
+          data-state="missing"
+          className="flex min-h-[calc(var(--text-figure)*1.1)] items-end pb-1 text-base font-medium text-muted-foreground"
+        >
+          {missing}
+        </span>
+      ) : (
+        <span className="font-mono text-figure leading-[1.1] font-medium text-foreground tabular-nums">
           <>
             {parts.value}
             {parts.unit === "" ? null : (
@@ -306,8 +313,8 @@ function Figure({
               </span>
             )}
           </>
-        )}
-      </span>
+        </span>
+      )}
     </span>
   );
 }
