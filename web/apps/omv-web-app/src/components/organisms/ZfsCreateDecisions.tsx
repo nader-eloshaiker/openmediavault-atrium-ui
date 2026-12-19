@@ -80,7 +80,11 @@ export function ZfsCreateDecisions() {
   const live = useZfsDiskChoices();
   const list = useZfsList();
   const disks = useDiskList();
-  const kinds = useKeptDriveKinds(disks.data?.data);
+  // An awake disk is read once for its kind after the disks are known, as on Add storage, so each
+  // disk is drawn as the same kind on every form that offers it; nothing is read during a run.
+  const kinds = useKeptDriveKinds(disks.data?.data, {
+    read: run === null && live.choices.state === "known",
+  });
 
   const [form, setForm] = useState<CreateForm>(() => {
     const { run: now, create } = zfsFlowStore.getState();
