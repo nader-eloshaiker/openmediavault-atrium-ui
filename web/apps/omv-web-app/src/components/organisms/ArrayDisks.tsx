@@ -533,7 +533,10 @@ export function ArrayDisks({
                 >
                   {/* Nothing when there is no model, so a stacked row leaves the line out. */}
                   {model === "" ? null : (
-                    <span className="block" dir="auto">
+                    <span
+                      className="block @min-[40rem]:whitespace-nowrap"
+                      dir="auto"
+                    >
                       {model}
                     </span>
                   )}
