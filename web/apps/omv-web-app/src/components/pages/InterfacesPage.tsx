@@ -233,16 +233,19 @@ function Interfaces() {
               {t("interfaces.virtualHidden", { count: list.virtualHidden })}
             </p>
           ) : null}
-          <p className="text-sm">
-            <ExternalLink
-              href={CLASSIC.networkInterfaces}
-              newTabLabel={t("app.newTab")}
-            >
-              {t("interfaces.classicLink")}
-            </ExternalLink>
-          </p>
         </PairStack>
       </PageSection>
+      {/* The page's footer, a section step under the list as on the other list pages. */}
+      <footer className="text-sm">
+        <p>
+          <ExternalLink
+            href={CLASSIC.networkInterfaces}
+            newTabLabel={t("app.newTab")}
+          >
+            {t("interfaces.classicLink")}
+          </ExternalLink>
+        </p>
+      </footer>
     </Page>
   );
 }

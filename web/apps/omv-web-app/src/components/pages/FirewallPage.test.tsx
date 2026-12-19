@@ -26,7 +26,7 @@ describe("what the rules do to this page (11.5)", () => {
     expect(line).toHaveTextContent("Traffic that no rule matches is accepted.");
     expect(
       screen.getByText(
-        "No rules. Every computer that can reach the NAS can use all its services.",
+        "This list has no rules. Every computer that can reach the NAS can use all its services.",
       ),
     ).toBeInTheDocument();
     expect(

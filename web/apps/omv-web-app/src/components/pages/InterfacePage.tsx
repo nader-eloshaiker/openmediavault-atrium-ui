@@ -12,6 +12,7 @@
 // network apply, so when such a port carries this page it is one plain sentence; the ordinary "Set up
 // this port…" stays.
 import {
+  AreaTile,
   BreadcrumbItem,
   Breadcrumbs,
   Button,
@@ -28,8 +29,15 @@ import {
   type Status,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Lightbulb, Monitor } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Lightbulb, Monitor, SlidersHorizontal, Trash2 } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useFormat } from "../../format/useFormat.ts";
@@ -390,14 +398,7 @@ function Interface({
         render={<section aria-labelledby={settingsId} />}
         className="flex flex-col gap-pair p-4"
       >
-        <h2
-          id={settingsId}
-          ref={settingsHeadingRef}
-          tabIndex={-1}
-          className="text-section text-foreground"
-        >
-          {t("iface.settings")}
-        </h2>
+        <SettingsHeading id={settingsId} headingRef={settingsHeadingRef} />
         <p className="max-w-prose">
           <Trans
             i18nKey={bridge ? "iface.memberBridge" : "iface.member"}
@@ -419,14 +420,7 @@ function Interface({
           className="flex flex-col gap-group"
         >
           <div className="flex items-center gap-3">
-            <h2
-              id={settingsId}
-              ref={settingsHeadingRef}
-              tabIndex={-1}
-              className="text-section text-foreground"
-            >
-              {t("iface.settings")}
-            </h2>
+            <SettingsHeading id={settingsId} headingRef={settingsHeadingRef} />
             {notApplied ? <PendingMark /> : null}
           </div>
           <InterfaceForm
@@ -448,14 +442,7 @@ function Interface({
           render={<section aria-labelledby={settingsId} />}
           className="flex flex-col gap-group p-4"
         >
-          <h2
-            id={settingsId}
-            ref={settingsHeadingRef}
-            tabIndex={-1}
-            className="text-section text-foreground"
-          >
-            {t("iface.settings")}
-          </h2>
+          <SettingsHeading id={settingsId} headingRef={settingsHeadingRef} />
           <IfaceReadFailed
             sentence="iface.loadSettingsFailed"
             iface={name}
@@ -471,14 +458,7 @@ function Interface({
           render={<section aria-labelledby={settingsId} />}
           className="flex flex-col gap-pair p-4"
         >
-          <h2
-            id={settingsId}
-            ref={settingsHeadingRef}
-            tabIndex={-1}
-            className="text-section text-foreground"
-          >
-            {t("iface.settings")}
-          </h2>
+          <SettingsHeading id={settingsId} headingRef={settingsHeadingRef} />
           <p className="max-w-prose">{t("iface.set.unhandled")}</p>
         </Card>
       );
@@ -490,14 +470,7 @@ function Interface({
         render={<section aria-labelledby={settingsId} />}
         className="flex flex-col gap-group p-4"
       >
-        <h2
-          id={settingsId}
-          ref={settingsHeadingRef}
-          tabIndex={-1}
-          className="text-section text-foreground"
-        >
-          {t("iface.settings")}
-        </h2>
+        <SettingsHeading id={settingsId} headingRef={settingsHeadingRef} />
         <p className="max-w-prose">
           {unmanaged ? t("iface.unmanaged") : t("iface.notSetUp")}
         </p>
@@ -628,20 +601,25 @@ function Interface({
         !member &&
         !virtual &&
         stored.read.state === "failed" ? (
-        <Card
-          render={<section aria-labelledby={removeId} />}
-          className="flex max-w-3xl flex-col gap-group p-4"
+        <section
+          aria-labelledby={removeId}
+          className="flex max-w-3xl flex-col gap-pair border-t border-border pt-6"
         >
-          <h2 id={removeId} className="text-section text-foreground">
-            {t("ifaceDelete.section")}
-          </h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <AreaTile size="section">
+              <Trash2 />
+            </AreaTile>
+            <h2 id={removeId} className="text-section text-foreground">
+              {t("ifaceDelete.section")}
+            </h2>
+          </div>
           <p className="max-w-prose">{t("ifaceDelete.sectionBody")}</p>
           <div>
             <Button variant="neutral" disabled focusableWhenDisabled>
               {t("ifaceDelete.open")}
             </Button>
           </div>
-        </Card>
+        </section>
       ) : null}
       <footer className="flex flex-col gap-line text-sm text-muted-foreground">
         <p>
@@ -654,5 +632,34 @@ function Interface({
         </p>
       </footer>
     </Page>
+  );
+}
+
+/**
+ * "Settings" on an interface's page: the section's icon in the area's ink, then the heading, which
+ * takes focus after a change is applied or undone (so it holds the page's ref).
+ */
+function SettingsHeading({
+  id,
+  headingRef,
+}: {
+  id: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <AreaTile size="section">
+        <SlidersHorizontal />
+      </AreaTile>
+      <h2
+        id={id}
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-section text-foreground"
+      >
+        {t("iface.settings")}
+      </h2>
+    </div>
   );
 }
