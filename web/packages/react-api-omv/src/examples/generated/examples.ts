@@ -701,14 +701,14 @@ export const CONTRACT_EXAMPLES = {
             description: "a4share [Phase 0 A4]",
             mntent: {
               devicefile: "/dev/sda1",
-              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000003",
-              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000003",
+              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000001",
+              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001",
               type: "ext4",
               posixacl: true,
             },
             snapshots: false,
             absdirpath:
-              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000003/a4share/",
+              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/a4share/",
             status: "OK",
           },
         ],
@@ -745,14 +745,14 @@ export const CONTRACT_EXAMPLES = {
             description: "a4share [Phase 0 A4]",
             mntent: {
               devicefile: "/dev/sda1",
-              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000007",
-              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007",
+              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000001",
+              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001",
               type: "ext4",
               posixacl: true,
             },
             snapshots: false,
             absdirpath:
-              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007/a4share/",
+              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/a4share/",
             status: "OK",
           },
           {
@@ -993,14 +993,14 @@ export const CONTRACT_EXAMPLES = {
             description: "a4share [Phase 0 A4]",
             mntent: {
               devicefile: "/dev/sda1",
-              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000007",
-              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007",
+              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000001",
+              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001",
               type: "ext4",
               posixacl: true,
             },
             snapshots: false,
             absdirpath:
-              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007/a4share/",
+              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/a4share/",
             status: "OK",
           },
           {
@@ -1273,14 +1273,14 @@ export const CONTRACT_EXAMPLES = {
             description: "a4share [Phase 0 A4]",
             mntent: {
               devicefile: "/dev/sda1",
-              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000007",
-              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007",
+              fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000001",
+              dir: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001",
               type: "ext4",
               posixacl: true,
             },
             snapshots: false,
             absdirpath:
-              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007/a4share/",
+              "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/a4share/",
             status: "OK",
           },
           {
