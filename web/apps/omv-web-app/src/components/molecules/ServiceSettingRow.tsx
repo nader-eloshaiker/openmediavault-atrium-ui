@@ -18,7 +18,7 @@ import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
 
 /** The two columns of a `column` row: the label, then the control from one left edge. */
 export const SETTING_COLUMNS =
-  "grid grid-cols-1 items-start gap-x-6 gap-y-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)]";
+  "grid grid-cols-1 items-start gap-x-6 gap-y-2.5 sm:grid-cols-[12rem_minmax(0,1fr)]";
 
 export function ServiceSettingRow({
   label,
