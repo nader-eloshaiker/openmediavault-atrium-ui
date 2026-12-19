@@ -14,7 +14,8 @@
 // what the save needs, and a password field before the buttons (redesign-services 8.5). The Web
 // interface page gives what keeps Save unavailable while a setting is refused (redesign-system 4), and
 // "Review the change…" in the destructive look for a change that moves the page, as a network page's
-// bar does.
+// bar does. An add page gives `onCancel`: the bar is there from the start, so the finishing action is
+// in view before anything is typed, and Cancel (back to the list) takes Discard's place.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -39,6 +40,7 @@ export function ServiceSaveBar({
   extra,
   blocked,
   review = false,
+  onCancel,
 }: {
   /** How many changes the page holds. */
   count: number;
@@ -59,13 +61,20 @@ export function ServiceSaveBar({
   blocked?: ReactNode;
   /** Save opens a review of a change that moves this page: the button in the destructive look. */
   review?: boolean;
+  /**
+   * An add page's way out, back to the list: the bar shows from the start, with Cancel in place of
+   * Discard.
+   */
+  onCancel?: () => void;
 }) {
   const { t } = useTranslation();
   const blockedId = useId();
   const running = flow.kind === "running";
   const failed = flow.kind === "failed" ? flow : null;
   const refused = flow.kind === "problems";
-  if (count === 0 && !running && failed === null) {
+  const adding = onCancel !== undefined;
+  const buttons = count > 0 || adding;
+  if (!buttons && !running && failed === null) {
     return null;
   }
   const steps =
@@ -150,10 +159,14 @@ export function ServiceSaveBar({
         {count > 0 && extra ? (
           <div className="min-w-0 flex-[1_1_16rem]">{extra}</div>
         ) : null}
-        {count > 0 ? (
+        {buttons ? (
           <div className="ms-auto flex flex-wrap justify-end gap-2">
-            <Button variant="neutral" disabled={running} onClick={onDiscard}>
-              {t("services.save.discard")}
+            <Button
+              variant="neutral"
+              disabled={running}
+              onClick={adding ? onCancel : onDiscard}
+            >
+              {adding ? t("services.save.cancel") : t("services.save.discard")}
             </Button>
             <Button
               variant={review ? "destructive" : "primary"}

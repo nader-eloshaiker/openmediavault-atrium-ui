@@ -177,8 +177,9 @@ describe("the requests", () => {
 });
 
 describe("names", () => {
-  it("names a task by its tags, else by its program", () => {
-    expect(taskName(BACKUP, "Scheduled task")).toBe("backup");
+  it("names a task by its program, else by its tags", () => {
+    expect(taskName(BACKUP, "Scheduled task")).toBe("backup-photos.sh");
+    expect(taskName({ comment: "cleanup", command: "" }, "x")).toBe("cleanup");
     expect(
       taskName({ comment: "", command: "/home/alex/bin/sync.sh -q" }, "x"),
     ).toBe("sync.sh");
@@ -187,9 +188,12 @@ describe("names", () => {
     );
   });
 
-  it("asks for the first tag, else the program, to delete", () => {
-    expect(deleteWord({ comment: "cleanup,disk space", command: "x" })).toBe(
+  it("asks for the program, else the first tag, to delete", () => {
+    expect(deleteWord({ comment: "cleanup,disk space", command: "" })).toBe(
       "cleanup",
+    );
+    expect(deleteWord({ comment: "cleanup", command: "/srv/tidy.sh -q" })).toBe(
+      "tidy.sh",
     );
     expect(deleteWord({ comment: "", command: "apt-get clean" })).toBe(
       "apt-get",

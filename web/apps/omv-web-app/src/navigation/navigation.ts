@@ -419,6 +419,7 @@ export function isCurrent(pathname: string, route: BuiltRoute): boolean {
       pathname.startsWith("/diagnostics/services/")) ||
     (route === "/services/rsync" &&
       pathname.startsWith("/services/rsync/jobs/")) ||
+    (route === "/system/cron" && pathname.startsWith("/system/cron/")) ||
     (route === "/storage/disks" && pathname.startsWith("/storage/disks/")) ||
     (route === "/storage/shared-folders" &&
       pathname.startsWith("/storage/shared-folders/")) ||

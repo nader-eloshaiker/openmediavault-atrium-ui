@@ -528,6 +528,7 @@ function CronForm({
         <LeaveGuard when={count > 0 && !leaving} />
         <div className="flex max-w-4xl flex-col">
           <ServiceSettingRow
+            column
             label={t("system.cron.form.enable")}
             about={t("system.cron.form.enableAbout")}
             labelFor={enableId}
@@ -552,6 +553,7 @@ function CronForm({
             frequencyId={frequencyId}
           />
           <ServiceSettingRow
+            column
             label={t("system.cron.form.user")}
             about={t("system.cron.form.userAbout")}
             warning={root ? t("system.cron.form.rootWarn") : undefined}
@@ -593,10 +595,14 @@ function CronForm({
             )}
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.cron.form.command")}
             about={t("system.cron.form.commandAbout")}
           >
-            <Field invalid={errorOf("command") ? true : undefined}>
+            <Field
+              invalid={errorOf("command") ? true : undefined}
+              className="w-full max-w-[60ch]"
+            >
               <FieldLabel className="sr-only">
                 {t("system.cron.form.command")}
               </FieldLabel>
@@ -609,7 +615,7 @@ function CronForm({
                 spellCheck={false}
                 readOnly={busy}
                 placeholder="/srv/scripts/backup.sh"
-                className="w-[40ch] max-w-full font-mono"
+                className="w-full font-mono"
                 onChange={(event) => edit({ command: event.target.value })}
                 onBlur={() => setChecked(true)}
               />
@@ -619,6 +625,7 @@ function CronForm({
             </Field>
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.cron.form.mail")}
             about={t("system.cron.form.mailAbout")}
             labelFor={mailId}
@@ -631,6 +638,7 @@ function CronForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.cron.form.tags")}
             about={t("system.cron.form.tagsAbout")}
           >
@@ -662,6 +670,11 @@ function CronForm({
           flow={save.flow}
           saveLabel={stored === null ? t("system.cron.save.add") : undefined}
           onSave={onSave}
+          onCancel={
+            stored === null
+              ? () => void navigate({ to: "/system/cron" })
+              : undefined
+          }
           onDiscard={() => {
             save.reset();
             setDraft(null);

@@ -289,15 +289,17 @@ test("Scheduled tasks: a task opened from the list, run as root with run typed, 
   }
 
   // The whole row opens the task.
-  await rows.getByRole("link", { name: /, backup$/ }).press("Enter");
+  await rows.getByRole("link", { name: /, backup-photos\.sh$/ }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/cron\/[0-9a-f-]{36}$/, LONG);
   await expect(
-    page.getByRole("heading", { level: 1, name: "backup" }),
+    page.getByRole("heading", { level: 1, name: "backup-photos.sh" }),
   ).toBeVisible(LONG);
 
   // Run now asks first; as root, run must be typed.
   await page.getByRole("button", { name: cron.run.button }).press("Enter");
-  const dialog = page.getByRole("alertdialog", { name: "Run backup now?" });
+  const dialog = page.getByRole("alertdialog", {
+    name: "Run backup-photos.sh now?",
+  });
   await expect(dialog).toContainText("/srv/scripts/backup-photos.sh --quiet");
   const confirm = dialog.getByRole("button", {
     name: cron.run.confirm,

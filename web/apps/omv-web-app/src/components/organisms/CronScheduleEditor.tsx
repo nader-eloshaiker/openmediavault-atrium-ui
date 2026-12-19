@@ -34,7 +34,10 @@ import {
   type Execution,
   type PartKey,
 } from "../../system/cronModel.ts";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_COLUMNS,
+} from "../molecules/ServiceSettingRow.tsx";
 
 type PartMode = "every" | "step" | "at";
 
@@ -119,6 +122,7 @@ export function CronScheduleEditor({
       <ServiceSettingRow
         label={t("system.cron.form.frequency")}
         about={t("system.cron.form.frequencyAbout")}
+        column
       >
         <Select
           items={items}
@@ -162,19 +166,22 @@ export function CronScheduleEditor({
           ))}
         </div>
       ) : null}
-      <div className="mb-4 flex flex-col gap-1 rounded-card border border-border bg-muted px-4 py-3">
-        <p className="text-sm text-muted-foreground">
-          {t("system.cron.form.runs")}
-        </p>
-        <p aria-live="polite" className="font-semibold text-foreground">
-          {words.when(execution, schedule)}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {t("system.cron.form.cronLine")}{" "}
-          <code className="font-mono text-foreground" dir="ltr">
-            {cronLine(execution, schedule)}
-          </code>
-        </p>
+      {/* The schedule in words stands in the controls' column, under the parts it reads. */}
+      <div className={`${SETTING_COLUMNS} mb-4`}>
+        <div className="flex max-w-3xl flex-col gap-1 rounded-card border border-border bg-muted px-4 py-3 sm:col-start-2">
+          <p className="text-sm text-muted-foreground">
+            {t("system.cron.form.runs")}
+          </p>
+          <p aria-live="polite" className="font-semibold text-foreground">
+            {words.when(execution, schedule)}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {t("system.cron.form.cronLine")}{" "}
+            <code className="font-mono text-foreground" dir="ltr">
+              {cronLine(execution, schedule)}
+            </code>
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -229,10 +236,7 @@ function PartEditor({
     }
   };
   return (
-    <section
-      aria-labelledby={headingId}
-      className="grid grid-cols-1 items-start gap-x-6 gap-y-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)]"
-    >
+    <section aria-labelledby={headingId} className={SETTING_COLUMNS}>
       <h3
         id={headingId}
         className="flex min-h-control-sm items-center font-medium text-foreground"

@@ -6907,6 +6907,7 @@
       "count_one": "{{count}} change not saved",
       "count_other": "{{count}} changes not saved",
       "discard": "Discard",
+      "cancel": "Cancel",
       "save_one": "Save the change",
       "save_other": "Save {{count}} changes",
       "saving": "Saving…",
