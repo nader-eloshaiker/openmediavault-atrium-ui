@@ -10,12 +10,16 @@
 // - `welcomeSeen` (option): this browser has seen the dashboard's first visit, so the
 //   dashboard opens on its title, as it does for anyone after their first visit. A test of the welcome
 //   itself sets it to false.
+// - `theme` (option): the theme the browser has chosen, written where the theme's preference store
+//   keeps it (src/stores/useThemeStore.ts, THEME_STORAGE_KEY) before the page loads; null (the
+//   default) stores nothing, so the page opens in its default theme.
 // - `openedAt` (option): the host the page is opened at, such as a network story's address
 //   ("192.0.2.10"); null (the default) opens it at the server's own loopback origin. The production
 //   build reads where it was opened from `location` only (src/network/pageLocation.ts), so the network
 //   pages need a real address: the browser then reaches the server as its HTTP proxy, and the page's
 //   origin is `http://<openedAt>`. Nothing leaves the computer: every request goes to the server.
 import { test as base, expect } from "@playwright/test";
+import { THEME_STORAGE_KEY } from "../../src/stores/useThemeStore.ts";
 import {
   COOP_IGNORED_OVER_HTTP,
   expectNothingObserved,
@@ -44,6 +48,7 @@ interface TestFixtures {
   extraAllowances: { list: readonly ConsoleAllowance[] };
   openedAt: string | null;
   welcomeSeen: boolean;
+  theme: "light" | "dark" | null;
   /** The page's origin: the server's, or `http://<openedAt>`. */
   pageOrigin: string;
 }
@@ -62,9 +67,12 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   welcomeSeen: [true, { option: true }],
 
+  theme: [null, { option: true }],
+
   // The browser starts with what the welcome's preference store writes once it has been seen
-  // (src/stores/useWelcomeStore.ts, WELCOME_STORAGE_KEY), set before the page loads.
-  storageState: async ({ pageOrigin, welcomeSeen }, provide) => {
+  // (src/stores/useWelcomeStore.ts, WELCOME_STORAGE_KEY), and the theme's store the theme chosen,
+  // if any (src/stores/useThemeStore.ts, THEME_STORAGE_KEY), set before the page loads.
+  storageState: async ({ pageOrigin, welcomeSeen, theme }, provide) => {
     await provide({
       cookies: [],
       origins: [
@@ -78,6 +86,17 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
                 version: 1,
               }),
             },
+            ...(theme === null
+              ? []
+              : [
+                  {
+                    name: THEME_STORAGE_KEY,
+                    value: JSON.stringify({
+                      state: { preference: theme },
+                      version: 1,
+                    }),
+                  },
+                ]),
           ],
         },
       ],
