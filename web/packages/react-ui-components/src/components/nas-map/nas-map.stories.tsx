@@ -88,10 +88,12 @@ type Story = StoryObj<typeof meta>;
 export const Rows: Story = {};
 
 /**
- * The row in focus (owner, 2026-12-07): the pointer is on Data drive's row, between its things. The
- * row comes forward and the others recede; its disk, its storage and each folder show a plate, and
- * the storage, which the row's own space belongs to, is the one target: the full fill swept in from
- * its start and the chevron at its end. Move the pointer onto a folder to make it the target.
+ * The row in focus (owner, 2026-12-07 and 2026-12-19): the pointer is on Data drive's row, between its
+ * things. The row takes no fill and no other row recedes: its connectors light, and one pulse runs
+ * along them from the disks to the storage to the folders, then they stay lit. Its disk, its storage
+ * and each folder show a plate, and the storage, which the row's own space belongs to, is the one
+ * target: the full fill swept in from its start and the chevron at its end. Move the pointer onto a
+ * folder to make it the target, or Tab into the rows: focus lights a row the same way.
  */
 export const RowInFocus: Story = {
   play: async ({ canvasElement }) => {
@@ -109,6 +111,17 @@ export const RowInFocus: Story = {
         (row as HTMLElement).querySelector('[data-slot="nas-map-storage"]'),
       ).toHaveAttribute("data-target", "");
     });
+    // Its wires light in the trace's path colour; the row itself takes no fill.
+    const wire = (row as HTMLElement).querySelector('[data-part="wire"]');
+    await expect(wire).not.toBeNull();
+    await waitFor(async () => {
+      await expect(getComputedStyle(wire as Element, "::before").opacity).toBe(
+        "1",
+      );
+    });
+    await expect(getComputedStyle(row as HTMLElement).backgroundColor).toBe(
+      "rgba(0, 0, 0, 0)",
+    );
   },
 };
 

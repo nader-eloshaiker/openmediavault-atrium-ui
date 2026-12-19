@@ -121,6 +121,20 @@ test("an administrator's dashboard: its regions and the set-up checklist, by key
     await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
   }
 
+  // The drawing of the NAS names every drive at its own drawing: each disk under its bay, each
+  // stick beside its slot, so no name sits under the wrong one (owner, 2026-12-19).
+  const front = page.locator('[data-slot="nas-front"]');
+  const drives = front.locator('[data-part="bay"], [data-part="stick"]');
+  await expect(drives.first()).toBeVisible();
+  for (const drive of await drives.all()) {
+    await expect(drive.locator('[data-slot="drive-picture"]')).toHaveCount(1);
+    await expect(drive.locator('[data-part="device"]')).toHaveCount(1);
+    await expect(drive.locator('[data-part="device"]')).toBeVisible();
+  }
+  await expect(front.locator('[data-part="device"]')).toHaveCount(
+    await drives.count(),
+  );
+
   const names = await tabThroughMain(page);
   expectInOrder(names, [
     copy.dashboard.map.actions.checkHealth,

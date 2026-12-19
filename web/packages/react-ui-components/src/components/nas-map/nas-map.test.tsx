@@ -159,7 +159,7 @@ describe("NasMap", () => {
     ).toBeInTheDocument();
   });
 
-  it("lights a folder's row and the ways in it reaches, and dims the rest", async () => {
+  it("lights a folder's row and the ways in it reaches, and dims nothing else", async () => {
     const onTraced = vi.fn();
     renderMap(baseNas(), { onTraced });
     const music = screen.getByRole("button", { name: /^Music,/ });
@@ -168,13 +168,14 @@ describe("NasMap", () => {
     expect(onTraced).not.toHaveBeenCalled();
     expect(music).toHaveAttribute("data-trace", "lit");
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
-    expect(rows()[1]).toHaveAttribute("data-trace", "dim");
+    // A row in focus makes nothing else recede (owner, 2026-12-19).
+    expect(rows()[1]).not.toHaveAttribute("data-trace");
     expect(
       screen.getByRole("button", { name: /^Linux and Unix, NFS/ }),
     ).toHaveAttribute("data-trace", "lit");
     expect(
       screen.getByRole("button", { name: /^Remote sign-in/ }),
-    ).toHaveAttribute("data-trace", "dim");
+    ).not.toHaveAttribute("data-trace");
     fireEvent.pointerLeave(music);
     // It lets go after a moment, so crossing a gap to the next thing does not blink.
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
@@ -187,7 +188,7 @@ describe("NasMap", () => {
     // The row itself, between its things.
     fireEvent.pointerEnter(rows()[0]!);
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
-    expect(rows()[1]).toHaveAttribute("data-trace", "dim");
+    expect(rows()[1]).not.toHaveAttribute("data-trace");
     expect(
       screen.getByRole("button", { name: /^Linux and Unix, NFS/ }),
     ).toHaveAttribute("data-trace", "lit");
@@ -195,19 +196,28 @@ describe("NasMap", () => {
     fireEvent.pointerLeave(rows()[0]!);
     fireEvent.pointerEnter(rows()[1]!);
     expect(rows()[1]).toHaveAttribute("data-trace", "lit");
-    expect(rows()[0]).toHaveAttribute("data-trace", "dim");
+    expect(rows()[1]).toHaveAttribute("data-focus", "in");
+    expect(rows()[0]).not.toHaveAttribute("data-trace");
+    expect(rows()[0]).not.toHaveAttribute("data-focus");
     fireEvent.pointerLeave(rows()[1]!);
     await waitFor(() => expect(rows()[1]).not.toHaveAttribute("data-trace"));
   });
 
-  it("brings the row under the pointer forward, recedes the others whole, and shows each thing that opens something", () => {
+  it("puts the row under the pointer in focus, with no fill, nothing receding, and each thing that opens something shown", () => {
     const { container } = renderMap(baseNas());
     fireEvent.pointerEnter(rows()[0]!);
     expect(rows()[0]).toHaveAttribute("data-focus", "in");
+    // The row takes no fill of its own (owner, 2026-12-19): its connectors are the highlight.
+    expect(rows()[0]!.className).not.toMatch(/bg-selected/u);
+    expect(
+      rows()[0]!.querySelectorAll('[data-part="wire"]').length,
+    ).toBeGreaterThan(0);
     for (const other of rows().slice(1)) {
-      expect(other).toHaveAttribute("data-focus", "out");
+      expect(other).not.toHaveAttribute("data-focus");
+      expect(other).not.toHaveAttribute("data-trace");
+      expect(other.className).not.toMatch(/opacity-|saturate-/u);
     }
-    // The receded row steps back whole: its things do not recede again on their own.
+    // The other rows' things stay as they are.
     const backup = within(rows()[1]!).getByRole("button", { name: /^Backup/ });
     expect(backup.closest('[data-slot="nas-map-storage"]')).not.toHaveAttribute(
       "data-trace",
@@ -216,11 +226,31 @@ describe("NasMap", () => {
     // folder.
     const plates = rows()[0]!.querySelectorAll("[data-plate]");
     expect(plates).toHaveLength(5);
-    // The band's things the row does not reach recede.
+    // The band's things the row does not reach stay as they are too; the ones it reaches light.
     expect(
       screen.getByRole("button", { name: /^Remote sign-in/ }),
-    ).toHaveAttribute("data-trace", "dim");
+    ).not.toHaveAttribute("data-trace");
     expect(container.querySelectorAll("[data-target]")).toHaveLength(1);
+  });
+
+  it("gives keyboard focus the same row in focus as the pointer", () => {
+    renderMap(baseNas());
+    const storage = within(rows()[0]!).getByRole("button", {
+      name: /^Data drive/,
+    });
+    act(() => {
+      storage.focus();
+    });
+    expect(rows()[0]).toHaveAttribute("data-focus", "in");
+    expect(rows()[0]).toHaveAttribute("data-trace", "lit");
+    expect(storage.closest('[data-slot="nas-map-storage"]')).toHaveAttribute(
+      "data-target",
+      "",
+    );
+    for (const other of rows().slice(1)) {
+      expect(other).not.toHaveAttribute("data-focus");
+      expect(other).not.toHaveAttribute("data-trace");
+    }
   });
 
   it("makes the storage the one target while the pointer is on the row's own space, and opens it from there", () => {
@@ -302,7 +332,7 @@ describe("NasMap", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("lights every folder a way in reaches when it is focused", () => {
+  it("lights every folder a way in reaches when it is focused, and dims the rest", () => {
     renderMap(baseNas());
     act(() => {
       screen.getByRole("button", { name: /^Linux and Unix/ }).focus();

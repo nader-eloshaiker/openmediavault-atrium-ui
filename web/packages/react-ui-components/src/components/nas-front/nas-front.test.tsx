@@ -77,7 +77,7 @@ describe("NasFront, large", () => {
       [...container.querySelectorAll(`[data-part="${part}"]`)].every(
         (el) => el.closest('[aria-hidden="true"]') !== null,
       );
-    expect(hidden("bays")).toBe(true);
+    expect(hidden("slot")).toBe(true);
     expect(hidden("host")).toBe(true);
     expect(hidden("m2")).toBe(true);
     expect(hidden("bracket")).toBe(true);
@@ -108,6 +108,34 @@ describe("NasFront, large", () => {
     expect(picture).toHaveAttribute("data-orientation", "upright");
     expect(stick?.querySelector('[data-part="socket"]')).not.toBeNull();
     expect(stick?.querySelector('[data-part="screw"]')).not.toBeNull();
+  });
+
+  it("puts each drive's name with its own drawing: a disk's under its bay, the stick's beside its slot", () => {
+    const { container } = large();
+    // Each bay holds the picture of its own disk and that disk's name, in the order given, so no
+    // name can drift to another column or to the board under the bays (owner, 2026-12-19).
+    const bays = [...container.querySelectorAll('[data-part="bay"]')];
+    expect(
+      bays.map((bay) => [
+        bay
+          .querySelector('[data-slot="drive-picture"]')
+          ?.getAttribute("data-kind"),
+        bay.querySelector('[data-part="device"]')?.textContent,
+      ]),
+    ).toEqual(FRONT_BAYS.map((b) => [b.kind, b.device]));
+    for (const bay of bays) {
+      expect(bay.querySelectorAll('[data-part="device"]')).toHaveLength(1);
+    }
+    const stick = container.querySelector('[data-part="stick"]');
+    expect(stick?.querySelector('[data-slot="drive-picture"]')).toHaveAttribute(
+      "data-kind",
+      "nvme",
+    );
+    expect(stick?.querySelector('[data-part="device"]')).toHaveTextContent(
+      "nvme0n1",
+    );
+    // No list of names apart from the drawings.
+    expect(container.querySelector('[data-part="labels"]')).toBeNull();
   });
 
   it("gives the chassis a column per bay, shared by the board and the words", () => {
@@ -211,7 +239,7 @@ describe("NasFront, small", () => {
     const image = screen.getByRole("img", { name: FRONT_LABELS.before });
     expect(image.tagName).toBe("FIGURE");
     expect(screen.queryByRole("list")).toBeNull();
-    expect(container.querySelector('[data-part="labels"]')).toHaveAttribute(
+    expect(container.querySelector('[data-part="bays"]')).toHaveAttribute(
       "aria-hidden",
       "true",
     );
@@ -225,12 +253,30 @@ describe("NasFront, small", () => {
     const { container } = small({ groups: [] });
     expect(container.querySelector('[data-part="fact"]')).toBeNull();
     expect(container.querySelector('[data-part="groups"]')).toBeNull();
-    expect(container.querySelector('[data-part="stick-words"]')).toBeNull();
     expect(
       [...container.querySelectorAll('[data-part="device"]')].map(
         (d) => d.textContent,
       ),
-    ).toEqual(["sda", "sdb", "sdc", "sdd", "sde"]);
+    ).toEqual(["sda", "sdb", "sdc", "sdd", "sde", "nvme0n1"]);
+  });
+
+  it("names every drive at its own drawing, the stick too", () => {
+    const { container } = small();
+    for (const [i, bay] of [
+      ...container.querySelectorAll('[data-part="bay"]'),
+    ].entries()) {
+      expect(bay.querySelector('[data-slot="drive-picture"]')).toHaveAttribute(
+        "data-kind",
+        FRONT_BAYS[i]?.kind,
+      );
+      expect(bay.querySelector('[data-part="device"]')).toHaveTextContent(
+        FRONT_BAYS[i]?.device ?? "",
+      );
+    }
+    const stick = container.querySelector('[data-part="stick"]');
+    expect(
+      stick?.querySelector('[data-part="stick-words"] [data-part="device"]'),
+    ).toHaveTextContent("nvme0n1");
   });
 
   it("dashes each caddy in the Unknown stroke before the check", () => {

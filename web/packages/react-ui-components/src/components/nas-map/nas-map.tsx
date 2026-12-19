@@ -142,21 +142,21 @@ interface ItemProps {
 }
 
 /**
- * A thing on the map: lit when the trace names it, as it is on a lit row, receded otherwise. A thing
- * on a row that recedes whole (another row is in focus) does not recede again on its own. On the
- * rows it is part of one roving tab stop; in the band each is its own.
+ * A thing on the map: lit when the trace names it, as it is on a lit row, receded otherwise. While a
+ * row is in focus nothing recedes (owner, 2026-12-19): the row's connectors light and its things
+ * shine, and every other thing stays as it is. On the rows it is part of one roving tab stop; in the
+ * band each is its own.
  */
 function useItem(key: string, rowId: string | null, roving = true): ItemProps {
   const ctx = useMap();
   const state = traceState(ctx.trace, key, rowId);
-  const rowRecedes =
-    rowId !== null && rowFocus(ctx.trace, rowId) === "out" && state === "dim";
+  const rowInFocus = ctx.trace !== null && ctx.trace.rows.size > 0;
   return {
     ref: (el) => {
       ctx.register(key, el);
     },
     "data-key": key,
-    "data-trace": rowRecedes ? undefined : state,
+    "data-trace": rowInFocus && state === "dim" ? undefined : state,
     "data-target": ctx.target === key ? "" : undefined,
     tabIndex: roving ? (ctx.current === key ? 0 : -1) : 0,
     onPointerEnter: () => {
@@ -180,26 +180,27 @@ function useItem(key: string, rowId: string | null, roving = true): ItemProps {
   };
 }
 
+/**
+ * A row while something is traced: lit when the trace lights it; dimmed only by a trace from the
+ * band, which lights no row; else as it is. A row in focus never makes another recede.
+ */
 function rowTrace(trace: NasTrace | null, rowId: string) {
   if (!trace) {
     return undefined;
   }
-  return trace.rows.has(rowId) ? "lit" : "dim";
+  if (trace.rows.has(rowId)) {
+    return "lit";
+  }
+  return trace.rows.size === 0 ? "dim" : undefined;
 }
 
 /**
- * The row in focus (owner, 2026-12-07): while the trace lights rows, those rows come forward (`in`)
- * and every other row recedes whole (`out`). A trace from the band lights no row; the rows then keep
- * their things' own lit and receded states.
+ * The row in focus (owner, 2026-12-07; 2026-12-19): the row the trace lights (`in`). Its connectors
+ * light and carry one pulse from the disks to the folders (css-ui-style `src/nas-map.css`), and its
+ * things show their plates. The row itself takes no fill, and no other row recedes.
  */
-function rowFocus(
-  trace: NasTrace | null,
-  rowId: string,
-): "in" | "out" | undefined {
-  if (!trace || trace.rows.size === 0) {
-    return undefined;
-  }
-  return trace.rows.has(rowId) ? "in" : "out";
+function rowFocus(trace: NasTrace | null, rowId: string): "in" | undefined {
+  return trace?.rows.has(rowId) === true ? "in" : undefined;
 }
 
 // What a click on a row's own space must not take over: a control, or a thing on the map.
@@ -275,12 +276,13 @@ const plainButton =
 
 const wireClass = cva(
   "h-0 self-center border-t-2 transition-[border-color,opacity] duration-base ease-standard " +
-    "group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-40 " +
+    "group-data-[trace=dim]/row:opacity-40 " +
     "@max-[37.5rem]/nasmap:me-0 @max-[37.5rem]/nasmap:mt-0.5 @max-[37.5rem]/nasmap:mb-1 @max-[37.5rem]/nasmap:ms-6 @max-[37.5rem]/nasmap:h-3 @max-[37.5rem]/nasmap:w-0 @max-[37.5rem]/nasmap:flex-none @max-[37.5rem]/nasmap:self-start @max-[37.5rem]/nasmap:border-t-0 @max-[37.5rem]/nasmap:border-s-2",
   {
     variants: {
       tone: {
-        none: "border-art-line group-data-[trace=lit]/row:border-selected-mark",
+        // Lit in the row in focus by css-ui-style `src/nas-map.css` (`--wire-lit`), with its pulse.
+        none: "border-art-line",
         warning: "border-warning-stroke",
         critical: "border-critical-stroke",
         ghost: "border-dashed border-art-faint",
@@ -913,13 +915,13 @@ function FoldersCell({
 
 // ─── Rows ─────────────────────────────────────────────────────────────────────────────────────
 
-// The row in focus comes forward on its lit fill; every other row recedes whole, its captions in the
-// secondary ink so no word drops under 3:1. A row whose own space opens one of its things shows the
-// hand there.
+// The row in focus takes no fill of its own (owner, 2026-12-19): its connectors light and its things
+// shine on their plates, and no other row recedes. Its captions take the secondary ink, so none drops
+// under 4.5:1 on a plate. A row whose own space opens one of its things shows the hand there.
 const rowClass =
   "group/row relative col-span-full grid grid-cols-subgrid items-center min-h-18 py-2.5 border-t border-border " +
-  "transition-[background-color,opacity,filter] duration-base ease-standard data-[trace=lit]:bg-selected " +
-  "data-[focus]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] data-[focus=out]:opacity-70 data-[focus=out]:saturate-25 " +
+  "transition-opacity duration-base ease-standard " +
+  "data-[focus=in]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] " +
   "data-[opens]:cursor-pointer compact:min-h-0 compact:py-1 " +
   "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7 @max-[37.5rem]/nasmap:pe-3";
 const cellClass =
@@ -932,8 +934,8 @@ function Edge({ tone }: { tone?: NasRowTone | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        // Inset from the row's start, so the lit row's fill does not touch the icon.
-        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-40 [&_svg]:size-4.5",
+        // Inset from the row's start, clear of the row's edge.
+        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
         "@max-[37.5rem]/nasmap:absolute @max-[37.5rem]/nasmap:start-0 @max-[37.5rem]/nasmap:top-5.5",
         tone === "warning" && "text-warning-label",
         tone === "critical" && "text-critical-label",
@@ -1056,13 +1058,13 @@ function RaidRowView({
       <span className={cellClass}>
         <span
           data-part="raid-note"
-          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base group-data-[trace=dim]/row:not-group-data-[focus=out]/row:text-tertiary-foreground"
+          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base group-data-[trace=dim]/row:text-tertiary-foreground"
         >
           <Icon
             name="raid-array"
             size={20}
             motion="none"
-            className="group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-45"
+            className="group-data-[trace=dim]/row:opacity-45"
           />
           <span className="text-balance">{words.raidMembers(devices)}</span>
         </span>
@@ -1313,10 +1315,10 @@ function SkeletonRows() {
 // bus's ends are the first and last items' middles and every line is straight. Narrow, it stacks.
 const stub =
   "after:absolute after:top-[calc(50%-1px)] after:w-5.5 after:border-t-2 after:border-art-line after:transition-[border-color,opacity] after:duration-base " +
-  "group-data-[lit]/band:after:border-selected-mark @max-[37.5rem]/nasmap:after:hidden";
+  "group-data-[lit]/band:after:border-art-path @max-[37.5rem]/nasmap:after:hidden";
 const stubBefore =
   "before:absolute before:top-[calc(50%-1px)] before:w-5.5 before:border-t-2 before:border-art-line before:transition-[border-color] before:duration-base " +
-  "group-data-[lit]/band:before:border-selected-mark @max-[37.5rem]/nasmap:before:hidden";
+  "group-data-[lit]/band:before:border-art-path @max-[37.5rem]/nasmap:before:hidden";
 
 const bandItemClass = cva(
   "-mx-0.5 grid min-h-9.5 w-[calc(100%+0.25rem)] grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 rounded-sm px-2.5 py-1 text-start text-foreground compact:min-h-7.5 compact:py-0.5 " +
@@ -1354,7 +1356,7 @@ function WayItem({
       className={cn(
         "relative",
         stub,
-        "after:start-full data-[trace=lit]:after:border-selected-mark data-[trace=dim]:after:opacity-40",
+        "after:start-full data-[trace=lit]:after:border-art-path data-[trace=dim]:after:opacity-40",
       )}
     >
       <button
@@ -1476,21 +1478,21 @@ function Bus({ column, count }: { column: string; count: number }) {
       className={cn(
         "relative row-start-2 self-stretch",
         column,
-        "@max-[37.5rem]/nasmap:col-start-1 @max-[37.5rem]/nasmap:row-start-auto @max-[37.5rem]/nasmap:ms-4 @max-[37.5rem]/nasmap:h-3.5 @max-[37.5rem]/nasmap:w-0 @max-[37.5rem]/nasmap:self-start @max-[37.5rem]/nasmap:border-s-2 @max-[37.5rem]/nasmap:border-art-line @max-[37.5rem]/nasmap:group-data-[lit]/band:border-selected-mark",
+        "@max-[37.5rem]/nasmap:col-start-1 @max-[37.5rem]/nasmap:row-start-auto @max-[37.5rem]/nasmap:ms-4 @max-[37.5rem]/nasmap:h-3.5 @max-[37.5rem]/nasmap:w-0 @max-[37.5rem]/nasmap:self-start @max-[37.5rem]/nasmap:border-s-2 @max-[37.5rem]/nasmap:border-art-line @max-[37.5rem]/nasmap:group-data-[lit]/band:border-art-path",
       )}
     >
       {count > 1 ? (
         <span
           className={cn(
             "absolute start-[calc(50%-1px)] top-4.75 bottom-4.75 border-s-2 border-art-line transition-[border-color] duration-base compact:top-3.75 compact:bottom-3.75",
-            "group-data-[lit]/band:border-selected-mark @max-[37.5rem]/nasmap:hidden",
+            "group-data-[lit]/band:border-art-path @max-[37.5rem]/nasmap:hidden",
           )}
         />
       ) : (
         <span
           className={cn(
             "absolute inset-x-0 top-[calc(50%-1px)] border-t-2 border-art-line transition-[border-color] duration-base",
-            "group-data-[lit]/band:border-selected-mark @max-[37.5rem]/nasmap:hidden",
+            "group-data-[lit]/band:border-art-path @max-[37.5rem]/nasmap:hidden",
           )}
         />
       )}
@@ -1760,20 +1762,24 @@ const gridClass =
  * where new storage will go. Under
  * the rows, one band: the ways in that are on, fanning into the network through one bus.
  *
- * Tracing is highlighting: pointing at or focusing a thing lights what it belongs to and reaches, the
+ * Tracing is highlighting: pointing at or focusing a thing in the band lights what it reaches, the
  * rest recedes (lower opacity and less colour, never under 3:1 for text). A row holds several things
- * that open different pages, so the row in focus says which one a click opens (owner, 2026-12-07):
- * the row comes forward and the other rows recede whole (`data-focus`), each of its things shows a
- * faint plate (`data-plate`), and exactly one is the target (`data-target`), with the full fill
- * swept in from its start, a chevron at its end and the hand: the thing under the pointer or
- * focused, else the one the row's own space belongs to (`rowTarget`), which a click there presses.
- * The rows are one tab stop, moved by
+ * that open different pages, so the row in focus says which one a click opens (owner, 2026-12-07),
+ * and it does so without a fill of its own or the other rows receding (owner, 2026-12-19: a lit row
+ * under its things' own highlights was too hard to follow). The row in focus (`data-focus="in"`)
+ * lights its connectors: its wires take the trace's path colour, and one short pulse runs along them
+ * once, from the disks to the storage to the folders, then they stay lit; the ways in its folders
+ * use light their links in the band. Its things shine: each shows a faint plate (`data-plate`), and
+ * exactly one is the target (`data-target`), with the full fill swept in from its start, a chevron at
+ * its end and the hand: the thing under the pointer or focused, else the one the row's own space
+ * belongs to (`rowTarget`), which a click there presses. Keyboard focus lights a row as the pointer
+ * does. Nothing else on the map recedes while a row is in focus. The rows are one tab stop, moved by
  * the arrow keys. The rows share their column tracks (a subgrid), so the eye scans a column as easily
  * as a row. Under 600px of its own width each row stacks, its connectors vertical.
  *
  * Motion (7.2, 7.6, 7.10), all in css-ui-style `src/nas-map.css`: the first visit's assembly (fades
- * done within 400ms, movement and drawing to about 900ms), a problem's row drawing its connectors
- * again, and a ghost becoming real (a row that appears later draws in from the dashed picture). Under
+ * done within 400ms, movement and drawing to about 900ms), the pulse along the row in focus, a
+ * problem's row drawing its connectors again, and a ghost becoming real (a row that appears later draws in from the dashed picture). Under
  * reduced motion each is a short fade. Geometry from data (a row's place in the assembly) reaches the
  * CSS as custom properties through React's `style`, never markup.
  */

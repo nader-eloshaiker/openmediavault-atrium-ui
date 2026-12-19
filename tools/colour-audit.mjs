@@ -296,12 +296,13 @@ const PAIRS = [
   ["theme-selected-label", on("theme-page", "theme-selected"), "text", "current side-navigation item"],
   ["theme-foreground", on("theme-page", "theme-selected"), "text", "current side-navigation item, ink"],
   ["theme-foreground", "theme-selection", "text", "selected text"],
-  // The System map's row in focus (owner, 2026-12-07): the row's selected tint, a plate of it again
-  // on each thing that opens something, and the target's fill of it once more. Captions there take
-  // the secondary ink, so the tertiary tier is not used on them.
+  // The System map's row in focus (owner, 2026-12-07; 2026-12-19): the row takes no fill, each thing
+  // on it that opens something a plate of the selected tint on the page, and the target the tint once
+  // more over its plate. Captions there take the secondary ink, so the tertiary tier is not used on
+  // them. Its lit connectors are the traced lineage (`theme-art-path`, audited with the drawings).
   ...[
-    ["plate", on("theme-page", "theme-selected", "theme-selected")],
-    ["target", on("theme-page", "theme-selected", "theme-selected", "theme-selected")],
+    ["plate", on("theme-page", "theme-selected")],
+    ["target", on("theme-page", "theme-selected", "theme-selected")],
   ].flatMap(([part, ground]) => [
     ["theme-selected-label", ground, "text", `the map's ${part}, the thing's name`],
     ["theme-foreground", ground, "text", `the map's ${part}, its words and chevron`],
@@ -386,6 +387,8 @@ const PAIRS = [
   // Drawings and maps.
   ...DRAWING_GROUNDS.map((g) => ["theme-art-line", g, "ui", "drawing outline"]),
   ...DRAWING_GROUNDS.map((g) => ["theme-art-path", g, "ui", "the traced lineage on a map"]),
+  // The System map stands on the page: the row in focus's lit connectors and their pulse.
+  ["theme-art-path", "theme-page", "ui", "the row in focus's lit connectors on the map"],
   // An off or unplugged cable in a page's picture (FlowPicture): still a mark that says "not
   // connected", so 3:1 on the page it stands on and on the drawing grounds.
   ...["theme-page", ...DRAWING_GROUNDS].map((g) => ["theme-art-idle", g, "ui", "an idle line: an off cable"]),
