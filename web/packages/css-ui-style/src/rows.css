@@ -158,6 +158,21 @@
     z-index: 1;
   }
 
+  /* A list row led by an icon: the first control after the words starts in line with the words, so
+     when the row wraps on a narrow screen ("Delete…" under a job) the control sits under the words,
+     not under the icon at the row's edge. On one line it only takes that much from the words' share.
+     The lead is the icon's box (`data-size` on RowIcon) and the row's gap (gap-x-3). */
+  [data-slot="list-row"]:has(> [data-slot="row-icon"])
+    > :not([data-slot="row-control"], [data-slot="row-icon"])
+    + [data-slot="row-control"] {
+    margin-inline-start: calc(2rem + 0.75rem);
+  }
+  [data-slot="list-row"]:has(> [data-slot="row-icon"][data-size="lg"])
+    > :not([data-slot="row-control"], [data-slot="row-icon"])
+    + [data-slot="row-control"] {
+    margin-inline-start: calc(2.25rem + 0.75rem);
+  }
+
   /* Reduced motion: the fill is there at once and the chevron changes ink without moving. */
   [data-motion="reduced"] [data-slot="row-link"]::before {
     transition: none;

@@ -598,6 +598,8 @@ function Interface({
             ref={blinkRef}
             variant="neutral"
             onClick={() => setBlinking(true)}
+            // In line with the words, not the icon, when it wraps under them on a phone.
+            className="ms-12"
           >
             {t("iface.blinkOpen")}
           </Button>

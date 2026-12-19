@@ -1036,7 +1036,8 @@ function JobLoaded({
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        {/* In line with the words, not the icon, when it wraps under them on a phone. */}
+        <div className="ms-8 flex flex-col items-end gap-1">
           <Button
             variant="neutral"
             disabled={running}

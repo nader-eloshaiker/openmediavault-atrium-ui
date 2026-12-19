@@ -40,6 +40,7 @@ function RowIcon({ size, className, children, ...props }: RowIconProps) {
     <span
       aria-hidden="true"
       data-slot="row-icon"
+      data-size={size ?? "default"}
       className={cn(rowIconVariants({ size }), className)}
       {...props}
     >
