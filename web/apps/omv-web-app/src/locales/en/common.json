@@ -2509,7 +2509,7 @@
     "link": {
       "smbPage": "SMB settings",
       "nfsPage": "NFS settings",
-      "ssh": "Open SSH settings"
+      "ssh": "SSH settings"
     },
     "documentTitle": "{{tab}} – Services"
   },
