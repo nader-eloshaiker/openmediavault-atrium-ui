@@ -289,7 +289,8 @@
   --space-pair: 0.5rem; /* 8px */
   --space-group: 1rem; /* 16px */
   --space-section: 3.5rem; /* 56px */
-  --font-features: "cv11", "tnum"; /* single-storey a; tabular figures for every number */
+  --font-features: "cv11"; /* single-storey a. Tabular figures are not global: Inter's tnum also
+     widens the hyphen ("Add - ons"); numbers that align or update in place take `tabular-nums`. */
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
 }

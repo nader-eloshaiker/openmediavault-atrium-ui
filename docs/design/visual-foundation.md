@@ -393,10 +393,11 @@ The plain steps (`text-xs` 12, `text-sm` 13, `text-base` 15, `text-lg` 17, `text
 follow the body and caption in compact density. Live readouts use `font-readout`, which is Inter
 and becomes Roboto Mono in compact density.
 
-Rules kept: tabular numerals for every number; units at a smaller size beside the figure; sentence
-case; nothing under 12px; text survives 200% zoom and a 40% longer translation. Sky's OpenType
-features apply to the whole interface: the single-storey a (`cv11`) and tabular figures (`tnum`),
-in `--font-features`.
+Rules kept: tabular numerals (`tabular-nums`) for every number that aligns in a column or updates in
+place; units at a smaller size beside the figure; sentence case; nothing under 12px; text survives
+200% zoom and a 40% longer translation. Sky's OpenType feature applies to the whole interface: the
+single-storey a (`cv11`), in `--font-features`. Tabular figures are not global, because Inter's
+`tnum` also gives the hyphen a figure's width ("Add - ons", "RAID - Z1").
 
 ## 5. Space, grid and density
 

@@ -89,7 +89,7 @@ export function IdleWarning() {
       <DialogContent initialFocus={stayRef}>
         <DialogHeader>
           <DialogTitle>{t("idle.title")}</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="tabular-nums">
             {t("idle.body", {
               time: formatCountdown(
                 phase.kind === "warning" ? phase.remainingMs : 0,
