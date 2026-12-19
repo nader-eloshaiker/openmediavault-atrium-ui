@@ -143,6 +143,8 @@ function TextareaField({
         {...controlProps}
         ref={setRefs}
         disabled={disabled}
+        // Lines of free text take the column (the field's `className` can narrow it).
+        width="full"
         className={textareaClass({ mono })}
         render={
           <textarea

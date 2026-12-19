@@ -39,7 +39,8 @@ interface SelectTriggerProps extends React.ComponentProps<
   placeholder?: React.ReactNode;
   /**
    * As wide as its longest option (owner decision 5): the step of the field width scale that fits
-   * it (`code`, `name`, `wide`...). `full` by default.
+   * it (`code`, `name`, `wide`...; `selectWidthFor` picks it from the options). A name's width when
+   * not given.
    */
   width?: FieldWidth;
 }

@@ -121,6 +121,8 @@ function SearchField({
           {...inputProps}
           ref={setRefs}
           type="search"
+          // The input fills its field, whose width the caller sets (a table's toolbar slot).
+          width="full"
           value={value}
           disabled={disabled}
           autoComplete="off"

@@ -2,6 +2,7 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { ChoiceCard, ChoiceCards } from "../choice-cards/choice-cards";
+import type { FieldWidth } from "../field/control-class";
 import {
   Field,
   FieldControl,
@@ -167,6 +168,17 @@ interface AddressInputProps {
   className?: string;
 }
 
+/**
+ * How wide each field is, by what it holds: an IPv4 address, a mask or a router fits 16ch, the IPv6
+ * prefix length is a number, an IPv6 address takes 40ch.
+ */
+function addressWidth(fieldKey: AddressFieldKey): FieldWidth {
+  if (fieldKey === "ipv6.prefix") {
+    return "number";
+  }
+  return fieldKey.startsWith("ipv4.") ? "address" : "wide";
+}
+
 /** One address-like text field: mono, left to right, no autocorrect, on Base UI's Field. */
 function AddressInput({
   fieldKey,
@@ -210,8 +222,9 @@ function AddressInput({
         readOnly={unavailable}
         {...(unavailable ? { "aria-disabled": true } : null)}
         aria-describedby={describedBy}
+        width={addressWidth(fieldKey)}
         className={cn(
-          numeric ? "w-[8ch] min-w-20 tabular-nums" : "font-mono",
+          numeric ? "tabular-nums" : "font-mono",
           unavailable && "cursor-not-allowed bg-muted text-subtle-foreground",
         )}
       />

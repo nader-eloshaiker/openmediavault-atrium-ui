@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { selectWidthFor } from "../field/control-class";
 import {
   Field,
   FieldControl,
@@ -141,7 +142,7 @@ function PortField({
       data-slot="port-field"
       className={cn("flex flex-col gap-3", className)}
     >
-      <Field disabled={disabled} className="max-w-sm">
+      <Field disabled={disabled}>
         <FieldLabel>{labels.label}</FieldLabel>
         <Select
           items={items}
@@ -153,7 +154,10 @@ function PortField({
             }
           }}
         >
-          <SelectTrigger aria-describedby={hint ? hintId : undefined} />
+          <SelectTrigger
+            aria-describedby={hint ? hintId : undefined}
+            width={selectWidthFor(items.map((item) => item.label))}
+          />
           <SelectContent>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
@@ -169,7 +173,6 @@ function PortField({
           data-slot="port-field-other"
           invalid={error ? true : undefined}
           disabled={disabled}
-          className="max-w-xs"
         >
           <FieldLabel>{labels.field}</FieldLabel>
           <FieldControl
@@ -184,6 +187,7 @@ function PortField({
             dir="ltr"
             autoComplete="off"
             spellCheck={false}
+            width="number"
             className="font-mono tabular-nums"
           />
           {labels.fieldHint ? <FieldHint>{labels.fieldHint}</FieldHint> : null}

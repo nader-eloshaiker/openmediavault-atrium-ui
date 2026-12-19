@@ -63,6 +63,12 @@ function Disks() {
 }
 
 describe("choice cards, one of a few", () => {
+  it("is as wide as its widest card, not the column (no band of selection across the page)", () => {
+    const { container } = render(<Ways />);
+    const root = container.querySelector('[data-slot="choice-cards"]');
+    expect(root).toHaveClass("w-fit", "max-w-full");
+  });
+
   it("names each card by its title and describes it by its line", () => {
     render(<Ways />);
     const mirror = screen.getByRole("radio", { name: "Mirror RAID 1" });

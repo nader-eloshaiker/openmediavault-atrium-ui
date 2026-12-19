@@ -3,6 +3,7 @@ import { Eye } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
 import { IconButton } from "../button/button";
+import { fieldWidthClass } from "../field/control-class";
 import { FieldControl } from "../field/field";
 
 type MaskedInputProps = Omit<
@@ -33,15 +34,22 @@ function MaskedInput({
   revealIcon,
   disabled,
   className,
+  width,
   ...inputProps
 }: MaskedInputProps) {
+  // The width is the wrapper's and the input fills it, so the reveal toggle sits inside the field's
+  // end, not at the end of the row (a name's width unless given, as every field).
   return (
-    <div className="relative flex-1">
+    <div
+      data-slot="masked-input"
+      className={cn("relative min-w-0", fieldWidthClass({ width }))}
+    >
       <FieldControl
         {...inputProps}
         id={id}
         type={revealed ? "text" : "password"}
         disabled={disabled}
+        width="full"
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}

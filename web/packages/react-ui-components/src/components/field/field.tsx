@@ -140,8 +140,8 @@ interface FieldWidthProps {
   /**
    * How wide the field is, by what it holds (owner decision 5): `name` for a name or a password,
    * `number` for a number with its unit beside it, `address` for an IPv4 address, `wide` for an
-   * IPv6 or email address, `code` for a short code, date or time; `full` (the default) only for free
-   * text, descriptions, paths and lists. Never wider than its column.
+   * IPv6 or email address, `code` for a short code, date or time; `full` only for free text,
+   * descriptions, paths and lists. A name's width when not given. Never wider than its column.
    */
   width?: FieldWidth;
 }
