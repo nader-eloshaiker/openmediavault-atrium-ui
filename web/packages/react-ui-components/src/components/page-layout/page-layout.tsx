@@ -154,6 +154,12 @@ interface PageSectionProps extends Omit<
   leadVisible?: boolean;
   /** An icon before the heading, in the area's colour: what the section is about, at a glance. */
   icon?: React.ReactElement;
+  /**
+   * A hairline above the section, setting it apart from what comes before: the section that wipes,
+   * unmounts or deletes the page's object. The rule is as wide as the section, so give the section
+   * the width of the content column above it (`max-w-3xl`, ...), never the full page.
+   */
+  ruled?: boolean;
 }
 
 /**
@@ -169,6 +175,7 @@ function PageSection({
   lead,
   leadVisible = false,
   icon,
+  ruled = false,
   className,
   children,
   ...props
@@ -181,10 +188,12 @@ function PageSection({
     <section
       data-slot="page-section"
       data-headed={headed}
+      data-ruled={ruled || undefined}
       aria-labelledby={headed ? headingId : undefined}
       className={cn(
         "flex min-w-0 flex-col gap-group [&>h3:not(:first-child)]:mt-group",
         headingLevel === 3 && "not-first:mt-group",
+        ruled && "border-t border-border pt-6 compact:pt-5",
         className,
       )}
       {...props}

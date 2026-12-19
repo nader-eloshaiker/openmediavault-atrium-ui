@@ -786,6 +786,7 @@ function DeleteSection({
       heading={t("system.cron.delete.heading")}
       lead={t("system.cron.delete.lead")}
       leadVisible
+      ruled
       className="max-w-4xl"
     >
       <div>

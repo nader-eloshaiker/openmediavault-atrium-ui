@@ -73,7 +73,8 @@ export function WipeSection({ disk }: { disk: DiskDevice }) {
       data-slot="wipe-section"
       heading={t("wipe.title")}
       icon={<Icon name="wipe" size={20} motion="none" />}
-      className="border-t border-border pt-6"
+      ruled
+      className="max-w-3xl"
     >
       {record !== undefined && task !== undefined ? (
         <WipePanel

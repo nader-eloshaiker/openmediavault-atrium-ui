@@ -113,6 +113,17 @@ export const DetailPage: Story = {
           <Button variant="neutral">Grow file system…</Button>
         </div>
       </PageSection>
+      <PageSection
+        ruled
+        className="max-w-3xl"
+        heading="Unmount this file system"
+        lead="The NAS stops using it until you mount it again."
+        leadVisible
+      >
+        <div>
+          <Button variant="neutral">Unmount…</Button>
+        </div>
+      </PageSection>
     </Page>
   ),
 };

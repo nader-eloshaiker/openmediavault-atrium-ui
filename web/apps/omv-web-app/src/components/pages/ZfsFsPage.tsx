@@ -819,7 +819,7 @@ function ZfsFs({ address }: { address: string | null }) {
         lead={row.poolroot === true ? undefined : t("zfsDelete.fs.intro")}
         // What deleting loses stays in view.
         leadVisible
-        className="border-t border-border pt-6"
+        ruled
       >
         {row.poolroot === true ? (
           <p className="max-w-prose">

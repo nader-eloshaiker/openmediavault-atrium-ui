@@ -328,7 +328,7 @@ export function ArrayDeleteSection({
       // What deleting loses stays in view.
       leadVisible
       // After a rule: the destructive act sits apart (style guide 5.2).
-      className="border-t border-border pt-6"
+      ruled
     >
       {blockers === null ? (
         <p role="status" aria-busy="true" className="text-muted-foreground">

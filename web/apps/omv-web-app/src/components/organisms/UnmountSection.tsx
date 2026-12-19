@@ -64,7 +64,8 @@ export function UnmountSection({
       icon={
         remove ? <Trash2 /> : <Icon name="unmount" size={20} motion="none" />
       }
-      className="border-t border-border pt-6"
+      ruled
+      className="max-w-3xl"
     >
       {running ? (
         <div ref={panelRef} tabIndex={-1} className="outline-hidden">

@@ -346,7 +346,7 @@ export function ZfsPoolDeleteSection({
       lead={t("zfsDelete.pool.intro")}
       // What deleting loses stays in view.
       leadVisible
-      className="border-t border-border pt-6"
+      ruled
     >
       {blockers === null ? (
         <p role="status" aria-busy="true" className="text-muted-foreground">
