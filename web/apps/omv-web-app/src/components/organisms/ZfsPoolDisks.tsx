@@ -427,7 +427,7 @@ export function ZfsPoolDisks({
                 <Button
                   variant="neutral"
                   size="sm"
-                  aria-label={t("zfsPool.disks.offlineLabel", { device })}
+                  aria-label={t("zfsPool.disks.offlineLabel", { device, pool })}
                   onClick={(e) => start("offline", d, e.currentTarget)}
                 >
                   {t("zfsOffline.button")}

@@ -36,7 +36,10 @@ interface PendingPillProps extends Omit<
    * is not known (the backend reports dirty with no module list).
    */
   count: number | null;
-  /** The accessible name, with the count: "3 pending changes", "No pending changes". */
+  /**
+   * The accessible name, starting with what the pill shows (WCAG 2.5.3): "3 pending changes",
+   * "0 pending changes".
+   */
   label: string;
   /** The short word beside the count from 768px: "pending". */
   word: React.ReactNode;
@@ -125,11 +128,13 @@ function PendingPill({
       ) : (
         <PendingDot on={on} />
       )}
+      {/* The spaces are not drawn (the pill is a flex row); they keep the count and the word apart in
+          the pill's text, so its accessible name starts with what it shows (WCAG 2.5.3). */}
       {count === null ? null : (
         <span aria-hidden="true" className="tabular-nums">
           {count}
         </span>
-      )}
+      )}{" "}
       <span aria-hidden="true" className="hidden md:inline">
         {word}
       </span>

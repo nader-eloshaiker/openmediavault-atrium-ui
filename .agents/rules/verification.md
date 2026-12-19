@@ -67,6 +67,20 @@ node tools/colour-audit.mjs                     # contrast + distinct + neutrals
 A new colour family adds its pairs to `PAIRS` in the script in the same change, and the numbers the
 style guide quotes are updated from the script's output. See the `colour-theory` skill.
 
+## Accessibility - every page
+
+`e2e/a11y.spec.ts` in the browser suite (`pnpm test:browser`) runs axe (WCAG 2.2 AA) over every
+page and the sign-in page, in light and dark, once each page's data is on screen. A new route file
+needs its line in the spec's `PAGES` table: the suite fails while a route under `_signedIn` has none.
+On its own, after `pnpm exec vite build` in `web/apps/omv-web-app`:
+
+```
+pnpm exec playwright test --config e2e/playwright.config.ts e2e/a11y.spec.ts --workers=2
+```
+
+`A11Y_SHOTS=<dir>` also saves each page at 390 and 1280 wide, in each theme, for a visual pass.
+Fix a violation in the shared component when the defect is shared. Do not turn a rule off.
+
 ## Accessibility - the dashboard's library pieces
 
 After changing the map, the answer, what needs you, the first steps, the segment bar, the live

@@ -142,7 +142,9 @@ describe("a pool's page (2)", () => {
       }),
     ).toBeVisible();
     expect(
-      within(disks).getByRole("button", { name: "Take /dev/sdb offline" }),
+      within(disks).getByRole("button", {
+        name: "Take offline /dev/sdb from pool tank",
+      }),
     ).toBeVisible();
     const fs = screen.getByRole("table", { name: "File systems on pool tank" });
     expect(
@@ -216,7 +218,7 @@ describe("a pool's page (2)", () => {
     await user.click(
       await screen.findByRole(
         "button",
-        { name: "Take /dev/sdb offline" },
+        { name: "Take offline /dev/sdb from pool tank" },
         LONG,
       ),
     );

@@ -104,7 +104,7 @@ describe("an array's page", () => {
     const t = await disks();
     await within(t).findByRole(
       "button",
-      { name: "Take /dev/sdb out of RAID /dev/md0" },
+      { name: "Take out /dev/sdb from RAID /dev/md0" },
       LONG,
     );
     expect(t).toHaveTextContent("Working");
@@ -141,7 +141,7 @@ describe("an array's page", () => {
     // The working disk of a degraded array cannot be taken out; the reason is said once.
     expect(
       within(t).queryByRole("button", {
-        name: "Take /dev/sdc out of RAID /dev/md0",
+        name: "Take out /dev/sdc from RAID /dev/md0",
       }),
     ).toBeNull();
     expect(
@@ -189,7 +189,7 @@ describe("an array's page", () => {
     await user.click(
       await within(t).findByRole(
         "button",
-        { name: "Take /dev/sdb out of RAID /dev/md0" },
+        { name: "Take out /dev/sdb from RAID /dev/md0" },
         LONG,
       ),
     );

@@ -81,7 +81,9 @@ describe("snapshots (5)", () => {
       LONG,
     );
     expect(
-      within(table).getAllByRole("button", { name: /^Roll tank\/media back/ }),
+      within(table).getAllByRole("button", {
+        name: /^Roll back tank\/media to snapshot/,
+      }),
     ).toHaveLength(1);
     await user.click(
       screen.getByRole("button", { name: "Take a snapshot now" }),
@@ -121,7 +123,7 @@ describe("snapshots (5)", () => {
     await user.click(
       await screen.findByRole(
         "button",
-        { name: /^Roll tank\/media back to snapshot/ },
+        { name: /^Roll back tank\/media to snapshot/ },
         LONG,
       ),
     );

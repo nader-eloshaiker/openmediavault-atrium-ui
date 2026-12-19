@@ -63,8 +63,11 @@ function SelectTrigger({
       )}
       {...props}
     >
+      {/* With nothing chosen the trigger shows its placeholder as its value, real text a reader must
+          read ("Choose a log"), so it takes the caption ink that clears 4.5:1, not the placeholder
+          one an input's hint may use (WCAG 1.4.3). */}
       <BaseSelect.Value
-        className="truncate data-placeholder:text-subtle-foreground"
+        className="truncate data-placeholder:text-tertiary-foreground"
         placeholder={placeholder}
       />
       <BaseSelect.Icon className="flex text-muted-foreground">
