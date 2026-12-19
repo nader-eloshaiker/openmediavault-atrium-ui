@@ -145,7 +145,9 @@ function ValuesChoice({
         {...(unavailable ? { "aria-disabled": true } : null)}
         onKeyDownCapture={onKeyDownCapture}
         className={cn(
-          "grid w-full gap-0.5 rounded-control border border-input bg-muted p-0.5",
+          // The values meet the edge with no padding, as the segments of a segmented choice do; a
+          // hairline of the track between them keeps two chosen neighbours apart.
+          "grid w-full gap-px rounded-control border border-input bg-muted",
           COLUMNS[columns],
           error && "border-critical-stroke",
           unavailable && "border-border",
@@ -166,12 +168,13 @@ function ValuesChoice({
             }}
             data-slot="values-choice-item"
             className={cn(
-              "relative flex min-h-9 min-w-0 items-center justify-center rounded-sm text-sm text-foreground tabular-nums select-none",
-              "transition-[background-color,color,box-shadow] duration-fast ease-standard hover:bg-muted-strong focus-visible:z-10",
-              // Pressed is more than colour, as on DayChoice: raised, semibold, Sky's ink, an inset edge.
-              "data-pressed:bg-surface data-pressed:font-semibold data-pressed:text-selected-label data-pressed:shadow-control data-pressed:inset-ring data-pressed:inset-ring-selected-label data-pressed:hover:bg-surface",
+              "relative flex min-h-9 min-w-0 items-center justify-center rounded-control-inner text-sm text-foreground tabular-nums select-none",
+              "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10",
+              // Pressed is more than colour, as on DayChoice: filled, the words in the fill's ink and
+              // semibold, plus aria-pressed.
+              "data-pressed:bg-selected-fill data-pressed:font-semibold data-pressed:text-selected-fill-foreground data-pressed:hover:bg-selected-fill",
               unavailable &&
-                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:text-muted-foreground data-pressed:inset-ring-input",
+                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:bg-subtle-foreground data-pressed:text-surface data-pressed:hover:bg-subtle-foreground",
             )}
           >
             {/* The bold copy, hidden, holds the width, so choosing a value never shifts its neighbours. */}

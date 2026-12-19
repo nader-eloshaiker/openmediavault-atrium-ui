@@ -4,6 +4,10 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import {
+  segmentThumbClass,
+  useSegmentThumb,
+} from "../segmented-choice/segment-thumb";
 
 interface DayChoiceOption {
   value: string;
@@ -57,6 +61,10 @@ function DayChoice({
     undefined;
 
   const groupRef = React.useRef<HTMLDivElement>(null);
+  const thumbRef = React.useRef<HTMLSpanElement>(null);
+  // The chosen day is filled edge to edge and the fill slides to the next choice, across rows too,
+  // as on the segmented choice (owner, 2026-12-16).
+  useSegmentThumb(groupRef, thumbRef, itemsRef, value, "grid");
   // The columns as laid out now: seven, or five in a narrow space. Seven where layout is not known.
   const columns = () => {
     const element = groupRef.current;
@@ -137,15 +145,24 @@ function DayChoice({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         {...(unavailable ? { "aria-disabled": true } : null)}
+        data-unavailable={unavailable || undefined}
         onKeyDownCapture={onKeyDownCapture}
         className={cn(
           // Seven equal columns across the width it is given, up to 24rem. A day is never under 36px,
           // so seven need 17rem; in less (320px, a radio's indent) five, the working week over the weekend.
-          "grid w-full max-w-sm grid-cols-7 gap-0.5 rounded-control border border-input bg-muted p-0.5 @max-[17rem]:grid-cols-5",
+          // The days meet the edge with no padding or gap, as the segments of a segmented choice do.
+          "relative isolate grid w-full max-w-sm grid-cols-7 rounded-control border border-input bg-muted @max-[17rem]:grid-cols-5",
           error && "border-critical-stroke",
           unavailable && "border-border",
         )}
       >
+        <span
+          ref={thumbRef}
+          aria-hidden="true"
+          data-slot="day-choice-thumb"
+          data-shown="false"
+          className={segmentThumbClass}
+        />
         {options.map((option) => (
           <Radio.Root
             key={option.value}
@@ -161,12 +178,13 @@ function DayChoice({
             }}
             data-slot="day-choice-item"
             className={cn(
-              "relative flex min-h-10 min-w-0 items-center justify-center rounded-sm text-base text-foreground tabular-nums select-none",
-              "transition-[background-color,color,box-shadow] duration-fast ease-standard hover:bg-muted-strong focus-visible:z-10",
-              // Checked is more than colour, as on the segmented choice: raised, semibold, Sky's ink, an inset edge.
-              "data-checked:bg-surface data-checked:font-semibold data-checked:text-selected-label data-checked:shadow-control data-checked:inset-ring data-checked:inset-ring-selected-label data-checked:hover:bg-surface",
+              "relative z-[1] flex min-h-10 min-w-0 items-center justify-center rounded-control-inner text-base text-foreground tabular-nums select-none",
+              "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10",
+              // Checked is more than colour, as on the segmented choice: the fill under it (the
+              // thumb), the words in the fill's ink and semibold, plus aria-checked.
+              "data-checked:font-semibold data-checked:text-selected-fill-foreground data-checked:hover:bg-transparent",
               unavailable &&
-                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-checked:text-muted-foreground data-checked:inset-ring-input",
+                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-checked:text-surface",
             )}
           >
             {/* The bold copy, hidden, holds the width, so choosing a day never shifts its neighbours. */}

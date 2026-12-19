@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { segmentThumbClass, useSegmentThumb } from "./segment-thumb";
 
 interface SegmentedChoiceOption<V extends string = string> {
   value: V;
@@ -40,7 +41,7 @@ const segmentClass = cva(
     // the words in the fill's ink and semibold, plus aria-checked. The segment itself stays clear.
     "data-checked:font-semibold data-checked:text-selected-fill-foreground data-checked:hover:bg-transparent " +
     "data-disabled:cursor-not-allowed data-disabled:text-subtle-foreground data-disabled:hover:bg-transparent " +
-    "data-checked:data-disabled:text-muted-foreground",
+    "data-checked:data-disabled:text-surface",
   {
     variants: {
       size: {
@@ -56,72 +57,6 @@ const segmentClass = cva(
     defaultVariants: { size: "md", layout: "row" },
   },
 );
-
-// The fill under the chosen segment. It is placed on the chosen segment's box and slides to the next
-// one on the standard curve (foundation 7.2); placed at once the first time and when the layout
-// changes. Unavailable, it is the raised surface with the control edge, as before. Reduced motion:
-// every duration is 0, so it simply moves.
-const thumbClass =
-  "pointer-events-none absolute start-0 top-0 z-0 rounded-control-inner bg-selected-fill " +
-  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
-  "in-data-disabled:bg-surface in-data-disabled:inset-ring in-data-disabled:inset-ring-input";
-
-/** Keeps the fill on the chosen segment: on a new choice, a new layout, and any resize. */
-function useThumb(
-  track: React.RefObject<HTMLDivElement | null>,
-  thumb: React.RefObject<HTMLSpanElement | null>,
-  items: React.RefObject<Map<string, HTMLElement>>,
-  value: string | null,
-  layout: "row" | "stack",
-) {
-  const lastLayoutRef = React.useRef(layout);
-  const place = React.useCallback(() => {
-    const fill = thumb.current;
-    if (!fill) {
-      return;
-    }
-    const item = value === null ? undefined : items.current.get(value);
-    if (!item) {
-      fill.dataset.shown = "false";
-      fill.dataset.moved = "false";
-      return;
-    }
-    const rtl = getComputedStyle(item).direction === "rtl";
-    const start = rtl
-      ? (item.offsetParent?.clientWidth ?? 0) -
-        item.offsetLeft -
-        item.offsetWidth
-      : item.offsetLeft;
-    fill.style.width = `${String(item.offsetWidth)}px`;
-    fill.style.height = `${String(item.offsetHeight)}px`;
-    fill.style.translate = `${String(rtl ? -start : start)}px ${String(item.offsetTop)}px`;
-    fill.dataset.shown = "true";
-    if (fill.dataset.moved !== "true") {
-      // Placed without a slide; from the next frame on, it slides.
-      requestAnimationFrame(() => {
-        fill.dataset.moved = "true";
-      });
-    }
-  }, [thumb, items, value]);
-
-  React.useLayoutEffect(() => {
-    if (lastLayoutRef.current !== layout && thumb.current) {
-      lastLayoutRef.current = layout;
-      thumb.current.dataset.moved = "false";
-    }
-    place();
-  }, [place, layout, thumb]);
-
-  React.useLayoutEffect(() => {
-    const inner = track.current;
-    if (typeof ResizeObserver === "undefined" || !inner) {
-      return undefined;
-    }
-    const observer = new ResizeObserver(() => place());
-    observer.observe(inner);
-    return () => observer.disconnect();
-  }, [track, place]);
-}
 
 // The sizer's labels take a segment's horizontal padding and type size.
 const sizerItemClass = cva("", {
@@ -282,7 +217,7 @@ function SegmentedChoice<V extends string = string>({
   );
   const layout = stacked ? "stack" : "row";
   const thumbRef = React.useRef<HTMLSpanElement>(null);
-  useThumb(trackRef, thumbRef, itemsRef, value, layout);
+  useSegmentThumb(trackRef, thumbRef, itemsRef, value, layout);
   const showReason = disabled && disabledReason !== undefined;
   const describedBy =
     [ariaDescribedBy, showReason ? reasonId : null, error ? errorId : null]
@@ -346,7 +281,7 @@ function SegmentedChoice<V extends string = string>({
           aria-hidden="true"
           data-slot="segmented-choice-thumb"
           data-shown="false"
-          className={thumbClass}
+          className={segmentThumbClass}
         />
         {options.map((option) => (
           <Radio.Root

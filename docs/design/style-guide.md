@@ -659,7 +659,9 @@ foundation](visual-foundation.md), section 10. The stacking order and the skip l
   what could.
 - **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
   seven to a row: the weekdays in one row (short words, each named in full), the days of a month
-  laid out like a month's page with no month named. Under 17rem it is five to a row. How often and
+  laid out like a month's page with no month named. Under 17rem it is five to a row. The chosen day
+  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays
+  in the disabled ink. How often and
   the time stay lists. A time takes only the precision the setting is stored with: whole hours for
   disk self-tests.
 
