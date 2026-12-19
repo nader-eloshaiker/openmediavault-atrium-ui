@@ -5,7 +5,12 @@
 // nothing is shared from it, the sharing handover follows (D20), so the next step is never lost.
 import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
-import { ExternalLink, UsedByPanel } from "@atrium-ui/react-ui-components";
+import {
+  ExternalLink,
+  Icon,
+  PageSection,
+  UsedByPanel,
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { UsedBy } from "../../filesystems/fsModel.ts";
@@ -27,11 +32,14 @@ export function FsUsedBy({
   const { t } = useTranslation();
   const handover =
     used.kind === "none" && fs.status === 1 && (fs.mounted || created);
+  // A section of the page with its icon, on the page ground: the panel inside has no title of its own.
   return (
-    <div className="flex max-w-3xl flex-col gap-3">
+    <PageSection
+      heading={t("filesystem.usedBy.title")}
+      icon={<Icon name="shared-folder" size={20} motion="none" />}
+      className="max-w-3xl"
+    >
       <UsedByPanel
-        title={t("filesystem.usedBy.title")}
-        headingLevel={2}
         loading={
           used.kind === "loading"
             ? { label: t("filesystem.usedBy.checking") }
@@ -87,6 +95,6 @@ export function FsUsedBy({
         emptyText={t("filesystem.usedBy.none")}
       />
       {handover ? <SharingHandover fs={fs} /> : null}
-    </div>
+    </PageSection>
   );
 }

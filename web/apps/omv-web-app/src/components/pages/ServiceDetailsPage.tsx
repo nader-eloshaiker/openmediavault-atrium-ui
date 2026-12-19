@@ -31,7 +31,6 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useFormat } from "../../format/useFormat.ts";
 import {
   useForegroundRead,
   useServiceStatus,
@@ -41,6 +40,7 @@ import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -173,7 +173,6 @@ function StatusBeside({
 
 function ServiceDetails({ tab }: { tab: ServiceTab }) {
   const { t } = useTranslation();
-  const format = useFormat();
   const read = useForegroundRead();
   const info = useSystemInformation();
   const status = useServiceStatus();
@@ -241,11 +240,11 @@ function ServiceDetails({ tab }: { tab: ServiceTab }) {
     );
   } else if (stats.data.trim() === "") {
     output = (
-      <p className="text-sm">
+      <EmptyState drawing={tab === "nfs" ? "folder" : "list"}>
         {tab === "nfs"
           ? t("serviceDetails.emptyNfs")
           : t("serviceDetails.emptyConnections")}
-      </p>
+      </EmptyState>
     );
   } else {
     output = (
@@ -316,30 +315,17 @@ function ServiceDetails({ tab }: { tab: ServiceTab }) {
         <p className="max-w-prose">{t(`serviceDetails.what.${tab}`)}</p>
         {output}
         {showRead ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p
-              role="status"
-              className="text-xs text-muted-foreground tabular-nums"
-            >
-              {t("serviceDetails.readAt", {
-                time: format.clock(stats.dataUpdatedAt),
-              })}
-            </p>
-            <Button
-              variant="neutral"
-              size="sm"
-              loading={stats.isFetching}
-              onClick={stats.isFetching ? undefined : refresh}
-            >
-              {stats.isFetching
-                ? t("serviceDetails.refreshing")
-                : t("serviceDetails.refresh")}
-            </Button>
-          </div>
+          <ReadAtRefresh
+            at={stats.dataUpdatedAt}
+            refreshing={stats.isFetching}
+            onRefresh={refresh}
+            live
+          />
         ) : null}
         {off ? null : (
-          // When the service is off, the link is the empty state's own action: shown once.
-          <p className="text-sm">
+          // When the service is off, the link is the empty state's own action: shown once, at the
+          // same size and in the same words.
+          <p>
             <SettingsLink tab={tab} />
           </p>
         )}

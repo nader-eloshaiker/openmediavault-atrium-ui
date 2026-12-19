@@ -883,7 +883,7 @@ function StorageCell({ item }: { item: FolderItem }) {
   if (usage === "none") {
     space = <Muted>{t("sharedFolders.storage.notMounted")}</Muted>;
   } else if (usage === "unknown" || size === null || free === null) {
-    space = <Muted>{t("sharedFolders.storage.unknown")}</Muted>;
+    space = <Muted>{t("sharedFolders.storage.spaceUnknown")}</Muted>;
   } else {
     const level = fs.usagewarnthreshold ?? 0;
     const mark = level > 0 ? level : null;

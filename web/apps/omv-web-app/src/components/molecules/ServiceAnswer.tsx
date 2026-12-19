@@ -14,8 +14,12 @@ export function ServiceAnswer({
   pending = false,
   after,
 }: {
-  status: Status;
-  /** The status's word: "On", "Off", "Not running". */
+  /**
+   * The status, drawn with its mark. Leave it out where the word is a plain count ("4 scheduled
+   * tasks"): a count is not a state, so it has no mark (lead decision 9).
+   */
+  status?: Status;
+  /** The status's word: "On", "Off", "Not running"; or the count. */
   word: string;
   /** The one count or fact that matters. */
   children?: ReactNode;
@@ -27,7 +31,11 @@ export function ServiceAnswer({
   return (
     <div role="status" className="flex min-w-0 flex-col gap-line">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body">
-        <StatusLabel status={status}>{word}</StatusLabel>
+        {status === undefined ? (
+          <span className="font-semibold text-foreground">{word}</span>
+        ) : (
+          <StatusLabel status={status}>{word}</StatusLabel>
+        )}
         {children ? <span className="text-foreground">{children}</span> : null}
         {pending ? <PendingMark /> : null}
       </p>

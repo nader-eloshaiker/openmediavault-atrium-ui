@@ -24,8 +24,11 @@ test.skip(
 type Role = "admin" | "user";
 
 const ACCOUNT = new RegExp(`^${copy.user.menu.split("{{name}}")[0] ?? ""}`);
-const ADMIN_GROUPS = Object.values(copy.nav.groups);
-const USER_GROUPS = [copy.nav.groups.account];
+// Account holds one page, so the menu shows it as a link, not a group.
+const ADMIN_GROUPS = Object.values(copy.nav.groups).filter(
+  (name) => name !== copy.nav.groups.account,
+);
+const USER_GROUPS: readonly string[] = [];
 const SSH = copy.nav.items.services.ssh;
 // A page only the classic interface has (SSH is built here since Phase 3, Scheduled tasks since
 // the System slice).
@@ -98,6 +101,9 @@ async function expectShell(page: Page, rpcLog: RpcLog, role: Role) {
   for (const name of groups) {
     await expect(nav.getByRole("group", { name })).toBeVisible();
   }
+  await expect(
+    nav.getByRole("link", { name: copy.nav.groups.account, exact: true }),
+  ).toBeVisible();
   await expect(
     nav.getByRole("link", { name: new RegExp(`^${copy.nav.addOns}`) }),
   ).toHaveCount(role === "admin" ? 1 : 0);

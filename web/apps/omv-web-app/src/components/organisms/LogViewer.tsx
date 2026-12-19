@@ -422,34 +422,8 @@ export function LogViewer() {
             </SelectContent>
           </Select>
         </div>
-        {data ? (
-          <SearchField
-            ref={searchRef}
-            label={t("logs.search")}
-            placeholder={t("logs.searchPlaceholder")}
-            clearLabel={t("logs.clearSearch")}
-            value={state.searchInput}
-            onValueChange={changeSearch}
-            className="max-w-sm flex-1 basis-56"
-          />
-        ) : null}
-        <div className="ms-auto flex flex-wrap items-center gap-2">
-          {layout === "message" && data ? (
-            <Button
-              variant="neutral"
-              onClick={() =>
-                logsView.set({
-                  sort: {
-                    field: "rownum",
-                    direction: oldestFirst ? "desc" : "asc",
-                  },
-                  page: 0,
-                })
-              }
-            >
-              {oldestFirst ? t("logs.newestFirst") : t("logs.oldestFirst")}
-            </Button>
-          ) : null}
+        {/* Refresh reads the chosen log again: beside the log it reads, not across the page. */}
+        <div className="flex items-center">
           <Button
             variant="neutral"
             disabled={id === undefined}
@@ -466,6 +440,35 @@ export function LogViewer() {
             </span>
           ) : null}
         </div>
+        {data ? (
+          <SearchField
+            ref={searchRef}
+            label={t("logs.search")}
+            placeholder={t("logs.searchPlaceholder")}
+            clearLabel={t("logs.clearSearch")}
+            value={state.searchInput}
+            onValueChange={changeSearch}
+            className="max-w-sm flex-1 basis-56"
+          />
+        ) : null}
+        {layout === "message" && data ? (
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            <Button
+              variant="neutral"
+              onClick={() =>
+                logsView.set({
+                  sort: {
+                    field: "rownum",
+                    direction: oldestFirst ? "desc" : "asc",
+                  },
+                  page: 0,
+                })
+              }
+            >
+              {oldestFirst ? t("logs.newestFirst") : t("logs.oldestFirst")}
+            </Button>
+          </div>
+        ) : null}
       </TableToolbar>
 
       <p role="status" className="text-sm tabular-nums empty:hidden">

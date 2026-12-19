@@ -77,9 +77,10 @@ describe("Service details", () => {
     expect(reads("SSH.getStats")).toHaveLength(1);
     expect(reads("SSH.getStats")[0]?.background).toBe(false);
     expect(screen.getByText(/^Read at /)).toHaveAttribute("role", "status");
-    expect(
-      screen.getByRole("link", { name: "Open SSH settings" }),
-    ).toHaveAttribute("href", "/ui/services/ssh");
+    expect(screen.getByRole("link", { name: "SSH settings" })).toHaveAttribute(
+      "href",
+      "/ui/services/ssh",
+    );
 
     const refresh = screen.getByRole("button", { name: "Refresh" });
     await user.click(refresh);

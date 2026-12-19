@@ -21,6 +21,7 @@ import {
   FactListLabel,
   FactListSkeleton,
   FactListValue,
+  Icon,
   Identifier,
   JobResult,
   Page,
@@ -31,6 +32,7 @@ import {
   UsedByPanel,
 } from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
@@ -141,11 +143,10 @@ function FsUsedByPanel({
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
-  const title = t("zfs.pages.fs.shared.title");
+  // The page section around the panel names it, with its icon.
   if (used.kind === "loading") {
     return (
       <UsedByPanel
-        title={title}
         referrers={[]}
         emptyText={t("zfsFs.usedBy.nothing")}
         loading={{ label: t("zfsFs.usedBy.checking") }}
@@ -155,7 +156,6 @@ function FsUsedByPanel({
   if (used.kind === "unchecked") {
     return (
       <UsedByPanel
-        title={title}
         referrers={[]}
         emptyText={t("zfsFs.usedBy.nothing")}
         error={{
@@ -205,7 +205,6 @@ function FsUsedByPanel({
   ];
   return (
     <UsedByPanel
-      title={title}
       referrers={referrers}
       emptyText={t("zfsFs.usedBy.nothing")}
       unknownUse={
@@ -742,7 +741,12 @@ function ZfsFs({ address }: { address: string | null }) {
         />
       </PageHeader>
 
-      <div id={FS_SECTIONS.shared} className="flex max-w-3xl flex-col gap-pair">
+      <PageSection
+        id={FS_SECTIONS.shared}
+        heading={t("zfs.pages.fs.shared.title")}
+        icon={<Icon name="shared-folder" size={20} motion="none" />}
+        className="max-w-3xl"
+      >
         <FsUsedByPanel used={used} onRetry={() => void refresh()} />
         {handover && omvRow !== undefined ? (
           <p>
@@ -763,7 +767,7 @@ function ZfsFs({ address }: { address: string | null }) {
             </Link>
           </p>
         ) : null}
-      </div>
+      </PageSection>
 
       <ZfsSnapshots
         id={FS_SECTIONS.snapshots}
@@ -816,10 +820,12 @@ function ZfsFs({ address }: { address: string | null }) {
       <PageSection
         id={FS_SECTIONS.delete}
         heading={t("zfsDelete.fs.title")}
+
+        icon={<Trash2 />}
         lead={row.poolroot === true ? undefined : t("zfsDelete.fs.intro")}
         // What deleting loses stays in view.
         leadVisible
-        className="border-t border-border pt-6"
+        ruled
       >
         {row.poolroot === true ? (
           <p className="max-w-prose">

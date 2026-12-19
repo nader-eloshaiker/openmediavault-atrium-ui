@@ -64,8 +64,11 @@ describe("the side navigation", () => {
       "Services",
       "Users",
       "Diagnostics",
-      "Account",
     ]);
+    // Account holds one page, so it is a link of its own, not a group.
+    expect(
+      within(nav()).getByRole("link", { name: "Account" }),
+    ).toHaveAttribute("href", "/ui/account/settings");
     expect(
       within(nav()).getByRole("link", { name: /Add-ons/ }),
     ).toBeInTheDocument();
@@ -84,9 +87,11 @@ describe("the side navigation", () => {
     for (const [group, name, path] of [
       ["Services", "SSH", "/ui/services/ssh"],
       ["Storage", "Shared folders", "/ui/storage/shared-folders"],
-      ["Account", "Account", "/ui/account/settings"],
+      [null, "Account", "/ui/account/settings"],
     ] as const) {
-      openGroup(group);
+      if (group !== null) {
+        openGroup(group);
+      }
       const link = within(nav()).getByRole("link", { name });
       expect(link).toHaveAttribute("href", path);
       await user.click(link);

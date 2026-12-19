@@ -117,7 +117,6 @@ function Plugins() {
   } else {
     answer = (
       <ServiceAnswer
-        status={counts.installed > 0 ? "ok" : "disabled"}
         word={
           counts.installed > 0
             ? t("system.plugins.answer.installed", { count: counts.installed })

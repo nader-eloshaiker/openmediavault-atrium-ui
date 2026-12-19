@@ -14,10 +14,6 @@ import {
 import {
   Button,
   CapacityMeter,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   EmptyState,
   FactList,
   FactListItem,
@@ -41,15 +37,8 @@ import {
   TableToolbar,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
-import { Pause, Play } from "lucide-react";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Gauge, Pause, Play } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
 import { useFormat } from "../../format/useFormat.ts";
@@ -113,20 +102,19 @@ function NotReported() {
   );
 }
 
+/** The facts' labels in one column of their own, as System information's lists have them. */
+const LABEL_COLUMN = "max-w-3xl sm:grid-cols-[11rem_minmax(0,1fr)]";
+
 function Summary({ top }: { top: TopInfo | undefined }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const titleId = useId();
   if (top === undefined) {
     return (
-      <Card render={<section aria-labelledby={titleId} />}>
-        <CardHeader>
-          <CardTitle id={titleId}>{t("processes.summary")}</CardTitle>
-        </CardHeader>
-        <CardContent aria-busy="true">
+      <PageSection heading={t("processes.summary")} icon={<Gauge />}>
+        <div aria-busy="true" className="max-w-3xl">
           <FactListSkeleton rows={4} />
-        </CardContent>
-      </Card>
+        </div>
+      </PageSection>
     );
   }
   const counts = processCounts(top);
@@ -139,98 +127,92 @@ function Summary({ top }: { top: TopInfo | undefined }) {
       total: formatBytes(f.total),
       percent: format.percent(f.percent),
     });
+  // The facts stand on the page ground, as System information's lists do (no card).
   return (
-    <Card render={<section aria-labelledby={titleId} />}>
-      <CardHeader>
-        <CardTitle id={titleId}>{t("processes.summary")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FactList>
-          <FactListItem>
-            <FactListLabel>{t("processes.count")}</FactListLabel>
-            <FactListValue className="tabular-nums">
-              {counts === null ? (
-                <NotReported />
-              ) : (
-                <>
-                  {t("processes.countValue", {
-                    total: format.count(counts.total),
-                    running: format.count(counts.running),
-                    sleeping: format.count(counts.sleeping),
-                  })}
-                  {counts.stopped > 0
-                    ? t("processes.countStopped", { count: counts.stopped })
-                    : null}
-                  {counts.zombie > 0
-                    ? t("processes.countZombie", { count: counts.zombie })
-                    : null}
-                </>
-              )}
-            </FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("processes.memory")}</FactListLabel>
-            <FactListValue>
-              {memory === null ? (
-                <NotReported />
-              ) : (
-                <div className="flex flex-col gap-line">
-                  <CapacityMeter
-                    label={
-                      <span className="sr-only">{t("processes.memory")}</span>
-                    }
-                    value={memory.used}
-                    max={memory.total}
-                    valueText={meterText(memory)}
-                  />
-                  {memory.cache === null ? null : (
-                    <p className="text-sm text-muted-foreground">
-                      {t("processes.cache", {
-                        cache: formatBytes(memory.cache),
-                      })}
-                    </p>
-                  )}
-                </div>
-              )}
-            </FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("processes.swap")}</FactListLabel>
-            <FactListValue>
-              {swap === null ? (
-                <NotReported />
-              ) : swap === "none" ? (
-                t("processes.swapNone")
-              ) : (
-                <div className="flex flex-col gap-line">
-                  <CapacityMeter
-                    label={
-                      <span className="sr-only">{t("processes.swap")}</span>
-                    }
-                    value={swap.used}
-                    max={swap.total}
-                    valueText={meterText(swap)}
-                  />
+    <PageSection heading={t("processes.summary")} icon={<Gauge />}>
+      <FactList className={LABEL_COLUMN}>
+        <FactListItem>
+          <FactListLabel>{t("processes.count")}</FactListLabel>
+          <FactListValue className="tabular-nums">
+            {counts === null ? (
+              <NotReported />
+            ) : (
+              <>
+                {t("processes.countValue", {
+                  total: format.count(counts.total),
+                  running: format.count(counts.running),
+                  sleeping: format.count(counts.sleeping),
+                })}
+                {counts.stopped > 0
+                  ? t("processes.countStopped", { count: counts.stopped })
+                  : null}
+                {counts.zombie > 0
+                  ? t("processes.countZombie", { count: counts.zombie })
+                  : null}
+              </>
+            )}
+          </FactListValue>
+        </FactListItem>
+        <FactListItem>
+          <FactListLabel>{t("processes.memory")}</FactListLabel>
+          <FactListValue>
+            {memory === null ? (
+              <NotReported />
+            ) : (
+              <div className="flex flex-col gap-line">
+                <CapacityMeter
+                  label={
+                    <span className="sr-only">{t("processes.memory")}</span>
+                  }
+                  value={memory.used}
+                  max={memory.total}
+                  valueText={meterText(memory)}
+                />
+                {memory.cache === null ? null : (
                   <p className="text-sm text-muted-foreground">
-                    {t("processes.swapHint")}
+                    {t("processes.cache", {
+                      cache: formatBytes(memory.cache),
+                    })}
                   </p>
-                </div>
-              )}
-            </FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("processes.load")}</FactListLabel>
-            <FactListValue className="tabular-nums">
-              {load === null ? (
-                <NotReported />
-              ) : (
-                t("dashboard.live.loadValue", load)
-              )}
-            </FactListValue>
-          </FactListItem>
-        </FactList>
-      </CardContent>
-    </Card>
+                )}
+              </div>
+            )}
+          </FactListValue>
+        </FactListItem>
+        <FactListItem>
+          <FactListLabel>{t("processes.swap")}</FactListLabel>
+          <FactListValue>
+            {swap === null ? (
+              <NotReported />
+            ) : swap === "none" ? (
+              t("processes.swapNone")
+            ) : (
+              <div className="flex flex-col gap-line">
+                <CapacityMeter
+                  label={<span className="sr-only">{t("processes.swap")}</span>}
+                  value={swap.used}
+                  max={swap.total}
+                  valueText={meterText(swap)}
+                />
+                <p className="text-sm text-muted-foreground">
+                  {t("processes.swapHint")}
+                </p>
+              </div>
+            )}
+          </FactListValue>
+        </FactListItem>
+        <FactListItem>
+          <FactListLabel>{t("processes.load")}</FactListLabel>
+          <FactListValue className="tabular-nums">
+            {load === null ? (
+              <NotReported />
+            ) : (
+              t("dashboard.live.loadValue", load)
+            )}
+          </FactListValue>
+        </FactListItem>
+      </FactList>
+    </PageSection>
   );
 }
 
@@ -422,8 +404,6 @@ function Processes() {
               {t("processes.loading")}
             </p>
           ) : null}
-          <Summary top={data} />
-
           {loading ? null : (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
               <p>
@@ -459,6 +439,7 @@ function Processes() {
         </>
       }
     >
+      <Summary top={data} />
       <PageSection>
         <PairStack>
           <TableToolbar>

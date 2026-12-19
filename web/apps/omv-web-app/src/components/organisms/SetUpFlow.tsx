@@ -12,11 +12,7 @@ import {
   type SmartSettings,
 } from "@atrium-ui/react-api-omv/generated";
 import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
-import {
-  JobRunner,
-  JobSummary,
-  PreflightNotice,
-} from "@atrium-ui/react-ui-components";
+import { JobSummary, PreflightNotice } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -317,7 +313,8 @@ export function SetUpFlow() {
     : undefined;
 
   return (
-    <JobRunner title={t("smart.setup.title")}>
+    // The task is the page's own title; the form stands on the page ground under it.
+    <div className="flex max-w-3xl flex-col gap-group">
       {chosen && offer ? (
         <SetUpConfirmAndRun
           plan={chosen.plan}
@@ -360,6 +357,6 @@ export function SetUpFlow() {
           }}
         />
       )}
-    </JobRunner>
+    </div>
   );
 }

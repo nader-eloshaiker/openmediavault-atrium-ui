@@ -68,8 +68,8 @@ function fsAt(
 }
 const SDA1 = fsAt(
   "/dev/sda1",
-  "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000007",
-  "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000007",
+  "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001",
+  "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000001",
 );
 const SDD1 = fsAt(
   "/dev/sdd1",

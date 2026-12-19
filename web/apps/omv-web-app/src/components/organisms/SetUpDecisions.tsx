@@ -462,9 +462,9 @@ export function SetUpDecisions({
         aria-labelledby={`${waitId}-told`}
         className="flex flex-col gap-2"
       >
-        <h3 id={`${waitId}-told`} className="text-base font-semibold">
+        <h2 id={`${waitId}-told`} className="text-base font-semibold">
           {t("smart.setup.told")}
-        </h3>
+        </h2>
         <SetUpEmailLine email={email} failed={emailFailed} laterNote />
       </section>
 

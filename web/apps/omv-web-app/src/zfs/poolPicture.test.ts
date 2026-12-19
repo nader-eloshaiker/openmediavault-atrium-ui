@@ -78,12 +78,14 @@ describe("spaceSegments", () => {
     expect(spaceSegments(four, 0).map((x) => x.series)).toEqual([1, 2, 3, 4]);
   });
 
-  it("lights only the highlighted file system and mutes the rest with the own folder", () => {
+  it("lights only the highlighted file system, in its pool page's series, and mutes the rest", () => {
+    // media is the second largest, so it is series 2 on the pool's page and here too.
     const s = spaceSegments(parts, 10, "media");
     expect(s.map((x) => [x.kind, x.name, x.series, x.used])).toEqual([
-      ["fs", "media", 1, 300],
+      ["fs", "media", 2, 300],
       ["others", "", 0, 530],
     ]);
+    expect(spaceSegments(parts, 10, "backup")[0]?.series).toBe(1);
   });
 
   it("lays segments out with gaps and a least width", () => {

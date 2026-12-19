@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
 import { Explain, ExplainText } from "../explain/explain";
 import { useUiWords } from "../ui-provider/ui-words";
 
@@ -23,15 +24,16 @@ interface FormHeaderProps extends Omit<
    */
   parent?: React.ReactNode;
   /**
-   * The object's icon (rethink 5), drawn on its plate before the title: an `Icon` of the set at 24,
-   * with the create mark for a form that makes one. Decorative: the title says what it is.
+   * The object's icon (rethink 5) before the title, as a page's icon stands beside its title: in the
+   * area's ink with no tile (`AreaTile`, owner 2026-12-07). An `Icon` of the set, with the create
+   * mark for a form that makes one. Decorative: the title says what it is.
    */
   icon?: React.ReactNode;
 }
 
 /**
  * The top of a form (rethink 3.1): the parent page's link, then the task as the title with the
- * object's icon on its plate, and one line on what it makes, or that line behind the (i) beside the
+ * object's icon before it in the area's ink, and one line on what it makes, or that line behind the (i) beside the
  * title. No eyebrow, no step count.
  */
 function FormHeader({
@@ -57,15 +59,7 @@ function FormHeader({
     >
       {parent}
       <div className="flex min-w-0 items-center gap-3.5">
-        {icon ? (
-          <span
-            data-slot="form-header-plate"
-            aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-control bg-muted-strong text-foreground"
-          >
-            {icon}
-          </span>
-        ) : null}
+        {React.isValidElement(icon) ? <AreaTile>{icon}</AreaTile> : null}
         <div className="flex min-w-0 flex-col">
           {about ? (
             <div className="flex min-w-0 items-center gap-1.5">

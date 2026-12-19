@@ -464,7 +464,7 @@ function Actions({
 
 function RowsLoading({ label }: { label: string }) {
   return (
-    <div aria-busy="true" className="flex w-full max-w-4xl flex-col gap-3">
+    <div aria-busy="true" className="flex w-full flex-col gap-3">
       <p role="status" className="sr-only">
         {label}
       </p>

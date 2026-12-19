@@ -451,7 +451,7 @@ const PROBLEM_FOLDERS: FixedAnswer = {
         comment: "",
         reldirpath: "backups/",
         absdirpath:
-          "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000003/backups/",
+          "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/backups/",
         description: "backups",
         status: "ENOENT",
       },
@@ -462,7 +462,7 @@ const PROBLEM_FOLDERS: FixedAnswer = {
         comment: "",
         reldirpath: "photos",
         absdirpath:
-          "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000003/photos",
+          "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/photos",
         description: "photos",
         status: "ENOTDIR",
       },

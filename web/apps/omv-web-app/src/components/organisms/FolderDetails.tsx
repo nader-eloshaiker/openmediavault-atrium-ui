@@ -61,18 +61,16 @@ export function FolderDetails({
   const fullPath = folder.absdirpath ?? "";
   return (
     <>
-      <PageSection heading={t("sharedFolder.page.details.copies")}>
-        <div className="flex items-start gap-3">
-          <Icon
-            name="copy-job"
-            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-          />
-          <div className="flex flex-col gap-0.5">
-            <KeepCopyLine uuid={folder.uuid} />
-            <p className="text-sm text-muted-foreground">
-              {t("sharedFolder.page.details.copiesLine")}
-            </p>
-          </div>
+      <PageSection
+        heading={t("sharedFolder.page.details.copies")}
+        icon={<Icon name="copy-job" size={20} motion="none" />}
+      >
+        {/* The heading carries the icon; the line under it has none of its own. */}
+        <div className="flex flex-col gap-0.5">
+          <KeepCopyLine uuid={folder.uuid} />
+          <p className="text-sm text-muted-foreground">
+            {t("sharedFolder.page.details.copiesLine")}
+          </p>
         </div>
       </PageSection>
       <PageSection

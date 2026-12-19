@@ -45,7 +45,7 @@ export function TlsCertificatesList({
 }) {
   const { t } = useTranslation();
   return (
-    <List aria-label={t("system.certificates.tab.ssl")} className="max-w-4xl">
+    <List aria-label={t("system.certificates.tab.ssl")}>
       {rows.map((row) => (
         <CertificateRow
           key={row.certificate.uuid}

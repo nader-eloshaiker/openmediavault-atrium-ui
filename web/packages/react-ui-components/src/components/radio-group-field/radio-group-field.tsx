@@ -118,7 +118,9 @@ function RadioGroupField({
         aria-labelledby={legendId}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
-        className="mt-1 flex flex-col gap-3"
+        // The options read down as one list of rows, a hairline apart, as `ChoiceCards` does: one
+        // radio look in every form (filled rows, the chosen one on the selection ground).
+        className="mt-1 flex flex-col border-y border-border"
       >
         <UnavailableContext value={unavailable}>{children}</UnavailableContext>
       </RadioGroup>
@@ -158,7 +160,12 @@ interface RadioOptionProps {
   className?: string;
 }
 
-/** One option of a `RadioGroupField`: the round button, its label beside it, its hint below. */
+/**
+ * One option of a `RadioGroupField`, as a row of the list: the round button, its label beside it and
+ * its hint under the label, the chosen row on the selection ground (Sky, never the accent), as a
+ * `ChoiceCard` looks. The row's words are the button's label, so the whole row chooses it; the
+ * fields the choice needs sit in the row under them.
+ */
 function RadioOption({
   value,
   label,
@@ -171,58 +178,80 @@ function RadioOption({
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const unavailable = React.use(UnavailableContext);
+  const off = disabled === true || unavailable;
   return (
     <div
       data-slot="radio-option"
-      className={cn("flex flex-col gap-0.5", className)}
+      className={cn(
+        "flex flex-col border-t border-border px-2.5 py-3 first:border-t-0 compact:py-2",
+        "transition-colors duration-fast ease-standard",
+        // The chosen row: only its own button counts, not a control in the fields under it.
+        "has-[>label_[data-slot=radio-control][data-checked]]:bg-selected",
+        off
+          ? "text-muted-foreground"
+          : "hover:bg-muted has-[>label_[data-slot=radio-control][data-checked]]:hover:bg-selected has-[>label_[data-slot=radio-control][data-disabled]]:hover:bg-transparent",
+        // The row draws the focus ring of its button, inside its own edge.
+        "has-[>label_[data-slot=radio-control]:focus-visible]:outline-2 has-[>label_[data-slot=radio-control]:focus-visible]:-outline-offset-2 has-[>label_[data-slot=radio-control]:focus-visible]:outline-focus-ring",
+        className,
+      )}
     >
       <label
         className={cn(
-          "flex w-fit items-start gap-2 text-base text-foreground",
-          (disabled || unavailable) &&
-            "cursor-not-allowed text-muted-foreground",
+          "group/radio grid grid-cols-[1.125rem_minmax(0,1fr)] items-start gap-x-3 text-base text-foreground",
+          off ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer",
+          // A group that is turned off as a whole: its rows read as unavailable too.
+          "has-[[data-slot=radio-control][data-disabled]]:cursor-not-allowed has-[[data-slot=radio-control][data-disabled]]:text-muted-foreground",
         )}
       >
-        {/* The circle sits on the first line of a wrapping label; its 24px target overhangs it. */}
-        <span className="flex h-[1lh] shrink-0 items-center">
+        {/* The circle sits on the first line of a wrapping label. */}
+        <span className="flex h-[1lh] items-center">
           <Radio.Root
+            data-slot="radio-control"
             value={value}
             disabled={disabled}
             aria-labelledby={labelId}
             aria-describedby={hint ? hintId : undefined}
             {...(unavailable ? { "aria-disabled": true } : null)}
             className={cn(
-              "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-input bg-surface",
-              "transition-[background-color,border-color] duration-fast ease-standard",
-              "after:absolute after:-inset-1 after:rounded-full after:content-['']",
-              "data-checked:border-selected-mark data-checked:bg-selected-mark",
-              // Unavailable: the outline stays, in the disabled ink a step under the control edge, so
-              // the circle is still seen on a card; the chosen one keeps its dot in the same ink.
-              "data-disabled:cursor-not-allowed data-disabled:border-subtle-foreground data-disabled:bg-muted",
+              "relative inline-flex size-4.5 shrink-0 rounded-full border-[1.5px] border-input bg-surface outline-hidden",
+              "transition-[border-color] duration-fast ease-standard",
+              "data-checked:border-selected-mark",
+              // Unavailable: a dashed outline, as an unavailable card's, still seen on any ground.
+              "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-subtle-foreground data-disabled:bg-transparent",
               "data-readonly:cursor-default",
               unavailable &&
-                "cursor-not-allowed border-subtle-foreground bg-muted data-checked:border-subtle-foreground data-checked:bg-muted data-readonly:cursor-not-allowed",
+                "cursor-not-allowed border-dashed border-subtle-foreground bg-transparent data-checked:border-subtle-foreground data-readonly:cursor-not-allowed",
             )}
           >
             <Radio.Indicator
+              keepMounted
               className={cn(
-                "size-2 rounded-full bg-selected-mark-foreground transition-[scale] duration-base ease-settle data-starting-style:scale-0 data-unchecked:hidden data-disabled:bg-subtle-foreground",
+                "absolute inset-[3px] rounded-full bg-selected-mark transition-[scale] duration-fast ease-settle data-unchecked:scale-0 data-disabled:bg-subtle-foreground",
                 unavailable && "bg-subtle-foreground",
               )}
             />
           </Radio.Root>
         </span>
-        <span id={labelId} className="min-w-0 [overflow-wrap:anywhere]">
-          {label}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span
+            id={labelId}
+            className={cn(
+              "font-semibold [overflow-wrap:anywhere]",
+              !off &&
+                "group-has-[[data-slot=radio-control][data-checked]:not([data-disabled])]/radio:text-selected-label",
+            )}
+          >
+            {label}
+          </span>
+          {hint ? (
+            <span id={hintId} className="text-sm text-muted-foreground">
+              {hint}
+            </span>
+          ) : null}
         </span>
       </label>
-      {hint ? (
-        <p id={hintId} className="ps-6 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
       {children ? (
-        <div data-slot="radio-option-content" className="mt-2 ps-6">
+        <div data-slot="radio-option-content" className="mt-3 ps-7.5">
           {children}
         </div>
       ) : null}

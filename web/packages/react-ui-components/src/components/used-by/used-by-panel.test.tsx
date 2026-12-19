@@ -80,7 +80,7 @@ describe("UsedByPanel", () => {
     expect(screen.queryByText(base.emptyText)).toBeNull();
   });
 
-  it("opens a referrer from its whole row, named in full, with the chevron and the card's fill", () => {
+  it("opens a referrer from its whole row, named in full, with the chevron and the page ground's fill", () => {
     render(
       <UsedByPanel
         {...base}
@@ -108,7 +108,7 @@ describe("UsedByPanel", () => {
     expect(link.className).not.toMatch(/text-link/);
     const row = screen.getByRole("listitem");
     expect(row).toHaveAttribute("data-row");
-    expect(row.className).toMatch(/--row-fill:var\(--theme-row-hover\)/);
+    expect(row.className).toMatch(/--row-fill:var\(--theme-muted-strong\)/);
   });
 
   it("says an unknown use in words alone when no link is given", () => {

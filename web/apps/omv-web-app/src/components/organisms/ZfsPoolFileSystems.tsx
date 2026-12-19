@@ -170,7 +170,11 @@ export function ZfsPoolFileSystems({
         : formatBytes(row.used);
   const onlyRoot = all.every((r) => r.poolroot === true);
   return (
-    <PageSection id={id} heading={t("zfs.pages.pool.holds.title")}>
+    <PageSection
+      id={id}
+      heading={t("zfs.pages.pool.holds.title")}
+      icon={<Icon name="file-system" size={20} />}
+    >
       {space === null ? null : (
         <PoolSpaceBar
           total={space.total}

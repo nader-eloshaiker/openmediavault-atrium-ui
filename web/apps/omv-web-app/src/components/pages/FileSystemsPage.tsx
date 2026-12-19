@@ -65,6 +65,7 @@ import { FsNameView } from "../atoms/FsNameView.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { Slotted } from "../atoms/Slotted.tsx";
+import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { FileSystemsTable } from "../organisms/FileSystemsTable.tsx";
 import { MountDialog } from "../organisms/MountDialog.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
@@ -83,7 +84,6 @@ export function FileSystemsPage() {
 
 function FileSystems() {
   const { t } = useTranslation();
-  const format = useFormat();
   const words = useFsWords();
   const configured = useConfiguredFs();
   const candidates = useMountCandidates();
@@ -163,10 +163,7 @@ function FileSystems() {
     diskRows?.find((d) => belongsTo(fs.parentdevicefile, diskNames(d)))
       ?.canonicaldevicefile ?? fs.parentdevicefile;
 
-  const readAt =
-    rows !== undefined && configured.dataUpdatedAt > 0
-      ? format.clock(configured.dataUpdatedAt)
-      : null;
+  const read = rows !== undefined && configured.dataUpdatedAt > 0;
 
   return (
     <Page>
@@ -180,24 +177,15 @@ function FileSystems() {
             }
             loading={rows === undefined && !configured.isError}
           />
-          {readAt === null ? null : (
-            <p className="flex items-center gap-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-              <span role="status">
-                {t("filesystems.readAt", { time: readAt })}
-              </span>
-              <Button
-                ref={refreshRef}
-                variant="ghost"
-                size="sm"
-                loading={refreshing}
-                onClick={refreshing ? undefined : () => void refresh()}
-              >
-                {refreshing
-                  ? t("filesystems.refreshing")
-                  : t("filesystems.refresh")}
-              </Button>
-            </p>
-          )}
+          {read ? (
+            <ReadAtRefresh
+              at={configured.dataUpdatedAt}
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+              buttonRef={refreshRef}
+              live
+            />
+          ) : null}
         </div>
 
         {notMounted.map((fs) => (

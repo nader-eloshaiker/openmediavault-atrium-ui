@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One bar of a ZFS pool's space for files, split by file system (docs/design/redesign-zfs.md 1.3):
 // a segment per file system, largest first, in the chart series, the pool's own folder muted, and
-// the rest free in the usage slate. On a file system's page it is drawn with that file system lit and
-// the others muted, so "shared with the other file systems" is something the person sees.
+// the rest free in the usage slate. On a file system's page it is drawn with that file system in the
+// series colour it has on its pool's page and the others muted, so one file system keeps one colour
+// and "shared with the other file systems" is something the person sees.
 //
 // Filled, never outlined (style guide 5.6). At most four series (style guide, charts), each named
 // directly in the legend with its own marker shape, so colour is never the only link. The bar is
@@ -12,7 +13,6 @@ import type { ReactNode } from "react";
 import {
   spaceLayout,
   type SpacePart,
-  type SpaceSegment,
   spaceSegments,
 } from "../../zfs/poolPicture.ts";
 
@@ -50,10 +50,8 @@ const SERIES_FILL = [
 ] as const;
 
 /** Each series has its own marker shape, so the legend never relies on colour alone. */
-function Marker({ series, highlight }: { series: number; highlight: boolean }) {
-  const fill = highlight
-    ? "fill-usage"
-    : (SERIES_FILL[series] ?? SERIES_FILL[0]);
+function Marker({ series }: { series: number }) {
+  const fill = SERIES_FILL[series] ?? SERIES_FILL[0];
   const shape =
     series === 2 ? (
       <circle cx="5" cy="5" r="4.25" className={fill} />
@@ -116,7 +114,6 @@ export function PoolSpaceBar({
   const boxes = spaceLayout(segments, total, bar.width, bar.gap);
   const used = segments.reduce((sum, s) => sum + s.used, 0);
   const free = Math.max(0, total - used);
-  const lit = (s: SpaceSegment) => highlight !== undefined && s.kind === "fs";
   // The planned part starts where the last segment ends and runs into the free part.
   const last = boxes[boxes.length - 1];
   const plannedX = last && last.w > 0 ? last.x + last.w + bar.gap : 0;
@@ -164,9 +161,7 @@ export function PoolSpaceBar({
               rx={bar.rx}
               className={cn(
                 "grow-box origin-left animate-grow-x",
-                lit(s)
-                  ? "fill-usage"
-                  : (SERIES_FILL[s.series] ?? SERIES_FILL[0]),
+                SERIES_FILL[s.series] ?? SERIES_FILL[0],
               )}
             />
           );
@@ -205,7 +200,7 @@ export function PoolSpaceBar({
         <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-caption text-muted-foreground tabular-nums [&_strong]:font-semibold [&_strong]:text-foreground">
           {segments.map((s) => (
             <li key={s.key} className="flex items-start gap-1.5">
-              <Marker series={s.series} highlight={lit(s)} />
+              <Marker series={s.series} />
               <span>
                 {s.kind === "fs"
                   ? words.part(

@@ -63,7 +63,11 @@ describe("a file system's page", () => {
       screen.getByRole("navigation", { name: "Breadcrumb" }),
     ).toHaveTextContent("File systems");
     expect(screen.getByText(/^EXT4, 7\.8\sGiB$/)).toBeInTheDocument();
-    expect(fact("State")).toHaveTextContent("OK");
+    // The state is shown once, under the title, not again as a fact.
+    expect(
+      screen.getAllByRole("status").some((s) => s.textContent === "OK"),
+    ).toBe(true);
+    expect(screen.queryByText("State", { selector: "dt" })).toBeNull();
     expect(within(fact("Usage")).getByRole("meter")).toBeInTheDocument();
     expect(fact("Warning level")).toHaveTextContent(
       "OffNo email and no dashboard warning when it fills up.",
@@ -400,7 +404,9 @@ describe("what uses it, and unmounting it (5)", () => {
     );
     expect(within(end).queryByRole("button")).toBeNull();
     expect(
-      screen.getByRole("heading", { level: 1 }).parentElement,
+      screen
+        .getByRole("heading", { level: 1 })
+        .closest("[data-slot=page-header]"),
     ).toHaveTextContent("Not applied");
   });
 
@@ -465,7 +471,9 @@ describe("the warning level and tags (2.6)", () => {
     // monit is pending and this session saved this file system's settings: the page's mark.
     await waitFor(() =>
       expect(
-        screen.getByRole("heading", { level: 1 }).parentElement,
+        screen
+          .getByRole("heading", { level: 1 })
+          .closest("[data-slot=page-header]"),
       ).toHaveTextContent("Not applied"),
     );
   });

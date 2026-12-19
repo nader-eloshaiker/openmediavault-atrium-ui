@@ -8,6 +8,7 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ExternalLink,
+  Icon,
   PageSection,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
@@ -157,6 +158,7 @@ export function ZfsCheckSection({
     <PageSection
       id={id}
       heading={t("zfsCheck.title")}
+      icon={<Icon name="check-health" size={20} motion="none" />}
       lead={t("zfsCheck.cost")}
     >
       {/* The last check's words first (redesign-zfs 3.3). */}

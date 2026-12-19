@@ -80,7 +80,9 @@ describe("a disk's monitoring", () => {
     // The page's pending mark follows the save, beside the title.
     await waitFor(() =>
       expect(
-        screen.getByRole("heading", { level: 1 }).parentElement,
+        screen
+          .getByRole("heading", { level: 1 })
+          .closest("[data-slot=page-header]"),
       ).toHaveTextContent("Not applied"),
     );
   });

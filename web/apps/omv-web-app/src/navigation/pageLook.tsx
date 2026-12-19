@@ -103,8 +103,24 @@ export function areaOf(pathname: string): Area {
     : "brand";
 }
 
-/** The icon for a built page's own path, or null for any other path (a detail page). */
+/** Second addresses of a built page: /account/password is the account page, its focus on the form. */
+const SAME_PAGE: Readonly<Record<string, BuiltRoute>> = {
+  "/account/password": "/account/settings",
+};
+
+/**
+ * The icon beside a page's title: the built page's own, or for a page under one (a disk's page, a
+ * Services tab, a set-up form) the nearest built page above it, so every page shows where it is
+ * (style guide 2.1, the area hue marks where the reader is). Null for a path under no built page (not found, a classic-only page).
+ */
 export function pageIcon(pathname: string): ReactElement | null {
-  const path = pathname.replace(/\/+$/, "") as BuiltRoute;
-  return path in PAGE_ICONS ? PAGE_ICONS[path] : null;
+  let path = pathname.replace(/\/+$/, "");
+  path = SAME_PAGE[path] ?? path;
+  while (path.split("/").length > 2) {
+    if (path in PAGE_ICONS) {
+      return PAGE_ICONS[path as BuiltRoute];
+    }
+    path = path.slice(0, path.lastIndexOf("/"));
+  }
+  return null;
 }

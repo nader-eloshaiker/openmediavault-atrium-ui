@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Plus } from "lucide-react";
+import { HardDrive, Plus } from "lucide-react";
 import { Button } from "../button/button";
 import { Identifier } from "../text/identifier";
 import { EmptyState } from "./empty-state";
@@ -8,13 +8,7 @@ import { EmptyState } from "./empty-state";
 const meta = {
   title: "Components/Empty state",
   component: EmptyState,
-  decorators: [
-    (Story) => (
-      <div className="max-w-lg rounded-card border border-border bg-surface">
-        {Story()}
-      </div>
-    ),
-  ],
+  decorators: [(Story) => <div className="max-w-2xl">{Story()}</div>],
   args: { children: "" },
 } satisfies Meta<typeof EmptyState>;
 
@@ -32,6 +26,35 @@ export const Empty: Story = {
         Add shared folder
       </Button>
     ),
+  },
+};
+
+export const SharedFolder: Story = {
+  args: {
+    drawing: "folder",
+    children: "No shared folder is shared over SMB.",
+    action: <Button>Share a folder</Button>,
+  },
+};
+
+export const Person: Story = {
+  args: {
+    drawing: "person",
+    children: "Only admin can sign in over SSH.",
+  },
+};
+
+export const WithIcon: Story = {
+  args: {
+    title: "No file system for data yet",
+    icon: <HardDrive />,
+    children: "Add storage on a disk to keep shared folders on it.",
+  },
+};
+
+export const MarkupLookingText: Story = {
+  args: {
+    children: '<img src=x onerror="alert(1)"> is shown as text.',
   },
 };
 

@@ -235,7 +235,11 @@ describe("ClientField", () => {
     );
     const names = screen
       .getAllByRole("radio")
-      .map((radio) => radio.closest("label")?.textContent);
+      .map(
+        (radio) =>
+          document.getElementById(radio.getAttribute("aria-labelledby") ?? "")
+            ?.textContent,
+      );
     expect(names).toEqual([
       "Any computer with the name and password",
       "One computer",
@@ -334,7 +338,11 @@ describe("ClientField", () => {
       ).toHaveLength(4);
       const names = screen
         .getAllByRole("radio")
-        .map((radio) => radio.closest("label")?.textContent);
+        .map(
+          (radio) =>
+            document.getElementById(radio.getAttribute("aria-labelledby") ?? "")
+              ?.textContent,
+        );
       expect(names).toEqual([
         "One computer",
         "Computers on one network",

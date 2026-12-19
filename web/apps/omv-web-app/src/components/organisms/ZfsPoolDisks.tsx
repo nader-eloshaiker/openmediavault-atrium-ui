@@ -498,7 +498,11 @@ export function ZfsPoolDisks({
         })();
 
   return (
-    <PageSection id={id} heading={t("zfsPool.disks.title")}>
+    <PageSection
+      id={id}
+      heading={t("zfsPool.disks.title")}
+      icon={<Icon name="disk" size={20} />}
+    >
       {!poolDisks.known ? (
         <p className="max-w-prose">{t("zfsRole.notKnownBlocks")}</p>
       ) : null}

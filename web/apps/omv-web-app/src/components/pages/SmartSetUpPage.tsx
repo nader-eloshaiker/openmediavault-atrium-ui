@@ -49,7 +49,7 @@ function SetUp() {
         }
         title={
           <PageTitle documentTitle={t("smart.setup.documentTitle")}>
-            {t("smart.title")}
+            {t("smart.setup.title")}
           </PageTitle>
         }
         besideTitle={pending ? <PendingMark /> : undefined}

@@ -134,7 +134,7 @@ describe("S.M.A.R.T. overview", () => {
     const { user } = await overview({ scenario: "dashboardAllOk" });
     const answer = screen.getByRole("region", { name: "S.M.A.R.T. summary" });
     expect(answer).toHaveTextContent(
-      "Not checked. Checking will wake any disk that is sleeping.",
+      "Health not checked yet. Checking wakes any disk that is sleeping.",
     );
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),

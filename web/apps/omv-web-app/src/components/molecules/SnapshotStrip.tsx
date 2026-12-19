@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The snapshot line on its muted plate (redesign-zfs 5.2, 10). The line is drawn in the room the page
+// The snapshot line on the page ground, with no plate (redesign-zfs 5.2, 10; a picture never sits in a
+// card). The line is drawn in the room the page
 // has, down to its least width, so a narrow screen shows every drawn point with Now and the newest
 // (a phone showed only the right end of the full-width line, and two snapshots read as one). Below
 // the least width the strip scrolls sideways and opens at its right end, where Now and the newest
@@ -36,10 +37,7 @@ export function SnapshotStrip(props: ComponentProps<typeof SnapshotLine>) {
   }, []);
   return (
     <div ref={roomRef} className="w-full min-w-0">
-      <div
-        ref={plateRef}
-        className="w-fit max-w-full rounded-lg bg-muted px-6 pt-5 pb-4 max-sm:px-3 max-sm:pt-4 max-sm:pb-3.5"
-      >
+      <div ref={plateRef} className="w-fit max-w-full pt-1">
         <div
           dir="rtl"
           className="max-w-full overflow-x-auto [scrollbar-width:thin]"
