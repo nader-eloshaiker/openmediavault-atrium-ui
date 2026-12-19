@@ -42,7 +42,8 @@ function withBreaks(text: string): React.ReactNode {
  * together: where it fits on a line it moves to the next line whole instead of breaking at a hyphen
  * ("EXAMPLE-SERIAL-" over "0003"). Too long for any line (an IPv6 address at 390px), a long one breaks
  * between its parts (after a colon, a slash, an underscore or a hyphen), and only where a part is
- * still too long, inside it, so it never pushes the layout sideways. Place it in a translated
+ * still too long, inside it, so it never pushes the layout sideways (`overflow-wrap: anywhere`, so
+ * a table's column may still narrow to a phone's width). Place it in a translated
  * sentence with the app's `<Trans>` component, so the language keeps its own word order.
  */
 function Identifier({
@@ -54,7 +55,7 @@ function Identifier({
     <code
       data-slot="identifier"
       className={cn(
-        "inline-block max-w-full font-mono text-[0.92em] [overflow-wrap:break-word]",
+        "inline-block max-w-full font-mono text-[0.92em] [overflow-wrap:anywhere]",
         className,
       )}
       {...props}

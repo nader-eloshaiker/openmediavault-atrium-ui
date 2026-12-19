@@ -8,8 +8,14 @@ import * as React from "react";
 // stays focusable), it stays filled, in the disabled ink, so the chosen one still reads as chosen.
 // Reduced motion: every duration is 0, so it simply moves. The track must be positioned (`relative`):
 // the thumb is placed from each segment's offset box.
+// The layer the thumb moves in: the track's padding box, clipped. Between a resize and the next
+// placing the thumb can stand where the chosen segment was; clipped, it never widens the page. The
+// segments' focus rings are drawn by the segments, outside this layer, so they stay whole.
+export const segmentThumbLayerClass =
+  "pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-control-inner";
+
 export const segmentThumbClass =
-  "pointer-events-none absolute start-0 top-0 z-0 rounded-control-inner bg-selected-fill " +
+  "absolute start-0 top-0 rounded-control-inner bg-selected-fill " +
   "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
   "in-data-disabled:bg-subtle-foreground in-data-unavailable:bg-subtle-foreground";
 

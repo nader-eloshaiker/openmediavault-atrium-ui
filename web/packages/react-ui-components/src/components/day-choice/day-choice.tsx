@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "../../utils";
 import {
   segmentThumbClass,
+  segmentThumbLayerClass,
   useSegmentThumb,
 } from "../segmented-choice/segment-thumb";
 
@@ -156,13 +157,14 @@ function DayChoice({
           unavailable && "border-border",
         )}
       >
-        <span
-          ref={thumbRef}
-          aria-hidden="true"
-          data-slot="day-choice-thumb"
-          data-shown="false"
-          className={segmentThumbClass}
-        />
+        <span aria-hidden="true" className={segmentThumbLayerClass}>
+          <span
+            ref={thumbRef}
+            data-slot="day-choice-thumb"
+            data-shown="false"
+            className={segmentThumbClass}
+          />
+        </span>
         {options.map((option) => (
           <Radio.Root
             key={option.value}

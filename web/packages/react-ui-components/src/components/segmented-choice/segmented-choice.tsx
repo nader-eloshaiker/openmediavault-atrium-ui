@@ -5,7 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
-import { segmentThumbClass, useSegmentThumb } from "./segment-thumb";
+import {
+  segmentThumbClass,
+  segmentThumbLayerClass,
+  useSegmentThumb,
+} from "./segment-thumb";
 
 interface SegmentedChoiceOption<V extends string = string> {
   value: V;
@@ -276,13 +280,14 @@ function SegmentedChoice<V extends string = string>({
         onKeyDown={handleKeyDown}
         className={trackClass({ layout })}
       >
-        <span
-          ref={thumbRef}
-          aria-hidden="true"
-          data-slot="segmented-choice-thumb"
-          data-shown="false"
-          className={segmentThumbClass}
-        />
+        <span aria-hidden="true" className={segmentThumbLayerClass}>
+          <span
+            ref={thumbRef}
+            data-slot="segmented-choice-thumb"
+            data-shown="false"
+            className={segmentThumbClass}
+          />
+        </span>
         {options.map((option) => (
           <Radio.Root
             key={option.value}
