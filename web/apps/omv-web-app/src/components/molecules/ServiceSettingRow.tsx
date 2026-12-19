@@ -12,7 +12,7 @@
 // scheduled task's: the schedule grids and the command line). The label takes the first column,
 // SETTING_COLUMNS wide, the control and its warning the second; a narrow page stacks them.
 // SETTING_COLUMNS is exported for the form's other parts to stand on the same edge.
-import { Explain, ExplainText } from "@atrium-ui/react-ui-components";
+import { cn, Explain, ExplainText } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
 
@@ -42,18 +42,35 @@ export function ServiceSettingRow({
 }) {
   const labelId = useId();
   const labelClass = "font-medium text-foreground";
+  // The (i) stays with the label's last word: the label keeps room for it at the end of its last
+  // line, and the (i) sits in that room (placed where the text ends, out of the flow, so the line
+  // never breaks between the two). The flex box keeps a one-line label centred on the control's
+  // height.
   const name = (
-    <span className="inline-flex min-h-control items-center gap-1">
-      {labelFor === undefined ? (
-        <span id={labelId} className={labelClass}>
-          {label}
-        </span>
-      ) : (
-        <label id={labelId} htmlFor={labelFor} className={labelClass}>
-          {label}
-        </label>
-      )}
-      {about === undefined ? null : <Explain nameId={labelId}>{about}</Explain>}
+    <span className="flex min-h-control items-center">
+      <span className="relative">
+        {labelFor === undefined ? (
+          <span
+            id={labelId}
+            className={cn(labelClass, about !== undefined && "pe-7")}
+          >
+            {label}
+          </span>
+        ) : (
+          <label
+            id={labelId}
+            htmlFor={labelFor}
+            className={cn(labelClass, about !== undefined && "pe-7")}
+          >
+            {label}
+          </label>
+        )}
+        {about === undefined ? null : (
+          <Explain nameId={labelId} className="absolute -ms-6 -mt-0.5">
+            {about}
+          </Explain>
+        )}
+      </span>
     </span>
   );
   if (column) {
