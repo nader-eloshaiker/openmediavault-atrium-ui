@@ -25,6 +25,11 @@ interface CheckboxListFieldProps {
   footer?: React.ReactNode;
   /** Two neutral buttons above the list that tick or clear every option. */
   selectAll?: CheckboxListSelectAll;
+  /**
+   * Many short options in a wide area: the `CheckboxOptionGroup` sections stand side by side, two
+   * from 640px and three from 1024px, instead of down one long, narrow column. A phone stacks them.
+   */
+  columns?: boolean;
   className?: string;
   /** `CheckboxOptionGroup` sections of `CheckboxField`s, or `CheckboxField`s alone, in reading order. */
   children: React.ReactNode;
@@ -42,6 +47,7 @@ function CheckboxListField({
   error,
   footer,
   selectAll,
+  columns = false,
   className,
   children,
 }: CheckboxListFieldProps) {
@@ -97,7 +103,16 @@ function CheckboxListField({
           </Button>
         </div>
       ) : null}
-      <div data-slot="checkbox-list" className="mt-1 flex flex-col gap-3">
+      <div
+        data-slot="checkbox-list"
+        className={cn(
+          "mt-1 flex flex-col gap-3",
+          // A section beside another starts level with it, so the step a stacked section takes
+          // (its `not-first:mt-2`, which this selector outranks) goes.
+          columns &&
+            "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-10 sm:gap-y-6 lg:grid-cols-3 sm:[&>[data-slot]:not(:first-child)]:mt-0",
+        )}
+      >
         {children}
       </div>
       {footer ? (
