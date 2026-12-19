@@ -612,6 +612,7 @@ see section 15):
 | Page picture: the things at each end, a network cable, and what passes along it          | "What does this service do, and is it working now?"                 |
 | Delete picture: the folder crossed, its links cut, what depends on it named              | "What exactly goes away?"                                           |
 | Empty pending: a form and the gold band it waits in                                      | "Where do saved settings wait?"                                     |
+| Open disk (sign-in): an opened 3.5" hard disk, after the stock sign-in's photograph      | None; it keeps the stock sign-in's look (owner, 2026-12-19)         |
 
 Not yet drawn, same language, for later domains: network topology (this browser → interface → the
 NAS, bonds, VLANs and bridges as layers), service tiles with meaningful glyphs, RAID and ZFS pool
