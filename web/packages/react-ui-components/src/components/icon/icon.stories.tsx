@@ -293,7 +293,7 @@ export const Badges: Story = {
 
 /**
  * On the accent's primary button the whole icon is the button's ink, its plane a tint over the
- * Cobalt (A5); on a plain, neutral or ghost button the icon is ink, never the accent. Hover a
+ * Volt (A5); on a plain, neutral or ghost button the icon is ink, never the accent. Hover a
  * button to see its icon act.
  */
 export const OnButtons: Story = {

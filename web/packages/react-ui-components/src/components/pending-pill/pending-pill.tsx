@@ -16,7 +16,7 @@ const pillClass = cva(
         idle:
           "border-border bg-transparent text-tertiary-foreground hover:bg-muted-strong hover:text-foreground " +
           "data-disabled:cursor-default data-disabled:hover:bg-transparent data-disabled:hover:text-tertiary-foreground",
-        // Something waits: the pending gold and its navy ink (style guide 5.8), its only other place.
+        // Something waits: the pending gold and its ink (style guide 5.8), its only other place.
         // The edge is the pending stroke, so the pill clears 3:1 on the light page, where the gold
         // alone does not; in dark the stroke is the gold itself.
         pending:

@@ -20,7 +20,7 @@ const ringClass = cva(
   {
     variants: {
       // The step in progress: the accent ring for a create flow's run (redesign-add-storage 1.6, A3);
-      // `selected` (Sky) where the run is not the page's one action.
+      // `selected` (Lagoon) where the run is not the page's one action.
       ring: {
         accent: "stroke-action-stroke",
         selected: "stroke-selected-mark",
@@ -38,7 +38,7 @@ interface RunStepsProps extends Omit<React.ComponentProps<"ol">, "children"> {
   "aria-label": string;
   /** About how long a step takes, in milliseconds: the running ring fills over it. */
   stepMs?: number;
-  /** The step in progress in the accent (the default) or in Sky's selected mark. */
+  /** The step in progress in the accent (the default) or in Lagoon's selected mark. */
   ring?: "accent" | "selected";
 }
 

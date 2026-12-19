@@ -27,13 +27,13 @@
     0 0 0 1px #34373b,
     0 12px 32px rgb(0 0 0 / 0.4);
   font:
-    500 12px/1 "Inter Variable",
+    500 12px/1 "IBM Plex Sans Variable",
     sans-serif;
 }
 .lx-labbar-tag {
   padding: 0 6px;
   font:
-    600 11px "Roboto Mono Variable",
+    600 11px "IBM Plex Mono",
     monospace;
   color: #f8d400;
 }

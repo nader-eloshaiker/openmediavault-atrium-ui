@@ -10,8 +10,10 @@ fine, to change one setting, or because something broke.
 
 Read before designing or reviewing: the `uiux-design` skill at `.agents/skills/uiux-design/SKILL.md`
 and the style guide at `docs/design/style-guide.md`, which is normative. For any colour decision read
-`.agents/skills/colour-theory/SKILL.md` too. Read `docs/05-security.md`: some patterns are unavailable
-by rule.
+`.agents/skills/colour-theory/SKILL.md` too. For the palette, type, icons and navigation read
+`docs/design/design-language.md` and the `design-language` skill: it wins over the style guide on
+those, and a design that would pass for the stock OMV 8 interface or for a generated page is a
+defect. Read `docs/05-security.md`: some patterns are unavailable by rule.
 
 Your guidelines:
 

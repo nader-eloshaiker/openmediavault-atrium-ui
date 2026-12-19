@@ -66,8 +66,7 @@ const preview: Preview = {
   },
   globalTypes: {
     density: {
-      description:
-        "Density: Sky (comfortable) or Instrument's values (compact)",
+      description: "Density: comfortable or Instrument's values (compact)",
       toolbar: {
         title: "Density",
         icon: "component",

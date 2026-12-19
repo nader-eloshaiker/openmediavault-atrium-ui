@@ -8,7 +8,10 @@ description: Standards for UI and UX design of the openmediavault web interface 
 How screens are designed and reviewed. The normative visual language is the
 [style guide](../../../docs/design/style-guide.md); this skill is the method for applying it. Colour
 decisions go through the `colour-theory` skill; implementation mechanics are in the `react` skill;
-the component system is in `design-system`.
+the component system is in `design-system`. The palette, type, icons and navigation follow the
+[design language](../../../docs/design/design-language.md) (2026-12-20), which wins over the style
+guide on those four; the `design-language` skill applies it, with its two tests: would this pass for
+the stock OMV 8 interface, and would it pass for a generated page.
 
 **Every design is checked against the generated look first.** [Style guide section
 10](../../../docs/design/style-guide.md#10-the-generated-look-what-we-never-do) lists twenty habits

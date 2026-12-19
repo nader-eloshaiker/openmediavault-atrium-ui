@@ -200,6 +200,8 @@ describe("Plugins", () => {
     const { user } = await pluginsPage();
     await screen.findByText("3 plugins installed", {}, LONG);
     const menu = screen.getByRole("navigation", { name: "Main navigation" });
+    // The index lists this page's area; Storage's pages show from its tile on the rail.
+    await user.click(within(menu).getByRole("button", { name: "Storage" }));
     await waitFor(() =>
       expect(menu.querySelector('a[href="/ui/storage/md"]')).not.toBeNull(),
     );

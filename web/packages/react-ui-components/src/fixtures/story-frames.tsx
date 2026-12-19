@@ -27,7 +27,7 @@ export function StoryCard({
   );
 }
 
-/** Comfortable (Sky) and compact (Instrument's values) side by side, as the density switch gives them. */
+/** Comfortable and compact (Instrument's values) side by side, as the density switch gives them. */
 export function BothDensities({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">

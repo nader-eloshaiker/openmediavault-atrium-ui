@@ -6,19 +6,25 @@ description: Standards for engineering the design system - the token architectur
 # Design system engineering standards
 
 How the token package and the shared component library are built. The
+[design language](../../../docs/design/design-language.md) ("Graphite, Lagoon and Volt", 2026-12-20)
+governs the palette, the type, the icons and the navigation, and wins over the other two documents
+where they disagree about those. The
 [visual foundation](../../../docs/design/visual-foundation.md) governs what surfaces look like and
-why (Sky as the base, Instrument's values as the compact density, Atlas's map as the diagram
+why (Lagoon as the base, Instrument's values as the compact density, Atlas's map as the diagram
 language), and is normative over the [style guide](../../../docs/design/style-guide.md) for
 everything its section 0 lists; the `uiux-design` skill governs how screens are designed; **this
 skill governs the system that produces them.** Colour choices go through the `colour-theory` skill.
 
-**First, the generated look.** [Style guide section 10](../../../docs/design/style-guide.md#10-the-generated-look-what-we-never-do)
-lists twenty habits of generated design and what replaces each; it overrides this skill, the
-foundation and any spec. No token, utility, component, variant or story may bring one back: no glow,
-blur, gradient fill or texture; no eyebrow (uppercase or letter-spaced labels); no coloured left edge;
-no status pill or "live" dot; no arrow or chevron on a button or text link; no `·` separators; nothing
-that pulses, breathes or blinks; no entrance motion on a region; no sparkle glyphs; no card around a
-region; no "quiet" as a style word. Check every change against the table before reporting it done.
+**First, the generated look.** [Style guide section
+10](../../../docs/design/style-guide.md#10-the-generated-look-what-we-never-do) lists twenty habits
+of generated design and what replaces each; it overrides this skill, the foundation and any spec. No
+token, utility, component, variant or story may bring one back: no glow, blur, gradient fill or
+texture; no eyebrow (uppercase or letter-spaced labels); no coloured left edge; no status pill or
+"live" dot; no arrow or chevron on a button or text link; no `·` separators; nothing that pulses,
+breathes or blinks; no entrance motion on a region; no sparkle glyphs; no card around a region; no
+"quiet" as a style word. Design language 2 adds the cues the owner also bans: violet, indigo or
+purple anywhere, any multi-hue gradient, glass and glow halos, gradient text, mesh or blob grounds,
+the default kit look. Check every change against both lists before reporting it done.
 
 ---
 
@@ -27,8 +33,9 @@ region; no "quiet" as a style word. Check every change against the table before 
 The single source of truth is [`design/tokens.css`](../../../design/tokens.css). Nothing else
 declares a colour, size or duration.
 
-1. **Primitives**: the static scales in `@theme` (`--color-brand-*`, `--color-slate-*`,
-   `--color-status-*`, `--color-pending-fill`, `--color-pending-ink`). Theme-invariant.
+1. **Primitives**: the static scales in `@theme` (`--color-brand-*` (Lagoon), `--color-volt-*`,
+   `--color-graphite-*`, `--color-status-*`, `--color-pending-fill`, `--color-pending-ink`).
+   Theme-invariant.
 2. **Semantic roles**: `--theme-*` on `:root`, redefined under `.dark`. This is the layer that makes
    light and dark work.
 3. **Component vocabulary**: the shadcn names mapped onto the semantic tier with `@theme inline` in
@@ -48,18 +55,22 @@ Rules:
   a card), `muted-strong` (hover on a control, chips, tracks). **Text** is `foreground`,
   `muted-foreground`, `tertiary-foreground` (captions, still 4.5:1) and `subtle-foreground`
   (placeholder and disabled only).
-- **There is no identity bar.** The sky blue is the brand and the interaction hue: `brand` (the
+- **There is no identity bar.** Lagoon is the brand and the interaction hue: `brand` (the
   mark, the health ring), `trace` and `trace-area` (live data), `art-path` (the traced lineage),
   `link`, `selected`, `selected-label`, `selected-mark` (checked controls, the current tab's
-  underline) and the focus ring. Nothing is painted sky blue as a surface; controls on the top bar
+  underline) and the focus ring. Nothing is painted Lagoon as a surface; controls on the top bar
   use the button's `plain` variant (`quiet` is its deprecated alias).
-- **The accent is Cobalt, the `action` family** (foundation 3.6): `action`, `action-hover`,
+- **The accent is Volt, the `action` family** (design language 3): `action`, `action-hover`,
   `action-foreground`, `action-label`, `action-stroke`, `action-wash`; shadcn's `primary` maps to
   it. It says "do this" only: `Button` `primary` (edged in `action-stroke`), `primaryOutline` for a
   next step that is not the region's one filled primary, the first-steps `ProgressRing`. Never a
-  link, selection, a checked control or the focus ring: those are Sky's roles above.
-- **Icons**: lucide for interface glyphs; the custom set (`Icon`, `IconPlate`, `IconBadge`) for
-  domain objects and actions, drawn as JSX on a 24 grid with one `art-plane` plane. Their motions
+  link, selection, a checked control or the focus ring: those are Lagoon's roles above. The fill is
+  the same in both themes with ink on it; in light, accent words are `action-label` (ink) and the
+  edge is `action-stroke`, never a lime word.
+- **Icons** (design language 5): lucide for small interface glyphs only (chevrons, copy, close);
+  the rail's area drawings (`NavIcon` in `nav-rail/nav-icons.tsx`: square ends, mitred corners, one
+  plane in the area's fill); the custom set (`Icon`, `IconPlate`, `IconBadge`) for domain objects
+  and actions, drawn as JSX on a 24 grid with one `art-plane` plane. Their motions
   are CSS in css-ui-style `src/icons.css`, keyed on `data-part`, never inline.
 - **Washes and the selected tint are tokens**, not `x/NN` classes: `ok-wash`, `warning-wash`,
   `critical-wash`, `unknown-wash`, `pending-wash`, `selected`. An alpha a token does not name is a
@@ -77,6 +88,13 @@ Rules:
   above the page, the `popover-border` edge, the floating shadow; its highlighted item is
   `popover-hover` (shadcn `accent`). In dark each carries a 1px inner top
   highlight. `shadow-sm`, `shadow-md` and `shadow-lg` no longer exist.
+- **Navigation is the rail + index** (design language 6), in `nav-rail/`: `RailNav` (the one `nav`
+  landmark), `NavRail` with `NavRailItem` (the dark front panel, always `dark`, one tile per area:
+  a link, or a disclosure button with `aria-expanded` and `aria-controls`), and `NavIndex` with
+  `NavIndexItem` (one area's pages under its name). The current place wears a filled thumb inset
+  with a gap, in the area's fill, that slides on `ease-standard` (it shares `useSegmentThumb` with
+  the segmented choice). The app composes them in `MainNav`; the older `SideNav` is not the
+  navigation any more.
 - **Rows that open something** are one target: `RowLink` (the stretched link, with its chevron) in a
   `TableRow`, `ListRow` or picker row; other controls in the row in `RowControl`; the row icon is
   `RowIcon`, with no tile. The hover (a fill that sweeps in once) is css-ui-style `src/rows.css`. A
@@ -84,11 +102,11 @@ Rules:
 - **Radii**: `rounded-control` (12px, 16px squircle) and `rounded-card` (20px, 30px squircle);
   `rounded-sm` (6px) for checkboxes and inner marks; meters, rings, count badges and removable
   filter tokens `rounded-full`. A status is never a pill.
-- **Type**: the seven named steps `text-hero`, `text-display`, `text-figure`, `text-title`, `text-section`,
-  `text-body`, `text-caption`, each carrying its weight, tracking and leading; the plain steps stay
-  for older code (`text-base` is the 15px body). `font-readout` for live figures. No `uppercase`,
-  no `tracking-wide`, no `italic`: table headers, group labels, chart and map labels are sentence
-  case, regular weight, in `muted-foreground`.
+- **Type**: the seven named steps `text-hero`, `text-display`, `text-figure`, `text-title`,
+  `text-section`, `text-body`, `text-caption`, each carrying its weight, tracking and leading; the
+  plain steps stay for older code (`text-base` is the 15px body). `font-readout` for live figures.
+  No `uppercase`, no `tracking-wide`, no `italic`: table headers, group labels, chart and map labels
+  are sentence case, regular weight, in `muted-foreground`.
 - **Density** is `data-density="compact"` on `<html>` (or a subtree); comfortable is the default.
   Components take their padding and heights from the density utilities, never fixed values: `p-card`,
   `gap-grid`, `py-cell-y`, `px-cell-x`, `py-row`, `h-control`, `min-h-control`, `size-control` (with
@@ -102,8 +120,10 @@ Rules:
   motion, a spinner beside words), and `stagger` with `--stagger-index`. `theme-reset.css` empties
   `--animate-*`, so Tailwind's `animate-pulse`, `animate-ping` and `animate-bounce` do not exist.
   Nothing pulses, breathes or blinks (skeletons are still), and no region fades or rises in on load
-  or scroll: motion answers an action or a change of state. Exits are shorter than entrances. Under `prefers-reduced-motion` every duration, the stagger and the rise are 0 in the token file, and the
-  base layer runs any keyframe once at once. Components reference the tokens, never an inline duration.
+  or scroll: motion answers an action or a change of state. Exits are shorter than entrances. Under
+  `prefers-reduced-motion` every duration, the stagger and the rise are 0 in the token file, and the
+  base layer runs any keyframe once at once. Components reference the tokens, never an inline
+  duration.
 - Entry from nothing uses Base UI's `data-starting-style` and `data-ending-style` (CSS
   `@starting-style` semantics): dialogs rise over the scrim, popups grow from their
   `--transform-origin`, toasts land on the settle spring, disclosures animate the height Base UI
@@ -121,8 +141,9 @@ Rules:
 - Dark mode is the `.dark` class on `<html>`. Tailwind's `dark:` variant is rebound to that class with
   `@custom-variant`.
 - **No inline script may set the class before first paint** (UI-1). How the initial theme is chosen
-  without one is fixed in [docs/02-architecture.md](../../../docs/02-architecture.md#cross-cutting-behaviour);
-  follow it, do not add an inline bootstrap.
+  without one is fixed in
+  [docs/02-architecture.md](../../../docs/02-architecture.md#cross-cutting-behaviour); follow it, do
+  not add an inline bootstrap.
 - Prefer semantic tokens; reach for `dark:` only where a token cannot express a per-theme difference.
   Writing `dark:` twice for the same concept means it wants a token.
 - Every token or mapping change is verified in both themes and both densities, in Storybook and
@@ -141,13 +162,15 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
   Before adding or upgrading a primitive, check its built output for created style elements, and
   check the browser console for CSP violations with the component open. Phase 0 assumption `A9`
   records what was found; if a primitive fails, raise it with the owner, never loosen the policy.
-- No web fonts from a host: Inter and Roboto Mono are bundled (UI-7).
+- No web fonts from a host: IBM Plex Sans (variable) and IBM Plex Mono are bundled from Fontsource
+  (UI-7).
 
 ## 4. Component library structure
 
 - One folder per component in `web/packages/react-ui-components/src/components/<name>/`, holding
   `<name>.tsx` and `<name>.stories.tsx`; public surface through the package `exports` map.
-- Import Base UI by per-primitive subpath (`@base-ui/react/dialog`), never the umbrella entry. No Radix, no sonner (D7).
+- Import Base UI by per-primitive subpath (`@base-ui/react/dialog`), never the umbrella entry. No
+  Radix, no sonner (D7).
 - Components wrap **Base UI primitives** for behaviour and accessibility; never re-implement
   focus management, dismissal or ARIA wiring a primitive provides.
 - shadcn idiom: `cva` for variants, `clsx` + `tailwind-merge` (`cn()`) for class composition,
@@ -197,9 +220,9 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
 ## 7. Charts and data display
 
 - Chart colours come from the `series-1..4` tokens, `trace` and `trace-area` for a single live
-  series, and the usage ramp, never hex in a chart config. No status hue, the Cobalt accent or pending gold in a
-  categorical series (style guide 3.9); a chart showing the trace beside a series labels each line
-  directly and gives it its own dash.
+  series, and the usage ramp, never hex in a chart config. No status hue, the Volt accent, Lagoon,
+  violet or pending gold in a categorical series (style guide 3.9); a chart showing the trace beside
+  a series labels each line directly and gives it its own dash.
 - Numeric display uses tabular numerals; callers format values and units.
 
 ## 8. Change discipline
@@ -231,4 +254,5 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
 7. [ ] No markup rendered from strings?
 8. [ ] Stories cover every state and motion, green in both themes and both densities?
 9. [ ] Colour audit exits 0; style guide numbers updated?
-10. [ ] None of the twenty habits of style guide 10, in the component or its stories?
+10. [ ] None of the twenty habits of style guide 10 or the cues of design language 2, in the
+        component or its stories?

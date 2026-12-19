@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The rain behind the sign-in page (owner, 2026-12-19), after the stock sign-in's easter egg: after 30
-// seconds with no pointer or key input, columns of falling characters in Sky and the pending gold fill
+// seconds with no pointer or key input, columns of falling characters in Lagoon and the pending gold fill
 // the space behind the picture and the card. Any input clears it and starts the wait over. Never under
 // reduced motion (the system's or the "Animations" preference). Nothing runs once the page is left.
 //

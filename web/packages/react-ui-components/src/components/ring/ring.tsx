@@ -198,7 +198,7 @@ function TileLink({
 }
 
 /**
- * How full something is, for a few capacities side by side (foundation 8, Sky): an arc of the usage
+ * How full something is, for a few capacities side by side (foundation 8): an arc of the usage
  * blue on a ring of the `usage-empty` slate, filled and never outlined (style guide 5.6), that draws
  * on entrance, the figure inside and the words beside. Past an administrator's threshold the arc
  * takes the warning or critical stroke together with its status label. A `meter` on Base UI.
@@ -389,7 +389,7 @@ type ProgressRingProps = Omit<
 
 /**
  * A ring and its figure only, named by a heading outside it (foundation 8): how many of a set of
- * steps are done, as the first steps' "1/2" beside the card title. The accent, Cobalt, on the
+ * steps are done, as the first steps' "1/2" beside the card title. The accent, Volt, on the
  * `usage-empty` ring (rethink A4: the first-steps progress is the next thing to do), never a status hue, since
  * configuration is not health. A `meter` on Base UI. `xs` beside a
  * heading, the other sizes as `CapacityRing`.

@@ -4,7 +4,7 @@
  * change is a cut and the apply line is static.
  */
 
-/* ─── Page change (foundation 7.2, Sky) ───────────────────────────────────────────────────────── */
+/* ─── Page change (foundation 7.2) ─────────────────────────────────────────────────────────────── */
 /* The shell is named and stays still: the top bar, the sidebar and the pending band do not move or
    fade. The page in `main` fades out quickly and the new one fades in, scaling up from 0.985. The
    rest of the document (the ground, the notices) is cut, not cross-faded. Only where the browser has

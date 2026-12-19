@@ -18,8 +18,8 @@
     "test": "node scripts/tokens.mjs --check && node --test 'test/*.test.mjs'"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "catalog:fonts",
-    "@fontsource-variable/roboto-mono": "catalog:fonts",
+    "@fontsource-variable/ibm-plex-sans": "catalog:fonts",
+    "@fontsource/ibm-plex-mono": "catalog:fonts",
     "tailwindcss": "catalog:style"
   }
 }

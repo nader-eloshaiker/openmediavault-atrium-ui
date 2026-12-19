@@ -19,6 +19,14 @@ in [`design/tokens.css`](../../design/tokens.css), the only place a colour, size
 is declared. Where this document and the style guide disagree on anything section 0 lists, this
 document wins.
 
+**The palette, the type, the icons and the navigation changed on 2026-12-20.** Upstream OMV 8 moved
+to Material 3 in OMV's sky blue, blue-metal greys, Inter and Roboto Mono and a folding sidebar, the
+look this interface had, so the owner asked for a language of its own: "Graphite, Lagoon and Volt"
+([design-language.md](design-language.md)). It wins over this document on those four. The sections
+below were updated to agree with it; the passages that record the Sky scheme of 2026-11-24 and the
+Cobalt accent of 2026-11-25 are kept as history and say so. "Sky" stays the name of the chosen
+layout direction (section 14): its cards, radii, space and headline stand; its colours do not.
+
 - The lab: `web/apps/omv-web-app/src/lab/`, at `/ui/lab` in `pnpm dev` and `pnpm dev:mock` only
   (section 15). It keeps all three directions for reference.
 - Token values: [`design/tokens.css`](../../design/tokens.css); the specimen sheet:
@@ -29,14 +37,16 @@ document wins.
 
 ## 0. What this replaces and what survives
 
-This document **supersedes** these parts of the [style guide](style-guide.md):
+This document **supersedes** these parts of the [style guide](style-guide.md), and is itself
+superseded by the [design language](design-language.md) on the palette, the type, the icons and the
+navigation (2026-12-20):
 
 | Style guide                                                                   | Was                                              | Now                                                                                                    |
 | ----------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | 1 (feel), 1.1 last row (Material dropped for flat)                            | Calm, appliance-like, "no decoration that moves" | Section 1 and 2 here                                                                                   |
 | 2.1 (colour budget, about 90% neutral by area)                                | Colour only as signal                            | Section 3: colour also expresses identity and depth, with rules that keep status honest                |
 | 2.1 and 3.3, the identity rows (the sky-blue top bar, `identity` and its ink) | Identity is a bar                                | Section 3.2: no bar; the brand is the mark, the trace and the focus ring. 3.3's action decision stands |
-| 3.7 neutral ramp values, three text tiers, three grounds                      | Graphite, flat                                   | Section 3.1: Sky's ramp, four grounds and a readable third tier (`tertiary-foreground`)                |
+| 3.7 neutral ramp values, three text tiers, three grounds                      | Graphite, flat                                   | Section 3.1: the graphite ramp, four grounds and a readable third tier (`tertiary-foreground`)         |
 | 3.10 last bullet (no gradients)                                               | No gradients anywhere                            | Section 3.4: one gradient, the area under a live line                                                  |
 | 3.10 tints as `x/14` alpha classes                                            | Ad hoc alpha                                     | Section 3.3: the audited wash tokens (`warning-wash` and the others)                                   |
 | 3.8 "elevation is a lighter surface plus a hairline"                          | Flat                                             | Section 6                                                                                              |
@@ -45,7 +55,7 @@ This document **supersedes** these parts of the [style guide](style-guide.md):
 | 4.2 card padding and gaps                                                     | Fixed                                            | Section 5 (Sky, plus the compact density)                                                              |
 | 4.3 radii, "borders before shadows", three elevation levels                   | 6 and 8px, flat                                  | Section 6                                                                                              |
 | 4.5 (motion "never entertains", 120/180/260ms, live values without animation) | Minimal                                          | Section 7                                                                                              |
-| 5.1 top bar on identity blue; 40-row side navigation                          | One long text list                               | Section 10                                                                                             |
+| 5.1 top bar on identity blue; 40-row side navigation                          | One long text list                               | Section 10: the rail + index (design language 6)                                                       |
 | Page composition as practised by every slice (stacked prose sections)         | Document-like                                    | Section 11 and 12                                                                                      |
 
 These **survive unchanged** and are normative here too:
@@ -54,9 +64,9 @@ These **survive unchanged** and are normative here too:
   Critical, Unknown, Disabled, Stopped; a word or a distinct shape with every status colour; Unknown
   as a dashed ring; a roll-up shows the worst child; yellow means saved-but-not-applied and nothing
   else; warning is OMV's orange; destructive is a form, not a status; no blue "info" severity.
-- **The audited colour values** of status fills, labels and strokes, pending yellow and its ink and
-  the action blues (tokens.css), and the fill/label/stroke split (3.5). None needed to change on the
-  new grounds. The identity roles are gone with the identity bar (3.2).
+- **The audited colour values** of status fills, labels and strokes and the pending gold
+  (tokens.css), and the fill/label/stroke split (3.5). The ink on light fills and the accent changed
+  on 2026-12-20 (design language 3). The identity roles are gone with the identity bar (3.2).
 - **Contrast and colour-vision rules** (3.11, 6): WCAG 2.2 AA as the bar, APCA advisory, measured
   on real grounds, CVD-checked.
 - **Accessibility** (6), **focus** (4.6), **forms and validation** (5.3), **destructive
@@ -100,7 +110,7 @@ them: to show what is in front, what is live and what changed.
 6. **Honest liveness.** Only what is sampled moves; a chart says how long it has been sampling
    (OMV keeps no history as numbers, journal A7). "No data yet" is never drawn as calm.
 7. **Status colour is a claim.** Status hues mean only the state of a monitored thing, always with
-   a word or shape. The brand blue is for identity and never for state.
+   a word or shape. The brand hue, Lagoon, is for identity and interaction and never for state.
 8. **One interface for beginners and experts.** The same screens, layered: plain first view,
    explanations on demand, technical detail one disclosure away, and fast keyboard paths for those
    who want them (section 13).
@@ -109,69 +119,77 @@ them: to show what is in front, what is live and what changed.
 
 ### 3.1 Grounds with depth
 
-Dark is the first theme. Sky's grounds step up in lightness in the slate family, a night sky: OKLCH
-hue 246 to 259 with chroma 0.005 to 0.037, leaning toward the brand so greys and blues belong
-together. Every ground, line and text tier is one step of the `--color-slate-*` ramp. Light is
-re-derived, not inverted: a cool page and white cards.
+Dark is the first theme. The grounds step up in lightness in the graphite family (design language
+3): OKLCH hue about 210 with chroma 0.002 to 0.014 (the audit's `neutrals`: median hue 211, no step
+off-hue), leaning toward Lagoon at about a third of the old slate's chroma, so the greys read as
+graphite and not as the blue metal of upstream OMV 8. Every ground, line and text tier is one step of
+the `--color-graphite-*` ramp. Light is re-derived, not inverted: a graphite page and white cards.
 
-| Lab name | Token            | Job                                              | Dark                  | Light                 |
-| -------- | ---------------- | ------------------------------------------------ | --------------------- | --------------------- |
-| `bg`     | `page`           | The page, flat: no glow, no texture              | `#0a111c` (slate-950) | `#eef3f8` (slate-100) |
-| `s1`     | `surface`        | Cards, panels, tables, dialogs, menus            | `#111a27` (slate-925) | `#ffffff`             |
-| `s2`     | `muted`          | Insets, table heads, neutral hover inside a card | `#16212f` (slate-900) | `#f5f8fb` (slate-50)  |
-| `s3`     | `muted-strong`   | Hover on a control, count badges, tracks         | `#1d2939` (slate-850) | `#e8eef4` (slate-200) |
-| `line`   | `border`         | Dividers (decorative)                            | `#233042` (slate-800) | `#dbe3eb` (slate-300) |
-| `line-2` | `border-control` | Control edges, 3:1 on every ground               | `#7d8b9b` (slate-550) | `#6b7885` (slate-600) |
+| Lab name | Token            | Job                                              | Dark                     | Light                    |
+| -------- | ---------------- | ------------------------------------------------ | ------------------------ | ------------------------ |
+| `bg`     | `page`           | The page, flat: no glow, no texture              | `#0c1213` (graphite-950) | `#f0f3f3` (graphite-100) |
+| `s1`     | `surface`        | Cards, panels, tables, dialogs, menus            | `#131b1d` (graphite-925) | `#ffffff`                |
+| `s2`     | `muted`          | Insets, table heads, neutral hover inside a card | `#1a2223` (graphite-900) | `#f6f8f8` (graphite-50)  |
+| `s3`     | `muted-strong`   | Hover on a control, count badges, tracks         | `#202a2c` (graphite-850) | `#eaeeef` (graphite-200) |
+| `line`   | `border`         | Dividers (decorative)                            | `#273133` (graphite-800) | `#dee3e4` (graphite-300) |
+| `line-2` | `border-control` | Control edges, 3:1 on every ground               | `#828c8d` (graphite-550) | `#70787a` (graphite-600) |
 
 **Text tiers**, measured on all four grounds:
 
 | Lab name | Token                 | Use                                                | Dark             | Light            |
 | -------- | --------------------- | -------------------------------------------------- | ---------------- | ---------------- |
-| `ink`    | `foreground`          | Body, titles, figures                              | 12.58 to 16.19:1 | 14.96 to 17.49:1 |
-| `ink-2`  | `muted-foreground`    | Secondary text                                     | 7.12 to 9.17:1   | 6.41 to 7.49:1   |
-| `ink-3`  | `tertiary-foreground` | Captions, metadata                                 | 4.68 to 6.02:1   | 5.24 to 6.13:1   |
-|          | `subtle-foreground`   | Placeholder and disabled only (exempt, WCAG 1.4.3) | 3.26 to 4.19:1   | 2.98 to 3.48:1   |
+| `ink`    | `foreground`          | Body, titles, figures                              | 12.58 to 16.17:1 | 14.95 to 17.47:1 |
+| `ink-2`  | `muted-foreground`    | Secondary text                                     | 7.13 to 9.16:1   | 6.37 to 7.44:1   |
+| `ink-3`  | `tertiary-foreground` | Captions, metadata                                 | 4.68 to 6.02:1   | 5.22 to 6.09:1   |
+|          | `subtle-foreground`   | Placeholder and disabled only (exempt, WCAG 1.4.3) | 3.26 to 4.19:1   | 2.95 to 3.45:1   |
 
 `ink-3` was raised during the lab's review: the first values gave 4.02 to 4.46:1 in five places and
 captions are read. Dark `tertiary-foreground` sits at APCA Lc 40 to 43, so it is for 12px-and-up
-captions at medium weight and never for running text. Three lab values were merged into the ramp's
-nearest step, with no visible difference: dark `ink` `#eaf0f6` is `#e8eef4`, light `ink` `#0f1a26`
-is `#111a27`, and the meter track takes `muted-strong` in both themes. Since 2026-11-26 the rest of
-a meter is its own slate step, `usage-empty`, filled with no outline (style guide 5.6).
+captions at medium weight and never for running text. Since 2026-11-26 the rest of a meter is its
+own graphite step, `usage-empty`, filled with no outline (style guide 5.6). From 2026-11-24 to
+2026-12-20 the ramp was Sky's slate, a night sky at hue 246 to 259 and chroma up to 0.037.
 
 ### 3.2 How the brand is expressed
 
-OMV's sky blue `#5dacdf` stays the identity, and now does more (tokens in brackets):
+The brand is Lagoon, OKLCH hue 205 (design language 3.3; 2026-12-20). Its 400 step sits at the
+lightness of OMV's sky blue `#5dacdf`, 34 degrees round toward green: familiar, and not upstream's.
+It does (tokens in brackets):
 
-- **As the mark** (`brand`): the logo and the health ring. There is no "live" dot, no light on the
-  drive-bay picture and no glow behind the page (style guide 10).
+- **As the mark** (`brand`): the product mark (two drive caddies on a dark graphite tile) and the
+  health ring. There is no "live" dot, no light on the drive-bay picture and no glow behind the page
+  (style guide 10).
 - **As the focus ring** (`focus-ring`): brand-600 in light, brand-300 in dark.
 - **As the trace of live data** (`trace`, `trace-area`). Single-series live charts (processor,
-  memory, network, temperature) draw in the brand blue: they are "how much", which the old guide
-  already gave to the usage ramp.
-- **As the path** (`art-path`). On maps, the lineage you are tracing lights in brand blue.
-- **As interaction and selection**: links, checked controls and the focus ring in light are
-  `#1272ab` (words `#095a8a`), in dark the sky blue itself with navy ink; the `selected` tint is the
-  same blue at 9% (light) and 14% (dark). The primary action is no longer Sky's: it is the accent,
-  Cobalt (3.6, owner, 2026-11-25).
+  memory, network, temperature) draw in Lagoon: they are "how much", which the old guide already
+  gave to the usage ramp.
+- **As the path** (`art-path`). On maps, the lineage you are tracing lights in Lagoon.
+- **As interaction and selection**: in light, links and Lagoon words are brand-700 (6.16 to 7.20:1 on
+  the four grounds) and checked controls brand-600 (4.36 to 5.09:1), with white on the mark (5.09:1);
+  in dark, links are brand-300 (8.15 to 10.48:1) and the checked mark is brand-400 with Lagoon's
+  near-black on it (7.06:1). The `selected` tint is Lagoon at 9% (light) and 14% (dark). The
+  primary action is not Lagoon's: it is the accent, Volt (3.6; design language 3.2).
 
-**The identity bar is gone** (owner, 2026-11-24): no surface is painted sky blue. The top bar sits
-on the page ground and identity comes from the mark and the blue that runs through live data. The
-`identity`, `identity-foreground` and `focus-ring-on-identity` roles and the button's `onIdentity`
-variant are removed; controls on the bar use the `plain` variant. (The light-theme top
+From 2026-11-24 to 2026-12-20 the brand was OMV's own sky blue `#5dacdf` (the Sky scheme, 3.6).
+Upstream OMV 8's Material 3 theme uses the same blue, so it went.
+
+**The identity bar is gone** (owner, 2026-11-24): no surface is painted in the brand hue. The top
+bar sits on the page ground and identity comes from the mark and the blue that runs through live
+data. The `identity`, `identity-foreground` and `focus-ring-on-identity` roles and the button's
+`onIdentity` variant are removed; controls on the bar use the `plain` variant. (The light-theme top
 bar's contrast problem in style guide 3.3 disappears with it.)
 
 ### 3.3 Status stays honest
 
 Status hues (OK green, Warning orange, Critical red, Unknown grey) and the pending gold are used
-only for what they mean (where each sits on the colour wheel, and why, is 3.6), always with a word or shape: a status label (its icon
-and its word), a status icon before a title, a node or row with its icon and word. A state is never
-a tinted card, a capsule or a coloured left edge (style guide 10). The washes (`ok-wash` 12%,
-`warning-wash` 14%, `critical-wash` 14%, `unknown-wash` 10%, `pending-wash` 14%, theme-invariant
-like the fills) stay as audited tokens for a panel waiting on a decision (the job runner on the
-pending wash), not as a status ground. **Status-coloured lines** on a map lead to a node in that
-state, and always travel with the node's icon and word. A risk statement that is not a monitored state (for example "a stripe loses
-everything") uses a neutral glyph, never a status hue.
+only for what they mean (where each sits on the colour wheel, and why, is 3.6), always with a word
+or shape: a status label (its icon and its word), a status icon before a title, a node or row with
+its icon and word. A state is never a tinted card, a capsule or a coloured left edge (style guide
+10). The washes (`ok-wash` 12%, `warning-wash` 14%, `critical-wash` 14%, `unknown-wash` 10%,
+`pending-wash` 14%, theme-invariant like the fills) stay as audited tokens for a panel waiting on a
+decision (the job runner on the pending wash), not as a status ground. **Status-coloured lines** on
+a map lead to a node in that state, and always travel with the node's icon and word. A risk
+statement that is not a monitored state (for example "a stripe loses everything") uses a neutral
+glyph, never a status hue.
 
 ### 3.4 Gradients and light: one kind
 
@@ -201,37 +219,91 @@ layer...)`), and checks a gradient at each of its stops, the worst stop deciding
 stop...)`). It reads `color-mix(in srgb, X N%, transparent)`, the form every wash is
 written in.
 
-**Result: 624 required pairs, 0 failures, both themes** (164 before the new grounds, 430 before the
-scheme of 3.6, 514 before the ambient light and the lit cards went on 2026-11-25, 648 before the
-tiles of a page's picture went on 2026-12-07). Highlights:
+**Result (2026-12-20, on the scheme of design language 3): 696 required pairs, 0 failures, both
+themes** (164 before the new grounds, 430 before the scheme of 3.6, 624 on 2026-12-07; the count
+grows as families and grounds are added). Highlights:
 
-- Status labels on their own wash over any ground: 5.10 to 6.78:1 light, 6.08 to 9.06:1 dark; the
-  pending words, navy in light and gold in dark, 14.72 to 16.23:1 and 8.88 to 9.88:1.
-- The trace over the top of its own area fill: 3.13 to 3.30:1 light, 4.17 to 4.49:1 dark.
-- Secondary text on any wash over any ground: at least 5.11:1 (dark, on the pending wash over
+- Status labels on their own wash over any ground: 5.11 to 6.78:1 light, 6.02 to 9.01:1 dark; the
+  pending words, Lagoon's near-black in light and gold in dark, 14.60 to 16.08:1 and 8.82 to 9.79:1.
+- The trace over the top of its own area fill: 3.06 to 3.22:1 light, 4.23 to 4.55:1 dark.
+- Secondary text on any wash over any ground: at least 5.07:1 (dark, on the pending wash over
   `muted-strong`).
-- The tightest required pairs: dark `tertiary-foreground` on `muted-strong` and on the chassis,
-  4.68:1; light `series-2` on the page, 3.09:1; light trace over its fill in an inset, 3.13:1; the
-  pending count's edge on the light page, 3.55:1.
-- APCA advisory: 57 text pairs pass 4.5:1 but sit under Lc 60, all labels, captions, secondary
-  text on a wash or words on a fill (dark `tertiary-foreground` at Lc 40 to 43 is the lowest); none
-  is running text.
-- `distinct` simulates deuteranopia, protanopia and tritanopia (Machado 2009). In light the live
-  trace beside a categorical series falls under 10 in four places (lowest: trace and `series-3`, 9.2
-  under deuteranopia) and violet against magenta is 8.2 under protanopia; in dark only trace and
-  `series-2` does, 9.3 under tritanopia. A chart that shows them together labels each line directly
-  and gives each its own dash, as style guide 3.9 already asks.
+- The tightest required pairs: for marks, the light trace over its fill in an inset (3.06:1), the
+  warning amount on the rest of a light meter (3.07:1) and the light idle line on the page (3.09:1);
+  for text, dark `tertiary-foreground` on `muted-strong` and on a popover (4.68:1) and the light
+  storage ink on its wash over the page (4.89:1).
+- APCA advisory: 45 text pairs pass 4.5:1 but sit under Lc 60, all labels, captions, secondary text
+  or the terminal's timestamps (dark `tertiary-foreground` at Lc 40 to 43 is the lowest); none is
+  running text. The accent's words are not among them.
+- `distinct` simulates deuteranopia, protanopia and tritanopia (Machado 2009). The chart series are
+  weaker than the old set: in light the live trace beside a series falls under 10 in two places
+  (lowest: the trace and `series-3`, 4.5 under deuteranopia), and `series-1` and `series-3` fall to
+  5.6 under protanopia; in dark `series-2` and `series-4` fall to 5.5 under protanopia, the trace
+  beside `series-1` and `series-2` to 7.8 or more, and `series-2` against OK to 4.4 under
+  tritanopia. `series-4` sits at the end of the lightness ladder (ink in light, ice in dark) so the
+  trace, Lagoon at mid lightness, never meets it. A chart that shows them together labels each line directly
+  and gives each its own dash, as style guide 3.9 already asks; colour is never the only link.
+- The accent against OK and against pending needs its form (design language 3.2): the fills are
+  10.8 and 12.2 apart under normal vision, and 2.7 for the accent and the gold under deuteranopia.
 
-### 3.6 One colour scheme (owner, 2026-11-24)
+### 3.6 One colour scheme
+
+Every colour takes a place in one scheme, and `design/tokens.css` states it at the top of its
+primitives (the owner's rule of 2026-11-24). Since 2026-12-20 the scheme is **Graphite, Lagoon and
+Volt** ([design language](design-language.md) 3): familiar to an OMV owner, noticeably apart from
+upstream OMV 8, and with no violet anywhere.
+
+**The scheme, by OKLCH hue:**
+
+| Place                 | Hue                | Who sits there                                                                                                                                        |
+| --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The base              | 205                | Lagoon: brand, links, selection, checked controls, the focus ring, the live trace, usage and the map path. The graphite neutrals lean toward it (210) |
+| The accent            | 124                | Volt `#c3f344`: "do this", the one action expected here, only as a fill with ink on it (design language 3.2)                                          |
+| The attention arc     | 27, 62 and 87      | Critical `#d01d21` (about the complement), warning, OMV's orange `#f78f00`, and pending gold `#ffcd47`                                                |
+| Calm, beside the base | 151                | OK `#74e791`                                                                                                                                          |
+| The areas             | 170 to 258         | Storage jade 170, services sea 188, the brand's Lagoon 205, network azure 232, users denim 258; system graphite                                       |
+| The gaps between      | 178, 258, 345, 250 | The four chart series: sea, blue, magenta, and ink / ice (250) at the ends of the ladder                                                              |
+| Ink on a light fill   | 205                | Lagoon's near-black, brand-950 `#012023`                                                                                                              |
+
+- **Attention is opposite the brand.** Lagoon's complement is about 25, so the three colours that
+  ask for attention sit on the warm arc across from it, where the eye goes on a graphite screen.
+  Their lightness falls with hue (gold 0.87, orange 0.75, red 0.55), which keeps them apart under
+  colour-vision deficiency. They did not change on 2026-12-20.
+- **Calm is beside it.** OK sits on the cool side between Lagoon and Volt.
+- **The accent is louder by lightness and chroma**, the lightest and most saturated colour on a
+  healthy screen, and is kept apart from OK and the gold by form, since it sits near both.
+- **Series live in the gaps**, never on a signal hue, an area hue or violet.
+- **One ink.** Words on a light fill are Lagoon's near-black: the Volt button (13.17:1), pending
+  (11.42:1), "Saved" on the OK fill (11.02:1), the dark destructive button (5.93:1), the dark
+  checked mark. White on the dark fills.
+- **Labels hold one weight and never go muddy.** In light, the status words clear 5.11 to 5.88:1 at
+  their worst; a word in a hue leans toward red as it darkens and toward yellow as it lightens.
+  Darkened gold reads olive or brown, so in light the pending words are the ink on the gold wash,
+  with a deep gold stroke (`#9e7b0b`) that also edges the top bar's pending count; in dark they are
+  a lighter gold (`#f4d660`). A darkened lime reads as OK's green, so in light the accent's words
+  are the ink too. Warning's dark label is at its fill's own hue (`#ffa659`), apart from the gold.
+- **The terminal is a piece of the dark theme**: its words are the graphite text tiers, not a green
+  tint, since green is OK's hue.
+- **The icon plane**: `art-plane`, brand-400 at 14% light and 18% dark, is the one inner plane of the
+  custom icon set (rethink 5.2), under an outline in `currentColor`.
+
+**For a colour added later**: name its job (style guide 2.1), give it a place in this scheme (the
+base, the attention arc, OK beside the base, the areas' arc or a gap), ink it in Lagoon's near-black
+if words sit on it, and measure it with the audit before it ships. A colour that has no place in the
+scheme does not come in.
+
+#### History: the Sky scheme (owner, 2026-11-24; replaced on 2026-12-20)
+
+Kept as the record. The values and numbers in this part were measured on that scheme; the current
+ones are above and in the design language.
 
 The owner turned down OMV's lemon `#f8d400` with its coffee-brown ink `#4d2e25` for the pending band
 ("lacks taste and doesn't really match") and asked that every colour combination follow colour
 theory and harmonise with Sky. Measured in OKLCH, most of the palette already did; what did not was
 the pending pair, the ink on the dark destructive button, the chart series' uneven weights and the
-terminal's green. The scheme below is now the rule for every colour, and `design/tokens.css` states
-it at the top of its primitives.
+terminal's green. The scheme below was then the rule for every colour.
 
-**The scheme, by OKLCH hue:**
+**The Sky scheme, by OKLCH hue:**
 
 | Place                 | Hue                | Who sits there                                                                                                                                              |
 | --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -256,8 +328,9 @@ it at the top of its primitives.
 - **Labels hold one weight and never go muddy.** In light, the status words clear 5.10 to 5.70:1 at
   their worst; a word in a hue leans toward red as it darkens and toward yellow as it lightens.
   Darkened gold reads olive or brown, so in light the pending words are the navy on the gold wash,
-  with a deep gold stroke (`#9e7b0b`) that also edges the top bar's pending count; in dark they are a lighter
-  gold (`#f4d660`). Warning's dark label moves to its fill's own hue (`#ffa659`), apart from the gold.
+  with a deep gold stroke (`#9e7b0b`) that also edges the top bar's pending count; in dark they are
+  a lighter gold (`#f4d660`). Warning's dark label moves to its fill's own hue (`#ffa659`), apart
+  from the gold.
 - **The terminal is a piece of the night theme**: its words are the slate text tiers, not a green
   tint, since green is OK's hue.
 
@@ -292,11 +365,15 @@ the complement and its red on a split complement.
   1.1 / 7.7 and 9.4 / 6.3 / 9.1 / 8.7). Pending against OK stays a pair that needs its word (7.3
   under protanopia), as before: pending is never a bare mark.
 - The weakest chart pair, series against series or the trace, over all four kinds of vision: light
-  8.2 (was 3.8), dark 9.3 (was 8.4). Every series clears 3:1 on the plot grounds: 3.09 to 8.27:1
-  light, 4.16 to 13.77:1 dark.
+  4.5, dark 5.5 (the Sky set's were 8.2 and 9.3). Every series clears 3:1 on the plot grounds: 3.38
+  to 13.65:1 light, 4.85 to 16.34:1 dark.
 - The band's buttons keep the one audited pair in every state. Unavailable while applying, they are
   dashed outlines in the ink rather than faded, since navy at partial opacity over the gold is a
   khaki no one measured.
+
+#### History: the Cobalt accent (owner, 2026-11-25; replaced on 2026-12-20)
+
+Kept as the record, measured on the Sky scheme. Volt replaced Cobalt (design language 3.2).
 
 **The accent: Cobalt (owner, 2026-11-25).** With Sky doing brand, action, selection, links and
 focus at once, the interface read as monochrome and the primary button was the weakest filled thing
@@ -339,8 +416,8 @@ to take here**. Sky keeps "you can interact with this".
 
 - White on the fill 5.42:1, hovered 7.67:1, in both themes; an icon's outline over its plane on the
   fill 4.87 / 4.73:1.
-- The edge, `action-stroke`, on the four grounds: 4.64 to 5.42:1 / 4.10 to 5.27:1. The fill alone on the dark grounds is 2.71 to 3.49:1,
-  which is why the dark button is edged in the 500 step.
+- The edge, `action-stroke`, on the four grounds: 4.64 to 5.42:1 / 4.10 to 5.27:1. The fill alone on
+  the dark grounds is 2.71 to 3.49:1, which is why the dark button is edged in the 500 step.
 - `action-label` on the four grounds: 6.56 to 7.67:1 / 5.77 to 7.42:1. In dark its APCA is Lc 46 to
   52, so accent words are set at medium weight or above (they are button labels).
 - On the accent wash: the words 6.15 to 6.83:1 / 5.01 to 5.96:1, the edge 4.83 / 3.85:1. The
@@ -356,7 +433,8 @@ to take here**. Sky keeps "you can interact with this".
   there: the accent is only ever a filled or outlined button with a verb; Sky is an underlined
   link, a small checked mark or a tint. **Open for the owner**: moving the light theme's
   `selected-mark` and `focus-ring` to brand-700 would part them by lightness (12.8 / 12.8 / 9.8
-  against the Cobalt fill) and darken every checked control in light.
+  against the Cobalt fill) and darken every checked control in light. (Closed on 2026-12-20: Volt
+  and Lagoon stand apart in every view, design language 3.2.)
 - Against the nearest chart series (violet, 292): 14.4 / 11.5 / 13.7 / 14.6 light, 20.9 / 18.9 /
   14.7 / 16.3 dark.
 
@@ -365,17 +443,15 @@ distinct from Sky in light (13.7 under normal vision) but met the violet series 
 Glacier's dark fill sat on the live trace (6.6). The candidates, their story and their audit
 section were removed once the owner chose; they are in the history at commit `66ca288`.
 
-**For a colour added later**: name its job (style guide 2.1), give it a place in this scheme (the
-base, the attention arc, the quarter turn or a gap), ink it in navy if words sit on it, and measure
-it with the audit before it ships. A colour that has no place in the scheme does not come in.
-
 ## 4. Type
 
-Inter (bundled, its optical-size build) for everything; Roboto Mono (bundled) for device names,
-paths and addresses, and for live readouts in compact density. The optical-size build is
-`@fontsource-variable/inter/opsz.css`, already in the packaged dependency, so the headline and large
-figures get Inter Display's tighter forms automatically. It costs 73 KB for the Latin subset against
-the weight-only build's 48 KB.
+IBM Plex Sans (bundled, its variable build) for everything; IBM Plex Mono (bundled, regular, medium
+and semibold) for device names, paths and addresses, and for live readouts in compact density
+(design language 4, 2026-12-20). The Latin subset of the variable Plex Sans is 45 KB; each Plex Mono
+weight about 15 KB. Why Plex, and why not upstream's pair, is design language 4.
+
+From 2026-11-24 to 2026-12-20 the faces were Inter, in its optical-size build, and Roboto Mono: the
+pair upstream OMV 8 uses, so they went.
 
 | Step       | Token          | Size                                                                             | Weight, tracking, leading | Use                                                                                                  |
 | ---------- | -------------- | -------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -390,26 +466,28 @@ the weight-only build's 48 KB.
 Each named step carries its own weight, tracking and leading, so `text-title` is the whole style.
 The plain steps (`text-xs` 12, `text-sm` 13, `text-base` 15, `text-lg` 17, `text-xl` 20, `text-2xl`
 24, `text-3xl` 30px) stay for page code written before the named ones; `text-base` and `text-sm`
-follow the body and caption in compact density. Live readouts use `font-readout`, which is Inter
-and becomes Roboto Mono in compact density.
+follow the body and caption in compact density. Live readouts use `font-readout`, which is Plex Sans
+and becomes Plex Mono in compact density.
 
 Rules kept: tabular numerals (`tabular-nums`) for every number that aligns in a column or updates in
 place; units at a smaller size beside the figure; sentence case; nothing under 12px; text survives
-200% zoom and a 40% longer translation. Sky's OpenType feature applies to the whole interface: the
-single-storey a (`cv11`), in `--font-features`. Tabular figures are not global, because Inter's
-`tnum` also gives the hyphen a figure's width ("Add - ons", "RAID - Z1").
+200% zoom and a 40% longer translation. Plex is set with its own forms (`--font-features` is
+`normal`); Inter's single-storey a (`cv11`) and `font-optical-sizing` went with Inter. Tabular
+figures are not global: numbers that align in a column or update in place take `tabular-nums`, and
+prose and labels keep Plex's own figures.
 
 ## 5. Space, grid and density
 
 - A 4px base. A 12-column page grid with a maximum width of 1440px; cards span 3 to 12 columns at
   1280px and above, 6 or 12 under 1024px, 12 under 640px.
 - Gutter 16px at 390px and narrower, up to 40px wide.
-- **Density is a setting, not a direction.** Comfortable is Sky; compact is Instrument's values on
-  Sky's colours: its padding and gaps, a 13px body, dense table rows and monospaced readouts. The
-  switch is in the top bar and in the command palette. It is a stored preference like the theme
-  (UI-13 allows it), applied as `data-density="compact"` on `<html>`; comfortable needs no
-  attribute. Any subtree may carry either value (a story shows both side by side). Prefer the tokens
-  and utilities below; the `compact:` variant is for what a token cannot express.
+- **Density is a setting, not a direction.** Comfortable is Sky's layout; compact is Instrument's
+  values, both in the palette of design language 3: its padding and gaps, a 13px body, dense table
+  rows and monospaced readouts. The switch is in the top bar and in the command palette. It is a
+  stored preference like the theme (UI-13 allows it), applied as `data-density="compact"` on
+  `<html>`; comfortable needs no attribute. Any subtree may carry either value (a story shows both
+  side by side). Prefer the tokens and utilities below; the `compact:` variant is for what a token
+  cannot express.
 
 | Token                           | Utility                     | Comfortable (Sky) | Compact (Instrument) |
 | ------------------------------- | --------------------------- | ----------------- | -------------------- |
@@ -423,11 +501,11 @@ single-storey a (`cv11`), in `--font-features`. Tabular figures are not global, 
 | `--density-control`             | `h-control`                 | 32px              | 28px                 |
 | `--density-control-lg`          | `h-control-lg`              | 40px              | 36px                 |
 | `--text-body`, `--text-caption` | `text-body`, `text-caption` | 15px, 13px        | 13px, 12px           |
-| `--font-readout`                | `font-readout`              | Inter             | Roboto Mono          |
+| `--font-readout`                | `font-readout`              | IBM Plex Sans     | IBM Plex Mono        |
 
-The vertical spacing of pages, sections and tables follows the spacing rule in
-[style guide 4.7](style-guide.md#47-spacing-shows-the-hierarchy) (owner, 2026-11-28). Radii do not change with density (section 6). Every control height stays at or above the 24px
-target minimum (WCAG 2.5.8).
+The vertical spacing of pages, sections and tables follows the spacing rule in [style guide
+4.7](style-guide.md#47-spacing-shows-the-hierarchy) (owner, 2026-11-28). Radii do not change with
+density (section 6). Every control height stays at or above the 24px target minimum (WCAG 2.5.8).
 
 ## 6. Surfaces and elevation
 
@@ -445,16 +523,17 @@ Three levels, by meaning:
    What floats with no scrim (a popover, the (i) explanation, a menu, a select list, the command
    palette, a toast, a chart's tooltip) is a **popover** (`surface-popover`; owner, 2026-12-07: they
    blended into the page in dark): its own ground one clear step above the page (`popover`: white in
-   light, slate-850 in dark, two steps above a card), an edge stronger than a divider
-   (`popover-border`: slate-350 light, slate-700 dark) and the floating shadow; an arrow takes the
-   same ground and edge. Its highlighted item is `popover-hover` (slate-100 light, slate-800 dark)
-   with the focus ring inside it. Text on it: body 17.49:1 light and 12.58:1 dark, secondary 7.49 and
-   7.12:1, captions 6.13 and 4.68:1; on the highlighted item body 15.66 and 11.42:1, secondary 6.71
-   and 6.47:1, and a caption there steps up to the secondary ink (the tertiary ink is 4.25:1 on it in
-   dark). A dialog and a drawer keep `surface-floating`: the scrim sets them apart.
+   light, graphite-850 in dark, two steps above a card), an edge stronger than a divider
+   (`popover-border`: graphite-350 light, graphite-700 dark) and the floating shadow; an arrow takes
+   the same ground and edge. Its highlighted item is `popover-hover` (graphite-100 light,
+   graphite-800 dark) with the focus ring inside it. Text on it: body 17.47:1 light and 12.58:1
+   dark, secondary 7.44 and 7.13:1, captions 6.09 and 4.68:1; on the highlighted item body 15.65 and
+   11.42:1, secondary 6.67 and 6.47:1, and a caption there steps up to the secondary ink (the
+   tertiary ink is 4.25:1 on it in dark). A dialog and a drawer keep `surface-floating`: the scrim
+   sets them apart.
 
 Something pressable has `shadow-control` at rest: an inner top highlight in dark, a 1px soft shadow
-in light. The shadow ink in light is slate (`rgb(17 26 39)`), never black. The tokens `shadow-sm`,
+in light. The shadow ink in light is graphite (`rgb(16 24 26)`), never black. The tokens `shadow-sm`,
 `shadow-md` and `shadow-lg` are gone: `shadow-raised` and `shadow-floating` replace them.
 
 Radius (Sky): controls 12px (`rounded-control`), cards, dialogs, menus, popovers and toasts 20px
@@ -511,7 +590,7 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
 | **Disclosure**           | That more is there, and its size                                                                                      | The height Base UI measures into `--collapsible-panel-height`, on the soft spring (works where `interpolate-size` does not yet); the chevron turns on the settle spring                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Opens at once                                                                               |
 | **Trace**                | What depends on this                                                                                                  | Pointing at or focusing a map node in the band lights its whole lineage and the rest recedes: lower opacity and less colour, captions in the secondary ink, never under 3:1 for text. On the System map's rows the trace takes the form of the row in focus, where nothing recedes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same, no transition                                                                         |
 | **Map draw**             | That lines are connections                                                                                            | Lines draw along their length on entrance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Drawn                                                                                       |
-| **Arrival**              | Where to look after a jump                                                                                            | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus blue appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | The ring is shown still for a second, then removed without a fade                           |
+| **Arrival**              | Where to look after a jump                                                                                            | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus ring's Lagoon appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The ring is shown still for a second, then removed without a fade                           |
 | **Skeleton**             | That this is loading, with its final shape                                                                            | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same                                                                                        |
 | **Disk failing preview** | What a layout survives                                                                                                | One disk greys and is crossed through; lost blocks go dashed red only where data is lost                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Same, no transition                                                                         |
 | **Copy direction**       | Which way files go                                                                                                    | A dash travels from source to destination twice on arrival, not in a loop (the job is not running)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Static arrow                                                                                |
@@ -530,9 +609,9 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
   happen, once.
 - A thing whose state is not known, or that is off, does not move.
 
-Nothing pulses, breathes or blinks, and no section or region fades or rises in on load or on scroll. The one
-entrance the owner approved is the NAS assembling on the first visit and on "Show me around"; it
-plays once (journal, 2026-11-25).
+Nothing pulses, breathes or blinks, and no section or region fades or rises in on load or on scroll.
+The one entrance the owner approved is the NAS assembling on the first visit and on "Show me
+around"; it plays once (journal, 2026-11-25).
 
 ### 7.3 Reduced motion
 
@@ -552,14 +631,15 @@ words.
 - **Sparkline**: one series, brand trace with its area fill, fixed scale for percentages, a rounded
   "nice" maximum for throughput, a text alternative with now and peak.
 - **Capacity meter**: filled, never outlined: the amount in `usage`, the rest in `usage-empty`
-  (style guide 5.6). Blue until an administrator's threshold; then the warning stroke _with_ a status
+  (style guide 5.6). Lagoon until an administrator's threshold; then the warning stroke _with_ a status
   label ("Almost full"). Instrument segments it (24 or 40 cells) so the amount can be counted; numbers
   always beside it. Every other picture of progress or of an amount of a whole is drawn the same way.
 - **Ring**: for a few capacities side by side (Sky) and for roll-ups (the health ring: one segment
   per area in its status fill, Unknown dashed). Always with the figure inside and the words beside.
 - **Disk**: drawn as a slot in a NAS front panel (section 9). Temperature as a number; no light of
   any kind on the drawing (OMV gives no per-disk activity, and a coloured dot is a "live dot").
-- **Map**: disks, file systems, shared folders, ways of sharing and people, by rows, with traced lineage.
+- **Map**: disks, file systems, shared folders, ways of sharing and people, by rows, with traced
+  lineage.
 - At most four categorical series, labelled directly (style guide 3.9 holds).
 
 ## 9. Illustration and diagram language
@@ -599,7 +679,11 @@ non-scaling-stroke` where a drawing scales; corner radius 3 for small parts and 
 
 **Security** (UI-2, UI-7): every drawing is a React component built from data through props.
 Nothing parses or injects SVG text; backend strings appear only as React text children; no external
-or third-party asset. lucide stays for small interface icons.
+or third-party asset. lucide stays for small interface glyphs only.
+
+**The rail's area drawings** (design language 5) follow their own rules, the style of a silkscreen on
+a device panel: a 1.5 stroke with square ends and mitred corners, small radii, and one closed plane
+in the area's fill. The drawings above keep round caps and joins.
 
 **The set** (first drawn in `src/lab/art.tsx` and `screens/parts.tsx`, both removed on 2026-11-27;
 see section 15):
@@ -621,13 +705,19 @@ creation previews using the arrangement drawing with the real disks.
 
 ## 10. Navigation and shell
 
-- **Grouped as OMV groups it** (System, Network, Storage, Services, Users, Diagnostics) plus
-  Overview. Only the current group's pages are listed at once, so navigation is never a 40-row
+- **Grouped as OMV groups it** (System, Network, Storage, Services, Users, Diagnostics) plus the
+  dashboard, Account and Add-ons, so existing owners find things. Navigation is never a 40-row
   list. Classic-only pages stay listed, in the secondary ink, with "Classic" and the external mark.
-- **Sky's sidebar**: one sidebar where only the current group is open and the others fold. It scales
-  to every page and to plugin items. (The lab also shows Instrument's icon rail and Atlas's top
-  tabs; neither was chosen.)
-- **Under 1024px** every direction folds into a drawer.
+- **A rail and an index** (design language 6, 2026-12-20). The rail is the NAS's front panel: a dark
+  graphite panel in both themes, one tile per area with its drawing over its name. Beside it, the
+  index lists one area's pages under the area's name, with no folding groups: one press to an area,
+  one to a page. The index shows the current page's area; a press on another tile lists that area
+  until the reader follows a link. The dashboard has no index and takes the width. Where the reader
+  is wears a filled thumb in the area's fill, inset with a gap, that slides when the place changes.
+- **Under 1024px** the same rail and index sit in a drawer, which always shows an index.
+- Until 2026-12-20 the navigation was Sky's sidebar, where only the current group was open and the
+  others folded. Upstream OMV 8's Material sidebar has the same shape, so it went. (The lab also
+  showed Instrument's icon rail and Atlas's top tabs; neither was chosen then.)
 - **The top bar** is the solid page ground with a hairline under it, never frosted. It carries the
   product mark and the host name (plain mono text, not a chip), "Go to or do…" (the palette, `/`),
   the density switch, the pending indicator (a count badge that turns gold) and the account.
@@ -676,7 +766,7 @@ of them stale.
 
 **For a new owner (affordance)**
 
-- **Clickable looks clickable at rest**: filled or outlined buttons, underlined links in Sky, cards
+- **Clickable looks clickable at rest**: filled or outlined buttons, underlined links in Lagoon, cards
   that act have a resting depth and a hover state; the words say where each goes, with no arrow or
   chevron (style guide 10); nothing depends on hover to be found.
 - **Every action says what it does**: "Run a quick health check", "Save sharing", "Apply 1 change",
@@ -740,7 +830,9 @@ area charts, first steps, and the drive-bay picture. Navigation is one sidebar w
 current group is open. Detail pages are a summary header and section cards with "On this page".
 Pending changes are a dock at the foot of the window. Signature motions: cards settle in on a soft
 spring, rings draw, the folder tile morphs from list to page. Daily: welcoming and pleasant; the one
-a non-technical owner is most likely to open without being asked; the least dense.
+a non-technical owner is most likely to open without being asked; the least dense. (Its colours,
+the night-sky slate and the sky blue, and its sidebar were replaced on 2026-12-20: design language 3
+and 6.)
 
 ### 14.3 Atlas
 
@@ -770,6 +862,9 @@ tables and readouts as the compact density.**
   and monospaced readouts, on Sky's colours.
 - **No sky-blue top bar** (section 3.2). **Pending changes** stay in a band under the top bar
   (section 10). **Live samples** are kept for the session, in memory only (section 8, journal).
+- **2026-12-20**: the palette, the type, the icons and the navigation of this mix were replaced by
+  the design language (Graphite, Lagoon and Volt; IBM Plex; the rail + index). Sky's layout, cards
+  and headline, Atlas's map and Instrument's density stand.
 
 Why: the people this is for are home and small-office owners who mostly open it to check that all
 is well; Sky answers that in one sentence at the largest size, makes the next step a card with a
@@ -821,7 +916,8 @@ section is kept as the record of what the directions were.
 ## 16. The owner's answers (2026-11-24)
 
 1. **Direction**: the recommended mix (section 14.4).
-2. **The identity bar** goes; the sky blue stays as the brand accent (section 3.2).
+2. **The identity bar** goes; the sky blue stays as the brand accent (section 3.2). (Replaced on
+   2026-12-20: the brand is Lagoon, design language 3.3.)
 3. **Live samples** are kept for the session, in this tab's memory only, at most the last 10
    minutes, cleared by signing out or closing the tab; the reads never keep the session alive
    (journal, "The new look: the owner's four choices").

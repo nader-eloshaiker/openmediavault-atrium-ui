@@ -1,9 +1,10 @@
 /* Design tokens for the new openmediavault web UI (unofficial community plugin).
  *
  * This file is the single source of truth for colour, type, space, density, radius, elevation and
- * motion. The look is the one the owner chose on 2026-11-24: Sky as the base (night-sky slate grounds
- * with light from above, raised cards with large squircle corners, generous space), Instrument's
- * values as the compact density, both themes first-class and dark first. Why each value is what it
+ * motion. The look is "Graphite, Lagoon and Volt" (owner, 2026-12-20; docs/design/design-language.md):
+ * graphite grounds with light from above, a lagoon interaction hue, a volt lime accent, IBM Plex type,
+ * raised cards with large squircle corners and generous space; Instrument's values as the compact
+ * density, both themes first-class and dark first. Why each value is what it
  * is: docs/design/visual-foundation.md, which is normative for everything its section 0 lists, and
  * docs/design/style-guide.md for the rest. Every colour pair that must hold a contrast bar is listed
  * in tools/colour-audit.mjs (PAIRS); change a value here, then run
@@ -11,7 +12,7 @@
  *     node tools/colour-audit.mjs
  *
  * Three tiers, and components read only the semantic one:
- *   1. Primitives  - the static scales in `@theme` (--color-brand-*, --color-slate-*, ...).
+ *   1. Primitives  - the static scales in `@theme` (--color-brand-*, --color-graphite-*, ...).
  *   2. Semantic    - --theme-* roles on :root, redefined under `.dark`.
  *   3. Component   - the shadcn vocabulary (primary, muted, destructive, ...) mapped onto the
  *                    semantic tier in web/packages/css-ui-style/index.css (style guide 3.2).
@@ -36,79 +37,81 @@
 
 /* ─── Tier 1: primitives ──────────────────────────────────────────────────────────────────────── */
 @theme {
-  /* One colour scheme (foundation 3.6), in OKLCH hue. Every colour below has its place in it, and a
-     new colour takes a place in it or does not come in:
-       - the base is Sky blue, about 240: the brand, action, selection, the live trace, usage and the
-         map path are this one hue in lightness steps, and the slate neutrals
-         lean toward it (248 to 259);
-       - the colours that ask for attention sit opposite, on the base's complementary arc: warning
-         on the complement (62), critical and pending on the split complements (27 and 87). Their
-         lightness falls with hue, gold lightest, orange, red darkest, which is what keeps them
-         apart under colour-vision deficiency;
-       - OK is a quarter turn round from the base (151), on the calm side;
-       - the four chart series take the gaps between those hues (118, 195, 292, 345), so a series
-         never looks like a state;
-       - ink on a light fill is Sky's own navy, brand-950, never a new hue.
-       - the accent, Cobalt, is the base turned 18 degrees toward the screen's own blue (258), at
-         nearly twice the brand's chroma: analogous, so it belongs, and the most saturated colour on
-         a healthy screen, so the one thing to press is what the eye finds. It is "do this" and
-         nothing else (owner, 2026-11-25); Sky keeps "you can interact with this".
-     A word in a hue darkens toward red and lightens toward yellow (warning's label sits at its
-     fill's hue, pending's light words are navy), so no label goes olive or brown. */
+  /* One colour scheme (foundation 3.6), in OKLCH hue: "Graphite, Lagoon and Volt" (owner, 2026-12-20).
+     Upstream OMV 8 moved to Material 3 in OMV's own sky blue, blue-metal greys, a cobalt and a yellow:
+     the look this interface had. So the scheme moved off it: familiar (cool, technical, one
+     interaction hue on the blue-green side), noticeably different (graphite, not blue metal; lagoon,
+     not sky; an accent no NAS console uses). Every colour below has its place in it, and a new colour
+     takes a place in it or does not come in:
+       - the base is Lagoon, about 205: the brand, selection, links, checked controls, the focus ring,
+         the live trace, usage and the map path are this one hue in lightness steps, and the graphite
+         neutrals lean toward it (210) at a third of the old slate's chroma, so the greys read as
+         graphite, not as blue metal;
+       - the accent, Volt, is a lime at 124 and the lightest, most saturated colour on the screen. It
+         says "do this" and nothing else. It is only ever a fill: words and edges on it, and accent
+         words in light, are ink, so no accent word reads as OK's green or the pending gold;
+       - the colours that ask for attention keep their places on the warm arc: critical 27, warning
+         62, pending 87. Their lightness falls with hue, gold lightest, red darkest;
+       - OK stays at 151;
+       - the areas take the cool arc either side of Lagoon (170 to 258), never violet;
+       - the four chart series take the gaps (178, 258, 345) and the ladder's far end (250), so a series never looks like a
+         state or like the accent;
+       - ink on a light fill is Lagoon's own near-black, brand-950, never a new hue.
+     No violet or indigo anywhere: it is the signature of generated design (design language, 2). */
 
-  /* OMV sky blue. 400 is the stock OMV "corporate" blue, unchanged; the rest of the ramp is the
-     same hue (OKLCH ~240) stepped in lightness. It is the brand and the interaction hue: the mark,
-     links, selection and checked controls, the focus ring, the live trace and the health ring. It
-     is never the primary action: that is Cobalt's, below. */
-  --color-brand-50: #edf7fe;
-  --color-brand-100: #daeefe;
-  --color-brand-200: #b4defc;
-  --color-brand-300: #87c6f2;
-  --color-brand-400: #5dacdf;
-  --color-brand-500: #3991cb;
-  --color-brand-600: #1272ab;
-  --color-brand-700: #095a8a;
-  --color-brand-800: #074469;
-  --color-brand-900: #052e49;
-  --color-brand-950: #021d30;
+  /* Lagoon, the base: OKLCH hue 205 in eleven lightness steps (0.971 to 0.222), chroma rising to
+     0.125 at 400 and falling either side. It is the brand and the interaction hue: the mark, links,
+     selection and checked controls, the focus ring, the live trace and the health ring. It is never
+     the primary action: that is Volt's, below. */
+  --color-brand-50: #eaf9fb; /* 0.971 0.016 205 */
+  --color-brand-100: #d0f2f6; /* 0.939 0.036 205 */
+  --color-brand-200: #a0e6ee; /* 0.881 0.070 205 */
+  --color-brand-300: #5ed1de; /* 0.800 0.105 205 */
+  --color-brand-400: #0ab8c7; /* 0.715 0.125 205 */
+  --color-brand-500: #0b9ba8; /* 0.630 0.120 205 */
+  --color-brand-600: #087a84; /* 0.530 0.105 205 */
+  --color-brand-700: #026169; /* 0.449 0.090 205 */
+  --color-brand-800: #014950; /* 0.371 0.075 205 */
+  --color-brand-900: #023237; /* 0.290 0.060 205 */
+  --color-brand-950: #012023; /* 0.222 0.045 205 */
 
-  /* Cobalt, the accent: OKLCH hue 258 on the brand ramp's eleven lightness steps (0.971 to 0.222),
-     where sRGB holds the most chroma a blue can have at these lightnesses (0.20 at 500 and 600
-     against the brand's 0.12). The owner's choice of three candidates, 2026-11-25 (foundation
-     3.6). It does one job: the action this person is expected to take here. */
-  --color-cobalt-50: #f0f6fe; /* 0.971 0.012 258 */
-  --color-cobalt-100: #dfecff; /* 0.939 0.029 258 */
-  --color-cobalt-200: #c1daff; /* 0.881 0.058 258 */
-  --color-cobalt-300: #95c0ff; /* 0.800 0.101 258 */
-  --color-cobalt-400: #65a3ff; /* 0.715 0.150 258 */
-  --color-cobalt-500: #2c84ff; /* 0.630 0.201 258 */
-  --color-cobalt-600: #0065da; /* 0.530 0.196 258 */
-  --color-cobalt-700: #004faf; /* 0.449 0.167 258 */
-  --color-cobalt-800: #003b87; /* 0.371 0.139 258 */
-  --color-cobalt-900: #002860; /* 0.290 0.109 258 */
-  --color-cobalt-950: #001842; /* 0.222 0.086 258 */
+  /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
+     brightest thing on a healthy screen, with ink on it (14:1). It does one job: the action this
+     person is expected to take here. The dark steps (700 to 950) are the fill's own shadow: an edge
+     on it in light, never a word. */
+  --color-volt-50: #f6fee8; /* 0.985 0.030 124 */
+  --color-volt-100: #e9fcc9; /* 0.965 0.070 124 */
+  --color-volt-200: #daf99e; /* 0.940 0.120 124 */
+  --color-volt-300: #c3f344; /* 0.900 0.200 124 */
+  --color-volt-400: #b5e615; /* 0.860 0.210 124 */
+  --color-volt-500: #9eca0a; /* 0.780 0.200 124 */
+  --color-volt-600: #83a804; /* 0.680 0.180 124 */
+  --color-volt-700: #698703; /* 0.580 0.155 124 */
+  --color-volt-800: #506803; /* 0.480 0.130 124 */
+  --color-volt-900: #384a00; /* 0.380 0.100 124 */
+  --color-volt-950: #222e00; /* 0.280 0.075 124 */
 
-  /* Slate: the one neutral family, a night sky. OKLCH hue 246 (the light steps) to 259 (the
-     darkest), chroma 0.005 to 0.037, leaning toward the brand so greys and blues belong together.
-     Every ground, line and text tier of both themes is one step; the numbers that are skipped are
-     steps nothing uses. */
-  --color-slate-50: #f5f8fb;
-  --color-slate-100: #eef3f8;
-  --color-slate-200: #e8eef4;
-  --color-slate-300: #dbe3eb;
-  --color-slate-350: #c2cfdb; /* 0.848 0.022 246: the empty part of a meter, light */
-  --color-slate-400: #a9b6c4;
-  --color-slate-500: #8593a1;
-  --color-slate-550: #7d8b9b;
-  --color-slate-600: #6b7885;
-  --color-slate-650: #566373;
-  --color-slate-700: #485667;
-  --color-slate-750: #3b495b; /* 0.401 0.035 255: the empty part of a meter, dark */
-  --color-slate-800: #233042;
-  --color-slate-850: #1d2939;
-  --color-slate-900: #16212f;
-  --color-slate-925: #111a27;
-  --color-slate-950: #0a111c;
+  /* Graphite: the one neutral family. OKLCH hue 210, leaning toward Lagoon, at chroma 0.002 (the
+     lightest) to 0.015, a third of the blue-metal slate it replaces: grey that belongs with the
+     base, never a blue of its own. Every ground, line and text tier of both themes is one step; the
+     numbers that are skipped are steps nothing uses. */
+  --color-graphite-50: #f6f8f8;
+  --color-graphite-100: #f0f3f3;
+  --color-graphite-200: #eaeeef;
+  --color-graphite-300: #dee3e4;
+  --color-graphite-350: #c7cfd0; /* 0.848 0.009 210: the empty part of a meter, light */
+  --color-graphite-400: #aeb6b8;
+  --color-graphite-500: #8a9395;
+  --color-graphite-550: #828c8d;
+  --color-graphite-600: #70787a;
+  --color-graphite-650: #5a6465;
+  --color-graphite-700: #4d5759;
+  --color-graphite-750: #404a4c; /* 0.401 0.014 210: the empty part of a meter, dark */
+  --color-graphite-800: #273133;
+  --color-graphite-850: #202a2c;
+  --color-graphite-900: #1a2223;
+  --color-graphite-925: #131b1d;
+  --color-graphite-950: #0c1213;
 
   /* Status FILLS: theme-invariant, so a state reads as the same state in both themes. They draw
      (dots, meter segments, pill washes); they are never words. Words come from the -label members
@@ -118,22 +121,23 @@
   --color-status-critical: #d01d21;
   --color-status-unknown: #b6bfc7;
 
-  /* Pending configuration changes: gold on the split complement of the blue (OKLCH 0.87 0.155 87),
-     warmer and softer than OMV's lemon but as light, so it stays apart from the orange; inked in
-     Sky's navy (11.53:1). The owner's choice, 2026-11-24. */
+  /* Pending configuration changes: gold (OKLCH 0.87 0.155 87), warmer and softer than OMV's lemon
+     but as light, so it stays apart from the orange; inked in Lagoon's near-black. The owner's
+     choice, 2026-11-24. It and Volt are both light and warm-sided: they never share a form (pending
+     is a band or a labelled chip, the accent a button with a verb). */
   --color-pending-fill: #ffcd47;
   --color-pending-ink: var(--color-brand-950);
 
-  /* Type (foundation 4). Inter for everything, with its optical-size axis so the headline and large
-     figures take Inter Display's tighter forms; Roboto Mono for device names, paths and addresses,
-     and for live readouts in compact density. The bundled Fontsource builds name their families
-     "Inter Variable" and "Roboto Mono Variable"; the plain names follow for a locally installed copy
-     (design/preview.html). */
+  /* Type (foundation 4; design language 4). IBM Plex Sans for everything, IBM Plex Mono for device
+     names, paths and addresses, and for live readouts in compact density. Engineered grotesque
+     forms with a slab I, a tailed l and a 1 with a flag, so sda1, sdl and Il1 never blur, and a
+     dotted zero in the mono. Upstream OMV uses Inter and Roboto Mono, the pair this interface had:
+     the type is part of looking like itself. The bundled Fontsource builds name their families
+     "IBM Plex Sans Variable" and "IBM Plex Mono"; the plain names follow for a local copy. */
   --font-sans:
-    "Inter Variable", "Inter", "Roboto", "Helvetica Neue", helvetica, arial, sans-serif;
-  --font-mono:
-    "Roboto Mono Variable", "Roboto Mono", ui-monospace, "SF Mono", "Cascadia Mono", monospace;
-  --font-readout: var(--font-sans); /* live readouts and figures; Roboto Mono in compact density */
+    "IBM Plex Sans Variable", "IBM Plex Sans", "Helvetica Neue", helvetica, arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", monospace;
+  --font-readout: var(--font-sans); /* live readouts and figures; Plex Mono in compact density */
 
   /* The seven named steps. Each carries its line height, tracking and weight, so `text-title` is the
      whole style. Hero, body, caption and figure change in compact density (below). */
@@ -254,14 +258,14 @@
    radius, so where `corner-shape: squircle` is supported, controls and cards take these instead of
    --radius-md and --radius-lg. They sit outside `@theme` on purpose: on their own they would only
    draw a larger round corner, so nothing but css-ui-style's `rounded-control` and `rounded-card`
-   reads them. Sky's 12 and 20px round corners are 16 and 30px squircles (the lab, chosen by the
+   reads them. The 12 and 20px round corners are 16 and 30px squircles (the lab, chosen by the
    owner on 2026-11-24). */
 :root {
   --radius-squircle-md: 16px;
   --radius-squircle-lg: 30px;
 }
 
-/* Density, comfortable: Sky (foundation 5). css-ui-style turns these into spacing utilities: `p-card`,
+/* Density, comfortable (foundation 5). css-ui-style turns these into spacing utilities: `p-card`,
    `gap-gutter`, `py-cell-y`, `px-cell-x`, `py-row`, `h-control-sm`, `h-control`, `h-control-lg`. The
    motion distances live here because reduced motion zeroes them. */
 :root {
@@ -285,13 +289,13 @@
   --space-pair: 0.5rem; /* 8px */
   --space-group: 1rem; /* 16px */
   --space-section: 3.5rem; /* 56px */
-  --font-features: "cv11"; /* single-storey a. Tabular figures are not global: Inter's tnum also
-     widens the hyphen ("Add - ons"); numbers that align or update in place take `tabular-nums`. */
+  --font-features: normal; /* Plex's own forms. Tabular figures are not global: numbers that align or
+     update in place take `tabular-nums`. */
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
 }
 
-/* Density, compact: Instrument's values on Sky's colours. Its padding and gaps, a 13px body, dense
+/* Density, compact: Instrument's values. Its padding and gaps, a 13px body, dense
    table rows and monospaced readouts. Every name here has a default above or in `@theme`. */
 [data-density="compact"] {
   --density-card: 1rem; /* 16px */
@@ -311,7 +315,7 @@
   --text-base: 0.8125rem;
   --text-caption: 0.75rem; /* 12px */
   --text-sm: 0.75rem;
-  --text-figure: 1.625rem; /* 26px, in Roboto Mono */
+  --text-figure: 1.625rem; /* 26px, in Plex Mono */
   --text-hero: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); /* 28-40px, the display step */
   --font-readout: var(--font-mono);
 }
@@ -319,58 +323,60 @@
 /* ─── Tier 2: semantic roles, light theme ─────────────────────────────────────────────────────── */
 :root {
   /* Grounds, stepping away from the page: the page; cards and panels on it; insets, table heads and
-     hover inside a card; hover on a control, chips and tracks. Light re-derives Sky: a cool page,
-     white cards. */
-  --theme-page: var(--color-slate-100);
+     hover inside a card; hover on a control, chips and tracks. Light: a graphite page, white
+     cards. */
+  --theme-page: var(--color-graphite-100);
   --theme-surface: #ffffff;
-  --theme-muted: var(--color-slate-50);
-  --theme-muted-strong: var(--color-slate-200);
+  --theme-muted: var(--color-graphite-50);
+  --theme-muted-strong: var(--color-graphite-200);
   /* Popovers (owner, 2026-12-07: the (i) panel and the menus blended into the page): what floats
      over the page without a scrim (a popover, a menu, a select list, the command palette, a toast, a
      chart's tooltip) stands one clear step above the page, with a stronger edge than a divider and
      the floating shadow (`surface-popover`). A highlighted item inside it steps up again. In light
      the popover is white like a card, so its edge and shadow part it from a card under it. */
   --theme-popover: #ffffff;
-  --theme-popover-hover: var(--color-slate-100); /* the highlighted item of a menu or a list */
-  --theme-popover-border: var(--color-slate-350); /* the popover's edge and its arrow's */
+  --theme-popover-hover: var(--color-graphite-100); /* the highlighted item of a menu or a list */
+  --theme-popover-border: var(--color-graphite-350); /* the popover's edge and its arrow's */
   /* A row that opens something, pressed, on the page ground, where its hover is already muted-strong:
      one step deeper (foundation 7.2, "Row hover"). On a card the hover is row-hover, a clear step
      off the card (owner, 2026-12-07: a muted hover did not show), and the press row-pressed. Held
      only while pressed. */
-  --theme-row-hover: var(--color-slate-100);
-  --theme-row-pressed: var(--color-slate-300);
+  --theme-row-hover: var(--color-graphite-100);
+  --theme-row-pressed: var(--color-graphite-300);
 
   /* Text tiers */
-  --theme-foreground: var(--color-slate-925); /* body, titles, figures */
-  --theme-muted-foreground: var(--color-slate-700); /* secondary text */
-  --theme-tertiary-foreground: var(--color-slate-650); /* captions, metadata: still 4.5:1 */
-  --theme-subtle-foreground: var(--color-slate-550); /* placeholder, disabled (exempt, 1.4.3) */
+  --theme-foreground: var(--color-graphite-925); /* body, titles, figures */
+  --theme-muted-foreground: var(--color-graphite-700); /* secondary text */
+  --theme-tertiary-foreground: var(--color-graphite-650); /* captions, metadata: still 4.5:1 */
+  --theme-subtle-foreground: var(--color-graphite-550); /* placeholder, disabled (exempt, 1.4.3) */
 
   /* Structure */
-  --theme-border: var(--color-slate-300); /* dividers: decorative */
-  --theme-border-control: var(--color-slate-600); /* the edge of an input, checkbox, track: 3:1 on every ground */
+  --theme-border: var(--color-graphite-300); /* dividers: decorative */
+  --theme-border-control: var(--color-graphite-600); /* the edge of an input, checkbox, track: 3:1 on every ground */
 
-  /* Action: Cobalt, the accent, which says "do this" and nothing else (rethink 1.2; owner,
-     2026-11-25): the primary button of a view, the next step on an item that needs the person, the
+  /* Action: Volt, the accent, which says "do this" and nothing else (rethink 1.2; owner,
+     2026-11-25 and 2026-12-20): the primary button of a view, the next step on an item that needs the person, the
      current step of a flow, the first-steps progress and an empty state's create button. Never a
      status, pending, selection, a link, the focus ring, a hover, a heading or decoration; one filled
      per region. shadcn's `primary` maps here; shadcn's `accent` stays neutral.
-       action             the fill (the primary button)
+       action             the fill (the primary button): volt-300 in both themes
        action-hover       a tonal step, not alpha
-       action-foreground  words and icons on the fill
-       action-label       accent words on a ground (an outlined next step)
+       action-foreground  words and icons on the fill: ink
+       action-label       accent words on a ground (an outlined next step, the current step). In
+                          light they are ink on the volt wash: a lime word on white is unreadable
+                          and a darkened one goes olive or reads as OK's green
        action-stroke      what clears 3:1 against the ground: the edge of the primary and of the
-                          outlined next step, the progress arc. In light it is the fill itself
-       action-wash        the hover ground of the outlined next step, a tint behind accent words */
-  --theme-action: var(--color-cobalt-600);
-  --theme-action-hover: var(--color-cobalt-700);
-  --theme-action-foreground: #ffffff;
-  --theme-action-label: var(--color-cobalt-700);
-  --theme-action-stroke: var(--color-cobalt-600);
-  --theme-action-wash: color-mix(in srgb, var(--color-cobalt-600) 8%, transparent);
+                          outlined next step. In light the fill's own shadow, volt-800
+       action-wash        the ground of the outlined next step, a tint behind accent words */
+  --theme-action: var(--color-volt-300);
+  --theme-action-hover: var(--color-volt-400);
+  --theme-action-foreground: var(--color-brand-950);
+  --theme-action-label: var(--color-brand-950);
+  --theme-action-stroke: var(--color-volt-800);
+  --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 40%, transparent);
 
-  /* Interaction: Sky, which says "you can interact with this" (style guide 2.1). Links and Sky
-     words; selection (a selected row, the current navigation item and tab, a chosen segment or
+  /* Interaction: Lagoon, which says "you can interact with this" (style guide 2.1). Links and
+     Lagoon words; selection (a selected row, the current navigation item and tab, a chosen segment or
      option); checked controls; the focus ring. A state of a control, never a call to act.
        link                     links in running text, breadcrumbs, plain in-place actions
        selected                 the selected tint, behind a selected row or the current item
@@ -398,8 +404,8 @@
   --theme-trace: var(--color-brand-600);
   --theme-trace-area: color-mix(in srgb, var(--color-brand-600) 32%, transparent);
 
-  /* Pending configuration changes: the gold, inked in navy. In light, pending words are the navy on
-     the gold wash (a dark gold word would read olive or brown) and the stroke is a deep gold that
+  /* Pending configuration changes: the gold, inked in Lagoon's near-black. In light, pending words
+     are that ink on the gold wash (a dark gold word would read olive or brown) and the stroke is a deep gold that
      clears 3:1, which also edges the top bar's pill; in dark, the words are a lighter gold. */
   --theme-pending: var(--color-pending-fill);
   --theme-pending-foreground: var(--color-pending-ink);
@@ -435,12 +441,12 @@
   --theme-destructive-foreground: #ffffff;
 
   /* Charts: four categorical series in the gaps between the scheme's hues (OKLCH hue, then L C):
-     never a status hue, the brand or the pending gold. One chroma, and an even lightness ladder so
+     never a status hue, the brand, the accent or the pending gold. One chroma, and an even lightness ladder so
      they part in greyscale too. A single-series live chart draws in --theme-trace instead. */
-  --theme-series-1: #563e98; /* violet  0.44 0.14 292 */
-  --theme-series-2: #009a9a; /* teal    0.62 0.11 195 */
-  --theme-series-3: #983c75; /* magenta 0.50 0.14 345 */
-  --theme-series-4: #6f7d1a; /* moss    0.56 0.12 118 */
+  --theme-series-1: #11458c; /* blue    0.40 0.13 258 */
+  --theme-series-2: #269380; /* sea     0.60 0.10 178 */
+  --theme-series-3: #943171; /* magenta 0.48 0.15 345 */
+  --theme-series-4: #142f4b; /* ink     0.30 0.06 250: the ladder's dark end, apart from the trace */
 
   /* Areas (owner, 2026-12-07: "the site looks monotoned"; reworked 2026-12-17: "an after thought
      that was bolted onto the UI"): each area of the menu has its own hue, and the hue marks where the
@@ -449,123 +455,122 @@
      other groups stay neutral. So one hue runs from the menu into the page, and a page shows its own
      area's hue and no other. Identity, never a state, a control or a call to act, and never the only
      sign of anything.
-     One family on the app's own arc (owner, 2026-12-17: the hues must fit the theme): the cool
-     blues and violets either side of the brand's Sky, at one lightness and nearly one chroma (light
-     0.48 / 0.075 to 0.09, dark 0.80 / 0.08), clear of the accent's Cobalt by chroma and of every
-     status hue: storage teal 195, services cerulean 218, the brand 243 (the dashboard and
-     diagnostics), network indigo 278, users and account violet 302, system slate. The page's title
-     takes a deep ink of its area (light 0.36, dark 0.89, both at about 0.05 chroma), the way the scheme's words
-     are Sky's navy, so the title and its icon belong to one hue. Each ink clears 4.5:1 on the page,
+     One family on the app's own arc (owner, 2026-12-17: the hues must fit the theme; 2026-12-20:
+     no violet): the cool greens and blues either side of Lagoon, at one lightness and nearly one
+     chroma (light 0.48 / 0.075 to 0.085, dark 0.80 / 0.08), clear of every status hue and of the
+     accent: storage jade 170, services sea 188, the brand's Lagoon 205 (the dashboard and
+     diagnostics), network azure 232, users and account denim 258, system graphite. The page's title
+     takes a deep ink of its area (light 0.36, dark 0.90, at about two thirds of its chroma), the way
+     the scheme's words are Lagoon's near-black, so the title and its icon belong to one hue. Each ink clears 4.5:1 on the page,
      a card and its own wash, so a word may take it.
        area-<name>        the ink: an icon's outline, the current group's and page's words
        area-<name>-title  the page's title
        area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
        area-<name>-wash   behind the current page's row in the menu */
   --theme-area-brand: var(--color-brand-700);
-  --theme-area-storage: #176b6b; /* teal     0.48 0.075 195 */
-  --theme-area-network: #525890; /* indigo   0.48 0.09 278 */
-  --theme-area-users: #675188; /* violet   0.48 0.09 302 */
-  --theme-area-services: #15687c; /* cerulean 0.48 0.08 218 */
-  --theme-area-system: #505f71; /* slate    0.48 0.035 255 */
-  --theme-area-brand-title: #0b4163;
-  --theme-area-storage-title: #034747;
-  --theme-area-network-title: #363a5c;
-  --theme-area-users-title: #433557;
-  --theme-area-services-title: #0a4452;
-  --theme-area-system-title: #333e4d;
+  --theme-area-storage: #236c57; /* jade     0.48 0.08 170 */
+  --theme-area-network: #1e6585; /* azure    0.48 0.085 232 */
+  --theme-area-users: #3e5e8d; /* denim    0.48 0.085 258 */
+  --theme-area-services: #1a6b65; /* sea      0.48 0.075 188 */
+  --theme-area-system: #4e6166; /* graphite 0.48 0.025 215 */
+  --theme-area-brand-title: #03464c;
+  --theme-area-storage-title: #1d4639;
+  --theme-area-network-title: #1a4255;
+  --theme-area-users-title: #2b3e5a;
+  --theme-area-services-title: #194542;
+  --theme-area-system-title: #343f42;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #176b6b 18%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #525890 18%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #675188 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #15687c 18%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #505f71 18%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #176b6b 10%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #525890 10%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #675188 10%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #15687c 10%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #505f71 10%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
-     --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a slate that clears 3:1
+     --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a graphite that clears 3:1
      against the amount (WCAG 1.4.11), so the amount reads without an edge. Past a threshold the
      amount takes the status stroke (warning-stroke, critical-stroke), which clears 3:1 on the empty
      part where the status fill does not.
      --theme-usage-track: the health ring's ground between its segments (not an amount). */
   --theme-usage: var(--color-brand-600);
-  --theme-usage-empty: var(--color-slate-350);
-  --theme-usage-track: var(--color-slate-200);
+  --theme-usage-empty: var(--color-graphite-350);
+  --theme-usage-track: var(--color-graphite-200);
 
   /* Drawings and maps (foundation 9): ink from currentColor, fills and lines from these. */
-  --theme-art-surface: var(--color-slate-50); /* the body of a part: a disk, a node */
-  --theme-art-line: var(--color-slate-600); /* outlines that must read: 3:1 */
-  --theme-art-idle: var(--color-slate-550); /* a line that is there but idle, an off cable: 3:1 */
-  --theme-art-faint: var(--color-slate-300); /* secondary structure, dimmed lines (decorative) */
+  --theme-art-surface: var(--color-graphite-50); /* the body of a part: a disk, a node */
+  --theme-art-line: var(--color-graphite-600); /* outlines that must read: 3:1 */
+  --theme-art-idle: var(--color-graphite-550); /* a line that is there but idle, an off cable: 3:1 */
+  --theme-art-faint: var(--color-graphite-300); /* secondary structure, dimmed lines (decorative) */
   --theme-art-path: var(--color-brand-600); /* the lineage being traced on a map */
   /* The drive-bay chassis: a flat fill (`art-chassis-top`). The bottom step is kept for the lab's
      drawings until they are flat too; the library paints no gradient with it. */
-  --theme-art-chassis-top: var(--color-slate-50);
-  --theme-art-chassis-bottom: var(--color-slate-200);
+  --theme-art-chassis-top: var(--color-graphite-50);
+  --theme-art-chassis-bottom: var(--color-graphite-200);
   /* The one inner plane of a two-tone icon (rethink 5.2): a tinted step of the base blue behind the
      outline, which stays in currentColor. Translucent, so it sits on any ground and on the
      primary button. */
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
 
-  /* Task and log output: a piece of the night theme in both themes, a dark slate ground with the
-     slate text tiers (no green tint: green is OK's hue). */
-  --theme-terminal: #131619;
-  --theme-terminal-foreground: var(--color-slate-200);
-  --theme-terminal-muted: var(--color-slate-500);
+  /* Task and log output: a piece of the night theme in both themes, a dark graphite ground with the
+     graphite text tiers (no green tint: green is OK's hue). */
+  --theme-terminal: #111617;
+  --theme-terminal-foreground: var(--color-graphite-200);
+  --theme-terminal-muted: var(--color-graphite-500);
   /* The frame's edge: none to see in light, where the dark block stands out from the page; in dark,
      where the block is nearly the page's own ground, an edge that reads (decorative). */
-  --theme-terminal-edge: #131619;
+  --theme-terminal-edge: #111617;
 
-  /* Elevation (foundation 6), by meaning; the light theme's ink is slate, never black.
+  /* Elevation (foundation 6), by meaning; the light theme's ink is graphite, never black.
      control: something pressable, at rest. raised: cards, panels, tables, as a layered soft shadow.
      floating: dialogs, the palette, drawers, menus, popovers, toasts. */
-  --theme-shadow-control: 0 1px 2px rgb(17 26 39 / 0.07);
+  --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
   --theme-shadow-raised:
-    0 0 0 1px rgb(17 26 39 / 0.05), 0 1px 2px rgb(17 26 39 / 0.05), 0 10px 28px rgb(17 26 39 / 0.06);
-  --theme-shadow-floating: 0 0 0 1px rgb(17 26 39 / 0.06), 0 24px 56px rgb(17 26 39 / 0.18);
+    0 0 0 1px rgb(16 24 26 / 0.05), 0 1px 2px rgb(16 24 26 / 0.05), 0 10px 28px rgb(16 24 26 / 0.06);
+  --theme-shadow-floating: 0 0 0 1px rgb(16 24 26 / 0.06), 0 24px 56px rgb(16 24 26 / 0.18);
   /* The scrim under a modal dialog. Nothing is read on it, so it has no contrast pair; it only takes
      the page back so the dialog is the one thing in front. */
-  --theme-scrim: rgb(17 26 39 / 0.42);
+  --theme-scrim: rgb(16 24 26 / 0.42);
 }
 
 /* ─── Tier 2: semantic roles, dark theme (re-derived, not inverted) ───────────────────────────── */
 .dark {
-  --theme-page: var(--color-slate-950);
-  --theme-surface: var(--color-slate-925);
-  --theme-muted: var(--color-slate-900);
-  --theme-muted-strong: var(--color-slate-850);
+  --theme-page: var(--color-graphite-950);
+  --theme-surface: var(--color-graphite-925);
+  --theme-muted: var(--color-graphite-900);
+  --theme-muted-strong: var(--color-graphite-850);
   /* Popovers: two steps above a card, so a menu over a card still reads as on top. Captions on a
      highlighted item step up to muted-foreground (tertiary stays under 4.5:1 on popover-hover). */
-  --theme-popover: var(--color-slate-850);
-  --theme-popover-hover: var(--color-slate-800);
-  --theme-popover-border: var(--color-slate-700);
-  --theme-row-hover: var(--color-slate-800);
-  /* Halfway to slate-750: a row's grey line keeps 4.5:1 while pressed. */
-  --theme-row-pressed: color-mix(in srgb, var(--color-slate-800), var(--color-slate-750));
+  --theme-popover: var(--color-graphite-850);
+  --theme-popover-hover: var(--color-graphite-800);
+  --theme-popover-border: var(--color-graphite-700);
+  --theme-row-hover: var(--color-graphite-800);
+  /* Halfway to graphite-750: a row's grey line keeps 4.5:1 while pressed. */
+  --theme-row-pressed: color-mix(in srgb, var(--color-graphite-800), var(--color-graphite-750));
 
-  --theme-foreground: var(--color-slate-200);
-  --theme-muted-foreground: var(--color-slate-400);
-  --theme-tertiary-foreground: var(--color-slate-500);
-  --theme-subtle-foreground: var(--color-slate-600);
+  --theme-foreground: var(--color-graphite-200);
+  --theme-muted-foreground: var(--color-graphite-400);
+  --theme-tertiary-foreground: var(--color-graphite-500);
+  --theme-subtle-foreground: var(--color-graphite-600);
 
-  --theme-border: var(--color-slate-800);
-  --theme-border-control: var(--color-slate-550);
+  --theme-border: var(--color-graphite-800);
+  --theme-border-control: var(--color-graphite-550);
 
-  /* Cobalt keeps its light fill in dark, the same button in both themes with white words, edged in
-     the 500 step, which clears 3:1 on every dark ground where the fill alone does not and reads as
-     the dark theme's light from above. Its words take the 400 step. */
-  --theme-action: var(--color-cobalt-600);
-  --theme-action-hover: var(--color-cobalt-700);
-  --theme-action-foreground: #ffffff;
-  --theme-action-label: var(--color-cobalt-400);
-  --theme-action-stroke: var(--color-cobalt-500);
-  --theme-action-wash: color-mix(in srgb, var(--color-cobalt-500) 18%, transparent);
+  /* Volt keeps its fill in dark, the same button in both themes with ink on it. On a dark ground the
+     fill clears 3:1 by itself, so it is its own edge, and accent words may take it. */
+  --theme-action: var(--color-volt-300);
+  --theme-action-hover: var(--color-volt-200);
+  --theme-action-foreground: var(--color-brand-950);
+  --theme-action-label: var(--color-volt-300);
+  --theme-action-stroke: var(--color-volt-300);
+  --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 16%, transparent);
 
-  /* In dark, the stock OMV sky blue is the checked mark, with the navy on it. */
+  /* In dark, Lagoon's 400 step is the checked mark, with the near-black on it. */
   --theme-link: var(--color-brand-300);
   --theme-selected: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-selected-label: var(--color-brand-300);
@@ -595,51 +600,51 @@
   --theme-destructive: #f66d67;
   --theme-destructive-foreground: var(--color-brand-950);
 
-  --theme-series-1: #a58de6; /* violet  0.70 0.13 295 */
-  --theme-series-2: #70f1da; /* teal    0.88 0.12 180 */
-  --theme-series-3: #c06099; /* magenta 0.62 0.14 345 */
-  --theme-series-4: #b3c65f; /* moss    0.79 0.13 118 */
+  --theme-series-1: #74a6ef; /* blue    0.72 0.12 258 */
+  --theme-series-2: #7ef0d7; /* sea     0.88 0.11 178 */
+  --theme-series-3: #cd6ca6; /* magenta 0.66 0.14 345 */
+  --theme-series-4: #e3f0fe; /* ice     0.95 0.03 250: the ladder's light end */
 
   --theme-area-brand: var(--color-brand-300);
-  --theme-area-storage: #7dcece; /* teal     0.80 0.08 195 */
-  --theme-area-network: #b1b9f1; /* indigo   0.80 0.08 278 */
-  --theme-area-users: #c7b2e9; /* violet   0.80 0.08 302 */
-  --theme-area-services: #80cbe0; /* cerulean 0.80 0.08 218 */
-  --theme-area-system: #afbfd5; /* slate    0.80 0.035 255 */
-  --theme-area-brand-title: #bfdffa;
-  --theme-area-storage-title: #b5e6e5;
-  --theme-area-network-title: #d3d9f9;
-  --theme-area-users-title: #e1d3fa;
-  --theme-area-services-title: #b7e3f1;
-  --theme-area-system-title: #d0dcec;
+  --theme-area-storage: #88cfb6; /* jade     0.80 0.08 170 */
+  --theme-area-network: #88c7e9; /* azure    0.80 0.08 232 */
+  --theme-area-users: #9ec0f2; /* denim    0.80 0.08 258 */
+  --theme-area-services: #83cec7; /* sea      0.80 0.075 188 */
+  --theme-area-system: #acc2c8; /* graphite 0.80 0.025 215 */
+  --theme-area-brand-title: #c0e6eb;
+  --theme-area-storage-title: #c8e6da;
+  --theme-area-network-title: #c6e3f3;
+  --theme-area-users-title: #cfdff8;
+  --theme-area-services-title: #c6e6e2;
+  --theme-area-system-title: #d6e0e3;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #7dcece 22%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #b1b9f1 22%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #c7b2e9 22%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #80cbe0 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #afbfd5 22%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #88cfb6 22%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #88c7e9 22%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #9ec0f2 22%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #83cec7 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #acc2c8 22%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #7dcece 14%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #b1b9f1 14%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #c7b2e9 14%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #80cbe0 14%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #afbfd5 14%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #88cfb6 14%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #88c7e9 14%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
 
   --theme-usage: var(--color-brand-400);
-  --theme-usage-empty: var(--color-slate-750);
-  --theme-usage-track: var(--color-slate-850);
+  --theme-usage-empty: var(--color-graphite-750);
+  --theme-usage-track: var(--color-graphite-850);
 
-  --theme-art-surface: var(--color-slate-900);
-  --theme-art-line: var(--color-slate-550);
-  --theme-art-idle: var(--color-slate-600);
-  --theme-art-faint: var(--color-slate-800);
+  --theme-art-surface: var(--color-graphite-900);
+  --theme-art-line: var(--color-graphite-550);
+  --theme-art-idle: var(--color-graphite-600);
+  --theme-art-faint: var(--color-graphite-800);
   --theme-art-path: var(--color-brand-300);
-  --theme-art-chassis-top: var(--color-slate-850);
-  --theme-art-chassis-bottom: var(--color-slate-900);
+  --theme-art-chassis-top: var(--color-graphite-850);
+  --theme-art-chassis-bottom: var(--color-graphite-900);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
 
   --theme-terminal: #0b0e11;
-  --theme-terminal-edge: var(--color-slate-750);
+  --theme-terminal-edge: var(--color-graphite-750);
 
   /* Elevation in dark: a 1px inner top highlight (light from above), a faint edge and a soft long
      shadow. */

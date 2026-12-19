@@ -28,23 +28,25 @@ export const buttonClass = cva(
   {
     variants: {
       variant: {
-        // The accent, Cobalt: the one action this person is expected to take here (rethink 1.2, A1).
-        // One filled per region. Edged in `action-stroke`, which is the fill itself in light and a
-        // lighter rim in dark, where the fill alone does not clear 3:1 against the ground.
+        // The accent, Volt: the one action this person is expected to take here (rethink 1.2, A1).
+        // One filled per region, ink on the lime. Edged in `action-stroke`: the fill's own shadow in
+        // light, where the lime alone does not clear 3:1 against a light ground, and the fill itself
+        // in dark (design language 3).
         primary:
           "border-action-stroke bg-primary text-primary-foreground shadow-control hover:bg-action-hover " +
           "data-disabled:border-transparent data-disabled:bg-muted-strong data-disabled:text-subtle-foreground",
         // The accent, outlined: a next step that is not the region's one filled primary (A2: the
-        // other rows that need the person). Accent words and edge; the accent wash on hover.
+        // other rows that need the person). Accent words and edge on the accent wash; on hover it
+        // lights to the full fill, ink on the lime (design language 3).
         primaryOutline:
-          "border-action-stroke bg-transparent text-action-label hover:bg-action-wash data-popup-open:bg-action-wash " +
+          "border-action-stroke bg-action-wash text-action-label hover:bg-action hover:text-action-foreground data-popup-open:bg-action data-popup-open:text-action-foreground " +
           "data-disabled:border-input data-disabled:bg-transparent data-disabled:text-subtle-foreground",
         // A neutral control: the edge is the control token, so it clears 3:1 on every ground.
         neutral:
           "border-input bg-surface text-foreground shadow-control hover:bg-muted-strong " +
           "data-popup-open:bg-muted-strong " +
           "data-disabled:border-transparent data-disabled:bg-muted-strong data-disabled:text-subtle-foreground",
-        // An action in place: Sky words, like a link ("you can interact with this"), a neutral hover.
+        // An action in place: Lagoon words, like a link ("you can interact with this"), a neutral hover.
         // Never the accent: an action in place is not the one to press.
         ghost:
           "border-transparent bg-transparent text-link hover:bg-muted-strong data-popup-open:bg-muted-strong " +
@@ -57,9 +59,9 @@ export const buttonClass = cva(
           "border-transparent text-destructive-foreground shadow-control " +
           "bg-[linear-gradient(var(--theme-destructive),var(--theme-destructive))] bg-no-repeat bg-size-[100%_100%] bg-left rtl:bg-right duration-slow " +
           "data-disabled:border-input data-disabled:bg-size-[0%_100%] data-disabled:text-muted-foreground",
-        // On the pending band: outlined in the navy ink, the gold stays the ground (5.8). The hover
-        // inverts the pair (gold on navy, the same 11.53:1). Unavailable (while applying) the outline
-        // turns dashed and the words keep the ink: never faded, since navy at partial opacity over the
+        // On the pending band: outlined in the ink, the gold stays the ground (5.8). The hover
+        // inverts the pair (gold on ink, the same 11.53:1). Unavailable (while applying) the outline
+        // turns dashed and the words keep the ink: never faded, since the ink at partial opacity over the
         // gold is an unaudited khaki. Every state is the one audited pair.
         onPending:
           "border-pending-foreground bg-transparent text-pending-foreground hover:bg-pending-foreground hover:text-pending " +

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The shell of the new look (foundation 10 and 13) under the snippet's headers (UI-1), which enforce
-// Trusted Types: the command palette and jump keys (Base UI's Dialog and Autocomplete), the folding
-// navigation (Collapsible), the density switch (Toggle), page changes in a view transition, the
+// Trusted Types: the command palette and jump keys (Base UI's Dialog and Autocomplete), the rail and
+// its index (design language 6), the density switch (Toggle), page changes in a view transition, the
 // pending band shrinking into the pill and coming back, and the drawer at 390px. Any CSP violation,
 // console error, page error or request to another origin fails a test (support/fixtures.ts).
 import type { Page } from "@playwright/test";
@@ -23,7 +23,7 @@ async function signIn(page: Page) {
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: copy.app.navigation });
 
-test("the palette, the jump keys, the folding groups and density, by keyboard", async ({
+test("the palette, the jump keys, the rail and density, by keyboard", async ({
   page,
   rpc,
 }) => {
@@ -54,7 +54,7 @@ test("the palette, the jump keys, the folding groups and density, by keyboard", 
   await expect(
     page.getByRole("heading", { level: 1, name: copy.disks.title }),
   ).toBeFocused();
-  // The current page's group opened by itself.
+  // The index lists the current page's area by itself.
   await expect(
     navigation(page).getByRole("button", {
       name: copy.nav.groups.storage,
@@ -62,7 +62,7 @@ test("the palette, the jump keys, the folding groups and density, by keyboard", 
     }),
   ).toHaveAttribute("aria-expanded", "true");
 
-  // g then o: back to the dashboard; Storage folds again.
+  // g then o: back to the dashboard, which has no index.
   await page.keyboard.press("g");
   await page.keyboard.press("o");
   await expect(page).toHaveURL(/\/ui\/$/);
@@ -73,7 +73,7 @@ test("the palette, the jump keys, the folding groups and density, by keyboard", 
     }),
   ).toHaveAttribute("aria-expanded", "false");
 
-  // Any group opens from its name.
+  // Any area lists its pages from its tile on the rail.
   const services = navigation(page).getByRole("button", {
     name: copy.nav.groups.services,
     exact: true,
@@ -117,7 +117,7 @@ test("the pending band shrinks into the pill while scrolling, and the pill bring
   ).toBeVisible();
 });
 
-test("at 390px the navigation is a drawer, opening on the current page's group", async ({
+test("at 390px the navigation is a drawer, opening on the current page's area", async ({
   page,
   rpc,
 }) => {
@@ -133,7 +133,7 @@ test("at 390px the navigation is a drawer, opening on the current page's group",
   });
   await storage.click();
   await expect(storage).toHaveAttribute("aria-expanded", "true");
-  // The group slides open; press its page once it has (a slow machine can press mid-slide).
+  // The index slides in; press its page once it has (a slow machine can press mid-slide).
   const sharedFolders = drawer.getByRole("link", {
     name: copy.nav.items.storage["shared-folders"],
   });

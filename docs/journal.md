@@ -1521,3 +1521,19 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - **Report** is built here at `/diagnostics/report`. `System.getDiagnosticReport` enters the contract (admin, read-only, no parameters, no dirty marks, no task). It is not on the private review list. The call runs `omv-sysinfo` and answers when it ends, so the page never calls it on open: "Make the report" asks for it. Copy and "Save as file" work in the browser; the file is a blob, not the download endpoint. This replaces the 2026-11-21 note that left the report in the classic interface as a download.
 - **Performance statistics** stays in the classic interface. The dashboard and Monitoring show live charts. No change to the Content Security Policy for the RRD images.
 - **Scheduled tasks** is built here with the `Cron` methods. Run and delete use a confirmation where the administrator types the task's name.
+
+## 2026-12-20 — A design language of its own: Graphite, Lagoon and Volt (owner)
+
+**Question.** Upstream openmediavault 8 moved its stock interface to Angular Material 3 ("Upgrade Angular and migrate to Material 3 (#2359)", then "Make the dark theme neutral palettes bluer"): OMV's sky blue `#5dacdf`, blue-metal greys, an iron-grey primary, steel-blue selection, a yellow and a cobalt, Inter and Roboto Mono, Material icons and a sidebar with expandable groups. This interface used the same blue, slate neutrals, a cobalt accent, Inter and Roboto Mono and a folding sidebar, so the two now look alike. What should change?
+
+**Answer (owner).** "I don't want one to resemble the other." Change the look and feel of the navigation, its icons and the palette; the palette "familiar but noticeably different", the accent "exciting but not violet", with no signature cues of generated design, and practices from well-made, award-winning product design; and skills or agents that hold the new language. The owner left every choice to the agent's best judgement, with no questions.
+
+**Decision.**
+
+- **The language is written down** in `docs/design/design-language.md`. It wins over the visual foundation and the style guide on palette, type, icons and navigation; the `UI-*` rules win over all. Both documents now agree with it, and keep the Sky scheme of 2026-11-24 and the Cobalt accent of 2026-11-25 as history.
+- **Palette** (`design/tokens.css`): graphite neutrals (OKLCH hue 210, chroma 0.002 to 0.014, `--color-graphite-*`); Lagoon (hue 205) as the brand and interaction hue (`--color-brand-*`); Volt, a lime at hue 124, as the accent (`--color-volt-*`), only ever a fill with Lagoon's near-black ink on it, and in light never a lime word. Status hues and the pending gold are unchanged. Areas: storage jade 170, services sea 188, the brand's Lagoon 205 (dashboard, diagnostics), network azure 232, users denim 258, system graphite. Chart series: blue 258, sea 178, magenta 345, iris 290 at low chroma. No violet or indigo anywhere.
+- **Audit**: `node tools/colour-audit.mjs` gives 696 required pairs and 0 failures. `distinct` marks Volt against OK and against pending "relies on word/icon"; the form rule carries them (Volt is a button with a verb; OK an icon with its word; pending the band or a labelled chip).
+- **Type**: IBM Plex Sans (variable) and IBM Plex Mono replace Inter and Roboto Mono, bundled (UI-7).
+- **Navigation**: a rail of areas (a dark graphite front panel in both themes, a drawn icon over each name) beside an index of one area's pages, with no folding groups. A filled, inset thumb in the area's fill slides to where the reader is. Under 1024px the same rail and index sit in the drawer.
+- **Icons**: new drawings for the rail (square ends, mitred corners, one plane in the area's fill), each the thing its area looks after. lucide stays for small interface glyphs only.
+- **Agents**: the `design-language` skill (`.agents/skills/design-language/`) and the read-only `design-language-reviewer` subagent, to run before a UI merge.

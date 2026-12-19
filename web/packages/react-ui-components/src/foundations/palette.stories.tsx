@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The palette and the one colour scheme it follows (foundation 3.6): the hue wheel that shows where
 // each family sits, then every family as fill, stroke, word and wash on every ground, the inks on
-// solid fills, the accent and Sky's interaction roles, the chart series with the live trace, usage, the terminal and the
+// solid fills, the accent and Lagoon's interaction roles, the chart series with the live trace, usage, the terminal and the
 // drawings. Every colour is the shipped token; the hex values beside them are read back from the page.
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type * as React from "react";
@@ -84,22 +84,23 @@ function Scheme() {
   return (
     <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground marker:text-tertiary-foreground">
       <li>
-        The base is Sky blue, about 240: brand, links, selection, the live trace
-        and usage.
+        The base is Lagoon, about 205: brand, links, selection, the live trace
+        and usage, with graphite neutrals leaning toward it.
       </li>
       <li>
-        The accent, Cobalt, is the base turned toward the screen&apos;s own blue
-        (258) at twice its chroma: the one thing to press.
+        The accent, Volt, is a lime at 124, the lightest and most saturated
+        colour on the screen and only ever a fill with ink on it: the one thing
+        to press.
       </li>
       <li>
-        What asks for attention sits opposite: warning on the complement,
-        critical and pending on the split complements, stepping gold, orange,
-        red from light to dark.
+        What asks for attention keeps the warm arc: critical 27, warning 62,
+        pending 87, stepping gold, orange, red from light to dark.
       </li>
       <li>
-        OK is a quarter turn round; the chart series take the gaps between.
+        OK stays at 151; the chart series take the gaps (178, 258, 345) and the
+        ladder&apos;s far end (250).
       </li>
-      <li>Words on a light fill are Sky&apos;s navy.</li>
+      <li>Words on a light fill are Lagoon&apos;s near-black.</li>
     </ul>
   );
 }
@@ -165,7 +166,7 @@ function FamilyRow({ family }: { family: (typeof FAMILIES)[number] }) {
   );
 }
 
-/** The inks on solid fills: one rule, Sky's navy on every light fill. */
+/** The inks on solid fills: one rule, Lagoon's near-black on every light fill. */
 function Inks() {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -192,7 +193,7 @@ function Inks() {
 }
 
 /**
- * The accent and Sky side by side: Cobalt says "do this" (the primary, the outlined next step); Sky
+ * The accent and Lagoon side by side: Volt says "do this" (the primary, the outlined next step); Lagoon
  * says "you can interact with this" (a link, an action in place, the selected row, the checked mark, the
  * focus ring).
  */
@@ -386,7 +387,7 @@ function Sheet({ theme }: { theme: "dark" | "light" }) {
       ))}
       <SectionTitle>Inks on solid fills</SectionTitle>
       <Inks />
-      <SectionTitle>The accent, and Sky's interaction roles</SectionTitle>
+      <SectionTitle>The accent, and Lagoon's interaction roles</SectionTitle>
       <ActionAndSelection />
       <SectionTitle>Chart series and the live trace</SectionTitle>
       <SeriesAndTrace />

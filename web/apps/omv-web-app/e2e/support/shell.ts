@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The shell's folding navigation and shrinking pending band (foundation 10), for the browser tests:
-// only the current page's group of the side navigation is open, so a test opens the group of a page
-// before following its link, as a reader does; and the pending band shrinks into the top bar's pill
+// The shell's rail and index (design language 6) and shrinking pending band (foundation 10), for the
+// browser tests: the index lists the current page's area, so a test opens another area from the rail
+// before following its page's link, as a reader does; and the pending band shrinks into the top bar's pill
 // once the page has scrolled, so a test brings it back, as a reader does, before using it. Shared by
 // the mock and VM suites.
 import { expect, type Page } from "@playwright/test";
@@ -9,7 +9,7 @@ import copy from "../../src/locales/en/common.json" with { type: "json" };
 
 export type NavGroupKey = keyof typeof copy.nav.groups;
 
-/** Opens a group of the side navigation if it is folded. */
+/** Lists an area's pages in the index, from its tile on the rail, if they are not listed already. */
 export async function openNavGroup(page: Page, group: NavGroupKey) {
   const head = page
     .getByRole("navigation", { name: copy.app.navigation })
@@ -18,10 +18,10 @@ export async function openNavGroup(page: Page, group: NavGroupKey) {
     await head.click();
   }
   await expect(head).toHaveAttribute("aria-expanded", "true");
-  // The group's pages slide open; a press during the slide can miss its link on a slow machine, so
-  // wait until the group has no running animation or transition.
+  // The index arrives from the rail's side; a press during the slide can miss its link on a slow
+  // machine, so wait until the navigation has no running animation or transition.
   await head
-    .locator("xpath=ancestor::*[@data-slot='side-nav-group'][1]")
+    .locator("xpath=ancestor::*[@data-slot='rail-nav'][1]")
     .evaluate(async (group) => {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       await Promise.all(

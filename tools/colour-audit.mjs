@@ -260,8 +260,9 @@ const PAIRS = [
   ...onGrounds("theme-foreground", "text", "a pressed row's title", ["theme-row-pressed"]),
   ...onGrounds("theme-muted-foreground", "text", "a pressed row's line", ["theme-row-pressed"]),
   ["theme-tertiary-foreground", "theme-row-pressed", "deco", "a caption on a pressed row (held only while pressed)"],
-  // Action: Cobalt, the accent, "do this". Its fill alone is reported: the primary button clears
-  // 3:1 against the ground by its edge, `action-stroke`, which is the fill itself in light.
+  // Action: Volt, the accent, "do this". Its fill alone is reported: in light the primary button
+  // clears 3:1 against the ground by its edge, `action-stroke` (the fill's own shadow); in dark the
+  // fill is its own edge.
   ["theme-action-foreground", "theme-action", "text", "words on the primary button"],
   ["theme-action-foreground", "theme-action-hover", "text", "words on the primary button, hovered"],
   ["theme-action-foreground", on("theme-action", "theme-art-plane"), "ui", "an icon's outline over its plane on the primary button"],
@@ -280,7 +281,7 @@ const PAIRS = [
   // the empty part in dark, so the arc takes the label step, which does in both themes.
   ["theme-action-label", "theme-usage-empty", "ui", "the first-steps progress arc on the empty part"],
   ["theme-action-stroke", "theme-usage-empty", "deco", "the accent stroke on the empty part (not used: under 3:1 in dark)"],
-  // Interaction: Sky, "you can interact with this": links, selection, checked controls, focus.
+  // Interaction: Lagoon, "you can interact with this": links, selection, checked controls, focus.
   ...onGrounds("theme-link", "text", "a link"),
   ["theme-link", on("theme-surface", "theme-pending-wash"), "text", "a link on the pending wash"],
   ...onGrounds("theme-focus-ring", "ui", "focus ring (2.4.11 / 1.4.11)"),
@@ -293,8 +294,17 @@ const PAIRS = [
   ["theme-selected-label", on("theme-surface", "theme-selected"), "text", "label on a selected row"],
   ["theme-foreground", on("theme-surface", "theme-selected"), "text", "body text on a selected row"],
   ["theme-muted-foreground", on("theme-surface", "theme-selected"), "text", "secondary text on a selected row"],
-  ["theme-selected-label", on("theme-page", "theme-selected"), "text", "current side-navigation item"],
-  ["theme-foreground", on("theme-page", "theme-selected"), "text", "current side-navigation item, ink"],
+  ["theme-selected-label", on("theme-page", "theme-selected"), "text", "a selected item's words on the selection ground"],
+  ["theme-foreground", on("theme-page", "theme-selected"), "text", "ink on the selection ground"],
+  // The navigation's thumbs (design language 6): where the reader is wears its area's fill. In the
+  // index, on the page, the current page's words take the area's ink; on the rail, which is dark in
+  // both themes (its dark values are the ones drawn), the current area's name is the foreground and
+  // its drawing the area's ink.
+  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
+    [`theme-area-${a}-title`, on("theme-page", `theme-area-${a}-fill`), "text", `the index's current page (${a})`],
+    ["theme-foreground", on("theme-surface", `theme-area-${a}-fill`), "text", `the rail's current area, its name (${a})`],
+    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-fill`), "ui", `the rail's current area, its drawing (${a})`],
+  ]),
   ["theme-foreground", "theme-selection", "text", "selected text"],
   // The System map's row in focus (owner, 2026-12-07; 2026-12-19): the row takes no fill, each thing
   // on it that opens something a plate of the selected tint on the page, and the target the tint once
@@ -326,11 +336,11 @@ const PAIRS = [
   // light page); its words are the band's pair. The band's buttons are outlined in the ink, and stay
   // outlined (dashed, never faded) while unavailable; Apply is the inverse pair.
   ["theme-pending-foreground", "theme-pending", "ui", "a band button's outline, also unavailable"],
-  ["theme-pending", "theme-pending-foreground", "text", "Apply on the band: gold words on the navy"],
-  // The flight's mark: a gold disc ringed in navy. One of the two always carries it (the disc in dark,
+  ["theme-pending", "theme-pending-foreground", "text", "Apply on the band: gold words on the ink"],
+  // The flight's mark: a gold disc ringed in ink. One of the two always carries it (the disc in dark,
   // the ring in light); both reported.
   ["theme-pending", "theme-page", "deco", "the flight's gold disc on the page"],
-  ["theme-pending-foreground", "theme-page", "deco", "the flight's navy ring on the page"],
+  ["theme-pending-foreground", "theme-page", "deco", "the flight's ink ring on the page"],
   // A panel waiting on a pending decision (the job runner): its words on the pending wash.
   ...GROUNDS.map((g) => ["theme-foreground", on(g, "theme-pending-wash"), "text", "body text on the pending wash"]),
   ...GROUNDS.map((g) => ["theme-muted-foreground", on(g, "theme-pending-wash"), "text", "secondary text on the pending wash"]),
@@ -421,7 +431,10 @@ const DISTINCT = [
   ["theme-pending", "theme-critical"],
   ["theme-brand", "theme-unknown"],
   // The accent against every state it may sit beside (it never carries one), the pending gold and
-  // the destructive red; and against Sky, the interaction hue it must be told from.
+  // the destructive red; and against Lagoon, the interaction hue it must be told from. Volt against
+  // OK and the pending gold relies on form: the accent is a button with a verb, OK an icon and its
+  // word, pending a band or a labelled chip. In light the accent's words are ink, the pending words'
+  // ink, so that pair reads 0 and is told apart by its ground (the volt wash, the gold wash).
   ...["ok", "warning", "critical", "unknown", "pending", "destructive"].map((s) => ["theme-action", `theme-${s}`]),
   ...["ok", "warning", "critical", "unknown", "pending"].map((s) => ["theme-action-label", `theme-${s}-label`]),
   ["theme-action", "theme-brand"],
@@ -429,7 +442,6 @@ const DISTINCT = [
   ["theme-action", "theme-trace"],
   ["theme-action-stroke", "theme-focus-ring"],
   ["theme-action-label", "theme-link"],
-  // The nearest series on the wheel (violet, 292) shares the dashboard with the accent.
   ["theme-action", "theme-series-1"],
   ["theme-action-label", "theme-series-1"],
   ["theme-series-1", "theme-series-2"],
@@ -463,7 +475,7 @@ const DISTINCT = [
 ];
 const neutralSteps = (names) =>
   names
-    .filter((n) => /^color-slate-\d+$/.test(n))
+    .filter((n) => /^color-graphite-\d+$/.test(n))
     .sort((a, b) => Number(a.split("-").pop()) - Number(b.split("-").pop()));
 
 // ---------- sections -----------------------------------------------------------------------------

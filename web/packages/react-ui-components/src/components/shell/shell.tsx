@@ -11,7 +11,8 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
   notices?: React.ReactNode;
   /** The `PendingBand`: under the notices, sticking under the top bar while it is shown. */
   pending?: React.ReactNode;
-  /** The `SideNav`, shown beside the content from 1024px (the drawer takes its place below). */
+  /** The navigation (`RailNav`, or a `SideNav`), shown beside the content from 1024px (the drawer
+   * takes its place below). It sizes itself: the rail, and the index when one is shown. */
   sidebar?: React.ReactNode;
   /** The main region's id, the skip link's target. */
   mainId: string;
@@ -58,8 +59,8 @@ function Shell({
           <aside
             data-slot="shell-sidebar"
             className={cn(
-              "sticky top-15 hidden h-[calc(100dvh-3.75rem)] w-68 shrink-0 overflow-y-auto overscroll-contain lg:block",
-              "compact:top-13 compact:h-[calc(100dvh-3.25rem)] compact:w-60 [view-transition-name:shell-nav]",
+              "sticky top-15 hidden h-[calc(100dvh-3.75rem)] shrink-0 overflow-hidden py-3 ps-3 lg:block",
+              "compact:top-13 compact:h-[calc(100dvh-3.25rem)] compact:py-2 compact:ps-2 [view-transition-name:shell-nav]",
             )}
           >
             {sidebar}

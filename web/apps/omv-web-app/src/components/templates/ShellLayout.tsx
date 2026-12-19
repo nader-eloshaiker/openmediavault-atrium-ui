@@ -3,7 +3,7 @@
 // and never side by side: the skip link, the top bar (sticky, solid, with a hairline under it), the
 // unencrypted-connection notice (UI-12), the pending-changes band (5.8, administrators; it sticks
 // under the top bar and shrinks into the bar's pending pill while scrolling), then the side
-// navigation with folding groups and the content. Under 1024px the navigation is a drawer. The top bar
+// navigation (the rail of areas and the index of one area's pages) and the content. Under 1024px the navigation is a drawer. The top bar
 // carries the mark and host, "Go to or do…" (the command palette, `/` or Ctrl/Cmd+K), the density
 // switch, the pending pill, the tasks and the account. The pages' toasts (5.10) are shown here. It
 // renders nothing the moment the session is gone, so no read under it fetches again after the server
@@ -13,7 +13,6 @@ import {
   DensityToggle,
   IconButton,
   Shell,
-  SideNav,
   SideNavDrawer,
   SkipLink,
   Toaster,
@@ -123,11 +122,7 @@ function ShellFrame({
           }
           notices={<HttpNotice role={role} />}
           pending={admin ? <PendingChanges /> : null}
-          sidebar={
-            <SideNav aria-label={t("app.navigation")}>
-              <MainNav role={role} />
-            </SideNav>
-          }
+          sidebar={<MainNav role={role} label={t("app.navigation")} />}
           overlays={
             <>
               <SideNavDrawer
@@ -136,8 +131,14 @@ function ShellFrame({
                 label={t("app.navigation")}
                 closeLabel={t("app.closeNav")}
                 brand={brand("panel", () => setDrawerOpen(false))}
+                ownNav
               >
-                <MainNav role={role} onNavigate={() => setDrawerOpen(false)} />
+                <MainNav
+                  role={role}
+                  label={t("app.navigation")}
+                  alwaysIndex
+                  onNavigate={() => setDrawerOpen(false)}
+                />
               </SideNavDrawer>
               <ShellPalette
                 role={role}
