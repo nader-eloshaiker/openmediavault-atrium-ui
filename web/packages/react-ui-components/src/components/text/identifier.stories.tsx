@@ -39,6 +39,28 @@ export const IdentifiersInSentences: Story = {
   ),
 };
 
+/** In a narrow column (a phone): each identifier keeps together where it fits a line, and a long one
+ * breaks between its parts, after a colon or a slash, never at a hyphen of a serial. */
+export const LongIdentifiersInANarrowColumn: Story = {
+  render: () => (
+    <div className="flex w-64 flex-col gap-2">
+      <p>
+        Serial number <Identifier>EXAMPLE-SERIAL-0003</Identifier>
+      </p>
+      <p>
+        IPv6 <Identifier>fe80::200:5eff:fe00:5301/64</Identifier> (link-local)
+      </p>
+      <p>
+        Mounted at{" "}
+        <Identifier>
+          /srv/dev-disk-by-uuid-7d0c3a1e-5b2f-4c8e-9a61-0f3b2d4e5c6a
+        </Identifier>
+        .
+      </p>
+    </div>
+  ),
+};
+
 export const MessageFromTheServer: Story = {
   render: () => (
     <div className="flex max-w-prose flex-col gap-2">
