@@ -18,7 +18,6 @@ import {
   Breadcrumbs,
   ConfirmDialog,
   EmptyState,
-  Icon,
   JobResult,
   Page,
   PageHeader,
@@ -488,21 +487,14 @@ function Sections({
       <PageHeader
         before={<Crumbs current={name} />}
         title={
-          <div className="flex min-w-0 items-center gap-3.5">
-            <span
-              aria-hidden="true"
-              className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-            >
-              <Icon name="group" size={24} />
-            </span>
-            <PageTitle
-              documentTitle={t("group.docTitle", { group: inertBidi(name) })}
-            >
-              <bdi dir="auto" className="[overflow-wrap:anywhere]">
-                {inertBidi(name)}
-              </bdi>
-            </PageTitle>
-          </div>
+          // PageTitle draws the area's group icon, with no tile (lead decision 1).
+          <PageTitle
+            documentTitle={t("group.docTitle", { group: inertBidi(name) })}
+          >
+            <bdi dir="auto" className="[overflow-wrap:anywhere]">
+              {inertBidi(name)}
+            </bdi>
+          </PageTitle>
         }
         subtitle={
           <p dir="auto" className="[overflow-wrap:anywhere]">
