@@ -123,39 +123,36 @@ function ActionBar({
   // In the bar the buttons take the width. With a second way, each starts at its own width, so on a
   // phone Cancel goes to the next line rather than every label breaking over two.
   const grow = bar ? (second ? "flex-[1_1_auto]" : "flex-1") : undefined;
-  const buttons = (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-2",
-        bar && "col-span-full",
-      )}
+  const primary = (
+    <Button
+      data-slot="action-bar-primary"
+      variant="primary"
+      size="lg"
+      loading={pending}
+      // Never wider than its column: a long label ("Erase sdb and replace the missing disk") wraps
+      // in the rail as it does in the bar, rather than running past the column's edge.
+      className={cn("max-w-full", grow)}
+      onClick={onPrimary}
+      aria-keyshortcuts="Control+Enter Meta+Enter"
     >
-      <Button
-        data-slot="action-bar-primary"
-        variant="primary"
-        size="lg"
-        loading={pending}
-        // Never wider than its column: a long label ("Erase sdb and replace the missing disk") wraps
-        // in the rail as it does in the bar, rather than running past the column's edge.
-        className={cn("max-w-full", grow)}
-        onClick={onPrimary}
-        aria-keyshortcuts="Control+Enter Meta+Enter"
-      >
-        <span className="min-w-0">{primaryLabel}</span>
-        {shortcut ? (
-          <kbd
-            aria-hidden="true"
-            className={cn(
-              // The keys in the button's own text colour, so they meet 4.5:1 on the accent; only the
-              // keycap's edge is faded.
-              "ms-1.5 rounded-sm border border-current/45 px-1.5 font-mono text-xs font-normal",
-              bar && "max-[30rem]:hidden",
-            )}
-          >
-            {apple ? shortcut.apple : shortcut.other}
-          </kbd>
-        ) : null}
-      </Button>
+      <span className="min-w-0">{primaryLabel}</span>
+      {shortcut ? (
+        <kbd
+          aria-hidden="true"
+          className={cn(
+            // The keys in the button's own text colour, so they meet 4.5:1 on the accent; only the
+            // keycap's edge is faded.
+            "ms-1.5 shrink-0 rounded-sm border border-current/45 px-1.5 font-mono text-xs font-normal whitespace-nowrap",
+            bar && "max-[30rem]:hidden",
+          )}
+        >
+          {apple ? shortcut.apple : shortcut.other}
+        </kbd>
+      ) : null}
+    </Button>
+  );
+  const secondaryButton = (
+    <>
       {second ? (
         <Button
           data-slot="action-bar-secondary"
@@ -168,9 +165,45 @@ function ActionBar({
           <span className="min-w-0">{secondaryLabel}</span>
         </Button>
       ) : null}
-      <Button variant="ghost" size="lg" disabled={pending} onClick={onCancel}>
-        {cancelLabel}
-      </Button>
+    </>
+  );
+  const cancel = (
+    <Button
+      variant="ghost"
+      size="lg"
+      disabled={pending}
+      // On a line of its own in the rail, its word (not its padding) lines up with the buttons
+      // above: the padding and the edge taken back.
+      className={!bar && second ? "-ms-[calc(--spacing(4)+1px)]" : undefined}
+      onClick={onCancel}
+    >
+      {cancelLabel}
+    </Button>
+  );
+  // The rail (rethink 3.7), at most 25rem wide:
+  // - one act: the act and Cancel on one line; a long act's label wraps inside its button rather
+  //   than sending Cancel under it.
+  // - two ways to do it: the two side by side (wrapping if they must), and Cancel on the line under
+  //   them, its word in line with their edge.
+  // The bar keeps its own: the buttons share the width and wrap.
+  const buttons = bar ? (
+    <div className="col-span-full flex flex-wrap items-center gap-2">
+      {primary}
+      {secondaryButton}
+      {cancel}
+    </div>
+  ) : second ? (
+    <div className="flex w-full flex-col items-start gap-2">
+      <div className="flex max-w-full flex-wrap items-center gap-2">
+        {primary}
+        {secondaryButton}
+      </div>
+      {cancel}
+    </div>
+  ) : (
+    <div className="grid w-full grid-cols-[minmax(0,max-content)_auto] items-center gap-2">
+      {primary}
+      {cancel}
     </div>
   );
   return (
