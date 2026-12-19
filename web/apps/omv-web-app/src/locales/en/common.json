@@ -4259,7 +4259,8 @@
       "hold": "Purpose"
     },
     "levelLabel": "RAID level",
-    "needs": "Needs at least {{count}} disks.",
+    "needs_one": "Needs at least {{count}} disk.",
+    "needs_other": "Needs at least {{count}} disks.",
     "group": {
       "protected": "Protected",
       "unprotected": "Not protected"
@@ -5208,7 +5209,8 @@
     "raidz1HintNoSize": "It can lose 1 disk.",
     "raidz2HintNoSize": "It can lose 2 disks.",
     "raidz3HintNoSize": "It can lose 3 disks.",
-    "needs": "Needs at least {{count}} disks.",
+    "needs_one": "Needs at least {{count}} disk.",
+    "needs_other": "Needs at least {{count}} disks.",
     "stripe": "Stripe (no redundancy)",
     "stripeHintOne": "All files are lost if the disk fails. Protection cannot be added later. About {{usable}}.",
     "stripeHintMany": "All files are lost if one disk fails. Protection cannot be added later. About {{usable}}.",
@@ -5690,7 +5692,9 @@
     "oldLabel": "The disk being replaced",
     "newLabel": "New disk",
     "statement": "<device></device>, a {{size}} {{kind}}: {{model}}, serial number <serial></serial>.",
+    "statement_an": "<device></device>, an {{size}} {{kind}}: {{model}}, serial number <serial></serial>.",
     "statementNoSerial": "<device></device>, a {{size}} {{kind}}: {{model}}.",
+    "statementNoSerial_an": "<device></device>, an {{size}} {{kind}}: {{model}}.",
     "statementGone": "<device></device>, last seen as <path></path>.",
     "roleSentence": "{{role}}.",
     "primary": {

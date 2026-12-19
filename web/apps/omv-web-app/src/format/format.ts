@@ -164,3 +164,16 @@ const LOG_TIME = new Intl.DateTimeFormat(undefined, {
 /** A log entry's moment, from epoch seconds, in this computer's locale and time zone (D11). */
 export const formatEpochSeconds = (epochSeconds: number): string =>
   LOG_TIME.format(epochSeconds * 1000);
+
+/**
+ * Whether English says "an" before a figure as written by this module: "an 8.0 GiB disk", "an 11 GiB
+ * disk", "a 1.8 TiB disk". The integer part is read aloud: eight, eleven and eighteen start with a
+ * vowel sound, and so does every number whose first word is "eight" (80 to 89, 800 to 899).
+ */
+export function takesAn(figure: string): boolean {
+  const whole = /^\d+/u.exec(figure.trim())?.[0];
+  if (whole === undefined) {
+    return false;
+  }
+  return whole.startsWith("8") || whole === "11" || whole === "18";
+}

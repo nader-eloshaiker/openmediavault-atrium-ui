@@ -9,6 +9,7 @@ import {
   parseDecimal,
   percentOf,
   speedParts,
+  takesAn,
   wholePercent,
 } from "./format.ts";
 
@@ -160,5 +161,18 @@ describe("naturalCompare", () => {
       "sda10",
       "sdb",
     ]);
+  });
+});
+
+describe("takesAn", () => {
+  it("says an before eight, eleven and eighteen, and a before the rest", () => {
+    expect(takesAn("8.0 GiB")).toBe(true);
+    expect(takesAn("11 GiB")).toBe(true);
+    expect(takesAn("18.2 TiB")).toBe(true);
+    expect(takesAn("83.5 GiB")).toBe(true);
+    expect(takesAn("1.8 TiB")).toBe(false);
+    expect(takesAn("110 GiB")).toBe(false);
+    expect(takesAn("3.6 TiB")).toBe(false);
+    expect(takesAn("unknown")).toBe(false);
   });
 });
