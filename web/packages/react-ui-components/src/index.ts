@@ -158,6 +158,7 @@ export * from "./components/disk-temperatures/disk-temperatures";
 export * from "./components/disk-temperatures/disk-temperatures-model";
 export * from "./components/drive-picture/drive-picture";
 export * from "./components/drive-picture/drive-picture-model";
+// The sign-in page's picture: an opened hard disk, after the stock sign-in's photograph.
 export * from "./components/live-pair/live-pair";
 export {
   LIVE_INTERVAL_MS,
@@ -177,6 +178,7 @@ export type {
   LiveSpan,
   LiveSummary,
 } from "./components/live-pair/live-pair-model";
+export * from "./components/open-disk-picture/open-disk-picture";
 export * from "./components/segment-bar/segment-bar";
 export * from "./components/segment-bar/segment-bar-model";
 export { cn } from "./utils";

@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// An opened 3.5" hard disk seen from above at a slight angle (owner, 2026-12-19): the sign-in page's
+// picture, after the photograph of an opened disk behind openmediavault's own sign-in. Drawn, not
+// photographed: the platter with its tracks, the spindle's clamp with its ring of screws, the head arm
+// reaching across the platter from its pivot, the coil and magnet behind the pivot, the ramp the head
+// parks on, the flex cable, and the case drawn from its edges only. The disk is the hero; the case is
+// its outline and a wall.
+//
+// Inks: the mechanism in Sky (`brand`) over the platter's `art-plane`, the case and the secondary
+// parts in the picture inks (`art-line`, `art-faint`). The case's top and wall are filled with the page
+// ground, so what is behind the drawing stays behind it. JSX from constants, no string of SVG (UI-2).
+// Decorative: `aria-hidden`.
+//
+// On arrival the head arm swings in once from its park position on the ramp to its track (an event
+// plays once, foundation 7.2). The motion is css-ui-style's `src/open-disk.css`, keyed on `data-slot`
+// and `data-part`; the park angle is geometry, set through React's `style` (the CSSOM, never markup,
+// UI-1). Under reduced motion the arm is on its track from the start.
+import type * as React from "react";
+import { cn } from "../../utils";
+import {
+  ARM_LENGTH,
+  ARM_PARK_DEG,
+  ARM_REST_DEG,
+  DISK_CASE,
+  headAt,
+  matrixTransform,
+  openDiskLayout,
+  PARK_TRACK,
+  PIVOT,
+  PLATTER,
+  sectorPath,
+  WALL_DEPTH,
+} from "./open-disk-picture-model";
+
+const LAYOUT = openDiskLayout();
+const PLAN = matrixTransform(LAYOUT.matrix);
+
+/** The screws round the case's rim: the corners and the middle of each long side. */
+const CASE_SCREWS: readonly [number, number][] = [
+  [5.5, 5.5],
+  [DISK_CASE.w - 5.5, 5.5],
+  [5.5, DISK_CASE.l - 5.5],
+  [DISK_CASE.w - 5.5, DISK_CASE.l - 5.5],
+  [4.5, 104],
+  [DISK_CASE.w - 4.5, 70],
+];
+
+/** The clamp's screws, six round the spindle. */
+const CLAMP_SCREWS = Array.from({ length: 6 }, (_, i) => {
+  const t = ((i * 60 + 30) * Math.PI) / 180;
+  return [PLATTER.cx + 9.5 * Math.cos(t), PLATTER.cy + 9.5 * Math.sin(t)];
+});
+
+/** The ramp the head parks on, just off the platter's rim, along the radius. */
+const PARK = headAt(PARK_TRACK);
+const RAMP_DEG =
+  (Math.atan2(PARK.y - PLATTER.cy, PARK.x - PLATTER.cx) * 180) / Math.PI;
+
+/** The coil swings over the magnet: the magnet spans the coil's whole sweep. */
+const COIL_REACH = 17;
+const COIL_HALF_DEG = 32;
+const MAGNET = sectorPath(
+  7.5,
+  COIL_REACH + 3,
+  ARM_REST_DEG + 180 + ARM_PARK_DEG - COIL_HALF_DEG - 6,
+  ARM_REST_DEG + 180 + COIL_HALF_DEG + 6,
+);
+
+/** The coil's fan behind the pivot and its window, in the arm's own frame (the arm along +x). */
+function fan(inner: number, outer: number, halfDeg: number): string {
+  const t = (halfDeg * Math.PI) / 180;
+  const at = (r: number, side: number) =>
+    `${(-r * Math.cos(t)).toFixed(2)} ${(side * r * Math.sin(t)).toFixed(2)}`;
+  const ri = String(inner);
+  const ro = String(outer);
+  return `M${at(inner, -1)} L${at(outer, -1)} A${ro} ${ro} 0 0 0 ${at(outer, 1)} L${at(inner, 1)} A${ri} ${ri} 0 0 1 ${at(inner, -1)} Z`;
+}
+const COIL = fan(6.5, COIL_REACH, COIL_HALF_DEG);
+const COIL_WINDOW = fan(9.5, COIL_REACH - 3.5, COIL_HALF_DEG - 12);
+
+/** The arm, from the pivot to the head, tapering, with its slot and the slider at its end. */
+const HEAD = ARM_LENGTH;
+const ARM_BODY = `M5 -5.6 L${String(HEAD - 14)} -2.4 Q${String(HEAD - 11)} 0 ${String(HEAD - 14)} 2.4 L5 5.6 Z`;
+const ARM_SLOT = `M15 -1.9 L${String(HEAD - 26)} -1 A1 1 0 0 1 ${String(HEAD - 26)} 1 L15 1.9 A1.9 1.9 0 0 1 15 -1.9 Z`;
+const SUSPENSION = `M${String(HEAD - 13)} -1.3 L${String(HEAD - 1.5)} -0.7 M${String(HEAD - 13)} 1.3 L${String(HEAD - 1.5)} 0.7`;
+
+type OpenDiskPictureProps = Omit<React.ComponentProps<"svg">, "children">;
+
+/** The opened hard disk. Decorative; give it its column's width through `className`. */
+function OpenDiskPicture({ className, ...props }: OpenDiskPictureProps) {
+  const { width, height, wallEdges } = LAYOUT;
+  return (
+    <svg
+      aria-hidden="true"
+      data-slot="open-disk-picture"
+      viewBox={`0 0 ${width.toFixed(2)} ${height.toFixed(2)}`}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      className={cn("block h-auto w-full", className)}
+      {...props}
+    >
+      {/* The wall: the case's outline again, lower, and the two lines where its sides turn away. */}
+      <g transform={`translate(0 ${String(WALL_DEPTH)})`}>
+        <g transform={PLAN}>
+          <rect
+            data-part="wall"
+            width={DISK_CASE.w}
+            height={DISK_CASE.l}
+            rx={DISK_CASE.r}
+            className="fill-page stroke-art-line"
+          />
+        </g>
+      </g>
+      {wallEdges.map(([top, bottom]) => (
+        <line
+          key={`${top.x.toFixed(2)}`}
+          data-part="wall-edge"
+          x1={top.x}
+          y1={top.y}
+          x2={bottom.x}
+          y2={bottom.y}
+          className="stroke-art-line"
+        />
+      ))}
+      <g transform={PLAN}>
+        {/* The case's top and the lip inside it. */}
+        <rect
+          data-part="case"
+          width={DISK_CASE.w}
+          height={DISK_CASE.l}
+          rx={DISK_CASE.r}
+          className="fill-page stroke-art-line"
+        />
+        <rect
+          data-part="lip"
+          x={2.5}
+          y={2.5}
+          width={DISK_CASE.w - 5}
+          height={DISK_CASE.l - 5}
+          rx={DISK_CASE.r - 2.5}
+          strokeWidth={1}
+          className="stroke-art-faint"
+        />
+        {CASE_SCREWS.map(([x, y]) => (
+          <circle
+            key={`${String(x)} ${String(y)}`}
+            data-part="case-screw"
+            cx={x}
+            cy={y}
+            r={1.6}
+            strokeWidth={1}
+            className="stroke-art-line"
+          />
+        ))}
+
+        {/* The flex cable from the actuator to its connector at the end of the case. */}
+        <path
+          data-part="cable"
+          d={`M${String(PIVOT.x - 4)} ${String(PIVOT.y + 8)} C${String(PIVOT.x - 10)} ${String(PIVOT.y + 22)} 52 ${String(PIVOT.y + 8)} 44 ${String(DISK_CASE.l - 12)}`}
+          strokeWidth={4}
+          className="stroke-art-faint"
+        />
+        <rect
+          data-part="connector"
+          x={34}
+          y={DISK_CASE.l - 13}
+          width={20}
+          height={6}
+          rx={1.5}
+          className="fill-page stroke-art-line"
+        />
+
+        {/* The magnet the coil swings over. */}
+        <path
+          data-part="magnet"
+          d={MAGNET}
+          strokeWidth={1}
+          className="stroke-art-line"
+        />
+
+        {/* The platter, its tracks, and the spindle's clamp with its screws. */}
+        <circle
+          data-part="platter"
+          cx={PLATTER.cx}
+          cy={PLATTER.cy}
+          r={PLATTER.r}
+          strokeWidth={2}
+          className="fill-art-plane stroke-brand"
+        />
+        {[40, 33, 26, 20].map((r) => (
+          <circle
+            key={r}
+            data-part="track"
+            cx={PLATTER.cx}
+            cy={PLATTER.cy}
+            r={r}
+            strokeWidth={1}
+            className="stroke-art-faint"
+          />
+        ))}
+        <circle
+          data-part="clamp"
+          cx={PLATTER.cx}
+          cy={PLATTER.cy}
+          r={14}
+          className="fill-page stroke-brand"
+        />
+        {CLAMP_SCREWS.map(([x = 0, y = 0]) => (
+          <circle
+            key={`${x.toFixed(2)} ${y.toFixed(2)}`}
+            data-part="clamp-screw"
+            cx={x}
+            cy={y}
+            r={1.5}
+            strokeWidth={1.25}
+            className="stroke-brand"
+          />
+        ))}
+        <circle
+          data-part="spindle"
+          cx={PLATTER.cx}
+          cy={PLATTER.cy}
+          r={4}
+          className="stroke-brand"
+        />
+        <circle
+          cx={PLATTER.cx}
+          cy={PLATTER.cy}
+          r={1.2}
+          className="fill-brand"
+        />
+
+        {/* The ramp the head parks on, at the rim. */}
+        <g
+          transform={`translate(${PARK.x.toFixed(2)} ${PARK.y.toFixed(2)}) rotate(${RAMP_DEG.toFixed(2)})`}
+        >
+          <rect
+            data-part="ramp"
+            x={-3}
+            y={-4}
+            width={8}
+            height={8}
+            rx={1.5}
+            className="fill-page stroke-art-line"
+          />
+        </g>
+
+        {/* The arm about its pivot: it swings in from the ramp on arrival (open-disk.css). */}
+        <g transform={`translate(${String(PIVOT.x)} ${String(PIVOT.y)})`}>
+          <g
+            data-part="arm"
+            style={
+              {
+                "--open-disk-park": `${ARM_PARK_DEG.toFixed(2)}deg`,
+              } as React.CSSProperties
+            }
+          >
+            <g transform={`rotate(${ARM_REST_DEG.toFixed(2)})`}>
+              <path d={COIL} className="fill-page stroke-brand" />
+              <path d={COIL_WINDOW} strokeWidth={1} className="stroke-brand" />
+              <path d={ARM_BODY} className="fill-page stroke-brand" />
+              <path d={ARM_SLOT} strokeWidth={1} className="stroke-brand" />
+              <path
+                d={SUSPENSION}
+                strokeWidth={1.25}
+                className="stroke-brand"
+              />
+              <rect
+                data-part="head"
+                x={HEAD - 2.5}
+                y={-2}
+                width={5}
+                height={4}
+                rx={1}
+                className="fill-brand stroke-brand"
+              />
+              <circle r={6.5} className="fill-page stroke-brand" />
+              <circle r={2.5} strokeWidth={1.25} className="stroke-brand" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+export { OpenDiskPicture };
+export type { OpenDiskPictureProps };

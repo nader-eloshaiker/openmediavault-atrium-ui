@@ -26,6 +26,8 @@
 /* The drawing of the NAS's front: its first-visit assembly and a check's result arriving. */
 @import "./src/nas-front.css";
 @import "./src/drive-motion.css";
+/* The opened hard disk on the sign-in page: its arm swinging in once on arrival. */
+@import "./src/open-disk.css";
 /* A page's picture at work: packets along the cable, the port lights (foundation 7.2). */
 @import "./src/flow-picture.css";
 /* A copy job at work: files travel along its line only while it runs (foundation 7.2). */
