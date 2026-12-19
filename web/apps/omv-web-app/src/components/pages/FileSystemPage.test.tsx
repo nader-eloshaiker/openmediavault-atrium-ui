@@ -400,7 +400,9 @@ describe("what uses it, and unmounting it (5)", () => {
     );
     expect(within(end).queryByRole("button")).toBeNull();
     expect(
-      screen.getByRole("heading", { level: 1 }).closest("[data-slot=page-header]"),
+      screen
+        .getByRole("heading", { level: 1 })
+        .closest("[data-slot=page-header]"),
     ).toHaveTextContent("Not applied");
   });
 
@@ -465,7 +467,9 @@ describe("the warning level and tags (2.6)", () => {
     // monit is pending and this session saved this file system's settings: the page's mark.
     await waitFor(() =>
       expect(
-        screen.getByRole("heading", { level: 1 }).closest("[data-slot=page-header]"),
+        screen
+          .getByRole("heading", { level: 1 })
+          .closest("[data-slot=page-header]"),
       ).toHaveTextContent("Not applied"),
     );
   });
