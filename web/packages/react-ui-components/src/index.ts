@@ -40,6 +40,11 @@ export * from "./components/empty-state/empty-state";
 export * from "./components/explain/explain";
 export * from "./components/external-link/external-link";
 export * from "./components/fact-list/fact-list";
+export {
+  fieldWidthFor,
+  selectWidthFor,
+  textWidthInCh,
+} from "./components/field/control-class";
 export * from "./components/field/field";
 export * from "./components/firewall-lanes/firewall-lanes";
 export * from "./components/firewall-rule-list/firewall-rule-list";
@@ -111,6 +116,7 @@ export * from "./components/schedule-field/schedule-field";
 export * from "./components/schedule-field/schedule-value";
 export * from "./components/search-field/search-field";
 export * from "./components/secret-field/secret-field";
+export * from "./components/segmented-choice/segment-thumb";
 export * from "./components/segmented-choice/segmented-choice";
 export * from "./components/select/select";
 export * from "./components/shell/shell";
