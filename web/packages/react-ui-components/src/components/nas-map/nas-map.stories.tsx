@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
-import { expect, fireEvent, within } from "storybook/test";
+import { expect, fireEvent, waitFor, within } from "storybook/test";
 import { StoryMeter } from "../../fixtures/nas-dashboard";
 import {
   baseNas,
@@ -100,11 +100,15 @@ export const RowInFocus: Story = {
       name: "Your storage, a row each",
     });
     const row = within(list as HTMLElement).getAllByRole("listitem")[0];
-    fireEvent.pointerEnter(row as HTMLElement);
-    await expect(row).toHaveAttribute("data-focus", "in");
-    await expect(
-      (row as HTMLElement).querySelector('[data-slot="nas-map-storage"]'),
-    ).toHaveAttribute("data-target", "");
+    // React makes its pointer-enter from the browser's pointerover, as a real pointer sends it.
+    fireEvent.pointerOver(row as HTMLElement);
+    // The focus is a React update: under reduced motion it lands after the event returns.
+    await waitFor(async () => {
+      await expect(row).toHaveAttribute("data-focus", "in");
+      await expect(
+        (row as HTMLElement).querySelector('[data-slot="nas-map-storage"]'),
+      ).toHaveAttribute("data-target", "");
+    });
   },
 };
 

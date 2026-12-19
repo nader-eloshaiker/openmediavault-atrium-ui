@@ -919,7 +919,7 @@ function FoldersCell({
 const rowClass =
   "group/row relative col-span-full grid grid-cols-subgrid items-center min-h-18 py-2.5 border-t border-border " +
   "transition-[background-color,opacity,filter] duration-base ease-standard data-[trace=lit]:bg-selected " +
-  "data-[focus]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] data-[focus=out]:opacity-55 data-[focus=out]:saturate-25 " +
+  "data-[focus]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] data-[focus=out]:opacity-70 data-[focus=out]:saturate-25 " +
   "data-[opens]:cursor-pointer compact:min-h-0 compact:py-1 " +
   "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7 @max-[37.5rem]/nasmap:pe-3";
 const cellClass =
