@@ -581,7 +581,7 @@ function Interface({
       {kind === "ethernet" ? (
         <section
           aria-labelledby={findId}
-          className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-border pt-group"
+          className="flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-border pt-group"
         >
           <RowIcon>
             <Lightbulb />
@@ -630,7 +630,7 @@ function Interface({
         stored.read.state === "failed" ? (
         <Card
           render={<section aria-labelledby={removeId} />}
-          className="flex flex-col gap-group p-4"
+          className="flex max-w-3xl flex-col gap-group p-4"
         >
           <h2 id={removeId} className="text-section text-foreground">
             {t("ifaceDelete.section")}

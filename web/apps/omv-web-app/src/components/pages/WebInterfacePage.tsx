@@ -88,7 +88,10 @@ import {
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -129,7 +132,7 @@ function WebInterface() {
     );
   } else if (stored === undefined) {
     body = (
-      <div aria-busy="true" className="flex max-w-4xl flex-col gap-5">
+      <div aria-busy="true" className="flex max-w-3xl flex-col gap-5">
         <p role="status" className="sr-only">
           {t("system.web.loading")}
         </p>
@@ -595,7 +598,7 @@ function WebForm({
         }}
       >
         <LeaveGuard when={count > 0 && !busy} />
-        <div className="flex max-w-4xl flex-col">
+        <div className={SETTING_FORM}>
           <ServiceSettingRow
             label={t("system.web.port")}
             about={t("system.web.portAbout")}

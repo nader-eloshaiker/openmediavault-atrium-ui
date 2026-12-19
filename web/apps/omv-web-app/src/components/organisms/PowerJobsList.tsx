@@ -50,7 +50,7 @@ export function PowerJobsList({
 }) {
   const { t } = useTranslation();
   return (
-    <List aria-label={t("system.power.jobs.heading")} className="max-w-4xl">
+    <List aria-label={t("system.power.jobs.heading")} className="max-w-3xl">
       {rows.map((stored) => {
         const changed = draft.changed[stored.uuid];
         const deleted = draft.deleted.includes(stored.uuid);

@@ -78,7 +78,10 @@ import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
 import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 import { SshWayCard } from "../molecules/SshWayCard.tsx";
@@ -429,7 +432,7 @@ function SshView({
       </PageSection>
 
       <PageSection heading={t("ssh.settings.title")}>
-        <div className="flex max-w-3xl flex-col">
+        <div className={SETTING_FORM}>
           <ServiceSettingRow
             label={t("ssh.settings.root")}
             about={t("ssh.settings.rootAbout")}

@@ -528,7 +528,6 @@ function CronForm({
         <LeaveGuard when={count > 0 && !leaving} />
         <div className="flex max-w-4xl flex-col">
           <ServiceSettingRow
-            column
             label={t("system.cron.form.enable")}
             about={t("system.cron.form.enableAbout")}
             labelFor={enableId}
@@ -553,7 +552,6 @@ function CronForm({
             frequencyId={frequencyId}
           />
           <ServiceSettingRow
-            column
             label={t("system.cron.form.user")}
             about={t("system.cron.form.userAbout")}
             warning={root ? t("system.cron.form.rootWarn") : undefined}
@@ -595,7 +593,6 @@ function CronForm({
             )}
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.cron.form.command")}
             about={t("system.cron.form.commandAbout")}
           >
@@ -625,7 +622,6 @@ function CronForm({
             </Field>
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.cron.form.mail")}
             about={t("system.cron.form.mailAbout")}
             labelFor={mailId}
@@ -638,7 +634,6 @@ function CronForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.cron.form.tags")}
             about={t("system.cron.form.tagsAbout")}
           >

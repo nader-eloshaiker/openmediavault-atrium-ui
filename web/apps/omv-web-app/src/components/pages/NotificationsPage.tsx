@@ -99,7 +99,10 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -167,7 +170,7 @@ function Notifications() {
   } else if (stored === undefined) {
     body = (
       <PageSection>
-        <div aria-busy="true" className="flex max-w-4xl flex-col gap-5">
+        <div aria-busy="true" className="flex max-w-3xl flex-col gap-5">
           <p role="status" className="sr-only">
             {t("system.notifications.loading")}
           </p>
@@ -817,9 +820,8 @@ function NotificationsForm({
     >
       <LeaveGuard when={count > 0} />
       <PageSection>
-        <div className="flex max-w-3xl flex-col">
+        <div className={SETTING_FORM}>
           <ServiceSettingRow
-            column
             label={t("system.notifications.enable")}
             about={t("system.notifications.enableAbout")}
             labelFor={ids.enable}
@@ -835,7 +837,6 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.server")}
             about={t("system.notifications.serverAbout")}
           >
@@ -852,7 +853,6 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.port")}
             about={t("system.notifications.portAbout")}
           >
@@ -877,7 +877,6 @@ function NotificationsForm({
             </Field>
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.tls")}
             about={t("system.notifications.tlsAbout")}
           >
@@ -911,7 +910,6 @@ function NotificationsForm({
             </Select>
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.auth")}
             about={t("system.notifications.authAbout")}
             labelFor={ids.authenable}
@@ -927,10 +925,7 @@ function NotificationsForm({
           </ServiceSettingRow>
           {values.authenable ? (
             <>
-              <ServiceSettingRow
-                column
-                label={t("system.notifications.username")}
-              >
+              <ServiceSettingRow label={t("system.notifications.username")}>
                 <RowText
                   id={ids.username}
                   label={t("system.notifications.username")}
@@ -941,10 +936,7 @@ function NotificationsForm({
                   onBlur={() => touch("username")}
                 />
               </ServiceSettingRow>
-              <ServiceSettingRow
-                column
-                label={t("system.notifications.password")}
-              >
+              <ServiceSettingRow label={t("system.notifications.password")}>
                 <PasswordState
                   stored={stored.password === true}
                   newPassword={values.newPassword}
@@ -955,7 +947,6 @@ function NotificationsForm({
             </>
           ) : null}
           <ServiceSettingRow
-            column
             label={t("system.notifications.sender")}
             about={t("system.notifications.senderAbout")}
           >
@@ -972,7 +963,6 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.to")}
             about={t("system.notifications.toAbout")}
           >
@@ -989,7 +979,6 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
-            column
             label={t("system.notifications.also")}
             about={t("system.notifications.alsoAbout")}
           >
@@ -1043,7 +1032,8 @@ function NotificationsForm({
             }
             // The groups stand side by side from a tablet's width, so the page reads across rather than
             // down one narrow column; a phone stacks them.
-            className="max-w-5xl sm:[&>[data-slot=checkbox-list]]:grid sm:[&>[data-slot=checkbox-list]]:grid-cols-2 sm:[&>[data-slot=checkbox-list]]:items-start sm:[&>[data-slot=checkbox-list]]:gap-x-10 sm:[&>[data-slot=checkbox-list]]:gap-y-6 lg:[&>[data-slot=checkbox-list]]:grid-cols-3 sm:[&>[data-slot=checkbox-list]>*]:mt-0"
+            columns
+            className="max-w-5xl"
           >
             {groups.map((group) => (
               <CheckboxOptionGroup key={group.type} label={group.type}>

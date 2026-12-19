@@ -41,7 +41,9 @@ function StatementRow({
           {icon}
         </span>
       ) : null}
-      <span className="min-w-48 flex-1 [overflow-wrap:anywhere]">
+      {/* The words grow only as far as they reach, so "Change" stands beside them, not at the far
+          end of a wide row. */}
+      <span className="max-w-fit min-w-48 flex-1 [overflow-wrap:anywhere]">
         {children}
       </span>
       {action ? (

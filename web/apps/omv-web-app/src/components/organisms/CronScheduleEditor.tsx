@@ -122,7 +122,6 @@ export function CronScheduleEditor({
       <ServiceSettingRow
         label={t("system.cron.form.frequency")}
         about={t("system.cron.form.frequencyAbout")}
-        column
       >
         <Select
           items={items}

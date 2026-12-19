@@ -99,7 +99,10 @@ import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
 import { ServiceGoLine } from "../molecules/ServiceGoLine.tsx";
 import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
 import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 import { ServiceHeader } from "../organisms/ServiceHeader.tsx";
@@ -482,7 +485,7 @@ function SmbView({
           ) : null
         }
       >
-        <div className="flex max-w-3xl flex-col">
+        <div className={SETTING_FORM}>
           <ServiceSettingRow
             label={t("smb.settings.workgroup")}
             about={t("smb.settings.workgroupAbout")}

@@ -172,6 +172,28 @@ export const WithSelectAll: Story = {
   ),
 };
 
+/** Many short options: the sections side by side, two from 640px and three from 1024px. */
+export const Columns: Story = {
+  render: () => {
+    const groups = [
+      { label: "System", options: ["Authentication", "Update management"] },
+      { label: "General", options: ["Miscellaneous"] },
+      { label: "Storage", options: ["S.M.A.R.T.", "File systems"] },
+    ];
+    return (
+      <CheckboxListField legend="Events" columns>
+        {groups.map((group) => (
+          <CheckboxOptionGroup key={group.label} label={group.label}>
+            {group.options.map((option) => (
+              <CheckboxField key={option} label={option} />
+            ))}
+          </CheckboxOptionGroup>
+        ))}
+      </CheckboxListField>
+    );
+  },
+};
+
 /** Too few chosen: the error in words with its mark, under the count line. */
 export const Invalid: Story = {
   render: () => (

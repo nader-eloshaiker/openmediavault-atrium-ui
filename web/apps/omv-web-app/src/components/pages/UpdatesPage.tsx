@@ -85,7 +85,10 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
 import { UpdatesList } from "../organisms/UpdatesList.tsx";
@@ -251,7 +254,7 @@ function Updates() {
             {t("system.updates.loadFailed")}
           </ReadFailed>
         ) : (
-          <div aria-busy="true" className="flex max-w-4xl flex-col gap-5">
+          <div aria-busy="true" className="flex max-w-3xl flex-col gap-5">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
@@ -690,7 +693,7 @@ function UpdatesSettingsForm({
       }}
     >
       <LeaveGuard when={count > 0} />
-      <div className="flex max-w-4xl flex-col">
+      <div className={SETTING_FORM}>
         <ServiceSettingRow
           label={t("system.updates.settings.unattended")}
           about={t("system.updates.settings.unattendedAbout")}

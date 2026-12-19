@@ -61,7 +61,10 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { JobSideView, SlotText } from "../molecules/JobDirection.tsx";
 import { JobPicture } from "../molecules/JobPicture.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { AddJobRun } from "./AddJobRun.tsx";
 import { JobOnlyThereQuestion } from "./JobOnlyThereQuestion.tsx";
 import { JobSideQuestion } from "./JobSideQuestion.tsx";
@@ -432,7 +435,7 @@ export function AddJobDecisions({
             open={more || noteRefused}
             onOpenChange={setMore}
           >
-            <div className="flex max-w-3xl flex-col">
+            <div className={SETTING_FORM}>
               <ServiceSettingRow
                 label={t("addJob.email")}
                 about={t("addJob.emailAbout")}
