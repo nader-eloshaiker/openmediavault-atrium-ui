@@ -55,6 +55,13 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
   expect(rpc.calls).toContain("Session.login");
   expect(rpc.calls).toContain("Session.logout");
+
+  // On a phone, with the notice that says so, the whole form is still in view.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText(copy.signIn.signedOutNotice)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: copy.signIn.submit }),
+  ).toBeInViewport({ ratio: 1 });
 });
 
 test("signed out, a page asked for opens after sign-in; an unknown one opens the dashboard (UI-3)", async ({
@@ -232,4 +239,92 @@ test("every reply under /ui/ carries the snippet's headers", async ({
   const redirect = await request.get("/ui", { maxRedirects: 0 });
   expect(redirect.status()).toBe(301);
   expect(redirect.headers().location).toBe("/ui/");
+});
+
+test("on arrival the head arm swings in from its ramp once, and nothing loops", async ({
+  page,
+  rpc,
+}) => {
+  await page.goto("/ui/");
+  await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+  const runs = await page
+    .locator("[data-slot=open-disk-picture]")
+    .evaluate((svg) =>
+      svg
+        .getAnimations({ subtree: true })
+        .map((a) => a.effect?.getComputedTiming().iterations),
+    );
+  expect(runs).toEqual([1]);
+  expect(rpc.calls).not.toContain("Session.login");
+});
+
+test.describe("the rain behind the sign-in, after the stock sign-in's", () => {
+  // The page's clock is the test's: 30 seconds pass at once, and the rain's steps run as they would.
+  const rain = (page: Page) => page.locator("canvas[data-slot=sign-in-rain]");
+
+  for (const theme of ["light", "dark"] as const) {
+    test.describe(`${theme} theme`, () => {
+      test.use({ theme });
+
+      test(`after 30 seconds with no input it falls; any input clears it (${theme})`, async ({
+        page,
+        rpc,
+      }) => {
+        await page.clock.install();
+        await page.goto("/ui/");
+        await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+        await expect(rain(page)).not.toHaveAttribute("data-raining");
+
+        await page.clock.runFor(29_000);
+        await expect(rain(page)).not.toHaveAttribute("data-raining");
+        await page.clock.runFor(2_000);
+        await expect(rain(page)).toHaveAttribute("data-raining");
+
+        const shots = process.env.A11Y_SHOTS ?? "";
+        if (shots !== "") {
+          // The arm's arrival is the page's own animation, not the test's clock: let it land.
+          await page.evaluate(() =>
+            Promise.all(document.getAnimations().map((a) => a.finished)),
+          );
+          for (const width of [390, 1280]) {
+            await page.setViewportSize({
+              width,
+              height: width === 390 ? 844 : 900,
+            });
+            // A new size starts the rain over: let it fill in.
+            await page.clock.runFor(8_000);
+            await page.screenshot({
+              path: join(shots, `sign-in-rain-${theme}-${String(width)}.png`),
+            });
+          }
+        }
+
+        // Typing is input: the rain clears and the wait starts over.
+        await page.getByLabel(copy.signIn.username).fill("example-admin");
+        await expect(rain(page)).not.toHaveAttribute("data-raining");
+        await page.clock.runFor(20_000);
+        await expect(rain(page)).not.toHaveAttribute("data-raining");
+        await page.mouse.move(40, 400);
+        await page.clock.runFor(20_000);
+        await expect(rain(page)).not.toHaveAttribute("data-raining");
+        await page.clock.runFor(11_000);
+        await expect(rain(page)).toHaveAttribute("data-raining");
+        // Waiting sends nothing: no sign-in, no keep-alive (UI-14).
+        expect(rpc.calls).not.toContain("Session.login");
+      });
+    });
+  }
+
+  test.describe("under reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("it never falls", async ({ page, rpc }) => {
+      await page.clock.install();
+      await page.goto("/ui/");
+      await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+      await page.clock.runFor(60_000);
+      await expect(rain(page)).not.toHaveAttribute("data-raining");
+      expect(rpc.calls).not.toContain("Session.login");
+    });
+  });
 });
