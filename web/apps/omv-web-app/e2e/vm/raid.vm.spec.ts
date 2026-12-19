@@ -469,7 +469,7 @@ test.describe("RAID on the VM", () => {
 
     // Take the spare out (plain: nothing is lost), and apply.
     await disks
-      .getByRole("button", { name: `Take ${d2} out of RAID ${md}` })
+      .getByRole("button", { name: `Take out ${d2} from RAID ${md}` })
       .click();
     let dialog = page.getByRole("alertdialog");
     await dialog
@@ -485,7 +485,7 @@ test.describe("RAID on the VM", () => {
     // 7. Take a working disk out (typed): the mirror is short of a disk.
     await arrayPage(page, md);
     await disks
-      .getByRole("button", { name: `Take ${d0} out of RAID ${md}` })
+      .getByRole("button", { name: `Take out ${d0} from RAID ${md}` })
       .click();
     dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("It cannot lose another disk.");

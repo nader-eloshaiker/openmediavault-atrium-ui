@@ -521,7 +521,7 @@ function Snapshots({
                           <Button
                             variant="neutral"
                             size="sm"
-                            aria-label={`Roll ${full} back to snapshot ${s.name}`}
+                            aria-label={`Roll back ${full} to snapshot ${s.name}`}
                             onClick={onRollback}
                           >
                             Roll back…

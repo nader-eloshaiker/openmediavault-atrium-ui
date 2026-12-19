@@ -621,7 +621,7 @@ test.describe("ZFS journeys on the VM", () => {
     });
     await expect(snaps.getByRole("row")).toHaveCount(3, { timeout: 30_000 });
     await snaps
-      .getByRole("button", { name: /^Roll tank\/data back to snapshot / })
+      .getByRole("button", { name: /^Roll back tank\/data to snapshot / })
       .click();
     let dialog = page.getByRole("alertdialog");
     await dialog.getByRole("textbox").fill("tank/data");
@@ -715,7 +715,10 @@ test.describe("ZFS journeys on the VM", () => {
     await page.goto("/ui/storage/zfs/pools/tank");
     await disks
       .getByRole("button", {
-        name: say(copy.zfsPool.disks.offlineLabel, { device: d1 }),
+        name: say(copy.zfsPool.disks.offlineLabel, {
+          device: d1,
+          pool: "tank",
+        }),
       })
       .click({ timeout: 120_000 });
     dialog = page.getByRole("alertdialog");

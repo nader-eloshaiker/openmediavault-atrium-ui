@@ -306,7 +306,7 @@
         "ssh": "SSH"
       },
       "folderReachedBy": "shared over {{list}}",
-      "folderNoWay": "not shared",
+      "folderNoWay": "sharing: none",
       "moreFolders": "{{count}} more",
       "moreFoldersOk": "{{count}} more, all OK",
       "rowOn_one": ", on disk {{list}}",
@@ -399,7 +399,7 @@
         "interfaces": "Interfaces"
       },
       "traceTip": "Point at a folder, disk or service to see what it connects to.",
-      "traceTipName": "Hide the map tip"
+      "traceTipName": "Hide tip about the map"
     },
     "kind": {
       "hdd": "Hard disk",
@@ -733,7 +733,7 @@
     "indicator_one": "{{count}} pending change",
     "indicator_other": "{{count}} pending changes",
     "indicatorUnknown": "Pending changes",
-    "indicatorNone": "No pending changes",
+    "indicatorNone": "0 pending changes",
     "indicatorShort": "pending",
     "applyTask": "Apply changes",
     "undoTask": "Undo changes",
@@ -4203,7 +4203,7 @@
       "rebuildingOnto": "Rebuilding onto {{device}}",
       "checkLink": "Check disk health",
       "takeOut": "Take out…",
-      "takeOutName": "Take {{device}} out of RAID {{array}}",
+      "takeOutName": "Take out {{device}} from RAID {{array}}",
       "spareNote": "A spare takes over when a disk fails.",
       "serial": "Serial number {{serial}}"
     },
@@ -5086,8 +5086,8 @@
       "missing": "Missing",
       "lastSeen": "Last seen as <path></path>",
       "replaceLabel": "Replace {{device}} in pool {{pool}}",
-      "offlineLabel": "Take {{device}} offline",
-      "onlineLabel": "Bring {{device}} back into pool {{pool}}",
+      "offlineLabel": "Take offline {{device}} from pool {{pool}}",
+      "onlineLabel": "Bring back {{device}} into pool {{pool}}",
       "replace": "Replace…",
       "classesClassic": "Add or remove spare, cache, log and special vdevs in the classic interface.",
       "checkHealth": "Check disk health",
@@ -5580,7 +5580,7 @@
     "loadFailed": "Cannot read the snapshots.",
     "empty": "There are no snapshots. Take one before a big change.",
     "rollBack": "Roll back…",
-    "rollBackLabel": "Roll {{fs}} back to snapshot {{snapshot}}",
+    "rollBackLabel": "Roll back {{fs}} to snapshot {{snapshot}}",
     "checking": "Checking…",
     "gone": "This snapshot no longer exists.",
     "notNewest": "A newer snapshot now exists.",
