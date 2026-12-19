@@ -15,7 +15,9 @@ export const controlClass =
 // step is the width of its content in `ch` of the control's own font, plus its padding and edge
 // (1.625rem), so the step reads as "this many characters". Never wider than its column, so on a
 // narrow screen a field grows to the column and stops there. Only free text takes the column, and a
-// form's column is itself capped at a readable measure (`FormColumn`, 640px).
+// form's column is itself capped at a readable measure (`FormColumn`, 640px). A field that names no
+// width is a name's width, never the column: empty space beside a short value is a defect (owner,
+// 2026-12-19, "don't make negative space a pattern").
 //   code     10ch  a short code, a date or a time in its format: a VLAN ID, an MTU, 03:00, 2026-11-25
 //   number    8ch  a number with its unit beside it: a port, a count, a percentage, a size
 //   address  16ch  an IPv4 address or a netmask (255.255.255.255)
@@ -33,7 +35,7 @@ export const fieldWidthClass = cva("max-w-full", {
       full: "w-full",
     },
   },
-  defaultVariants: { width: "full" },
+  defaultVariants: { width: "name" },
 });
 
 /** How wide a field is, by what it holds. */

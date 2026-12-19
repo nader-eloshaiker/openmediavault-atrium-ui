@@ -54,7 +54,7 @@ function SelectTrigger({
   return (
     <BaseSelect.Trigger
       data-slot="select-trigger"
-      data-width={width ?? "full"}
+      data-width={width ?? "name"}
       className={cn(
         controlClass,
         fieldWidthClass({ width }),

@@ -119,8 +119,9 @@ function RadioGroupField({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         // The options read down as one list of rows, a hairline apart, as `ChoiceCards` does: one
-        // radio look in every form (filled rows, the chosen one on the selection ground).
-        className="mt-1 flex flex-col border-y border-border"
+        // radio look in every form (filled rows, the chosen one on the selection ground). The rows are
+        // as wide as the widest choice, not the column, and long hints wrap at a readable measure.
+        className="mt-1 flex w-fit max-w-full min-w-[min(100%,16rem)] flex-col border-y border-border sm:max-w-xl"
       >
         <UnavailableContext value={unavailable}>{children}</UnavailableContext>
       </RadioGroup>

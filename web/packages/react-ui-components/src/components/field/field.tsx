@@ -156,7 +156,7 @@ function FieldControl({
   return (
     <BaseField.Control
       data-slot="field-control"
-      data-width={width ?? "full"}
+      data-width={width ?? "name"}
       className={cn(controlClass, fieldWidthClass({ width }), className)}
       {...props}
     />
@@ -242,7 +242,7 @@ function Input({
   return (
     <BaseInput
       data-slot="input"
-      data-width={width ?? "full"}
+      data-width={width ?? "name"}
       className={cn(controlClass, fieldWidthClass({ width }), className)}
       {...props}
     />

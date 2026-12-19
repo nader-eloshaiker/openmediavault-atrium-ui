@@ -98,6 +98,10 @@ describe("field widths", () => {
         </Field>
         <Field>
           <FieldLabel>Description</FieldLabel>
+          <FieldControl width="full" />
+        </Field>
+        <Field>
+          <FieldLabel>Workgroup</FieldLabel>
           <FieldControl />
         </Field>
         <Input aria-label="Search" width="wide" />
@@ -113,6 +117,10 @@ describe("field widths", () => {
     const description = screen.getByRole("textbox", { name: "Description" });
     expect(description).toHaveAttribute("data-width", "full");
     expect(description).toHaveClass("w-full");
+    // A field that names no width is a name's width, never the column.
+    const unsized = screen.getByRole("textbox", { name: "Workgroup" });
+    expect(unsized).toHaveAttribute("data-width", "name");
+    expect(unsized).toHaveClass("w-[calc(24ch+1.625rem)]");
     expect(screen.getByRole("textbox", { name: "Search" })).toHaveClass(
       "w-[calc(40ch+1.625rem)]",
     );
