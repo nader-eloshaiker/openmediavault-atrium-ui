@@ -71,7 +71,7 @@ describe("UsedByPanel", () => {
     );
     const item = screen.getByRole("listitem");
     expect(item).toHaveTextContent(
-      "Shared with Windows and Mac computers.media",
+      "Shared with Windows and Mac computers. media",
     );
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
@@ -101,7 +101,7 @@ describe("UsedByPanel", () => {
     expect(link).toHaveAttribute("href", "/services/smb/shares/1");
     expect(link).toHaveAttribute("data-slot", "row-link");
     // The row's words are the link's content, so pointing at any of them opens it.
-    expect(link).toHaveTextContent("SMB sharemedia");
+    expect(link).toHaveTextContent("SMB share media");
     expect(link.querySelector('[data-part="row-chevron"]')).not.toBeNull();
     // No underline or link ink of its own: only the row answers the pointer.
     expect(link.className.split(" ")).not.toContain("underline");
@@ -153,6 +153,10 @@ describe("UsedByPanel names", () => {
     expect(written).toHaveClass("font-medium");
     expect(written).not.toHaveClass("font-mono");
     expect(screen.getByText("Photos")).toHaveClass("font-mono");
+    // The kind and the name read as words apart, so the row's name starts with what it shows.
+    expect(screen.getByText("Photos").parentElement?.textContent).toBe(
+      "Offered to the rsync server as Photos",
+    );
   });
 
   it("shows an entry that is only a sentence, opening from its whole row", () => {

@@ -131,6 +131,8 @@ function ReferrerWords({ referrer }: { referrer: Referrer }) {
       <span className="text-sm font-normal text-muted-foreground sm:w-32 sm:shrink-0">
         {referrer.kind}
       </span>
+      {/* A space between the two, so the row's name reads "Shared folder a4share" (WCAG 2.5.3);
+          the flex gap draws it, so it takes no room. */}{" "}
       <span
         data-slot="used-by-name"
         dir={referrer.nameStyle === "text" ? "auto" : undefined}
