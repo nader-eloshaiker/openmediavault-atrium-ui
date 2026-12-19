@@ -190,9 +190,9 @@ describe("the token system", () => {
     );
     assert.match(
       css,
-      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\.light\) \{\s*--theme-page: var\(--color-slate-950\)/,
+      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\.light\) \{\s*--theme-page: var\(--color-graphite-950\)/,
     );
-    assert.match(css, /\.light \{\s*--theme-page: var\(--color-slate-100\)/);
+    assert.match(css, /\.light \{\s*--theme-page: var\(--color-graphite-100\)/);
   });
 });
 
@@ -372,22 +372,23 @@ describe("motion (foundation 7)", () => {
 });
 
 describe("the content security policy (UI-1) and local assets (UI-7)", () => {
-  it("bundles Inter and Roboto Mono from the package, from no other origin", () => {
+  it("bundles IBM Plex Sans and Plex Mono from the package, from no other origin", () => {
     const css = build(["font-sans", "font-mono", "tabular-nums"]);
     const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) =>
       m[1].replace(/["']/g, ""),
     );
     assert.ok(urls.length > 0, "the font faces are present");
     for (const url of urls) {
+      // Plex Mono has no variable build; its static faces list a packaged woff after the woff2.
       assert.match(
         url,
-        /^\.\/files\/[\w-]+\.woff2$/,
+        /^\.\/files\/[\w-]+\.woff2?$/,
         `${url} is a packaged file`,
       );
     }
     for (const pkg of [
-      "@fontsource-variable/inter",
-      "@fontsource-variable/roboto-mono",
+      "@fontsource-variable/ibm-plex-sans",
+      "@fontsource/ibm-plex-mono",
     ]) {
       const dir = path.dirname(require.resolve(pkg));
       const files = urls.filter((u) => u.includes(pkg.split("/")[1]));
@@ -396,13 +397,17 @@ describe("the content security policy (UI-1) and local assets (UI-7)", () => {
         assert.ok(existsSync(path.join(dir, file)), `${pkg}/${file} exists`);
       }
     }
-    assert.match(css, /font-family: 'Inter Variable'/);
-    assert.ok(
-      urls.some((u) => /inter-latin-opsz-normal\.woff2$/.test(u)),
-      "Inter is the optical-size build",
-    );
-    assert.match(css, /font-family: 'Roboto Mono Variable'/);
-    assert.match(css, /--font-sans: "Inter Variable"/);
+    assert.match(css, /font-family: 'IBM Plex Sans Variable'/);
+    assert.match(css, /font-family: 'IBM Plex Mono'/);
+    for (const weight of ["400", "500", "600"]) {
+      assert.ok(
+        urls.some((u) =>
+          u.endsWith(`ibm-plex-mono-latin-${weight}-normal.woff2`),
+        ),
+        `Plex Mono ${weight} is bundled`,
+      );
+    }
+    assert.match(css, /--font-sans: "IBM Plex Sans Variable"/);
     assert.match(
       rule(css, "tabular-nums"),
       /--tw-numeric-spacing: tabular-nums/,

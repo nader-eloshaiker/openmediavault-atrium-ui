@@ -41,13 +41,14 @@
 /* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
 @import "./src/rows.css";
 
-/* Inter and Roboto Mono, bundled (UI-7). Each subset is a separate file with a unicode-range, so a
-   page downloads only the scripts it shows. The family names are in --font-sans and --font-mono.
-   Inter is its optical-size build (weight and optical size axes, same package, same family name):
-   `font-optical-sizing: auto` gives the headline and large figures Inter Display's forms
-   (foundation 4). Its Latin file is 73 KB against the weight-only build's 48 KB. */
-@import "@fontsource-variable/inter/opsz.css";
-@import "@fontsource-variable/roboto-mono";
+/* IBM Plex Sans and IBM Plex Mono, bundled (UI-7; design language 4). Each subset is a separate file
+   with a unicode-range, so a page downloads only the scripts it shows. The family names are in
+   --font-sans and --font-mono. Plex Sans is its variable build (weight and width axes, one family
+   name); Plex Mono comes in the three weights the interface draws: regular, medium and semibold. */
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
 
 /* ─── Theme switching ─────────────────────────────────────────────────────────────────────────── */
 /* `dark:` follows the same rule as the tokens: the `.dark` class, or the OS preference unless
@@ -78,7 +79,7 @@
 /* ─── The shadcn vocabulary (style guide 3.2) ─────────────────────────────────────────────────── */
 /* Each semantic role is already a utility by its own name (`bg-page`, `text-warning-label`, from
    generated/tokens.css). These are the shadcn names components are written in. `primary` is the
-   accent, Cobalt ("do this"); `accent` and `secondary` are neutral here: shadcn's `accent` is the
+   accent, Volt ("do this"); `accent` and `secondary` are neutral here: shadcn's `accent` is the
    hover ground of a menu item, and a hue there would paint every hover as a call to act. `inline`
    so each utility reads the `--theme-*` variable where it is used and a `.dark` or `.light`
    subtree flips. `popover` is its own ground, a step above the page (owner, 2026-12-07), and
@@ -299,21 +300,18 @@
   }
 
   /* The body step (15px, 13px compact; foundation 4); rem stays 16px so the scale and zoom hold.
-     Sky's OpenType feature (the single-storey a) and Inter's optical sizes. Tabular figures are
-     `tabular-nums` where numbers align or update in place, never global (Inter's tnum widens the
-     hyphen). */
+     Tabular figures are `tabular-nums` where numbers align or update in place, never global. */
   body {
     background-color: var(--theme-page);
     color: var(--theme-foreground);
     font-size: var(--text-body);
     line-height: var(--leading-normal);
     font-feature-settings: var(--font-features);
-    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* The surfaces nobody drew: text selection and the caret, in Sky (a control's state, never the
+  /* The surfaces nobody drew: text selection and the caret, in Lagoon (a control's state, never the
      accent). */
   ::selection {
     background-color: var(--theme-selection);

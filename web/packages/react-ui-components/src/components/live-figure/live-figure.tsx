@@ -5,7 +5,7 @@ import { cn } from "../../utils";
 import { useGlide } from "../motion/motion";
 
 const figureClass = cva(
-  // `font-readout` is Inter, and Roboto Mono in compact density (foundation 4 and 5).
+  // `font-readout` is Plex Sans, and Plex Mono in compact density (foundation 4 and 5).
   "inline-flex items-baseline font-readout whitespace-nowrap text-foreground tabular-nums",
   {
     variants: {

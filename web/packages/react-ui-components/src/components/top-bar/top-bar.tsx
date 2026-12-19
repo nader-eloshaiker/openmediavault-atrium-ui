@@ -41,10 +41,10 @@ interface TopBarProps
 }
 
 /**
- * The top bar (foundation 10): on the solid page ground with a hairline under it, never painted sky
- * blue (3.2) and never frosted or blurred (style guide 10). It sticks to the top of the window, and
- * the solid ground keeps it legible over any content scrolling under it. Sky blue is only its
- * accent: the mark and the focus ring. Its controls are `variant="plain"`: ink with no fill, the
+ * The top bar (foundation 10): on the solid page ground with a hairline under it, never painted in a
+ * brand colour (3.2) and never frosted or blurred (style guide 10). It sticks to the top of the
+ * window, and the solid ground keeps it legible over any content scrolling under it. Lagoon is only
+ * its accent: the mark and the focus ring. Its controls are `variant="plain"`: ink with no fill, the
  * ordinary focus ring. It is named for the page-change view transition, so it stays still while the
  * page changes.
  */
@@ -113,8 +113,8 @@ interface TopBarBrandProps
 
 /**
  * The product mark, name and host. Renders an `<a>` (to the dashboard); pass `render` to use the
- * router's link. The mark is a drawing of two drive caddies with their handles, in the brand blue on
- * its tint: generic, not the project's logo artwork (this is an unofficial community plugin).
+ * router's link. The mark is a drawing of two drive caddies with their handles, in Lagoon on a tile
+ * of the rail's dark graphite, so it stands at the head of the front panel: generic, not the project's logo artwork (this is an unofficial community plugin).
  */
 function TopBarBrand({
   productName,
@@ -157,7 +157,7 @@ function ProductMark({ className }: { className?: string }) {
       aria-hidden="true"
       data-slot="product-mark"
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-control bg-selected text-brand shadow-control",
+        "dark grid size-8 shrink-0 place-items-center rounded-control bg-surface text-brand shadow-raised",
         className,
       )}
     >
@@ -168,8 +168,8 @@ function ProductMark({ className }: { className?: string }) {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       >
         <rect x="2" y="3" width="16" height="5" rx="1.6" />
         <rect x="2" y="12" width="16" height="5" rx="1.6" />

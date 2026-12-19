@@ -114,8 +114,8 @@ function Icon({
       fill="none"
       stroke="currentColor"
       strokeWidth={strokeWidth ?? STROKE_PX * scale}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       focusable="false"
       {...named}
       className={cn(iconClass({ size }), className)}

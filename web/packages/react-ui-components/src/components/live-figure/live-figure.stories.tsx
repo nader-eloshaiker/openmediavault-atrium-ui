@@ -25,7 +25,7 @@ export const Inline: Story = {
 /** A reading that came back without a figure says so; it is never 0. */
 export const Missing: Story = { args: { value: null } };
 
-/** Comfortable in Inter; compact in Roboto Mono, Instrument's readouts. */
+/** Comfortable in Plex Sans; compact in Plex Mono, Instrument's readouts. */
 export const Densities: Story = {
   render: (args) => (
     <BothDensities>

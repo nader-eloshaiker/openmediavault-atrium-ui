@@ -23,7 +23,7 @@ import { callNames, seenCalls } from "../../test/server.ts";
 const nav = () =>
   screen.getAllByRole("navigation", { name: "Main navigation" })[0]!;
 
-/** Opens a folded group of the side navigation (only the current page's group starts open). */
+/** Lists an area's pages in the index from its rail tile (the index lists the current page's area). */
 function openGroup(name: string) {
   const head = within(nav()).getByRole("button", { name });
   if (head.getAttribute("aria-expanded") === "false") {
@@ -50,13 +50,14 @@ async function shell(options: Parameters<typeof renderApp>[0] = {}) {
   return app;
 }
 
-describe("the side navigation", () => {
+describe("the navigation: the rail and its index", () => {
   it("gives an administrator OMV's groups in the stock order, and the add-ons entry", async () => {
     await shell();
+    // Each group with pages of its own is a tile on the rail that lists them in the index.
     const groups = within(nav())
-      .getAllByRole("group")
-      .map((g) => g.getAttribute("aria-labelledby"))
-      .map((id) => document.getElementById(id ?? "")?.textContent);
+      .getAllByRole("button")
+      .filter((b) => b.hasAttribute("aria-expanded"))
+      .map((b) => b.textContent);
     expect(groups).toEqual([
       "System",
       "Network",
@@ -104,10 +105,10 @@ describe("the side navigation", () => {
     }
     // A page still in the classic interface keeps its mark.
     openGroup("Diagnostics");
-    openGroup("Services");
     expect(
       within(nav()).getByRole("link", { name: /^Performance statistics/ }),
     ).toHaveTextContent("Classic");
+    openGroup("Services");
     expect(
       within(nav()).getByRole("link", { name: "NFS" }),
     ).not.toHaveTextContent("Classic");

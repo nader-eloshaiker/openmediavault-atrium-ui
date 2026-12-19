@@ -73,7 +73,7 @@ function usePresence(open: boolean): boolean {
 
 /**
  * The pending-changes band (style guide 5.8, foundation 10): a slim band in the pending gold with
- * navy ink directly under the top bar, the only place the gold appears at size. It says what is waiting,
+ * ink directly under the top bar, the only place the gold appears at size. It says what is waiting,
  * with Apply and Undo; while applying a progress line runs along its foot; on success it reads
  * "Applied" and the caller closes it. It sticks under the top bar, and while the page scrolls it
  * shrinks into the bar's pending pill, coming back near the top. Its words sit in a polite live

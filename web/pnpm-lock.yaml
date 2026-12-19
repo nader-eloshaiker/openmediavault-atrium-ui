@@ -36,12 +36,12 @@ catalogs:
       specifier: 3.11.0
       version: 3.11.0
   fonts:
-    '@fontsource-variable/inter':
-      specifier: ^5.3.0
-      version: 5.3.0
-    '@fontsource-variable/roboto-mono':
-      specifier: ^5.3.0
-      version: 5.3.0
+    '@fontsource-variable/ibm-plex-sans':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@fontsource/ibm-plex-mono':
+      specifier: ^5.3.2
+      version: 5.3.2
   forms:
     valibot:
       specifier: ^1.5.0
@@ -293,12 +293,12 @@ importers:
 
   packages/css-ui-style:
     dependencies:
-      '@fontsource-variable/inter':
+      '@fontsource-variable/ibm-plex-sans':
         specifier: catalog:fonts
-        version: 5.3.0
-      '@fontsource-variable/roboto-mono':
+        version: 5.3.1
+      '@fontsource/ibm-plex-mono':
         specifier: catalog:fonts
-        version: 5.3.0
+        version: 5.3.2
       tailwindcss:
         specifier: catalog:style
         version: 4.3.5
@@ -348,12 +348,12 @@ importers:
 
   packages/react-ui-components:
     dependencies:
-      '@base-ui/react':
-        specifier: catalog:ui
-        version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@atrium-ui/css-ui-style':
         specifier: workspace:*
         version: link:../css-ui-style
+      '@base-ui/react':
+        specifier: catalog:ui
+        version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: catalog:ui
         version: 0.7.1
@@ -951,11 +951,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/inter@5.3.0':
-    resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
+  '@fontsource-variable/ibm-plex-sans@5.3.1':
+    resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
 
-  '@fontsource-variable/roboto-mono@5.3.0':
-    resolution: {integrity: sha512-h5r+KY/6qy8JEOj33JgcrFO81YAnvrc1EAwMpl/EPJLb2OIvOy0/jmB5M7qs7x/uXk5JUP5Ux4LrkeOK7faHkQ==}
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4192,9 +4192,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/inter@5.3.0': {}
+  '@fontsource-variable/ibm-plex-sans@5.3.1': {}
 
-  '@fontsource-variable/roboto-mono@5.3.0': {}
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

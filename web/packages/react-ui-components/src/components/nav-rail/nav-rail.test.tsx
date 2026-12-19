@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import * as React from "react";
+import { describe, expect, it } from "vitest";
+import { NavIcon, type NavIconName } from "./nav-icons";
+import {
+  NavIndex,
+  NavIndexItem,
+  NavRail,
+  NavRailItem,
+  RailNav,
+} from "./nav-rail";
+
+function Harness({ start = "storage" }: { start?: string }) {
+  const [shown, setShown] = React.useState<string | undefined>(start);
+  return (
+    <RailNav aria-label="Navigation">
+      <NavRail current="storage" currentArea="storage">
+        <NavRailItem
+          value="dashboard"
+          icon="dashboard"
+          area="brand"
+          render={<a href="#/" />}
+        >
+          Dashboard
+        </NavRailItem>
+        {(["storage", "network"] as const).map((group) => (
+          <NavRailItem
+            key={group}
+            value={group}
+            icon={group}
+            area={group}
+            current={group === "storage"}
+            expanded={shown === group}
+            controls="index"
+            onClick={() => setShown(shown === group ? undefined : group)}
+          >
+            {group === "storage" ? "Storage" : "Network"}
+          </NavRailItem>
+        ))}
+      </NavRail>
+      {shown ? (
+        <NavIndex
+          id="index"
+          heading={shown === "storage" ? "Storage" : "Network"}
+          area={shown === "storage" ? "storage" : "network"}
+          current={shown === "storage" ? "disks" : null}
+        >
+          {shown === "storage" ? (
+            <>
+              <NavIndexItem value="disks" current href="#disks">
+                Disks
+              </NavIndexItem>
+              <NavIndexItem
+                value="raid"
+                href="#raid"
+                classicOnly={{ label: "Classic" }}
+              >
+                RAID
+              </NavIndexItem>
+            </>
+          ) : (
+            <NavIndexItem value="interfaces" href="#interfaces">
+              Interfaces
+            </NavIndexItem>
+          )}
+        </NavIndex>
+      ) : null}
+    </RailNav>
+  );
+}
+
+describe("RailNav", () => {
+  it("is one navigation landmark with the rail's areas and the index's pages", () => {
+    render(<Harness />);
+    const nav = screen.getByRole("navigation", { name: "Navigation" });
+    expect(nav).toContainElement(
+      screen.getByRole("link", { name: "Dashboard" }),
+    );
+    expect(nav).toContainElement(screen.getByRole("link", { name: "Disks" }));
+    expect(screen.getByRole("group", { name: "Storage" })).toBeInTheDocument();
+  });
+
+  it("marks where the reader is: the current area and the current page", () => {
+    render(<Harness />);
+    const storage = screen.getByRole("button", { name: "Storage" });
+    expect(storage).toHaveAttribute("aria-current", "true");
+    expect(storage).toHaveAttribute("aria-expanded", "true");
+    expect(storage).toHaveAttribute("aria-controls", "index");
+    expect(screen.getByRole("link", { name: "Disks" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: /RAID/ })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("lists another area's pages from its tile, and the tile says so", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const network = screen.getByRole("button", { name: "Network" });
+    expect(network).toHaveAttribute("aria-expanded", "false");
+    expect(network).not.toHaveAttribute("aria-controls");
+    await user.click(network);
+    expect(network).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Interfaces" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Disks" })).toBeNull();
+    // A second press puts the index away.
+    await user.click(network);
+    expect(network).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+
+  it("says a classic-only page leaves before it is followed", () => {
+    render(<Harness />);
+    expect(screen.getByRole("link", { name: /RAID/ })).toHaveTextContent(
+      "Classic",
+    );
+  });
+
+  it("draws the rail dark in both themes", () => {
+    render(<Harness />);
+    const rail = document.querySelector('[data-slot="nav-rail"]');
+    expect(rail).toHaveClass("dark");
+  });
+});
+
+const NAV_ICON_NAMES: readonly NavIconName[] = [
+  "dashboard",
+  "storage",
+  "network",
+  "services",
+  "users",
+  "system",
+  "diagnostics",
+  "account",
+  "addOns",
+];
+
+describe("NavIcon", () => {
+  it.each(NAV_ICON_NAMES)("draws %s with square ends and one plane", (name) => {
+    const { container } = render(<NavIcon name={name} />);
+    const svg = container.querySelector("svg")!;
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(svg).toHaveAttribute("stroke-linecap", "square");
+    expect(svg).toHaveAttribute("stroke-linejoin", "miter");
+    expect(svg.querySelectorAll('[data-part="plane"]')).toHaveLength(1);
+  });
+});

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The rain behind the sign-in page (owner, 2026-12-19), after the stock sign-in's easter egg: columns
-// of falling characters, most in Sky and about one in ten in the pending gold. Pure: the columns, one
+// of falling characters, most in Lagoon and about one in ten in the pending gold. Pure: the columns, one
 // step of their fall and what each cell shows, so the canvas only draws. The random source is passed
 // in, so a test can fix it.
 
@@ -10,7 +10,7 @@ export interface RainColumn {
   head: number;
   /** How many rows its trail fades over. */
   trail: number;
-  /** 0: Sky, 1: the pending gold. */
+  /** 0: Lagoon, 1: the pending gold. */
   tone: 0 | 1;
   /** The character drawn on each row it has passed, by row. */
   glyphs: string[];
@@ -29,7 +29,7 @@ export function randomGlyph(random: Random): string {
   return String.fromCharCode(33 + Math.floor(random() * 94));
 }
 
-/** Nine columns in Sky to one in gold, as in the stock rain. */
+/** Nine columns in Lagoon to one in gold, as in the stock rain. */
 function randomTone(random: Random): 0 | 1 {
   return random() < 0.1 ? 1 : 0;
 }

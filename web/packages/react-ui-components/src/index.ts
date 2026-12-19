@@ -95,6 +95,8 @@ export {
 export * from "./components/motion/use-draw-path";
 export * from "./components/motion/use-first-time";
 export * from "./components/motion/use-flip";
+export * from "./components/nav-rail/nav-icons";
+export * from "./components/nav-rail/nav-rail";
 export * from "./components/new-password-fields/new-password-fields";
 export * from "./components/now-after-table/now-after-table";
 export * from "./components/number-field/number-field";

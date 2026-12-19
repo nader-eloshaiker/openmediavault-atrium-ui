@@ -60,6 +60,7 @@ How the agent files are organised, and what each neutral term ("frontier model t
 | `design-system` | `design/tokens.css`, `css-ui-style`, `react-ui-components`, Storybook, theming, CSP limits on styling |
 | `colour-theory` | Choosing or changing any colour; running and reading `tools/colour-audit.mjs` |
 | `uiux-design` | Designing or reviewing a screen, its states and its copy |
+| `design-language` | The look and feel: palette and accent, type, icons, the rail + index navigation; the not-upstream and not-generated tests (`docs/design/design-language.md`) |
 | `openapi-spec-reviewer` | Adding or reviewing operations in `web/packages/spec-api-omv/src` |
 
 ## Subagents
@@ -70,6 +71,7 @@ How the agent files are organised, and what each neutral term ("frontier model t
 | `typescript-developer` | inherit | The transport module, task helper, orval scripts, `tools/contract-*`, lint rules |
 | `design-system-engineer` | inherit | Any change to tokens, `css-ui-style` or `react-ui-components` |
 | `uiux-designer` | inherit | Designing and reviewing screens and copy, proactively when a surface changes |
+| `design-language-reviewer` | inherit, read-only | Reviewing a diff, component or screenshots against the design language and the colour audit, proactively before a UI merge |
 | `browser-verifier` | fast tier | Seeing a change on the mock or the test VM: both themes, states, headers, CSP violations |
 | `omv-source-reader` | fast tier, read-only | What an OMV `service.method` accepts, returns and requires, before writing its contract entry. Reads the OMV checkout named in the request or in `$OMV_SOURCE_DIR` |
 

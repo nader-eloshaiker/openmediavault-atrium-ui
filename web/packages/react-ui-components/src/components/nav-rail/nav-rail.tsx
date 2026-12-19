@@ -1,0 +1,341 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { ExternalLink as ExternalIcon } from "lucide-react";
+import * as React from "react";
+import { cn } from "../../utils";
+import type { Area } from "../area-tile/area-tile";
+import { useSegmentThumb } from "../segmented-choice/segment-thumb";
+import { NavIcon, type NavIconName } from "./nav-icons";
+
+/*
+ * The navigation (design language 6; foundation 10): a rail of the areas beside an index of one
+ * area's pages, both inside one `nav`. The rail is the NAS's front panel: a dark graphite strip in
+ * both themes (the `dark` class, so every token inside it takes its dark value), each area a tile
+ * with its own drawing over its name. The index lists the pages of the area the reader is in, or of
+ * the one they opened from the rail, with no folding groups: one press to an area, one to a page.
+ * Where the reader is wears a filled thumb with a gap to the edge, and the thumb slides when the
+ * place changes, in the rail and in the index (owner, 2026-12-19: selection is filled, inset and
+ * moves). The dashboard has no index, so its page takes the width.
+ */
+
+type Items = Map<string, HTMLElement>;
+const ItemsContext = React.createContext<React.RefObject<Items> | null>(null);
+
+function useRegister(value: string) {
+  const items = React.use(ItemsContext);
+  return React.useCallback(
+    (element: HTMLElement | null) => {
+      if (!items) {
+        return;
+      }
+      if (element) {
+        items.current.set(value, element);
+      } else {
+        items.current.delete(value);
+      }
+    },
+    [items, value],
+  );
+}
+
+/** The thumb under the current item: filled in the area's tint, sliding on the standard curve. */
+const thumbClass =
+  "pointer-events-none absolute start-0 top-0 rounded-control bg-area-fill " +
+  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
+
+function useThumbTrack(current: string | null, layout: string) {
+  const trackRef = React.useRef<HTMLDivElement>(null);
+  const thumbRef = React.useRef<HTMLSpanElement>(null);
+  const itemsRef = React.useRef<Items>(new Map());
+  useSegmentThumb(trackRef, thumbRef, itemsRef, current, layout);
+  return { trackRef, thumbRef, itemsRef };
+}
+
+/** The `nav` holding the rail and the index side by side. */
+function RailNav({
+  className,
+  ...props
+}: React.ComponentProps<"nav"> & { "aria-label": string }) {
+  return (
+    <nav
+      data-slot="rail-nav"
+      className={cn("flex h-full min-h-0 items-stretch", className)}
+      {...props}
+    />
+  );
+}
+
+interface NavRailProps {
+  /** The value of the item where the reader is: its tile takes the thumb. */
+  current: string | null;
+  /** That item's area, for the thumb's tint. */
+  currentArea?: Area;
+  /** Items at the rail's foot (Add-ons), below a gap. */
+  foot?: React.ReactNode;
+  className?: string;
+  /** `NavRailItem`s. */
+  children: React.ReactNode;
+}
+
+/**
+ * The rail: the areas, top to bottom, on the dark front panel. Always dark, in both themes; in dark
+ * it stands one step off the page as a raised panel.
+ */
+function NavRail({
+  current,
+  currentArea,
+  foot,
+  className,
+  children,
+}: NavRailProps) {
+  const { trackRef, thumbRef, itemsRef } = useThumbTrack(current, "rail");
+  return (
+    <ItemsContext value={itemsRef}>
+      <div
+        data-slot="nav-rail"
+        className={cn(
+          "dark flex w-21 shrink-0 flex-col overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 text-foreground shadow-raised",
+          className,
+        )}
+      >
+        <div ref={trackRef} className="relative flex flex-1 flex-col">
+          <span
+            className="pointer-events-none absolute inset-0 z-0"
+            aria-hidden="true"
+          >
+            <span
+              ref={thumbRef}
+              data-shown="false"
+              data-area={currentArea}
+              className={thumbClass}
+            />
+          </span>
+          <ul className="relative z-10 flex flex-col gap-1">{children}</ul>
+          {foot ? (
+            <ul className="relative z-10 mt-auto flex flex-col gap-1 pt-4">
+              {foot}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    </ItemsContext>
+  );
+}
+
+interface NavRailItemProps extends useRender.ComponentProps<"button"> {
+  /** The item's key: an area or `dashboard`. */
+  value: string;
+  /** The area's drawing. */
+  icon: NavIconName;
+  /** The area's hue, which its icon takes while the reader is there. */
+  area: Area;
+  /** The reader is in this area: the thumb, the area's ink on the drawing. */
+  current?: boolean;
+  /**
+   * An area whose pages are listed in the index: a button that shows them there, with
+   * `aria-expanded` (and `aria-controls` while shown). Left out for a link (the dashboard, a group of
+   * one page).
+   */
+  expanded?: boolean;
+  /** The index's id, while it lists this area's pages. */
+  controls?: string;
+  /** A page that exists only in the classic interface: its name says so for assistive technology. */
+  classicOnly?: { label: string };
+}
+
+/**
+ * One area on the rail: its drawing over its name, a tile with a gap to the rail's edge. A link
+ * (pass `render`, `aria-current="page"` when current) or a button that opens the area's pages in the
+ * index. Hover is the neutral step; the area that is open in the index but not current keeps it.
+ */
+function NavRailItem({
+  value,
+  icon,
+  area,
+  current = false,
+  expanded,
+  controls,
+  classicOnly,
+  render,
+  className,
+  children,
+  ...props
+}: NavRailItemProps) {
+  const register = useRegister(value);
+  const isButton = render === undefined;
+  const element = useRender({
+    defaultTagName: "button",
+    render,
+    ref: register,
+    props: mergeProps<"button">(
+      {
+        type: isButton ? "button" : undefined,
+        "aria-expanded": isButton ? Boolean(expanded) : undefined,
+        "aria-controls": isButton && expanded ? controls : undefined,
+        "aria-current": current ? (isButton ? "true" : "page") : undefined,
+        className: cn(
+          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
+          "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
+          "aria-expanded:not-aria-[current=true]:bg-muted-strong aria-expanded:text-foreground",
+          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:font-semibold aria-[current=true]:font-semibold",
+          className,
+        ),
+        children: (
+          <>
+            <span
+              data-slot="area-tile-nav"
+              data-area={current ? area : "neutral"}
+              className="text-area transition-[scale] duration-base ease-settle group-hover/rail-item:scale-110"
+            >
+              <NavIcon name={icon} />
+            </span>
+            <span className="max-w-full [overflow-wrap:anywhere]">
+              {children}
+              {classicOnly ? (
+                <span className="sr-only">, {classicOnly.label}</span>
+              ) : null}
+            </span>
+          </>
+        ),
+      },
+      props,
+    ),
+  });
+  return <li data-slot="nav-rail-item">{element}</li>;
+}
+
+interface NavIndexProps {
+  id: string;
+  /** The area's name, over its pages. */
+  heading: React.ReactNode;
+  /** The area, whose hue the current page's row and the heading take. */
+  area: Area;
+  /** The value of the current page's item, or null when the reader is elsewhere. */
+  current: string | null;
+  className?: string;
+  /** `NavIndexItem`s. */
+  children: React.ReactNode;
+}
+
+/**
+ * The index: one area's pages under its name. It arrives from the rail's side on the enter curve;
+ * the current page's row wears the area's filled thumb, which slides when the page changes.
+ */
+function NavIndex({
+  id,
+  heading,
+  area,
+  current,
+  className,
+  children,
+}: NavIndexProps) {
+  const { trackRef, thumbRef, itemsRef } = useThumbTrack(current, String(area));
+  const headingId = `${id}-heading`;
+  return (
+    <ItemsContext value={itemsRef}>
+      <div
+        id={id}
+        data-slot="nav-index"
+        data-area={area}
+        role="group"
+        aria-labelledby={headingId}
+        // 13rem: the rail and the index together stay near the old sidebar's width, so at 1280px a
+        // form keeps the 900px its side rail needs (useFormLayoutWide).
+        className={cn(
+          "flex w-52 shrink-0 flex-col overflow-y-auto overscroll-contain ps-3 pe-2 pt-3 pb-6 compact:w-48",
+          "transition-[opacity,translate] duration-slow ease-enter starting:-translate-x-2 starting:opacity-0",
+          className,
+        )}
+      >
+        <p
+          id={headingId}
+          className="px-2.5 pb-2 text-section font-semibold text-area-title"
+        >
+          {heading}
+        </p>
+        <div ref={trackRef} className="relative">
+          <span
+            className="pointer-events-none absolute inset-0 z-0"
+            aria-hidden="true"
+          >
+            <span ref={thumbRef} data-shown="false" className={thumbClass} />
+          </span>
+          <ul className="relative z-10 flex flex-col gap-px">{children}</ul>
+        </div>
+      </div>
+    </ItemsContext>
+  );
+}
+
+interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
+  value: string;
+  /** This item's page is the one shown: the thumb, the area's ink, `aria-current="page"`. */
+  current?: boolean;
+  /**
+   * The page exists only in the classic interface for now: in the secondary ink, with a short word
+   * ("Classic") and the external mark, so the reader knows before following it that it leaves.
+   */
+  classicOnly?: { label: string };
+}
+
+/** One page in the index. Renders an `<a>`; pass `render` to use the router's link. */
+function NavIndexItem({
+  value,
+  current = false,
+  classicOnly,
+  render,
+  className,
+  children,
+  ...props
+}: NavIndexItemProps) {
+  const register = useRegister(value);
+  const element = useRender({
+    defaultTagName: "a",
+    render,
+    ref: register,
+    props: mergeProps<"a">(
+      {
+        "aria-current": current ? "page" : undefined,
+        className: cn(
+          "flex min-h-9 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5",
+          "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
+          "aria-[current=page]:font-semibold aria-[current=page]:text-area-title aria-[current=page]:hover:bg-transparent",
+          "[&>svg]:size-4 [&>svg]:shrink-0",
+          classicOnly && "text-tertiary-foreground",
+          className,
+        ),
+        children: (
+          <>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              {children}
+            </span>
+            {classicOnly ? (
+              // On the current row the mark takes the row's area ink: the tertiary grey does not
+              // clear 4.5:1 on the area's fill.
+              <span
+                className={cn(
+                  "flex shrink-0 items-center gap-1 text-xs font-medium",
+                  current ? "text-current" : "text-tertiary-foreground",
+                )}
+              >
+                {classicOnly.label}
+                <ExternalIcon aria-hidden="true" className="size-4" />
+              </span>
+            ) : null}
+          </>
+        ),
+      },
+      props,
+    ),
+  });
+  return <li data-slot="nav-index-item">{element}</li>;
+}
+
+export { NavIndex, NavIndexItem, NavRail, NavRailItem, RailNav };
+export type {
+  NavIndexItemProps,
+  NavIndexProps,
+  NavRailItemProps,
+  NavRailProps,
+};

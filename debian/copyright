@@ -30,8 +30,9 @@ Copyright: Tailwind Labs, Inc.
 License: GPL-3+ and MIT
 Comment: The style sheet includes generated code from Tailwind CSS (MIT).
 
-Files: var/www/openmediavault-atrium-ui/assets/inter-*.woff2
-Copyright: 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Files: var/www/openmediavault-atrium-ui/assets/ibm-plex-*.woff2
+ var/www/openmediavault-atrium-ui/assets/ibm-plex-*.woff
+Copyright: 2017 IBM Corp. (https://github.com/IBM/plex)
 License: OFL-1.1
  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
  -----------------------------------------------------------

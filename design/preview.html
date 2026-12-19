@@ -13,21 +13,22 @@
 -->
 <style>
 :root {
-  --brand-50:#edf7fe; --brand-100:#daeefe; --brand-200:#b4defc; --brand-300:#87c6f2; --brand-400:#5dacdf;
-  --brand-500:#3991cb; --brand-600:#1272ab; --brand-700:#095a8a; --brand-800:#074469; --brand-900:#052e49; --brand-950:#021d30;
-  --cobalt-400:#65a3ff; --cobalt-500:#2c84ff; --cobalt-600:#0065da; --cobalt-700:#004faf;
-  --slate-50:#f5f8fb; --slate-100:#eef3f8; --slate-200:#e8eef4; --slate-300:#dbe3eb; --slate-350:#c2cfdb; --slate-400:#a9b6c4; --slate-500:#8593a1;
-  --slate-550:#7d8b9b; --slate-600:#6b7885; --slate-650:#566373; --slate-700:#485667; --slate-750:#3b495b; --slate-800:#233042; --slate-850:#1d2939;
-  --slate-900:#16212f; --slate-925:#111a27; --slate-950:#0a111c;
+  --brand-50:#eaf9fb; --brand-100:#d0f2f6; --brand-200:#a0e6ee; --brand-300:#5ed1de; --brand-400:#0ab8c7;
+  --brand-500:#0b9ba8; --brand-600:#087a84; --brand-700:#026169; --brand-800:#014950; --brand-900:#023237; --brand-950:#012023;
+  --volt-50:#f6fee8; --volt-100:#e9fcc9; --volt-200:#daf99e; --volt-300:#c3f344; --volt-400:#b5e615; --volt-500:#9eca0a;
+  --volt-600:#83a804; --volt-700:#698703; --volt-800:#506803; --volt-900:#384a00; --volt-950:#222e00;
+  --graphite-50:#f6f8f8; --graphite-100:#f0f3f3; --graphite-200:#eaeeef; --graphite-300:#dee3e4; --graphite-350:#c7cfd0; --graphite-400:#aeb6b8; --graphite-500:#8a9395;
+  --graphite-550:#828c8d; --graphite-600:#70787a; --graphite-650:#5a6465; --graphite-700:#4d5759; --graphite-750:#404a4c; --graphite-800:#273133; --graphite-850:#202a2c;
+  --graphite-900:#1a2223; --graphite-925:#131b1d; --graphite-950:#0c1213;
   --status-ok:#74e791; --status-warning:#f78f00; --status-critical:#d01d21; --status-unknown:#b6bfc7;
   --pending-fill:#ffcd47; --pending-ink:var(--brand-950);
 
-  --page:var(--slate-100); --surface:#ffffff; --muted:var(--slate-50); --muted-strong:var(--slate-200);
-  --popover:#ffffff; --popover-hover:var(--slate-100); --popover-border:var(--slate-350);
-  --foreground:var(--slate-925); --muted-foreground:var(--slate-700); --tertiary-foreground:var(--slate-650); --subtle-foreground:var(--slate-550);
-  --border:var(--slate-300); --border-control:var(--slate-600);
-  --action:var(--cobalt-600); --action-hover:var(--cobalt-700); --action-foreground:#ffffff;
-  --action-label:var(--cobalt-700); --action-stroke:var(--cobalt-600); --action-wash:color-mix(in srgb, var(--cobalt-600) 8%, transparent);
+  --page:var(--graphite-100); --surface:#ffffff; --muted:var(--graphite-50); --muted-strong:var(--graphite-200);
+  --popover:#ffffff; --popover-hover:var(--graphite-100); --popover-border:var(--graphite-350);
+  --foreground:var(--graphite-925); --muted-foreground:var(--graphite-700); --tertiary-foreground:var(--graphite-650); --subtle-foreground:var(--graphite-550);
+  --border:var(--graphite-300); --border-control:var(--graphite-600);
+  --action:var(--volt-300); --action-hover:var(--volt-400); --action-foreground:var(--brand-950);
+  --action-label:var(--brand-950); --action-stroke:var(--volt-800); --action-wash:color-mix(in srgb, var(--volt-300) 40%, transparent);
   --link:var(--brand-700); --selected-label:var(--brand-700); --selected-mark:var(--brand-600); --focus-ring:var(--brand-600);
   --selected:color-mix(in srgb, var(--brand-600) 9%, transparent); --selection:var(--brand-200);
   --brand:var(--brand-600); --trace:var(--brand-600); --trace-area:color-mix(in srgb, var(--brand-600) 32%, transparent);
@@ -38,15 +39,18 @@
   --critical:var(--status-critical); --critical-stroke:#c51e21; --critical-label:#a32321; --critical-wash:color-mix(in srgb, var(--status-critical) 14%, transparent);
   --unknown:var(--status-unknown); --unknown-stroke:#6b7782; --unknown-label:#4d5964; --unknown-wash:color-mix(in srgb, var(--status-unknown) 10%, transparent);
   --destructive:#b7191c; --destructive-foreground:#ffffff;
-  --series-1:#563e98; --series-2:#009a9a; --series-3:#983c75; --series-4:#6f7d1a;
-  --usage:var(--brand-600); --usage-empty:var(--slate-350); --usage-track:var(--slate-200);
-  --terminal:#131619; --terminal-foreground:var(--slate-200); --terminal-muted:var(--slate-500);
-  --shadow-control:0 1px 2px rgb(17 26 39 / 0.07);
-  --shadow-raised:0 0 0 1px rgb(17 26 39 / 0.05), 0 1px 2px rgb(17 26 39 / 0.05), 0 10px 28px rgb(17 26 39 / 0.06);
-  --shadow-floating:0 0 0 1px rgb(17 26 39 / 0.06), 0 24px 56px rgb(17 26 39 / 0.18);
-  --scrim:rgb(17 26 39 / 0.42);
-  --font-sans:"Inter Variable","Inter","Roboto","Helvetica Neue",helvetica,arial,sans-serif;
-  --font-mono:"Roboto Mono Variable","Roboto Mono",ui-monospace,"SF Mono","Cascadia Mono",monospace;
+  --series-1:#11458c; --series-2:#269380; --series-3:#943171; --series-4:#142f4b;
+  --area-brand:var(--brand-700); --area-storage:#236c57; --area-network:#1e6585; --area-users:#3e5e8d; --area-services:#1a6b65; --area-system:#4e6166;
+  --area-brand-title:#03464c; --area-storage-title:#1d4639; --area-network-title:#1a4255; --area-users-title:#2b3e5a; --area-services-title:#194542; --area-system-title:#343f42;
+  --area-fill-mix:18%; --area-wash-mix:10%;
+  --usage:var(--brand-600); --usage-empty:var(--graphite-350); --usage-track:var(--graphite-200);
+  --terminal:#111617; --terminal-foreground:var(--graphite-200); --terminal-muted:var(--graphite-500); --terminal-edge:#111617;
+  --shadow-control:0 1px 2px rgb(16 24 26 / 0.07);
+  --shadow-raised:0 0 0 1px rgb(16 24 26 / 0.05), 0 1px 2px rgb(16 24 26 / 0.05), 0 10px 28px rgb(16 24 26 / 0.06);
+  --shadow-floating:0 0 0 1px rgb(16 24 26 / 0.06), 0 24px 56px rgb(16 24 26 / 0.18);
+  --scrim:rgb(16 24 26 / 0.42);
+  --font-sans:"IBM Plex Sans Variable","IBM Plex Sans","Helvetica Neue",helvetica,arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",monospace;
   --radius-sm:6px; --radius-md:12px; --radius-lg:20px; --radius-squircle-md:16px; --radius-squircle-lg:30px;
   --density-card:24px; --density-gutter:20px; --density-cell-y:14px; --density-head-y:10px; --density-cell-x:12px; --density-control:32px;
   --text-body:0.9375rem; --text-caption:0.8125rem; --text-figure:1.875rem; --font-readout:var(--font-sans);
@@ -57,12 +61,12 @@
   --text-body:0.8125rem; --text-caption:0.75rem; --text-figure:1.625rem; --font-readout:var(--font-mono);
 }
 .dark {
-  --page:var(--slate-950); --surface:var(--slate-925); --muted:var(--slate-900); --muted-strong:var(--slate-850);
-  --popover:var(--slate-850); --popover-hover:var(--slate-800); --popover-border:var(--slate-700);
-  --foreground:var(--slate-200); --muted-foreground:var(--slate-400); --tertiary-foreground:var(--slate-500); --subtle-foreground:var(--slate-600);
-  --border:var(--slate-800); --border-control:var(--slate-550);
-  --action:var(--cobalt-600); --action-hover:var(--cobalt-700); --action-foreground:#ffffff;
-  --action-label:var(--cobalt-400); --action-stroke:var(--cobalt-500); --action-wash:color-mix(in srgb, var(--cobalt-500) 18%, transparent);
+  --page:var(--graphite-950); --surface:var(--graphite-925); --muted:var(--graphite-900); --muted-strong:var(--graphite-850);
+  --popover:var(--graphite-850); --popover-hover:var(--graphite-800); --popover-border:var(--graphite-700);
+  --foreground:var(--graphite-200); --muted-foreground:var(--graphite-400); --tertiary-foreground:var(--graphite-500); --subtle-foreground:var(--graphite-600);
+  --border:var(--graphite-800); --border-control:var(--graphite-550);
+  --action:var(--volt-300); --action-hover:var(--volt-200); --action-foreground:var(--brand-950);
+  --action-label:var(--volt-300); --action-stroke:var(--volt-300); --action-wash:color-mix(in srgb, var(--volt-300) 16%, transparent);
   --link:var(--brand-300); --selected-label:var(--brand-300); --selected-mark:var(--brand-400); --focus-ring:var(--brand-300);
   --selected:color-mix(in srgb, var(--brand-400) 14%, transparent); --selection:var(--brand-800);
   --brand:var(--brand-400); --trace:var(--brand-300); --trace-area:color-mix(in srgb, var(--brand-300) 32%, transparent);
@@ -72,18 +76,29 @@
   --critical-stroke:#f66d67; --critical-label:#fb9890;
   --unknown-stroke:var(--status-unknown); --unknown-label:#b3bcc3;
   --destructive:#f66d67; --destructive-foreground:var(--brand-950);
-  --series-1:#a58de6; --series-2:#70f1da; --series-3:#c06099; --series-4:#b3c65f;
-  --usage:var(--brand-400); --usage-empty:var(--slate-750); --usage-track:var(--slate-850);
-  --terminal:#0b0e11;
+  --series-1:#74a6ef; --series-2:#7ef0d7; --series-3:#cd6ca6; --series-4:#e3f0fe;
+  --area-brand:var(--brand-300); --area-storage:#88cfb6; --area-network:#88c7e9; --area-users:#9ec0f2; --area-services:#83cec7; --area-system:#acc2c8;
+  --area-brand-title:#c0e6eb; --area-storage-title:#c8e6da; --area-network-title:#c6e3f3; --area-users-title:#cfdff8; --area-services-title:#c6e6e2; --area-system-title:#d6e0e3;
+  --area-fill-mix:22%; --area-wash-mix:14%;
+  --usage:var(--brand-400); --usage-empty:var(--graphite-750); --usage-track:var(--graphite-850);
+  --terminal:#0b0e11; --terminal-edge:var(--graphite-750);
   --shadow-control:inset 0 1px 0 rgb(255 255 255 / 0.06);
   --shadow-raised:inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
   --shadow-floating:inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 60px rgb(0 0 0 / 0.55);
   --scrim:rgb(0 0 0 / 0.62);
 }
+/* An area: its ink, title, fill and wash, as css-ui-style's data-area does. */
+[data-area="brand"] { --area:var(--area-brand); --area-title:var(--area-brand-title); }
+[data-area="storage"] { --area:var(--area-storage); --area-title:var(--area-storage-title); }
+[data-area="network"] { --area:var(--area-network); --area-title:var(--area-network-title); }
+[data-area="users"] { --area:var(--area-users); --area-title:var(--area-users-title); }
+[data-area="services"] { --area:var(--area-services); --area-title:var(--area-services-title); }
+[data-area="system"] { --area:var(--area-system); --area-title:var(--area-system-title); }
+[data-area] { --area-fill:color-mix(in srgb, var(--area) var(--area-fill-mix), transparent); --area-wash:color-mix(in srgb, var(--area) var(--area-wash-mix), transparent); }
 
 * { box-sizing:border-box; }
 html { font-size:16px; }
-body { margin:0; background:var(--page); color:var(--foreground); font:400 var(--text-body)/1.5 var(--font-sans); font-feature-settings:"cv11"; -webkit-font-smoothing:antialiased; }
+body { margin:0; background:var(--page); color:var(--foreground); font:400 var(--text-body)/1.5 var(--font-sans); -webkit-font-smoothing:antialiased; }
 ::selection { background:var(--selection); color:var(--foreground); }
 h1,h2,h3,p { margin:0; }
 h1 { font-size:clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height:1.1; font-weight:650; letter-spacing:-0.03em; margin:24px 0 4px; }
@@ -166,7 +181,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
 .svc { display:flex; align-items:center; gap:8px; height:28px; }
 .svc span:last-child { margin-left:auto; }
 
-.terminal { background:var(--terminal); color:var(--terminal-foreground); font:400 0.8125rem/1.6 var(--font-mono); border-radius:var(--radius-lg); padding:14px 16px; overflow:auto; white-space:pre; }
+.terminal { background:var(--terminal); border:1px solid var(--terminal-edge); color:var(--terminal-foreground); font:400 0.8125rem/1.6 var(--font-mono); border-radius:var(--radius-lg); padding:14px 16px; overflow:auto; white-space:pre; }
 .terminal .t { color:var(--terminal-muted); }
 
 .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:0.8125rem; }
@@ -177,13 +192,20 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
 .trace-line { fill:none; stroke:var(--trace); stroke-width:2.25; stroke-linejoin:round; stroke-linecap:round; }
 .trace-top { stop-color:var(--trace-area); }
 .trace-bottom { stop-color:var(--trace); stop-opacity:0; }
+/* The navigation rail: a piece of the dark theme in both themes (design language 6). */
+.rail { display:inline-flex; flex-direction:column; gap:4px; padding:6px; width:84px; border-radius:var(--radius-lg); background:var(--surface); color:var(--muted-foreground); box-shadow:var(--shadow-raised); }
+.rail span { display:flex; align-items:center; justify-content:center; min-height:60px; border-radius:var(--radius-md); font:500 0.75rem var(--font-sans); }
+.rail span[aria-current] { background:var(--area-fill); color:var(--foreground); font-weight:600; }
+.areas { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.areas div { border-radius:var(--radius-md); padding:10px 12px; background:var(--area-wash); color:var(--area); font-weight:600; }
+.areas div b { display:block; color:var(--area-title); font-size:1.0625rem; }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 
 /* Squircle corners where supported (foundation 6), as css-ui-style's rounded-control and
    rounded-card draw them. Meters, rings and count badges stay round. */
 @supports (corner-shape: squircle) {
   .btn, input[type=text], .bar button, .banner button, .swatch { corner-shape:squircle; border-radius:var(--radius-squircle-md); }
-  .card, .tablewrap, .ground, .terminal, .ramp { corner-shape:squircle; border-radius:var(--radius-squircle-lg); }
+  .card, .tablewrap, .ground, .terminal, .ramp, .rail { corner-shape:squircle; border-radius:var(--radius-squircle-lg); }
 }
 .cmp { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
 .cmp figure { margin:0; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
@@ -216,13 +238,15 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
 
 <main>
   <h1>Your NAS is well</h1>
-  <p class="note">Specimen sheet for <span class="mono">design/tokens.css</span>: Sky, with compact density from the top bar. Unofficial community plugin; the wordmark is a text placeholder. Numbers are in <span class="mono">docs/design/visual-foundation.md</span> and come from <span class="mono">node tools/colour-audit.mjs</span>.</p>
+  <p class="note">Specimen sheet for <span class="mono">design/tokens.css</span>: Graphite, Lagoon and Volt (<span class="mono">docs/design/design-language.md</span>), with compact density from the top bar. The fonts are IBM Plex Sans and Plex Mono where installed; this page fetches nothing, so it may fall back to a system face. Unofficial community plugin; the wordmark is a text placeholder. Numbers are in the design documents and come from <span class="mono">node tools/colour-audit.mjs</span>.</p>
 
   <h2>Primitive ramps</h2>
-  <h3>Brand (400 is the stock OMV sky blue)</h3>
+  <h3>Lagoon, the brand (400 sits at the stock OMV sky blue's lightness, at hue 205)</h3>
   <div class="ramp" id="ramp-brand"></div>
-  <h3 style="margin-top:12px">Slate neutrals</h3>
-  <div class="ramp" id="ramp-slate"></div>
+  <h3 style="margin-top:12px">Volt, the accent (300 is the fill in both themes)</h3>
+  <div class="ramp" id="ramp-volt"></div>
+  <h3 style="margin-top:12px">Graphite neutrals</h3>
+  <div class="ramp" id="ramp-graphite"></div>
 
   <h2>Text on the four grounds</h2>
   <div class="grid">
@@ -236,8 +260,8 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
   <h2>Brand, the accent and pending</h2>
   <div class="grid">
     <div class="swatch" style="background:var(--surface);color:var(--brand)">brand: the mark, the health ring</div>
-    <div class="swatch" style="background:var(--action);color:var(--action-foreground);border:1px solid var(--action-stroke)">action (Cobalt, "do this") + foreground</div>
-    <div class="swatch" style="background:var(--surface);color:var(--link)">link and selection (Sky)</div>
+    <div class="swatch" style="background:var(--action);color:var(--action-foreground);border:1px solid var(--action-stroke)">action (Volt, "do this") + ink</div>
+    <div class="swatch" style="background:var(--surface);color:var(--link)">link and selection (Lagoon)</div>
     <div class="swatch" style="background:var(--pending);color:var(--pending-foreground)">pending + ink</div>
     <div class="swatch" style="background:var(--destructive);color:var(--destructive-foreground)">destructive + foreground</div>
   </div>
@@ -351,10 +375,25 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
       <span><i style="border-color:var(--series-3);border-top-style:dotted"></i>Receive</span>
       <span><i style="border-color:var(--series-4);border-top-style:dashed"></i>Transmit</span>
     </div>
-    <p class="note">No status hue, blue or the pending gold is ever a series.</p>
+    <p class="note">No status hue, Lagoon, Volt, violet or the pending gold is ever a series.</p>
   </div>
+  <h2>Areas: the ink, the page title and the wash</h2>
+  <div class="areas">
+    <div data-area="brand"><b>Dashboard</b>Lagoon 205</div>
+    <div data-area="storage"><b>Storage</b>jade 170</div>
+    <div data-area="services"><b>Services</b>sea 188</div>
+    <div data-area="network"><b>Network</b>azure 232</div>
+    <div data-area="users"><b>Users</b>denim 258</div>
+    <div data-area="system"><b>System</b>graphite</div>
+  </div>
+
+  <h2>The navigation rail: always dark, the current area on its filled thumb</h2>
+  <div class="rail dark" aria-hidden="true">
+    <span>Dashboard</span><span>System</span><span>Network</span><span data-area="storage" aria-current="true">Storage</span><span>Services</span>
+  </div>
+
   <section id="corners">
-  <h2>Corners: Sky's radii, round and squircle (foundation 6)</h2>
+  <h2>Corners: round and squircle (foundation 6)</h2>
   <p class="note">Controls are 12px round or 16px squircle; cards, dialogs, menus and toasts are 20px round or 30px squircle, where <span class="mono">corner-shape</span> is supported. Chosen with Sky on 2026-11-24.</p>
   <p class="note sq-missing">This browser does not support <span class="mono">corner-shape</span>: every sample below is drawn round. Open this page in a Chromium browser to compare.</p>
   <div class="card cmp" style="margin-top:12px">
@@ -389,18 +428,19 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
     dens.setAttribute("aria-pressed", String(compact));
   });
 
-  function ramp(id, name, steps) {
+  function ramp(id, name, steps, light) {
     var el = document.getElementById(id);
     steps.forEach(function (s) {
       var d = document.createElement("div");
       d.style.background = "var(--" + name + "-" + s + ")";
-      d.style.color = s >= 550 ? "#ffffff" : "#111a27";
+      d.style.color = s >= light ? "#ffffff" : "#012023";
       d.textContent = String(s);
       el.appendChild(d);
     });
   }
-  ramp("ramp-brand", "brand", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
-  ramp("ramp-slate", "slate", [50, 100, 200, 300, 400, 500, 550, 600, 650, 700, 800, 850, 900, 925, 950]);
+  ramp("ramp-brand", "brand", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950], 600);
+  ramp("ramp-volt", "volt", [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950], 700);
+  ramp("ramp-graphite", "graphite", [50, 100, 200, 300, 350, 400, 500, 550, 600, 650, 700, 750, 800, 850, 900, 925, 950], 550);
 })();
 </script>
 </body>

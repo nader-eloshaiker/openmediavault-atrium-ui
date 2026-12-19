@@ -100,7 +100,7 @@ const markerShape: readonly MarkerShape[] = [
 ];
 
 // Text is measured by estimate, not by the DOM, so the first render is already laid out. The 12px
-// figures and labels average under 7px a character in Inter.
+// figures and labels average under 7px a character in IBM Plex Sans.
 const CHAR_WIDTH = 7;
 const PAD_TOP = 8;
 const PAD_BOTTOM = 22;

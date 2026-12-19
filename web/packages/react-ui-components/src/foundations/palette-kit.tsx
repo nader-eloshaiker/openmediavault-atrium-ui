@@ -141,15 +141,15 @@ const SCHEME_SPOKES: readonly {
   label: string;
   anchor: boolean;
 }[] = [
-  { hue: 240, label: "Sky 240", anchor: true },
-  { hue: 258, label: "Cobalt 258", anchor: true },
-  { hue: 60, label: "complement 60", anchor: true },
-  { hue: 30, label: "split 30", anchor: true },
-  { hue: 90, label: "split 90", anchor: true },
-  { hue: 150, label: "quarter 150", anchor: true },
-  { hue: 118, label: "", anchor: false },
-  { hue: 195, label: "", anchor: false },
-  { hue: 292, label: "", anchor: false },
+  { hue: 205, label: "Lagoon 205", anchor: true },
+  { hue: 124, label: "Volt 124", anchor: true },
+  { hue: 62, label: "warning 62", anchor: true },
+  { hue: 27, label: "critical 27", anchor: true },
+  { hue: 87, label: "pending 87", anchor: true },
+  { hue: 151, label: "OK 151", anchor: true },
+  { hue: 178, label: "", anchor: false },
+  { hue: 258, label: "", anchor: false },
+  { hue: 250, label: "", anchor: false },
   { hue: 345, label: "", anchor: false },
 ];
 
@@ -160,8 +160,8 @@ const WHEEL_FAMILIES: readonly {
   fill: string;
   bg: string;
 }[] = [
-  { id: "brand", name: "Sky", fill: "fill-brand", bg: "bg-brand" },
-  { id: "action", name: "Cobalt", fill: "fill-action", bg: "bg-action" },
+  { id: "brand", name: "Lagoon", fill: "fill-brand", bg: "bg-brand" },
+  { id: "action", name: "Volt", fill: "fill-action", bg: "bg-action" },
   { id: "ok", name: "OK", fill: "fill-ok", bg: "bg-ok" },
   { id: "warning", name: "Warning", fill: "fill-warning", bg: "bg-warning" },
   {

@@ -12,7 +12,7 @@ import { backdropClass } from "../dialog/dialog-classes";
 import { keepTabInside } from "../dialog/keep-tab-inside";
 
 /**
- * The side navigation (foundation 10, Sky's sidebar): Overview, then OMV's groups as OMV groups them,
+ * The side navigation (foundation 10, since 2026-12-20 used only by the labs; the app uses the rail, `RailNav`): Overview, then OMV's groups as OMV groups them,
  * each a folding group. The current page's group is open and the others fold; any can be opened, so
  * the list scales to every page and to what plugins add without becoming one long column. From
  * 1024px it sits beside the content, sticky under the top bar; under 1024px the same groups go in a
@@ -248,6 +248,11 @@ interface SideNavDrawerProps {
   brand?: React.ReactNode;
   /** The same groups as the wide layout. */
   children: React.ReactNode;
+  /**
+   * The children are a navigation landmark of their own (the rail and its index, `RailNav`): they go
+   * in as they are, not inside a `SideNav`.
+   */
+  ownNav?: boolean;
 }
 
 /**
@@ -264,8 +269,10 @@ function SideNavDrawer({
   closeLabel,
   brand,
   children,
+  ownNav = false,
 }: SideNavDrawerProps) {
   const navRef = React.useRef<HTMLElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -275,7 +282,7 @@ function SideNavDrawer({
           aria-label={label}
           onKeyDown={keepTabInside}
           initialFocus={() => {
-            const nav = navRef.current;
+            const nav = ownNav ? bodyRef.current : navRef.current;
             return (
               nav?.querySelector<HTMLElement>('[aria-current="page"]') ??
               nav?.querySelector<HTMLElement>("a[href], button") ??
@@ -296,9 +303,15 @@ function SideNavDrawer({
               }
             />
           </div>
-          <SideNav ref={navRef} aria-label={label} className="pb-6">
-            {children}
-          </SideNav>
+          {ownNav ? (
+            <div ref={bodyRef} className="flex min-h-0 flex-1 px-2 pb-2">
+              {children}
+            </div>
+          ) : (
+            <SideNav ref={navRef} aria-label={label} className="pb-6">
+              {children}
+            </SideNav>
+          )}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

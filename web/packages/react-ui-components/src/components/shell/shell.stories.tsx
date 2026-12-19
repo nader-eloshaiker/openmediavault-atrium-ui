@@ -1,20 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  Activity,
-  Cpu,
-  HardDrive,
-  LayoutDashboard,
   ListChecks,
   LockOpen,
   Menu as MenuIcon,
-  Network,
-  Puzzle,
-  Share2,
   UserRound,
-  Users,
 } from "lucide-react";
 import * as React from "react";
+import type { Area } from "../area-tile/area-tile";
 import { NoticeBanner } from "../banner/notice-banner";
 import { Button, IconButton } from "../button/button";
 import {
@@ -35,18 +28,20 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "../menu/menu";
+import type { NavIconName } from "../nav-rail/nav-icons";
+import {
+  NavIndex,
+  NavIndexItem,
+  NavRail,
+  NavRailItem,
+  RailNav,
+} from "../nav-rail/nav-rail";
 import {
   PendingBand,
   type PendingBandState,
 } from "../pending-band/pending-band";
 import { PendingPill } from "../pending-pill/pending-pill";
-import {
-  SideNav,
-  SideNavDrawer,
-  SideNavGroup,
-  SideNavItem,
-  SideNavList,
-} from "../side-nav/side-nav";
+import { SideNavDrawer } from "../side-nav/side-nav";
 import { SkipLink } from "../skip-link/skip-link";
 import { TaskRow } from "../task-row/task-row";
 import { TopBar, TopBarBrand } from "../top-bar/top-bar";
@@ -79,7 +74,8 @@ interface Page {
 interface Group {
   id: string;
   label: string;
-  icon: React.ReactElement;
+  icon: NavIconName;
+  area: Area;
   pages: Page[];
 }
 
@@ -88,7 +84,8 @@ const GROUPS: Group[] = [
   {
     id: "system",
     label: "System",
-    icon: <Cpu />,
+    icon: "system",
+    area: "system",
     pages: [
       { id: "workbench", label: "Workbench", classic: true },
       { id: "date-time", label: "Date & time", classic: true },
@@ -104,7 +101,8 @@ const GROUPS: Group[] = [
   {
     id: "network",
     label: "Network",
-    icon: <Network />,
+    icon: "network",
+    area: "network",
     pages: [
       { id: "general", label: "General" },
       { id: "interfaces", label: "Interfaces", jump: "n" },
@@ -115,7 +113,8 @@ const GROUPS: Group[] = [
   {
     id: "storage",
     label: "Storage",
-    icon: <HardDrive />,
+    icon: "storage",
+    area: "storage",
     pages: [
       { id: "disks", label: "Disks", jump: "d" },
       { id: "smart", label: "Disk health" },
@@ -128,7 +127,8 @@ const GROUPS: Group[] = [
   {
     id: "services",
     label: "Services",
-    icon: <Share2 />,
+    icon: "services",
+    area: "services",
     pages: [
       { id: "nfs", label: "NFS" },
       { id: "rsync", label: "Rsync" },
@@ -139,7 +139,8 @@ const GROUPS: Group[] = [
   {
     id: "usermgmt",
     label: "Users",
-    icon: <Users />,
+    icon: "users",
+    area: "users",
     pages: [
       { id: "settings", label: "Settings" },
       { id: "users", label: "Users", jump: "u" },
@@ -149,7 +150,8 @@ const GROUPS: Group[] = [
   {
     id: "diagnostics",
     label: "Diagnostics",
-    icon: <Activity />,
+    icon: "diagnostics",
+    area: "brand",
     pages: [
       { id: "system-logs", label: "System logs", jump: "l" },
       { id: "processes", label: "Processes" },
@@ -239,6 +241,13 @@ function DemoShell({
     pages: plugins ? [...g.pages, ...(PLUGIN_PAGES[g.id] ?? [])] : g.pages,
   }));
   const current = page === "dashboard" ? null : page;
+  // The area the index lists: the reader's choice on the rail, back to the page's own on each page.
+  const [shown, setShown] = React.useState<string | undefined>(current?.group);
+  const [lastPage, setLastPage] = React.useState(page);
+  if (page !== lastPage) {
+    setLastPage(page);
+    setShown(current?.group);
+  }
   const title =
     page === "dashboard"
       ? "Dashboard"
@@ -307,55 +316,90 @@ function DemoShell({
     ),
   ];
 
-  const nav = (
-    <>
-      <SideNavList className="mb-1">
-        <SideNavItem
-          href="#dashboard"
-          icon={<LayoutDashboard />}
-          current={page === "dashboard"}
-          onClick={(event) => {
-            event.preventDefault();
-            go("dashboard");
-          }}
-        >
-          Dashboard
-        </SideNavItem>
-      </SideNavList>
-      {groups.map((g) => (
-        <SideNavGroup
-          key={g.id}
-          label={g.label}
-          icon={g.icon}
-          current={current?.group === g.id}
-        >
-          {g.pages.map((p) => (
-            <SideNavItem
-              key={p.id}
-              href={`#${g.id}/${p.id}`}
-              current={current?.group === g.id && current.id === p.id}
-              classicOnly={p.classic ? { label: "Classic" } : undefined}
-              onClick={(event) => {
-                event.preventDefault();
-                go({ group: g.id, id: p.id });
-              }}
+  const nav = (inDrawer: boolean) => {
+    const indexGroup =
+      shown ?? (inDrawer ? (current?.group ?? groups[0]?.id) : undefined);
+    const indexed = groups.find((g) => g.id === indexGroup);
+    const currentGroup = groups.find((g) => g.id === current?.group);
+    return (
+      <RailNav aria-label="Main navigation">
+        <NavRail
+          current={
+            page === "dashboard" ? "dashboard" : (current?.group ?? null)
+          }
+          currentArea={page === "dashboard" ? "brand" : currentGroup?.area}
+          foot={
+            <NavRailItem
+              value="add-ons"
+              icon="addOns"
+              area="system"
+              classicOnly={{ label: "Classic" }}
+              render={<a href="#add-ons" />}
             >
-              {p.label}
-            </SideNavItem>
-          ))}
-        </SideNavGroup>
-      ))}
-      <SideNavList className="mt-1">
-        <SideNavItem
-          href="#add-ons"
-          icon={<Puzzle />}
-          classicOnly={{ label: "Classic" }}
+              Add-ons
+            </NavRailItem>
+          }
         >
-          Add-ons
-        </SideNavItem>
-      </SideNavList>
-    </>
-  );
+          <NavRailItem
+            value="dashboard"
+            icon="dashboard"
+            area="brand"
+            current={page === "dashboard"}
+            render={
+              <a
+                href="#dashboard"
+                onClick={(event) => {
+                  event.preventDefault();
+                  go("dashboard");
+                }}
+              />
+            }
+          >
+            Dashboard
+          </NavRailItem>
+          {groups.map((g) => (
+            <NavRailItem
+              key={g.id}
+              value={g.id}
+              icon={g.icon}
+              area={g.area}
+              current={current?.group === g.id}
+              expanded={indexed?.id === g.id}
+              controls={inDrawer ? "story-index-drawer" : "story-index"}
+              onClick={() => setShown(indexed?.id === g.id ? undefined : g.id)}
+            >
+              {g.label}
+            </NavRailItem>
+          ))}
+        </NavRail>
+        {indexed ? (
+          <NavIndex
+            key={indexed.id}
+            id={inDrawer ? "story-index-drawer" : "story-index"}
+            heading={indexed.label}
+            area={indexed.area}
+            current={current?.group === indexed.id ? current.id : null}
+          >
+            {indexed.pages.map((p) => (
+              <NavIndexItem
+                key={p.id}
+                value={p.id}
+                href={`#${indexed.id}/${p.id}`}
+                current={current?.group === indexed.id && current.id === p.id}
+                classicOnly={p.classic ? { label: "Classic" } : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  go({ group: indexed.id, id: p.id });
+                }}
+              >
+                {p.label}
+              </NavIndexItem>
+            ))}
+          </NavIndex>
+        ) : null}
+      </RailNav>
+    );
+  };
 
   const brand = (
     <TopBarBrand
@@ -466,7 +510,7 @@ function DemoShell({
             className="outline-hidden"
           />
         }
-        sidebar={<SideNav aria-label="Main navigation">{nav}</SideNav>}
+        sidebar={nav(false)}
         overlays={
           <>
             <SideNavDrawer
@@ -475,8 +519,9 @@ function DemoShell({
               label="Main navigation"
               closeLabel="Close navigation"
               brand={drawerBrand}
+              ownNav
             >
-              {nav}
+              {nav(true)}
             </SideNavDrawer>
             <CommandPalette
               open={palette}
@@ -589,7 +634,7 @@ export const Dark: Story = {
   render: () => <DemoShell />,
 };
 
-/** Compact density (Instrument's values on Sky's colours): a shorter bar, tighter rows. */
+/** Compact density (Instrument's values): a shorter bar, tighter rows. */
 export const Compact: Story = {
   globals: { theme: "Dark" },
   render: () => <DemoShell density="compact" pending={3} />,
