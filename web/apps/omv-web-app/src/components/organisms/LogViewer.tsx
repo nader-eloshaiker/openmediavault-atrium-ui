@@ -403,7 +403,7 @@ export function LogViewer() {
   return (
     <PairStack>
       <TableToolbar className="items-end gap-x-3 gap-y-3">
-        <div className="flex flex-col gap-1">
+        <div className="flex max-w-full min-w-0 flex-col gap-1">
           <Select items={items} value={id ?? null} onValueChange={choose}>
             <SelectLabel>{t("logs.picker")}</SelectLabel>
             <SelectTrigger
