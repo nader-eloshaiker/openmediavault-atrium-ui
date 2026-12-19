@@ -4,7 +4,11 @@
 
 The plugin installs a new single-page application beside the stock one. It talks to OMV's existing backend endpoint (`rpc.php`) with the user's existing login. It does not modify openmediavault, and the stock interface keeps working.
 
-> **Status: Phases 0 to 4 done: the design checked on a test system; the contract, client and transport; the design system and shell; the first pages; and the Debian package. Phase 5 (the remaining pages, domain by domain) is next.** There is no release yet. CI builds a development package on every pull request.
+> **Status: Phases 0 to 5 done. Every page that comes with openmediavault is in the new interface, except Diagnostics > Performance statistics. Phase 6, the release, is in progress.** There is no release yet. CI builds a development package on every pull request.
+
+## Using it
+
+The [user guide](docs/user-guide.md) tells how to install, open and remove Atrium UI, and what it does not change about security. The [release notes](docs/release-notes.md) list what is in each release and the supported openmediavault versions.
 
 ## Read in this order
 
@@ -19,6 +23,7 @@ The plugin installs a new single-page application beside the stock one. It talks
 | 06 | [Plugin packaging](docs/06-plugin-packaging.md) | Debian package, files, nginx, install and removal |
 | 07 | [Implementation plan](docs/07-implementation-plan.md) | Phases, tasks, acceptance criteria, hand-off notes |
 | 08 | [Test and verification](docs/08-test-and-verification.md) | What is tested and the release gate |
+| — | [Release checklist](docs/release-checklist.md) | The release gate, item by item, with the last result |
 | — | [Style guide](docs/design/style-guide.md) | Visual design, colour system, components |
 | — | [UX audit](docs/design/ux-audit.md) | The stock interface's common jobs counted, and the job-based flows that replace them |
 

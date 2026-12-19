@@ -1,3 +1,12 @@
+openmediavault-atrium-ui (8.0.0~dev2) stable; urgency=low
+
+  * Development build, not a release: every page that comes with
+    openmediavault, except Diagnostics > Performance statistics, now opens
+    in the new interface. See docs/release-notes.md.
+  * Ship the user guide in /usr/share/doc.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 19 Dec 2026 09:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~dev1) stable; urgency=low
 
   * Development build, not a release: the new interface at /ui/ with the
