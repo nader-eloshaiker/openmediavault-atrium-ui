@@ -17,16 +17,23 @@ function withBreaks(text: string): React.ReactNode {
   if (parts.length === 1) {
     return text;
   }
-  return parts.map((part, index) =>
-    SEPARATORS.test(part) ? (
-      <React.Fragment key={index}>
-        {part}
-        <wbr />
-      </React.Fragment>
-    ) : (
-      part
-    ),
-  );
+  // Each part keyed by where it starts in the value: the value is split once and never reordered.
+  let at = 0;
+  const out: React.ReactNode[] = [];
+  for (const part of parts) {
+    out.push(
+      SEPARATORS.test(part) ? (
+        <React.Fragment key={at}>
+          {part}
+          <wbr />
+        </React.Fragment>
+      ) : (
+        part
+      ),
+    );
+    at += part.length;
+  }
+  return out;
 }
 
 /**
