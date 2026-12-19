@@ -196,10 +196,12 @@ function RadioOption({
               "transition-[background-color,border-color] duration-fast ease-standard",
               "after:absolute after:-inset-1 after:rounded-full after:content-['']",
               "data-checked:border-selected-mark data-checked:bg-selected-mark",
-              "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:bg-muted",
+              // Unavailable: the outline stays, in the disabled ink a step under the control edge, so
+              // the circle is still seen on a card; the chosen one keeps its dot in the same ink.
+              "data-disabled:cursor-not-allowed data-disabled:border-subtle-foreground data-disabled:bg-muted",
               "data-readonly:cursor-default",
               unavailable &&
-                "cursor-not-allowed border-transparent bg-muted data-checked:border-transparent data-checked:bg-muted data-readonly:cursor-not-allowed",
+                "cursor-not-allowed border-subtle-foreground bg-muted data-checked:border-subtle-foreground data-checked:bg-muted data-readonly:cursor-not-allowed",
             )}
           >
             <Radio.Indicator

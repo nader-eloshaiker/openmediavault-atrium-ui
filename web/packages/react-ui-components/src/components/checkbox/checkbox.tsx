@@ -5,9 +5,11 @@ import type * as React from "react";
 import { cn } from "../../utils";
 
 // The look of a box that cannot be changed: the same as Base UI's disabled one, for a box that stays
-// focusable (`focusableWhenDisabled`), so the two read alike. A ticked one keeps its mark.
+// focusable (`focusableWhenDisabled`), so the two read alike. It keeps its outline in the disabled
+// ink, a step under the control edge, so the box is still seen (with no edge it vanished on a card).
+// A ticked one keeps its mark, in the same ink.
 const unavailableClass =
-  "cursor-not-allowed border-transparent bg-muted text-subtle-foreground data-checked:border-transparent data-checked:bg-muted data-indeterminate:border-transparent data-indeterminate:bg-muted";
+  "cursor-not-allowed border-subtle-foreground bg-muted text-subtle-foreground data-checked:border-subtle-foreground data-checked:bg-muted data-indeterminate:border-subtle-foreground data-indeterminate:bg-muted";
 
 type CheckboxProps = React.ComponentProps<typeof BaseCheckbox.Root> & {
   /**
@@ -46,7 +48,7 @@ function Checkbox({
         // The box is 16px; the press target is 24px (WCAG 2.5.8) through an empty pseudo-element.
         "after:absolute after:-inset-1 after:content-['']",
         "data-checked:border-selected-mark data-checked:bg-selected-mark data-indeterminate:border-selected-mark data-indeterminate:bg-selected-mark",
-        "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:bg-muted data-disabled:text-subtle-foreground",
+        "data-disabled:cursor-not-allowed data-disabled:border-subtle-foreground data-disabled:bg-muted data-disabled:text-subtle-foreground",
         unavailable && unavailableClass,
         className,
       )}
