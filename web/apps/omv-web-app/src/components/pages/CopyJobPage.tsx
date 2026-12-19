@@ -22,7 +22,6 @@ import {
 } from "@atrium-ui/react-api-omv/generated";
 import { useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
-  AreaTile,
   BreadcrumbItem,
   Breadcrumbs,
   Button,
@@ -677,14 +676,9 @@ function JobLoaded({
       <PageHeader
         before={<Crumbs />}
         title={
-          <div className="flex min-w-0 items-center gap-3.5">
-            <AreaTile>
-              <Icon name="copy-job" size={24} />
-            </AreaTile>
-            <PageTitle documentTitle={t("app.documentTitleJob", { job: name })}>
-              <bdi dir="auto">{inertBidi(name)}</bdi>
-            </PageTitle>
-          </div>
+          <PageTitle documentTitle={t("app.documentTitleJob", { job: name })}>
+            <bdi dir="auto">{inertBidi(name)}</bdi>
+          </PageTitle>
         }
         aside={picture}
       >

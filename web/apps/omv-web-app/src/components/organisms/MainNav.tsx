@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The side navigation for the session's role (navigation.ts; foundation 10): the dashboard, then OMV's
-// groups as folding groups, the current page's group open and the others folded, then Add-ons. Used
+// groups as folding groups, the current page's group open and the others folded (a group of one page
+// is a plain link), then Add-ons. Used
 // beside the content from 1024px and in the drawer below it. Pages built here link to their own
 // route; pages that exist only in the classic interface stay listed, in the secondary ink, and say so.
 import type { Role } from "@atrium-ui/react-api-omv/generated";
@@ -48,53 +49,79 @@ export function MainNav({
           {t("nav.dashboard")}
         </SideNavItem>
       </SideNavList>
-      {groups.map(({ group, pages }) => (
-        <SideNavGroup
-          key={group}
-          label={t(`nav.groups.${group}`)}
-          icon={GROUP_ICONS[group]}
-          area={GROUP_AREA[group]}
-          current={pages.some((page) => isCurrentPage(pathname, page))}
-          // A role that sees one group (a normal user: Account) finds it open.
-          defaultOpen={groups.length === 1}
-        >
-          {pages.map((page) => {
-            const built = builtRoute(page);
-            return built ? (
+      {groups.map(({ group, pages }) => {
+        // A group of one page (Account) is that page: a link with the group's name, like the
+        // dashboard, never a group that opens on one item of its own name.
+        const only = pages.length === 1 ? pages[0] : undefined;
+        const onlyRoute = only === undefined ? undefined : builtRoute(only);
+        if (only !== undefined && onlyRoute !== undefined) {
+          return (
+            <SideNavList key={group}>
               <SideNavItem
-                key={page.item}
-                current={isCurrent(pathname, built)}
-                // Exact: `isCurrent` alone says which item is current. The router would also mark
-                // Rsync jobs (/services/rsync) on the Rsync server's page under it.
+                icon={GROUP_ICONS[group]}
+                area={GROUP_AREA[group]}
+                current={isCurrentPage(pathname, only)}
                 render={
                   <Link
-                    to={built}
+                    to={onlyRoute}
                     activeOptions={{ exact: true }}
                     onClick={onNavigate}
                   />
                 }
               >
-                {t(page.labelKey)}
+                {t(`nav.groups.${group}`)}
               </SideNavItem>
-            ) : (
-              <SideNavItem
-                key={page.item}
-                classicOnly={classic}
-                current={pathname === `/${page.group}/${page.item}`}
-                render={
-                  <Link
-                    to="/$group/$item"
-                    params={{ group: page.group, item: page.item }}
-                    onClick={onNavigate}
-                  />
-                }
-              >
-                {t(page.labelKey)}
-              </SideNavItem>
-            );
-          })}
-        </SideNavGroup>
-      ))}
+            </SideNavList>
+          );
+        }
+        return (
+          <SideNavGroup
+            key={group}
+            label={t(`nav.groups.${group}`)}
+            icon={GROUP_ICONS[group]}
+            area={GROUP_AREA[group]}
+            current={pages.some((page) => isCurrentPage(pathname, page))}
+            // A role that sees one group (a normal user: Account) finds it open.
+            defaultOpen={groups.length === 1}
+          >
+            {pages.map((page) => {
+              const built = builtRoute(page);
+              return built ? (
+                <SideNavItem
+                  key={page.item}
+                  current={isCurrent(pathname, built)}
+                  // Exact: `isCurrent` alone says which item is current. The router would also mark
+                  // Rsync jobs (/services/rsync) on the Rsync server's page under it.
+                  render={
+                    <Link
+                      to={built}
+                      activeOptions={{ exact: true }}
+                      onClick={onNavigate}
+                    />
+                  }
+                >
+                  {t(page.labelKey)}
+                </SideNavItem>
+              ) : (
+                <SideNavItem
+                  key={page.item}
+                  classicOnly={classic}
+                  current={pathname === `/${page.group}/${page.item}`}
+                  render={
+                    <Link
+                      to="/$group/$item"
+                      params={{ group: page.group, item: page.item }}
+                      onClick={onNavigate}
+                    />
+                  }
+                >
+                  {t(page.labelKey)}
+                </SideNavItem>
+              );
+            })}
+          </SideNavGroup>
+        );
+      })}
       {role === "admin" ? (
         <SideNavList className="mt-1">
           <SideNavItem

@@ -336,9 +336,9 @@ test.describe("a normal user", () => {
     vm,
   }) => {
     await signIn(page, vm.user);
-    await openNavGroup(page, "account");
+    // Account holds one page, so it is a link of its own, not a group to open.
     const accountLink: Locator = navigation(page).getByRole("link", {
-      name: copy.nav.items.account.settings,
+      name: copy.nav.groups.account,
     });
     await expect(navigation(page).getByRole("link")).toHaveCount(2);
     await accountLink.click();

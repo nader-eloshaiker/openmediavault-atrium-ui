@@ -288,14 +288,12 @@ test("a normal user changes their password on Your account, by keyboard", async 
 }) => {
   rpc.loginWith("authenticatedUser");
   await signIn(page, "example-user");
-  await openNavGroup(page, "account");
+  // Account holds one page, so it is a link of its own, not a group to open.
   await expect(
-    navigation(page).getByRole("link", {
-      name: copy.nav.items.account.settings,
-    }),
+    navigation(page).getByRole("link", { name: copy.nav.groups.account }),
   ).toBeVisible();
   await navigation(page)
-    .getByRole("link", { name: copy.nav.items.account.settings })
+    .getByRole("link", { name: copy.nav.groups.account })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: copy.account.title }),
