@@ -63,10 +63,10 @@ const test = base.extend<object, { server: StaticServer }>({
   ],
 });
 
-// What recedes while another thing is traced (a row out of focus, a dimmed thing) is held to 3:1,
-// not 4.5:1 (visual foundation, the Trace row). It is checked for everything else here, and for
-// contrast only where nothing recedes.
-const RECEDED = '[data-focus="out"], [data-trace="dim"]';
+// What recedes while a thing in the band is traced (a dimmed thing) is held to 3:1, not 4.5:1
+// (visual foundation, the Trace row). It is checked for everything else here, and for contrast only
+// where nothing recedes. A row in focus makes nothing recede (the Row in focus row).
+const RECEDED = '[data-trace="dim"]';
 
 async function violations(page: Page) {
   const all = await new AxeBuilder({ page })

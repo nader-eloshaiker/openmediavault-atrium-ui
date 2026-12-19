@@ -17,19 +17,27 @@
  * `MotionScope reduced` / the "Animations: Reduced" preference, which set the reduced tokens) every
  * movement and drawing lands at once and the fades keep --duration-fast: the map fades in whole.
  *
- * The row in focus and its one target (owner, 2026-12-07; foundation 7.2, "Row in focus"). A row
- * holds several things that open different pages, so the row under the pointer or the focus says
- * which one a click opens. The row comes forward and the others recede whole (`data-focus`, in the
- * component's classes). Each thing that opens something (`data-plate`) shows a faint plate while its
- * row is in focus, and the one target (`data-target`) gets the full fill on top, swept in once from
- * its inline start like a row that opens (css-ui-style `src/rows.css`), and a chevron that slides
- * 4px toward its end. Hover is an event: the sweep plays once and rests; leaving fades the fill where
- * it stands, with no sweep back. The plate and the fill are the thing's own pseudo-elements, under
- * its words in its own stacking context, and stand --plate-x and --plate-y round it, so its words do
- * not move; the fill reaches --target-end further at its end to hold the chevron. Both are the
- * selected tint over the row's: the row, a step deeper for the plate, a step deeper again for the
- * target (the colour audit's "map target" pairs). Under reduced motion the fill is there at once and
- * the chevron does not move. No glow, edge, pill, pulse or scale of the thing.
+ * The row in focus (owner, 2026-12-07 and 2026-12-19; foundation 7.2, "Row in focus"). A row holds
+ * several things that open different pages, so the row under the pointer or the focus says which one
+ * a click opens, and it does so without a fill of its own and without making the other rows recede:
+ *   - its connectors are the highlight. Each wire of the row (`[data-part="wire"]`) lights in the
+ *     trace's path colour (--wire-lit: `art-path`; a problem row's keeps its status stroke), swept
+ *     along its length from its start, and one short pulse of light, a bead on the line, rides the
+ *     front of the sweep: the disks' wire first, then the folders' wire as the pulse comes out of the
+ *     storage, about 700ms in all. An event, so it plays once per entering the row, then the wires
+ *     stay lit while the pointer or focus is on it. Leaving fades the lit line where it stands, with
+ *     no sweep back. Under reduced motion the wires light at once and there is no pulse.
+ *   - its things shine. Each thing that opens something (`data-plate`) shows a faint plate, and the
+ *     one target (`data-target`) gets the full fill on top, swept in once from its inline start like a
+ *     row that opens (css-ui-style `src/rows.css`), and a chevron that slides 4px toward its end.
+ *     Leaving fades the fill where it stands, with no sweep back. The plate and the fill are the
+ *     thing's own pseudo-elements, under its words in its own stacking context, and stand --plate-x
+ *     and --plate-y round it, so its words do not move; the fill reaches --target-end further at its
+ *     end to hold the chevron. Both are the selected tint on the map's ground: the plate one step, the
+ *     target a step deeper (the colour audit's "map target" pairs). Under reduced motion the fill is
+ *     there at once and the chevron does not move.
+ * The lit line and the plates are a change of ink only: no glow, edge, pill or scale, and the pulse
+ * never repeats.
  */
 @layer components {
   [data-slot="nas-map"] [data-part="wire"],
@@ -139,6 +147,96 @@
     animation:
       fade-in var(--duration-fast) var(--ease-standard) both,
       nas-map-solidify var(--duration-slow) var(--ease-standard) both;
+  }
+
+  /* ─── The row in focus: its connectors light, one pulse from the disks to the folders ─────────── */
+  [data-slot="nas-map-row"] [data-part="wire"] {
+    position: relative;
+    --wire-lit: var(--theme-art-path);
+    /* The pulse runs at an even pace, the way light travels: the disks' wire over --duration-slow,
+       then, after crossing the storage, the shorter folders' wire over --duration-base. */
+    --wire-time: var(--duration-slow);
+    --wire-delay: 0ms;
+  }
+  [data-slot="nas-map-row"] [data-part="wire"][data-place="folders"] {
+    --wire-time: var(--duration-base);
+    --wire-delay: calc(var(--duration-slow) + var(--duration-press));
+  }
+  [data-slot="nas-map-row"] [data-part="wire"][data-tone="warning"] {
+    --wire-lit: var(--theme-warning-stroke);
+  }
+  [data-slot="nas-map-row"] [data-part="wire"][data-tone="critical"] {
+    --wire-lit: var(--theme-critical-stroke);
+  }
+  /* The lit line: over the wire's own line, in its style (a ghost's stays dashed), clipped away from
+     its start at rest. Leaving fades it where it stands, then clips it away once it is invisible. */
+  [data-slot="nas-map-row"] [data-part="wire"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -2px;
+    height: 0;
+    border-top: 2px solid var(--wire-lit);
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      clip-path 0s linear var(--duration-fast);
+  }
+  [data-slot="nas-map-row"] [data-part="wire"][data-tone="ghost"]::before {
+    border-top-style: dashed;
+  }
+  [dir="rtl"] [data-slot="nas-map-row"] [data-part="wire"]::before {
+    clip-path: inset(0 0 0 100%);
+  }
+  [data-slot="nas-map-row"][data-focus="in"] [data-part="wire"]::before {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transition:
+      clip-path var(--wire-time) linear var(--wire-delay),
+      opacity 0s linear var(--wire-delay);
+  }
+  /* The pulse: a bead on the line at the front of the sweep, as wide as the box it ends, so moving the
+     box by its own width carries the bead from the wire's start to its end on any length of wire.
+     Its leading end is round; its tail runs into the lit line. It fades as it reaches the end. */
+  [data-slot="nas-map-row"] [data-part="wire"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -4px;
+    height: 6px;
+    border-inline-end: 1rem solid var(--wire-lit);
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-slot="nas-map-row"][data-focus="in"] [data-part="wire"]::after {
+    /* Forwards only: waiting for its turn, it stays unseen. */
+    animation: nas-map-pulse var(--wire-time) linear var(--wire-delay) forwards;
+  }
+  [dir="rtl"]
+    [data-slot="nas-map-row"][data-focus="in"]
+    [data-part="wire"]::after {
+    animation-name: nas-map-pulse-rtl;
+  }
+  /* Reduced motion: the wires light at once, without the pulse. */
+  [data-motion="reduced"] [data-slot="nas-map-row"] [data-part="wire"]::before,
+  [data-slot="nas-map"][data-motion="reduced"] [data-part="wire"]::before {
+    transition: none !important;
+  }
+  [data-motion="reduced"] [data-slot="nas-map-row"] [data-part="wire"]::after,
+  [data-slot="nas-map"][data-motion="reduced"] [data-part="wire"]::after {
+    animation: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="nas-map-row"] [data-part="wire"]::before {
+      transition: none !important;
+    }
+    [data-slot="nas-map-row"] [data-part="wire"]::after {
+      animation: none !important;
+    }
   }
 
   /* ─── The row in focus: plates and the one target ─────────────────────────────────────────── */
@@ -260,6 +358,25 @@
     [data-slot="nas-map"] [data-part="wire"] {
       transform-origin: 50% 0;
     }
+    /* The lit line runs down the vertical wire; the wire is too short to carry a pulse. */
+    [data-slot="nas-map-row"] [data-part="wire"]::before {
+      inset-inline: -2px auto;
+      top: 0;
+      bottom: 0;
+      height: auto;
+      border-top: 0;
+      border-inline-start: 2px solid var(--wire-lit);
+      clip-path: inset(0 0 100% 0);
+    }
+    [data-slot="nas-map-row"] [data-part="wire"][data-tone="ghost"]::before {
+      border-inline-start-style: dashed;
+    }
+    [dir="rtl"] [data-slot="nas-map-row"] [data-part="wire"]::before {
+      clip-path: inset(0 0 100% 0);
+    }
+    [data-slot="nas-map-row"] [data-part="wire"]::after {
+      display: none;
+    }
     [data-slot="nas-map"][data-assemble="full"]
       [data-slot="nas-map-row"]
       [data-part="wire"],
@@ -270,6 +387,33 @@
   }
 }
 
+/* The pulse runs the wire once from its start to its end and fades as it arrives. */
+@keyframes nas-map-pulse {
+  0% {
+    translate: calc(-100% + 1rem) 0;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes nas-map-pulse-rtl {
+  0% {
+    translate: calc(100% - 1rem) 0;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
 /* A caddy drops into its slot from above. */
 @keyframes nas-map-drop {
   from {
