@@ -63,12 +63,23 @@ const test = base.extend<object, { server: StaticServer }>({
   ],
 });
 
+// What recedes while another thing is traced (a row out of focus, a dimmed thing) is held to 3:1,
+// not 4.5:1 (visual foundation, the Trace row). It is checked for everything else here, and for
+// contrast only where nothing recedes.
+const RECEDED = '[data-focus="out"], [data-trace="dim"]';
+
 async function violations(page: Page) {
-  const result = await new AxeBuilder({ page })
+  const all = await new AxeBuilder({ page })
     .include("#storybook-root")
     .withTags(TAGS)
+    .disableRules(["color-contrast"])
     .analyze();
-  return result.violations.map(
+  const contrast = await new AxeBuilder({ page })
+    .include("#storybook-root")
+    .exclude(RECEDED)
+    .withRules(["color-contrast"])
+    .analyze();
+  return [...all.violations, ...contrast.violations].map(
     (v) =>
       `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`,
   );

@@ -8,13 +8,13 @@ result column there. A release is cut only when every row passes.
 
 | # | Item | How to run it | Last result |
 | --- | --- | --- | --- |
-| 1 | Static, unit, component and contract checks | `make test`; CI runs it on every pull request | Green on `main` (CI) |
-| 1a | Every page in both themes passes axe (WCAG 2.2 AA) | `make build && make browser`, which includes `e2e/a11y.spec.ts`; CI runs it | See the accessibility pull request |
-| 1b | The library's stories pass axe | `cd web/apps/omv-web-app && pnpm test:browser:stories` (about 6 minutes; not in CI) | Not run for 8.0.0 yet |
+| 1 | Static, unit, component and contract checks | `make test`; CI runs it on every pull request | Pass on `main` at d456fa4 (2026-12-19): lint, typecheck, format, contract, 147 tool tests, build-check, colour, drift; unit 2485 + 959 + 6358 |
+| 1a | Every page in both themes passes axe (WCAG 2.2 AA) | `make build && make browser`, which includes `e2e/a11y.spec.ts`; CI runs it | 151 checks pass in the full browser suite, 251 tests (2026-12-19) |
+| 1b | The library's stories pass axe | `cd web && pnpm test:browser:stories`, which builds Storybook first (about 15 minutes with two workers; not in CI) | 602 pass (2026-12-19), after the receded-rows fix |
 | 2 | Integration and browser suites on a freshly installed OMV 8 VM, at the lowest and highest supported version | `make package-test NAS=<vm>`, then `pnpm test:browser:vm` | Not run for 8.0.0 yet (owner) |
-| 3 | `tools/contract-drift` clean against both versions | `OMV_SOURCE_DIR=<tree> OMV_ZFS_SOURCE_DIR=<zfs tree> make drift`, once per version; CI runs it at `OMV_REF` | Clean at `OMV_REF` (CI); the second version not run yet |
+| 3 | `tools/contract-drift` clean against both versions | `OMV_SOURCE_DIR=<tree> OMV_ZFS_SOURCE_DIR=<zfs tree> make drift`, once per version; CI runs it at `OMV_REF` | Clean against the local OMV and openmediavault-zfs trees: 207 operations agree, 54 accepted divergences (2026-12-19); the second version not run yet |
 | 4 | `pnpm audit` clean, or each finding triaged in writing | `cd web && pnpm audit` | Clean (2026-12-19) |
-| 5 | `node tools/colour-audit.mjs` exits 0 | `node tools/colour-audit.mjs contrast --quiet` | 0 failed of 686 pairs (2026-12-19) |
+| 5 | `node tools/colour-audit.mjs` exits 0 | `node tools/colour-audit.mjs contrast --quiet` | 0 failed of 694 pairs (2026-12-19) |
 | 6 | Install, upgrade, remove and purge; the stock interface is unaffected | `make package-test NAS=<vm>` at each supported version | Not run for 8.0.0 yet (owner) |
 | 7 | Review items signed by the owner | See below | Not signed yet |
 | 8 | No journal entry is marked blocking | `grep -in blocking docs/journal.md` | None (2026-12-19) |
