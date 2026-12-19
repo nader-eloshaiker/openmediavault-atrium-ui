@@ -97,7 +97,7 @@ function Cron() {
     );
   } else if (rows === undefined) {
     body = (
-      <div aria-busy="true" className="flex max-w-4xl flex-col gap-5">
+      <div aria-busy="true" className="flex flex-col gap-5">
         <p role="status" className="sr-only">
           {t("system.cron.loading")}
         </p>
@@ -171,7 +171,6 @@ function Cron() {
       >
         {summary === null ? null : (
           <ServiceAnswer
-            status={summary.on > 0 ? "ok" : "disabled"}
             word={
               summary.count === 0
                 ? t("system.cron.answer.none")
@@ -212,7 +211,7 @@ function CronList({
   const { t } = useTranslation();
   const words = useCronWords(nasZone);
   return (
-    <List aria-label={t("system.cron.list")} className="max-w-4xl">
+    <List aria-label={t("system.cron.list")}>
       {rows.map((job) => {
         const execution = executionOf(job.execution);
         const tags = tagsOf(job.comment);
