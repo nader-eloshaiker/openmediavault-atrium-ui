@@ -87,6 +87,7 @@ import {
   type MailDraft,
   type MailField,
   type MailProblemField,
+  type ShownEvent,
   type TestBlock,
 } from "../../system/mailModel.ts";
 import {
@@ -780,6 +781,25 @@ function NotificationsForm({
   }));
   const groups = eventGroups(rows);
   const chosen = (id: string, enable: boolean) => eventsDraft[id] ?? enable;
+  const eventField = ({ event, title }: ShownEvent) => (
+    <CheckboxField
+      key={event.id}
+      label={title}
+      checked={chosen(event.id, event.enable)}
+      readOnly={save.running}
+      onCheckedChange={(checked) => {
+        save.reset();
+        setEventsDraft((d) => {
+          const rest = Object.fromEntries(
+            Object.entries(d).filter(([id]) => id !== event.id),
+          );
+          return checked === event.enable
+            ? rest
+            : { ...rest, [event.id]: checked };
+        });
+      }}
+    />
+  );
 
   return (
     <form
@@ -797,8 +817,9 @@ function NotificationsForm({
     >
       <LeaveGuard when={count > 0} />
       <PageSection>
-        <div className="flex max-w-4xl flex-col">
+        <div className="flex max-w-3xl flex-col">
           <ServiceSettingRow
+            column
             label={t("system.notifications.enable")}
             about={t("system.notifications.enableAbout")}
             labelFor={ids.enable}
@@ -814,6 +835,7 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.server")}
             about={t("system.notifications.serverAbout")}
           >
@@ -830,6 +852,7 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.port")}
             about={t("system.notifications.portAbout")}
           >
@@ -854,6 +877,7 @@ function NotificationsForm({
             </Field>
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.tls")}
             about={t("system.notifications.tlsAbout")}
           >
@@ -887,6 +911,7 @@ function NotificationsForm({
             </Select>
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.auth")}
             about={t("system.notifications.authAbout")}
             labelFor={ids.authenable}
@@ -902,7 +927,10 @@ function NotificationsForm({
           </ServiceSettingRow>
           {values.authenable ? (
             <>
-              <ServiceSettingRow label={t("system.notifications.username")}>
+              <ServiceSettingRow
+                column
+                label={t("system.notifications.username")}
+              >
                 <RowText
                   id={ids.username}
                   label={t("system.notifications.username")}
@@ -913,7 +941,10 @@ function NotificationsForm({
                   onBlur={() => touch("username")}
                 />
               </ServiceSettingRow>
-              <ServiceSettingRow label={t("system.notifications.password")}>
+              <ServiceSettingRow
+                column
+                label={t("system.notifications.password")}
+              >
                 <PasswordState
                   stored={stored.password === true}
                   newPassword={values.newPassword}
@@ -924,6 +955,7 @@ function NotificationsForm({
             </>
           ) : null}
           <ServiceSettingRow
+            column
             label={t("system.notifications.sender")}
             about={t("system.notifications.senderAbout")}
           >
@@ -940,6 +972,7 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.to")}
             about={t("system.notifications.toAbout")}
           >
@@ -956,6 +989,7 @@ function NotificationsForm({
             />
           </ServiceSettingRow>
           <ServiceSettingRow
+            column
             label={t("system.notifications.also")}
             about={t("system.notifications.alsoAbout")}
           >
@@ -1007,29 +1041,31 @@ function NotificationsForm({
                 {t("system.notifications.events.legend")}
               </span>
             }
-            className="max-w-4xl"
+            // The groups stand side by side from a tablet's width, so the page reads across rather than
+            // down one narrow column; a phone stacks them.
+            className="max-w-5xl sm:[&>[data-slot=checkbox-list]]:grid sm:[&>[data-slot=checkbox-list]]:grid-cols-2 sm:[&>[data-slot=checkbox-list]]:items-start sm:[&>[data-slot=checkbox-list]]:gap-x-10 sm:[&>[data-slot=checkbox-list]]:gap-y-6 lg:[&>[data-slot=checkbox-list]]:grid-cols-3 sm:[&>[data-slot=checkbox-list]>*]:mt-0"
           >
             {groups.map((group) => (
               <CheckboxOptionGroup key={group.type} label={group.type}>
-                {group.events.map((event) => (
-                  <CheckboxField
-                    key={event.id}
-                    label={event.title}
-                    checked={chosen(event.id, event.enable)}
-                    readOnly={save.running}
-                    onCheckedChange={(checked) => {
-                      save.reset();
-                      setEventsDraft((d) => {
-                        const rest = Object.fromEntries(
-                          Object.entries(d).filter(([id]) => id !== event.id),
-                        );
-                        return checked === event.enable
-                          ? rest
-                          : { ...rest, [event.id]: checked };
-                      });
-                    }}
-                  />
-                ))}
+                {/* The group's own events first, then its parts, so an event never sits under a
+                    part's heading it does not belong to. */}
+                {[
+                  ...group.entries.filter((e) => e.kind === "event"),
+                  ...group.entries.filter((e) => e.kind === "part"),
+                ].map((entry) =>
+                  entry.kind === "event" ? (
+                    eventField(entry)
+                  ) : (
+                    // A part of the group (OMV's "Monitoring - …"), set in under it.
+                    <CheckboxOptionGroup
+                      key={`part-${entry.part}`}
+                      label={entry.part}
+                      className="ps-7"
+                    >
+                      {entry.events.map(eventField)}
+                    </CheckboxOptionGroup>
+                  ),
+                )}
               </CheckboxOptionGroup>
             ))}
           </CheckboxListField>

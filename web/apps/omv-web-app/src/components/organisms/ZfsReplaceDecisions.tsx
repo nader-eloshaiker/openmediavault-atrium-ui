@@ -30,7 +30,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { formatBytes } from "../../format/format.ts";
+import { formatBytes, takesAn } from "../../format/format.ts";
 import { useAddStorageWords } from "../../hooks/useAddStorageWords.tsx";
 import { useDiskList } from "../../hooks/useDiskReads.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
@@ -118,8 +118,11 @@ function OldDiskWords({
     );
   }
   const serial = disk.serialnumber.trim();
+  const size = formatBytes(bytesOf(disk.size));
+  // "an 8.0 GiB disk", "a 3.6 TiB disk".
+  const article = takesAn(size) ? "an" : undefined;
   const values = {
-    size: formatBytes(bytesOf(disk.size)),
+    size,
     kind: add.kindWord(kinds.get(disk.devicename) ?? "disk"),
     model: disk.model.trim() || t("zfsPool.disks.noModel"),
   };
@@ -128,6 +131,7 @@ function OldDiskWords({
       {serial === "" ? (
         <Trans
           i18nKey="zfsReplace.statementNoSerial"
+          context={article}
           values={values}
           components={{
             device: <IdentifierText value={disk.canonicaldevicefile} />,
@@ -136,6 +140,7 @@ function OldDiskWords({
       ) : (
         <Trans
           i18nKey="zfsReplace.statement"
+          context={article}
           values={values}
           components={{
             device: <IdentifierText value={disk.canonicaldevicefile} />,

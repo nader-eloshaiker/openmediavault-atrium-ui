@@ -81,6 +81,23 @@ export function ZfsFsSettings({
     setCompression(initialCompression(row));
   }
 
+  // What differs from the row as read: Save is offered only then, as on every settings form.
+  const before = limitFields(row.size);
+  const dirty =
+    limited !== (row.size !== null) ||
+    (limited && (before.amount !== amount || before.unit !== unit)) ||
+    compression !== initialCompression(row);
+  const noChangesId = useId();
+  const discard = () => {
+    setLimited(row.size !== null);
+    setAmount(before.amount);
+    setUnit(before.unit);
+    setCompression(initialCompression(row));
+    setProblem(null);
+    setSaved(false);
+    setError(null);
+  };
+
   const otherKind =
     compressionWord(row.compression) === "other" ||
     compressionWord(row.compression) === "on";
@@ -116,7 +133,6 @@ export function ZfsFsSettings({
         | { property: "quota"; value: string; modified: true }
         | { property: "compression"; value: "lz4" | "off"; modified: true }
       )[] = [];
-      const before = limitFields(row.size);
       const limitChanged =
         limited !== (row.size !== null) ||
         (limited && (before.amount !== amount || before.unit !== unit));
@@ -283,16 +299,34 @@ export function ZfsFsSettings({
           ) : null}
         </InlineAlert>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          loading={saving}
-          disabled={readOnly}
-          focusableWhenDisabled
-          onClick={() => void save()}
-        >
-          {saving ? t("zfsFsSettings.saving") : t("zfsFsSettings.save")}
-        </Button>
-        <p role="status" className="text-sm">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant={dirty ? "primary" : "neutral"}
+            loading={saving}
+            disabled={readOnly || !dirty}
+            focusableWhenDisabled
+            aria-describedby={dirty || readOnly ? undefined : noChangesId}
+            onClick={() => void save()}
+          >
+            {saving ? t("zfsFsSettings.saving") : t("zfsFsSettings.save")}
+          </Button>
+          <Button
+            variant="neutral"
+            disabled={readOnly || !dirty || saving}
+            focusableWhenDisabled
+            aria-describedby={dirty || readOnly ? undefined : noChangesId}
+            onClick={discard}
+          >
+            {t("common.discard")}
+          </Button>
+          {dirty || readOnly ? null : (
+            <span id={noChangesId} className="text-sm text-muted-foreground">
+              {t("common.noChanges")}
+            </span>
+          )}
+        </div>
+        <p role="status" className="text-sm empty:hidden">
           {saved === "pending"
             ? t("common.savedPending")
             : saved === "nothing"

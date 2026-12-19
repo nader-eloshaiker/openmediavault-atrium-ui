@@ -33,7 +33,7 @@ async function jobPage(
 const saveBar = () => screen.getByRole("region", { name: "Changes not saved" });
 
 describe("A scheduled task", () => {
-  it("adds a task: the command is required, the schedule reads in words, and the save goes to the band", async () => {
+  it("adds a task: Add task shows from the start, the command is required, the schedule reads in words, and the save goes to the band", async () => {
     const { user } = await renderApp({
       scenario: "admin",
       signedIn: true,
@@ -45,6 +45,10 @@ describe("A scheduled task", () => {
       LONG,
     );
     expect(screen.queryByRole("button", { name: "Run now…" })).toBeNull();
+    // The finishing action and the way out are there before anything changes.
+    expect(screen.getByRole("button", { name: "Add task" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
 
     // A schedule of every 15 minutes, read back in words and as the cron line.
     await user.click(
@@ -96,10 +100,10 @@ describe("A scheduled task", () => {
   });
 
   it("runs a root task only after run is typed, and streams its output", async () => {
-    const { user } = await jobPage(BACKUP, "backup");
+    const { user } = await jobPage(BACKUP, "backup-photos.sh");
     await user.click(screen.getByRole("button", { name: "Run now…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Run backup now?",
+      name: "Run backup-photos.sh now?",
     });
     expect(dialog).toHaveTextContent(
       "Runs /srv/scripts/backup-photos.sh --quiet as root now.",
@@ -132,7 +136,7 @@ describe("A scheduled task", () => {
   });
 
   it("says the exit code of a run that failed, and keeps its output", async () => {
-    const { user } = await jobPage(RESTART, "hardware");
+    const { user } = await jobPage(RESTART, "fan-curve");
     await user.click(screen.getByRole("button", { name: "Run now…" }));
     const dialog = await screen.findByRole("alertdialog");
     await user.type(within(dialog).getByRole("textbox"), "run");
@@ -150,7 +154,7 @@ describe("A scheduled task", () => {
   });
 
   it("does not run a task while cron has pending changes", async () => {
-    await jobPage(BACKUP, "backup", "cronPending");
+    await jobPage(BACKUP, "backup-photos.sh", "cronPending");
     expect(
       await screen.findByText(
         "Apply the pending changes before you run this task. Until then the NAS still holds the task as it was.",
@@ -162,24 +166,24 @@ describe("A scheduled task", () => {
     expect(callNames()).not.toContain("Cron.execute");
   });
 
-  it("deletes only after the first tag is typed, and says what is lost and what stays", async () => {
-    const { user } = await jobPage(CLEANUP, "cleanup, disk space");
+  it("deletes only after the program's name is typed, and says what is lost and what stays", async () => {
+    const { user } = await jobPage(CLEANUP, "apt-get");
     await user.click(screen.getByRole("button", { name: "Delete task…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Delete the scheduled task cleanup, disk space?",
+      name: "Delete the scheduled task apt-get?",
     });
     expect(dialog).toHaveTextContent(
-      "Its schedule, account, tags and mail setting.",
+      "Its schedule, account, tags and email setting.",
     );
     expect(dialog).toHaveTextContent(
       "The command itself, and any script or file it uses on the NAS.",
     );
     const confirm = within(dialog).getByRole("button", { name: "Delete task" });
-    await user.type(within(dialog).getByRole("textbox"), "disk");
+    await user.type(within(dialog).getByRole("textbox"), "cleanup");
     await user.click(confirm);
     expect(callNames()).not.toContain("Cron.delete");
     await user.clear(within(dialog).getByRole("textbox"));
-    await user.type(within(dialog).getByRole("textbox"), "cleanup");
+    await user.type(within(dialog).getByRole("textbox"), "apt-get");
     await user.click(confirm);
     await waitFor(() => expect(callNames()).toContain("Cron.delete"), LONG);
     expect(seenCalls.find((c) => c.call === "Cron.delete")?.params).toEqual({

@@ -226,7 +226,7 @@ describe("what the page says about the disk", () => {
       within(healthAnswer()).getByRole("link", { name: "Check disk health" }),
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     // Its kind is not known: nothing has read it this visit, and the page does not read it.
-    expect(fact("Kind")).toHaveTextContent(/^Unknown kind$/);
+    expect(fact("Kind")).toHaveTextContent(/^Not known$/);
     expect(fact("Temperature")).toHaveTextContent("Not read");
     expect(fact("Power")).toHaveTextContent("Awake");
     // "ATA" is the bus, not a maker: the model alone.

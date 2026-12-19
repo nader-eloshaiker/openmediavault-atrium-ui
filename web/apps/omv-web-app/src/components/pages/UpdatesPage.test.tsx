@@ -273,7 +273,7 @@ describe("Updates", () => {
     );
     await user.click(screen.getByRole("radio", { name: "Weekly" }));
     expect(bar()).toHaveTextContent(
-      "Security updates do not install automatically and update e-mails weekly.",
+      "Security updates do not install automatically and update emails weekly.",
     );
     expect(bar()).toHaveTextContent(
       "After you apply, security updates do not install by themselves. Install them here.",

@@ -66,7 +66,10 @@ export function FolderUsedBy({
                 params={{ job: each.job.uuid }}
               />
             ),
-            label: t("usedBy.openJobLabel", { job: inertBidi(name) }),
+            // The row's own words as its name, so a person who reads them can say them (WCAG 2.5.3).
+            label: t(each.into ? "usedBy.openJobTo" : "usedBy.openJobFrom", {
+              job: inertBidi(name),
+            }),
           },
         });
       }

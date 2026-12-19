@@ -436,7 +436,9 @@ function PersonRow({ item, self }: { item: PersonItem; self: boolean }) {
             />
             {t("users.yes")}
           </span>
-        ) : null}
+        ) : (
+          <Muted>{t("users.no")}</Muted>
+        )}
       </TableCell>
       <TableCell label={t("users.col.email")}>
         {email === "" ? (

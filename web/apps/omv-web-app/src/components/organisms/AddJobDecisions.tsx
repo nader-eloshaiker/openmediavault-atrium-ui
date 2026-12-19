@@ -276,7 +276,9 @@ export function AddJobDecisions({
       placement={placement}
       primaryLabel={t("addJob.saveTry")}
       onPrimary={() => press("try")}
-      {...(form.deletes
+      // The narrow page's sticky bar keeps one row, as the other add pages' bars do: "Save and turn
+      // on" waits in the review sheet that Review opens.
+      {...(form.deletes || placement === "bar"
         ? {}
         : {
             secondaryLabel: t("addJob.saveOn"),

@@ -3,7 +3,8 @@
 // problems first and then by name. The folder with its icon, its name as the link to its page and its
 // description or storage under it (or "Off for this folder"); who can open it (shares 7.2), guests in
 // the warning label; both addresses with their copy buttons (identity values, shown at once: style
-// guide 11.0); and the recycle bin when it is on. Narrower than 40rem it stacks (style guide 5.2).
+// guide 11.0); and the recycle bin. A cell with no value says so in words ("Nobody", "None", "Off"),
+// never blank; a stacked row leaves those lines out. Narrower than 40rem it stacks (style guide 5.2).
 // Everything from the server is text (UI-2); an address is text to copy, never a link (UI-3).
 import type {
   ConfiguredFilesystem,
@@ -139,13 +140,23 @@ function ShareRow({
         </span>
       </TableCell>
       <TableCell label={t("smb.shared.col.who")}>
-        {who === null ? null : <Who who={who} />}
+        {who !== null ? (
+          <Who who={who} />
+        ) : (
+          <span className="text-muted-foreground">
+            {row.gone
+              ? t("sharedFolders.who.nobody")
+              : t("sharedFolders.who.unknown")}
+          </span>
+        )}
       </TableCell>
       <TableCell
         label={t("smb.shared.col.address")}
         narrow={addresses === null ? "hidden" : "line"}
       >
-        {addresses === null ? null : (
+        {addresses === null ? (
+          <span className="text-muted-foreground">{t("common.none")}</span>
+        ) : (
           <span className="flex min-w-0 flex-col gap-0.5">
             <Address
               text={addresses.windows}
@@ -164,7 +175,9 @@ function ShareRow({
         narrow={recycle.kind === "off" ? "hidden" : "line"}
       >
         {recycle.kind === "off" ? (
-          <span className="sr-only">{t("smb.shared.recycleOff")}</span>
+          <span className="text-muted-foreground">
+            {t("smb.shared.recycleOff")}
+          </span>
         ) : recycle.kind === "forever" ? (
           t("smb.shared.recycleForever")
         ) : (

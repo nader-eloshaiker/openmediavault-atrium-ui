@@ -450,7 +450,8 @@
         "unknown": "Disks of unknown kind"
       },
       "poolTitle": "{{name}}, ZFS pool ({{layout}})",
-      "arrayTitle": "{{name}}, RAID",
+      "arrayTitle": "{{name}}, {{level}}",
+      "raid": "RAID",
       "layout": {
         "single": "single disk",
         "stripe": "stripe",
@@ -650,7 +651,7 @@
         "ssh": "SSH"
       },
       "usermgmt": {
-        "settings": "Settings",
+        "settings": "Home folders",
         "users": "Users",
         "groups": "Groups"
       },
@@ -707,6 +708,7 @@
     "label": "Connection notice",
     "title": "This connection is not encrypted.",
     "body": "Others on the network can read the passwords and settings you send.",
+    "signInBody": "Others on the network can read the user name and password you send.",
     "adminLink": "Turn on HTTPS",
     "userBody": "Ask an administrator to turn on HTTPS."
   },
@@ -2635,7 +2637,8 @@
       "connection": "Connection",
       "removable": "Removable (USB or hot-swap)",
       "builtIn": "Built in",
-      "kind": "Kind"
+      "kind": "Kind",
+      "kindUnknown": "Not known"
     },
     "names": {
       "show": "Show other names",
@@ -4258,7 +4261,8 @@
       "hold": "Purpose"
     },
     "levelLabel": "RAID level",
-    "needs": "Needs at least {{count}} disks.",
+    "needs_one": "Needs at least {{count}} disk.",
+    "needs_other": "Needs at least {{count}} disks.",
     "group": {
       "protected": "Protected",
       "unprotected": "Not protected"
@@ -5207,7 +5211,8 @@
     "raidz1HintNoSize": "It can lose 1 disk.",
     "raidz2HintNoSize": "It can lose 2 disks.",
     "raidz3HintNoSize": "It can lose 3 disks.",
-    "needs": "Needs at least {{count}} disks.",
+    "needs_one": "Needs at least {{count}} disk.",
+    "needs_other": "Needs at least {{count}} disks.",
     "stripe": "Stripe (no redundancy)",
     "stripeHintOne": "All files are lost if the disk fails. Protection cannot be added later. About {{usable}}.",
     "stripeHintMany": "All files are lost if one disk fails. Protection cannot be added later. About {{usable}}.",
@@ -5689,7 +5694,9 @@
     "oldLabel": "The disk being replaced",
     "newLabel": "New disk",
     "statement": "<device></device>, a {{size}} {{kind}}: {{model}}, serial number <serial></serial>.",
+    "statement_an": "<device></device>, an {{size}} {{kind}}: {{model}}, serial number <serial></serial>.",
     "statementNoSerial": "<device></device>, a {{size}} {{kind}}: {{model}}.",
+    "statementNoSerial_an": "<device></device>, an {{size}} {{kind}}: {{model}}.",
     "statementGone": "<device></device>, last seen as <path></path>.",
     "roleSentence": "{{role}}.",
     "primary": {
@@ -6608,7 +6615,6 @@
   },
   "homeFolders": {
     "title": "Home folders",
-    "subtitle": "User settings",
     "state": {
       "off": "Home folders are off.",
       "gone": "Home folders are on but their shared folder does not exist."
@@ -6871,8 +6877,10 @@
       "jobFrom": "Copied by the rsync job",
       "jobTo": "Copied to by the rsync job"
     },
-    "openRsyncd": "Open the Rsync server that offers it as {{name}}",
+    "openRsyncd": "Offered to the Rsync server as {{name}}",
     "openJobLabel": "Open the rsync job {{job}}",
+    "openJobFrom": "Copied by the rsync job {{job}}",
+    "openJobTo": "Copied to by the rsync job {{job}}",
     "addOn": "Used by an add-on. See the classic interface."
   },
   "folderDelete": {
@@ -6906,6 +6914,7 @@
       "count_one": "{{count}} change not saved",
       "count_other": "{{count}} changes not saved",
       "discard": "Discard",
+      "cancel": "Cancel",
       "save_one": "Save the change",
       "save_other": "Save {{count}} changes",
       "saving": "Saving…",
@@ -6955,6 +6964,7 @@
       "deleted": "Deleted"
     },
     "lastRunUnknown": "Results of earlier runs are in the Rsync jobs log.",
+    "notRun": "Not run",
     "logLine": "This page cannot tell whether a job's last run worked. Each run's output is in the Rsync jobs log.",
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",
@@ -8788,7 +8798,7 @@
         "new": "New, not saved",
         "changed": "Changed, not saved",
         "deleted": "Deleted when you save",
-        "delete": "Delete",
+        "delete": "Delete…",
         "deleteNamed": "Delete {{name}}",
         "keep": "Keep",
         "keepNamed": "Keep {{name}}",
@@ -9132,8 +9142,8 @@
         "systemAccount": "(system account)",
         "command": "Command",
         "commandAbout": "One line, run by the shell (sh) in the account's login environment. Give the full path of a script or program.",
-        "mail": "Mail the output",
-        "mailAbout": "Mails what the command prints to the account it runs as. The NAS needs working mail settings (Notifications) for this.",
+        "mail": "Email the output",
+        "mailAbout": "Emails what the command prints to the account it runs as. The NAS needs working email settings (Notifications) for this.",
         "tags": "Tags",
         "tagsAbout": "Words that describe the task, separated by commas. The first tag names the task on this page.",
         "tagsPlaceholder": "backup, photos"
@@ -9255,7 +9265,7 @@
         "text": "The task stops running once you apply the pending changes. Until then you can undo it in the pending changes.",
         "goes": "What goes",
         "goesTask": "The task: it no longer runs at its times.",
-        "goesSchedule": "Its schedule, account, tags and mail setting.",
+        "goesSchedule": "Its schedule, account, tags and email setting.",
         "stays": "What stays",
         "staysCommand": "The command itself, and any script or file it uses on the NAS.",
         "typePrompt": "Type {{word}} to confirm.",
@@ -9341,7 +9351,7 @@
         "l": "City",
         "o": "Organisation",
         "ou": "Organisational unit",
-        "email": "E-mail address",
+        "email": "Email address",
         "cancel": "Cancel",
         "submit": "Create the certificate",
         "failed": "The certificate was not created.",
@@ -9352,7 +9362,7 @@
           "line": "Write it on one line.",
           "tooLong": "This is too long for a certificate.",
           "country": "Enter two capital letters, or leave it empty.",
-          "email": "Enter an e-mail address such as admin@example.org, or leave it empty."
+          "email": "Enter an email address such as admin@example.org, or leave it empty."
         }
       },
       "import": {
@@ -9455,16 +9465,16 @@
     },
     "notifications": {
       "title": "Notifications",
-      "about": "The NAS sends mail through your mail server about the events ticked under Events. OMV replaces all the mail settings with each save, so every save with sign-in on needs the mail password again. A change takes effect when you apply it.",
-      "loading": "Reading the mail settings…",
-      "loadFailed": "Cannot read the mail settings.",
+      "about": "The NAS sends email through your SMTP server about the events ticked under Events. OMV replaces all the email settings with each save, so every save with sign-in on needs the email password again. A change takes effect when you apply it.",
+      "loading": "Reading the email settings…",
+      "loadFailed": "Cannot read the email settings.",
       "answer": {
         "on": "On",
         "off": "Off",
-        "to": "Mail to {{to}} through {{server}}",
-        "toBoth": "Mail to {{to}} and {{also}} through {{server}}",
-        "none": "The NAS sends no mail",
-        "incomplete": "The mail server, sender or recipient is missing"
+        "to": "Email to {{to}} through {{server}}",
+        "toBoth": "Email to {{to}} and {{also}} through {{server}}",
+        "none": "The NAS sends no email",
+        "incomplete": "The SMTP server, sender or recipient is missing"
       },
       "test": {
         "send": "Send a test message",
@@ -9472,19 +9482,19 @@
         "sent": "Sent. Check the inbox of {{to}}. A message can take a minute or land in spam.",
         "failed": "The test message was not sent.",
         "changes": "Save or discard your changes first, because the test uses the saved settings.",
-        "off": "Turn on mail notifications and save first.",
-        "incomplete": "Enter the mail server, the sender and the recipient, and save first.",
+        "off": "Turn on email notifications and save first.",
+        "incomplete": "Enter the SMTP server, the sender and the recipient, and save first.",
         "notApplied": "Apply the pending changes first, because the test uses the applied settings."
       },
-      "enable": "Mail notifications",
-      "enableAbout": "Sends mail about the events ticked under Events.",
+      "enable": "Email notifications",
+      "enableAbout": "Sends email about the events ticked under Events.",
       "offWarn": "Disk health, update and sign-in warnings reach nobody.",
-      "server": "Mail server",
+      "server": "SMTP server",
       "serverAbout": "The host name or IP address of the SMTP server.",
       "port": "Port",
       "portAbout": "Usually 587 with STARTTLS, 465 with SSL/TLS and 25 without encryption.",
       "tls": "Encryption",
-      "tlsAbout": "How the NAS encrypts its connection to the mail server. Automatic uses SSL/TLS on port 465 and STARTTLS on other ports.",
+      "tlsAbout": "How the NAS encrypts its connection to the SMTP server. Automatic uses SSL/TLS on port 465 and STARTTLS on other ports.",
       "tlsOption": {
         "none": "None",
         "ssl": "SSL/TLS",
@@ -9492,7 +9502,7 @@
         "auto": "Automatic"
       },
       "auth": "Sign in to the server",
-      "authAbout": "Signs in to the mail server with a user name and password.",
+      "authAbout": "Signs in to the SMTP server with a user name and password.",
       "username": "User name",
       "password": "Password",
       "passwordSet": "Set",
@@ -9503,25 +9513,25 @@
       "passwordEverySave": "Each save asks for it again.",
       "passwordOnSave": "Type it when you save.",
       "sender": "From",
-      "senderAbout": "The sender address of every message. Many mail servers accept only their own addresses.",
+      "senderAbout": "The sender address of every message. Many SMTP servers accept only their own addresses.",
       "to": "To",
       "toAbout": "The address that gets the notifications.",
       "also": "Also to",
       "alsoAbout": "A second address that gets them too. Leave it empty for none.",
       "events": {
         "heading": "Events",
-        "lead": "The NAS sends mail about each event ticked here, in the groups and words OMV gives them.",
-        "legend": "Send mail about",
+        "lead": "The NAS sends email about each event ticked here, in the groups and words OMV gives them.",
+        "legend": "Send email about",
         "loading": "Reading the events…",
         "loadFailed": "Cannot read the events.",
         "none": "OMV lists no events."
       },
       "save": {
-        "mailStep": "Save the mail settings",
+        "mailStep": "Save the email settings",
         "eventsStep": "Save the events",
-        "enableOn": "mail notifications turned on",
-        "enableOff": "mail notifications turned off",
-        "server": "the mail server changed",
+        "enableOn": "email notifications turned on",
+        "enableOff": "email notifications turned off",
+        "server": "the SMTP server changed",
         "port": "the port changed",
         "tls": "the encryption changed",
         "authOn": "sign-in turned on",
@@ -9533,34 +9543,34 @@
         "secondaryemail": "the second recipient changed",
         "events_one": "{{count}} event changed",
         "events_other": "{{count}} events changed",
-        "offCut": "The NAS stops sending all mail, such as disk health, update and sign-in warnings.",
-        "passwordRemovedCut": "The stored mail password is removed.",
-        "applyNote": "The NAS uses the new mail settings after you apply them. Send a test message after that.",
-        "passwordAgain": "Type the mail password again",
-        "passwordAgainHint": "OMV replaces all the mail settings with each save, so it needs the password again.",
-        "passwordFirst": "Mail password",
-        "passwordChanged": "New mail password",
-        "authChangedSince": "Sign-in to the mail server was turned on since this page read the settings. Type the mail password and save again."
+        "offCut": "The NAS stops sending all email, such as disk health, update and sign-in warnings.",
+        "passwordRemovedCut": "The stored email password is removed.",
+        "applyNote": "The NAS uses the new email settings after you apply them. Send a test message after that.",
+        "passwordAgain": "Type the email password again",
+        "passwordAgainHint": "OMV replaces all the email settings with each save, so it needs the password again.",
+        "passwordFirst": "Email password",
+        "passwordChanged": "New email password",
+        "authChangedSince": "Sign-in to the SMTP server was turned on since this page read the settings. Type the email password and save again."
       },
       "problem": {
-        "server": "Enter the mail server.",
+        "server": "Enter the SMTP server.",
         "serverBad": "Enter a host name or an IP address.",
         "port": "Enter a number from 1 to 65535.",
         "sender": "Enter the sender address.",
         "primaryemail": "Enter the address that gets the notifications.",
-        "emailBad": "Enter an e-mail address such as admin@example.org.",
+        "emailBad": "Enter an email address such as admin@example.org.",
         "username": "Enter the user name.",
-        "password": "Type the mail password.",
-        "passwordAgain": "Type the mail password again."
+        "password": "Type the email password.",
+        "passwordAgain": "Type the email password again."
       },
       "picture": {
         "nas": "NAS",
-        "server": "Mail server",
+        "server": "SMTP server",
         "inbox": "Inbox",
-        "mail": "Mail",
+        "mail": "Email",
         "off": "Off",
-        "labelOn": "{{nas}} sends mail through {{server}} to {{to}}.",
-        "labelOff": "{{nas}} sends no mail.",
+        "labelOn": "{{nas}} sends email through {{server}} to {{to}}.",
+        "labelOff": "{{nas}} sends no email.",
         "labelSent": "{{nas}} sent a test message through {{server}} to {{to}}."
       },
       "classicLink": "Notifications in the classic interface"
@@ -9640,8 +9650,8 @@
         "heading": "Settings",
         "unattended": "Install security updates automatically",
         "unattendedAbout": "The NAS installs Debian security updates by itself each day. Other updates wait until you install them here.",
-        "schedule": "E-mail about updates",
-        "scheduleAbout": "How often the NAS e-mails the list of available updates. It sends e-mail only when notifications are set up.",
+        "schedule": "Email about updates",
+        "scheduleAbout": "How often the NAS emails the list of available updates. It sends email only when notifications are set up.",
         "daily": "Daily",
         "weekly": "Weekly",
         "proposed": "Offer pre-release updates",
@@ -9654,8 +9664,8 @@
         "stepSoftware": "Save and apply the package sources",
         "unattendedOn": "security updates install automatically",
         "unattendedOff": "security updates do not install automatically",
-        "scheduleDaily": "update e-mails daily",
-        "scheduleWeekly": "update e-mails weekly",
+        "scheduleDaily": "update emails daily",
+        "scheduleWeekly": "update emails weekly",
         "proposedOn": "pre-release updates offered",
         "proposedOff": "pre-release updates not offered",
         "partnerOn": "community-maintained updates offered",

@@ -523,9 +523,8 @@ function FsRow({
 // ---- Cells --------------------------------------------------------------------------------------
 
 /**
- * Status first (rethink 4.4): a problem, a pending mount or one being created is its icon and word in
- * its label ink; OK is the word alone in secondary text, since a healthy row needs no mark (style
- * guide 10, rule 10).
+ * Status first: its icon and word in its label ink, OK too, as every table and detail header shows a
+ * status (style guide 5.5). Grey text alone read as Unknown.
  */
 function StatusWord({ state }: { state: RowState }) {
   const { t } = useTranslation();
@@ -539,9 +538,6 @@ function StatusWord({ state }: { state: RowState }) {
     pending: t("pending.itemMark"),
     running: t("tasks.running"),
   }[state.word];
-  if (state.status === "ok") {
-    return <span className="text-sm text-muted-foreground">{word}</span>;
-  }
   return (
     <StatusLabel status={state.status} className="whitespace-nowrap">
       {word}

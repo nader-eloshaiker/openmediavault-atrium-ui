@@ -172,7 +172,11 @@ export function DiskAside({ disk }: { disk: DiskDevice }) {
           <dt className="text-caption text-muted-foreground">
             {t("disk.fact.kind")}
           </dt>
-          <dd>{t(`dashboard.kind.${kind === "disk" ? "unknown" : kind}`)}</dd>
+          <dd>
+            {kind === "disk"
+              ? t("disk.fact.kindUnknown")
+              : t(`dashboard.kind.${kind}`)}
+          </dd>
         </div>
         <div className="flex flex-col gap-line">
           <dt className="text-caption text-muted-foreground">

@@ -51,7 +51,7 @@ describe("Scheduled tasks", () => {
     // The whole row is one link to the task's page.
     expect(
       within(backup as HTMLElement).getByRole("link", {
-        name: /, backup$/u,
+        name: /, backup-photos\.sh$/u,
       }),
     ).toHaveAttribute(
       "href",

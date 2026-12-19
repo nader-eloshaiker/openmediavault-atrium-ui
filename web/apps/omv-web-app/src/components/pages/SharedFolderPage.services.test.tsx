@@ -68,12 +68,12 @@ describe("Used by and the delete's blockers (2.7)", () => {
     expect(panel).toHaveTextContent("photos");
     expect(
       within(panel).getByRole("link", {
-        name: "Open the Rsync server that offers it as photos",
+        name: "Offered to the Rsync server as photos",
       }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(within(panel).getByText("Copied by the rsync job")).toBeVisible();
     expect(
-      within(panel).getByRole("link", { name: /^Open the rsync job /u }),
+      within(panel).getByRole("link", { name: /^Copied by the rsync job /u }),
     ).toHaveAttribute("href", `/ui/services/rsync/jobs/${SERVICES_JOBS.push}`);
   });
 

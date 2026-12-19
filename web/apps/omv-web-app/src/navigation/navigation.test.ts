@@ -77,6 +77,15 @@ describe("navFor", () => {
     expect(isCurrent("/usermgmt/users/alex", "/usermgmt/users")).toBe(true);
     expect(isCurrent("/usermgmt/groups/family", "/usermgmt/users")).toBe(false);
     expect(isCurrent("/storage/zfsx", "/storage/zfs")).toBe(false);
+    // A scheduled task's page and "Add a scheduled task" mark Scheduled tasks.
+    expect(isCurrent("/system/cron/add", "/system/cron")).toBe(true);
+    expect(
+      isCurrent(
+        "/system/cron/00000000-0000-4000-8000-000000000001",
+        "/system/cron",
+      ),
+    ).toBe(true);
+    expect(isCurrent("/system/cronx", "/system/cron")).toBe(false);
     // A shared folder's page and "Add a shared folder" mark Shared folders (phase 5 shares 10.2).
     expect(
       isCurrent(

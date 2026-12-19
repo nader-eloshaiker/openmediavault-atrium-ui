@@ -29,8 +29,8 @@ async function notificationsPage(
     answers,
   });
   await screen.findByRole("heading", { name: "Notifications" }, LONG);
-  await screen.findByRole("textbox", { name: "Mail server" }, LONG);
-  await screen.findByRole("group", { name: "Send mail about" }, LONG);
+  await screen.findByRole("textbox", { name: "SMTP server" }, LONG);
+  await screen.findByRole("group", { name: "Send email about" }, LONG);
   return view;
 }
 
@@ -61,11 +61,11 @@ describe("Notifications", () => {
     await notificationsPage();
     expect(screen.getByText("On")).toBeVisible();
     expect(
-      screen.getByText("Mail to admin@example.com through smtp.example.com"),
+      screen.getByText("Email to admin@example.com through smtp.example.com"),
     ).toBeVisible();
     expect(
       screen.getByRole("img", {
-        name: /sends mail through smtp\.example\.com to admin@example\.com\.$/u,
+        name: /sends email through smtp\.example\.com to admin@example\.com\.$/u,
       }),
     ).toBeInTheDocument();
     // The stored password is said, never shown, and the row says each save asks for it.
@@ -91,22 +91,25 @@ describe("Notifications", () => {
     ).toBeNull();
   });
 
-  it("asks for the mail password in the save bar, sends it once, and keeps it nowhere", async () => {
+  it("asks for the email password in the save bar, sends it once, and keeps it nowhere", async () => {
     const { user, mock, app } = await notificationsPage();
     const storage = watchStorage();
     const also = screen.getByRole("textbox", { name: "Also to" });
     await user.type(also, "ops@example.com");
     expect(bar()).toHaveTextContent("The second recipient changed.");
     expect(bar()).toHaveTextContent(
-      "The NAS uses the new mail settings after you apply them.",
+      "The NAS uses the new email settings after you apply them.",
     );
-    const field = within(bar()).getByLabelText("Type the mail password again", {
-      selector: "input",
-    });
+    const field = within(bar()).getByLabelText(
+      "Type the email password again",
+      {
+        selector: "input",
+      },
+    );
     // Not typed: the save stops before any write.
     await user.click(saveButton());
     expect(
-      await screen.findAllByText("Type the mail password again."),
+      await screen.findAllByText("Type the email password again."),
     ).not.toHaveLength(0);
     expect(paramsOf("EmailNotification.set")).toEqual([]);
 
@@ -157,7 +160,7 @@ describe("Notifications", () => {
     // Read back, with the test waiting for the apply that postfix needs first.
     expect(
       await screen.findByText(
-        "Mail to admin@example.com and ops@example.com through smtp.example.com",
+        "Email to admin@example.com and ops@example.com through smtp.example.com",
         {},
         LONG,
       ),
@@ -180,7 +183,7 @@ describe("Notifications", () => {
     );
     expect(screen.queryByRole("textbox", { name: "User name" })).toBeNull();
     expect(bar()).toHaveTextContent("Sign-in turned off.");
-    expect(bar()).toHaveTextContent("The stored mail password is removed.");
+    expect(bar()).toHaveTextContent("The stored email password is removed.");
     expect(within(bar()).queryByLabelText(/password/iu)).toBeNull();
     await user.click(saveButton());
     expect(
@@ -229,9 +232,7 @@ describe("Notifications", () => {
 
   it("saves the events over the list read just before, sending every event", async () => {
     const { user, mock } = await notificationsPage();
-    await user.click(
-      screen.getByRole("checkbox", { name: "Monitoring - Load average" }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: "Load average" }));
     expect(bar()).toHaveTextContent("1 event changed.");
     // An events save alone asks for no password.
     expect(within(bar()).queryByLabelText(/password/iu)).toBeNull();
@@ -274,7 +275,7 @@ describe("Notifications", () => {
     expect(sent?.find((e) => e.id === "authentication")?.enable).toBe(true);
     await waitFor(() =>
       expect(
-        screen.getByRole("checkbox", { name: "Monitoring - Load average" }),
+        screen.getByRole("checkbox", { name: "Load average" }),
       ).toBeChecked(),
     );
   }, 30_000);
@@ -295,10 +296,10 @@ describe("Notifications", () => {
         ],
       }),
     });
-    const answer = screen.getByText("The NAS sends no mail").closest("p");
+    const answer = screen.getByText("The NAS sends no email").closest("p");
     expect(answer).toHaveTextContent(/^Off/u);
     expect(
-      screen.getByText("Turn on mail notifications and save first."),
+      screen.getByText("Turn on email notifications and save first."),
     ).toBeVisible();
     expect(screen.getByRole("checkbox", { name: hostile })).toBeChecked();
     expect(document.querySelector("img[src='x']")).toBeNull();

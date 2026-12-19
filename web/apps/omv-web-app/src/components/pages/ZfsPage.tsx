@@ -78,17 +78,8 @@ function Zfs() {
   const pending = pendingModules(info.data?.dirtyModules);
   const stillPending = zfsPending(pending);
 
-  const title = (
-    <div className="flex min-w-0 items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-      >
-        <Icon name="zfs-pool" size={24} />
-      </span>
-      <PageTitle>{t("zfs.title")}</PageTitle>
-    </div>
-  );
+  // PageTitle draws the area's icon beside the title; no second icon here.
+  const title = <PageTitle>{t("zfs.title")}</PageTitle>;
 
   if (list.missing) {
     return (

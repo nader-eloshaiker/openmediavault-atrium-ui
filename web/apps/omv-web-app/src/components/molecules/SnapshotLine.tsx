@@ -17,11 +17,13 @@ export interface SnapshotLineWords {
   older: (count: number) => string;
 }
 
-const WIDTH = 636;
+/** The line's width at its own size; a narrow page gives it less (SnapshotStrip). */
+export const SNAPSHOT_LINE_WIDTH = 636;
+/** The least width that still keeps the oldest and newest names and Now apart. */
+export const SNAPSHOT_LINE_MIN_WIDTH = 300;
 const HEIGHT = 86;
 const LINE_Y = 34;
 const START = 22;
-const NOW_X = WIDTH - 24;
 /** The stretch from the newest point to Now: what a roll-back loses, always wide enough to see. */
 const SINCE = 150;
 const LEAST = 11;
@@ -69,6 +71,7 @@ export function SnapshotLine({
   mode = "plain",
   target,
   arriving,
+  width = SNAPSHOT_LINE_WIDTH,
   className,
 }: {
   /** The file system's snapshots' names, oldest first (the server's order). */
@@ -82,8 +85,12 @@ export function SnapshotLine({
   target?: string;
   /** The snapshot just taken: it drops onto the line at Now (reduced motion: it is there). */
   arriving?: string;
+  /** The width to draw in: the room the page has, so every drawn point is in view. */
+  width?: number;
   className?: string;
 }) {
+  const WIDTH = Math.max(SNAPSHOT_LINE_MIN_WIDTH, width);
+  const NOW_X = WIDTH - 24;
   // As many points as fit at their least distance; older ones are counted at the left end.
   const fit = (from: number) => Math.floor((NOW_X - SINCE - from) / LEAST) + 1;
   const hidden = names.length > fit(START) ? names.length - fit(START + 64) : 0;

@@ -371,8 +371,9 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
     <div className="flex min-w-0 flex-col gap-group">
       {showDisk ? (
         <>
+          {/* One primary per region: while the list is empty, the empty state holds the action. */}
           <PairStack>
-            <TableToolbar>{addButton}</TableToolbar>
+            {empty ? null : <TableToolbar>{addButton}</TableToolbar>}
             {savedLine}
           </PairStack>
           <SelfTestResults />
@@ -384,7 +385,7 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
         <EmptyState
           action={
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="neutral" onClick={openAdd}>
+              <Button variant="primary" onClick={openAdd}>
                 {t("smart.tests.add")}
               </Button>
               <Link to="/storage/smart/set-up" className={routerLinkClass}>

@@ -452,29 +452,34 @@ export function FirewallRules({
     const refused = impact.class === "refused";
     content = (
       <div className="flex min-w-0 flex-col gap-group">
-        <TableToolbar aria-label={t("firewall.title")}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              ref={addRef}
-              variant="primary"
-              disabled={saving}
-              onClick={() =>
-                openDialog({ kind: "rule", mode: { kind: "add" } })
-              }
-            >
-              {t("firewall.add")}
-            </Button>
-            {offersBlockEverythingElse(live) ? (
-              <Button
-                variant="neutral"
-                disabled={saving}
-                onClick={() => openDialog({ kind: "block" })}
-              >
-                {t("firewall.blockRest")}
-              </Button>
-            ) : null}
-          </div>
-        </TableToolbar>
+        {rows.length === 0 && !offersBlockEverythingElse(live) ? null : (
+          <TableToolbar aria-label={t("firewall.title")}>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* One primary per region: with no rules the empty state holds "Add a rule". */}
+              {rows.length === 0 ? null : (
+                <Button
+                  ref={addRef}
+                  variant="primary"
+                  disabled={saving}
+                  onClick={() =>
+                    openDialog({ kind: "rule", mode: { kind: "add" } })
+                  }
+                >
+                  {t("firewall.add")}
+                </Button>
+              )}
+              {offersBlockEverythingElse(live) ? (
+                <Button
+                  variant="neutral"
+                  disabled={saving}
+                  onClick={() => openDialog({ kind: "block" })}
+                >
+                  {t("firewall.blockRest")}
+                </Button>
+              ) : null}
+            </div>
+          </TableToolbar>
+        )}
         <div className="min-w-0">
           <FirewallRuleList<Row>
             rules={rows}
@@ -531,7 +536,9 @@ export function FirewallRules({
               <EmptyState
                 action={
                   <Button
+                    ref={addRef}
                     variant="primary"
+                    disabled={saving}
                     onClick={() =>
                       openDialog({ kind: "rule", mode: { kind: "add" } })
                     }

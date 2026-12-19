@@ -280,20 +280,71 @@ export function eventsRequest(
   }));
 }
 
+/** An event with the words shown for it: its title, less the part it is under. */
+export interface ShownEvent {
+  event: NotificationEvent;
+  title: string;
+}
+
+/**
+ * What a group shows, in the server's order: an event by itself, or a part of the group with its
+ * events under it. OMV writes a part into the title ("Monitoring - Processes"); the interface shows
+ * it as a heading over "Processes" instead (style guide 10: no dash between words).
+ */
+export type EventEntry =
+  | ({ kind: "event" } & ShownEvent)
+  | { kind: "part"; part: string; events: ShownEvent[] };
+
 export interface EventGroup {
   /** The group's name as the server translated it. */
   type: string;
   events: NotificationEvent[];
+  entries: EventEntry[];
 }
 
-/** The events by group, each group where its first event is in the server's order. */
+/** "Monitoring - Processes" as its part and its own words; null for a title with no part. */
+export function eventTitleParts(
+  title: string,
+): { part: string; title: string } | null {
+  const found = /^(.+?)\s+[-–]\s+(.+)$/u.exec(title.trim());
+  return found === null
+    ? null
+    : { part: found[1] ?? "", title: found[2] ?? "" };
+}
+
+/**
+ * The events by group, each group where its first event is in the server's order; inside a group,
+ * the events whose titles name the same part stand together under it, where the first of them is.
+ */
 export function eventGroups(
   events: readonly NotificationEvent[],
 ): EventGroup[] {
   const groups = new Map<string, EventGroup>();
   for (const event of events) {
-    const group = groups.get(event.type) ?? { type: event.type, events: [] };
+    const group = groups.get(event.type) ?? {
+      type: event.type,
+      events: [],
+      entries: [],
+    };
     group.events.push(event);
+    const split = eventTitleParts(event.title);
+    if (split === null) {
+      group.entries.push({ kind: "event", event, title: event.title });
+    } else {
+      const part = group.entries.find(
+        (e): e is Extract<EventEntry, { kind: "part" }> =>
+          e.kind === "part" && e.part === split.part,
+      );
+      if (part === undefined) {
+        group.entries.push({
+          kind: "part",
+          part: split.part,
+          events: [{ event, title: split.title }],
+        });
+      } else {
+        part.events.push({ event, title: split.title });
+      }
+    }
     groups.set(event.type, group);
   }
   return [...groups.values()];

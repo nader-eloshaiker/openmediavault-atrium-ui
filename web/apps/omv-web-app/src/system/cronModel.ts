@@ -654,11 +654,12 @@ export function commandHead(command: string): string {
 }
 
 /**
- * The word typed to confirm deleting a task (design 13): its first tag, or the head of its command.
- * Never empty: a task with neither is confirmed by typing "delete".
+ * The word typed to confirm deleting a task (design 13): the head of its command, the name the
+ * dialog's title gives it, or its first tag. Never empty: a task with neither is confirmed by typing
+ * "delete".
  */
 export function deleteWord(job: { comment: string; command: string }): string {
-  return tagsOf(job.comment)[0] ?? (commandHead(job.command) || "delete");
+  return commandHead(job.command) || (tagsOf(job.comment)[0] ?? "delete");
 }
 
 /** Whether a task runs its command as root. */
@@ -707,13 +708,17 @@ export const cronSummary = (
   asRoot: jobs.filter((j) => runsAsRoot(j.username)).length,
 });
 
-/** A task's name for titles: its tags, or the head of its command, or "Scheduled task". */
+/**
+ * A task's name for titles: the program it runs ("backup-photos.sh"), as a disk is named by its
+ * device; its tags when there is no command; else "Scheduled task". Tags are free words in lower
+ * case ("backup") and read badly as a title.
+ */
 export const taskName = (
   job: { comment: string; command: string },
   fallback: string,
 ): string => {
   const tags = tagsOf(job.comment);
-  return tags.length > 0
-    ? tags.join(", ")
-    : commandHead(job.command) || fallback;
+  return (
+    commandHead(job.command) || (tags.length > 0 ? tags.join(", ") : fallback)
+  );
 };

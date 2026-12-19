@@ -87,17 +87,8 @@ function Raid() {
     }
   }, [written]);
 
-  const title = (
-    <div className="flex min-w-0 items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-      >
-        <Icon name="raid-array" size={24} />
-      </span>
-      <PageTitle>{t("raid.title")}</PageTitle>
-    </div>
-  );
+  // PageTitle draws the area's icon beside the title; no second icon here.
+  const title = <PageTitle>{t("raid.title")}</PageTitle>;
 
   if (list.missing) {
     return (

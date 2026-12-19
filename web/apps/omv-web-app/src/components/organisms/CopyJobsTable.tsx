@@ -399,7 +399,9 @@ function JobRow({
         )}
       </TableCell>
       <TableCell label={t("jobs.col.session")}>
-        {task === undefined ? null : (
+        {task === undefined ? (
+          <span className="text-muted-foreground">{t("jobs.notRun")}</span>
+        ) : (
           <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <StatusLabel status={TASK_STATUS[task.state]}>
               {t(`tasks.${task.state}`)}
