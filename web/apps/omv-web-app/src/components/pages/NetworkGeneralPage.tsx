@@ -67,7 +67,10 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  SETTING_FORM,
+  ServiceSettingRow,
+} from "../molecules/ServiceSettingRow.tsx";
 import {
   NetworkChangeFlow,
   type NetworkChange,
@@ -447,7 +450,7 @@ function NameCard({
       </div>
       <form
         noValidate
-        className="flex max-w-3xl flex-col"
+        className={SETTING_FORM}
         onSubmit={(event) => {
           event.preventDefault();
           void save();

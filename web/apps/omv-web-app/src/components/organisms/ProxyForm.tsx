@@ -40,6 +40,12 @@ import {
 } from "../../network/proxyModel.ts";
 import { NodeSlot } from "../atoms/NodeSlot.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
+import {
+  SETTING_CONTROL,
+  SETTING_FORM,
+  SETTING_LABEL,
+  SETTING_ROW,
+} from "../molecules/ServiceSettingRow.tsx";
 import { NetworkSaveBar } from "./NetworkSaveBar.tsx";
 
 /** What the form was opened from, and what has been typed since. */
@@ -289,7 +295,7 @@ export function ProxyForm({
       }}
     >
       <LeaveGuard when={dirty} />
-      <div className="flex max-w-4xl flex-col">
+      <div className={SETTING_FORM}>
         {PROXY_KINDS.map((kind) => {
           const card = values[kind];
           const password = card.password;
@@ -299,93 +305,105 @@ export function ProxyForm({
               key={kind}
               data-proxy={kind}
               aria-labelledby={headingId}
-              className="flex flex-col gap-3 border-t border-border py-3.5 first:border-t-0 first:pt-0"
+              // A settings row: the kind in the first column, its switch and, while it is on, its
+              // fields beside it from one left edge.
+              className={SETTING_ROW}
             >
-              <div className="flex min-h-control items-center justify-between gap-4">
+              <div
+                className={`${SETTING_LABEL} flex min-h-control items-center`}
+              >
                 <h2
                   id={headingId}
                   className="text-base font-semibold text-foreground"
                 >
                   {kindName(kind)}
                 </h2>
-                <Switch
-                  aria-label={t("proxy.useFor", { kind: kindName(kind) })}
-                  checked={card.enable}
-                  readOnly={saving}
-                  onCheckedChange={(enable) => editCard(kind, { enable })}
-                />
               </div>
-              {card.enable ? (
-                <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-                  <Field invalid={fieldError(kind, "host") ? true : undefined}>
-                    <FieldLabel>{t("proxy.host")}</FieldLabel>
-                    <FieldControl
-                      value={card.host}
-                      placeholder="proxy.example.org"
-                      dir="ltr"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      readOnly={saving}
-                      className="w-[24ch] max-w-full font-mono"
-                      onChange={(event) =>
-                        editCard(kind, { host: event.target.value })
-                      }
-                      onBlur={() => blur(`${kind}.host`)}
-                    />
-                    {fieldError(kind, "host") ? (
-                      <FieldError>{fieldError(kind, "host")}</FieldError>
-                    ) : null}
-                  </Field>
-                  <NumberField
-                    label={t("proxy.port")}
-                    hint={t("proxy.portHint")}
-                    value={card.port}
-                    onValueChange={(port) => editCard(kind, { port })}
-                    onBlur={() => blur(`${kind}.port`)}
-                    error={fieldError(kind, "port")}
+              <div
+                className={`${SETTING_CONTROL} flex flex-col items-start gap-3`}
+              >
+                <div className="flex min-h-control items-center">
+                  <Switch
+                    aria-label={t("proxy.useFor", { kind: kindName(kind) })}
+                    checked={card.enable}
                     readOnly={saving}
-                    inputClassName="w-[8ch] min-w-24"
+                    onCheckedChange={(enable) => editCard(kind, { enable })}
                   />
-                  <Field>
-                    <FieldLabel>{t("proxy.user")}</FieldLabel>
-                    <FieldControl
-                      value={card.username}
-                      dir="auto"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      readOnly={saving}
-                      className="w-[16ch] max-w-full"
-                      onChange={(event) =>
-                        editCard(kind, { username: event.target.value })
-                      }
-                    />
-                  </Field>
-                  {password.stored ? (
-                    <p className="self-end pb-2 text-sm text-muted-foreground">
-                      {t("proxy.passwordSet")}
-                    </p>
-                  ) : (
-                    <SecretField
-                      key={`${kind}-${String(secretsKey)}`}
-                      label={t("proxy.password")}
-                      hint={t("proxy.passwordHint")}
-                      revealLabel={t("password.show")}
-                      disabled={saving}
-                      className="w-[16rem] max-w-full"
-                      onChange={(event) =>
-                        editCard(kind, {
-                          password: {
-                            stored: false,
-                            typed: event.target.value,
-                          },
-                        })
-                      }
-                    />
-                  )}
                 </div>
-              ) : null}
+                {card.enable ? (
+                  <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                    <Field
+                      invalid={fieldError(kind, "host") ? true : undefined}
+                    >
+                      <FieldLabel>{t("proxy.host")}</FieldLabel>
+                      <FieldControl
+                        value={card.host}
+                        placeholder="proxy.example.org"
+                        dir="ltr"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        readOnly={saving}
+                        className="w-[24ch] max-w-full font-mono"
+                        onChange={(event) =>
+                          editCard(kind, { host: event.target.value })
+                        }
+                        onBlur={() => blur(`${kind}.host`)}
+                      />
+                      {fieldError(kind, "host") ? (
+                        <FieldError>{fieldError(kind, "host")}</FieldError>
+                      ) : null}
+                    </Field>
+                    <NumberField
+                      label={t("proxy.port")}
+                      hint={t("proxy.portHint")}
+                      value={card.port}
+                      onValueChange={(port) => editCard(kind, { port })}
+                      onBlur={() => blur(`${kind}.port`)}
+                      error={fieldError(kind, "port")}
+                      readOnly={saving}
+                      inputClassName="w-[8ch] min-w-24"
+                    />
+                    <Field>
+                      <FieldLabel>{t("proxy.user")}</FieldLabel>
+                      <FieldControl
+                        value={card.username}
+                        dir="auto"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        readOnly={saving}
+                        className="w-[16ch] max-w-full"
+                        onChange={(event) =>
+                          editCard(kind, { username: event.target.value })
+                        }
+                      />
+                    </Field>
+                    {password.stored ? (
+                      <p className="self-end pb-2 text-sm text-muted-foreground">
+                        {t("proxy.passwordSet")}
+                      </p>
+                    ) : (
+                      <SecretField
+                        key={`${kind}-${String(secretsKey)}`}
+                        label={t("proxy.password")}
+                        hint={t("proxy.passwordHint")}
+                        revealLabel={t("password.show")}
+                        disabled={saving}
+                        className="w-[16rem] max-w-full"
+                        onChange={(event) =>
+                          editCard(kind, {
+                            password: {
+                              stored: false,
+                              typed: event.target.value,
+                            },
+                          })
+                        }
+                      />
+                    )}
+                  </div>
+                ) : null}
+              </div>
             </section>
           );
         })}

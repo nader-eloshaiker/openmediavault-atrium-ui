@@ -99,7 +99,10 @@ import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { PowerWeekPicture } from "../molecules/PowerWeekPicture.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import {
+  ServiceSettingRow,
+  SETTING_FORM,
+} from "../molecules/ServiceSettingRow.tsx";
 import { PowerActions, type PowerAfter } from "../organisms/PowerActions.tsx";
 import { PowerAfterView } from "../organisms/PowerAfterView.tsx";
 import {
@@ -160,7 +163,7 @@ function PowerView() {
               {t("system.power.loadFailed")}
             </ReadFailed>
           ) : (
-            <div aria-busy="true" className="flex max-w-4xl flex-col gap-5">
+            <div aria-busy="true" className="flex max-w-3xl flex-col gap-5">
               <p role="status" className="sr-only">
                 {t("system.power.loading")}
               </p>
@@ -498,7 +501,7 @@ function PowerLoaded({
         <form
           noValidate
           aria-label={t("system.power.settings")}
-          className="flex max-w-4xl flex-col"
+          className={SETTING_FORM}
           onSubmit={(event) => {
             event.preventDefault();
             onSave();
@@ -586,7 +589,7 @@ function PowerLoaded({
             {t("system.power.jobs.loadFailed")}
           </ReadFailed>
         ) : jobs.data === undefined ? (
-          <div aria-busy="true" className="flex max-w-4xl flex-col gap-3">
+          <div aria-busy="true" className="flex max-w-3xl flex-col gap-3">
             <p role="status" className="sr-only">
               {t("system.power.jobs.loading")}
             </p>
