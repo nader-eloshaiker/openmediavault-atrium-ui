@@ -39,7 +39,7 @@ export function NasSshKeysList({
 }) {
   const { t } = useTranslation();
   return (
-    <List aria-label={t("system.certificates.tab.ssh")} className="max-w-4xl">
+    <List aria-label={t("system.certificates.tab.ssh")}>
       {rows.map((row) => (
         <KeyRow
           key={row.key.uuid}

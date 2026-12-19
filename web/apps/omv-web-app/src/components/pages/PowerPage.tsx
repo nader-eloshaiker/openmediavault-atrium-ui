@@ -589,7 +589,7 @@ function PowerLoaded({
             {t("system.power.jobs.loadFailed")}
           </ReadFailed>
         ) : jobs.data === undefined ? (
-          <div aria-busy="true" className="flex max-w-3xl flex-col gap-3">
+          <div aria-busy="true" className="flex flex-col gap-3">
             <p role="status" className="sr-only">
               {t("system.power.jobs.loading")}
             </p>
