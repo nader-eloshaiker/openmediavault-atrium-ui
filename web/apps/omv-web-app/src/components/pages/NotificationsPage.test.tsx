@@ -232,9 +232,7 @@ describe("Notifications", () => {
 
   it("saves the events over the list read just before, sending every event", async () => {
     const { user, mock } = await notificationsPage();
-    await user.click(
-      screen.getByRole("checkbox", { name: "Monitoring - Load average" }),
-    );
+    await user.click(screen.getByRole("checkbox", { name: "Load average" }));
     expect(bar()).toHaveTextContent("1 event changed.");
     // An events save alone asks for no password.
     expect(within(bar()).queryByLabelText(/password/iu)).toBeNull();
@@ -277,7 +275,7 @@ describe("Notifications", () => {
     expect(sent?.find((e) => e.id === "authentication")?.enable).toBe(true);
     await waitFor(() =>
       expect(
-        screen.getByRole("checkbox", { name: "Monitoring - Load average" }),
+        screen.getByRole("checkbox", { name: "Load average" }),
       ).toBeChecked(),
     );
   }, 30_000);

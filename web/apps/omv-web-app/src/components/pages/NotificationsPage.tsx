@@ -87,6 +87,7 @@ import {
   type MailDraft,
   type MailField,
   type MailProblemField,
+  type ShownEvent,
   type TestBlock,
 } from "../../system/mailModel.ts";
 import {
@@ -780,6 +781,25 @@ function NotificationsForm({
   }));
   const groups = eventGroups(rows);
   const chosen = (id: string, enable: boolean) => eventsDraft[id] ?? enable;
+  const eventField = ({ event, title }: ShownEvent) => (
+    <CheckboxField
+      key={event.id}
+      label={title}
+      checked={chosen(event.id, event.enable)}
+      readOnly={save.running}
+      onCheckedChange={(checked) => {
+        save.reset();
+        setEventsDraft((d) => {
+          const rest = Object.fromEntries(
+            Object.entries(d).filter(([id]) => id !== event.id),
+          );
+          return checked === event.enable
+            ? rest
+            : { ...rest, [event.id]: checked };
+        });
+      }}
+    />
+  );
 
   return (
     <form
@@ -1011,25 +1031,20 @@ function NotificationsForm({
           >
             {groups.map((group) => (
               <CheckboxOptionGroup key={group.type} label={group.type}>
-                {group.events.map((event) => (
-                  <CheckboxField
-                    key={event.id}
-                    label={event.title}
-                    checked={chosen(event.id, event.enable)}
-                    readOnly={save.running}
-                    onCheckedChange={(checked) => {
-                      save.reset();
-                      setEventsDraft((d) => {
-                        const rest = Object.fromEntries(
-                          Object.entries(d).filter(([id]) => id !== event.id),
-                        );
-                        return checked === event.enable
-                          ? rest
-                          : { ...rest, [event.id]: checked };
-                      });
-                    }}
-                  />
-                ))}
+                {group.entries.map((entry) =>
+                  entry.kind === "event" ? (
+                    eventField(entry)
+                  ) : (
+                    // A part of the group (OMV's "Monitoring - …"), set in under it.
+                    <CheckboxOptionGroup
+                      key={`part-${entry.part}`}
+                      label={entry.part}
+                      className="ps-7"
+                    >
+                      {entry.events.map(eventField)}
+                    </CheckboxOptionGroup>
+                  ),
+                )}
               </CheckboxOptionGroup>
             ))}
           </CheckboxListField>

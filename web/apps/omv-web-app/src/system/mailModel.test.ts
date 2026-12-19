@@ -11,6 +11,7 @@ import {
   eventChanges,
   eventGroups,
   eventsRequest,
+  eventTitleParts,
   isEmail,
   mailChanges,
   mailProblems,
@@ -198,6 +199,29 @@ describe("the events", () => {
       ["General", 1],
       ["Storage", 2],
     ]);
+  });
+
+  it("puts the events of one part under it, without the dash", () => {
+    const system = eventGroups(EVENTS).find((g) => g.type === "System");
+    expect(
+      system?.entries.map((e) =>
+        e.kind === "event"
+          ? e.title
+          : [e.part, e.events.map((shown) => shown.title)],
+      ),
+    ).toEqual([
+      "Authentication",
+      "Update management",
+      [
+        "Monitoring",
+        ["Processes", "Load average", "CPU usage", "Memory usage"],
+      ],
+    ]);
+    expect(eventTitleParts("S.M.A.R.T.")).toBeNull();
+    expect(eventTitleParts("Monitoring - File systems")).toEqual({
+      part: "Monitoring",
+      title: "File systems",
+    });
   });
 });
 
