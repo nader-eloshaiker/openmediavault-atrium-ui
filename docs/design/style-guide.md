@@ -380,8 +380,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 - About 8% of men have a red-green deficiency. The design does not depend on telling green from
   red by hue: lightness separates them, and words and shapes carry every status.
 
-Current audit result: **624 required pairs, 0 failures**, both themes (foundation 3.5).
-Fifty-seven text pairs pass 4.5:1 but sit under Lc 60 (the terminal timestamps at Lc 46 to 47, one
+Current audit result: **694 required pairs, 0 failures**, both themes (foundation 3.5).
+Fifty-eight text pairs pass 4.5:1 but sit under Lc 60 (the terminal timestamps at Lc 46 to 47, one
 light label on its wash at Lc 60, and the dark pairs listed in 3.8, among them secondary text on the
 washes); all are labels, captions, secondary text or deliberately subdued metadata.
 
@@ -659,7 +659,9 @@ foundation](visual-foundation.md), section 10. The stacking order and the skip l
   what could.
 - **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
   seven to a row: the weekdays in one row (short words, each named in full), the days of a month
-  laid out like a month's page with no month named. Under 17rem it is five to a row. How often and
+  laid out like a month's page with no month named. Under 17rem it is five to a row. The chosen day
+  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays
+  in the disabled ink. How often and
   the time stay lists. A time takes only the precision the setting is stored with: whole hours for
   disk self-tests.
 
@@ -739,7 +741,10 @@ gauge. A level with no whole (a temperature column on a chart) is a filled bar w
 - **Output is shown on the terminal pair** in both themes: `terminal` ground,
   `terminal-foreground` text (13.68:1 light theme, 14.57:1 dark), `terminal-muted` for timestamps
   (6.40 and 6.82:1), Roboto Mono 13px. The text has a faint green tint as a nod to OMV's terminal;
-  it is not a status and nothing in the output is coloured as one.
+  it is not a status and nothing in the output is coloured as one. In dark, where the ground is
+  nearly the page's, the frame has a 1px `terminal-edge` (slate-750, 2.06:1 on the page,
+  decorative); in light the dark block needs none. Blank lines before the first words are not
+  drawn.
 - **Output is text.** It is rendered as text nodes, never as HTML. ANSI colour codes are stripped
   or mapped to a fixed, audited set; they are never passed through.
 - The view follows the tail while the user is at the bottom and stops following when they scroll

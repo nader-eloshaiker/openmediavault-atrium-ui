@@ -133,6 +133,15 @@ function plainText(lines: readonly TaskLogLine[]) {
     .join("\n");
 }
 
+/** How many lines at the start hold no text (only spaces or control codes), before the first that does. */
+function leadingBlankLines(lines: readonly TaskLogLine[]) {
+  const first = lines.findIndex(
+    (line) =>
+      stripControl(typeof line === "string" ? line : line.text).trim() !== "",
+  );
+  return first < 0 ? lines.length : first;
+}
+
 /** Focuses the output and selects all of it, for the reader to copy with the keyboard. */
 function selectOutput(element: HTMLElement | null) {
   if (element) {
@@ -183,10 +192,12 @@ function TaskLog({
       : lines;
   // Output lines have no identity but their position in everything received, and the list only
   // grows at the end; a capped view keeps each line's key as older ones leave it.
-  const rows = shownLines.map((line, position) => ({
-    key: offset + position,
-    line,
-  }));
+  // Blank lines before the first line with text are not drawn, so the output starts at its first
+  // words, not under an empty line. Blank lines between sections stay.
+  const lead = leadingBlankLines(lines);
+  const rows = shownLines
+    .map((line, position) => ({ key: offset + position, line }))
+    .filter(({ key }) => key >= lead);
   const partialId = `${React.useId()}-partial`;
 
   // Set when the no-clipboard copy has to show the whole output before it can select it.
@@ -269,7 +280,9 @@ function TaskLog({
     <div data-slot="task-log" className={cn("flex flex-col gap-2", className)}>
       {/* The copy and save buttons sit in their own strip at the top of the frame, never over the
           text: an unwrapped line scrolls sideways under the strip, not under the buttons. */}
-      <div className="flex flex-col rounded-card bg-terminal">
+      {/* The edge reads in dark, where the block is nearly the page's ground; in light it is the
+          block's own colour. */}
+      <div className="flex flex-col rounded-card border border-terminal-edge bg-terminal">
         <div className="flex justify-end gap-1 px-2 pt-2">
           <IconButton
             label={copyLabel}
@@ -312,7 +325,7 @@ function TaskLog({
             size === "page" ? "max-h-[70vh]" : "max-h-80",
           )}
         >
-          {lines.length === 0 && emptyLabel ? (
+          {rows.length === 0 && emptyLabel ? (
             <p data-slot="task-log-empty" className="text-terminal-muted">
               {emptyLabel}
             </p>

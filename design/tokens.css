@@ -285,7 +285,8 @@
   --space-pair: 0.5rem; /* 8px */
   --space-group: 1rem; /* 16px */
   --space-section: 3.5rem; /* 56px */
-  --font-features: "cv11", "tnum"; /* single-storey a; tabular figures for every number */
+  --font-features: "cv11"; /* single-storey a. Tabular figures are not global: Inter's tnum also
+     widens the hyphen ("Add - ons"); numbers that align or update in place take `tabular-nums`. */
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
 }
@@ -498,6 +499,7 @@
   /* Drawings and maps (foundation 9): ink from currentColor, fills and lines from these. */
   --theme-art-surface: var(--color-slate-50); /* the body of a part: a disk, a node */
   --theme-art-line: var(--color-slate-600); /* outlines that must read: 3:1 */
+  --theme-art-idle: var(--color-slate-550); /* a line that is there but idle, an off cable: 3:1 */
   --theme-art-faint: var(--color-slate-300); /* secondary structure, dimmed lines (decorative) */
   --theme-art-path: var(--color-brand-600); /* the lineage being traced on a map */
   /* The drive-bay chassis: a flat fill (`art-chassis-top`). The bottom step is kept for the lab's
@@ -514,6 +516,9 @@
   --theme-terminal: #131619;
   --theme-terminal-foreground: var(--color-slate-200);
   --theme-terminal-muted: var(--color-slate-500);
+  /* The frame's edge: none to see in light, where the dark block stands out from the page; in dark,
+     where the block is nearly the page's own ground, an edge that reads (decorative). */
+  --theme-terminal-edge: #131619;
 
   /* Elevation (foundation 6), by meaning; the light theme's ink is slate, never black.
      control: something pressable, at rest. raised: cards, panels, tables, as a layered soft shadow.
@@ -626,6 +631,7 @@
 
   --theme-art-surface: var(--color-slate-900);
   --theme-art-line: var(--color-slate-550);
+  --theme-art-idle: var(--color-slate-600);
   --theme-art-faint: var(--color-slate-800);
   --theme-art-path: var(--color-brand-300);
   --theme-art-chassis-top: var(--color-slate-850);
@@ -633,6 +639,7 @@
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
 
   --theme-terminal: #0b0e11;
+  --theme-terminal-edge: var(--color-slate-750);
 
   /* Elevation in dark: a 1px inner top highlight (light from above), a faint edge and a soft long
      shadow. */

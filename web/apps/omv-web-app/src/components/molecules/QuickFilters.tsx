@@ -4,6 +4,12 @@
 // to the ends. The chosen one is in the selection ink and medium weight with the selection mark under
 // it, so it is never colour alone; the count is plain secondary text after the word, never a badge,
 // and a filter for a problem keeps its status icon before the word while it counts any.
+//
+// The filters stay one row. Where they do not fit (a phone), the row scrolls sideways and the last
+// filter is cut at the edge, so it is plain there is more; it never wraps to leave one filter alone
+// on a second line. Choosing one with the keyboard scrolls it into view (focus does). The padding
+// keeps each filter's focus ring inside the scrolling box, and the negative margin keeps the words
+// on the column's edge.
 import { StatusIcon } from "@atrium-ui/react-ui-components";
 import { useRef, type KeyboardEvent } from "react";
 import { filterKeyTarget } from "../../shell/filterKeyTarget.ts";
@@ -44,7 +50,8 @@ export function QuickFilters<V extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex max-w-full flex-wrap items-stretch gap-x-1 gap-y-0.5"
+      data-slot="quick-filters"
+      className="-mx-1 -my-1 flex max-w-[calc(100%+0.5rem)] flex-none items-stretch gap-x-1 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none]"
     >
       {options.map((option, i) => {
         const chosen = option.value === value;

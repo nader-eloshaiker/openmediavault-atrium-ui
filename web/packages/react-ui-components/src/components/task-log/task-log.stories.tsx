@@ -44,6 +44,20 @@ export const WaitingForOutput: Story = {
 
 export const Running: Story = { args: { lines: APT } };
 
+/** Output that starts with blank lines (a status command's): drawn from its first words. */
+export const LeadingBlankLines: Story = {
+  args: {
+    lines: [
+      "",
+      "Currently logged in users:",
+      "No users connected",
+      "",
+      "Connections:",
+      "No connections",
+    ],
+  },
+};
+
 export const Ended: Story = {
   args: {
     lines: [...APT, { time: "12:04:30", text: "Done." }],

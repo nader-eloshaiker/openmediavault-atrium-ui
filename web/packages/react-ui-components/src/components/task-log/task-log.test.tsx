@@ -185,6 +185,29 @@ describe("TaskLog notices", () => {
     expect(lines).toHaveLength(3);
     expect(lines[1]).toHaveClass("min-h-[1lh]");
   });
+
+  it("starts at the first line with text, and copies every line", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    const { container } = render(
+      <TaskLog {...labels} lines={["", "  ", "Users:", "", "Connections:"]} />,
+    );
+    const lines = container.querySelectorAll("[data-slot=task-log-line]");
+    expect(Array.from(lines, (line) => line.textContent)).toEqual([
+      "Users:",
+      "",
+      "Connections:",
+    ]);
+    await user.click(screen.getByRole("button", { name: labels.copyLabel }));
+    expect(writeText).toHaveBeenCalledWith("\n  \nUsers:\n\nConnections:");
+  });
+
+  it("shows the empty label when every line is blank", () => {
+    render(
+      <TaskLog {...labels} lines={["", " "]} emptyLabel="No output yet." />,
+    );
+    expect(screen.getByText("No output yet.")).toBeInTheDocument();
+  });
 });
 
 describe("TaskLog with a limit", () => {

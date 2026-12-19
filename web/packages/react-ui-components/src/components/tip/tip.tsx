@@ -9,7 +9,9 @@ import { useReducedMotion } from "../motion/reduced-motion";
 import { useTipTurn, useTips } from "./tips-context";
 
 const tipClass = cva(
-  "flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 " +
+  // The icon keeps its own column, level with the first line, so on a narrow screen it never sits
+  // alone above the words; the words, links and the dismiss button wrap in the column beside it.
+  "flex min-w-0 items-start gap-x-2.5 " +
     // A tip that appears because of something the person did rises in; one there when the page
     // opens is simply there. Under reduced motion the rise is a short fade (7.1 rule 5).
     "data-[arrive=rise]:animate-rise data-[arrive=fade]:animate-[fade-in_var(--duration-fast)_var(--ease-standard)_both]",
@@ -26,7 +28,7 @@ const tipClass = cva(
   },
 );
 
-const iconClass = cva("inline-flex flex-none", {
+const iconClass = cva("inline-flex h-[1lh] flex-none items-center", {
   variants: {
     size: {
       default: "text-tertiary-foreground [&>svg]:size-4",
@@ -130,19 +132,22 @@ function Tip({
             <span aria-hidden="true" className={iconClass({ size })}>
               {icon ?? <Lightbulb />}
             </span>
-            <p className="m-0 min-w-0 flex-[0_1_auto]">{children}</p>
-            {actions}
-            <Button
-              variant="plain"
-              size="sm"
-              className="flex-none"
-              aria-label={dismissName}
-              onClick={() => {
-                endTip(id);
-              }}
-            >
-              {dismissLabel}
-            </Button>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+              <p className="m-0 min-w-0 flex-[0_1_auto]">{children}</p>
+              {actions}
+              <Button
+                variant="plain"
+                size="sm"
+                // Its words, not its padding, line up with the words above when it wraps under them.
+                className="-ms-2.5 flex-none"
+                aria-label={dismissName}
+                onClick={() => {
+                  endTip(id);
+                }}
+              >
+                {dismissLabel}
+              </Button>
+            </div>
           </div>
         </LeavingItem>
       ) : null}

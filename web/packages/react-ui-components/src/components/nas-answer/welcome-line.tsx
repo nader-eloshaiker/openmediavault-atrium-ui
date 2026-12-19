@@ -42,7 +42,7 @@ function WelcomeLine({
     <Tip
       size="lead"
       icon={<Icon name="nas" size={20} motion="none" />}
-      className={cn("pb-3 [&>p]:max-w-[calc(100%-2rem)]", className)}
+      className={cn("pb-3", className)}
       actions={
         more || actions ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -767,7 +767,12 @@ function AdminDashboard({ username }: { username: string | null }) {
       />
       {first.hideable ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Button variant="plain" size="sm" onClick={first.hiding.start}>
+          <Button
+            variant="plain"
+            size="sm"
+            className="-ms-2.5"
+            onClick={first.hiding.start}
+          >
             {t("checklist.hide")}
           </Button>
           <span className="text-caption text-tertiary-foreground">

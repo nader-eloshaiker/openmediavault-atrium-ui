@@ -105,7 +105,7 @@ describe("FlowPicture", () => {
       "false",
     );
     expect(parts(container, "packet")).toHaveLength(0);
-    expect(parts(container, "link")[0]).toHaveClass("text-art-faint");
+    expect(parts(container, "link")[0]).toHaveClass("text-art-idle");
     for (const light of parts(container, "light")) {
       expect(light).toHaveClass("bg-art-faint");
     }

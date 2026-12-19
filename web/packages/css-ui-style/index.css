@@ -287,7 +287,9 @@
   }
 
   /* The body step (15px, 13px compact; foundation 4); rem stays 16px so the scale and zoom hold.
-     Sky's OpenType features (the single-storey a, tabular figures) and Inter's optical sizes. */
+     Sky's OpenType feature (the single-storey a) and Inter's optical sizes. Tabular figures are
+     `tabular-nums` where numbers align or update in place, never global (Inter's tnum widens the
+     hyphen). */
   body {
     background-color: var(--theme-page);
     color: var(--theme-foreground);

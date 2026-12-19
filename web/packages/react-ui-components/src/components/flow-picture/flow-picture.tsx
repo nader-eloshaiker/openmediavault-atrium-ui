@@ -19,8 +19,9 @@ import { cn } from "../../utils";
 //     when the work goes both ways; and the lights at the two ends flicker out of step, like a
 //     router's port lights. What a packet looks like says what passes (`carries`): a document for
 //     files, a prompt ">" for commands, a small square for anything else.
-//   - `live` false: it is off. The cable lies still in the faint line ink, the lights are dark,
-//     nothing passes, and the word under the cable says so ("Off", from the caller).
+//   - `live` false: it is off. The cable lies still in the idle line ink (a step under the line ink,
+//     still 3:1 on the page), the lights are dark, nothing passes, and the word under the cable says
+//     so ("Off", from the caller).
 //   - left out: nothing is said of the state. One packet travels once as the picture arrives (each
 //     way, after one another, when the work goes both ways); the lights stay dark.
 //
@@ -34,7 +35,7 @@ type FlowCarries = "files" | "commands" | "data";
  * A join that is not simply live or still (redesign-network 1.2): `cut`, a gap in the cable with a
  * cross in the warning ink, where a change will lose the connection; `unsure`, the cable dashed in the
  * warning ink with a "?", where a change may lose it; `pause`, a pause mark on a whole cable, a short
- * interruption; `loose`, the cable faint with no plug at its far end, no link. None of them carries
+ * interruption; `loose`, the cable in the idle ink with no plug at its far end, no link. None of them carries
  * packets.
  */
 type FlowJoinState = "cut" | "unsure" | "pause" | "loose";
@@ -221,7 +222,9 @@ function FlowPart({
               warn
                 ? "text-warning-stroke"
                 : live === false || state === "loose"
-                  ? "text-art-faint"
+                  ? // Off or unplugged: a step under the line ink, still 3:1 on the page, since
+                    // whether it is connected is what the cable says (art-idle).
+                    "text-art-idle"
                   : "text-art-line",
             )}
           >

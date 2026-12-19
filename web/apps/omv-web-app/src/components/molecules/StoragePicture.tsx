@@ -110,6 +110,8 @@ function Ghost({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
 }
 
 const LABEL = "fill-foreground text-[12px] font-semibold";
+/** A name not yet given ("A disk", "Two or more disks", "New storage"): the secondary ink, regular. */
+const PLACEHOLDER = "fill-tertiary-foreground text-[12px] font-medium";
 const FACT = "fill-muted-foreground text-[11px]";
 
 /**
@@ -173,7 +175,9 @@ export function StoragePicture({
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 400 140"
+      // 12 units of room before the disks: a name centred under them may be wider than their
+      // column ("Two or more disks"), and the picture's box clips what lies outside it.
+      viewBox="-12 0 412 140"
       data-slot="storage-picture"
       data-live={live || undefined}
       className="block h-auto w-full max-w-110 overflow-visible font-sans"
@@ -201,7 +205,12 @@ export function StoragePicture({
             d={`M ${String(centres[0] ?? 0)} ${String(MID)} H ${String(band.from)}`}
             on={devices.length > 0}
           />
-          <text x={50} y={80} textAnchor="middle" className={LABEL}>
+          <text
+            x={50}
+            y={80}
+            textAnchor="middle"
+            className={devices.length === 0 ? PLACEHOLDER : LABEL}
+          >
             {fit(words.disk, 18)}
           </text>
           <text x={50} y={94} textAnchor="middle" className={FACT}>
@@ -223,11 +232,7 @@ export function StoragePicture({
             x={50}
             y={MID + 46}
             textAnchor="middle"
-            className={
-              newName
-                ? "fill-tertiary-foreground text-[12px] font-medium"
-                : LABEL
-            }
+            className={newName ? PLACEHOLDER : LABEL}
           >
             {fit(words.disk, 14)}
           </text>
@@ -299,9 +304,7 @@ export function StoragePicture({
         x={264}
         y={MID + 42}
         textAnchor="middle"
-        className={
-          ready ? LABEL : "fill-tertiary-foreground text-[12px] font-medium"
-        }
+        className={ready ? LABEL : PLACEHOLDER}
       >
         {words.storage}
       </text>

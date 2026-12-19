@@ -386,6 +386,9 @@ const PAIRS = [
   // Drawings and maps.
   ...DRAWING_GROUNDS.map((g) => ["theme-art-line", g, "ui", "drawing outline"]),
   ...DRAWING_GROUNDS.map((g) => ["theme-art-path", g, "ui", "the traced lineage on a map"]),
+  // An off or unplugged cable in a page's picture (FlowPicture): still a mark that says "not
+  // connected", so 3:1 on the page it stands on and on the drawing grounds.
+  ...["theme-page", ...DRAWING_GROUNDS].map((g) => ["theme-art-idle", g, "ui", "an idle line: an off cable"]),
   ...DRAWING_GROUNDS.map((g) => ["theme-art-faint", g, "deco", "secondary structure (decorative)"]),
   ["theme-art-line", CHASSIS, "ui", "a caddy's outline on the chassis"],
   ["theme-foreground", CHASSIS, "text", "a device name on the chassis"],
@@ -399,6 +402,7 @@ const PAIRS = [
   // Task output.
   ["theme-terminal-foreground", "theme-terminal", "text", "task and log output"],
   ["theme-terminal-muted", "theme-terminal", "text", "timestamps in task output"],
+  ["theme-terminal-edge", "theme-page", "deco", "the output frame's edge on the page (decorative)"],
 ];
 const BAR = { text: 4.5, ui: 3 };
 

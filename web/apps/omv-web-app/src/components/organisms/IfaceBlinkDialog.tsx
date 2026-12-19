@@ -202,7 +202,10 @@ export function IfaceBlinkDialog({
               components={{ duration: duration(phase.seconds) }}
             />
           </p>
-          <p className="text-sm text-muted-foreground" aria-hidden="true">
+          <p
+            className="text-sm text-muted-foreground tabular-nums"
+            aria-hidden="true"
+          >
             <Trans
               i18nKey="ifaceBlink.elapsed"
               components={{
