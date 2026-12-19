@@ -10,6 +10,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { isOwnPage } from "../../session/ownPage.ts";
 import { useSession, useSessionStore } from "../../session/sessionContext.ts";
 import { landingAfterSignIn } from "../../session/sessionStore.ts";
+import { HttpNotice } from "../organisms/HttpNotice.tsx";
 import { SignInForm } from "../organisms/SignInForm.tsx";
 import { TotpForm } from "../organisms/TotpForm.tsx";
 import { UnsupportedChallenge } from "../organisms/UnsupportedChallenge.tsx";
@@ -68,5 +69,10 @@ export function SignInPage() {
       />
     );
   }
-  return <SignInTemplate>{content}</SignInTemplate>;
+  // UI-12: the password is typed here, so the notice shows here too.
+  return (
+    <SignInTemplate notices={<HttpNotice role={null} />}>
+      {content}
+    </SignInTemplate>
+  );
 }

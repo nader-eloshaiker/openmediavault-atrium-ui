@@ -50,6 +50,21 @@ describe("loading the app", () => {
   });
 });
 
+describe("the unencrypted-connection notice (UI-12)", () => {
+  it("shows on the sign-in page, where the password is typed, with no link", async () => {
+    await renderApp({ path: "/sign-in" });
+    const notice = await screen.findByRole("region", {
+      name: "Connection notice",
+    });
+    expect(notice).toHaveTextContent("This connection is not encrypted.");
+    expect(notice).toHaveTextContent(
+      "Others on the network can read the user name and password you send.",
+    );
+    expect(notice).toHaveTextContent("Ask an administrator to turn on HTTPS.");
+    expect(within(notice).queryByRole("link")).toBeNull();
+  });
+});
+
 describe("signing in with a password", () => {
   it("signs an administrator in and lands on the start page", async () => {
     const { user } = await renderApp();

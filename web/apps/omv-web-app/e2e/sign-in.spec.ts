@@ -40,6 +40,10 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   await page.goto("/ui/");
 
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+  // UI-12: served over plain HTTP, the page where the password is typed says so, with no link.
+  const notice = page.getByRole("region", { name: copy.httpNotice.label });
+  await expect(notice).toContainText(copy.httpNotice.signInBody);
+  await expect(notice.getByRole("link")).toHaveCount(0);
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();

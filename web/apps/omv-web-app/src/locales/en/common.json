@@ -707,6 +707,7 @@
     "label": "Connection notice",
     "title": "This connection is not encrypted.",
     "body": "Others on the network can read the passwords and settings you send.",
+    "signInBody": "Others on the network can read the user name and password you send.",
     "adminLink": "Turn on HTTPS",
     "userBody": "Ask an administrator to turn on HTTPS."
   },
