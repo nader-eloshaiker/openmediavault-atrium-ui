@@ -17,7 +17,10 @@ type Options = NonNullable<Parameters<typeof renderApp>[0]>;
 
 async function setUp(options: Options = {}) {
   const app = await renderApp({ signedIn: true, path: PATH, ...options });
-  await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: "Set up S.M.A.R.T. monitoring",
+  });
   return app;
 }
 
@@ -133,12 +136,6 @@ describe("Set up S.M.A.R.T. monitoring", () => {
       within(crumbs).getByRole("link", { name: "S.M.A.R.T." }),
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     expect(crumbs).toHaveTextContent(/^S\.M\.A\.R\.T\.$/);
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Set up S.M.A.R.T. monitoring",
-      }),
-    ).toBeInTheDocument();
 
     // The sentence that says it wakes the disks comes before the button.
     const sentence = await screen.findByText(

@@ -45,7 +45,7 @@ test("set up disk monitoring: from the Overview to the summary by keyboard, waki
     .click();
   await expect(page).toHaveURL(/\/ui\/storage\/smart\/set-up$/);
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.smart.setup.title }),
+    page.getByRole("heading", { level: 1, name: copy.smart.setup.title }),
   ).toBeVisible();
   await expect(page).toHaveTitle(
     `${copy.smart.setup.documentTitle} – openmediavault`,
