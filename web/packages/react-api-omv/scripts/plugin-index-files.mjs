@@ -157,10 +157,14 @@ function stripDefs(schema) {
 
 /** react-api-omv/src/contract/generated/pluginIndexSchema.ts */
 export function buildPluginIndexSchemaModule(schema) {
+  // The draft's address is an identifier, never fetched; leaving it out keeps every absolute URL
+  // out of the bundle (UI-7, tools/build-check).
+  const shipped = { ...schema };
+  delete shipped.$schema;
   return (
     HEADER +
     "// The transport checks the index it reads against this schema (plugin contracts, section 8).\n" +
     'import type { JsonSchema } from "../../transport/jsonSchema.ts";\n\n' +
-    `export const PLUGIN_INDEX_SCHEMA: JsonSchema = ${JSON.stringify(schema)};\n`
+    `export const PLUGIN_INDEX_SCHEMA: JsonSchema = ${JSON.stringify(shipped)};\n`
   );
 }

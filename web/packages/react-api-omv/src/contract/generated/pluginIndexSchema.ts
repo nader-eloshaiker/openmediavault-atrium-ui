@@ -4,7 +4,6 @@
 import type { JsonSchema } from "../../transport/jsonSchema.ts";
 
 export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
-  $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "urn:atrium-ui:plugin-index:1",
   title: "The plugin index",
   description:
