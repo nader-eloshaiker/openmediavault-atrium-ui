@@ -4,7 +4,8 @@
 // photographed: the platter with its tracks, the spindle's clamp with its ring of screws, the head arm
 // reaching across the platter from its pivot, the coil and magnet behind the pivot, the ramp the head
 // parks on, the flex cable, and the case drawn from its edges only. The disk is the hero; the case is
-// its outline and a wall.
+// its outline and a wall. Seen in perspective (open-disk-picture-model.ts): the far end is smaller
+// than the near end, as a camera sees it, not drawn parallel as a CAD view is.
 //
 // Inks: the mechanism in Racing blue (`brand`) over the mirror of the platter (`art-platter`), the case
 // and its parts in brushed metal (`art-metal`, the wall a shade darker, `art-metal-shade`; owner,
@@ -34,20 +35,44 @@ import {
   ARM_PARK_DEG,
   ARM_REST_DEG,
   armAngle,
+  circlePoints,
+  compose,
   DISK_CASE,
   HEAD_TRACK,
   headAt,
+  type Matrix,
   matrixTransform,
   openDiskLayout,
   PARK_TRACK,
+  pathThrough,
+  pathThroughGaps,
   PIVOT,
+  placed,
   PLATTER,
+  type Point,
+  roundedRect,
   sectorPath,
-  WALL_DEPTH,
 } from "./open-disk-picture-model";
 
 const LAYOUT = openDiskLayout();
-const PLAN = matrixTransform(LAYOUT.matrix);
+
+/** A small part drawn on the plan, placed by `place` and seen through the camera where it lies. */
+function seen(at: Point, place?: Matrix, z?: number): string {
+  const local = LAYOUT.localAt(at, z);
+  return matrixTransform(place ? compose(local, place) : local);
+}
+
+/** Where `place` puts a point of a part on the plan. */
+function on(m: Matrix, p: Point): Point {
+  return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+}
+
+/** An outline on the plan, projected point by point, at height `z` (the case's top by default). */
+function outline(points: readonly Point[], z?: number): string {
+  return pathThrough(points.map((p) => LAYOUT.project(p, z)));
+}
+
+const SPINDLE: Point = { x: PLATTER.cx, y: PLATTER.cy };
 
 /** The screws round the case's rim: the corners and the middle of each long side. */
 const CASE_SCREWS: readonly [number, number][] = [
@@ -64,6 +89,15 @@ const CLAMP_SCREWS = Array.from({ length: 6 }, (_, i) => {
   const t = ((i * 60 + 30) * Math.PI) / 180;
   return [PLATTER.cx + 9.5 * Math.cos(t), PLATTER.cy + 9.5 * Math.sin(t)];
 });
+
+/**
+ * Where the arm is seen from: two fifths of the way from the pivot to the head at rest, so the pivot
+ * and the head both land within about a unit of where the camera puts them as the arm swings.
+ */
+const ARM_SEEN = ((head: Point) => ({
+  x: PIVOT.x + (head.x - PIVOT.x) * 0.4,
+  y: PIVOT.y + (head.y - PIVOT.y) * 0.4,
+}))(headAt(HEAD_TRACK));
 
 /** The ramp the head parks on, just off the platter's rim, along the radius. */
 const PARK = headAt(PARK_TRACK);
@@ -122,19 +156,35 @@ const SHEEN_FACING = -38;
 const SHEEN_STEPS = 240;
 function sheen(inner: number, outer: number, volt: boolean) {
   const rad = Math.PI / 180;
-  const at = (r: number, deg: number) =>
-    `${(r * Math.cos(deg * rad)).toFixed(2)} ${(r * Math.sin(deg * rad)).toFixed(2)}`;
+  const plan = (r: number, deg: number): Point => ({
+    x: PLATTER.cx + r * Math.cos(deg * rad),
+    y: PLATTER.cy + r * Math.sin(deg * rad),
+  });
+  // Out to `outer`, or as far as the camera can draw on that side (the field's near side).
+  const reach = (deg: number) => {
+    let r = outer;
+    while (r > inner && LAYOUT.projectNear(plan(r, deg)) === null) {
+      r *= 0.97;
+    }
+    return r;
+  };
   return Array.from({ length: SHEEN_STEPS }, (_, i) => {
     const from = (i * 360) / SHEEN_STEPS;
     const to = ((i + 1) * 360) / SHEEN_STEPS;
     const facing = ((from + to) / 2 - SHEEN_FACING) * rad;
     const lobe = (1 + Math.cos(2 * facing)) / 2;
     const far = Math.cos(facing) < 0;
-    const o = String(outer);
-    const n = String(inner);
+    const r = Math.min(reach(from), reach(to));
     return {
       key: i,
-      d: `M${at(inner, from)} L${at(outer, from)} A${o} ${o} 0 0 1 ${at(outer, to)} L${at(inner, to)} A${n} ${n} 0 0 0 ${at(inner, from)} Z`,
+      d: outline([
+        plan(inner, from),
+        plan(r, from),
+        plan(r, (2 * from + to) / 3),
+        plan(r, (from + 2 * to) / 3),
+        plan(r, to),
+        plan(inner, to),
+      ]),
       volt: volt && far,
       weight:
         volt && far
@@ -157,11 +207,19 @@ function sheenStyle(volt: boolean, weight: number): React.CSSProperties {
  * 2026-12-20: the sign-in page "looks very barren, it needs some kind of background"). Each ring a
  * little wider apart than the last; every fifth in the brand's line, the rest faint, fading outwards.
  */
-const FIELD = Array.from({ length: 30 }, (_, k) => ({
-  r: PLATTER.r + 12 + 10 * k + 0.9 * k * k,
-  brand: k % 5 === 4,
-  opacity: Math.max(0.15, 0.9 - k * 0.028),
-}));
+const FIELD = Array.from({ length: 30 }, (_, k) => {
+  const r = PLATTER.r + 12 + 10 * k + 0.9 * k * k;
+  return {
+    r,
+    d: pathThroughGaps(
+      circlePoints(PLATTER.cx, PLATTER.cy, r, 180).map((p) =>
+        LAYOUT.projectNear(p),
+      ),
+    ),
+    brand: k % 5 === 4,
+    opacity: Math.max(0.15, 0.9 - k * 0.028),
+  };
+});
 
 const PLATTER_SHEEN = sheen(15, PLATTER.r, true);
 const FIELD_SHEEN_REACH = (FIELD.at(-1)?.r ?? PLATTER.r) * 0.8;
@@ -172,8 +230,37 @@ const SWIRL_SCALE = 13 / DEBIAN_SWIRL.height;
 const SWIRL_PLACE = `translate(${(-(DEBIAN_SWIRL.width * SWIRL_SCALE) / 2).toFixed(2)} -6.5) scale(${SWIRL_SCALE.toFixed(4)})`;
 
 /** The lid, set down under the disk to its left, and its label: the mark, the name and a barcode. */
-const LID_PLACE = "translate(-58 -12) rotate(-6)";
+const LID_PLACE = placed(-58, -12, -6);
 const LABEL = { x: 5, y: 14, width: 48, height: 30 } as const;
+const LID = roundedRect(0, 0, DISK_CASE.w, DISK_CASE.l, DISK_CASE.r).map((p) =>
+  on(LID_PLACE, p),
+);
+const LID_LIP = roundedRect(
+  2.5,
+  2.5,
+  DISK_CASE.w - 5,
+  DISK_CASE.l - 5,
+  DISK_CASE.r - 2.5,
+).map((p) => on(LID_PLACE, p));
+const LABEL_PLACE = compose(LID_PLACE, placed(LABEL.x, LABEL.y, 0));
+const LABEL_CENTRE = on(LABEL_PLACE, {
+  x: LABEL.width / 2,
+  y: LABEL.height / 2,
+});
+
+/** The case's top, its lip, the platter and its tracks, projected point by point. */
+const CASE_TOP = outline(
+  roundedRect(0, 0, DISK_CASE.w, DISK_CASE.l, DISK_CASE.r),
+);
+const CASE_LIP = outline(
+  roundedRect(2.5, 2.5, DISK_CASE.w - 5, DISK_CASE.l - 5, DISK_CASE.r - 2.5),
+);
+const CASE_WALL = pathThrough(LAYOUT.shell);
+const PLATTER_RIM = outline(circlePoints(PLATTER.cx, PLATTER.cy, PLATTER.r));
+const TRACKS = [40, 33, 26, 20].map((r) => ({
+  r,
+  d: outline(circlePoints(PLATTER.cx, PLATTER.cy, r)),
+}));
 const MARK_SCALE = 0.3;
 const BARCODE = [
   1, 0.5, 0.5, 1.5, 0.5, 1, 0.5, 0.5, 1.5, 1, 0.5, 0.5, 1, 1.5, 0.5, 1,
@@ -200,7 +287,7 @@ function OpenDiskPicture({
   seek = 0,
   ...props
 }: OpenDiskPictureProps) {
-  const { width, height, wallEdges } = LAYOUT;
+  const { width, height } = LAYOUT;
   const seekRef = React.useRef<SVGGElement>(null);
   // The mask's ids: unique on the page, and plain enough for `url(#…)`.
   const uid = `open-disk-${React.useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
@@ -247,13 +334,14 @@ function OpenDiskPicture({
       {...props}
     >
       {field ? (
-        <g data-part="field" transform={PLAN}>
+        <g data-part="field">
           <defs>
             <radialGradient
               id={`${uid}-fade`}
               gradientUnits="userSpaceOnUse"
-              cx={0}
-              cy={0}
+              gradientTransform={seen(SPINDLE)}
+              cx={PLATTER.cx}
+              cy={PLATTER.cy}
               r={FIELD_SHEEN_REACH}
             >
               <stop
@@ -271,17 +359,22 @@ function OpenDiskPicture({
             <mask
               id={`${uid}-reach`}
               maskUnits="userSpaceOnUse"
-              x={-FIELD_SHEEN_REACH}
-              y={-FIELD_SHEEN_REACH}
-              width={FIELD_SHEEN_REACH * 2}
-              height={FIELD_SHEEN_REACH * 2}
+              x={-4 * FIELD_SHEEN_REACH}
+              y={-4 * FIELD_SHEEN_REACH}
+              width={8 * FIELD_SHEEN_REACH}
+              height={8 * FIELD_SHEEN_REACH}
             >
-              <circle r={FIELD_SHEEN_REACH} fill={`url(#${uid}-fade)`} />
+              <rect
+                x={-4 * FIELD_SHEEN_REACH}
+                y={-4 * FIELD_SHEEN_REACH}
+                width={8 * FIELD_SHEEN_REACH}
+                height={8 * FIELD_SHEEN_REACH}
+                fill={`url(#${uid}-fade)`}
+              />
             </mask>
           </defs>
           <g
             data-part="field-sheen"
-            transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}
             mask={`url(#${uid}-reach)`}
             className="opacity-30 dark:opacity-40"
           >
@@ -294,11 +387,9 @@ function OpenDiskPicture({
             ))}
           </g>
           {FIELD.map((ring) => (
-            <circle
+            <path
               key={ring.r}
-              cx={PLATTER.cx}
-              cy={PLATTER.cy}
-              r={ring.r}
+              d={ring.d}
               strokeWidth={1}
               strokeOpacity={ring.brand ? ring.opacity * 0.5 : ring.opacity}
               className={ring.brand ? "stroke-brand" : "stroke-art-faint"}
@@ -307,137 +398,104 @@ function OpenDiskPicture({
         </g>
       ) : null}
       {field ? (
-        <g data-part="lid" transform={PLAN} className="max-lg:hidden">
-          <g transform={LID_PLACE}>
-            <rect
-              width={DISK_CASE.w}
-              height={DISK_CASE.l}
-              rx={DISK_CASE.r}
-              className="fill-art-metal stroke-art-line"
-            />
-            <rect
-              x={2.5}
-              y={2.5}
-              width={DISK_CASE.w - 5}
-              height={DISK_CASE.l - 5}
-              rx={DISK_CASE.r - 2.5}
+        <g data-part="lid" className="max-lg:hidden">
+          <path
+            d={outline(LID, 0)}
+            className="fill-art-metal stroke-art-line"
+          />
+          <path
+            d={outline(LID_LIP, 0)}
+            strokeWidth={1}
+            className="stroke-art-line"
+          />
+          {CASE_SCREWS.map(([x, y]) => (
+            <circle
+              key={`${String(x)} ${String(y)}`}
+              transform={seen(on(LID_PLACE, { x, y }), LID_PLACE, 0)}
+              cx={x}
+              cy={y}
+              r={1.6}
               strokeWidth={1}
               className="stroke-art-line"
             />
-            {CASE_SCREWS.map(([x, y]) => (
-              <circle
-                key={`${String(x)} ${String(y)}`}
-                cx={x}
-                cy={y}
-                r={1.6}
-                strokeWidth={1}
-                className="stroke-art-line"
-              />
-            ))}
+          ))}
+          <g data-part="label" transform={seen(LABEL_CENTRE, LABEL_PLACE, 0)}>
+            <rect
+              width={LABEL.width}
+              height={LABEL.height}
+              rx={1.5}
+              strokeWidth={1}
+              className="fill-surface stroke-art-line"
+            />
             <g
-              data-part="label"
-              transform={`translate(${String(LABEL.x)} ${String(LABEL.y)})`}
+              data-part="omv-mark"
+              transform={`translate(4 4) scale(${String(MARK_SCALE)})`}
             >
               <rect
-                width={LABEL.width}
-                height={LABEL.height}
-                rx={1.5}
-                strokeWidth={1}
-                className="fill-surface stroke-art-line"
+                width={OMV_MARK.frame.width}
+                height={OMV_MARK.frame.height}
+                rx={OMV_MARK.frame.r}
+                strokeWidth={1.25}
+                className="stroke-brand"
               />
-              <g
-                data-part="omv-mark"
-                transform={`translate(4 4) scale(${String(MARK_SCALE)})`}
-              >
-                <rect
-                  width={OMV_MARK.frame.width}
-                  height={OMV_MARK.frame.height}
-                  rx={OMV_MARK.frame.r}
-                  strokeWidth={1.25}
-                  className="stroke-brand"
-                />
-                {OMV_MARK.bays.map((bay) => (
-                  <g key={bay.y}>
-                    <rect
-                      x={bay.x}
-                      y={bay.y}
-                      width={bay.width}
-                      height={bay.height}
-                      rx={bay.r}
-                      className="fill-brand"
-                    />
-                    <circle
-                      cx={bay.lamp.cx}
-                      cy={bay.lamp.cy}
-                      r={bay.lamp.r}
-                      className="fill-surface"
-                    />
-                  </g>
-                ))}
-              </g>
-              <g data-part="barcode" transform="translate(21 5)">
-                {BARCODE.map((bar) => (
+              {OMV_MARK.bays.map((bay) => (
+                <g key={bay.y}>
                   <rect
-                    key={bar.x}
-                    x={bar.x}
-                    width={bar.w}
-                    height={10}
-                    className="fill-foreground"
+                    x={bay.x}
+                    y={bay.y}
+                    width={bay.width}
+                    height={bay.height}
+                    rx={bay.r}
+                    className="fill-brand"
                   />
-                ))}
-              </g>
-              <text
-                x={4}
-                y={25}
-                fontSize={5.2}
-                fontWeight={600}
-                className="fill-foreground"
-              >
-                openmediavault
-              </text>
+                  <circle
+                    cx={bay.lamp.cx}
+                    cy={bay.lamp.cy}
+                    r={bay.lamp.r}
+                    className="fill-surface"
+                  />
+                </g>
+              ))}
             </g>
+            <g data-part="barcode" transform="translate(21 5)">
+              {BARCODE.map((bar) => (
+                <rect
+                  key={bar.x}
+                  x={bar.x}
+                  width={bar.w}
+                  height={10}
+                  className="fill-foreground"
+                />
+              ))}
+            </g>
+            <text
+              x={4}
+              y={25}
+              fontSize={5.2}
+              fontWeight={600}
+              className="fill-foreground"
+            >
+              openmediavault
+            </text>
           </g>
         </g>
       ) : null}
-      {/* The wall: the case's outline again, lower, and the two lines where its sides turn away. */}
-      <g transform={`translate(0 ${String(WALL_DEPTH)})`}>
-        <g transform={PLAN}>
-          <rect
-            data-part="wall"
-            width={DISK_CASE.w}
-            height={DISK_CASE.l}
-            rx={DISK_CASE.r}
-            className="fill-art-metal-shade stroke-art-line"
-          />
-        </g>
-      </g>
-      {wallEdges.map(([top, bottom]) => (
-        <line
-          key={`${top.x.toFixed(2)}`}
-          data-part="wall-edge"
-          x1={top.x}
-          y1={top.y}
-          x2={bottom.x}
-          y2={bottom.y}
-          className="stroke-art-line"
-        />
-      ))}
-      <g transform={PLAN}>
+      {/* The wall: the case seen whole, top and foot; the top is drawn over it. */}
+      <path
+        data-part="wall"
+        d={CASE_WALL}
+        className="fill-art-metal-shade stroke-art-line"
+      />
+      <g>
         {/* The case's top and the lip inside it. */}
-        <rect
+        <path
           data-part="case"
-          width={DISK_CASE.w}
-          height={DISK_CASE.l}
-          rx={DISK_CASE.r}
+          d={CASE_TOP}
           className="fill-art-metal stroke-art-line"
         />
-        <rect
+        <path
           data-part="lip"
-          x={2.5}
-          y={2.5}
-          width={DISK_CASE.w - 5}
-          height={DISK_CASE.l - 5}
-          rx={DISK_CASE.r - 2.5}
+          d={CASE_LIP}
           strokeWidth={1}
           className="stroke-art-faint"
         />
@@ -445,6 +503,7 @@ function OpenDiskPicture({
           <circle
             key={`${String(x)} ${String(y)}`}
             data-part="case-screw"
+            transform={seen({ x, y })}
             cx={x}
             cy={y}
             r={1.6}
@@ -456,12 +515,14 @@ function OpenDiskPicture({
         {/* The flex cable from the actuator to its connector at the end of the case. */}
         <path
           data-part="cable"
+          transform={seen({ x: 60, y: PIVOT.y + 18 })}
           d={`M${String(PIVOT.x - 4)} ${String(PIVOT.y + 8)} C${String(PIVOT.x - 10)} ${String(PIVOT.y + 22)} 52 ${String(PIVOT.y + 8)} 44 ${String(DISK_CASE.l - 12)}`}
           strokeWidth={4}
           className="stroke-art-faint"
         />
         <rect
           data-part="connector"
+          transform={seen({ x: 44, y: DISK_CASE.l - 10 })}
           x={34}
           y={DISK_CASE.l - 13}
           width={20}
@@ -473,25 +534,20 @@ function OpenDiskPicture({
         {/* The magnet the coil swings over. */}
         <path
           data-part="magnet"
+          transform={seen(PIVOT)}
           d={MAGNET}
           strokeWidth={1}
           className="stroke-art-line"
         />
 
         {/* The platter, its tracks, and the spindle's clamp with its screws. */}
-        <circle
+        <path
           data-part="platter"
-          cx={PLATTER.cx}
-          cy={PLATTER.cy}
-          r={PLATTER.r}
+          d={PLATTER_RIM}
           strokeWidth={2}
           className="fill-art-platter stroke-brand"
         />
-        <g
-          data-part="sheen"
-          transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}
-          className="dark:opacity-90"
-        >
+        <g data-part="sheen" className="dark:opacity-90">
           {PLATTER_SHEEN.map((part) => (
             <path
               key={part.key}
@@ -500,19 +556,17 @@ function OpenDiskPicture({
             />
           ))}
         </g>
-        {[40, 33, 26, 20].map((r) => (
-          <circle
-            key={r}
+        {TRACKS.map((track) => (
+          <path
+            key={track.r}
             data-part="track"
-            cx={PLATTER.cx}
-            cy={PLATTER.cy}
-            r={r}
+            d={track.d}
             strokeWidth={1}
             className="stroke-art-faint"
           />
         ))}
         {/* The hub: the clamp, its screws and the swirl on the spindle, turning as the disk spins. */}
-        <g transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}>
+        <g transform={seen(SPINDLE, placed(PLATTER.cx, PLATTER.cy, 0))}>
           <g data-part="spin">
             <circle
               data-part="clamp"
@@ -540,9 +594,7 @@ function OpenDiskPicture({
         </g>
 
         {/* The ramp the head parks on, at the rim. */}
-        <g
-          transform={`translate(${PARK.x.toFixed(2)} ${PARK.y.toFixed(2)}) rotate(${RAMP_DEG.toFixed(2)})`}
-        >
+        <g transform={seen(PARK, placed(PARK.x, PARK.y, RAMP_DEG))}>
           <rect
             data-part="ramp"
             x={-3}
@@ -555,7 +607,7 @@ function OpenDiskPicture({
         </g>
 
         {/* The arm about its pivot: it swings in from the ramp on arrival (open-disk.css). */}
-        <g transform={`translate(${String(PIVOT.x)} ${String(PIVOT.y)})`}>
+        <g transform={seen(ARM_SEEN, placed(PIVOT.x, PIVOT.y, 0))}>
           <g
             data-part="arm"
             style={

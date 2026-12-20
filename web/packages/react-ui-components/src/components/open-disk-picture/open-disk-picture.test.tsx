@@ -8,11 +8,13 @@ import { OpenDiskPicture } from "./open-disk-picture";
 import {
   ARM_LENGTH,
   ARM_PARK_DEG,
+  CASE_HEIGHT,
   DISK_CASE,
   HEAD_TRACK,
   headAt,
   openDiskLayout,
   PARK_TRACK,
+  pathThroughGaps,
   PIVOT,
   PLATTER,
 } from "./open-disk-picture-model";
@@ -45,24 +47,58 @@ describe("open disk geometry", () => {
     expect(Math.abs(ARM_PARK_DEG)).toBeLessThan(35);
   });
 
-  it("fits the tilted case and its wall into the box", () => {
-    const { width, height, matrix, wallEdges } = openDiskLayout();
-    const corners = [
-      [0, 0],
-      [DISK_CASE.w, 0],
-      [0, DISK_CASE.l],
-      [DISK_CASE.w, DISK_CASE.l],
-    ].map(([x = 0, y = 0]) => ({
-      x: matrix.a * x + matrix.c * y + matrix.e,
-      y: matrix.b * x + matrix.d * y + matrix.f,
-    }));
-    for (const c of corners) {
-      expect(c.x).toBeGreaterThanOrEqual(0);
-      expect(c.x).toBeLessThanOrEqual(width);
-      expect(c.y).toBeGreaterThanOrEqual(0);
-      expect(c.y).toBeLessThanOrEqual(height);
+  it("fits the case, top and foot, into the box", () => {
+    const { width, height, project } = openDiskLayout();
+    for (const z of [0, CASE_HEIGHT]) {
+      for (const [x, y] of [
+        [0, 0],
+        [DISK_CASE.w, 0],
+        [0, DISK_CASE.l],
+        [DISK_CASE.w, DISK_CASE.l],
+      ] as const) {
+        const c = project({ x, y }, z);
+        expect(c.x).toBeGreaterThanOrEqual(0);
+        expect(c.x).toBeLessThanOrEqual(width);
+        expect(c.y).toBeGreaterThanOrEqual(0);
+        expect(c.y).toBeLessThanOrEqual(height);
+      }
     }
-    expect(wallEdges).toHaveLength(2);
+  });
+
+  it("draws in perspective: the far end of the case is narrower than the near end", () => {
+    const { project } = openDiskLayout();
+    const across = (y: number) =>
+      distance(project({ x: 0, y }), project({ x: DISK_CASE.w, y }));
+    const ratio = across(0) / across(DISK_CASE.l);
+    expect(ratio).toBeGreaterThan(0.75);
+    expect(ratio).toBeLessThan(0.9);
+  });
+
+  it("places a small part where the camera puts it: the arm's slope keeps the pivot and the head within a unit", () => {
+    const { project, localAt } = openDiskLayout();
+    const head = headAt(HEAD_TRACK);
+    const m = localAt({
+      x: PIVOT.x + (head.x - PIVOT.x) * 0.4,
+      y: PIVOT.y + (head.y - PIVOT.y) * 0.4,
+    });
+    for (const p of [PIVOT, head, headAt(PARK_TRACK)]) {
+      const local = {
+        x: m.a * p.x + m.c * p.y + m.e,
+        y: m.b * p.x + m.d * p.y + m.f,
+      };
+      expect(distance(local, project(p))).toBeLessThan(1.25);
+    }
+  });
+
+  it("leaves out what lies too near the camera, and keeps the rest of a ring", () => {
+    const { projectNear } = openDiskLayout();
+    const far = { x: PLATTER.cx, y: PLATTER.cy - 2000 };
+    const near = { x: PLATTER.cx, y: PLATTER.cy + 2000 };
+    expect(projectNear(far)).not.toBeNull();
+    expect(projectNear(near)).toBeNull();
+    expect(pathThroughGaps([null, { x: 0, y: 0 }, { x: 1, y: 1 }, null])).toBe(
+      "M0.00 0.00 L1.00 1.00",
+    );
   });
 });
 
