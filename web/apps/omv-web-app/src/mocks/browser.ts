@@ -8,6 +8,7 @@ import { setApparentPageLocation } from "../network/pageLocation.ts";
 import { useMockScenarioStore } from "../stores/useMockScenarioStore.ts";
 import { dashboardDelayHandlers } from "./dashboardScenarios.ts";
 import { networkPageAddress } from "./networkScenarios.ts";
+import { newPluginMockState, pluginHandlers } from "./pluginScenarios.ts";
 import { reportDelayHandlers } from "./reportScenarios.ts";
 import {
   newMockSession,
@@ -29,12 +30,19 @@ export async function startMockWorker(): Promise<void> {
     startsDirty(scenario),
   );
   // A story's pass-through handlers (a slow deletion, slow home folders) run first, then hand the
-  // call on.
+  // call on. The plugin index and the FTP, USB backup and ClamAV plugins' calls are answered in every
+  // story (pluginScenarios.ts); a plugin write leaves its module pending, as on OMV.
   const worker = setupWorker(
     ...dashboardDelayHandlers(scenario),
     ...sharesDelayHandlers(scenario),
     ...usersDelayHandlers(scenario),
     ...reportDelayHandlers(),
+    ...pluginHandlers(newPluginMockState(), {
+      signedIn: () => session.signedIn,
+      dirty: (modules) => {
+        session.fsDirty = { ...session.fsDirty, ...modules };
+      },
+    }),
     ...createRpcHandlers(scenarioAnswers(scenario, session)),
   );
   await worker.start({

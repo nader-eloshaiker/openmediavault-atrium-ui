@@ -10,6 +10,7 @@
     "./examples": "./src/examples/index.ts",
     "./forms": "./src/forms/generated/index.ts",
     "./mocks": "./src/mocks/index.ts",
+    "./plugins": "./src/plugins/index.ts",
     "./tasks": "./src/tasks/index.ts",
     "./transport": "./src/transport/index.ts",
     "./query": "./src/query.ts"

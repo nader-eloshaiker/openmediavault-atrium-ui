@@ -14,10 +14,10 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInSplatRouteImport } from './routes/_signedIn/$'
 import { Route as SignedInAboutRouteImport } from './routes/_signedIn/about'
-import { Route as SignedInAddOnsRouteImport } from './routes/_signedIn/add-ons'
 import { Route as SignedInGroupItemRouteImport } from './routes/_signedIn/$group/$item'
 import { Route as SignedInAccountPasswordRouteImport } from './routes/_signedIn/account/password'
 import { Route as SignedInAccountSettingsRouteImport } from './routes/_signedIn/account/settings'
+import { Route as SignedInAddOnsIndexRouteImport } from './routes/_signedIn/add-ons/index'
 import { Route as SignedInDiagnosticsProcessesRouteImport } from './routes/_signedIn/diagnostics/processes'
 import { Route as SignedInDiagnosticsReportRouteImport } from './routes/_signedIn/diagnostics/report'
 import { Route as SignedInDiagnosticsSystemInformationRouteImport } from './routes/_signedIn/diagnostics/system-information'
@@ -72,6 +72,8 @@ import { Route as SignedInUsermgmtGroupsAddRouteImport } from './routes/_signedI
 import { Route as SignedInUsermgmtUsersIndexRouteImport } from './routes/_signedIn/usermgmt/users/index'
 import { Route as SignedInUsermgmtUsersNameRouteImport } from './routes/_signedIn/usermgmt/users/$name'
 import { Route as SignedInUsermgmtUsersAddRouteImport } from './routes/_signedIn/usermgmt/users/add'
+import { Route as SignedInAddOnsPluginPageIndexRouteImport } from './routes/_signedIn/add-ons/$plugin/$page/index'
+import { Route as SignedInAddOnsPluginPageItemRouteImport } from './routes/_signedIn/add-ons/$plugin/$page/$item'
 import { Route as SignedInNetworkInterfacesAddBondRouteImport } from './routes/_signedIn/network/interfaces/add/bond'
 import { Route as SignedInNetworkInterfacesAddBridgeRouteImport } from './routes/_signedIn/network/interfaces/add/bridge'
 import { Route as SignedInNetworkInterfacesAddPortRouteImport } from './routes/_signedIn/network/interfaces/add/port'
@@ -110,11 +112,6 @@ const SignedInAboutRoute = SignedInAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInAddOnsRoute = SignedInAddOnsRouteImport.update({
-  id: '/add-ons',
-  path: '/add-ons',
-  getParentRoute: () => SignedInRoute,
-} as any)
 const SignedInGroupItemRoute = SignedInGroupItemRouteImport.update({
   id: '/$group/$item',
   path: '/$group/$item',
@@ -128,6 +125,11 @@ const SignedInAccountPasswordRoute = SignedInAccountPasswordRouteImport.update({
 const SignedInAccountSettingsRoute = SignedInAccountSettingsRouteImport.update({
   id: '/account/settings',
   path: '/account/settings',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInAddOnsIndexRoute = SignedInAddOnsIndexRouteImport.update({
+  id: '/add-ons/',
+  path: '/add-ons/',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInDiagnosticsProcessesRoute =
@@ -438,6 +440,18 @@ const SignedInUsermgmtUsersAddRoute =
     path: '/usermgmt/users/add',
     getParentRoute: () => SignedInRoute,
   } as any)
+const SignedInAddOnsPluginPageIndexRoute =
+  SignedInAddOnsPluginPageIndexRouteImport.update({
+    id: '/add-ons/$plugin/$page/',
+    path: '/add-ons/$plugin/$page/',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInAddOnsPluginPageItemRoute =
+  SignedInAddOnsPluginPageItemRouteImport.update({
+    id: '/add-ons/$plugin/$page/$item',
+    path: '/add-ons/$plugin/$page/$item',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInNetworkInterfacesAddBondRoute =
   SignedInNetworkInterfacesAddBondRouteImport.update({
     id: '/network/interfaces/add/bond',
@@ -522,7 +536,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/$': typeof SignedInSplatRoute
   '/about': typeof SignedInAboutRoute
-  '/add-ons': typeof SignedInAddOnsRoute
   '/$group/$item': typeof SignedInGroupItemRoute
   '/account/password': typeof SignedInAccountPasswordRoute
   '/account/settings': typeof SignedInAccountSettingsRoute
@@ -545,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
+  '/add-ons/': typeof SignedInAddOnsIndexRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -580,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/system/cron/': typeof SignedInSystemCronIndexRoute
   '/usermgmt/groups/': typeof SignedInUsermgmtGroupsIndexRoute
   '/usermgmt/users/': typeof SignedInUsermgmtUsersIndexRoute
+  '/add-ons/$plugin/$page/$item': typeof SignedInAddOnsPluginPageItemRoute
   '/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
   '/network/interfaces/add/bridge': typeof SignedInNetworkInterfacesAddBridgeRoute
   '/network/interfaces/add/port': typeof SignedInNetworkInterfacesAddPortRoute
@@ -589,6 +604,7 @@ export interface FileRoutesByFullPath {
   '/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
   '/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
+  '/add-ons/$plugin/$page/': typeof SignedInAddOnsPluginPageIndexRoute
   '/storage/md/$array/': typeof SignedInStorageMdArrayIndexRoute
   '/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
@@ -598,7 +614,6 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/$': typeof SignedInSplatRoute
   '/about': typeof SignedInAboutRoute
-  '/add-ons': typeof SignedInAddOnsRoute
   '/': typeof SignedInIndexRoute
   '/$group/$item': typeof SignedInGroupItemRoute
   '/account/password': typeof SignedInAccountPasswordRoute
@@ -622,6 +637,7 @@ export interface FileRoutesByTo {
   '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
+  '/add-ons': typeof SignedInAddOnsIndexRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -657,6 +673,7 @@ export interface FileRoutesByTo {
   '/system/cron': typeof SignedInSystemCronIndexRoute
   '/usermgmt/groups': typeof SignedInUsermgmtGroupsIndexRoute
   '/usermgmt/users': typeof SignedInUsermgmtUsersIndexRoute
+  '/add-ons/$plugin/$page/$item': typeof SignedInAddOnsPluginPageItemRoute
   '/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
   '/network/interfaces/add/bridge': typeof SignedInNetworkInterfacesAddBridgeRoute
   '/network/interfaces/add/port': typeof SignedInNetworkInterfacesAddPortRoute
@@ -666,6 +683,7 @@ export interface FileRoutesByTo {
   '/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
   '/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
+  '/add-ons/$plugin/$page': typeof SignedInAddOnsPluginPageIndexRoute
   '/storage/md/$array': typeof SignedInStorageMdArrayIndexRoute
   '/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
@@ -677,7 +695,6 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/_signedIn/$': typeof SignedInSplatRoute
   '/_signedIn/about': typeof SignedInAboutRoute
-  '/_signedIn/add-ons': typeof SignedInAddOnsRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/$group/$item': typeof SignedInGroupItemRoute
   '/_signedIn/account/password': typeof SignedInAccountPasswordRoute
@@ -701,6 +718,7 @@ export interface FileRoutesById {
   '/_signedIn/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/_signedIn/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
+  '/_signedIn/add-ons/': typeof SignedInAddOnsIndexRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/_signedIn/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/_signedIn/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -736,6 +754,7 @@ export interface FileRoutesById {
   '/_signedIn/system/cron/': typeof SignedInSystemCronIndexRoute
   '/_signedIn/usermgmt/groups/': typeof SignedInUsermgmtGroupsIndexRoute
   '/_signedIn/usermgmt/users/': typeof SignedInUsermgmtUsersIndexRoute
+  '/_signedIn/add-ons/$plugin/$page/$item': typeof SignedInAddOnsPluginPageItemRoute
   '/_signedIn/network/interfaces/add/bond': typeof SignedInNetworkInterfacesAddBondRoute
   '/_signedIn/network/interfaces/add/bridge': typeof SignedInNetworkInterfacesAddBridgeRoute
   '/_signedIn/network/interfaces/add/port': typeof SignedInNetworkInterfacesAddPortRoute
@@ -745,6 +764,7 @@ export interface FileRoutesById {
   '/_signedIn/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/_signedIn/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
   '/_signedIn/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
+  '/_signedIn/add-ons/$plugin/$page/': typeof SignedInAddOnsPluginPageIndexRoute
   '/_signedIn/storage/md/$array/': typeof SignedInStorageMdArrayIndexRoute
   '/_signedIn/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/_signedIn/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
@@ -757,7 +777,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/$'
     | '/about'
-    | '/add-ons'
     | '/$group/$item'
     | '/account/password'
     | '/account/settings'
@@ -780,6 +799,7 @@ export interface FileRouteTypes {
     | '/system/updatemgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
+    | '/add-ons/'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -815,6 +835,7 @@ export interface FileRouteTypes {
     | '/system/cron/'
     | '/usermgmt/groups/'
     | '/usermgmt/users/'
+    | '/add-ons/$plugin/$page/$item'
     | '/network/interfaces/add/bond'
     | '/network/interfaces/add/bridge'
     | '/network/interfaces/add/port'
@@ -824,6 +845,7 @@ export interface FileRouteTypes {
     | '/services/rsync/jobs/add'
     | '/storage/md/$array/add'
     | '/storage/zfs/fs/$'
+    | '/add-ons/$plugin/$page/'
     | '/storage/md/$array/'
     | '/storage/zfs/pools/$pool/add'
     | '/storage/zfs/pools/$pool/replace'
@@ -833,7 +855,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/$'
     | '/about'
-    | '/add-ons'
     | '/'
     | '/$group/$item'
     | '/account/password'
@@ -857,6 +878,7 @@ export interface FileRouteTypes {
     | '/system/updatemgmt'
     | '/system/workbench'
     | '/usermgmt/settings'
+    | '/add-ons'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -892,6 +914,7 @@ export interface FileRouteTypes {
     | '/system/cron'
     | '/usermgmt/groups'
     | '/usermgmt/users'
+    | '/add-ons/$plugin/$page/$item'
     | '/network/interfaces/add/bond'
     | '/network/interfaces/add/bridge'
     | '/network/interfaces/add/port'
@@ -901,6 +924,7 @@ export interface FileRouteTypes {
     | '/services/rsync/jobs/add'
     | '/storage/md/$array/add'
     | '/storage/zfs/fs/$'
+    | '/add-ons/$plugin/$page'
     | '/storage/md/$array'
     | '/storage/zfs/pools/$pool/add'
     | '/storage/zfs/pools/$pool/replace'
@@ -911,7 +935,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/_signedIn/$'
     | '/_signedIn/about'
-    | '/_signedIn/add-ons'
     | '/_signedIn/'
     | '/_signedIn/$group/$item'
     | '/_signedIn/account/password'
@@ -935,6 +958,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/updatemgmt'
     | '/_signedIn/system/workbench'
     | '/_signedIn/usermgmt/settings'
+    | '/_signedIn/add-ons/'
     | '/_signedIn/diagnostics/services/nfs'
     | '/_signedIn/diagnostics/services/smb'
     | '/_signedIn/diagnostics/services/ssh'
@@ -970,6 +994,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/cron/'
     | '/_signedIn/usermgmt/groups/'
     | '/_signedIn/usermgmt/users/'
+    | '/_signedIn/add-ons/$plugin/$page/$item'
     | '/_signedIn/network/interfaces/add/bond'
     | '/_signedIn/network/interfaces/add/bridge'
     | '/_signedIn/network/interfaces/add/port'
@@ -979,6 +1004,7 @@ export interface FileRouteTypes {
     | '/_signedIn/services/rsync/jobs/add'
     | '/_signedIn/storage/md/$array/add'
     | '/_signedIn/storage/zfs/fs/$'
+    | '/_signedIn/add-ons/$plugin/$page/'
     | '/_signedIn/storage/md/$array/'
     | '/_signedIn/storage/zfs/pools/$pool/add'
     | '/_signedIn/storage/zfs/pools/$pool/replace'
@@ -1027,13 +1053,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAboutRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/add-ons': {
-      id: '/_signedIn/add-ons'
-      path: '/add-ons'
-      fullPath: '/add-ons'
-      preLoaderRoute: typeof SignedInAddOnsRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signedIn/$group/$item': {
       id: '/_signedIn/$group/$item'
       path: '/$group/$item'
@@ -1053,6 +1072,13 @@ declare module '@tanstack/react-router' {
       path: '/account/settings'
       fullPath: '/account/settings'
       preLoaderRoute: typeof SignedInAccountSettingsRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/add-ons/': {
+      id: '/_signedIn/add-ons/'
+      path: '/add-ons'
+      fullPath: '/add-ons/'
+      preLoaderRoute: typeof SignedInAddOnsIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/diagnostics/processes': {
@@ -1433,6 +1459,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInUsermgmtUsersAddRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/add-ons/$plugin/$page/': {
+      id: '/_signedIn/add-ons/$plugin/$page/'
+      path: '/add-ons/$plugin/$page'
+      fullPath: '/add-ons/$plugin/$page/'
+      preLoaderRoute: typeof SignedInAddOnsPluginPageIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/add-ons/$plugin/$page/$item': {
+      id: '/_signedIn/add-ons/$plugin/$page/$item'
+      path: '/add-ons/$plugin/$page/$item'
+      fullPath: '/add-ons/$plugin/$page/$item'
+      preLoaderRoute: typeof SignedInAddOnsPluginPageItemRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signedIn/network/interfaces/add/bond': {
       id: '/_signedIn/network/interfaces/add/bond'
       path: '/network/interfaces/add/bond'
@@ -1530,7 +1570,6 @@ declare module '@tanstack/react-router' {
 interface SignedInRouteChildren {
   SignedInSplatRoute: typeof SignedInSplatRoute
   SignedInAboutRoute: typeof SignedInAboutRoute
-  SignedInAddOnsRoute: typeof SignedInAddOnsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInGroupItemRoute: typeof SignedInGroupItemRoute
   SignedInAccountPasswordRoute: typeof SignedInAccountPasswordRoute
@@ -1554,6 +1593,7 @@ interface SignedInRouteChildren {
   SignedInSystemUpdatemgmtRoute: typeof SignedInSystemUpdatemgmtRoute
   SignedInSystemWorkbenchRoute: typeof SignedInSystemWorkbenchRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
+  SignedInAddOnsIndexRoute: typeof SignedInAddOnsIndexRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
   SignedInDiagnosticsServicesSmbRoute: typeof SignedInDiagnosticsServicesSmbRoute
   SignedInDiagnosticsServicesSshRoute: typeof SignedInDiagnosticsServicesSshRoute
@@ -1589,6 +1629,7 @@ interface SignedInRouteChildren {
   SignedInSystemCronIndexRoute: typeof SignedInSystemCronIndexRoute
   SignedInUsermgmtGroupsIndexRoute: typeof SignedInUsermgmtGroupsIndexRoute
   SignedInUsermgmtUsersIndexRoute: typeof SignedInUsermgmtUsersIndexRoute
+  SignedInAddOnsPluginPageItemRoute: typeof SignedInAddOnsPluginPageItemRoute
   SignedInNetworkInterfacesAddBondRoute: typeof SignedInNetworkInterfacesAddBondRoute
   SignedInNetworkInterfacesAddBridgeRoute: typeof SignedInNetworkInterfacesAddBridgeRoute
   SignedInNetworkInterfacesAddPortRoute: typeof SignedInNetworkInterfacesAddPortRoute
@@ -1598,6 +1639,7 @@ interface SignedInRouteChildren {
   SignedInServicesRsyncJobsAddRoute: typeof SignedInServicesRsyncJobsAddRoute
   SignedInStorageMdArrayAddRoute: typeof SignedInStorageMdArrayAddRoute
   SignedInStorageZfsFsSplatRoute: typeof SignedInStorageZfsFsSplatRoute
+  SignedInAddOnsPluginPageIndexRoute: typeof SignedInAddOnsPluginPageIndexRoute
   SignedInStorageMdArrayIndexRoute: typeof SignedInStorageMdArrayIndexRoute
   SignedInStorageZfsPoolsPoolAddRoute: typeof SignedInStorageZfsPoolsPoolAddRoute
   SignedInStorageZfsPoolsPoolReplaceRoute: typeof SignedInStorageZfsPoolsPoolReplaceRoute
@@ -1607,7 +1649,6 @@ interface SignedInRouteChildren {
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSplatRoute: SignedInSplatRoute,
   SignedInAboutRoute: SignedInAboutRoute,
-  SignedInAddOnsRoute: SignedInAddOnsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInGroupItemRoute: SignedInGroupItemRoute,
   SignedInAccountPasswordRoute: SignedInAccountPasswordRoute,
@@ -1632,6 +1673,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemUpdatemgmtRoute: SignedInSystemUpdatemgmtRoute,
   SignedInSystemWorkbenchRoute: SignedInSystemWorkbenchRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
+  SignedInAddOnsIndexRoute: SignedInAddOnsIndexRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,
   SignedInDiagnosticsServicesSmbRoute: SignedInDiagnosticsServicesSmbRoute,
   SignedInDiagnosticsServicesSshRoute: SignedInDiagnosticsServicesSshRoute,
@@ -1670,6 +1712,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemCronIndexRoute: SignedInSystemCronIndexRoute,
   SignedInUsermgmtGroupsIndexRoute: SignedInUsermgmtGroupsIndexRoute,
   SignedInUsermgmtUsersIndexRoute: SignedInUsermgmtUsersIndexRoute,
+  SignedInAddOnsPluginPageItemRoute: SignedInAddOnsPluginPageItemRoute,
   SignedInNetworkInterfacesAddBondRoute: SignedInNetworkInterfacesAddBondRoute,
   SignedInNetworkInterfacesAddBridgeRoute:
     SignedInNetworkInterfacesAddBridgeRoute,
@@ -1680,6 +1723,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInServicesRsyncJobsAddRoute: SignedInServicesRsyncJobsAddRoute,
   SignedInStorageMdArrayAddRoute: SignedInStorageMdArrayAddRoute,
   SignedInStorageZfsFsSplatRoute: SignedInStorageZfsFsSplatRoute,
+  SignedInAddOnsPluginPageIndexRoute: SignedInAddOnsPluginPageIndexRoute,
   SignedInStorageMdArrayIndexRoute: SignedInStorageMdArrayIndexRoute,
   SignedInStorageZfsPoolsPoolAddRoute: SignedInStorageZfsPoolsPoolAddRoute,
   SignedInStorageZfsPoolsPoolReplaceRoute:

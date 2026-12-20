@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// System > Plugins (docs/design/redesign-system.md 9) through the whole app on the mock: the answer line
-// (how many installed, how many more on offer), nothing written on opening, an install behind its
+// System > Plugins (docs/design/redesign-system.md 9) through the whole app on the mock, where FTP, USB
+// backup and ClamAV are installed for their plugin pages (pluginScenarios.ts): the answer line (how
+// many installed, how many more on offer), nothing written on opening, an install behind its
 // confirmation that runs as a task and updates the list, a removal that needs the plugin's name typed,
 // markup in a description shown as text, the missing plugin list that points to Updates, and a normal
 // user's page.
@@ -38,18 +39,21 @@ describe("Plugins", () => {
   it("says how many plugins are installed, lists them first, and writes nothing on opening", async () => {
     await pluginsPage();
     expect(
-      await screen.findByText("3 plugins installed", {}, LONG),
+      await screen.findByText("6 plugins installed", {}, LONG),
     ).toBeVisible();
-    expect(screen.getByText("11 more available")).toBeVisible();
+    expect(screen.getByText("8 more available")).toBeVisible();
     const installed = within(installedList()).getAllByRole("listitem");
     expect(
       installed.map((row) => row.querySelector(".font-mono")?.textContent),
     ).toEqual([
+      "openmediavault-clamav",
+      "openmediavault-ftp",
       "openmediavault-md",
       "openmediavault-nut",
+      "openmediavault-usbbackup",
       "openmediavault-wol",
     ]);
-    expect(within(availableList()).getAllByRole("listitem")).toHaveLength(11);
+    expect(within(availableList()).getAllByRole("listitem")).toHaveLength(8);
     expect(
       within(installedList()).getByRole("button", {
         name: "Remove openmediavault-nut…",
@@ -72,7 +76,7 @@ describe("Plugins", () => {
 
   it("searches the plugins and opens a plugin's details under its row", async () => {
     const { user } = await pluginsPage();
-    await screen.findByText("3 plugins installed", {}, LONG);
+    await screen.findByText("6 plugins installed", {}, LONG);
     await user.type(
       screen.getByRole("searchbox", { name: "Search plugins" }),
       "ups",
@@ -98,7 +102,7 @@ describe("Plugins", () => {
 
   it("installs a plugin behind a confirmation, runs the task and updates the list", async () => {
     const { user } = await pluginsPage();
-    await screen.findByText("3 plugins installed", {}, LONG);
+    await screen.findByText("6 plugins installed", {}, LONG);
     await user.click(
       screen.getByRole("button", { name: "Install openmediavault-zfs…" }),
     );
@@ -127,7 +131,7 @@ describe("Plugins", () => {
       screen.queryByText("Its pages are in the classic interface."),
     ).toBeNull();
     expect(
-      await screen.findByText("4 plugins installed", {}, LONG),
+      await screen.findByText("7 plugins installed", {}, LONG),
     ).toBeVisible();
     expect(
       within(installedList()).getByRole("button", {
@@ -146,7 +150,7 @@ describe("Plugins", () => {
 
   it("removes a plugin only after its name is typed, says what goes, and updates the list", async () => {
     const { user } = await pluginsPage();
-    await screen.findByText("3 plugins installed", {}, LONG);
+    await screen.findByText("6 plugins installed", {}, LONG);
     await user.click(
       screen.getByRole("button", { name: "Remove openmediavault-nut…" }),
     );
@@ -187,7 +191,7 @@ describe("Plugins", () => {
       ),
     ).toBeVisible();
     expect(
-      await screen.findByText("2 plugins installed", {}, LONG),
+      await screen.findByText("5 plugins installed", {}, LONG),
     ).toBeVisible();
     expect(
       within(availableList()).getByRole("button", {
@@ -198,7 +202,7 @@ describe("Plugins", () => {
 
   it("takes RAID out of the menu once openmediavault-md is removed", async () => {
     const { user } = await pluginsPage();
-    await screen.findByText("3 plugins installed", {}, LONG);
+    await screen.findByText("6 plugins installed", {}, LONG);
     const menu = screen.getByRole("navigation", { name: "Main navigation" });
     // The index lists this page's area; Storage's pages show from its tile on the rail.
     await user.click(within(menu).getByRole("button", { name: "Storage" }));
@@ -246,20 +250,20 @@ describe("Plugins", () => {
         }),
       },
     });
-    await screen.findByText("3 plugins installed", {}, LONG);
+    await screen.findByText("6 plugins installed", {}, LONG);
     await user.click(
-      screen.getByRole("button", { name: "Install openmediavault-ftp…" }),
+      screen.getByRole("button", { name: "Install openmediavault-snmp…" }),
     );
     await user.click(
       within(
         await screen.findByRole("alertdialog", {
-          name: "Install openmediavault-ftp?",
+          name: "Install openmediavault-snmp?",
         }),
       ).getByRole("button", { name: "Install plugin" }),
     );
     expect(
       await screen.findByText(
-        "Installing openmediavault-ftp… Services can restart while it runs.",
+        "Installing openmediavault-snmp… Services can restart while it runs.",
         {},
         LONG,
       ),
@@ -269,7 +273,7 @@ describe("Plugins", () => {
     });
     expect(other).toHaveAttribute("aria-disabled", "true");
     expect(other).toHaveAccessibleDescription(
-      "Wait until the work on openmediavault-ftp has finished.",
+      "Wait until the work on openmediavault-snmp has finished.",
     );
     await user.click(other);
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -359,7 +363,7 @@ describe("Plugins", () => {
       ).getByRole("link", { name: "Plugins" }),
     );
     expect(
-      await screen.findByText("3 plugins installed", {}, LONG),
+      await screen.findByText("6 plugins installed", {}, LONG),
     ).toBeVisible();
   });
 

@@ -694,10 +694,7 @@
   },
   "classicOnly": {
     "body": "This page is only in the classic interface.",
-    "link": "Open {{page}} in the classic interface",
-    "addOnsTitle": "Add-ons",
-    "addOnsBody": "Plugin pages are only in the classic interface.",
-    "addOnsLink": "Open the classic interface"
+    "link": "Open {{page}} in the classic interface"
   },
   "adminOnly": {
     "body": "Only administrators can open this page.",
@@ -8973,7 +8970,7 @@
     },
     "plugins": {
       "title": "Plugins",
-      "about": "Plugins add features to openmediavault, such as more file systems, services and backups. The NAS gets them from openmediavault's package sources. A plugin's own pages are in the classic interface.",
+      "about": "Plugins add features to openmediavault, such as more file systems, services and backups. The NAS gets them from openmediavault's package sources. A plugin's pages are on the Add-ons page: some open here, the others in the classic interface.",
       "loading": "Reading the plugins…",
       "loadFailed": "Cannot read the plugins.",
       "busy": "Wait until the work on {{name}} has finished.",
@@ -9716,5 +9713,125 @@
   },
   "language": {
     "label": "Language"
+  },
+  "addOns": {
+    "title": "Add-ons",
+    "about": "The pages of the plugins installed on this NAS. A plugin with its page setup opens here. The other plugins open in the classic interface.",
+    "loading": "Reading the installed plugins…",
+    "loadFailed": "Cannot read the installed plugins.",
+    "list": "Installed plugins",
+    "here": "Opens here",
+    "own": "Its own pages",
+    "classic": "Open in the classic interface",
+    "empty": {
+      "title": "No plugins installed",
+      "text": "Plugins add features such as more file systems, services and backups.",
+      "link": "Install plugins on the Plugins page"
+    },
+    "partial": "Only the plugins with a page here are shown, because the list of installed plugins cannot be read.",
+    "pluginsLink": "Install or remove plugins on the Plugins page"
+  },
+  "pluginPages": {
+    "builtFrom": "Built from this plugin's own settings pages.",
+    "classicLink": "Open this page in the classic interface",
+    "breadcrumb": "Plugin pages",
+    "loading": "Reading this page…",
+    "loadFailed": "Cannot read this page's settings.",
+    "notFound": {
+      "title": "No such plugin page",
+      "text": "This plugin has no page at this address. The plugin may have changed or been removed.",
+      "back": "Go to Add-ons"
+    },
+    "navigation": {
+      "pages": "Pages of {{plugin}}",
+      "elsewhere": "Also in the menu",
+      "classic": "Classic interface",
+      "empty": "This plugin has no other pages here."
+    },
+    "form": {
+      "label": "{{page}} settings",
+      "notSet": "Not set",
+      "choose": "Choose…",
+      "none": "None",
+      "tags": "Separate tags with commas.",
+      "secretKeep": "Leave it empty to keep the stored value.",
+      "reveal": "Show",
+      "loadingChoices": "Reading the choices…",
+      "choicesFailed": "Cannot read the choices.",
+      "noChoices": "Nothing to choose from yet.",
+      "changed": "{{fields}} changed.",
+      "added": "New entry.",
+      "saveStep": "Save {{page}}",
+      "add": "Add",
+      "saved": "Saved. Apply the changes to use them.",
+      "problem": {
+        "required": "Enter a value.",
+        "requiredChoice": "Choose one.",
+        "min": "Enter {{min}} or more.",
+        "max": "Enter {{max}} or less.",
+        "minLength": "Enter at least {{min}} characters.",
+        "maxLength": "Enter at most {{max}} characters.",
+        "number": "Enter a number.",
+        "pattern": "This value is not in the expected form.",
+        "patternType": "This value is not a valid {{type}}.",
+        "types": {
+          "integer": "whole number",
+          "numeric": "whole number",
+          "decimal": "number",
+          "float": "number",
+          "port": "port",
+          "time": "time (hh:mm)",
+          "email": "email address",
+          "ipv4": "IPv4 address",
+          "netmask": "netmask",
+          "macAddress": "MAC address",
+          "hostName": "host name",
+          "domainName": "domain name",
+          "wordChars": "word (letters, digits and _ only)"
+        }
+      }
+    },
+    "table": {
+      "add": "Add",
+      "empty": "Nothing here yet.",
+      "rows_one": "{{count}} entry",
+      "rows_other": "{{count}} entries",
+      "on": "On",
+      "off": "Off",
+      "open": "Open {{name}}",
+      "unnamed": "Entry {{number}}",
+      "more": "More for {{name}}",
+      "sort": "Sort by",
+      "sortAsc": "{{column}}, A to Z",
+      "sortDesc": "{{column}}, Z to A",
+      "delete": "Delete {{name}}",
+      "action": "{{action}}: {{name}}",
+      "copied": "Copied",
+      "copy": "Copy {{column}}",
+      "copySelected": "Selected. Press Ctrl+C to copy."
+    },
+    "text": {
+      "reload": "Read again",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copySelected": "Selected. Press Ctrl+C to copy.",
+      "empty": "Nothing to show.",
+      "output": "{{page}} output"
+    },
+    "confirm": {
+      "deleteTitle": "Delete the {{page}} entry {{name}}?",
+      "actionTitle": "{{action}} the {{page}} entry {{name}}?",
+      "actionBody": "This runs “{{action}}”.",
+      "confirmDelete": "Delete",
+      "cancel": "Cancel",
+      "type": "Type {{name}} to confirm.",
+      "failed": "Not done.",
+      "pluginTitle": "{{action}} in {{plugin}}?"
+    },
+    "task": {
+      "started": "{{title}} started. Its output is in the task list."
+    },
+    "done": "Done.",
+    "deleted": "Deleted {{name}}. Apply the changes to use them."
   }
 }

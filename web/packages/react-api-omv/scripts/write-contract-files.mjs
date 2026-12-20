@@ -5,6 +5,9 @@
 //                                          flags and response schema (docs/03, "The module's surface")
 //   src/examples/generated/examples.ts    every example of the contract, by operation and name
 //   src/forms/generated/*.ts              valibot schemas for request bodies (docs/04, "The pipeline")
+//   src/contract/generated/pluginIndexSchema.ts, ../ts-api-omv/src/generated/plugin-index.ts
+//                                          the plugin index's schema and types, from the spec package's
+//                                          plugin-index.schema.json (plugin-index-files.mjs)
 //
 //   node scripts/write-contract-files.mjs          write them
 //   node scripts/write-contract-files.mjs --check  exit 1 if any is out of date
@@ -17,13 +20,28 @@ import {
   buildForms,
   buildOperationTable,
 } from "./contract-files.mjs";
+import {
+  buildPluginIndexSchemaModule,
+  buildPluginIndexTypes,
+} from "./plugin-index-files.mjs";
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTRACT = path.join(PKG, "../spec-api-omv/generated/openapi.json");
+const PLUGIN_INDEX_SCHEMA = path.join(
+  PKG,
+  "../spec-api-omv/src/plugin-index/plugin-index.schema.json",
+);
 const check = process.argv.includes("--check");
 
 const contract = JSON.parse(fs.readFileSync(CONTRACT, "utf8"));
+const pluginIndexSchema = JSON.parse(
+  fs.readFileSync(PLUGIN_INDEX_SCHEMA, "utf8"),
+);
 const files = {
+  "src/contract/generated/pluginIndexSchema.ts":
+    buildPluginIndexSchemaModule(pluginIndexSchema),
+  "../ts-api-omv/src/generated/plugin-index.ts":
+    buildPluginIndexTypes(pluginIndexSchema),
   "src/contract/generated/operations.ts": buildOperationTable(contract),
   "src/examples/generated/examples.ts": buildExamples(contract),
   ...Object.fromEntries(

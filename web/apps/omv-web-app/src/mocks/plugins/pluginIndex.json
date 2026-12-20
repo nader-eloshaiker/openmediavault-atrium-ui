@@ -1,0 +1,3030 @@
+{
+  "format": 1,
+  "generator": "omv-atrium-ui-plugins 8.0.0",
+  "omvVersion": "8.6.2-1",
+  "plugins": [
+    {
+      "calls": {
+        "ClamAV.deleteOnAccessPath": {
+          "destructive": {
+            "kind": "access",
+            "lost": "Only its settings are removed.",
+            "reasons": [
+              "a page deletes with it",
+              "its name says \"delete\"",
+              "its PHP only checks, reads and removes settings"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "deleteOnAccessPath",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["onaccess-scans"]
+        },
+        "ClamAV.getOnAccessPath": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getOnAccessPath",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["onaccess-scans-create", "onaccess-scans-edit"]
+        },
+        "ClamAV.getOnAccessPathList": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getOnAccessPathList",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["onaccess-scans"]
+        },
+        "ClamAV.getSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["settings"]
+        },
+        "ClamAV.getStats": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getStats",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["diagnostics-services-clamav"]
+        },
+        "ClamAV.setOnAccessPath": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setOnAccessPath",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "enable": { "type": "boolean" },
+              "sharedfolderref": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              },
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid", "enable", "sharedfolderref"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.clamav.setOnAccessPath"
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["onaccess-scans-create", "onaccess-scans-edit"]
+        },
+        "ClamAV.setSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "alertbrokenmedia": { "type": "boolean" },
+              "algorithmicdetection": { "type": "boolean" },
+              "checks": { "maximum": 50, "minimum": 0, "type": "integer" },
+              "detectbrokenexecutables": { "type": "boolean" },
+              "detectpua": { "type": "boolean" },
+              "enable": { "type": "boolean" },
+              "extraoptions": { "type": "string" },
+              "followdirectorysymlinks": { "type": "boolean" },
+              "followfilesymlinks": { "type": "boolean" },
+              "logclean": { "type": "boolean" },
+              "quarantine_sharedfolderref": {
+                "oneOf": [
+                  {
+                    "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                    "type": "string",
+                    "x-omv-format": "uuidv4"
+                  },
+                  { "maxLength": 0, "type": "string" }
+                ]
+              },
+              "scanarchive": { "type": "boolean" },
+              "scanelf": { "type": "boolean" },
+              "scanhtml": { "type": "boolean" },
+              "scanole2": { "type": "boolean" },
+              "scanpdf": { "type": "boolean" },
+              "scanpe": { "type": "boolean" }
+            },
+            "required": [
+              "enable",
+              "checks",
+              "quarantine_sharedfolderref",
+              "logclean",
+              "scanpe",
+              "scanole2",
+              "scanhtml",
+              "scanpdf",
+              "scanelf",
+              "scanarchive",
+              "detectbrokenexecutables",
+              "alertbrokenmedia",
+              "algorithmicdetection",
+              "followdirectorysymlinks",
+              "followfilesymlinks",
+              "detectpua",
+              "extraoptions"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.clamav.setsettings"
+          },
+          "role": "admin",
+          "service": "ClamAV",
+          "task": false,
+          "usedBy": ["settings"]
+        },
+        "ShareMgmt.enumerateSharedFolders": {
+          "destructive": null,
+          "from": {},
+          "method": "enumerateSharedFolders",
+          "picker": "sharedFolder",
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ShareMgmt",
+          "task": false,
+          "usedBy": ["onaccess-scans-create", "onaccess-scans-edit", "settings"]
+        }
+      },
+      "corrected": false,
+      "id": "clamav",
+      "menu": [
+        {
+          "classicUrl": "/diagnostics/services/clamav",
+          "group": "diagnostics",
+          "icon": "mdi:biohazard",
+          "page": "diagnostics-services-clamav",
+          "path": "diagnostics.services.clamav",
+          "position": null,
+          "roles": ["admin"],
+          "text": "Antivirus"
+        },
+        {
+          "classicUrl": "/services/clamav",
+          "group": "services",
+          "icon": "mdi:biohazard",
+          "page": "home",
+          "path": "services.clamav",
+          "position": null,
+          "roles": ["admin"],
+          "text": "Antivirus"
+        },
+        {
+          "classicUrl": "/services/clamav/onaccess-scans",
+          "group": "services",
+          "icon": "mdi:file-eye",
+          "page": "onaccess-scans",
+          "path": "services.clamav.onaccess-scans",
+          "position": 20,
+          "roles": ["admin"],
+          "text": "On Access Scans"
+        },
+        {
+          "classicUrl": "/services/clamav/scans",
+          "group": "services",
+          "icon": "mdi:calendar-clock",
+          "page": null,
+          "path": "services.clamav.scans",
+          "position": 30,
+          "roles": ["admin"],
+          "text": "Scheduled Scans"
+        },
+        {
+          "classicUrl": "/services/clamav/settings",
+          "group": "services",
+          "icon": "tune",
+          "page": "settings",
+          "path": "services.clamav.settings",
+          "position": 10,
+          "roles": ["admin"],
+          "text": "Settings"
+        }
+      ],
+      "package": "openmediavault-clamav",
+      "pages": [
+        {
+          "classicUrl": "/diagnostics/services/clamav",
+          "component": "omv-diagnostics-services-clamav-text-page",
+          "config": {
+            "editing": false,
+            "get": { "call": "ClamAV.getStats", "params": {} },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "diagnostics-services-clamav",
+          "title": "Antivirus"
+        },
+        {
+          "classicUrl": "/services/clamav",
+          "component": "omv-services-clamav-navigation-page",
+          "config": { "editing": false },
+          "from": {},
+          "kind": "navigation",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "Antivirus"
+        },
+        {
+          "classicUrl": "/services/clamav/onaccess-scans",
+          "component": "omv-services-clamav-onaccess-scan-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "onaccess-scans-create" },
+                  "type": "link"
+                },
+                "kind": "create"
+              },
+              {
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "uuid"] } }
+                      ]
+                    },
+                    "page": "onaccess-scans-edit"
+                  },
+                  "type": "link"
+                },
+                "kind": "edit"
+              },
+              {
+                "execute": {
+                  "request": {
+                    "call": "ClamAV.deleteOnAccessPath",
+                    "params": {
+                      "uuid": { "template": [{ "out": { "path": ["uuid"] } }] }
+                    }
+                  },
+                  "type": "request"
+                },
+                "kind": "delete"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "checkIcon",
+                "name": "Enabled",
+                "prop": "enable",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Shared folder",
+                "prop": "sharedfoldername",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowName": {
+              "template": [{ "out": { "path": ["sharedfoldername"] } }]
+            },
+            "sorters": [{ "dir": "asc", "prop": "sharedfoldername" }],
+            "store": { "call": "ClamAV.getOnAccessPathList", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "onaccess-scans",
+          "title": "On Access Scans"
+        },
+        {
+          "classicUrl": "/services/clamav/onaccess-scans/create",
+          "component": "omv-services-clamav-onaccess-scan-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "onaccess-scans" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "onaccess-scans" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": false,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "The location of the files to scan on-access.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": { "required": true },
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "ClamAV.getOnAccessPath",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Created on-access scan.",
+            "post": { "call": "ClamAV.setOnAccessPath", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "onaccess-scans-create",
+          "title": "Create"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-clamav-onaccess-scan-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "onaccess-scans" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "onaccess-scans" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "The location of the files to scan on-access.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": { "required": true },
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "ClamAV.getOnAccessPath",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Updated on-access scan.",
+            "post": { "call": "ClamAV.setOnAccessPath", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": "uuid",
+          "roles": ["admin"],
+          "slug": "onaccess-scans-edit",
+          "title": "Edit"
+        },
+        {
+          "classicUrl": "/services/clamav/scans",
+          "component": "omv-services-clamav-scan-datatable-page",
+          "from": {},
+          "kind": "table",
+          "opensHere": false,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "scans",
+          "title": "Scheduled Scans",
+          "why": ["it links to the page scans-edit, which does not open here"]
+        },
+        {
+          "classicUrl": "/services/clamav/scans/create",
+          "component": "omv-services-clamav-scan-form-page",
+          "from": {},
+          "kind": "form",
+          "opensHere": false,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "scans-create",
+          "title": "Create",
+          "why": [
+            "it uses a template Atrium UI does not read (function moment())"
+          ]
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-clamav-scan-form-page",
+          "from": {},
+          "kind": "form",
+          "opensHere": false,
+          "param": "uuid",
+          "roles": ["admin"],
+          "slug": "scans-edit",
+          "title": "Edit",
+          "why": [
+            "it uses a template Atrium UI does not read (function moment())"
+          ]
+        },
+        {
+          "classicUrl": "/services/clamav/settings",
+          "component": "omv-services-clamav-settings-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Number of database update checks per day. Set to 0 to disable.",
+                "label": "Database checks",
+                "name": "checks",
+                "type": "numberInput",
+                "validators": { "max": 50, "min": 0, "required": true },
+                "value": 24
+              },
+              {
+                "hasEmptyOption": true,
+                "hint": "The location which is used as quarantine.",
+                "label": "Quarantine",
+                "name": "quarantine_sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "value": ""
+              },
+              {
+                "hint": "Log clean files. This drastically increases the log size.",
+                "label": "Log clean files",
+                "name": "logclean",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Perform a deeper analysis of executable files.",
+                "label": "Scan Portable Executable",
+                "name": "scanpe",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable scanning of OLE2 files, such as Microsoft Office documents and.msi files.",
+                "label": "Scan OLE2",
+                "name": "scanole2",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable HTML detection and normalisation.",
+                "label": "Scan HTML",
+                "name": "scanhtml",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable scanning within PDF files.",
+                "label": "Scan PDF",
+                "name": "scanpdf",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable scanning of ELF files.",
+                "label": "Scan ELF",
+                "name": "scanelf",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable archive scanning.",
+                "label": "Scan archives",
+                "name": "scanarchive",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Enable the detection of broken executables (both PE and ELF).",
+                "label": "Detect broken executables",
+                "name": "detectbrokenexecutables",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable the detection of broken media files (JPEG, TIFF, PNG, GIF).",
+                "label": "Detect broken media",
+                "name": "alertbrokenmedia",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable the detection of possibly unwanted applications.",
+                "label": "Detect PUA",
+                "name": "detectpua",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable the algorithmic detection.",
+                "label": "Algorithmic detection",
+                "name": "algorithmicdetection",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Follow directory symlinks.",
+                "label": "Follow directory symlinks",
+                "name": "followdirectorysymlinks",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Follow regular file symlinks.",
+                "label": "Follow file symlinks",
+                "name": "followfilesymlinks",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "rows": 5,
+                "type": "textarea",
+                "value": ""
+              }
+            ],
+            "get": { "call": "ClamAV.getSettings", "params": {} },
+            "notice": "Updated Antivirus settings.",
+            "post": { "call": "ClamAV.setSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "settings",
+          "title": "Settings"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.3-1"
+    },
+    {
+      "calls": {
+        "CertificateMgmt.getList": {
+          "destructive": null,
+          "from": {},
+          "method": "getList",
+          "picker": "sslCertificate",
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "CertificateMgmt",
+          "task": false,
+          "usedBy": ["tls-settings"]
+        },
+        "FTP.deleteModBanRule": {
+          "destructive": {
+            "kind": "access",
+            "lost": "Only its settings are removed.",
+            "reasons": [
+              "a page deletes with it",
+              "its name says \"delete\"",
+              "its PHP only checks, reads and removes settings"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "deleteModBanRule",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["ban-rules"]
+        },
+        "FTP.deleteShare": {
+          "destructive": {
+            "kind": "access",
+            "lost": "Only its settings are removed.",
+            "reasons": [
+              "a page deletes with it",
+              "its name says \"delete\"",
+              "its PHP only checks, reads and removes settings"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "deleteShare",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["shares"]
+        },
+        "FTP.getModBanRule": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getModBanRule",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["ban-rules-create", "ban-rules-edit"]
+        },
+        "FTP.getModBanRuleList": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getModBanRuleList",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["ban-rules"]
+        },
+        "FTP.getModTLSSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getModTLSSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["tls-settings"]
+        },
+        "FTP.getSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["settings"]
+        },
+        "FTP.getShare": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getShare",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["shares-create", "shares-edit"]
+        },
+        "FTP.getShareList": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getShareList",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["shares"]
+        },
+        "FTP.getStats": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getStats",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["diagnostics-services-ftp"]
+        },
+        "FTP.setModBanRule": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setModBanRule",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "AnonRejectPasswords",
+                  "ClientConnectRate",
+                  "MaxClientsPerClass",
+                  "MaxClientsPerHost",
+                  "MaxClientsPerUser",
+                  "MaxConnectionsPerHost",
+                  "MaxHostsPerUser",
+                  "MaxLoginAttempts",
+                  "TimeoutIdle",
+                  "TimeoutNoTransfer"
+                ],
+                "type": "string"
+              },
+              "expire": {
+                "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+                "type": "string",
+                "x-omv-format": "time"
+              },
+              "occurrence": { "minimum": 1, "type": "integer" },
+              "timeinterval": {
+                "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+                "type": "string",
+                "x-omv-format": "time"
+              },
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": [
+              "uuid",
+              "event",
+              "occurrence",
+              "timeinterval",
+              "expire"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.ftp.setmodbanrule"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["ban-rules-create", "ban-rules-edit"]
+        },
+        "FTP.setModTLSSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setModTLSSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "enable": { "type": "boolean" },
+              "extraoptions": { "type": "string" },
+              "nosessionreuserequired": { "type": "boolean" },
+              "required": { "type": "boolean" },
+              "sslcertificateref": {
+                "oneOf": [
+                  {
+                    "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                    "type": "string",
+                    "x-omv-format": "uuidv4"
+                  },
+                  { "type": "string" }
+                ]
+              },
+              "useimplicitssl": { "type": "boolean" }
+            },
+            "required": [
+              "enable",
+              "required",
+              "sslcertificateref",
+              "nosessionreuserequired",
+              "useimplicitssl",
+              "extraoptions"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.ftp.setmodtlssettings"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["tls-settings"]
+        },
+        "FTP.setSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "allowforeignaddress": { "type": "boolean" },
+              "allowrestart": { "type": "boolean" },
+              "anonymous": { "type": "boolean" },
+              "displaylogin": { "type": "string" },
+              "dynmasqrefresh": { "minimum": 0, "type": "integer" },
+              "enable": { "type": "boolean" },
+              "extraoptions": { "type": "string" },
+              "identlookups": { "type": "boolean" },
+              "limittransferrate": { "type": "boolean" },
+              "masqueradeaddress": { "type": "string" },
+              "maxclients": { "minimum": 0, "type": "integer" },
+              "maxconnectionsperhost": { "minimum": 0, "type": "integer" },
+              "maxdowntransferrate": { "minimum": 0, "type": "integer" },
+              "maxloginattempts": { "minimum": 0, "type": "integer" },
+              "maxpassiveports": {
+                "maximum": 65535,
+                "minimum": 1025,
+                "type": "integer"
+              },
+              "maxuptransferrate": { "minimum": 0, "type": "integer" },
+              "minpassiveports": {
+                "maximum": 65535,
+                "minimum": 1025,
+                "type": "integer"
+              },
+              "port": { "maximum": 65535, "minimum": 1, "type": "integer" },
+              "requirevalidshell": { "type": "boolean" },
+              "rootlogin": { "type": "boolean" },
+              "timeoutidle": { "minimum": 0, "type": "integer" },
+              "transferlog": { "type": "boolean" },
+              "usepassiveports": { "type": "boolean" },
+              "usereversedns": { "type": "boolean" }
+            },
+            "required": [
+              "enable",
+              "port",
+              "maxclients",
+              "maxconnectionsperhost",
+              "maxloginattempts",
+              "timeoutidle",
+              "displaylogin",
+              "allowforeignaddress",
+              "allowrestart",
+              "identlookups",
+              "usereversedns",
+              "rootlogin",
+              "masqueradeaddress",
+              "dynmasqrefresh",
+              "usepassiveports",
+              "minpassiveports",
+              "maxpassiveports",
+              "limittransferrate",
+              "maxuptransferrate",
+              "maxdowntransferrate",
+              "anonymous",
+              "requirevalidshell",
+              "transferlog",
+              "extraoptions"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.ftp.setsettings"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["settings"]
+        },
+        "FTP.setShare": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setShare",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "comment": { "type": "string" },
+              "enable": { "type": "boolean" },
+              "extraoptions": { "type": "string" },
+              "sharedfolderref": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              },
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": [
+              "uuid",
+              "enable",
+              "sharedfolderref",
+              "extraoptions",
+              "comment"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.ftp.setshare"
+          },
+          "role": "admin",
+          "service": "FTP",
+          "task": false,
+          "usedBy": ["shares-create", "shares-edit"]
+        },
+        "ShareMgmt.enumerateSharedFolders": {
+          "destructive": null,
+          "from": {},
+          "method": "enumerateSharedFolders",
+          "picker": "sharedFolder",
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ShareMgmt",
+          "task": false,
+          "usedBy": ["shares-create", "shares-edit"]
+        }
+      },
+      "corrected": false,
+      "id": "ftp",
+      "menu": [
+        {
+          "classicUrl": "/diagnostics/services/ftp",
+          "group": "diagnostics",
+          "icon": "ftp",
+          "page": "diagnostics-services-ftp",
+          "path": "diagnostics.services.ftp",
+          "position": null,
+          "roles": ["admin"],
+          "text": "FTP"
+        },
+        {
+          "classicUrl": "/services/ftp",
+          "group": "services",
+          "icon": "ftp",
+          "page": "home",
+          "path": "services.ftp",
+          "position": null,
+          "roles": ["admin"],
+          "text": "FTP"
+        },
+        {
+          "classicUrl": "/services/ftp/ban-rules",
+          "group": "services",
+          "icon": "mdi:shield-half-full",
+          "page": "ban-rules",
+          "path": "services.ftp.ban-rules",
+          "position": 30,
+          "roles": ["admin"],
+          "text": "Ban Rules"
+        },
+        {
+          "classicUrl": "/services/ftp/settings",
+          "group": "services",
+          "icon": "tune",
+          "page": "settings",
+          "path": "services.ftp.settings",
+          "position": 10,
+          "roles": ["admin"],
+          "text": "Settings"
+        },
+        {
+          "classicUrl": "/services/ftp/shares",
+          "group": "services",
+          "icon": "share",
+          "page": "shares",
+          "path": "services.ftp.shares",
+          "position": 40,
+          "roles": ["admin"],
+          "text": "Shares"
+        },
+        {
+          "classicUrl": "/services/ftp/tls-settings",
+          "group": "services",
+          "icon": "tune",
+          "page": "tls-settings",
+          "path": "services.ftp.tls-settings",
+          "position": 20,
+          "roles": ["admin"],
+          "text": "SSL/TLS Settings"
+        }
+      ],
+      "package": "openmediavault-ftp",
+      "pages": [
+        {
+          "classicUrl": "/diagnostics/services/ftp",
+          "component": "omv-diagnostics-services-ftp-text-page",
+          "config": {
+            "editing": false,
+            "get": { "call": "FTP.getStats", "params": {} },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "diagnostics-services-ftp",
+          "title": "FTP"
+        },
+        {
+          "classicUrl": "/services/ftp",
+          "component": "omv-services-ftp-navigation-page",
+          "config": { "editing": false },
+          "from": {},
+          "kind": "navigation",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "FTP"
+        },
+        {
+          "classicUrl": "/services/ftp/ban-rules",
+          "component": "omv-services-ftp-ban-rule-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "ban-rules-create" },
+                  "type": "link"
+                },
+                "kind": "create"
+              },
+              {
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "uuid"] } }
+                      ]
+                    },
+                    "page": "ban-rules-edit"
+                  },
+                  "type": "link"
+                },
+                "kind": "edit"
+              },
+              {
+                "execute": {
+                  "request": {
+                    "call": "FTP.deleteModBanRule",
+                    "params": {
+                      "uuid": { "template": [{ "out": { "path": ["uuid"] } }] }
+                    }
+                  },
+                  "type": "request"
+                },
+                "kind": "delete"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "text",
+                "name": "Event",
+                "prop": "event",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Occurrence",
+                "prop": "occurrence",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Time interval",
+                "prop": "timeinterval",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Expire",
+                "prop": "expire",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "remotePaging": true,
+            "remoteSorting": true,
+            "sorters": [{ "dir": "asc", "prop": "event" }],
+            "store": { "call": "FTP.getModBanRuleList", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "ban-rules",
+          "title": "Ban Rules"
+        },
+        {
+          "classicUrl": "/services/ftp/ban-rules/create",
+          "component": "omv-services-ftp-ban-rule-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "ban-rules" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "ban-rules" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": false,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "hint": "This rule is triggered whenever the selected event directive occurs.",
+                "label": "Event",
+                "name": "event",
+                "options": {
+                  "data": [
+                    "AnonRejectPasswords",
+                    "ClientConnectRate",
+                    "MaxClientsPerClass",
+                    "MaxClientsPerHost",
+                    "MaxClientsPerUser",
+                    "MaxConnectionsPerHost",
+                    "MaxHostsPerUser",
+                    "MaxLoginAttempts",
+                    "TimeoutIdle",
+                    "TimeoutNoTransfer"
+                  ]
+                },
+                "type": "select",
+                "value": "MaxConnectionsPerHost"
+              },
+              {
+                "hint": "This parameter says that if N occurrences of the event happen within the given time interval, then a ban is automatically added.",
+                "label": "Occurrence",
+                "name": "occurrence",
+                "type": "numberInput",
+                "validators": {
+                  "min": 1,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 2
+              },
+              {
+                "hint": "Specifies the time interval in hh:mm:ss in which the given number of occurrences must happen to add the ban.",
+                "label": "Time interval",
+                "name": "timeinterval",
+                "type": "textInput",
+                "validators": {
+                  "maxLength": 81,
+                  "patternType": "time",
+                  "required": true
+                },
+                "value": "00:30:00"
+              },
+              {
+                "hint": "Specifies the time in hh:mm:ss after which the ban expires.",
+                "label": "Expire",
+                "name": "expire",
+                "type": "textInput",
+                "validators": {
+                  "maxLength": 81,
+                  "patternType": "time",
+                  "required": true
+                },
+                "value": "00:10:00"
+              }
+            ],
+            "get": {
+              "call": "FTP.getModBanRule",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Created FTP ban rule.",
+            "post": { "call": "FTP.setModBanRule", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "ban-rules-create",
+          "title": "Create"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-ftp-ban-rule-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "ban-rules" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "ban-rules" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "hint": "This rule is triggered whenever the selected event directive occurs.",
+                "label": "Event",
+                "name": "event",
+                "options": {
+                  "data": [
+                    "AnonRejectPasswords",
+                    "ClientConnectRate",
+                    "MaxClientsPerClass",
+                    "MaxClientsPerHost",
+                    "MaxClientsPerUser",
+                    "MaxConnectionsPerHost",
+                    "MaxHostsPerUser",
+                    "MaxLoginAttempts",
+                    "TimeoutIdle",
+                    "TimeoutNoTransfer"
+                  ]
+                },
+                "type": "select",
+                "value": "MaxConnectionsPerHost"
+              },
+              {
+                "hint": "This parameter says that if N occurrences of the event happen within the given time interval, then a ban is automatically added.",
+                "label": "Occurrence",
+                "name": "occurrence",
+                "type": "numberInput",
+                "validators": {
+                  "min": 1,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 2
+              },
+              {
+                "hint": "Specifies the time interval in hh:mm:ss in which the given number of occurrences must happen to add the ban.",
+                "label": "Time interval",
+                "name": "timeinterval",
+                "type": "textInput",
+                "validators": {
+                  "maxLength": 81,
+                  "patternType": "time",
+                  "required": true
+                },
+                "value": "00:30:00"
+              },
+              {
+                "hint": "Specifies the time in hh:mm:ss after which the ban expires.",
+                "label": "Expire",
+                "name": "expire",
+                "type": "textInput",
+                "validators": {
+                  "maxLength": 81,
+                  "patternType": "time",
+                  "required": true
+                },
+                "value": "00:10:00"
+              }
+            ],
+            "get": {
+              "call": "FTP.getModBanRule",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Updated FTP ban rule.",
+            "post": { "call": "FTP.setModBanRule", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": "uuid",
+          "roles": ["admin"],
+          "slug": "ban-rules-edit",
+          "title": "Edit"
+        },
+        {
+          "classicUrl": "/services/ftp/settings",
+          "component": "omv-services-ftp-settings-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Port",
+                "name": "port",
+                "type": "numberInput",
+                "validators": {
+                  "max": 65535,
+                  "min": 1,
+                  "patternType": "port",
+                  "required": true
+                },
+                "value": 21
+              },
+              {
+                "hint": "Maximum number of simultaneous clients.",
+                "label": "Max. clients",
+                "name": "maxclients",
+                "type": "numberInput",
+                "validators": {
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 5
+              },
+              {
+                "hint": "Maximum number of connections per IP (0 = unlimited).",
+                "label": "Max. connections per host",
+                "name": "maxconnectionsperhost",
+                "type": "numberInput",
+                "validators": {
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 2
+              },
+              {
+                "hint": "Maximum number of allowed password attempts before disconnection.",
+                "label": "Max. login attempts",
+                "name": "maxloginattempts",
+                "type": "numberInput",
+                "validators": {
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 1
+              },
+              {
+                "hint": "Maximum idle time in seconds. Setting idle timeout to 0 disables the idle timer completely (clients can stay connected for ever, without sending data).",
+                "label": "Timeout",
+                "name": "timeoutidle",
+                "type": "numberInput",
+                "validators": {
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 1200
+              },
+              {
+                "hint": "Allow users to log in without a password. Make sure the user ftp or group nogroup can access the files.",
+                "label": "Anonymous FTP",
+                "name": "anonymous",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "The welcome message will be displayed to the user at login. Please check the manual page how to use variables. Leave this field empty to disable the welcome message.",
+                "label": "Welcome message",
+                "name": "displaylogin",
+                "type": "textarea",
+                "value": ""
+              },
+              { "title": "Home directories", "type": "divider" },
+              {
+                "hint": "Display the home directory of the user in the browse list.",
+                "label": "Enabled",
+                "name": "homesenable",
+                "type": "checkbox",
+                "value": false
+              },
+              { "title": "Advanced settings", "type": "divider" },
+              {
+                "hint": "Specifies whether it is allowed to login as superuser directly.",
+                "label": "Permit root login",
+                "name": "rootlogin",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Deny logins which do not have a valid shell.",
+                "label": "Require valid shell",
+                "name": "requirevalidshell",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Use the following bandwidth restriction.",
+                "label": "Bandwidth restriction",
+                "name": "limittransferrate",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "fields": [
+                  {
+                    "hint": "0 KiB/s means unlimited.",
+                    "label": "Maximum upload rate (KiB/s)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [{ "prop": "limittransferrate" }],
+                          "op": "falsy"
+                        },
+                        "type": "disabled"
+                      }
+                    ],
+                    "name": "maxuptransferrate",
+                    "type": "numberInput",
+                    "validators": {
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 0
+                  },
+                  {
+                    "hint": "0 KiB/s means unlimited.",
+                    "label": "Maximum download rate (KiB/s)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [{ "prop": "limittransferrate" }],
+                          "op": "falsy"
+                        },
+                        "type": "disabled"
+                      }
+                    ],
+                    "name": "maxdowntransferrate",
+                    "type": "numberInput",
+                    "validators": {
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 0
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "hint": "In some cases you have to specify passive ports range to by-pass firewall limitations. Passive ports restricts the range of ports from which the server will select when sent the PASV command from a client. The server will randomly choose a number from within the specified range until an open port is found. The port range selected must be in the non-privileged range (eg. greater than or equal to 1024). It is strongly recommended that the chosen range be large enough to handle many simultaneous passive connections (for example, 49152-65534, the IANA-registered ephemeral port range).",
+                "label": "Passive FTP",
+                "name": "usepassiveports",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "fields": [
+                  {
+                    "label": "Min. passive port",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [{ "prop": "usepassiveports" }],
+                          "op": "falsy"
+                        },
+                        "type": "disabled"
+                      }
+                    ],
+                    "name": "minpassiveports",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 65535,
+                      "min": 1025,
+                      "patternType": "port",
+                      "required": true
+                    },
+                    "value": 49152
+                  },
+                  {
+                    "label": "Max. passive port",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [{ "prop": "usepassiveports" }],
+                          "op": "falsy"
+                        },
+                        "type": "disabled"
+                      }
+                    ],
+                    "name": "maxpassiveports",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 65535,
+                      "min": 1025,
+                      "patternType": "port",
+                      "required": true
+                    },
+                    "value": 65534
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "fields": [
+                  {
+                    "hint": "If your host is acting as a NAT gateway or port forwarder for the server, this option is useful in order to allow passive tranfers to work. You have to use your public address and opening the passive ports used on your firewall as well.",
+                    "label": "Masquerade address",
+                    "name": "masqueradeaddress",
+                    "type": "textInput",
+                    "validators": { "patternType": "domainNameIp" },
+                    "value": ""
+                  },
+                  {
+                    "hint": "Specifies the amount of time, in seconds, between checking and updating the masquerade address by resolving the IP address. Set this value to 0 to disable this option.",
+                    "label": "Refresh time",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [{ "prop": "masqueradeaddress" }],
+                          "op": "empty"
+                        },
+                        "type": "disabled"
+                      }
+                    ],
+                    "name": "dynmasqrefresh",
+                    "type": "numberInput",
+                    "validators": {
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 0
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "hint": "FXP allows transfers between two remote servers without any file data going to the client asking for the transfer.",
+                "label": "FXP",
+                "name": "allowforeignaddress",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Allow clients to resume interrupted uploads and downloads.",
+                "label": "Resume",
+                "name": "allowrestart",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "When a client initially connects to the server the ident protocol is used to attempt to identify the remote user name.",
+                "label": "Ident protocol",
+                "name": "identlookups",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable reverse DNS lookup performed on the remote host's IP address for incoming active mode data connections and outgoing passive mode data connections.",
+                "label": "Reverse DNS lookup",
+                "name": "usereversedns",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable file transfer logging.",
+                "label": "Transfer log",
+                "name": "transferlog",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textarea",
+                "value": ""
+              }
+            ],
+            "get": { "call": "FTP.getSettings", "params": {} },
+            "notice": "Updated FTP settings.",
+            "post": { "call": "FTP.setSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "settings",
+          "title": "Settings"
+        },
+        {
+          "classicUrl": "/services/ftp/shares",
+          "component": "omv-services-ftp-share-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "shares-create" },
+                  "type": "link"
+                },
+                "kind": "create"
+              },
+              {
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "uuid"] } }
+                      ]
+                    },
+                    "page": "shares-edit"
+                  },
+                  "type": "link"
+                },
+                "kind": "edit"
+              },
+              {
+                "execute": {
+                  "request": {
+                    "call": "FTP.deleteShare",
+                    "params": {
+                      "uuid": { "template": [{ "out": { "path": ["uuid"] } }] }
+                    }
+                  },
+                  "type": "request"
+                },
+                "kind": "delete"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "checkIcon",
+                "name": "Enabled",
+                "prop": "enable",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Shared folder",
+                "prop": "sharedfoldername",
+                "sortable": true
+              },
+              {
+                "cell": "chip",
+                "cellConfig": { "separator": "," },
+                "name": "Tags",
+                "prop": "comment",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "remotePaging": true,
+            "remoteSorting": true,
+            "rowName": {
+              "template": [{ "out": { "path": ["sharedfoldername"] } }]
+            },
+            "sorters": [{ "dir": "asc", "prop": "sharedfoldername" }],
+            "store": { "call": "FTP.getShareList", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "shares",
+          "title": "Shares"
+        },
+        {
+          "classicUrl": "/services/ftp/shares/create",
+          "component": "omv-services-ftp-share-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "shares" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "shares" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": false,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "The location of the files to share.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "enable" }, { "value": true }],
+                    "op": "eq"
+                  }
+                }
+              },
+              {
+                "label": "Tags",
+                "name": "comment",
+                "type": "tagInput",
+                "value": ""
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textarea",
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "FTP.getShare",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Created FTP share.",
+            "post": { "call": "FTP.setShare", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "shares-create",
+          "title": "Create"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-ftp-share-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "shares" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "shares" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "The location of the files to share.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "enable" }, { "value": true }],
+                    "op": "eq"
+                  }
+                }
+              },
+              {
+                "label": "Tags",
+                "name": "comment",
+                "type": "tagInput",
+                "value": ""
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textarea",
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "FTP.getShare",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Updated FTP share.",
+            "post": { "call": "FTP.setShare", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": "uuid",
+          "roles": ["admin"],
+          "slug": "shares-edit",
+          "title": "Edit"
+        },
+        {
+          "classicUrl": "/services/ftp/tls-settings",
+          "component": "omv-services-ftp-tls-settings-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "hint": "Enable SSL/TLS connections.",
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hasEmptyOption": true,
+                "hint": "The SSL certificate.",
+                "label": "Certificate",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "enable" }],
+                      "op": "falsy"
+                    },
+                    "type": "disabled"
+                  }
+                ],
+                "name": "sslcertificateref",
+                "picker": "sslCertificate",
+                "type": "sslCertSelect",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "enable" }],
+                    "op": "truthy"
+                  }
+                },
+                "value": ""
+              },
+              { "title": "Advanced settings", "type": "divider" },
+              {
+                "hint": "This option requires clients to use FTP over TLS when talking to this server.",
+                "label": "Required",
+                "name": "required",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "The requirement that the SSL session from the control connection is reused for data connections is not required.",
+                "label": "No session reuse required",
+                "name": "nosessionreuserequired",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "This option will handle all connections as if they are SSL connections implicitly.",
+                "label": "Implicit SSL",
+                "name": "useimplicitssl",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textarea",
+                "value": ""
+              }
+            ],
+            "get": { "call": "FTP.getModTLSSettings", "params": {} },
+            "notice": "Updated FTP SSL/TLS settings.",
+            "post": { "call": "FTP.setModTLSSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "tls-settings",
+          "title": "SSL/TLS Settings"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.5-1"
+    },
+    {
+      "calls": {
+        "ShareMgmt.enumerateSharedFolders": {
+          "destructive": null,
+          "from": {},
+          "method": "enumerateSharedFolders",
+          "picker": "sharedFolder",
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ShareMgmt",
+          "task": false,
+          "usedBy": ["create", "edit"]
+        },
+        "UsbBackup.delete": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page deletes with it",
+              "its name says \"delete\"",
+              "the tool cannot tell that it removes only settings"
+            ],
+            "typeField": "sharedfoldername",
+            "typeName": {
+              "template": [{ "out": { "path": ["sharedfoldername"] } }]
+            }
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "delete",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "UsbBackup.execute": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page runs it as a background job",
+              "a background job can erase where it works, through code the tool cannot see"
+            ],
+            "typeField": "sharedfoldername",
+            "typeName": {
+              "template": [{ "out": { "path": ["sharedfoldername"] } }]
+            }
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "execute",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": true,
+          "usedBy": ["home"]
+        },
+        "UsbBackup.get": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "get",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": ["uuid"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.objectuuid"
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": false,
+          "usedBy": ["create", "edit"]
+        },
+        "UsbBackup.getCandidates": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getCandidates",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": false,
+          "usedBy": ["create", "edit"]
+        },
+        "UsbBackup.getList": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getList",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "UsbBackup.set": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "set",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "comment": { "type": "string" },
+              "devicefile": {
+                "pattern": "^/dev(/disk/by-id)?/[a-zA-Z0-9/.:_+-]+$",
+                "type": "string",
+                "x-omv-format": "devicefile"
+              },
+              "enable": { "type": "boolean" },
+              "extraoptions": { "type": "string" },
+              "mode": { "enum": ["push", "pull"], "type": "string" },
+              "optionacls": { "type": "boolean" },
+              "optionarchive": { "type": "boolean" },
+              "optioncompress": { "type": "boolean" },
+              "optiondelete": { "type": "boolean" },
+              "optiongroup": { "type": "boolean" },
+              "optionowner": { "type": "boolean" },
+              "optionpartial": { "type": "boolean" },
+              "optionperms": { "type": "boolean" },
+              "optionquiet": { "type": "boolean" },
+              "optionrecursive": { "type": "boolean" },
+              "optiontimes": { "type": "boolean" },
+              "optionxattrs": { "type": "boolean" },
+              "reldirpath": { "type": "string" },
+              "sendemail": { "type": "boolean" },
+              "sharedfolderref": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              },
+              "uuid": {
+                "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+                "type": "string",
+                "x-omv-format": "uuidv4"
+              }
+            },
+            "required": [
+              "uuid",
+              "enable",
+              "mode",
+              "sendemail",
+              "comment",
+              "devicefile",
+              "sharedfolderref",
+              "reldirpath",
+              "optionrecursive",
+              "optiontimes",
+              "optiongroup",
+              "optionowner",
+              "optioncompress",
+              "optionarchive",
+              "optiondelete",
+              "optionquiet",
+              "optionperms",
+              "optionacls",
+              "optionxattrs",
+              "optionpartial",
+              "extraoptions"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.usbbackup.set"
+          },
+          "role": "admin",
+          "service": "UsbBackup",
+          "task": false,
+          "usedBy": ["create", "edit"]
+        }
+      },
+      "corrected": false,
+      "id": "usbbackup",
+      "menu": [
+        {
+          "classicUrl": "/services/usbbackup",
+          "group": "services",
+          "icon": "mdi:backup-restore",
+          "page": "home",
+          "path": "services.usbbackup",
+          "position": null,
+          "roles": ["admin"],
+          "text": "USB Backup"
+        }
+      ],
+      "package": "openmediavault-usbbackup",
+      "pages": [
+        {
+          "classicUrl": "/services/usbbackup",
+          "component": "omv-services-usbbackup-job-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "create" },
+                  "type": "link"
+                },
+                "kind": "create"
+              },
+              {
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "uuid"] } }
+                      ]
+                    },
+                    "page": "edit"
+                  },
+                  "type": "link"
+                },
+                "kind": "edit"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "canStop": true,
+                  "request": {
+                    "call": "UsbBackup.execute",
+                    "params": {
+                      "uuid": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "uuid"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "startOnInit": true,
+                  "title": "Run backup job",
+                  "type": "task"
+                },
+                "icon": "start",
+                "kind": "button",
+                "tooltip": "Run"
+              },
+              {
+                "execute": {
+                  "request": {
+                    "call": "UsbBackup.delete",
+                    "params": {
+                      "uuid": { "template": [{ "out": { "path": ["uuid"] } }] }
+                    }
+                  },
+                  "type": "request"
+                },
+                "kind": "delete"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "checkIcon",
+                "name": "Enabled",
+                "prop": "enable",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Shared folder",
+                "prop": "sharedfoldername",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "External Storage Device",
+                "prop": "devicefile",
+                "sortable": true
+              },
+              {
+                "cell": "chip",
+                "cellConfig": { "separator": "," },
+                "name": "Tags",
+                "prop": "comment",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowName": {
+              "template": [{ "out": { "path": ["sharedfoldername"] } }]
+            },
+            "sorters": [{ "dir": "asc", "prop": "sharedfoldername" }],
+            "store": { "call": "UsbBackup.getList", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "USB Backup"
+        },
+        {
+          "classicUrl": "/services/usbbackup/create",
+          "component": "omv-services-usbbackup-job-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": false,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Mode",
+                "name": "mode",
+                "options": {
+                  "data": [
+                    ["push", "From shared folder to external storage"],
+                    ["pull", "From external storage to shared folder"]
+                  ]
+                },
+                "type": "select",
+                "value": "push"
+              },
+              {
+                "hint": "The shared folder to synchronise when the external storage device is connected.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": { "required": true },
+                "value": ""
+              },
+              {
+                "hint": "The external storage device. Please make sure that the device has only one file system.",
+                "label": "Device",
+                "name": "devicefile",
+                "options": {
+                  "call": "UsbBackup.getCandidates",
+                  "params": {},
+                  "sorters": [{ "dir": "asc", "prop": "devicefile" }]
+                },
+                "placeholder": "Select a device...",
+                "textField": "description",
+                "type": "select",
+                "validators": { "required": true },
+                "value": "",
+                "valueField": "devicefile"
+              },
+              {
+                "hint": "The relative directory path on the external storage device from/to which the content of the shared folder is to be synchronized. The directory is created if it does not exist.",
+                "label": "Relative path",
+                "name": "reldirpath",
+                "type": "textInput",
+                "validators": { "required": true },
+                "value": "/"
+              },
+              {
+                "hint": "An email message with the command output (if any produced) is sent to the administrator.",
+                "label": "Send email",
+                "name": "sendemail",
+                "type": "checkbox",
+                "validators": {
+                  "custom": [
+                    {
+                      "constraint": {
+                        "args": [
+                          { "args": [{ "prop": "sendemail" }], "op": "falsy" },
+                          { "args": [{ "prop": "optionquiet" }], "op": "falsy" }
+                        ],
+                        "op": "or"
+                      },
+                      "message": "The 'Send email' and 'Quiet' options are mutually exclusive."
+                    }
+                  ]
+                },
+                "value": true
+              },
+              {
+                "hint": "Suppress non-error messages.",
+                "label": "Quiet",
+                "name": "optionquiet",
+                "type": "checkbox",
+                "validators": {
+                  "custom": [
+                    {
+                      "constraint": {
+                        "args": [
+                          { "args": [{ "prop": "sendemail" }], "op": "falsy" },
+                          { "args": [{ "prop": "optionquiet" }], "op": "falsy" }
+                        ],
+                        "op": "or"
+                      },
+                      "message": "The 'Send email' and 'Quiet' options are mutually exclusive."
+                    }
+                  ]
+                },
+                "value": false
+              },
+              {
+                "hint": "Enable archive mode.",
+                "label": "Archive",
+                "name": "optionarchive",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Recurse into directories.",
+                "label": "Recursive",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "optionarchive" }],
+                      "op": "truthy"
+                    },
+                    "opposite": false,
+                    "type": "checked"
+                  }
+                ],
+                "name": "optionrecursive",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the destination permissions to be the same as the source permissions.",
+                "label": "Preserve permissions",
+                "name": "optionperms",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Transfer modification times along with the files and update them on the remote system.",
+                "label": "Preserve modification times",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "optionarchive" }],
+                      "op": "truthy"
+                    },
+                    "opposite": false,
+                    "type": "checked"
+                  }
+                ],
+                "name": "optiontimes",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the group of the destination file to be the same as the source file.",
+                "label": "Preserve group",
+                "name": "optiongroup",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the owner of the destination file to be the same as the source file, but only if the receiving rsync is being run as the super-user.",
+                "label": "Preserve owner",
+                "name": "optionowner",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Compress file data during the transfer.",
+                "label": "Compress",
+                "name": "optioncompress",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Update the destination ACLs to be the same as the source ACLs.",
+                "label": "Preserve ACLs",
+                "name": "optionacls",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Update the destination extended attributes to be the same as the local ones.",
+                "label": "Preserve extended attributes",
+                "name": "optionxattrs",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable this option to keep partially transferred files, otherwise they will be deleted if the transfer is interrupted.",
+                "label": "Keep partially transferred files",
+                "name": "optionpartial",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Delete files on the receiving side that don't exist on sender.",
+                "label": "Delete",
+                "name": "optiondelete",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textInput",
+                "value": ""
+              },
+              {
+                "label": "Tags",
+                "name": "comment",
+                "type": "tagInput",
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "UsbBackup.get",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Created USB backup job.",
+            "post": { "call": "UsbBackup.set", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "create",
+          "title": "Create"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-usbbackup-job-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "submit"
+              },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              { "name": "uuid", "type": "confObjUuid" },
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Mode",
+                "name": "mode",
+                "options": {
+                  "data": [
+                    ["push", "From shared folder to external storage"],
+                    ["pull", "From external storage to shared folder"]
+                  ]
+                },
+                "type": "select",
+                "value": "push"
+              },
+              {
+                "hint": "The shared folder to synchronise when the external storage device is connected.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": { "required": true },
+                "value": ""
+              },
+              {
+                "hint": "The external storage device. Please make sure that the device has only one file system.",
+                "label": "Device",
+                "name": "devicefile",
+                "options": {
+                  "call": "UsbBackup.getCandidates",
+                  "params": {},
+                  "sorters": [{ "dir": "asc", "prop": "devicefile" }]
+                },
+                "placeholder": "Select a device...",
+                "textField": "description",
+                "type": "select",
+                "validators": { "required": true },
+                "value": "",
+                "valueField": "devicefile"
+              },
+              {
+                "hint": "The relative directory path on the external storage device from/to which the content of the shared folder is to be synchronized. The directory is created if it does not exist.",
+                "label": "Relative path",
+                "name": "reldirpath",
+                "type": "textInput",
+                "validators": { "required": true },
+                "value": "/"
+              },
+              {
+                "hint": "An email message with the command output (if any produced) is sent to the administrator.",
+                "label": "Send email",
+                "name": "sendemail",
+                "type": "checkbox",
+                "validators": {
+                  "custom": [
+                    {
+                      "constraint": {
+                        "args": [
+                          { "args": [{ "prop": "sendemail" }], "op": "falsy" },
+                          { "args": [{ "prop": "optionquiet" }], "op": "falsy" }
+                        ],
+                        "op": "or"
+                      },
+                      "message": "The 'Send email' and 'Quiet' options are mutually exclusive."
+                    }
+                  ]
+                },
+                "value": true
+              },
+              {
+                "hint": "Suppress non-error messages.",
+                "label": "Quiet",
+                "name": "optionquiet",
+                "type": "checkbox",
+                "validators": {
+                  "custom": [
+                    {
+                      "constraint": {
+                        "args": [
+                          { "args": [{ "prop": "sendemail" }], "op": "falsy" },
+                          { "args": [{ "prop": "optionquiet" }], "op": "falsy" }
+                        ],
+                        "op": "or"
+                      },
+                      "message": "The 'Send email' and 'Quiet' options are mutually exclusive."
+                    }
+                  ]
+                },
+                "value": false
+              },
+              {
+                "hint": "Enable archive mode.",
+                "label": "Archive",
+                "name": "optionarchive",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Recurse into directories.",
+                "label": "Recursive",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "optionarchive" }],
+                      "op": "truthy"
+                    },
+                    "opposite": false,
+                    "type": "checked"
+                  }
+                ],
+                "name": "optionrecursive",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the destination permissions to be the same as the source permissions.",
+                "label": "Preserve permissions",
+                "name": "optionperms",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Transfer modification times along with the files and update them on the remote system.",
+                "label": "Preserve modification times",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "optionarchive" }],
+                      "op": "truthy"
+                    },
+                    "opposite": false,
+                    "type": "checked"
+                  }
+                ],
+                "name": "optiontimes",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the group of the destination file to be the same as the source file.",
+                "label": "Preserve group",
+                "name": "optiongroup",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Set the owner of the destination file to be the same as the source file, but only if the receiving rsync is being run as the super-user.",
+                "label": "Preserve owner",
+                "name": "optionowner",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "Compress file data during the transfer.",
+                "label": "Compress",
+                "name": "optioncompress",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Update the destination ACLs to be the same as the source ACLs.",
+                "label": "Preserve ACLs",
+                "name": "optionacls",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Update the destination extended attributes to be the same as the local ones.",
+                "label": "Preserve extended attributes",
+                "name": "optionxattrs",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Enable this option to keep partially transferred files, otherwise they will be deleted if the transfer is interrupted.",
+                "label": "Keep partially transferred files",
+                "name": "optionpartial",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Delete files on the receiving side that don't exist on sender.",
+                "label": "Delete",
+                "name": "optiondelete",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Please check the manual page for more details.",
+                "label": "Extra options",
+                "name": "extraoptions",
+                "type": "textInput",
+                "value": ""
+              },
+              {
+                "label": "Tags",
+                "name": "comment",
+                "type": "tagInput",
+                "value": ""
+              }
+            ],
+            "get": {
+              "call": "UsbBackup.get",
+              "params": {
+                "uuid": {
+                  "template": [{ "out": { "path": ["_routeParams", "uuid"] } }]
+                }
+              }
+            },
+            "notice": "Updated USB backup job.",
+            "post": { "call": "UsbBackup.set", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": "uuid",
+          "roles": ["admin"],
+          "slug": "edit",
+          "title": "Edit"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.2-1"
+    }
+  ]
+}

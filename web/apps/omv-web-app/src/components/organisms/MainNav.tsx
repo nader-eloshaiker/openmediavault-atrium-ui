@@ -6,8 +6,10 @@
 // and a group of one page (Account) are links on the rail and have no index. Used beside the content
 // from 1024px and in the drawer below it, where an index is always shown. Pages built here link to
 // their own route; pages that exist only in the classic interface stay listed, in the secondary ink,
-// and say so.
+// and say so. A plugin's page from the plugin index follows its group's own pages, and a page under
+// it (a plugin's list or form) marks that entry and its group as where the reader is.
 import type { Role } from "@atrium-ui/react-api-omv/generated";
+import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   NavIndex,
   NavIndexItem,
@@ -26,6 +28,11 @@ import {
   type NavGroup,
 } from "../../navigation/navigation.ts";
 import { GROUP_AREA, GROUP_ICONS } from "../../navigation/pageLook.tsx";
+import {
+  pluginNav,
+  pluginNavOf,
+  type PluginNavItem,
+} from "../../plugins/pluginIndex.ts";
 
 export function MainNav({
   role,
@@ -44,12 +51,33 @@ export function MainNav({
   const { t } = useTranslation();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const classic = { label: t("nav.classic") };
-  const groups = useNavGroups(role);
+  const coreGroups = useNavGroups(role);
   const indexId = useId();
+  // Plugin pages join their menu group, after the group's own pages (plugin contracts, section 8).
+  const pluginIndex = usePluginIndex(role === "admin");
+  const pluginItems = pluginNav(pluginIndex.data, role);
+  const pluginHere = pluginNavOf(pluginIndex.data, pathname);
+  const groups = coreGroups.map((g) => ({
+    ...g,
+    plugins: pluginItems.filter((p) => p.group === g.group),
+  }));
+  const isPluginHere = (item: PluginNavItem) =>
+    pluginHere !== null &&
+    pluginHere.plugin === item.plugin &&
+    pluginHere.page === item.page;
+  const pluginValue = (item: PluginNavItem) =>
+    `plugin:${item.plugin}:${item.page}`;
 
-  const currentGroup = groups.find(({ pages }) =>
-    pages.some((page) => isCurrentPage(pathname, page)),
-  )?.group;
+  const currentGroup =
+    groups.find(({ pages }) =>
+      pages.some((page) => isCurrentPage(pathname, page)),
+    )?.group ??
+    (pluginHere === null
+      ? undefined
+      : groups.find((g) => g.group === pluginHere.group)?.group);
+  const onAddOns =
+    pathname.replace(/\/+$/, "") === "/add-ons" ||
+    (pathname.startsWith("/add-ons/") && pluginHere === null);
   // The area the index lists: the reader's choice on the rail, reset to the current page's area on
   // every new page and whenever the page's area becomes known (a plugin's page joins the menu once
   // its probe answers). During render, so the first frame after a navigation already shows it.
@@ -59,17 +87,20 @@ export function MainNav({
     setLast({ pathname, currentGroup });
     setShown(currentGroup);
   }
-  const multi = groups.filter(({ pages }) => pages.length > 1);
+  const multi = groups.filter(
+    ({ pages, plugins }) => pages.length + plugins.length > 1,
+  );
   const indexGroup =
     shown ?? (alwaysIndex ? (currentGroup ?? multi[0]?.group) : undefined);
   const indexed = groups.find(
-    ({ group, pages }) => group === indexGroup && pages.length > 1,
+    ({ group, pages, plugins }) =>
+      group === indexGroup && pages.length + plugins.length > 1,
   );
 
   const railCurrent =
     pathname === "/"
       ? "dashboard"
-      : pathname === "/add-ons"
+      : onAddOns
         ? "add-ons"
         : (currentGroup ?? null);
   const railArea =
@@ -92,9 +123,15 @@ export function MainNav({
               value="add-ons"
               icon="addOns"
               area="system"
-              current={pathname === "/add-ons"}
-              classicOnly={classic}
-              render={<Link to="/add-ons" onClick={onNavigate} />}
+              current={onAddOns}
+              // Exact: a plugin page under /add-ons/ belongs to its own group's item.
+              render={
+                <Link
+                  to="/add-ons"
+                  activeOptions={{ exact: true }}
+                  onClick={onNavigate}
+                />
+              }
             >
               {t("nav.addOns")}
             </NavRailItem>
@@ -110,9 +147,10 @@ export function MainNav({
         >
           {t("nav.dashboard")}
         </NavRailItem>
-        {groups.map(({ group, pages }) => {
+        {groups.map(({ group, pages, plugins }) => {
           // A group of one page (Account) is that page: a link with the group's name.
-          const only = pages.length === 1 ? pages[0] : undefined;
+          const only =
+            pages.length === 1 && plugins.length === 0 ? pages[0] : undefined;
           const onlyRoute = only === undefined ? undefined : builtRoute(only);
           if (only !== undefined && onlyRoute !== undefined) {
             return (
@@ -163,6 +201,7 @@ export function MainNav({
           icon={GROUP_ICONS[indexed.group]}
           current={
             indexed.pages.find((page) => isCurrentPage(pathname, page))?.item ??
+            indexed.plugins.filter(isPluginHere).map(pluginValue).at(0) ??
             null
           }
         >
@@ -203,6 +242,22 @@ export function MainNav({
               </NavIndexItem>
             );
           })}
+          {indexed.plugins.map((item) => (
+            <NavIndexItem
+              key={pluginValue(item)}
+              value={pluginValue(item)}
+              current={isPluginHere(item)}
+              render={
+                <Link
+                  to="/add-ons/$plugin/$page"
+                  params={{ plugin: item.plugin, page: item.page }}
+                  onClick={onNavigate}
+                />
+              }
+            >
+              <bdi dir="auto">{item.text}</bdi>
+            </NavIndexItem>
+          ))}
         </NavIndex>
       ) : null}
     </RailNav>

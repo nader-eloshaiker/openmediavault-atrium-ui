@@ -4,11 +4,28 @@
 // network guard, which refuses it and fails the test (setup.ts).
 import {
   createRpcHandlers,
+  PLUGIN_INDEX_PATH,
   type Answers,
 } from "@atrium-ui/react-api-omv/mocks";
+import { http, HttpResponse, type RequestHandler } from "msw";
 import { setupServer } from "msw/node";
 
-export const server = setupServer();
+// By default there is no plugin index, as on a NAS where the tool has published none: the shell
+// shows no plugin pages and asks nothing more. A test that wants plugin pages calls answerPlugins
+// (plugins.ts). The handler is the server's own, so resetHandlers keeps it.
+export const server = setupServer(
+  http.get(
+    `*${PLUGIN_INDEX_PATH}`,
+    () => new HttpResponse(null, { status: 404 }),
+  ),
+);
+
+/**
+ * The plugin handlers of the running test (answerPlugins), kept in front of the rpc.php answers a
+ * later `answer()` adds, so a plugin call never reaches the contract's handler. Emptied after each
+ * test.
+ */
+export const pluginLayer: RequestHandler[] = [];
 
 /** One rpc.php call as the server saw it: `Service.method`, and whether it was a background call. */
 export interface SeenCall {
@@ -39,7 +56,7 @@ server.events.on("request:start", async ({ request }) => {
 
 /** Answer rpc.php for this test: each operation's default example unless `answers` names another. */
 export function answer(answers: Answers = {}): void {
-  server.use(...createRpcHandlers(answers));
+  server.use(...pluginLayer, ...createRpcHandlers(answers));
 }
 
 /** The calls made so far, as `Service.method`. */
