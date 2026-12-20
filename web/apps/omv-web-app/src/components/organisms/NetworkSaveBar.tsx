@@ -8,7 +8,7 @@
 // "Review the change…" for a change that moves this page or may cut it off, which opens the change
 // flow in a dialog (the page's own). A Refused change keeps the button unavailable, with the reason as
 // its description. Before the buttons: what the save needs typed again (a stored password, 2.4).
-import { Button } from "@atrium-ui/react-ui-components";
+import { Button, SaveDock } from "@atrium-ui/react-ui-components";
 import { useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { useReviewButton } from "../../hooks/useNetworkWords.ts";
@@ -66,12 +66,11 @@ export function NetworkSaveBar({
   const shown = allOthers ? others : others.slice(0, SHOWN_OTHERS);
   const hidden = others.length - shown.length;
   return (
-    <div
+    <SaveDock
       role="region"
       aria-label={t("services.save.region")}
-      data-refused={refused || undefined}
       data-slot="network-save-bar"
-      className={`sticky bottom-3 z-10 flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 shadow-raised animate-slot-in ${refused ? "border-critical-stroke" : "border-border-control"}`}
+      refused={refused}
     >
       {notice}
       {count > 0 ? (
@@ -135,6 +134,6 @@ export function NetworkSaveBar({
           </div>
         </div>
       ) : null}
-    </div>
+    </SaveDock>
   );
 }

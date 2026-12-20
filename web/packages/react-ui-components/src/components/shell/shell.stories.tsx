@@ -378,6 +378,7 @@ function DemoShell({
             id={inDrawer ? "story-index-drawer" : "story-index"}
             heading={indexed.label}
             area={indexed.area}
+            icon={indexed.icon}
             current={current?.group === indexed.id ? current.id : null}
           >
             {indexed.pages.map((p) => (

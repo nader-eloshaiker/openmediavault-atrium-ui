@@ -114,6 +114,7 @@ export * from "./components/recovery-card/recovery-card";
 export * from "./components/ring/ring";
 export * from "./components/row-icon/row-icon";
 export * from "./components/row-link/row-link";
+export * from "./components/save-dock/save-dock";
 export * from "./components/schedule-field/schedule-field";
 export * from "./components/schedule-field/schedule-value";
 export * from "./components/search-field/search-field";

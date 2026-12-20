@@ -45,6 +45,7 @@ function Harness({ start = "storage" }: { start?: string }) {
           id="index"
           heading={shown === "storage" ? "Storage" : "Network"}
           area={shown === "storage" ? "storage" : "network"}
+          icon={shown === "storage" ? "storage" : "network"}
           current={shown === "storage" ? "disks" : null}
         >
           {shown === "storage" ? (
@@ -120,6 +121,14 @@ describe("RailNav", () => {
     );
   });
 
+  it("heads the index with the area's drawing over its name", () => {
+    render(<Harness />);
+    const index = screen.getByRole("group", { name: "Storage" });
+    const masthead = index.querySelector('[data-slot="nav-masthead"]');
+    expect(masthead).toHaveAttribute("data-area", "storage");
+    expect(masthead?.querySelector('[data-nav-icon="storage"]')).not.toBeNull();
+  });
+
   it("draws the rail dark in both themes", () => {
     render(<Harness />);
     const rail = document.querySelector('[data-slot="nav-rail"]');
@@ -147,5 +156,14 @@ describe("NavIcon", () => {
     expect(svg).toHaveAttribute("stroke-linecap", "square");
     expect(svg).toHaveAttribute("stroke-linejoin", "miter");
     expect(svg.querySelectorAll('[data-part="plane"]')).toHaveLength(1);
+    // One LED, lit in Volt only where the reader is (nav.css).
+    expect(svg.querySelectorAll('[data-part="led"]')).toHaveLength(1);
+  });
+
+  it("draws the masthead large, with a finer line than the rail's", () => {
+    const { container } = render(<NavIcon name="storage" size="masthead" />);
+    const svg = container.querySelector("svg")!;
+    expect(svg).toHaveClass("size-14");
+    expect(Number(svg.getAttribute("stroke-width"))).toBeLessThan(1.5);
   });
 });

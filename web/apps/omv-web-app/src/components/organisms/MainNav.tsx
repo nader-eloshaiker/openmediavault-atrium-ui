@@ -160,6 +160,7 @@ export function MainNav({
           id={indexId}
           heading={t(`nav.groups.${indexed.group}`)}
           area={GROUP_AREA[indexed.group]}
+          icon={GROUP_ICONS[indexed.group]}
           current={
             indexed.pages.find((page) => isCurrentPage(pathname, page))?.item ??
             null

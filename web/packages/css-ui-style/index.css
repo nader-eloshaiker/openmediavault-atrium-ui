@@ -40,6 +40,8 @@
 @import "./src/forms.css";
 /* Group selectors: the corners of an item that touches a corner of its track. */
 @import "./src/segments.css";
+/* The navigation's drawings (the palette splash, the LED) and the index's arrival. */
+@import "./src/nav.css";
 /* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
 @import "./src/rows.css";
 

@@ -517,6 +517,9 @@
      outline, which stays in currentColor. Translucent, so it sits on any ground and on the
      primary button. */
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
+  /* A rail drawing's plane where the reader is not: the palette's splash, stronger than art-plane so
+     it reads at the rail's size (owner, 2026-12-20). The rail is dark in both themes. */
+  --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
 
   /* Task and log output: a piece of the night theme in both themes, a dark graphite ground with the
      graphite text tiers (no green tint: green is OK's hue). */
@@ -643,6 +646,7 @@
   --theme-art-chassis-top: var(--color-graphite-850);
   --theme-art-chassis-bottom: var(--color-graphite-900);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
+  --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
 
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);
