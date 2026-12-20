@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
+    "review": "vite --mode mock --port 5174 --strictPort",
     "build": "tsc -b && vite build",
     "build:lab": "tsc -b && vite build --mode lab --outDir dist-lab",
     "preview": "vite preview",
