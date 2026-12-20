@@ -1642,3 +1642,12 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   package ships; the repository's fragments are signed by the Atrium UI release key, held offline
   by the owner, never in CI. Each fragment names its plugin and a serial number, and a lower serial
   is refused, so a fragment cannot be moved to another plugin or rolled back.
+- **Q:** the owner: "the plug-in owner can attach the contract inside the plug-in if it doesn't find
+  it there, then it looks into our repo. Also, I want to make use of the plug-in's own
+  configuration as much as possible, rather than ask them to duplicate into ours". **Decision:** a
+  plugin's fragment comes from inside its own package, or else from the fragments repository; the
+  source that a plugin names by address is dropped. The tool derives the pages, fields, words,
+  menu place, calls and request schemas from the plugin's own workbench YAML and datamodels. The
+  fragment keeps only what those cannot say (destructive kinds and what each loses, roles other
+  than administrator, reply fields to drop, the service status, replacement words) and which pages
+  open here. A delete that the fragment does not cover is treated as `data`, the strictest kind.
