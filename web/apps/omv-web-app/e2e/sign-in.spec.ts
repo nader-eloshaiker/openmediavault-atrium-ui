@@ -259,14 +259,16 @@ test("on arrival the head arm swings in from its ramp once, and only the hub kee
         iterations: a.effect?.getComputedTiming().iterations,
       })),
     );
-  expect(runs).toEqual([
+  expect(
+    runs.toSorted((a, b) => String(a.part).localeCompare(String(b.part))),
+  ).toEqual([
     { part: "arm", iterations: 1 },
     { part: "spin", iterations: Infinity },
   ]);
   expect(rpc.calls).not.toContain("Session.login");
 });
 
-test("under reduced motion the disk stands still", async ({ page }) => {
+test("under reduced motion the disk stands still", async ({ page, rpc }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/ui/");
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
@@ -279,10 +281,12 @@ test("under reduced motion the disk stands still", async ({ page }) => {
           .filter((a) => a.playState === "running").length,
     );
   expect(running).toBe(0);
+  expect(rpc.calls).not.toContain("Session.login");
 });
 
 test("the card carries the app's name, a password that can be shown, and the language", async ({
   page,
+  rpc,
 }) => {
   await page.goto("/ui/");
   const card = page.locator("[data-slot=sign-in-card]");
@@ -295,6 +299,7 @@ test("the card carries the app's name, a password that can be shown, and the lan
   await expect(
     page.getByRole("button", { name: `${copy.language.label}: English` }),
   ).toBeVisible();
+  expect(rpc.calls).not.toContain("Session.login");
 });
 
 test.describe("the rain behind the sign-in, after the stock sign-in's", () => {
