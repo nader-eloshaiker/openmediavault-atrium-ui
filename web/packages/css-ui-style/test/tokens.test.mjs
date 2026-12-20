@@ -36,6 +36,22 @@ describe("tokens.mjs", () => {
     assert.match(out, /--shadow-raised: var\(--theme-shadow-raised\);/);
   });
 
+  it("derives the inverse theme: dark on a light page, light on a dark one", () => {
+    const out = generate(source());
+    assert.match(
+      out,
+      /\n\[data-theme="inverse"\] \{\n {2}--theme-page: #000000;\n\}/,
+    );
+    assert.match(
+      out,
+      /\.dark \[data-theme="inverse"\] \{\n {2}--theme-page: var\(--color-slate-100\);\n\}/,
+    );
+    assert.match(
+      out,
+      /:root:not\(\.light\) \[data-theme="inverse"\] \{\n {4}--theme-page: var\(--color-slate-100\);/,
+    );
+  });
+
   it("derives comfortable density from the defaults on :root and in @theme", () => {
     assert.match(
       generate(source()),

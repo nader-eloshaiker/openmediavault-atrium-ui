@@ -11,7 +11,8 @@ describe("SaveDock", () => {
       </SaveDock>,
     );
     const dock = screen.getByRole("region", { name: "Changes not saved" });
-    expect(dock).toHaveClass("dark", "bg-surface", "border-border-control");
+    expect(dock).toHaveAttribute("data-theme", "inverse");
+    expect(dock).toHaveClass("bg-surface", "border-border-control");
     const tray = dock.parentElement;
     expect(tray).toHaveAttribute("data-slot", "save-dock-tray");
     expect(tray).toHaveClass("sticky", "bottom-0", "bg-page", "border-t");
