@@ -99,7 +99,10 @@ of three results.
   rollback, prune or erase, at the start or the end of the name (`deleteShare`, `imageDelete`).
 - Its PHP method (in the plugin's `engined/rpc/*.inc`) runs a command or function that erases:
   `rm`, `unlink`, `rmdir`, `wipefs`, `mkfs`, `dd`, `sgdisk`, `blkdiscard`, `lvremove`, `vgremove`,
-  `zfs destroy`, a container tool's remove, or `rsync --delete`.
+  `zfs destroy` or a container tool's remove.
+- A page runs it as a background task (`taskDialog`) that the tool cannot follow to its end. A job
+  run can delete at its destination through a script that the PHP only starts, as Atrium UI's own
+  Rsync jobs can (the run of a copy job asks for a typed name).
 
 **2. Which kind?**
 
@@ -119,8 +122,9 @@ the parameter check (`validateMethodParams`) names the datamodel of its request.
 
 **How good this is.** Over the 204 methods of the 27 plugins in OMV's repository, the method names
 mark 19 calls. The delete actions add the ones that the names miss (`rmi` in the Kubernetes
-plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites, and a backup run
-that deletes). The fragments repository's CI runs the same reading over every plugin it knows and
+plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites). The USB backup
+plugin's run is caught by the task rule: its `rsync --delete` is in a script that its PHP only
+starts, where no reading of the PHP can see it. The fragments repository's CI runs the same reading over every plugin it knows and
 shows each result, so a reviewer confirms the result rather than writing it.
 
 A fragment overrides the result for any call it names: a better kind, and exact words for what is
