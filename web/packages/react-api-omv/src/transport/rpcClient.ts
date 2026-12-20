@@ -200,13 +200,32 @@ export const rpcClient = async <T>(
   if (config.method !== "POST") {
     throw new Error(`Every operation is a POST: ${config.url}`);
   }
-  const handle = entry.service === "Exec" ? handleOf(config.data) : undefined;
+  return sendCall<T>(entry, config.data, config.signal, options);
+};
+
+/** The contract's services: a plugin call never names one (plugins.ts). */
+export const CONTRACT_SERVICES: ReadonlySet<string> = new Set(
+  Object.values(OPERATIONS).map((e: OperationEntry) => e.service),
+);
+
+/**
+ * Send one checked call to rpc.php and read its reply: the operation's entry says what to send and
+ * how to treat the reply. rpcClient passes the contract's entry; the plugin calls (plugins.ts) pass
+ * one built from the checked plugin index. Nothing else reaches this function.
+ */
+export async function sendCall<T>(
+  entry: OperationEntry,
+  data: unknown,
+  signal: AbortSignal | undefined,
+  options?: RpcRequestOptions,
+): Promise<T> {
+  const handle = entry.service === "Exec" ? handleOf(data) : undefined;
   if (
     entry.service === "Exec" &&
     (handle === undefined || !issuedHandles.has(handle))
   ) {
     throw new Error(
-      `Exec is called only with a handle a task-starting call returned: ${config.url}`,
+      `Exec is called only with a handle a task-starting call returned: ${entry.operationId}`,
     );
   }
   const endpoint = entry.download ? DOWNLOAD_ENDPOINT : RPC_ENDPOINT;
@@ -214,7 +233,7 @@ export const rpcClient = async <T>(
     service: entry.service,
     method: entry.method,
     // rpc.php treats {} like no parameters (A2).
-    params: config.data ?? {},
+    params: data ?? {},
     ...(options?.background ? { options: { updatelastaccess: false } } : {}),
   };
 
@@ -232,7 +251,7 @@ export const rpcClient = async <T>(
       redirect: "error",
       referrerPolicy: "no-referrer",
       body: JSON.stringify(body),
-      signal: config.signal,
+      signal,
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") {
@@ -324,4 +343,4 @@ export const rpcClient = async <T>(
     emit(pendingChangesListeners);
   }
   return value as T;
-};
+}

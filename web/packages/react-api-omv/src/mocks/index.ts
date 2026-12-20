@@ -11,3 +11,9 @@ export {
   type FixedAnswer,
   type OperationId,
 } from "./handlers.ts";
+// The plugin index, for the mock's own index and the tests (plugin contracts, section 8).
+export {
+  checkPluginIndex,
+  forgetPluginIndex,
+  PLUGIN_INDEX_PATH,
+} from "../transport/plugins.ts";
