@@ -1,0 +1,40 @@
+/* Group selectors (a segmented choice, a day choice, a values choice, page tabs, quick filters):
+ * the corners of an item that touches a corner of its track (owner, 2026-12-20). The track does not
+ * clip, so an item's focus ring is drawn outside it as on a button; an item's hover or pressed fill
+ * would then show square past the track's rounded corner. `markSegmentCorners` in
+ * react-ui-components marks the corners an item touches (`data-segment-corners`: tl, tr, bl, br),
+ * and each one takes the track's radius less its 1px edge, so the fill follows the border. Other
+ * corners stay square, as the chosen item's fill is.
+ */
+@layer components {
+  [data-segment-corners~="tl"] {
+    border-top-left-radius: calc(var(--radius-md) - 1px);
+  }
+  [data-segment-corners~="tr"] {
+    border-top-right-radius: calc(var(--radius-md) - 1px);
+  }
+  [data-segment-corners~="bl"] {
+    border-bottom-left-radius: calc(var(--radius-md) - 1px);
+  }
+  [data-segment-corners~="br"] {
+    border-bottom-right-radius: calc(var(--radius-md) - 1px);
+  }
+
+  @supports (corner-shape: squircle) {
+    [data-segment-corners] {
+      corner-shape: squircle;
+    }
+    [data-segment-corners~="tl"] {
+      border-top-left-radius: calc(var(--radius-squircle-md) - 1px);
+    }
+    [data-segment-corners~="tr"] {
+      border-top-right-radius: calc(var(--radius-squircle-md) - 1px);
+    }
+    [data-segment-corners~="bl"] {
+      border-bottom-left-radius: calc(var(--radius-squircle-md) - 1px);
+    }
+    [data-segment-corners~="br"] {
+      border-bottom-right-radius: calc(var(--radius-squircle-md) - 1px);
+    }
+  }
+}

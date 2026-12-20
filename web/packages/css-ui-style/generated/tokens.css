@@ -73,6 +73,7 @@
   --color-brand-300: #5ed1de; /* 0.800 0.105 205 */
   --color-brand-400: #0ab8c7; /* 0.715 0.125 205 */
   --color-brand-500: #0b9ba8; /* 0.630 0.120 205 */
+  --color-brand-550: #00828f; /* 0.550 0.105 205: dark theme's chosen-segment fill, white words 4.58:1 */
   --color-brand-600: #087a84; /* 0.530 0.105 205 */
   --color-brand-700: #026169; /* 0.449 0.090 205 */
   --color-brand-800: #014950; /* 0.371 0.075 205 */
@@ -580,8 +581,8 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
-  --theme-selected-fill: var(--color-brand-300);
-  --theme-selected-fill-foreground: var(--color-brand-950);
+  --theme-selected-fill: var(--color-brand-550); /* deep, not the brightest thing on the page (2026-12-20) */
+  --theme-selected-fill-foreground: #ffffff;
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
 
@@ -705,8 +706,8 @@
     --theme-selected-label: var(--color-brand-300);
     --theme-selected-mark: var(--color-brand-400);
     --theme-selected-mark-foreground: var(--color-brand-950);
-    --theme-selected-fill: var(--color-brand-300);
-    --theme-selected-fill-foreground: var(--color-brand-950);
+    --theme-selected-fill: var(--color-brand-550);
+    --theme-selected-fill-foreground: #ffffff;
     --theme-focus-ring: var(--color-brand-300);
     --theme-selection: var(--color-brand-800);
     --theme-brand: var(--color-brand-400);

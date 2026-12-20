@@ -4,7 +4,12 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
-import { segmentTrackInsetClass } from "../segmented-choice/segment-thumb";
+import {
+  segmentItemClass,
+  segmentTrackEdgeClass,
+  segmentTrackInsetClass,
+  useSegmentCorners,
+} from "../segmented-choice/segment-thumb";
 
 interface ValuesChoiceOption {
   value: string;
@@ -69,6 +74,8 @@ function ValuesChoice({
   const errorId = `${id}-error`;
   const itemsRef = React.useRef(new Map<string, HTMLElement>());
   const groupRef = React.useRef<HTMLDivElement>(null);
+  // A value at a corner of the track takes that corner's rounding, so its fill follows the border.
+  useSegmentCorners(groupRef, () => itemsRef.current.values());
   const describedBy =
     [note ? noteId : null, error ? errorId : null].filter(Boolean).join(" ") ||
     undefined;
@@ -148,14 +155,15 @@ function ValuesChoice({
         {...(unavailable ? { "aria-disabled": true } : null)}
         onKeyDownCapture={onKeyDownCapture}
         className={cn(
-          // The values sit inside the track with a 3px gap all round, as the segments of a segmented
-          // choice do (owner, 2026-12-19); a 2px gap of the track between them keeps two chosen
+          // The values meet the track's edge with no gap, as the segments of a segmented choice do
+          // (owner, 2026-12-20); a 3px gap of the track between them (less the 1px each fill reaches past its value) keeps two chosen
           // neighbours apart. Several can be chosen, so each fills itself: there is no sliding fill.
-          "grid w-full gap-0.5 rounded-control border border-input bg-muted",
+          "relative isolate grid w-full gap-0.75 rounded-control bg-muted",
           segmentTrackInsetClass,
+          segmentTrackEdgeClass,
           COLUMNS[columns],
-          error && "border-critical-stroke",
-          unavailable && "border-border",
+          error && "before:border-critical-stroke",
+          unavailable && "before:border-border",
         )}
       >
         {options.map((option) => (
@@ -173,13 +181,14 @@ function ValuesChoice({
             }}
             data-slot="values-choice-item"
             className={cn(
-              "relative flex min-h-9 min-w-0 items-center justify-center rounded-control-thumb text-sm text-foreground tabular-nums select-none",
-              "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10",
+              segmentItemClass,
+              "flex min-h-10.5 min-w-0 items-center justify-center text-sm text-foreground tabular-nums select-none",
+              "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong",
               // Pressed is more than colour, as on DayChoice: filled, the words in the fill's ink and
               // semibold, plus aria-pressed.
-              "data-pressed:bg-selected-fill data-pressed:font-semibold data-pressed:text-selected-fill-foreground data-pressed:hover:bg-selected-fill",
+              "data-pressed:bg-selected-fill data-pressed:ring-1 data-pressed:ring-selected-fill data-pressed:font-semibold data-pressed:text-selected-fill-foreground data-pressed:hover:bg-selected-fill",
               unavailable &&
-                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:bg-subtle-foreground data-pressed:text-surface data-pressed:hover:bg-subtle-foreground",
+                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:bg-subtle-foreground data-pressed:ring-subtle-foreground data-pressed:text-surface data-pressed:hover:bg-subtle-foreground",
             )}
           >
             {/* The bold copy, hidden, holds the width, so choosing a value never shifts its neighbours. */}

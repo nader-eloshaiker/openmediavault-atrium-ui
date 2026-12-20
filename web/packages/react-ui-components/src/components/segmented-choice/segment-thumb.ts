@@ -1,29 +1,112 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 
-// The fill under the chosen item of a segmented choice, a day choice or a row of page tabs. The track
-// holds its items with a small even gap all round (`segmentTrackInsetClass`, 3px; owner, 2026-12-19:
-// "the selection should have a gap between it and the container border", replacing the edge-to-edge
-// rule of 2026-12-16), and the fill's corners nest inside the track's (`rounded-control-thumb`). It
-// is placed on the chosen item's box and slides to the next one on the standard curve (foundation
-// 7.2), across rows too in a grid; placed at once the first time and when the layout changes.
-// Unavailable (the group's `data-disabled`, or `data-unavailable` for a group that stays focusable),
-// it stays filled, in the disabled ink, so the chosen one still reads as chosen. Reduced motion:
-// every duration is 0, so it simply moves. The track must be positioned (`relative`): the thumb is
-// placed from each item's offset box, which starts inside the track's edge, as the layer does.
+// The fill under the chosen item of a segmented choice, a day choice, a values choice, a row of
+// page tabs or the quick filters. The fill meets the track's edge: no gap between it and the border
+// (owner, 2026-12-20: "I really want there to be no gap", for all group selectors; this replaces
+// the inset of 2026-12-19). It has no corners of its own (`rounded-none`): the layer clips it to
+// the track's rounded edge, so at the two ends it follows the border. It is placed on the chosen
+// item's box and slides to the next one on the standard curve (foundation 7.2), across rows too in
+// a grid; placed at once the first time and when the layout changes. Unavailable (the group's
+// `data-disabled`, or `data-unavailable` for a group that stays focusable), it stays filled, in the
+// disabled ink, so the chosen one still reads as chosen. Reduced motion: every duration is 0, so it
+// simply moves. The track must be positioned (`relative`): the thumb is placed from each item's
+// offset box, which starts inside the track's edge, as the layer does.
+//
+// The edge is not a CSS border: the track draws it under the fill (`segmentTrackEdgeClass`, a
+// `::before` ring) and keeps 1px of room for it (`segmentTrackInsetClass`). The fill reaches 1px
+// past its item (`ring-1` in the fill's colour), so where it sits it covers the edge: the chosen item
+// is one solid shape with no grey line over it (owner, 2026-12-20).
+//
+// The track does not clip, so an item's focus ring is drawn outside it, as on a button (owner,
+// 2026-12-20). An item that touches a corner of the track takes that corner's rounding
+// (`markSegmentCorners`, `data-segment-corners`), so its hover or pressed fill follows the border
+// as the chosen fill does.
+//
 // The layer the thumb moves in: the track's padding box, clipped. Between a resize and the next
 // placing the thumb can stand where the chosen item was; clipped, it never widens the page. The
 // items' focus rings are drawn by the items, outside this layer, so they stay whole.
 export const segmentThumbLayerClass =
-  "pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-control-inner";
+  "pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-control";
 
-/** The track's even inset: the gap between its edge and the chosen item's fill. */
-export const segmentTrackInsetClass = "p-0.75";
+/** The track's 1px of room for its edge, which the chosen item's fill covers. */
+export const segmentTrackInsetClass = "p-px";
+
+/**
+ * The track's edge, drawn under the fill as a `::before` ring (the control edge, 3:1 on every ground).
+ * A state recolours it with `before:border-*` (`aria-invalid:before:border-critical-stroke`).
+ */
+export const segmentTrackEdgeClass =
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-control before:border before:border-input";
 
 export const segmentThumbClass =
-  "absolute start-0 top-0 rounded-control-thumb bg-selected-fill " +
+  "absolute start-0 top-0 rounded-none bg-selected-fill ring-1 ring-selected-fill " +
   "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
-  "in-data-disabled:bg-subtle-foreground in-data-unavailable:bg-subtle-foreground";
+  "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground";
+
+/** Classes for an item of a group selector: above the layer, and its focus ring above its neighbours. */
+export const segmentItemClass = "relative z-[1] focus-visible:z-10";
+
+/**
+ * Marks each item with the track corners it touches (`data-segment-corners`: `tl`, `tr`, `bl`, `br`),
+ * so the stylesheet rounds just those corners to the track's. Read from the layout, so it holds in
+ * a row, a stack and a grid of any number of rows. The items' offset parent must be the track.
+ */
+export function markSegmentCorners(
+  track: HTMLElement,
+  items: Iterable<HTMLElement>,
+) {
+  const style = getComputedStyle(track);
+  const top = Number.parseFloat(style.paddingTop) || 0;
+  const left = Number.parseFloat(style.paddingLeft) || 0;
+  const bottom =
+    track.clientHeight - (Number.parseFloat(style.paddingBottom) || 0);
+  const right =
+    track.clientWidth - (Number.parseFloat(style.paddingRight) || 0);
+  for (const item of items) {
+    const atTop = item.offsetTop <= top + 0.5;
+    const atBottom = item.offsetTop + item.offsetHeight >= bottom - 0.5;
+    const atLeft = item.offsetLeft <= left + 0.5;
+    const atRight = item.offsetLeft + item.offsetWidth >= right - 0.5;
+    const corners = [
+      atTop && atLeft ? "tl" : "",
+      atTop && atRight ? "tr" : "",
+      atBottom && atLeft ? "bl" : "",
+      atBottom && atRight ? "br" : "",
+    ].filter(Boolean);
+    if (corners.length > 0) {
+      item.dataset.segmentCorners = corners.join(" ");
+    } else {
+      delete item.dataset.segmentCorners;
+    }
+  }
+}
+
+/** Keeps the corner marks right on every layout change of the track. */
+export function useSegmentCorners(
+  track: React.RefObject<HTMLElement | null>,
+  items: () => Iterable<HTMLElement>,
+) {
+  const itemsRef = React.useRef(items);
+  React.useLayoutEffect(() => {
+    itemsRef.current = items;
+    const element = track.current;
+    if (element) {
+      markSegmentCorners(element, itemsRef.current());
+    }
+  });
+  React.useLayoutEffect(() => {
+    const element = track.current;
+    if (typeof ResizeObserver === "undefined" || !element) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() =>
+      markSegmentCorners(element, itemsRef.current()),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [track]);
+}
 
 /** Where a thumb stands: its box inside the track, in the track's own direction. */
 interface ThumbBox {
@@ -95,6 +178,7 @@ export function useSegmentThumb(
   value: string | null,
   layout: string,
 ) {
+  useSegmentCorners(track, () => items.current.values());
   const lastLayoutRef = React.useRef(layout);
   const place = React.useCallback(() => {
     const fill = thumb.current;

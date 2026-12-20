@@ -5,11 +5,14 @@ import * as React from "react";
 import { cn } from "../../utils";
 import {
   placeThumb,
+  segmentItemClass,
   segmentThumbClass,
   segmentThumbLayerClass,
+  segmentTrackEdgeClass,
   segmentTrackInsetClass,
   type ThumbBox,
   thumbBoxOf,
+  useSegmentCorners,
 } from "../segmented-choice/segment-thumb";
 
 /**
@@ -52,10 +55,11 @@ function keepInView(scroller: HTMLElement, item: HTMLElement) {
  * NFS and SSH). Links, not ARIA tabs: each view is a route, so the browser's back button, a new tab
  * and a bookmark all work, and the current one says so with `aria-current="page"`.
  *
- * Drawn as a segmented choice (owner, 2026-12-19): one track, the current tab filled and held inside
- * the track's edge with a small gap, the fill sliding from the old tab to the new one (at once under
- * reduced motion). Where the tabs do not fit (a phone) the row scrolls sideways and keeps the
- * current tab in view; it never wraps.
+ * Drawn as a segmented choice (owner, 2026-12-19): one track, the current tab filled and flush with
+ * the track's edge (owner, 2026-12-20: no gap, square, the track's rounded edge clipping it at the
+ * ends), the fill sliding from the old tab to the new one (at once under reduced motion). Where the
+ * tabs do not fit (a phone) the row scrolls sideways and keeps the current tab in view; it never
+ * wraps.
  */
 function PageTabs({
   className,
@@ -116,6 +120,15 @@ function PageTabs({
     place();
   });
 
+  // A tab at an end of the bar takes the track's rounding at that end, so its hover follows the border.
+  useSegmentCorners(trackRef, () =>
+    trackRef.current
+      ? trackRef.current.querySelectorAll<HTMLElement>(
+          '[data-slot="page-tab"] > *',
+        )
+      : [],
+  );
+
   React.useLayoutEffect(() => {
     const track = trackRef.current;
     if (typeof ResizeObserver === "undefined" || !track) {
@@ -132,14 +145,20 @@ function PageTabs({
       className={cn("flex min-w-0", className)}
       {...props}
     >
+      {/* The scroller keeps 4px of room all round, so a tab's focus ring, drawn outside it as on a
+          button, is not cut where the bar scrolls. The track inside it carries the ground and edge. */}
       <div
         ref={scrollerRef}
         data-slot="page-tabs-track"
-        className="max-w-full overflow-x-auto overscroll-x-contain rounded-control border border-input bg-muted [scrollbar-width:none]"
+        className="-m-1 max-w-[calc(100%+0.5rem)] overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]"
       >
         <ul
           ref={trackRef}
-          className={cn("relative isolate flex w-max", segmentTrackInsetClass)}
+          className={cn(
+            "relative isolate flex w-max rounded-control bg-muted",
+            segmentTrackInsetClass,
+            segmentTrackEdgeClass,
+          )}
         >
           <span aria-hidden="true" className={segmentThumbLayerClass}>
             <span
@@ -161,14 +180,13 @@ interface PageTabProps extends useRender.ComponentProps<"a"> {
   current?: boolean;
 }
 
-// A segment of the bar: the small control height of the density inside the track's gap, the label
-// in the secondary ink until it is the current one, which takes the fill's ink and semibold over the
-// thumb. Hover is the neutral step. The focus ring is drawn inside the tab, since the track scrolls
-// and would clip one drawn outside.
+// A segment of the bar: the small control height of the density and 6px, the full height inside the
+// edge. The label is in the secondary ink until it is the current one, which takes the fill's ink and semibold over the
+// thumb. Hover is the neutral step. The focus ring is drawn outside the tab, as on a button: the
+// scroller keeps room for it.
 const tabClass =
-  "relative z-[1] flex min-h-control-sm items-center rounded-control-thumb px-3.5 py-0.5 text-base whitespace-nowrap text-muted-foreground " +
+  `${segmentItemClass} flex min-h-[calc(var(--spacing-control-sm)+6px)] items-center px-3.5 py-0.5 text-base whitespace-nowrap text-muted-foreground ` +
   "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong hover:text-foreground " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring " +
   "aria-[current=page]:font-semibold aria-[current=page]:text-selected-fill-foreground aria-[current=page]:hover:bg-transparent aria-[current=page]:hover:text-selected-fill-foreground";
 
 /** One view. Renders an `<a>`; pass `render` to use the router's link. */

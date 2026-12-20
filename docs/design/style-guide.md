@@ -695,6 +695,14 @@ and the skip link stand.
   in the disabled ink. How often and
   the time stay lists. A time takes only the precision the setting is stored with: whole hours for
   disk self-tests.
+- **Group selectors have no gap** (owner, 2026-12-20): the segmented choice, the day choice, the
+  values choice, page tabs and quick filters. The chosen item's fill meets the bounding border on
+  every side, has no corners of its own, and the track clips it, so at the ends it follows the
+  border's rounded corners. The edge is drawn under the fill and the fill covers it, so the chosen
+  item is one solid shape with no grey line over it. In dark the fill is Lagoon 550 with white
+  words, deep enough that it is not the brightest thing on the page. The focus ring is drawn as on a
+  button, 2px outside the item, so the track does not clip; an item at a corner of the track takes
+  that corner's rounding, so its hover fill follows the border too. The track keeps its height.
 
 ### 5.4 Destructive-action confirmation
 
