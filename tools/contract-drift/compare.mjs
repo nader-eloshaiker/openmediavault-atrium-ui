@@ -255,10 +255,16 @@ export function acceptedAt(entry, version) {
     return false;
   }
   const parse = (v) => v.split(".").map(Number);
-  if (entry.from !== undefined && compareVersions(version, parse(entry.from)) < 0) {
+  if (
+    entry.from !== undefined &&
+    compareVersions(version, parse(entry.from)) < 0
+  ) {
     return false;
   }
-  if (entry.before !== undefined && compareVersions(version, parse(entry.before)) >= 0) {
+  if (
+    entry.before !== undefined &&
+    compareVersions(version, parse(entry.before)) >= 0
+  ) {
     return false;
   }
   return true;
