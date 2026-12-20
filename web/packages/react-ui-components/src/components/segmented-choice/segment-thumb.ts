@@ -41,7 +41,7 @@ export const segmentTrackEdgeClass =
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-control before:border before:border-input";
 
 export const segmentThumbClass =
-  "absolute start-0 top-0 bg-selected-fill ring-1 ring-selected-fill shadow-selected " +
+  "absolute start-0 top-0 bg-selected-fill ring-1 ring-selected-edge shadow-selected " +
   "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color,border-radius] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
   "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-disabled:shadow-none in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground in-data-unavailable:shadow-none";
 

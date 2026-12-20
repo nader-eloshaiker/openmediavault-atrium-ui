@@ -100,23 +100,23 @@
      lightest) to 0.015, a third of the blue-metal slate it replaces: grey that belongs with the
      base, never a blue of its own. Every ground, line and text tier of both themes is one step; the
      numbers that are skipped are steps nothing uses. */
-  --color-graphite-50: #f2f9fb; /* 0.978 0.008 210 */
-  --color-graphite-100: #edf4f5; /* 0.962 0.008 210 */
-  --color-graphite-200: #e7eff0; /* 0.946 0.008 210 */
-  --color-graphite-300: #dce4e5; /* 0.912 0.008 210 */
-  --color-graphite-350: #c8cfd0; /* 0.849 0.008 210: the empty part of a meter, light */
-  --color-graphite-400: #afb6b7; /* 0.771 0.008 210 */
-  --color-graphite-500: #969d9e; /* 0.690 0.008 210 */
-  --color-graphite-550: #858b8c; /* 0.632 0.008 210 */
-  --color-graphite-600: #717879; /* 0.567 0.008 210 */
-  --color-graphite-650: #5d6364; /* 0.495 0.008 210 */
-  --color-graphite-700: #505657; /* 0.449 0.008 210 */
-  --color-graphite-750: #43494a; /* 0.401 0.008 210: the empty part of a meter, dark */
-  --color-graphite-800: #2c3132; /* 0.310 0.008 210 */
-  --color-graphite-850: #24292a; /* 0.277 0.008 210 */
-  --color-graphite-900: #202526; /* 0.260 0.008 210 */
-  --color-graphite-925: #1b2021; /* 0.240 0.008 210 */
-  --color-graphite-950: #151a1b; /* 0.215 0.008 210 */
+  --color-graphite-50: #f1f9fd; /* 0.978 0.010 230 */
+  --color-graphite-100: #ecf4f8; /* 0.962 0.010 230 */
+  --color-graphite-200: #e7eff3; /* 0.946 0.010 230 */
+  --color-graphite-300: #dce3e7; /* 0.912 0.010 230 */
+  --color-graphite-350: #c7cfd3; /* 0.849 0.010 230: the empty part of a meter, light */
+  --color-graphite-400: #aeb6ba; /* 0.771 0.010 230 */
+  --color-graphite-500: #959da0; /* 0.690 0.010 230 */
+  --color-graphite-550: #848b8f; /* 0.632 0.010 230 */
+  --color-graphite-600: #71787b; /* 0.567 0.010 230 */
+  --color-graphite-650: #5c6366; /* 0.495 0.010 230 */
+  --color-graphite-700: #50565a; /* 0.449 0.010 230 */
+  --color-graphite-750: #43494c; /* 0.401 0.010 230: the empty part of a meter, dark */
+  --color-graphite-800: #2b3134; /* 0.310 0.010 230 */
+  --color-graphite-850: #23292c; /* 0.277 0.010 230 */
+  --color-graphite-900: #1f2528; /* 0.260 0.010 230 */
+  --color-graphite-925: #1b2023; /* 0.240 0.010 230 */
+  --color-graphite-950: #151a1d; /* 0.215 0.010 230 */
 
   /* Status FILLS: theme-invariant, so a state reads as the same state in both themes. They draw
      (dots, meter segments, pill washes); they are never words. Words come from the -label members
@@ -391,7 +391,9 @@
        selected-mark-foreground the check, the dot and the thumb on the mark
        selected-fill            the chosen segment of a segmented choice, filled: words sit on it,
                                 so it takes the label step (4.5:1 under its words)
-       selected-fill-foreground the chosen segment's words on the fill */
+       selected-fill-foreground the chosen segment's words on the fill
+       selected-edge            the chosen segment's edge: in light the fill itself, in dark the bright
+                                blue round a muted fill (60-30-10: only Volt is a full-strength fill) */
   --theme-link: var(--color-brand-700);
   --theme-selected: color-mix(in srgb, var(--color-brand-600) 9%, transparent);
   --theme-selected-label: var(--color-brand-700);
@@ -399,6 +401,7 @@
   --theme-selected-mark-foreground: #ffffff;
   --theme-selected-fill: var(--color-brand-700);
   --theme-selected-fill-foreground: #ffffff;
+  --theme-selected-edge: var(--color-brand-700);
   --theme-focus-ring: var(--color-brand-600);
   /* Text selection: opaque, so selected words keep their contrast. */
   --theme-selection: var(--color-brand-200);
@@ -589,9 +592,11 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
-  /* The racing blue at full strength, ink words on it (owner, 2026-12-20: the deep fill read as average). */
-  --theme-selected-fill: var(--color-brand-400);
-  --theme-selected-fill-foreground: var(--color-brand-950);
+  /* Dark: one hue in two strengths. A muted blue fill holds the place, the words and the edge are the
+     bright racing blue; Volt stays the only full-strength fill on the page (owner, 2026-12-20). */
+  --theme-selected-fill: color-mix(in srgb, var(--color-brand-400) 24%, transparent);
+  --theme-selected-fill-foreground: var(--color-brand-300);
+  --theme-selected-edge: var(--color-brand-300);
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
 
@@ -719,8 +724,9 @@
     --theme-selected-label: var(--color-brand-300);
     --theme-selected-mark: var(--color-brand-400);
     --theme-selected-mark-foreground: var(--color-brand-950);
-    --theme-selected-fill: var(--color-brand-400);
-    --theme-selected-fill-foreground: var(--color-brand-950);
+    --theme-selected-fill: color-mix(in srgb, var(--color-brand-400) 24%, transparent);
+    --theme-selected-fill-foreground: var(--color-brand-300);
+    --theme-selected-edge: var(--color-brand-300);
     --theme-focus-ring: var(--color-brand-300);
     --theme-selection: var(--color-brand-800);
     --theme-brand: var(--color-brand-400);
@@ -819,6 +825,7 @@
   --theme-selected-mark-foreground: #ffffff;
   --theme-selected-fill: var(--color-brand-700);
   --theme-selected-fill-foreground: #ffffff;
+  --theme-selected-edge: var(--color-brand-700);
   --theme-focus-ring: var(--color-brand-600);
   --theme-selection: var(--color-brand-200);
   --theme-brand: var(--color-brand-600);
@@ -914,8 +921,9 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
-  --theme-selected-fill: var(--color-brand-400);
-  --theme-selected-fill-foreground: var(--color-brand-950);
+  --theme-selected-fill: color-mix(in srgb, var(--color-brand-400) 24%, transparent);
+  --theme-selected-fill-foreground: var(--color-brand-300);
+  --theme-selected-edge: var(--color-brand-300);
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
   --theme-brand: var(--color-brand-400);
@@ -1011,6 +1019,7 @@
   --theme-selected-mark-foreground: #ffffff;
   --theme-selected-fill: var(--color-brand-700);
   --theme-selected-fill-foreground: #ffffff;
+  --theme-selected-edge: var(--color-brand-700);
   --theme-focus-ring: var(--color-brand-600);
   --theme-selection: var(--color-brand-200);
   --theme-brand: var(--color-brand-600);
@@ -1107,6 +1116,7 @@
     --theme-selected-mark-foreground: #ffffff;
     --theme-selected-fill: var(--color-brand-700);
     --theme-selected-fill-foreground: #ffffff;
+    --theme-selected-edge: var(--color-brand-700);
     --theme-focus-ring: var(--color-brand-600);
     --theme-selection: var(--color-brand-200);
     --theme-brand: var(--color-brand-600);
@@ -1229,6 +1239,7 @@
   --color-selected-mark-foreground: var(--theme-selected-mark-foreground);
   --color-selected-fill: var(--theme-selected-fill);
   --color-selected-fill-foreground: var(--theme-selected-fill-foreground);
+  --color-selected-edge: var(--theme-selected-edge);
   --color-focus-ring: var(--theme-focus-ring);
   --color-selection: var(--theme-selection);
   --color-brand: var(--theme-brand);

@@ -288,8 +288,9 @@ const PAIRS = [
   ...onGrounds("theme-focus-ring", "ui", "focus ring (2.4.11 / 1.4.11)"),
   ...onGrounds("theme-selected-mark", "ui", "a checked control, the current tab's underline"),
   ["theme-selected-mark-foreground", "theme-selected-mark", "ui", "the check, the dot, the thumb on the mark"],
-  ["theme-selected-fill-foreground", "theme-selected-fill", "text", "the chosen segment's words on its fill"],
-  ...onGrounds("theme-selected-fill", "ui", "the chosen segment's fill against the track"),
+  ["theme-selected-fill-foreground", on("theme-muted", "theme-selected-fill"), "text", "the chosen segment's words on its fill, on the track"],
+  ["theme-selected-fill-foreground", on("theme-surface", "theme-selected-fill"), "text", "the chosen segment's words on its fill, on a card"],
+  ...onGrounds("theme-selected-edge", "ui", "the chosen segment's edge against the track"),
   ...onGrounds("theme-selected-label", "text", "the chosen segment's words on its raised surface"),
   // The selected tint, and selected text.
   ["theme-selected-label", on("theme-surface", "theme-selected"), "text", "label on a selected row"],
@@ -433,10 +434,10 @@ const DISTINCT = [
   ["theme-brand", "theme-unknown"],
   // A magenta brand sits 39 degrees from the critical red: the chosen fill, the checked mark and a
   // link must never read as a failure, nor the critical label as a selection.
-  ["theme-selected-fill", "theme-critical"],
+  ["theme-selected-edge", "theme-critical"],
   ["theme-selected-mark", "theme-critical"],
   ["theme-link", "theme-critical-label"],
-  ["theme-selected-fill", "theme-destructive"],
+  ["theme-selected-edge", "theme-destructive"],
   // The accent against every state it may sit beside (it never carries one), the pending gold and
   // the destructive red; and against Lagoon, the interaction hue it must be told from. Volt against
   // OK and the pending gold relies on form: the accent is a button with a verb, OK an icon and its
