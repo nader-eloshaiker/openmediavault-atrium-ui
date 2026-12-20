@@ -387,7 +387,9 @@ function Sheet({ theme }: { theme: "dark" | "light" }) {
       ))}
       <SectionTitle>Inks on solid fills</SectionTitle>
       <Inks />
-      <SectionTitle>The accent, and Racing blue's interaction roles</SectionTitle>
+      <SectionTitle>
+        The accent, and Racing blue's interaction roles
+      </SectionTitle>
       <ActionAndSelection />
       <SectionTitle>Chart series and the live trace</SectionTitle>
       <SeriesAndTrace />
