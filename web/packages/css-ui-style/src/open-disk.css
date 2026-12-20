@@ -28,7 +28,16 @@
     transform-origin: 0 0;
   }
 
-  [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="arm"] {
+  /* The hub turns: the disk spinning is its state, so it loops (foundation 7.2), slowly enough to
+   * read the swirl on it. Its group has the spindle at its origin. */
+  [data-slot="open-disk-picture"] [data-part="spin"] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation: open-disk-spin 9s linear infinite;
+  }
+
+  [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="arm"],
+  [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="spin"] {
     animation-name: none;
   }
 }
@@ -36,5 +45,11 @@
 @keyframes open-disk-arm-in {
   from {
     rotate: var(--open-disk-park, 0deg);
+  }
+}
+
+@keyframes open-disk-spin {
+  to {
+    rotate: 360deg;
   }
 }

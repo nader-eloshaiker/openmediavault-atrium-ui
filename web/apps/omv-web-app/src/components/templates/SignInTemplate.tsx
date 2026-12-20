@@ -4,7 +4,9 @@
 // is one (UI-12's), and below them the opened hard disk beside the card. Under 1024px the picture
 // stands above the card; on a phone it is a short band that gives way to a notice in the card, so the
 // form stays in view. The disk's tracks carry on across the page behind both, and each key typed in
-// the card moves its head to another track (owner, 2026-12-20). A backdrop slot sits behind the picture and the card: the page gives it the
+// the card moves its head to another track (owner, 2026-12-20). The platter's sheen lights the page
+// under the tracks, the hub turns with Debian's swirl on it, and the disk's lid lies under it with
+// openmediavault's label (owner, 2026-12-20: "modern gradient … NAS themed and playful"). A backdrop slot sits behind the picture and the card: the page gives it the
 // rain. Slots only. The stored appearance preference applies here too; it is chosen in the user menu
 // once signed in.
 import {

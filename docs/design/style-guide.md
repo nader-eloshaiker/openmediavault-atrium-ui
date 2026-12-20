@@ -386,7 +386,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 - **State layers** (hover, pressed) use the neutral steps (`muted`, `muted-strong`). Pick tonal step
   or overlay per component and do not mix them.
 - **Gradients**: superseded by [visual foundation](visual-foundation.md), section 3.4: one kind is
-  left, the area under a live line, audited at its stops. No glow, no lit card, no gradient on a
+  left, the area under a live line, audited at its stops, beside the sign-in platter's sheen (owner,
+  2026-12-20; foundation 3.4). No glow, no lit card, no gradient on a
   surface or a button (10). One glow is allowed (owner, 2026-12-20): a control that is on is lit.
   The chosen item of a group selector glows just past the track's edge (`shadow-selected`); a
   switch that is on, a ticked box and a chosen radio carry a smaller light (`shadow-selected-mark`).
@@ -1022,8 +1023,9 @@ Also out, for the same reason: gradient fills on surfaces and buttons, glassmorp
 rounded corners on everything, emoji in copy, and decorative large numbers. Design language 2.2 adds
 the cues the owner banned on 2026-12-20: violet, indigo or purple anywhere; any multi-hue gradient;
 glow halos; gradient text; mesh or blob grounds; the default kit look; emoji in headings; bento
-grids for their own sake; hype copy ("unlock", "supercharge", "seamless", "effortless"). One
-gradient is left: the area under a live line, which shows the data (foundation 3.4).
+grids for their own sake; hype copy ("unlock", "supercharge", "seamless", "effortless"). Two
+gradients are left: the area under a live line, which shows the data, and the sign-in platter's
+sheen, light on a disk (foundation 3.4).
 
 ### 10.1 What the system does about it
 

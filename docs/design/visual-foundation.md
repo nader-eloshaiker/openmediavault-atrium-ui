@@ -197,8 +197,16 @@ glyph, never a status hue.
 | Kind                        | Where                                                           | Means                    | Rule                        |
 | --------------------------- | --------------------------------------------------------------- | ------------------------ | --------------------------- |
 | Area fill under a live line | Sparklines and live charts, from 0.32 alpha to 0 (`trace-area`) | The area of the quantity | Series or trace colour only |
+| The platter's sheen         | The sign-in page's disk and the tracks behind it (`OpenDiskPicture`) | Light on a spinning disk | One hue per lobe, never blended |
 
-That is the only gradient. The ambient light from above the page, the material light of the
+The sheen is the owner's (2026-12-20: "some kind of modern gradient render in the background for the
+login screen but keep it NAS themed and playful"). It is drawn, not a wash: two lobes of light
+opposite each other round the spindle, as light lies on a platter. On the platter one lobe is Racing
+blue and the other a narrow Volt highlight; across the page both are Racing blue, fading outwards
+under the tracks (a faint lime over a dark ground turns olive). The two hues never blend, because a
+blend of blue and lime passes through teal.
+
+Apart from these two there is no gradient. The ambient light from above the page, the material light of the
 drive-bay chassis and the card lit in its state are gone (owner, 2026-11-25; style guide 10): the
 page is flat, the chassis is one flat fill (`art-chassis-top`; `art-chassis-bottom` stays only while
 the lab's drawings still use it), and a card's state is the icon before its title.

@@ -75,17 +75,66 @@ describe("OpenDiskPicture", () => {
     expect(svg?.querySelector("[data-part=head]")).not.toBeNull();
   });
 
-  it("writes no colour into the drawing: every ink is a class", () => {
-    const { container } = render(<OpenDiskPicture />);
-    for (const el of container.querySelectorAll("svg *")) {
-      for (const attr of ["fill", "stroke", "color", "stop-color"]) {
-        const value = el.getAttribute(attr);
-        expect(
-          value === null || value === "none",
-          `${attr}=${String(value)}`,
-        ).toBe(true);
+  it("writes no colour into the drawing: every ink is a class or a theme role", () => {
+    for (const field of [false, true]) {
+      const { container, unmount } = render(<OpenDiskPicture field={field} />);
+      for (const el of container.querySelectorAll("svg *")) {
+        for (const attr of ["fill", "stroke", "color", "stop-color"]) {
+          const value = el.getAttribute(attr);
+          // The fade's gradient is a mask, its only "fill" a reference to it.
+          expect(
+            value === null ||
+              value === "none" ||
+              /^url\(#[\w-]+\)$/.test(value),
+            `${attr}=${String(value)}`,
+          ).toBe(true);
+        }
       }
+      // The sheen's sectors take their ink from the theme's roles, through the style API.
+      for (const sector of container.querySelectorAll<SVGPathElement>(
+        "[data-part=sheen] path, [data-part=field-sheen] path",
+      )) {
+        expect(["var(--theme-brand)", "var(--theme-action)"]).toContain(
+          sector.style.fill,
+        );
+      }
+      unmount();
     }
+  });
+
+  it("lights the platter in Racing blue with one Volt highlight, and the page in blue only", () => {
+    const { container } = render(<OpenDiskPicture field />);
+    const inks = (part: string) =>
+      new Set(
+        [
+          ...container.querySelectorAll<SVGPathElement>(
+            `[data-part=${part}] path`,
+          ),
+        ].map((p) => p.style.fill),
+      );
+    expect(inks("sheen")).toEqual(
+      new Set(["var(--theme-brand)", "var(--theme-action)"]),
+    );
+    expect(inks("field-sheen")).toEqual(new Set(["var(--theme-brand)"]));
+  });
+
+  it("turns the hub with Debian's swirl on it, and lays the lid with openmediavault's label only behind a field", () => {
+    const plain = render(<OpenDiskPicture />);
+    const spin = plain.container.querySelector("[data-part=spin]");
+    expect(spin?.querySelector("[data-part=swirl]")).not.toBeNull();
+    expect(spin?.querySelector("[data-part=clamp]")).not.toBeNull();
+    expect(plain.container.querySelector("[data-part=lid]")).toBeNull();
+    expect(plain.container.querySelector("[data-part=field-sheen]")).toBeNull();
+    plain.unmount();
+
+    const { container } = render(<OpenDiskPicture field />);
+    const label = container.querySelector("[data-part=lid] [data-part=label]");
+    expect(label?.querySelector("[data-part=omv-mark]")).not.toBeNull();
+    expect(label?.textContent).toBe("openmediavault");
+    const mask = container.querySelector("mask");
+    expect(
+      container.querySelector("[data-part=field-sheen]")?.getAttribute("mask"),
+    ).toBe(`url(#${String(mask?.id)})`);
   });
 
   it("gives the arm its park angle for the arrival, through the style API", () => {

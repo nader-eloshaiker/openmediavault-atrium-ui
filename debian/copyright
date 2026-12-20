@@ -11,8 +11,10 @@ Copyright: 2026 Nader Eloshaiker
 License: GPL-3+
 
 Files: var/www/openmediavault-atrium-ui/assets/*.js
-Copyright: the authors of each library, as named in the library's own licence
-License: GPL-3+ and MIT and ISC and Apache-2.0 and Unlicense
+Copyright: the authors of each library, as named in the library's own licence;
+ 1999 Software in the Public Interest, Inc., and others (the Debian open use logo);
+ Volker Theile (openmediavault's mark)
+License: GPL-3+ and MIT and ISC and Apache-2.0 and Unlicense and LGPL-3+
 Comment:
  Besides this package's own code, the scripts bundle:
  MIT: React, React DOM, scheduler, use-sync-external-store (Meta Platforms, Inc. and affiliates);
@@ -24,6 +26,14 @@ Comment:
  ISC: lucide-react (Lucide contributors).
  Apache-2.0: class-variance-authority (Joe Bell).
  Unlicense: isbot.
+ .
+ The sign-in page's disk carries two marks, redrawn in one ink from their published shapes:
+ the Debian open use logo (the swirl, without the word; from https://www.debian.org/logos/,
+ offered under LGPL-3+ or CC-BY-SA-3.0, taken here under LGPL-3+), which refers to Debian, on
+ which openmediavault runs; and openmediavault's mark (a frame with three drive bays, from
+ openmediavault's openmediavault_logo_only.svg, GPL-3+), which names the software the page signs
+ in to. Neither claims an endorsement.
+ On Debian systems the LGPL-3 is in /usr/share/common-licenses/LGPL-3.
 
 Files: var/www/openmediavault-atrium-ui/assets/*.css
 Copyright: Tailwind Labs, Inc.
