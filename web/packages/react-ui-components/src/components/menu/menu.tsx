@@ -148,11 +148,16 @@ function MenuRadioItem({
  */
 const MenuSubmenu = BaseMenu.SubmenuRoot;
 
-/** The row that opens a submenu: its name, the value chosen now at its end, and a chevron. */
+/**
+ * The row that opens a submenu: its name, the value chosen now at its end, and a chevron. It opens on
+ * a click, Enter or the arrow, not on hover: the row holds a choice, as a select does, and a menu that
+ * slides open under a resting pointer would otherwise open it by itself.
+ */
 function MenuSubmenuTrigger({
   className,
   value,
   children,
+  openOnHover = false,
   ...props
 }: React.ComponentProps<typeof BaseMenu.SubmenuTrigger> & {
   /** The value chosen now, shown at the row's end. */
@@ -161,6 +166,7 @@ function MenuSubmenuTrigger({
   return (
     <BaseMenu.SubmenuTrigger
       data-slot="menu-submenu-trigger"
+      openOnHover={openOnHover}
       className={cn(
         itemLayoutClass,
         itemHighlightClass,
