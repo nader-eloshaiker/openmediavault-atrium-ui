@@ -534,6 +534,12 @@
   --theme-art-metal: var(--color-graphite-300);
   --theme-art-metal-shade: var(--color-graphite-350);
   --theme-art-platter: var(--color-brand-100);
+  /* The sign-in disk's circuit board: blue solder mask, its traces a lighter blue, the chips
+     near-black with bright metal pins. */
+  --theme-art-board: var(--color-brand-700);
+  --theme-art-trace: var(--color-brand-300);
+  --theme-art-chip: var(--color-graphite-900);
+  --theme-art-pin: var(--color-graphite-300);
   /* The one inner plane of a two-tone icon (rethink 5.2): a tinted step of the base blue behind the
      outline, which stays in currentColor. Translucent, so it sits on any ground and on the
      primary button. */
@@ -676,6 +682,10 @@
   --theme-art-metal: var(--color-graphite-800);
   --theme-art-metal-shade: var(--color-graphite-900);
   --theme-art-platter: var(--color-brand-900);
+  --theme-art-board: var(--color-brand-800);
+  --theme-art-trace: var(--color-brand-400);
+  --theme-art-chip: var(--color-graphite-950);
+  --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
 
@@ -801,6 +811,10 @@
     --theme-art-metal: var(--color-graphite-800);
     --theme-art-metal-shade: var(--color-graphite-900);
     --theme-art-platter: var(--color-brand-900);
+    --theme-art-board: var(--color-brand-800);
+    --theme-art-trace: var(--color-brand-400);
+    --theme-art-chip: var(--color-graphite-950);
+    --theme-art-pin: var(--color-graphite-500);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
     --theme-terminal: #0b0e11;
@@ -903,6 +917,10 @@
   --theme-art-metal: var(--color-graphite-300);
   --theme-art-metal-shade: var(--color-graphite-350);
   --theme-art-platter: var(--color-brand-100);
+  --theme-art-board: var(--color-brand-700);
+  --theme-art-trace: var(--color-brand-300);
+  --theme-art-chip: var(--color-graphite-900);
+  --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
   --theme-terminal: #111617;
@@ -1004,6 +1022,10 @@
   --theme-art-metal: var(--color-graphite-800);
   --theme-art-metal-shade: var(--color-graphite-900);
   --theme-art-platter: var(--color-brand-900);
+  --theme-art-board: var(--color-brand-800);
+  --theme-art-trace: var(--color-brand-400);
+  --theme-art-chip: var(--color-graphite-950);
+  --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
   --theme-terminal: #0b0e11;
@@ -1103,6 +1125,10 @@
   --theme-art-metal: var(--color-graphite-300);
   --theme-art-metal-shade: var(--color-graphite-350);
   --theme-art-platter: var(--color-brand-100);
+  --theme-art-board: var(--color-brand-700);
+  --theme-art-trace: var(--color-brand-300);
+  --theme-art-chip: var(--color-graphite-900);
+  --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
   --theme-terminal: #111617;
@@ -1203,6 +1229,10 @@
     --theme-art-metal: var(--color-graphite-300);
     --theme-art-metal-shade: var(--color-graphite-350);
     --theme-art-platter: var(--color-brand-100);
+    --theme-art-board: var(--color-brand-700);
+    --theme-art-trace: var(--color-brand-300);
+    --theme-art-chip: var(--color-graphite-900);
+    --theme-art-pin: var(--color-graphite-300);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
     --theme-terminal: #111617;
@@ -1341,6 +1371,10 @@
   --color-art-metal: var(--theme-art-metal);
   --color-art-metal-shade: var(--theme-art-metal-shade);
   --color-art-platter: var(--theme-art-platter);
+  --color-art-board: var(--theme-art-board);
+  --color-art-trace: var(--theme-art-trace);
+  --color-art-chip: var(--theme-art-chip);
+  --color-art-pin: var(--theme-art-pin);
   --color-art-plane: var(--theme-art-plane);
   --color-nav-plane: var(--theme-nav-plane);
   --color-terminal: var(--theme-terminal);

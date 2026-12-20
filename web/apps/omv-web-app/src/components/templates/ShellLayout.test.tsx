@@ -515,6 +515,23 @@ describe("the user menu", () => {
       within(main).getByRole("link", { name: /The openmediavault project/ }),
     ).toHaveAttribute("href", "https://www.openmediavault.org/");
   });
+
+  it("offers the language as a selector: a row naming the language in use opens the list", async () => {
+    const { user } = await shell();
+    await user.click(
+      screen.getByRole("button", { name: "Account: example-user" }),
+    );
+    const row = await screen.findByRole("menuitem", {
+      name: "Language: English",
+    });
+    expect(row).toHaveAttribute("aria-haspopup", "menu");
+    await user.click(row);
+    const english = await screen.findByRole("menuitemradio", {
+      name: "English",
+    });
+    expect(english).toHaveAttribute("aria-checked", "true");
+    expect(english).toHaveAttribute("lang", "en");
+  });
 });
 
 describe("the command palette and the jump keys (foundation 13)", () => {

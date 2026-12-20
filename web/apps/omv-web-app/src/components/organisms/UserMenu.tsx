@@ -19,6 +19,9 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSubmenu,
+  MenuSubmenuContent,
+  MenuSubmenuTrigger,
   MenuTrigger,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
@@ -98,23 +101,31 @@ export function UserMenu({ username }: { username: string | null }) {
             </MenuRadioGroup>
           </MenuGroup>
           <MenuSeparator />
-          <MenuGroup>
-            <MenuGroupLabel>{t("language.label")}</MenuGroupLabel>
-            <MenuRadioGroup
-              value={language}
-              onValueChange={(value: unknown) => {
-                if (isLanguage(value)) {
-                  setLanguage(value);
-                }
-              }}
+          {/* The language is a selector: its row names the language in use and opens the list. */}
+          <MenuSubmenu>
+            <MenuSubmenuTrigger
+              value={languageName(language)}
+              aria-label={`${t("language.label")}: ${languageName(language)}`}
             >
-              {LANGUAGES.map((code) => (
-                <MenuRadioItem key={code} value={code} lang={code}>
-                  {languageName(code)}
-                </MenuRadioItem>
-              ))}
-            </MenuRadioGroup>
-          </MenuGroup>
+              {t("language.label")}
+            </MenuSubmenuTrigger>
+            <MenuSubmenuContent>
+              <MenuRadioGroup
+                value={language}
+                onValueChange={(value: unknown) => {
+                  if (isLanguage(value)) {
+                    setLanguage(value);
+                  }
+                }}
+              >
+                {LANGUAGES.map((code) => (
+                  <MenuRadioItem key={code} value={code} lang={code}>
+                    {languageName(code)}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuSubmenuContent>
+          </MenuSubmenu>
           <MenuSeparator />
           {admin ? (
             <MenuItem

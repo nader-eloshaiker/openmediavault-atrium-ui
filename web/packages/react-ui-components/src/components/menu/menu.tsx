@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import { Check } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
 import {
@@ -141,6 +141,68 @@ function MenuRadioItem({
   );
 }
 
+/**
+ * A menu inside a menu, for a choice with many values (the language): one row names the choice and
+ * its value, and opens the values beside it. Keyboard: the arrow towards the submenu opens it, the
+ * one away closes it (Base UI).
+ */
+const MenuSubmenu = BaseMenu.SubmenuRoot;
+
+/** The row that opens a submenu: its name, the value chosen now at its end, and a chevron. */
+function MenuSubmenuTrigger({
+  className,
+  value,
+  children,
+  ...props
+}: React.ComponentProps<typeof BaseMenu.SubmenuTrigger> & {
+  /** The value chosen now, shown at the row's end. */
+  value?: React.ReactNode;
+}) {
+  return (
+    <BaseMenu.SubmenuTrigger
+      data-slot="menu-submenu-trigger"
+      className={cn(
+        itemLayoutClass,
+        itemHighlightClass,
+        "data-popup-open:bg-muted",
+        className,
+      )}
+      {...props}
+    >
+      <span className="flex-1">{children}</span>
+      {value === undefined ? null : (
+        <span className="text-muted-foreground">{value}</span>
+      )}
+      <ChevronRight aria-hidden="true" />
+    </BaseMenu.SubmenuTrigger>
+  );
+}
+
+/** A submenu's open list, beside the row that opened it. */
+function MenuSubmenuContent({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof BaseMenu.Popup>) {
+  return (
+    <BaseMenu.Portal>
+      <BaseMenu.Positioner
+        sideOffset={6}
+        alignOffset={-6}
+        className="z-50 outline-hidden"
+      >
+        <BaseMenu.Popup
+          data-slot="menu-submenu-content"
+          className={cn("min-w-40", floatingListClass, className)}
+          {...props}
+        >
+          {children}
+        </BaseMenu.Popup>
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
+  );
+}
+
 export {
   Menu,
   MenuContent,
@@ -151,5 +213,8 @@ export {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSubmenu,
+  MenuSubmenuContent,
+  MenuSubmenuTrigger,
   MenuTrigger,
 };
