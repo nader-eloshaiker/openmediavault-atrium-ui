@@ -1669,3 +1669,12 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   costs a typed name, never a lost file. The PHP role check gives each call's role. This replaces
   "no call destructive": UI-8 holds as written, and no UI-8 change is needed. A fragment overrides
   the reading where it knows better.
+- **Q:** the owner: "So the design is if the plug-in owner packages a contract, then we use it;
+  otherwise, we set one up during install time. We no longer host fragments". **Decision:** the
+  fragments repository, its release key and every network fetch are dropped. A fragment lives
+  only in the plugin's own package; without one, the package trigger generates the contract when
+  the plugin installs. The tool's commands are `status`, `rebuild`, `disable`, `enable` and
+  `check` (for a plugin's owner writing a fragment). With fragments only inside packages, apt's
+  signature covers them and the tool checks each file with `dpkg --verify`; a detached signature
+  would add nothing, since its key would ship in the same package. That replaces the earlier
+  signing design and is listed for the owner to confirm.

@@ -14,24 +14,23 @@ tables and add and edit forms, and each one names the backend calls it makes. Th
 OMV's own repository declare 142 such pages (65 forms, 45 tables, 19 add and edit forms, 13 others).
 The plugins from OMV-Extras use the same format.
 
-Drawing those pages straight from the YAML, with nothing else, would let a plugin's files choose
-the backend calls with nobody's review. Nothing would mark what is destructive (UI-8), and some of
-the YAML carries HTML (UI-2).
+Drawing those pages straight from the YAML, as the classic interface does, would let any text in a
+plugin's files reach the page (some of the YAML carries HTML, UI-2) and would mark nothing as
+destructive (UI-8). The calls would follow no contract.
 
 ## 2. The decision
 
-1. **The plugin's own configuration is the main source.** A plugin already says most of what
-   Atrium UI needs: its pages, fields, labels, menu place and calls in its workbench YAML, and its
-   exact request parameters in its datamodels. The tool reads those on the NAS. A plugin owner does
-   not copy any of it into another format (section 3).
-2. **A small, signed fragment says the rest** (section 4): what the plugin's configuration cannot
-   say, such as what a destructive action loses, and which pages open here.
-3. **Where the fragment comes from, in this order:**
-   1. **Inside the plugin's own package**, attached by the plugin's owner.
-   2. **The Atrium UI fragments repository**, when the package carries none.
-   3. **None: the tool generates the plugin's pages from its configuration alone** (owner,
-      2026-12-21), when the plugin is installed (section 3.1).
-4. **Every fragment is signed** (owner, 2026-12-21; section 5).
+1. **When the plugin's owner packages a fragment, Atrium UI uses it.** A fragment is a small file
+   inside the plugin's own package that says what the plugin's configuration cannot (section 4).
+2. **Otherwise, Atrium UI sets one up when the plugin installs.** A package trigger generates the
+   plugin's contract and pages from the plugin's own configuration (sections 3 and 3.1).
+3. **Atrium UI hosts no fragments** (owner, 2026-12-21). Nothing is fetched from the network, and
+   there is no fragments repository and no release key.
+4. **Either way, most of what Atrium UI needs comes from the plugin's own configuration.** A
+   plugin's owner copies nothing into another format (section 3).
+
+A plugin whose pages cannot be drawn (section 7.2) keeps its link to the classic interface under
+**Add-ons**.
 
 ## 3. What comes from the plugin's own configuration
 
@@ -68,23 +67,20 @@ pending-changes state again, with a call already in the built contract, and show
 
 ### 3.1 A plugin without a fragment
 
-When neither the plugin's package nor the fragments repository has a fragment, the tool generates
-the plugin's pages from its configuration alone. The package trigger does this when the plugin is
-installed or upgraded, offline.
+The package trigger generates the plugin's contract and pages from its configuration alone, when
+the plugin is installed or upgraded. It runs offline.
 
 - **The tool marks the destructive calls itself**, from the plugin's own files (section 3.2). So
   UI-8 holds as written: each one asks, names the object and says what is lost, and a
   `data`-destructive one asks the user to type the name.
 - **Every page that can be drawn opens here.** A page with a part the renderer does not know keeps
   its classic link.
-- **The other checks still apply** (section 7.2, checks 3 to 6). Above all, the pages call only the
-  plugin's own services, so a generated page can never reach a call on the private review list.
+- **The checks of section 7.2 apply.** Above all, the pages call only the plugin's own services, so
+  a generated page can never reach a call on the private review list.
 - **The page says where it came from.** A generated page carries one line under its title: "Built
-  from this plugin's own settings pages. Its actions are not reviewed for Atrium UI." Add-ons shows
-  the same words beside the plugin.
+  from this plugin's own settings pages." Add-ons shows the same words beside the plugin.
 
-A generated plugin moves to its fragment as soon as one appears, in its package or in the
-repository.
+When a later version of the plugin packages a fragment, the trigger uses it from then on.
 
 ### 3.2 How the tool tells a destructive call
 
@@ -100,9 +96,9 @@ of three results.
 - Its PHP method (in the plugin's `engined/rpc/*.inc`) runs a command or function that erases:
   `rm`, `unlink`, `rmdir`, `wipefs`, `mkfs`, `dd`, `sgdisk`, `blkdiscard`, `lvremove`, `vgremove`,
   `zfs destroy` or a container tool's remove.
-- A page runs it as a background task (`taskDialog`) that the tool cannot follow to its end. A job
-  run can delete at its destination through a script that the PHP only starts, as Atrium UI's own
-  Rsync jobs can (the run of a copy job asks for a typed name).
+- A page runs it as a background task (`taskDialog`). A job run can delete at its destination
+  through a script that the PHP only starts, as Atrium UI's own Rsync jobs can (the run of a copy
+  job asks for a typed name).
 
 **2. Which kind?**
 
@@ -124,30 +120,29 @@ the parameter check (`validateMethodParams`) names the datamodel of its request.
 mark 19 calls. The delete actions add the ones that the names miss (`rmi` in the Kubernetes
 plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites). The USB backup
 plugin's run is caught by the task rule: its `rsync --delete` is in a script that its PHP only
-starts, where no reading of the PHP can see it. The fragments repository's CI runs the same reading over every plugin it knows and
-shows each result, so a reviewer confirms the result rather than writing it.
+starts, where no reading of the PHP can see it.
 
 A fragment overrides the result for any call it names: a better kind, and exact words for what is
 lost.
 
-## 4. What the fragment adds
+## 4. What a packaged fragment adds
 
-A fragment is one small JSON file. It refers to the plugin's pages and calls by the names in the
-plugin's own configuration (the component's `name`, the service and method). The fragment schema in
-this repository holds every field and its limits.
+A fragment is one small JSON file in the plugin's package, at
+`/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`. It refers to the plugin's pages and
+calls by the names in the plugin's own configuration (the component's `name`, the service and
+method). Everything it does not mention comes from section 3. The fragment schema in this
+repository holds every field and its limits.
 
-1. **A header:**
-   - The fragment format's version, and the Atrium UI versions that can read it.
-   - The plugin's package name, the plugin versions it holds for (`from`, `before`), and the OMV
-     versions.
-   - A serial number (section 5).
-2. **The pages it opens in Atrium UI.** Only the pages it lists open here. The others keep their
-   classic link.
+1. **A header:** the fragment format's version, and the Atrium UI versions that can read it; the
+   plugin's package name and the OMV versions it holds for.
+2. **The pages it opens in Atrium UI**, when not all of them should. The others keep their classic
+   link.
 3. **For each destructive call (UI-8):** its kind (`data`, `access` or `service`) and the sentence
    that says what is lost, where they differ from the tool's own reading (section 3.2). For `data`,
    the name to type is the row's `rowEnumFmt` unless the fragment names another field.
-4. **For each call, what the configuration cannot say:** whether it is read-only, and the reply fields that must not reach the page (`x-omv-omit`,
-   `x-omv-presence`) or that need the number fixes (`x-omv-int64`, `x-omv-coerce`).
+4. **For each call, what the configuration cannot say:** whether it is read-only, and the reply
+   fields that must not reach the page (`x-omv-omit`, `x-omv-presence`) or that need the number
+   fixes (`x-omv-int64`, `x-omv-coerce`).
 5. **The service status**, if the plugin runs a service, so that it joins Diagnostics > Services
    and the dashboard's services.
 6. **Words that replace the plugin's own**, where they need it: a label, help text or empty state.
@@ -156,101 +151,74 @@ this repository holds every field and its limits.
 **Not allowed in a fragment:** HTML, addresses, styles, pictures, and `x-omv-download`. The download
 endpoint stays limited to the built contract's fixed list (UI-4).
 
+A packaged fragment's pages carry no "built from" line.
+
 ## 5. Signing
 
-**Every fragment is signed** with a detached OpenPGP signature. The tool checks it with `gpgv` before
-it reads anything else in the file, and refuses a fragment without a valid one.
+The fragment ships inside the plugin's package, so the signature of the plugin's apt repository
+covers it, as it covers the plugin's PHP code. Before it reads the fragment, the tool checks two
+things:
 
-| Where the fragment is | Signed by | The public key comes from |
-| --------------------- | --------- | ------------------------- |
-| Inside the plugin's package | The plugin's owner | A key file in the same package, at a fixed path |
-| The fragments repository | The Atrium UI release key | The Atrium UI package |
+- The file belongs to the plugin's own package (`dpkg -S`).
+- The file is unchanged since the package installed it (`dpkg --verify` against the package's
+  recorded checksums).
 
-Every key reaches the NAS inside a package that apt has already checked. A key file in one plugin's
-package checks only that plugin's fragment. The plugin's own configuration needs no second
-signature: it arrives in the same package, checked by apt.
+The same holds for every configuration file the tool reads. A detached signature on the fragment
+would add nothing: its key would ship in the same package, so it would prove no more than apt
+already does (section 9).
 
-**What the signature covers.** The fragment is signed whole. It names its plugin package, its
-version range and a serial number, so a valid fragment for one plugin cannot be passed off as
-another's. The tool remembers the highest serial it accepted for each plugin and refuses a lower
-one, so nobody can roll a plugin back to an older fragment.
+## 6. The renderer's own tests
 
-**The tool checks** against only the one key of that source, never the system's keyrings. The Atrium
-UI package gains `Depends: gpgv`, because Debian 13's apt no longer pulls it in.
-
-**A key is replaced** by a new version of the package that carries it. The Atrium UI release key is
-kept offline by the owner, never in CI (section 9).
-
-## 6. The fragments repository
-
-Name to agree (section 9); this design calls it `atrium-ui-plugin-contracts`. It holds the fragments
-for plugins whose packages carry none.
-
-```
-plugins/
-  <package>/                 the plugin's Debian package name, such as openmediavault-ftp
-    fragment.yaml            section 4; built to fragment.json for a release
-    source.yaml              the plugin's source repository and the ref it was checked against
-    examples/*.json          scrubbed example replies (rule 2 of AGENTS.md)
-```
-
-Its CI runs the tool's derivation and checks (sections 3 and 7.2) against each plugin's source at
-the pinned ref, so a fragment that names a missing page, call or field fails there first. It also
-runs the contract lint rules of `spec-api-omv` over the derived contract. The examples are not
-published: they feed the renderer's tests and a mock scenario, so that each plugin's pages can be
-seen on the mock before a release. CI builds the release files; the owner signs them.
-
-A plugin owner who attaches a fragment to their package can run the same CI checks, from a template
-in this repository.
+Atrium UI's CI runs the tool over every plugin in OMV's repository, at the pinned `OMV_REF`, and
+over the ZFS plugin at `OMV_ZFS_REF`. It fails when a plugin that used to generate no longer does,
+or when a call's destructive reading changes. Two or three of those plugins are mock scenarios, so
+that generated pages can be seen and checked on the mock.
 
 ## 7. The tool on the NAS
 
-### 7.1 What the administrator runs
+### 7.1 What it does and what the administrator runs
 
-`omv-atrium-ui-plugins`, installed by the Atrium UI package. It runs as root, from a shell.
+`omv-atrium-ui-plugins`, installed by the Atrium UI package. A package trigger runs it as root
+whenever a plugin is installed, upgraded or removed, because the plugin's configuration may have
+changed. It never reaches the network.
 
-- `update`: for each installed plugin, finds its fragment (section 2), fetches the repository's
-  fragments when needed, checks everything and publishes the plugins that pass.
-- `status`: lists each installed plugin with where its fragment came from, its version range and
-  the result of the check. A failure gives its reason in words.
-- `remove <package>`: takes one plugin's pages out of the interface.
+The administrator can also run it from a shell:
 
-A package trigger runs, offline, whenever a plugin is installed, upgraded or removed, because the
-plugin's configuration may have changed. It uses the plugin's own fragment, or a repository fragment
-already on the NAS, or else generates the plugin's pages (section 3.1). A maintainer script must
-not reach the network, so only `update` fetches the repository's fragments.
+- `status`: lists each installed plugin, whether it uses its packaged fragment or a generated one,
+  and the result of the checks. A failure gives its reason in words. It also lists each
+  destructive call and its kind.
+- `rebuild`: runs the trigger's work again.
+- `disable <package>` and `enable <package>`: take one plugin's pages out of Atrium UI, or put them
+  back. The choice is kept in `/var/lib/openmediavault-atrium-ui/`.
+- `check <file>`: checks a fragment against an installed plugin, without publishing anything. A
+  plugin's owner uses it while writing their fragment.
 
 ### 7.2 The checks
 
-The tool publishes a plugin only when all of these pass. Checks 1 and 2 apply to a fragment. A
-fragment that fails them is set aside, and the plugin is generated (section 3.1). A plugin that
-fails checks 3 to 7 keeps its classic link.
+The tool publishes a plugin only when all of these pass. A plugin that fails keeps its classic link.
 
-1. **The signature** of the fragment is valid for the one key of its source, and its serial is not
-   lower than the last one accepted. Checked first, on the raw bytes, before anything is parsed.
-2. **The format:** the fragment parses as JSON, within a size limit, matches the fragment schema and
-   names the plugin it was asked for. The tool fetches JSON only, and only over HTTPS.
-3. **The version:** the installed plugin (from `dpkg-query`) and OMV are inside the fragment's
-   ranges.
-4. **Its own files:** every configuration file the tool reads belongs to the plugin's package.
-5. **Its own calls only:** every service that the plugin's pages call is registered by a file of
+1. **Its own files:** every file the tool reads belongs to the plugin's package and is unchanged
+   since it was installed (section 5).
+2. **The format:** a packaged fragment parses as JSON, within a size limit, matches the fragment
+   schema, names its own package, and holds for the installed OMV.
+3. **Its own calls only:** every service that the plugin's pages call is registered by a file of
    the plugin's own package (`/usr/share/openmediavault/engined/rpc/*.inc`). The only other calls
    are the built contract's list calls behind the renderer's own pickers. So a plugin page can never
-   reach a call from the private review list.
-6. **Every page the fragment lists can be drawn:** only known field types, column kinds, actions
-   and template forms. Every page, call and field the fragment names exists in the configuration.
-7. **Every destructive call has its kind**, from the fragment or from the tool's own reading
+   reach a call on the private review list.
+4. **Every page can be drawn:** only known field types, column kinds, actions and template forms.
+   Every page, call and field that a fragment names exists in the configuration.
+5. **Every destructive call has its kind**, from the fragment or from the tool's own reading
    (section 3.2).
 
 The tool is written in Python 3 with the standard library only. It reads YAML through a small,
-safe reader of the subset that workbench files use. `openmediavault` already depends on Python 3;
-the one new dependency is `gpgv`.
+safe reader of the subset that workbench files use. `openmediavault` already depends on Python 3,
+so the package needs nothing new.
 
 ### 7.3 What it publishes
 
 One file, `/var/www/openmediavault-atrium-ui/plugins/index.json`, root-owned and not writable by
-the web user: for each plugin that passed, its derived calls, pages and words, merged with its
-fragment. The nginx location already serves that folder, with the UI-1 headers.
+the web user: for each plugin that passed, its calls, pages and words. The nginx location already
+serves that folder, with the UI-1 headers.
 
 ## 8. In the interface
 
@@ -282,18 +250,16 @@ Proposed wording. Nothing changes until the owner approves it.
 - **AGENTS rule 6:** a plugin page builds no `{service, method}` pair itself. The transport module
   takes the pair from the checked index.
 - **AGENTS rule 7:** the plugin index is the second source of types, checked at run time.
-- **05-security, "What the plugin adds":** a root tool that may fetch signed fragments over HTTPS
-  when the administrator runs it, a package trigger and one generated file.
-- **06-plugin-packaging:** the package installs the tool, the trigger, the Atrium UI release key
-  and the `plugins/` folder, and depends on `gpgv`.
+- **05-security, "What the plugin adds":** a root tool run by a package trigger that never reaches
+  the network, and one generated file.
+- **06-plugin-packaging:** the package installs the tool, the trigger and the `plugins/` folder.
 
 ## 9. Points to agree before the build
 
-1. The repository's name and owner account.
-2. Where a plugin attaches its fragment and its key (proposed:
-   `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`, `.json.sig` and `.asc`).
-3. The Atrium UI release key: who holds it and where it is kept offline. Proposed: the owner, with a
-   second, offline key ready to replace it.
-4. The first plugins. Proposed: the owner's own plugins, and then the most-used plugins from
-   OMV-Extras.
-5. Who may review a fragment in the repository: the owner only, or also a plugin's author.
+1. **Signing.** The owner asked for signed fragments. With every fragment inside its plugin's
+   package, this design relies on apt's signature and `dpkg --verify` (section 5). A detached
+   signature can be added if the owner still wants one.
+2. The path where a plugin packages its fragment (proposed:
+   `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`).
+3. The first plugins to see on the mock. Proposed: the owner's own plugins, and FTP from OMV's
+   repository.
