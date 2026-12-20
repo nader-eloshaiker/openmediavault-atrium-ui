@@ -23,11 +23,12 @@ import * as React from "react";
 // (`markSegmentCorners`, `data-segment-corners`), so its hover or pressed fill follows the border
 // as the chosen fill does.
 //
-// The layer the thumb moves in: the track's padding box, clipped. Between a resize and the next
-// placing the thumb can stand where the chosen item was; clipped, it never widens the page. The
-// items' focus rings are drawn by the items, outside this layer, so they stay whole.
+// The layer the thumb moves in: the track's padding box. It does not clip, so the chosen item's glow
+// reaches past the track's edge (owner, 2026-12-20); the thumb takes the corners of the item it
+// stands on (`placeThumb`), so its fill still follows the track's rounded border. The items' focus
+// rings are drawn by the items, above this layer, so they stay whole.
 export const segmentThumbLayerClass =
-  "pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-control";
+  "pointer-events-none absolute inset-0 z-0";
 
 /** The track's 1px of room for its edge, which the chosen item's fill covers. */
 export const segmentTrackInsetClass = "p-px";
@@ -40,9 +41,9 @@ export const segmentTrackEdgeClass =
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-control before:border before:border-input";
 
 export const segmentThumbClass =
-  "absolute start-0 top-0 rounded-none bg-selected-fill ring-1 ring-selected-fill " +
-  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
-  "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground";
+  "absolute start-0 top-0 bg-selected-fill ring-1 ring-selected-fill shadow-selected " +
+  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color,border-radius] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
+  "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-disabled:shadow-none in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground in-data-unavailable:shadow-none";
 
 /** Classes for an item of a group selector: above the layer, and its focus ring above its neighbours. */
 export const segmentItemClass = "relative z-[1] focus-visible:z-10";
@@ -130,11 +131,23 @@ export function thumbBoxOf(item: HTMLElement): ThumbBox {
   };
 }
 
+/**
+ * Writes the box as shares of the layer the fill stands in, not as pixels. When the track narrows
+ * (a window made smaller), the fill narrows with it at once, in the same layout, so it never stands
+ * outside the track: nothing clips it (its glow shows past the edge), and a fill left at its old
+ * pixel place would make the page scroll sideways until the resize was seen. Pixels only when the
+ * layer has no size yet.
+ */
 function setBox(fill: HTMLElement, box: ThumbBox) {
-  const rtl = getComputedStyle(fill).direction === "rtl";
-  fill.style.width = `${String(box.width)}px`;
-  fill.style.height = `${String(box.height)}px`;
-  fill.style.translate = `${String(rtl ? -box.start : box.start)}px ${String(box.top)}px`;
+  const layer = fill.parentElement;
+  const across = layer?.clientWidth ?? 0;
+  const down = layer?.clientHeight ?? 0;
+  const share = (value: number, of: number) =>
+    of > 0 ? `${String((value / of) * 100)}%` : `${String(value)}px`;
+  fill.style.insetInlineStart = share(box.start, across);
+  fill.style.top = share(box.top, down);
+  fill.style.width = share(box.width, across);
+  fill.style.height = share(box.height, down);
 }
 
 /**
@@ -153,6 +166,17 @@ export function placeThumb(
     return;
   }
   const box = thumbBoxOf(item);
+  // The corners of the item it stands on (markSegmentCorners): rounded where the item touches a
+  // corner of the track, square elsewhere, so the fill follows the border with no clip.
+  const corners =
+    item.dataset.segmentCorners ??
+    item.querySelector<HTMLElement>("[data-segment-corners]")?.dataset
+      .segmentCorners;
+  if (corners) {
+    fill.dataset.segmentCorners = corners;
+  } else {
+    delete fill.dataset.segmentCorners;
+  }
   if (fill.dataset.moved !== "true" && from !== undefined) {
     setBox(fill, from);
     fill.dataset.shown = "true";

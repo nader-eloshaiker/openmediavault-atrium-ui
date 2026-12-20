@@ -22,6 +22,12 @@
       var(--ease-settle) var(--duration-slow) both;
   }
 
+  /* The seek as keys are typed (open-disk-picture.tsx): the same pivot. */
+  [data-slot="open-disk-picture"] [data-part="seek"] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
   [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="arm"] {
     animation-name: none;
   }

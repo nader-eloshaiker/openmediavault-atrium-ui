@@ -15,13 +15,17 @@
 // plays once, foundation 7.2). The motion is css-ui-style's `src/open-disk.css`, keyed on `data-slot`
 // and `data-part`; the park angle is geometry, set through React's `style` (the CSSOM, never markup,
 // UI-1). Under reduced motion the arm is on its track from the start.
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../../utils";
+import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
+import { reducedMotionAt } from "../motion/reduced-motion";
 import {
   ARM_LENGTH,
   ARM_PARK_DEG,
   ARM_REST_DEG,
+  armAngle,
   DISK_CASE,
+  HEAD_TRACK,
   headAt,
   matrixTransform,
   openDiskLayout,
@@ -84,11 +88,75 @@ const ARM_BODY = `M5 -5.6 L${String(HEAD - 14)} -2.4 Q${String(HEAD - 11)} 0 ${S
 const ARM_SLOT = `M15 -1.9 L${String(HEAD - 26)} -1 A1 1 0 0 1 ${String(HEAD - 26)} 1 L15 1.9 A1.9 1.9 0 0 1 15 -1.9 Z`;
 const SUSPENSION = `M${String(HEAD - 13)} -1.3 L${String(HEAD - 1.5)} -0.7 M${String(HEAD - 13)} 1.3 L${String(HEAD - 1.5)} 0.7`;
 
-type OpenDiskPictureProps = Omit<React.ComponentProps<"svg">, "children">;
+/**
+ * The tracks the head seeks to, one per keystroke, in turn: spread over the platter so each seek is a
+ * visible move, never two alike in a row. Radii in the platter's own units, inside its tracked band.
+ */
+const SEEK_TRACKS = [34, 23, 38, 27, 21, 36, 31, 25, 39] as const;
+
+/** The arm's turn from its rest track to the track for `seek` (0: the rest track). */
+function seekAngle(seek: number): number {
+  const track =
+    seek <= 0 ? HEAD_TRACK : SEEK_TRACKS[(seek - 1) % SEEK_TRACKS.length];
+  return armAngle(headAt(track ?? HEAD_TRACK)) - ARM_REST_DEG;
+}
+
+/**
+ * The disk's tracks carried out past its case across the page, on the platter's own plane (owner,
+ * 2026-12-20: the sign-in page "looks very barren, it needs some kind of background"). Each ring a
+ * little wider apart than the last; every fifth in the brand's line, the rest faint, fading outwards.
+ */
+const FIELD = Array.from({ length: 30 }, (_, k) => ({
+  r: PLATTER.r + 12 + 10 * k + 0.9 * k * k,
+  brand: k % 5 === 4,
+  opacity: Math.max(0.15, 0.9 - k * 0.028),
+}));
+
+type OpenDiskPictureProps = Omit<React.ComponentProps<"svg">, "children"> & {
+  /** The disk's tracks continued across what is behind the picture, as a backdrop. */
+  field?: boolean;
+  /**
+   * Counts the keys typed beside the picture: each new value moves the head to another track and
+   * settles it there, as a disk seeks when it writes; 0 brings it back to its rest track.
+   */
+  seek?: number;
+};
 
 /** The opened hard disk. Decorative; give it its column's width through `className`. */
-function OpenDiskPicture({ className, ...props }: OpenDiskPictureProps) {
+function OpenDiskPicture({
+  className,
+  field = false,
+  seek = 0,
+  ...props
+}: OpenDiskPictureProps) {
   const { width, height, wallEdges } = LAYOUT;
+  const seekRef = React.useRef<SVGGElement>(null);
+  const angleRef = React.useRef(0);
+
+  // A seek is an event: the head moves on the settle curve from where it is to its new track. Under
+  // reduced motion it does not move.
+  React.useEffect(() => {
+    const group = seekRef.current;
+    if (!group || reducedMotionAt(group)) {
+      return;
+    }
+    const from = angleRef.current;
+    const to = seekAngle(seek);
+    angleRef.current = to;
+    if (from === to) {
+      return;
+    }
+    animateElement(
+      group,
+      [{ rotate: `${from.toFixed(2)}deg` }, { rotate: `${to.toFixed(2)}deg` }],
+      {
+        duration: durationAt(group, "--duration-base"),
+        easing: curveAt(group, "--ease-settle"),
+        fill: "forwards",
+      },
+    );
+  }, [seek]);
+
   return (
     <svg
       aria-hidden="true"
@@ -98,9 +166,28 @@ function OpenDiskPicture({ className, ...props }: OpenDiskPictureProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.5}
-      className={cn("block h-auto w-full", className)}
+      className={cn(
+        "block h-auto w-full",
+        field && "overflow-visible",
+        className,
+      )}
       {...props}
     >
+      {field ? (
+        <g data-part="field" transform={PLAN}>
+          {FIELD.map((ring) => (
+            <circle
+              key={ring.r}
+              cx={PLATTER.cx}
+              cy={PLATTER.cy}
+              r={ring.r}
+              strokeWidth={1}
+              strokeOpacity={ring.brand ? ring.opacity * 0.5 : ring.opacity}
+              className={ring.brand ? "stroke-brand" : "stroke-art-faint"}
+            />
+          ))}
+        </g>
+      ) : null}
       {/* The wall: the case's outline again, lower, and the two lines where its sides turn away. */}
       <g transform={`translate(0 ${String(WALL_DEPTH)})`}>
         <g transform={PLAN}>
@@ -257,27 +344,33 @@ function OpenDiskPicture({ className, ...props }: OpenDiskPictureProps) {
               } as React.CSSProperties
             }
           >
-            <g transform={`rotate(${ARM_REST_DEG.toFixed(2)})`}>
-              <path d={COIL} className="fill-page stroke-brand" />
-              <path d={COIL_WINDOW} strokeWidth={1} className="stroke-brand" />
-              <path d={ARM_BODY} className="fill-page stroke-brand" />
-              <path d={ARM_SLOT} strokeWidth={1} className="stroke-brand" />
-              <path
-                d={SUSPENSION}
-                strokeWidth={1.25}
-                className="stroke-brand"
-              />
-              <rect
-                data-part="head"
-                x={HEAD - 2.5}
-                y={-2}
-                width={5}
-                height={4}
-                rx={1}
-                className="fill-brand stroke-brand"
-              />
-              <circle r={6.5} className="fill-page stroke-brand" />
-              <circle r={2.5} strokeWidth={1.25} className="stroke-brand" />
+            <g ref={seekRef} data-part="seek">
+              <g transform={`rotate(${ARM_REST_DEG.toFixed(2)})`}>
+                <path d={COIL} className="fill-page stroke-brand" />
+                <path
+                  d={COIL_WINDOW}
+                  strokeWidth={1}
+                  className="stroke-brand"
+                />
+                <path d={ARM_BODY} className="fill-page stroke-brand" />
+                <path d={ARM_SLOT} strokeWidth={1} className="stroke-brand" />
+                <path
+                  d={SUSPENSION}
+                  strokeWidth={1.25}
+                  className="stroke-brand"
+                />
+                <rect
+                  data-part="head"
+                  x={HEAD - 2.5}
+                  y={-2}
+                  width={5}
+                  height={4}
+                  rx={1}
+                  className="fill-brand stroke-brand"
+                />
+                <circle r={6.5} className="fill-page stroke-brand" />
+                <circle r={2.5} strokeWidth={1.25} className="stroke-brand" />
+              </g>
             </g>
           </g>
         </g>

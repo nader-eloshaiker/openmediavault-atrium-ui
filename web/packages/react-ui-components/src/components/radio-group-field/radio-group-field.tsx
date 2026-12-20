@@ -216,13 +216,13 @@ function RadioOption({
             {...(unavailable ? { "aria-disabled": true } : null)}
             className={cn(
               "relative inline-flex size-4.5 shrink-0 rounded-full border-[1.5px] border-input bg-surface outline-hidden",
-              "transition-[border-color] duration-fast ease-standard",
-              "data-checked:border-selected-mark",
+              "transition-[border-color,box-shadow] duration-fast ease-standard",
+              "data-checked:border-selected-mark data-checked:shadow-selected-mark",
               // Unavailable: a dashed outline, as an unavailable card's, still seen on any ground.
-              "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-subtle-foreground data-disabled:bg-transparent",
+              "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-subtle-foreground data-disabled:bg-transparent data-disabled:shadow-none",
               "data-readonly:cursor-default",
               unavailable &&
-                "cursor-not-allowed border-dashed border-subtle-foreground bg-transparent data-checked:border-subtle-foreground data-readonly:cursor-not-allowed",
+                "cursor-not-allowed border-dashed border-subtle-foreground bg-transparent data-checked:border-subtle-foreground data-checked:shadow-none data-readonly:cursor-not-allowed",
             )}
           >
             <Radio.Indicator

@@ -329,9 +329,9 @@ function ChoiceCard({
         aria-describedby={describedBy}
         className={cn(
           "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-input bg-surface text-selected-mark-foreground outline-hidden",
-          "transition-[background-color,border-color] duration-fast ease-standard",
-          "data-checked:border-selected-mark data-checked:bg-selected-mark",
-          "data-disabled:border-dashed data-disabled:bg-transparent",
+          "transition-[background-color,border-color,box-shadow] duration-fast ease-standard",
+          "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
+          "data-disabled:border-dashed data-disabled:bg-transparent data-disabled:shadow-none",
         )}
       >
         <Checkbox.Indicator
@@ -371,9 +371,9 @@ function ChoiceCard({
         aria-describedby={describedBy}
         className={cn(
           "relative inline-flex size-4.5 shrink-0 rounded-full border-[1.5px] border-input bg-surface outline-hidden",
-          "transition-[border-color] duration-fast ease-standard",
-          "data-checked:border-selected-mark",
-          "data-disabled:border-dashed data-disabled:bg-transparent",
+          "transition-[border-color,box-shadow] duration-fast ease-standard",
+          "data-checked:border-selected-mark data-checked:shadow-selected-mark",
+          "data-disabled:border-dashed data-disabled:bg-transparent data-disabled:shadow-none",
         )}
       >
         <Radio.Indicator

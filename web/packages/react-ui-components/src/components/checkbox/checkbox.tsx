@@ -9,7 +9,7 @@ import { cn } from "../../utils";
 // ink, a step under the control edge, so the box is still seen (with no edge it vanished on a card).
 // A ticked one keeps its mark, in the same ink.
 const unavailableClass =
-  "cursor-not-allowed border-subtle-foreground bg-muted text-subtle-foreground data-checked:border-subtle-foreground data-checked:bg-muted data-indeterminate:border-subtle-foreground data-indeterminate:bg-muted";
+  "cursor-not-allowed border-subtle-foreground bg-muted text-subtle-foreground data-checked:border-subtle-foreground data-checked:bg-muted data-indeterminate:border-subtle-foreground data-indeterminate:bg-muted shadow-none data-checked:shadow-none data-indeterminate:shadow-none";
 
 type CheckboxProps = React.ComponentProps<typeof BaseCheckbox.Root> & {
   /**
@@ -44,11 +44,11 @@ function Checkbox({
       {...(unavailable ? { "aria-disabled": true } : null)}
       className={cn(
         "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm border border-input bg-surface text-selected-mark-foreground",
-        "transition-[background-color,border-color] duration-fast ease-standard",
+        "transition-[background-color,border-color,box-shadow] duration-fast ease-standard",
         // The box is 16px; the press target is 24px (WCAG 2.5.8) through an empty pseudo-element.
         "after:absolute after:-inset-1 after:content-['']",
-        "data-checked:border-selected-mark data-checked:bg-selected-mark data-indeterminate:border-selected-mark data-indeterminate:bg-selected-mark",
-        "data-disabled:cursor-not-allowed data-disabled:border-subtle-foreground data-disabled:bg-muted data-disabled:text-subtle-foreground",
+        "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark data-indeterminate:border-selected-mark data-indeterminate:bg-selected-mark data-indeterminate:shadow-selected-mark",
+        "data-disabled:cursor-not-allowed data-disabled:border-subtle-foreground data-disabled:bg-muted data-disabled:text-subtle-foreground data-disabled:shadow-none",
         unavailable && unavailableClass,
         className,
       )}

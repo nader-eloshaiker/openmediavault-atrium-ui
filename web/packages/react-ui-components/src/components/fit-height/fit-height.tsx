@@ -40,7 +40,8 @@ type FitHeightProps = React.ComponentProps<"div"> & {
  * as a whole. Nothing moves on the first render: content is there when the page is (style guide 10).
  *
  * The height glides on `--duration-slow` and the soft spring, through the Web Animations API, so no
- * style is written into markup (UI-1). The region clips only while it glides; at rest it does not, so
+ * style is written into markup (UI-1). The region clips only while it glides, and then with room for a
+ * glow past its edge; at rest it does not clip at all, so
  * the focus ring of a control inside is drawn whole, as on a button. A new width (the window, the
  * column) is followed at once. Reduced motion: the height is taken at once, and what appears fades
  * on `--duration-fast`, which is 0 under the system setting (7.1 rule 5).
@@ -174,7 +175,12 @@ function FitHeight({
       ref={setOuterRef}
       // Fixed, since a region outside looks for it to know that this one glides.
       data-slot="fit-height"
-      className={cn("min-w-0 data-fitting:overflow-hidden", className)}
+      // While it glides it clips, with 20px of room past its edge: a chosen selector's glow and a
+      // focus ring inside are drawn whole as the height moves, not cut and then shown again.
+      className={cn(
+        "min-w-0 data-fitting:overflow-clip data-fitting:[overflow-clip-margin:1.25rem]",
+        className,
+      )}
     >
       {/* `flow-root` keeps a child's margins inside the box, so what is measured is what is shown. */}
       <div
