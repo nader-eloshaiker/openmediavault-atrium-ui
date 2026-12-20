@@ -14,6 +14,7 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
+  FitHeight,
   Icon,
   InlineAlert,
   PageSection,
@@ -256,64 +257,69 @@ function PowerForm({
         </InlineAlert>
       ) : null}
 
-      <div className="flex max-w-sm flex-col gap-1">
-        <Select
-          items={spinDownItems}
-          value={String(values.spindowntime)}
-          readOnly={saving}
-          onValueChange={(value) => edit({ spindowntime: Number(value) })}
-        >
-          <SelectLabel>{t("disk.power.spindown")}</SelectLabel>
-          <SelectTrigger
-            ref={firstRef}
-            aria-describedby={spindownHintId}
-            width={selectWidthFor(spinDownItems.map((item) => item.label))}
-          />
-          <SelectContent>
-            <SelectItem value="0">{t("disk.power.never")}</SelectItem>
-            <SelectGroup>
-              <SelectGroupLabel>
-                {t("disk.power.groupMinutes")}
-              </SelectGroupLabel>
-              {SPINDOWN_MINUTES.map((value) => (
-                <SelectItem key={value} value={String(value)}>
-                  {label(spinDownItems, value)}
+      {/* The note that monitoring keeps the disk awake comes with the spin-down time it is about. */}
+      <FitHeight contentClassName="flex flex-col gap-5">
+        <div className="flex max-w-sm flex-col gap-1">
+          <Select
+            items={spinDownItems}
+            value={String(values.spindowntime)}
+            readOnly={saving}
+            onValueChange={(value) => edit({ spindowntime: Number(value) })}
+          >
+            <SelectLabel>{t("disk.power.spindown")}</SelectLabel>
+            <SelectTrigger
+              ref={firstRef}
+              aria-describedby={spindownHintId}
+              width={selectWidthFor(spinDownItems.map((item) => item.label))}
+            />
+            <SelectContent>
+              <SelectItem value="0">{t("disk.power.never")}</SelectItem>
+              <SelectGroup>
+                <SelectGroupLabel>
+                  {t("disk.power.groupMinutes")}
+                </SelectGroupLabel>
+                {SPINDOWN_MINUTES.map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {label(spinDownItems, value)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+              <SelectGroup>
+                <SelectGroupLabel>
+                  {t("disk.power.groupHours")}
+                </SelectGroupLabel>
+                {SPINDOWN_HOURS.map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {label(spinDownItems, value)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+              {extraSpinDown.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
                 </SelectItem>
               ))}
-            </SelectGroup>
-            <SelectGroup>
-              <SelectGroupLabel>{t("disk.power.groupHours")}</SelectGroupLabel>
-              {SPINDOWN_HOURS.map((value) => (
-                <SelectItem key={value} value={String(value)}>
-                  {label(spinDownItems, value)}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-            {extraSpinDown.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p id={spindownHintId} className="text-sm text-muted-foreground">
-          {t("disk.power.spindownHint")}
-        </p>
-      </div>
-      {keepsAwake ? (
-        <InlineAlert tone="neutral" role="note">
-          <p>
-            {t("disk.power.monitorWakes", {
-              interval: format.interval(settings.data?.interval ?? 0),
-            })}
+            </SelectContent>
+          </Select>
+          <p id={spindownHintId} className="text-sm text-muted-foreground">
+            {t("disk.power.spindownHint")}
           </p>
-          <p>
-            <Link to="/storage/smart/settings" className={routerLinkClass}>
-              {t("disk.monitoring.settingsLink")}
-            </Link>
-          </p>
-        </InlineAlert>
-      ) : null}
+        </div>
+        {keepsAwake ? (
+          <InlineAlert tone="neutral" role="note">
+            <p>
+              {t("disk.power.monitorWakes", {
+                interval: format.interval(settings.data?.interval ?? 0),
+              })}
+            </p>
+            <p>
+              <Link to="/storage/smart/settings" className={routerLinkClass}>
+                {t("disk.monitoring.settingsLink")}
+              </Link>
+            </p>
+          </InlineAlert>
+        ) : null}
+      </FitHeight>
 
       <div className="flex max-w-sm flex-col gap-1">
         <Select

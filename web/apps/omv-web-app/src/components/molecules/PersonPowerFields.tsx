@@ -16,6 +16,7 @@ import {
   ChoiceCard,
   ChoiceCards,
   ExternalLink,
+  FitHeight,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -95,7 +96,7 @@ export function RoleCards({
           ? t("personCan.optionFailed")
           : undefined;
   return (
-    <div className="flex flex-col gap-pair">
+    <FitHeight contentClassName="flex flex-col gap-pair">
       <ChoiceCards<Role>
         aria-label={t("personPage.jump.powers", { name: shown })}
         value={self === "self" || admin ? "admin" : "user"}
@@ -131,7 +132,7 @@ export function RoleCards({
         />
       </ChoiceCards>
       <CheckFailed check={adminGroup} />
-    </div>
+    </FitHeight>
   );
 }
 

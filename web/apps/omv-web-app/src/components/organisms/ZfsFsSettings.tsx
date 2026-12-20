@@ -11,6 +11,7 @@ import {
   Button,
   ChoiceCard,
   ChoiceCards,
+  FitHeight,
   InlineAlert,
   PageSection,
   ServerMessage,
@@ -187,7 +188,10 @@ export function ZfsFsSettings({
       {readOnly ? (
         <p className="max-w-prose">{t("zfsFsSettings.readOnly")}</p>
       ) : null}
-      <div className="flex max-w-2xl flex-col gap-pair">
+      <FitHeight
+        className="max-w-2xl"
+        contentClassName="flex flex-col gap-pair"
+      >
         <h3 id={limitId} className="font-semibold text-foreground">
           {t("zfs.pages.settings.limit")}
         </h3>
@@ -245,7 +249,7 @@ export function ZfsFsSettings({
         <p className="max-w-prose text-sm text-muted-foreground">
           {t("zfsFsSettings.limitHint")}
         </p>
-      </div>
+      </FitHeight>
       <div className="flex max-w-2xl flex-col gap-pair">
         <h3 id={compressionId} className="font-semibold text-foreground">
           {t("zfs.pages.settings.compression")}

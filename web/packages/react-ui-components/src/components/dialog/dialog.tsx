@@ -3,6 +3,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type * as React from "react";
 import { cn } from "../../utils";
 import { buttonRowClass } from "../button/button-class";
+import { FitHeight } from "../fit-height/fit-height";
 import {
   backdropClass,
   dialogFooterClass,
@@ -43,7 +44,15 @@ function DialogContent({
           keepTabInside(event);
         }}
       >
-        {children}
+        {/* When a choice in the body shows, hides or swaps a part, the dialog's height glides and
+            the part fades in. The surface's gap (its own or the caller's) passes through. The title
+            and the buttons still stick: their scroller is the surface. */}
+        <FitHeight
+          className="[gap:inherit]"
+          contentClassName="flex flex-col [gap:inherit]"
+        >
+          {children}
+        </FitHeight>
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   );

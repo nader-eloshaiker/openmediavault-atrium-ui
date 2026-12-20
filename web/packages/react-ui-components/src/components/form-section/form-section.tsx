@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { FitHeight } from "../fit-height/fit-height";
 
 interface FormSectionProps extends Omit<
   React.ComponentProps<"section">,
@@ -48,7 +49,10 @@ function FormSection({
         </Heading>
         {help}
       </div>
-      <div className="flex flex-col gap-4 compact:gap-3">{children}</div>
+      {/* What an answer shows or swaps under it: the height glides and what appears fades in. */}
+      <FitHeight contentClassName="flex flex-col gap-4 compact:gap-3">
+        {children}
+      </FitHeight>
     </section>
   );
 }

@@ -30,6 +30,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  FitHeight,
   Identifier,
   NumberField,
   SecretField,
@@ -92,7 +93,7 @@ export function JobSideQuestion({
   const { t } = useTranslation();
   const otherRemote = other.kind === "remote";
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <FitHeight contentClassName="flex flex-col gap-4">
       <ChoiceCards<"folder" | "remote">
         {...(labelledBy === undefined
           ? { "aria-label": t(`addJob.${which}`) }
@@ -161,7 +162,7 @@ export function JobSideQuestion({
           onChange={(remote) => onChange({ kind: "remote", remote })}
         />
       )}
-    </div>
+    </FitHeight>
   );
 }
 
@@ -384,7 +385,7 @@ function RemoteFields({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <FitHeight contentClassName="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <p id={`${id}-how`} className="font-medium text-foreground">
           {t("addJob.how")}
@@ -542,7 +543,7 @@ function RemoteFields({
           )}
         </>
       )}
-    </div>
+    </FitHeight>
   );
 }
 

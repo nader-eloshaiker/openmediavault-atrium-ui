@@ -22,6 +22,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
   FlowPicture,
   Icon,
   Page,
@@ -426,7 +427,7 @@ function TimeForm({
       }}
     >
       <LeaveGuard when={count > 0} />
-      <div className={SETTING_FORM}>
+      <FitHeight contentClassName={SETTING_FORM}>
         <ServiceSettingRow
           label={t("system.time.zone")}
           about={t("system.time.zoneAbout")}
@@ -540,7 +541,7 @@ function TimeForm({
             </ServiceSettingRow>
           </>
         ) : null}
-      </div>
+      </FitHeight>
       <ServiceSaveBar
         count={count}
         words={words}

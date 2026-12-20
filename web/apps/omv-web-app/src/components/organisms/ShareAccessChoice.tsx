@@ -17,6 +17,7 @@ import {
   Button,
   ChoiceCard,
   ChoiceCards,
+  FitHeight,
   PeoplePicker,
   type PeoplePickerRow,
 } from "@atrium-ui/react-ui-components";
@@ -159,7 +160,7 @@ export function ShareAccessChoice({
   const stale = model.stale;
 
   return (
-    <div className="flex min-w-0 flex-col gap-group">
+    <FitHeight contentClassName="flex flex-col gap-group">
       {noPeople ? null : (
         <div ref={cardsRef}>
           <ChoiceCards<WhoPreset>
@@ -301,6 +302,6 @@ export function ShareAccessChoice({
           <UsersDeletedNote entries={stale} />
         </p>
       ) : null}
-    </div>
+    </FitHeight>
   );
 }

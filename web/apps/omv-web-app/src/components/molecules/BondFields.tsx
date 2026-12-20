@@ -10,6 +10,7 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  FitHeight,
   InlineAlert,
   IsolatedIdentifier,
   Select,
@@ -100,7 +101,7 @@ export function BondFields({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <FitHeight contentClassName="flex flex-col gap-6">
       <div data-field="slaves" className="flex flex-col gap-2">
         <MemberCards
           label={t("bond.ports")}
@@ -239,6 +240,6 @@ export function BondFields({
           />
         </p>
       ) : null}
-    </div>
+    </FitHeight>
   );
 }

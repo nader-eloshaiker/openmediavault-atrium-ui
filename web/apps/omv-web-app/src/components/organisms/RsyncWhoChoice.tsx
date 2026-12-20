@@ -18,6 +18,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
 } from "@atrium-ui/react-ui-components";
 import { CircleAlert } from "lucide-react";
 import { useId, type ReactNode } from "react";
@@ -73,7 +74,7 @@ export function RsyncWhoChoice({
       .join(" ") || undefined;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <FitHeight contentClassName="flex flex-col gap-2">
       <p className="inline-flex items-center gap-1 font-semibold text-foreground">
         <span id={headId}>{t("module.who")}</span>
         <Explain nameId={headId}>{t("module.whoAbout")}</Explain>
@@ -151,6 +152,6 @@ export function RsyncWhoChoice({
           {fieldError ? <FieldError>{fieldError}</FieldError> : null}
         </Field>
       ) : null}
-    </div>
+    </FitHeight>
   );
 }

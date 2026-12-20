@@ -13,7 +13,12 @@
 //
 // SETTING_COLUMNS is exported for a form's other parts (the schedule grids of a scheduled task) to
 // stand on the same edge.
-import { cn, Explain, ExplainText } from "@atrium-ui/react-ui-components";
+import {
+  cn,
+  Explain,
+  ExplainText,
+  FitHeight,
+} from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
 
@@ -28,6 +33,11 @@ export const SETTING_COLUMNS =
  */
 export const SETTING_ROW =
   "flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5 border-t border-border py-3.5 first:border-t-0 first:pt-0 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:justify-normal";
+/** A SETTING_ROW in two parts, for a row whose height glides: its frame (the rule, the padding)... */
+const ROW_FRAME = "border-t border-border py-3.5 first:border-t-0 first:pt-0";
+/** ...and the layout of what is in it. */
+const ROW_LAYOUT =
+  "flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:justify-normal";
 /** The label's box in a SETTING_ROW. */
 export const SETTING_LABEL = "min-w-0 flex-[1_1_16rem]";
 /**
@@ -90,8 +100,9 @@ export function ServiceSettingRow({
       </span>
     </span>
   );
+  // The warning comes and goes with the setting: the row's height glides and the warning fades in.
   return (
-    <div className={SETTING_ROW}>
+    <FitHeight className={ROW_FRAME} contentClassName={ROW_LAYOUT}>
       <div className={`${SETTING_LABEL} flex flex-col gap-line`}>
         {name}
         {about === undefined ? null : <ExplainText>{about}</ExplainText>}
@@ -107,6 +118,6 @@ export function ServiceSettingRow({
           <ServiceWarnLine>{warning}</ServiceWarnLine>
         </div>
       )}
-    </div>
+    </FitHeight>
   );
 }

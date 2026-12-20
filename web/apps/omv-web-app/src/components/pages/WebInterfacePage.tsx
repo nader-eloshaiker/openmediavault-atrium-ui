@@ -29,6 +29,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
   FlowPicture,
   Icon,
   NowAfterTable,
@@ -599,7 +600,7 @@ function WebForm({
         }}
       >
         <LeaveGuard when={count > 0 && !busy} />
-        <div className={SETTING_FORM}>
+        <FitHeight contentClassName={SETTING_FORM}>
           <ServiceSettingRow
             label={t("system.web.port")}
             about={t("system.web.portAbout")}
@@ -795,7 +796,7 @@ function WebForm({
               </SelectContent>
             </Select>
           </ServiceSettingRow>
-        </div>
+        </FitHeight>
         <ServiceSaveBar
           count={count}
           words={words}

@@ -5,7 +5,7 @@
 // and a switch with its word ("On", "Off"), so the state is never colour or position alone. The whole row is the switch's label; what a way needs
 // when it is on (NFS's "Which computers?") follows its row. The row opens nothing, so it has no
 // hover fill (owner, 2026-12-07: a row either opens as a whole or has no hover).
-import { Icon, Switch } from "@atrium-ui/react-ui-components";
+import { FitHeight, Icon, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 
 export interface ShareWay {
@@ -76,11 +76,14 @@ function WayRow({
           </span>
         </span>
       </label>
-      {way.after ? (
-        <div className="flex min-w-0 flex-col gap-group pb-4 ps-12.5 pe-2.5 max-sm:ps-2.5">
-          {way.after}
-        </div>
-      ) : null}
+      {/* What the way asks once it is on opens under it. */}
+      <FitHeight>
+        {way.after ? (
+          <div className="flex min-w-0 flex-col gap-group pb-4 ps-12.5 pe-2.5 max-sm:ps-2.5">
+            {way.after}
+          </div>
+        ) : null}
+      </FitHeight>
     </li>
   );
 }

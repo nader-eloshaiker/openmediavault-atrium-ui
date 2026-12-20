@@ -48,6 +48,7 @@ export {
 export * from "./components/field/field";
 export * from "./components/firewall-lanes/firewall-lanes";
 export * from "./components/firewall-rule-list/firewall-rule-list";
+export * from "./components/fit-height/fit-height";
 export {
   flyPendingMark,
   popElement,

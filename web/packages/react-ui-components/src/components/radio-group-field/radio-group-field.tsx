@@ -5,6 +5,7 @@ import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { OptionGroup, type OptionGroupProps } from "../field/option-group";
+import { FitHeight } from "../fit-height/fit-height";
 
 // Set by a group that is unavailable but stays focusable, so each option takes the disabled look.
 const UnavailableContext = React.createContext(false);
@@ -251,11 +252,14 @@ function RadioOption({
           ) : null}
         </span>
       </label>
-      {children ? (
-        <div data-slot="radio-option-content" className="mt-3 ps-7.5">
-          {children}
-        </div>
-      ) : null}
+      {/* What the option shows when chosen opens in height and fades in. */}
+      <FitHeight>
+        {children ? (
+          <div data-slot="radio-option-content" className="mt-3 ps-7.5">
+            {children}
+          </div>
+        ) : null}
+      </FitHeight>
     </div>
   );
 }

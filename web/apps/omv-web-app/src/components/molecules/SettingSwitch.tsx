@@ -5,7 +5,7 @@
 // The switch is named by the label and described by the line and the warning, so a screen reader hears
 // the consequence when it reaches the switch. A switch that cannot be used now stays focusable with its
 // reason as its line (`unavailable`). Changing it changes the page's draft; the save bar saves it.
-import { cn, Switch } from "@atrium-ui/react-ui-components";
+import { cn, FitHeight, Switch } from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useId, type ReactNode, type Ref } from "react";
 
@@ -53,7 +53,10 @@ export function SettingSwitch({
         className,
       )}
     >
-      <div className="flex min-w-0 max-w-prose flex-col gap-0.5">
+      <FitHeight
+        className="max-w-prose"
+        contentClassName="flex flex-col gap-0.5"
+      >
         <label htmlFor={id} className="font-medium text-foreground">
           {label}
         </label>
@@ -75,7 +78,7 @@ export function SettingSwitch({
           </p>
         ) : null}
         {children}
-      </div>
+      </FitHeight>
       <Switch
         id={id}
         ref={switchRef}
