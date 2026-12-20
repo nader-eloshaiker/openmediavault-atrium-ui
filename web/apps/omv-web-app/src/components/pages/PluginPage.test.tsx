@@ -1,0 +1,379 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Plugin pages (decision D14; plugin contracts, section 8) through the whole app on the mock: the
+// Add-ons list, each kind of page the one renderer draws (navigation, table, form, text, tabs), the
+// two kinds of confirmation, a background task, and the addresses that select nothing. The plugin
+// index and the FTP, USB backup and ClamAV backends are the mock's (pluginScenarios.ts).
+import type {
+  PluginIndex,
+  PluginIndexPage,
+} from "@atrium-ui/react-api-omv/generated";
+import {
+  forgetPluginIndex,
+  PLUGIN_INDEX_PATH,
+} from "@atrium-ui/react-api-omv/mocks";
+import { screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { NEW_OBJECT_UUID, PLUGIN_INDEX } from "../../mocks/pluginScenarios.ts";
+import { answerPlugins } from "../../test/plugins.ts";
+import { renderApp } from "../../test/renderApp.tsx";
+import { callNames, pluginLayer, seenCalls } from "../../test/server.ts";
+
+const LONG = { timeout: 8000 };
+const SHARE_A = "6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61";
+
+async function open(path: string) {
+  const view = await renderApp({ scenario: "admin", signedIn: true, path });
+  const state = answerPlugins({ session: view.mock });
+  return { ...view, state };
+}
+
+const writes = () =>
+  callNames().filter((c) =>
+    /^(FTP|UsbBackup|ClamAV)\.(set|delete|execute)/u.test(c),
+  );
+
+/** The parameters of the last call of `call` the server saw. */
+function lastParams(call: string): unknown {
+  return seenCalls.filter((c) => c.call === call).at(-1)?.params;
+}
+
+describe("Add-ons", () => {
+  it("opens the plugins with page setup here and the others in the classic interface", async () => {
+    await open("/add-ons");
+    const list = await screen.findByRole(
+      "list",
+      { name: "Installed plugins" },
+      LONG,
+    );
+    const ftp = await within(list).findByRole("link", { name: "FTP" }, LONG);
+    expect(ftp).toHaveAttribute("href", "/ui/add-ons/ftp/home");
+    const ftpRow = ftp.closest("li") as HTMLElement;
+    expect(ftpRow).toHaveTextContent(
+      "Built from this plugin's own settings pages.",
+    );
+    expect(ftpRow).toHaveTextContent("Opens here");
+    const nut = within(list).getByText("nut").closest("li") as HTMLElement;
+    expect(
+      within(nut).getByRole("link", { name: /Open in the classic interface/u }),
+    ).toHaveAttribute("href", "/");
+    expect(writes()).toEqual([]);
+  });
+
+  it("lists the plugin pages in their menu group", async () => {
+    await open("/add-ons/ftp/home");
+    await screen.findByRole("heading", { level: 1, name: "FTP" }, LONG);
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    // The page is in Services: its index is open, with the plugin pages after its own.
+    expect(
+      within(nav).getByRole("button", { name: "Services" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      await within(nav).findByRole("link", { name: "USB Backup" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/usbbackup/home");
+    expect(within(nav).getByRole("link", { name: "FTP" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});
+
+describe("a plugin's pages", () => {
+  it("shows the plugin's home with where each page stands, and writes nothing", async () => {
+    await open("/add-ons/ftp/home");
+    await screen.findByRole("heading", { level: 1, name: "FTP" }, LONG);
+    const pages = screen.getByRole("list", { name: "Pages of FTP" });
+    const settings = within(pages).getByRole("link", { name: "Settings" });
+    expect(settings).toHaveAttribute("href", "/ui/add-ons/ftp/settings");
+    await waitFor(() => expect(settings.closest("li")).toHaveTextContent("On"));
+    const bans = within(pages).getByRole("link", { name: "Ban Rules" });
+    await waitFor(() =>
+      expect(bans.closest("li")).toHaveTextContent("2 entries"),
+    );
+    expect(
+      screen.getByText("Built from this plugin's own settings pages."),
+    ).toBeVisible();
+    // FTP's other place in the menu: its status under Diagnostics.
+    expect(
+      within(screen.getByRole("list", { name: "Also in the menu" })).getByRole(
+        "link",
+        {
+          name: "FTP",
+        },
+      ),
+    ).toHaveAttribute("href", "/ui/add-ons/ftp/diagnostics-services-ftp");
+    expect(writes()).toEqual([]);
+  });
+
+  it("lists a table's rows, each opening its edit page", async () => {
+    await open("/add-ons/ftp/shares");
+    const list = await screen.findByRole("list", { name: "Shares" }, LONG);
+    const row = await within(list).findByRole(
+      "link",
+      { name: "a4share" },
+      LONG,
+    );
+    expect(row).toHaveAttribute(
+      "href",
+      `/ui/add-ons/ftp/shares-edit/${SHARE_A}`,
+    );
+    const item = row.closest("li") as HTMLElement;
+    expect(item).toHaveTextContent("office");
+    expect(item).toHaveTextContent("On");
+    expect(screen.getByRole("link", { name: "Add" })).toHaveAttribute(
+      "href",
+      "/ui/add-ons/ftp/shares-create",
+    );
+  });
+
+  it("asks plainly before deleting settings, naming the row and what is lost", async () => {
+    const { user, state } = await open("/add-ons/ftp/ban-rules");
+    await screen.findByRole("list", { name: "Ban Rules" }, LONG);
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: "Delete MaxLoginAttempts" },
+        LONG,
+      ),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(
+      "Delete the Ban Rules entry MaxLoginAttempts?",
+    );
+    expect(dialog).toHaveTextContent("Only its settings are removed.");
+    expect(within(dialog).queryByRole("textbox")).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(state.ftp.banRules).toHaveLength(1));
+    expect(lastParams("FTP.deleteModBanRule")).toEqual({
+      uuid: "8a2b4c6d-3e5f-4a7b-8c9d-0e1f2a3b4c71",
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Delete MaxLoginAttempts" }),
+      ).toBeNull(),
+    );
+  });
+
+  it("asks for the row's name before a delete that may erase data", async () => {
+    const { user, state } = await open("/add-ons/usbbackup/home");
+    await screen.findByRole("list", { name: "USB Backup" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Photos" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Delete the USB Backup entry Photos?");
+    expect(dialog).toHaveTextContent(
+      "This may erase data that cannot be recovered.",
+    );
+    const confirm = within(dialog).getByRole("button", { name: "Delete" });
+    expect(confirm).toHaveAttribute("aria-disabled", "true");
+    await user.type(within(dialog).getByRole("textbox"), "Photos");
+    expect(confirm).not.toHaveAttribute("aria-disabled", "true");
+    await user.click(confirm);
+    await waitFor(() => expect(state.usbBackup.jobs).toHaveLength(1));
+    expect(callNames()).toContain("UsbBackup.delete");
+  });
+
+  it("starts a plugin's background task after its typed confirmation and shows its output", async () => {
+    const { user } = await open("/add-ons/usbbackup/home");
+    await screen.findByRole("list", { name: "USB Backup" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: "Run: Photos" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Run the USB Backup entry Photos?");
+    expect(callNames()).not.toContain("UsbBackup.execute");
+    await user.type(within(dialog).getByRole("textbox"), "Photos");
+    await user.click(within(dialog).getByRole("button", { name: "Run" }));
+    await waitFor(() => expect(callNames()).toContain("UsbBackup.execute"));
+    expect(
+      await screen.findByRole("dialog", { name: /Run backup job/u }, LONG),
+    ).toBeVisible();
+  });
+
+  it("adds a share from the plugin's form, refusing it without a shared folder", async () => {
+    const { user, state } = await open("/add-ons/ftp/shares-create");
+    await screen.findByRole("form", { name: "Create settings" }, LONG);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText("Fix this before saving:")).toBeVisible();
+    expect(writes()).toEqual([]);
+    await user.click(
+      await screen.findByRole("combobox", { name: "Shared folder" }, LONG),
+    );
+    await user.click(await screen.findByRole("option", { name: "a4share" }));
+    await user.type(screen.getByRole("textbox", { name: "Tags" }), "guests");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(state.ftp.shares).toHaveLength(3));
+    expect(lastParams("FTP.setShare")).toMatchObject({
+      uuid: NEW_OBJECT_UUID,
+      enable: true,
+      comment: "guests",
+      extraoptions: "",
+    });
+    // Back to the list, where the change is pending.
+    expect(
+      await screen.findByRole("list", { name: "Shares" }, LONG),
+    ).toBeVisible();
+  });
+
+  it("saves a settings form, sending numbers as numbers", async () => {
+    const { user, state } = await open("/add-ons/ftp/settings");
+    const port = await screen.findByRole("textbox", { name: "Port" }, LONG);
+    expect(port).toHaveValue("21");
+    await user.clear(port);
+    await user.type(port, "2121");
+    expect(await screen.findByText("Port changed.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() => expect(state.ftp.settings.port).toBe(2121));
+    expect(lastParams("FTP.setSettings")).toMatchObject({
+      port: 2121,
+      enable: true,
+    });
+  });
+
+  it("refuses a value out of range before anything is sent", async () => {
+    const { user } = await open("/add-ons/ftp/settings");
+    const port = await screen.findByRole("textbox", { name: "Port" }, LONG);
+    await user.clear(port);
+    await user.type(port, "70000");
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    expect(
+      await screen.findAllByText(/Enter 65535 or less\./u),
+    ).not.toHaveLength(0);
+    expect(writes()).toEqual([]);
+  });
+
+  it("shows a text page as text", async () => {
+    await open("/add-ons/ftp/diagnostics-services-ftp");
+    const output = await screen.findByLabelText("FTP output", {}, LONG);
+    expect(output.textContent).not.toBe("");
+    expect(screen.getByRole("button", { name: "Read again" })).toBeVisible();
+  });
+
+  it.each([
+    "/add-ons/ftp/nope",
+    "/add-ons/nope/home",
+    "/add-ons/ftp/shares-edit/not-a-uuid",
+    "/add-ons/ftp/shares/extra",
+    "/add-ons/clamav/scans",
+  ])("says %s is not a page and calls nothing of the plugin", async (path) => {
+    await open(path);
+    expect(
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "No such plugin page" },
+        LONG,
+      ),
+    ).toBeVisible();
+    expect(
+      callNames().filter((c) => /^(FTP|UsbBackup|ClamAV)\./u.test(c)),
+    ).toEqual([]);
+  });
+
+  it("shows no plugin page when the NAS has no plugin index", async () => {
+    await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: "/add-ons/ftp/home",
+    });
+    expect(
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "No such plugin page" },
+        LONG,
+      ),
+    ).toBeVisible();
+  });
+
+  it("draws a page of tabs, each part with the same renderer", async () => {
+    const ftp = PLUGIN_INDEX.plugins.find((p) => p.id === "ftp");
+    const settings = ftp?.pages.find((p) => p.slug === "settings");
+    const shares = ftp?.pages.find((p) => p.slug === "shares");
+    if (ftp === undefined || settings === undefined || shares === undefined) {
+      throw new Error("the mock index lost FTP");
+    }
+    const tabs: PluginIndexPage = {
+      ...settings,
+      slug: "overview",
+      kind: "tabs",
+      param: null,
+      config: {
+        tabs: [
+          { label: "General", kind: "form", config: settings.config as never },
+          { label: "Shares", kind: "table", config: shares.config as never },
+        ],
+      },
+    };
+    const index: PluginIndex = {
+      ...PLUGIN_INDEX,
+      plugins: PLUGIN_INDEX.plugins.map((p) =>
+        p.id === "ftp" ? { ...p, pages: [...p.pages, tabs] } : p,
+      ),
+    };
+    // This index in front of the mock's, before the app reads it.
+    answerPlugins();
+    forgetPluginIndex();
+    pluginLayer.unshift(
+      http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
+    );
+    const { user } = await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: "/add-ons/ftp/overview",
+    });
+    expect(
+      await screen.findByRole("textbox", { name: "Port" }, LONG),
+    ).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "Shares" }));
+    expect(
+      await screen.findByRole("link", { name: "a4share" }, LONG),
+    ).toBeVisible();
+  });
+
+  it("masks a secret field and never fills it from the reply", async () => {
+    const ftp = PLUGIN_INDEX.plugins.find((p) => p.id === "ftp");
+    const settings = ftp?.pages.find((p) => p.slug === "settings");
+    if (ftp === undefined || settings === undefined) {
+      throw new Error("the mock index lost FTP");
+    }
+    const secretPage: PluginIndexPage = {
+      ...settings,
+      slug: "secret",
+      config: {
+        ...(settings.config as object),
+        fields: [
+          {
+            type: "passwordInput",
+            name: "masqueradeaddress",
+            label: "Shared secret",
+            secret: true,
+          },
+        ],
+      } as PluginIndexPage["config"],
+    };
+    const index: PluginIndex = {
+      ...PLUGIN_INDEX,
+      plugins: PLUGIN_INDEX.plugins.map((p) =>
+        p.id === "ftp" ? { ...p, pages: [...p.pages, secretPage] } : p,
+      ),
+    };
+    const state = answerPlugins();
+    state.ftp.settings.masqueradeaddress = "stored-secret";
+    forgetPluginIndex();
+    pluginLayer.unshift(
+      http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
+    );
+    await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: "/add-ons/ftp/secret",
+    });
+    const field = await screen.findByLabelText("Shared secret", {}, LONG);
+    expect(field).toHaveAttribute("type", "password");
+    expect(field).toHaveValue("");
+    expect(document.body.textContent).not.toContain("stored-secret");
+    expect(
+      screen.getByText("Leave it empty to keep the stored value."),
+    ).toBeVisible();
+  });
+});

@@ -52,7 +52,11 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   about: { path: "/ui/about" },
   "account/password": { path: "/ui/account/password" },
   "account/settings": { path: "/ui/account/settings" },
-  "add-ons": { path: "/ui/add-ons" },
+  "add-ons/$plugin/$page/$item": {
+    path: "/ui/add-ons/ftp/shares-edit/6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61",
+  },
+  "add-ons/$plugin/$page/index": { path: "/ui/add-ons/ftp/shares" },
+  "add-ons/index": { path: "/ui/add-ons" },
   "diagnostics/processes": { path: "/ui/diagnostics/processes" },
   "diagnostics/report": { path: "/ui/diagnostics/report" },
   "diagnostics/services/index": { path: "/ui/diagnostics/services" },
@@ -169,6 +173,21 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "$group/$item": { path: "/ui/diagnostics/performance-statistics" },
 };
 
+/**
+ * More plugin pages (decision D14), one per kind the renderer draws, from the mock's plugin index:
+ * the two route files above cover every plugin page, so these lines are not route files.
+ */
+const PLUGIN_PAGES: Readonly<Record<string, PageCheck>> = {
+  "plugin ftp home": { path: "/ui/add-ons/ftp/home" },
+  "plugin ftp settings": { path: "/ui/add-ons/ftp/settings" },
+  "plugin ftp shares-create": { path: "/ui/add-ons/ftp/shares-create" },
+  "plugin ftp diagnostics": {
+    path: "/ui/add-ons/ftp/diagnostics-services-ftp",
+  },
+  "plugin usbbackup home": { path: "/ui/add-ons/usbbackup/home" },
+  "plugin clamav settings": { path: "/ui/add-ons/clamav/settings" },
+};
+
 const SIGNED_IN_ROUTES = fileURLToPath(
   new URL("../src/routes/_signedIn", import.meta.url),
 );
@@ -192,7 +211,8 @@ const themeClass = (theme: string): RegExp =>
 
 /** The file-name-safe name of a page: its route file with "/" and "$" spelled out. */
 const slug = (route: string): string =>
-  route.replaceAll("/", "_").replaceAll("$", "param-") || "index";
+  route.replaceAll("/", "_").replaceAll(" ", "-").replaceAll("$", "param-") ||
+  "index";
 
 async function signIn(page: Page) {
   await page.goto("/ui/");
@@ -276,7 +296,10 @@ for (const theme of THEMES) {
       }
     });
 
-    for (const [route, check] of Object.entries(PAGES)) {
+    for (const [route, check] of [
+      ...Object.entries(PAGES),
+      ...Object.entries(PLUGIN_PAGES),
+    ]) {
       test(`${route} (${theme})`, async ({ page, rpc }) => {
         rpc.loginWith("authenticated");
         await signIn(page);
