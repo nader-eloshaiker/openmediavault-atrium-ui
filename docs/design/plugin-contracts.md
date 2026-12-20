@@ -25,17 +25,13 @@ the YAML carries HTML (UI-2).
    exact request parameters in its datamodels. The tool reads those on the NAS. A plugin owner does
    not copy any of it into another format (section 3).
 2. **A small, signed fragment says the rest** (section 4): what the plugin's configuration cannot
-   say, such as what a destructive action loses. The fragment is also the plugin's reviewed
-   statement that its pages may open in Atrium UI. Without a fragment, the plugin keeps its link to
-   the classic interface.
+   say, such as what a destructive action loses, and which pages open here.
 3. **Where the fragment comes from, in this order:**
    1. **Inside the plugin's own package**, attached by the plugin's owner.
    2. **The Atrium UI fragments repository**, when the package carries none.
-   3. **None:** the plugin keeps its link to the classic interface under **Add-ons**.
+   3. **None: the tool generates the plugin's pages from its configuration alone** (owner,
+      2026-12-21), when the plugin is installed (section 3.1).
 4. **Every fragment is signed** (owner, 2026-12-21; section 5).
-
-A plugin could be drawn from its configuration alone, with the strictest defaults. This design does
-not do that, because then nobody would have reviewed what its pages do.
 
 ## 3. What comes from the plugin's own configuration
 
@@ -68,6 +64,28 @@ else stays in the classic interface.
 **Pending changes need nothing from the plugin.** After any plugin save, the interface reads OMV's
 pending-changes state again, with a call already in the built contract, and shows the banner.
 
+### 3.1 A plugin without a fragment
+
+When neither the plugin's package nor the fragments repository has a fragment, the tool generates
+the plugin's pages from its configuration alone. The package trigger does this when the plugin is
+installed or upgraded, offline.
+
+- **No call is marked destructive** (owner, 2026-12-21: "will assume no destructive calls").
+- **The plugin's own confirmations stay.** A delete action (`template: delete`) and an action with a
+  confirmation of its own (`confirmationDialogConfig`) ask before they run, as they do in the
+  classic interface. The question names the row by its `rowEnumFmt` and uses the plugin's own words.
+  It never asks the user to type a name, and it says what is lost only where the plugin's words do.
+- **Every page that can be drawn opens here.** A page with a part the renderer does not know keeps
+  its classic link.
+- **The other checks still apply** (section 7.2, checks 3 to 6). Above all, the pages call only the
+  plugin's own services, so a generated page can never reach a call on the private review list.
+- **The page says where it came from.** A generated page carries one line under its title: "Built
+  from this plugin's own settings pages. Its actions are not reviewed for Atrium UI." Add-ons shows
+  the same words beside the plugin.
+
+A generated plugin moves to its fragment as soon as one appears, in its package or in the
+repository.
+
 ## 4. What the fragment adds
 
 A fragment is one small JSON file. It refers to the plugin's pages and calls by the names in the
@@ -83,8 +101,8 @@ this repository holds every field and its limits.
    classic link.
 3. **For each destructive call (UI-8):** its kind (`data`, `access` or `service`) and the sentence
    that says what is lost. For `data`, the name to type is the row's `rowEnumFmt` unless the
-   fragment names another field. A delete action that the fragment does not cover is treated as
-   `data`, the strictest kind.
+   fragment names another field. A fragment must cover every delete action of the pages it opens,
+   or it fails check 7 and the plugin falls back to section 3.1.
 4. **For each call, what the configuration cannot say:** its role when it is not "administrator",
    whether it is read-only, and the reply fields that must not reach the page (`x-omv-omit`,
    `x-omv-presence`) or that need the number fixes (`x-omv-int64`, `x-omv-coerce`).
@@ -155,13 +173,16 @@ in this repository.
   the result of the check. A failure gives its reason in words.
 - `remove <package>`: takes one plugin's pages out of the interface.
 
-A package trigger repeats the check, offline, whenever a plugin is installed, upgraded or removed,
-because the plugin's configuration may have changed. It uses only fragments already on the NAS: a
-maintainer script must not reach the network.
+A package trigger runs, offline, whenever a plugin is installed, upgraded or removed, because the
+plugin's configuration may have changed. It uses the plugin's own fragment, or a repository fragment
+already on the NAS, or else generates the plugin's pages (section 3.1). A maintainer script must
+not reach the network, so only `update` fetches the repository's fragments.
 
 ### 7.2 The checks
 
-The tool publishes a plugin only when all of these pass. A plugin that fails keeps its classic link.
+The tool publishes a plugin only when all of these pass. Checks 1, 2 and 7 apply to a fragment.
+A fragment that fails them is set aside, and the plugin is generated (section 3.1). A plugin that
+fails checks 3 to 6 keeps its classic link.
 
 1. **The signature** of the fragment is valid for the one key of its source, and its serial is not
    lower than the last one accepted. Checked first, on the raw bytes, before anything is parsed.
@@ -176,7 +197,7 @@ The tool publishes a plugin only when all of these pass. A plugin that fails kee
    reach a call from the private review list.
 6. **Every page the fragment lists can be drawn:** only known field types, column kinds, actions
    and template forms. Every page, call and field the fragment names exists in the configuration.
-7. **Every delete action is covered** by the fragment or gets the `data` default.
+7. **Every delete action is covered** by the fragment, on every page that it opens.
 
 The tool is written in Python 3 with the standard library only. It reads YAML through a small,
 safe reader of the subset that workbench files use. `openmediavault` already depends on Python 3;
@@ -203,7 +224,8 @@ fragment. The nginx location already serves that folder, with the UI-1 headers.
   checks the request against its schema before it sends it. The backend checks it again against its
   datamodel, as it does for every call.
 - Every text is drawn as text (UI-2). Secret fields are masked and never stored (UI-5, UI-6).
-  Destructive calls get the same confirmations as OMV's own (UI-8).
+  Destructive calls of a fragment get the same confirmations as OMV's own (UI-8). A generated
+  plugin keeps its own confirmations (section 3.1).
 - Plugin calls get checks at run time only, not compile-time types.
 
 ### 8.1 The rule changes this needs (owner)
@@ -214,6 +236,9 @@ Proposed wording. Nothing changes until the owner approves it.
   `omv-atrium-ui-plugins` published after its checks (plugin contracts, section 7.2)."
 - **UI-10:** add "The transport module also reads the plugin index, with `GET`, from its one fixed
   path."
+- **UI-8:** add "A plugin page generated without a fragment marks no call destructive. It asks before
+  each action that the plugin's own configuration confirms, and names the object, in the plugin's
+  own words (plugin contracts, section 3.1)."
 - **AGENTS rule 6:** a plugin page builds no `{service, method}` pair itself. The transport module
   takes the pair from the checked index.
 - **AGENTS rule 7:** the plugin index is the second source of types, checked at run time.

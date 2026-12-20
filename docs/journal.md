@@ -1650,4 +1650,14 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   menu place, calls and request schemas from the plugin's own workbench YAML and datamodels. The
   fragment keeps only what those cannot say (destructive kinds and what each loses, roles other
   than administrator, reply fields to drop, the service status, replacement words) and which pages
-  open here. A delete that the fragment does not cover is treated as `data`, the strictest kind.
+  open here.
+- **Q:** the owner: "are we able to generate the contract on install of the plug-in if the user does
+  not provide a contract? Sure, it won't have destructive calls, but that's fine if the user
+  doesn't provide a contract. will assume no destructive calls." **Decision:** yes. With no
+  fragment in the package or the repository, the package trigger generates the plugin's pages from
+  its configuration when it installs. No call is marked destructive. The plugin's own confirmations
+  (its delete actions and the confirmations it declares) still ask, naming the row, as in the
+  classic interface; a generated page says that its actions are not reviewed for Atrium UI. The
+  own-services check still applies, so no generated page reaches a call on the private review
+  list. A fragment must now cover every delete on the pages it opens, or it is set aside. This
+  needs an addition to UI-8, proposed in the design for the owner's approval.
