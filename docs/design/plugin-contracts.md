@@ -3,9 +3,10 @@
 Other plugins' pages in Atrium UI, without giving up contract-first development. This answers
 [open question 1](../01-decisions.md#open-questions) of the decisions.
 
-**Status: direction decided by the owner (2026-12-21, [D14](../01-decisions.md)). Required for
-v8.0.0** (owner, 2026-12-21: "We are not releasing version 8 without this feature."). It needs the rule changes of section 8.2, which only the owner can make. Section 9 lists
-the points still to agree.
+**Status: decided by the owner (2026-12-21, [D14](../01-decisions.md)). Required for v8.0.0**
+(owner, 2026-12-21: "We are not releasing version 8 without this feature."). The owner approved
+the rule changes of section 8.2 and points 1 and 3 of section 9 on 2026-12-21; the rule changes
+are now in the rules. Points 2 and 4 are taken as proposed.
 
 ## 1. The problem
 
@@ -239,12 +240,17 @@ serves that folder, with the UI-1 headers.
   fragment or from the tool's reading.
 - Plugin calls get checks at run time only, not compile-time types.
 
-### 8.1 The plugin's contract page: correct, export, import
+### 8.1 The plugin's Page setup page: correct, export, import
 
 The tool can read a call wrongly. The administrator corrects it on a page, without a shell
 (owner, 2026-12-21).
 
-**Where:** Add-ons > a plugin > **Contract**, for administrators only. The page has one row for each
+**Its name is Page setup.** Users never see the word "contract" (owner, 2026-12-21: "something
+more identifiable and relatable"). A plugin's page setup is how Atrium UI draws that plugin's pages
+and how it asks before each action. The page, its export file, `status` and every message use
+"page setup". "Contract" and "fragment" stay the words of this design and the code.
+
+**Where:** Add-ons > a plugin > **Page setup**, for administrators only. The page has one row for each
 call that the plugin's pages make, and one row for each page.
 
 **What each row shows:** the call, its kind (not destructive, `access`, `service` or `data`) and the
@@ -269,7 +275,7 @@ correction takes effect for every user of this NAS.
 **Order of precedence:** a correction, then the packaged fragment, then the tool's reading. **Reset**
 removes the plugin's corrections and goes back to the other two.
 
-**Export** saves the plugin's full contract as `<package>.json`, in the fragment format of
+**Export page setup** saves the plugin's full page setup as `<package>.page-setup.json`, in the fragment format of
 section 4: every value, whatever its source. The browser builds the file from what the page already
 shows and saves it, as the task output dialog saves its log, so no download endpoint is used
 (UI-4). The file serves two purposes:
@@ -278,7 +284,7 @@ shows and saves it, as the task output dialog saves its log, so no download endp
 - An administrator keeps it before they reinstall the NAS. The corrections live in
   `/var/lib/openmediavault-atrium-ui/`, which OMV's configuration backup does not hold.
 
-**Import** reads a `<package>.json` that the administrator chooses, in the browser, within a size
+**Import page setup** reads a `.page-setup.json` file that the administrator chooses, in the browser, within a size
 limit, and saves it as the plugin's corrections. The tool checks it as it checks a packaged
 fragment (section 7.2). A file for another plugin, or for an OMV version it does not hold for, is
 refused with the reason.
@@ -290,11 +296,11 @@ exists. It sets aside the others, and the page and `status` list them.
 small RPC service in OMV's engine, its first backend code. It has four methods, for administrators
 only, each in the built contract like any other call:
 
-- `AtriumUi.getPluginContract`: the effective contract, with each value's source.
-- `AtriumUi.setPluginCorrections`: checks the package name against the installed plugins, writes the
+- `AtriumUi.getPageSetup`: the plugin's page setup in effect, with each value's source.
+- `AtriumUi.setPageSetupCorrections`: checks the package name against the installed plugins, writes the
   corrections, and runs the tool for that plugin. It returns the result of the checks.
-- `AtriumUi.resetPluginCorrections`: removes them, and runs the tool.
-- `AtriumUi.getPluginStatus`: what `status` prints.
+- `AtriumUi.resetPageSetupCorrections`: removes them, and runs the tool.
+- `AtriumUi.getPageSetupStatus`: what `status` prints.
 
 The alternative is to keep the corrections in each administrator's own store on the NAS
 (`WebGui.setLocalStorageItem`), with no backend code. That store belongs to one user, so a
@@ -303,7 +309,8 @@ see it. This design does not take it.
 
 ### 8.2 The rule changes this needs (owner)
 
-Proposed wording. Nothing changes until the owner approves it.
+Approved by the owner on 2026-12-21 and made in `docs/05-security.md`, `docs/01-decisions.md`,
+`docs/06-plugin-packaging.md` and `AGENTS.md`.
 
 - **UI-4:** add "A plugin call is allowed only if it is in the plugin index that
   `omv-atrium-ui-plugins` published after its checks (plugin contracts, section 7.2)."
@@ -318,15 +325,13 @@ Proposed wording. Nothing changes until the owner approves it.
 - **06-plugin-packaging:** the package installs the tool, the trigger, the `plugins/` folder, the
   RPC service and its datamodel, and keeps the corrections in `/var/lib/openmediavault-atrium-ui/`.
 
-## 9. Points to agree before the build
+## 9. Points settled on 2026-12-21
 
 1. **Signing.** The owner asked for signed fragments. With every fragment inside its plugin's
-   package, this design relies on apt's signature and `dpkg --verify` (section 5). A detached
-   signature can be added if the owner still wants one.
+   package, this design relies on apt's signature and `dpkg --verify` (section 5). Approved.
 2. The path where a plugin packages its fragment (proposed:
    `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`).
-3. **The corrections page needs backend code** (section 8.1): Atrium UI's own RPC service, or
-   corrections kept for each administrator alone, with no backend code. This design proposes the
-   service.
+3. **The Page setup page needs backend code** (section 8.1): Atrium UI's own RPC service.
+   Approved (D1).
 4. The first plugins to see on the mock. Proposed: the owner's own plugins, and FTP from OMV's
    repository.

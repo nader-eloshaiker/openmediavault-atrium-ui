@@ -1695,3 +1695,10 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   `yaml.safe_load` and `polib`, as OMV's own `omv-mkworkbench` is, so it needs nothing new on the
   NAS. The build starts with the tool, which needs no rule change; the interface's part waits for
   the owner's approval of the rule changes in the design, section 8.2.
+- **Q:** the rule changes for plugin pages (UI-4, UI-10, AGENTS rules 6 and 7, D1 for Atrium UI's
+  own RPC service, and signing through apt with `dpkg --verify`). The owner: "Yes, I approve", and
+  "I don't think we should call it contracts in the UI for users to see, will need something more
+  identifiable and relatable, but ultimately yes, it's a contract". **Decision:** the changes are
+  made in the rules. Users see "Page setup": the tab Add-ons > a plugin > Page setup, the files
+  `<package>.page-setup.json`, the `AtriumUi.*PageSetup*` methods and the tool's messages.
+  "Contract" and "fragment" stay the words of the design and the code.
