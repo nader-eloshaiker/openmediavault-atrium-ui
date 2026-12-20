@@ -757,6 +757,7 @@ function Sections({
       <PersonSaveBar
         name={name}
         changes={changes}
+        choices={draft.access}
         flow={flow.flow}
         savedNote={flow.savedNote}
         folderName={folderName}

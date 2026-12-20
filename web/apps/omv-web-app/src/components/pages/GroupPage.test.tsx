@@ -107,6 +107,20 @@ describe("a group's page (9)", () => {
     expect(document.title).toMatch(/family – Groups/);
   });
 
+  it("says in the bar that a member taken out loses the access the group gives (UI-8)", async () => {
+    const { user } = await groupPage("usersSome");
+    const alex = box("alex");
+    expect(alex).toBeChecked();
+    await user.click(alex);
+    expect(
+      await screen.findByText(
+        /^.?alex.? leaves .+ and loses the access it gives\.$/u,
+        {},
+        LONG,
+      ),
+    ).toBeVisible();
+  });
+
   it("saves the members, the description and a folder with one press, the group first", async () => {
     const { user } = await groupPage("usersSome");
     await user.click(box("sam"));
@@ -177,6 +191,12 @@ describe("a group's page (9)", () => {
     const { user } = await groupPage("usersOnlyAccess", "kids");
     await user.click(box("sam"));
     await user.click(await level("Kids", "No access"));
+    // What the change takes away, in the bar (UI-8).
+    expect(
+      screen.getByText(
+        /^Members of .?kids.? lose the access it gives to .?Kids.?\.$/u,
+      ),
+    ).toBeVisible();
     await user.click(saveButton());
     expect(
       (await screen.findAllByText(/leaves nobody with access to/, {}, LONG))

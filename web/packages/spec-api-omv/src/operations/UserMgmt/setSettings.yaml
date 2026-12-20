@@ -16,7 +16,10 @@ post:
   x-omv-role: admin
   x-omv-readonly: false
   x-omv-dirty: true
-  x-omv-destructive: data
+  # access, not data: turning home folders off erases nothing (every folder and file stays), and
+  # turning them on moves an existing home folder's content into the new one; people lose their home
+  # folder when it is turned off (the release review of UI-8, 2026-12-21).
+  x-omv-destructive: access
   x-omv-source:
     datamodel: rpc.usermgmt.setsettings
     omvVersion: "8.6.1"

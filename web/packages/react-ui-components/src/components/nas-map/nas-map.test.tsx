@@ -180,7 +180,8 @@ describe("NasMap", () => {
     // It lets go after a moment, so crossing a gap to the next thing does not blink.
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
     await waitFor(() => expect(rows()[0]).not.toHaveAttribute("data-trace"));
-    expect(onTraced).toHaveBeenCalledTimes(1);
+    // Said from an effect after the render that lets go, so it may land a moment later under load.
+    await waitFor(() => expect(onTraced).toHaveBeenCalledTimes(1));
   });
 
   it("lights a row from anywhere on it, not only from its things, with the ways in its folders use", async () => {

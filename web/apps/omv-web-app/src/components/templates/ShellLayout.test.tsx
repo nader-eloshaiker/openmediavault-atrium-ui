@@ -525,6 +525,12 @@ describe("the user menu", () => {
       name: "Language: English",
     });
     expect(row).toHaveAttribute("aria-haspopup", "menu");
+    // A pointer resting on it opens nothing: the menu slides open under a still pointer.
+    await user.hover(row);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(
+      screen.queryByRole("menuitemradio", { name: "English" }),
+    ).not.toBeInTheDocument();
     await user.click(row);
     const english = await screen.findByRole("menuitemradio", {
       name: "English",

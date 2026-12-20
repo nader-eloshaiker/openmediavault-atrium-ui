@@ -99,7 +99,7 @@ describe("A scheduled task", () => {
     expect(callNames()).not.toContain("Cron.set");
   });
 
-  it("runs a root task only after run is typed, and streams its output", async () => {
+  it("runs a root task only after its name is typed, and streams its output", async () => {
     const { user } = await jobPage(BACKUP, "backup-photos.sh");
     await user.click(screen.getByRole("button", { name: "Run now…" }));
     const dialog = await screen.findByRole("alertdialog", {
@@ -113,7 +113,7 @@ describe("A scheduled task", () => {
     await user.click(confirm);
     expect(callNames()).not.toContain("Cron.execute");
 
-    await user.type(within(dialog).getByRole("textbox"), "run");
+    await user.type(within(dialog).getByRole("textbox"), "backup-photos.sh");
     await user.click(confirm);
     await waitFor(() => expect(callNames()).toContain("Cron.execute"), LONG);
     expect(
@@ -124,13 +124,16 @@ describe("A scheduled task", () => {
     ).toBeVisible();
   });
 
-  it("asks without typing for another account, and says a failed run's exit code", async () => {
+  it("asks for the name for another account too, since the command can still delete files", async () => {
     const { user } = await jobPage(SYNC, "sync-notes.sh");
     await user.click(screen.getByRole("button", { name: "Run now…" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Run sync-notes.sh now?",
     });
-    expect(within(dialog).queryByRole("textbox")).toBeNull();
+    expect(dialog).toHaveTextContent(
+      "The command can change or delete anything this account may.",
+    );
+    await user.type(within(dialog).getByRole("textbox"), "sync-notes.sh");
     await user.click(within(dialog).getByRole("button", { name: "Run now" }));
     await waitFor(() => expect(callNames()).toContain("Cron.execute"), LONG);
   });
@@ -139,7 +142,7 @@ describe("A scheduled task", () => {
     const { user } = await jobPage(RESTART, "fan-curve");
     await user.click(screen.getByRole("button", { name: "Run now…" }));
     const dialog = await screen.findByRole("alertdialog");
-    await user.type(within(dialog).getByRole("textbox"), "run");
+    await user.type(within(dialog).getByRole("textbox"), "fan-curve");
     await user.click(within(dialog).getByRole("button", { name: "Run now" }));
     expect(
       await screen.findByText(

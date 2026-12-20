@@ -1527,7 +1527,17 @@
         "nfsFolderNotOk": "It cannot be shared over NFS because its folder has a problem.",
         "saved": "{{folder}} saved. Apply the changes.",
         "savedNow": "{{folder}} saved.",
-        "nfsSomeone": "a computer"
+        "nfsSomeone": "a computer",
+        "cut": {
+          "accessLost_one": "{{names}} loses access to {{folder}}, unless a group gives it.",
+          "accessLost_other": "{{names}} lose access to {{folder}}, unless a group gives it.",
+          "groupAccessLost_one": "{{names}} no longer gives its members access to {{folder}}.",
+          "groupAccessLost_other": "{{names}} no longer give their members access to {{folder}}.",
+          "readOnly_one": "{{names}} can no longer change files in {{folder}}.",
+          "readOnly_other": "{{names}} can no longer change files in {{folder}}.",
+          "nfsRemoved": "{{who}} can no longer mount {{folder}}. The files stay.",
+          "nfsReadOnly": "{{who}} can no longer change files in {{folder}} over NFS."
+        }
       }
     }
   },
@@ -6492,7 +6502,13 @@
         },
         "lastAccess": "Nothing was saved. The change leaves nobody with access to <folder></folder>.",
         "folderGone": "<folder></folder> does not exist.",
-        "saved": "{{group}} saved."
+        "saved": "{{group}} saved.",
+        "cut": {
+          "left_one": "{{names}} leaves {{group}} and loses the access it gives.",
+          "left_other": "{{names}} leave {{group}} and lose the access it gives.",
+          "lost": "Members of {{group}} lose the access it gives to {{folders}}.",
+          "readOnly": "Members of {{group}} can no longer change files in {{folders}} through it."
+        }
       }
     }
   },
@@ -7423,6 +7439,7 @@
       "confirm": "Copy and delete"
     },
     "cancel": "Cancel",
+    "type": "Type {{name}} to confirm.",
     "task": {
       "title": "Rsync job: {{job}}",
       "cap": "Shows the newest 10,000 lines. The download has every line.",
@@ -7904,8 +7921,8 @@
       "changed_other": "{{count}} rules changed",
       "moved_one": "1 rule moved",
       "moved_other": "{{count}} rules moved",
-      "deleted_one": "1 rule deleted",
-      "deleted_other": "{{count}} rules deleted"
+      "deletedRules_one": "rule {{list}} deleted",
+      "deletedRules_other": "rules {{list}} deleted"
     },
     "allowFirst": "Allow this page first",
     "saved": "Saved. Apply the changes to use them."
@@ -8529,7 +8546,13 @@
       },
       "lastAccess": "{{name}} is the only one with access to {{folder}}. Give someone else access first or stop sharing it.",
       "folderGone": "{{folders}} does not exist.",
-      "busy": "Wait for {{action}} to finish."
+      "busy": "Wait for {{action}} to finish.",
+      "cut": {
+        "lost": "{{name}} loses their own access to {{folders}}, unless a group gives it.",
+        "readOnly": "{{name}} can no longer change files in {{folders}}, unless a group allows it.",
+        "left_one": "{{name}} loses the access that {{groups}} gives.",
+        "left_other": "{{name}} loses the access that {{groups}} give."
+      }
     }
   },
   "addPersonForm": {

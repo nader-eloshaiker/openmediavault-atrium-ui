@@ -762,6 +762,7 @@ function Sections({
       <FolderSaveBar
         folder={row.name}
         changes={changes}
+        choices={draft.access.choices}
         smb={draft.smb}
         clientOf={(entry) => reachClient(entry, v.homeNetwork)}
         flow={flow.flow}

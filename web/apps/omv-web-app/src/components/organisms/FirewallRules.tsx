@@ -445,9 +445,23 @@ export function FirewallRules({
       moved: changes.filter((c) => c.kind === "moved").length,
       deleted: changes.filter((c) => c.kind === "removed").length,
     };
+    // A deletion names its rules (UI-8: the object, in the bar): "rules 3 and 5 deleted".
+    const deletedAt = changes.flatMap((c) =>
+      c.kind === "removed" ? [String(c.position)] : [],
+    );
     const summary = (["added", "changed", "moved", "deleted"] as const)
       .filter((kind) => counts[kind] > 0)
-      .map((kind) => t(`firewall.draft.${kind}`, { count: counts[kind] }))
+      .map((kind) =>
+        kind === "deleted"
+          ? t("firewall.draft.deletedRules", {
+              count: deletedAt.length,
+              list: new Intl.ListFormat(undefined, {
+                style: "long",
+                type: "conjunction",
+              }).format(deletedAt),
+            })
+          : t(`firewall.draft.${kind}`, { count: counts[kind] }),
+      )
       .join(", ");
     const refused = impact.class === "refused";
     content = (
@@ -554,7 +568,9 @@ export function FirewallRules({
         </div>
         <NetworkSaveBar
           count={changes.length}
-          words={t("firewall.draft.words", { list: summary })}
+          words={t("firewall.draft.words", {
+            list: `${summary.charAt(0).toUpperCase()}${summary.slice(1)}`,
+          })}
           impact={impact}
           location={context.connection.location}
           refusal={

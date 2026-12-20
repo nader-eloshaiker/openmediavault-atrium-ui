@@ -93,6 +93,8 @@ The interface itself is built not to make things worse:
 - It shows names, comments, logs and messages from the NAS as text, never as markup.
 - It loads nothing from other sites: no fonts, analytics or update checks.
 - An address only chooses which page to show. Opening a link never changes a setting.
+- It asks before a change that loses something, and says what is lost. Where files or data can be
+  lost, you type the name of what is affected first.
 - It stores no password, session or server data in the browser.
 
 ## Remove it

@@ -100,9 +100,21 @@ describe("saving access (3.3, 3.7)", () => {
     expect(screen.getByText("2 changes not saved")).toBeVisible();
   });
 
-  it("discards every change", async () => {
+  it("says what a change takes away (UI-8), and discards every change", async () => {
     const { user } = await folderPage("sharesSome");
+    await user.click(choose("alex", "Read-only"));
+    expect(
+      screen.getByText(
+        /^.?alex.? can no longer change files in .?Photos.?\.$/u,
+      ),
+    ).toBeVisible();
     await user.click(choose("alex", "No access"));
+    expect(
+      screen.getByText(
+        /^.?alex.? loses access to .?Photos.?, unless a group gives it\.$/u,
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/can no longer change files/u)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Discard" }));
     expect(choose("alex", "Read/write")).toBeChecked();
     expect(screen.queryByText("Changed")).not.toBeInTheDocument();

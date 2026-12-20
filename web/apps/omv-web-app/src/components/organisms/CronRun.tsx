@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Running a scheduled task now (docs/design/redesign-system.md 13; UI-8): the confirmation names the
-// command and the account it runs as; as root the word "run" is typed first, since the command can
-// then change anything on the NAS. On confirm Cron.execute starts in the one task registry (the handle
+// command and the account it runs as, and the task's name is typed first, since Cron.execute is
+// data-destructive (as root the command can change anything on the NAS; owner's delegation,
+// 2026-12-21). On confirm Cron.execute starts in the one task registry (the handle
 // stays in the task helper, UI-5) and its output streams into the log on the task's page; the end says
 // whether the command finished or the exit code it failed with, and keeps the output.
 import { useCronExecute } from "@atrium-ui/react-api-omv/generated";
 import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
   Button,
-  ConfirmDialog,
   StatusPill,
   TaskLog,
   TypeToConfirmDialog,
@@ -31,9 +31,6 @@ export interface CronRunTarget {
   command: string;
   username: string;
 }
-
-/** The word typed before a run as root. */
-export const RUN_WORD = "run";
 
 /** The command in a sentence: in code type, kept to one line. */
 function CommandText({ children }: { children?: string }) {
@@ -98,14 +95,13 @@ export function CronRunConfirm({
     cancelLabel: t("system.cron.run.cancel"),
     onConfirm: start,
   };
-  return root ? (
+  const word = target?.name ?? "";
+  return (
     <TypeToConfirmDialog
       {...common}
-      confirmText={RUN_WORD}
-      prompt={t("system.cron.run.typePrompt", { word: RUN_WORD })}
+      confirmText={word}
+      prompt={t("system.cron.run.typePrompt", { word })}
     />
-  ) : (
-    <ConfirmDialog {...common} />
   );
 }
 

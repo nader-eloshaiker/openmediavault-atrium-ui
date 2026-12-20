@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Running a copy job now (phase 5 services design 7): when it can run, the confirmation by kind
-// (trial: plain; copies: plain; also deletes: the destructive form, no typing, 7.2), the task through
+// (trial: plain, it changes nothing; a copy, and a copy that also deletes: the destination's name typed,
+// UI-8, since Rsync.execute is data-destructive; owner's delegation, 2026-12-21), the task through
 // the one registry (the handle stays in the task helper, UI-5), and its output on the terminal pair
 // with the newest 10,000 lines on screen, copy, download and Stop with its own confirmation (D10).
 //
@@ -19,6 +20,7 @@ import {
   ConfirmDialog,
   StatusPill,
   TaskLog,
+  TypeToConfirmDialog,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -28,7 +30,11 @@ import { isolateName } from "../../format/isolate.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useJobWords } from "../../hooks/useJobWords.ts";
 import { useNow } from "../../hooks/useNow.ts";
-import type { JobSides, RunBlock } from "../../services/jobModel.ts";
+import {
+  destinationName,
+  type JobSides,
+  type RunBlock,
+} from "../../services/jobModel.ts";
 import { recordRun, recordTrial } from "../../services/jobsSession.ts";
 import {
   failureOutput,
@@ -150,40 +156,49 @@ export function RunJobConfirm({
     target === null ? null : (
       <JobSideView side={target.sides.to} folders={folders} />
     );
-  return (
-    <ConfirmDialog
-      open={target !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose();
-        }
-      }}
-      variant={kind === "delete" ? "destructive" : "default"}
-      title={
-        kind === "trial"
-          ? t("runJob.trial.title", { job: isolateName(target?.name ?? "") })
-          : t(`runJob.${kind}.title`, { src, dest })
+  // The name typed before a run that changes the destination: its folder's name or computer.
+  const word =
+    target === null
+      ? ""
+      : destinationName(target.sides.to, folders) || target.name;
+  const common = {
+    open: target !== null,
+    onOpenChange: (open: boolean) => {
+      if (!open) {
+        onClose();
       }
-      description={
-        target === null ? null : kind === "trial" ? (
-          t("runJob.trial.body")
-        ) : (
-          <span className="flex flex-col gap-2">
-            <span>
-              <JobSentence sides={target.sides} folders={folders} />
-            </span>
-            <span>
-              <Trans
-                i18nKey={`runJob.${kind}.body`}
-                components={{ src: srcNode ?? <></>, dest: destNode ?? <></> }}
-              />
-            </span>
+    },
+    title:
+      kind === "trial"
+        ? t("runJob.trial.title", { job: isolateName(target?.name ?? "") })
+        : t(`runJob.${kind}.title`, { src, dest }),
+    description:
+      target === null ? null : kind === "trial" ? (
+        t("runJob.trial.body")
+      ) : (
+        <span className="flex flex-col gap-2">
+          <span>
+            <JobSentence sides={target.sides} folders={folders} />
           </span>
-        )
-      }
-      confirmLabel={t(`runJob.${kind}.confirm`)}
-      cancelLabel={t("runJob.cancel")}
-      onConfirm={start}
+          <span>
+            <Trans
+              i18nKey={`runJob.${kind}.body`}
+              components={{ src: srcNode ?? <></>, dest: destNode ?? <></> }}
+            />
+          </span>
+        </span>
+      ),
+    confirmLabel: t(`runJob.${kind}.confirm`),
+    cancelLabel: t("runJob.cancel"),
+    onConfirm: start,
+  };
+  return kind === "trial" ? (
+    <ConfirmDialog {...common} />
+  ) : (
+    <TypeToConfirmDialog
+      {...common}
+      confirmText={word}
+      prompt={t("runJob.type", { name: word })}
     />
   );
 }

@@ -30,8 +30,13 @@ import {
   GroupGone,
   type GroupSaveFlow,
 } from "../../hooks/useGroupSaveFlow.ts";
+import {
+  accessTaken,
+  type FolderChoices,
+} from "../../users/accessByAccount.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { GroupNameText } from "../atoms/GroupNameText.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 
 /** Where each problem is on the page, for the summary's links. */
 export interface GroupSaveTargets {
@@ -91,7 +96,45 @@ function useGroupSaveWords(group: string) {
         ? t("group.page.save.step.members", { group: isolateName(group) })
         : t("group.page.save.step.both", { group: isolateName(group) });
   };
-  return { sentence, step };
+  /** What the changes take away, each a line for the warning shape (UI-8). */
+  const cuts = (
+    changes: GroupChanges,
+    choices: FolderChoices,
+  ): { id: string; text: string }[] => {
+    const g = isolateName(group);
+    const lines: { id: string; text: string }[] = [];
+    if (changes.removed.length > 0) {
+      lines.push({
+        id: "left",
+        text: t("group.page.save.cut.left", {
+          names: list(changes.removed.map(isolateName)),
+          group: g,
+          count: changes.removed.length,
+        }),
+      });
+    }
+    const taken = accessTaken(changes.folders, choices);
+    if (taken.lost.length > 0) {
+      lines.push({
+        id: "lost",
+        text: t("group.page.save.cut.lost", {
+          group: g,
+          folders: list(taken.lost.map(isolateName)),
+        }),
+      });
+    }
+    if (taken.readOnly.length > 0) {
+      lines.push({
+        id: "read-only",
+        text: t("group.page.save.cut.readOnly", {
+          group: g,
+          folders: list(taken.readOnly.map(isolateName)),
+        }),
+      });
+    }
+    return lines;
+  };
+  return { sentence, step, cuts };
 }
 
 function ProblemWords({ problem }: { problem: GroupProblem }): ReactNode {
@@ -154,6 +197,7 @@ function RefusalWords({
 export function GroupSaveBar({
   group,
   changes,
+  choices,
   flow,
   targets,
   onSave,
@@ -162,6 +206,8 @@ export function GroupSaveBar({
 }: {
   group: string;
   changes: GroupChanges;
+  /** The folder access choices, for what a change takes away. */
+  choices: FolderChoices;
   flow: GroupSaveFlow;
   targets: GroupSaveTargets;
   onSave: () => void;
@@ -171,6 +217,7 @@ export function GroupSaveBar({
 }) {
   const { t } = useTranslation();
   const words = useGroupSaveWords(group);
+  const cuts = words.cuts(changes, choices);
   const running = flow.kind === "checking" || flow.kind === "running";
   const failed = flow.kind === "failed" ? flow : null;
   const refused =
@@ -298,7 +345,7 @@ export function GroupSaveBar({
         </div>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <p
+        <div
           aria-live="polite"
           className="flex min-w-0 max-w-[60ch] flex-col gap-0.5"
         >
@@ -312,7 +359,14 @@ export function GroupSaveBar({
               </span>
             </>
           ) : null}
-        </p>
+          {changes.count > 0 && !running && cuts.length > 0 ? (
+            <div className="mt-1 flex flex-col gap-line">
+              {cuts.map((cut) => (
+                <ServiceWarnLine key={cut.id}>{cut.text}</ServiceWarnLine>
+              ))}
+            </div>
+          ) : null}
+        </div>
         {changes.count > 0 ? (
           <div className="ms-auto flex gap-2">
             <Button variant="neutral" disabled={running} onClick={onDiscard}>

@@ -1689,7 +1689,7 @@
         "x-omv-role": "admin",
         "x-omv-readonly": false,
         "x-omv-dirty": true,
-        "x-omv-destructive": "data",
+        "x-omv-destructive": "access",
         "x-omv-source": {
           "datamodel": "rpc.usermgmt.setsettings",
           "omvVersion": "8.6.1"

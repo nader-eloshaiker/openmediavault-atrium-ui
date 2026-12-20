@@ -1601,3 +1601,20 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   and EXCLUDED.md hold. UI-8 does not hold as worded in three places (a run of an Rsync job or a
   scheduled task, home folders, staged saves without a dialog); they are listed there for the
   owner's decision at sign-off. Nothing was changed in those flows.
+
+## 2026-12-21 — UI-8 at the release review (owner's delegation)
+
+- **Q:** the release review found three places where UI-8 did not hold as worded (the release
+  checklist, 2026-12-20). The owner: "power on forward and deliver using your recommendations".
+  **Decision:** the code follows the rule; the rule is not changed.
+  1. A run of a copy job asks for the destination's name (its shared folder's name, or the remote
+     computer); a run of a scheduled task asks for the task's name, for every account (it was the
+     word "run", for root only). A trial run changes nothing and asks plainly. This replaces
+     phase-5-services 7.2's "no typing".
+  2. `UserMgmt.setSettings` is marked `access`, not `data`: turning home folders off erases
+     nothing, and turning them on moves files without losing any.
+  3. A staged change saved from a save bar is confirmed in the bar: it names each change and says
+     in the warning shape what it takes away (the shared folder, group, person and firewall bars
+     now do, as the service bars did). Save is the confirmation; nothing takes effect before
+     Apply, which asks again. This reading is recorded for the owner's signature on the release
+     checklist.

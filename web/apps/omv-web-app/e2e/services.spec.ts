@@ -301,7 +301,7 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
   expect(calls.filter((c) => c === "Rsync.set")).toHaveLength(2);
 });
 
-test("runs a copy job now as a task, and stops it after a plain confirmation", async ({
+test("runs a copy job now as a task after its destination is typed, and stops it after a plain confirmation", async ({
   page,
   rpc,
 }) => {
@@ -313,10 +313,11 @@ test("runs a copy job now as a task, and stops it after a plain confirmation", a
   const run = page.getByRole("button", { name: copy.jobs.action.run });
   await expect(run).not.toHaveAttribute("aria-disabled", "true", LONG);
   await run.click();
-  await page
-    .getByRole("alertdialog", { name: isolated("Copy Media to Backup now?") })
-    .getByRole("button", { name: copy.runJob.copy.confirm })
-    .click();
+  const confirm = page.getByRole("alertdialog", {
+    name: isolated("Copy Media to Backup now?"),
+  });
+  await confirm.getByRole("textbox").fill("Backup");
+  await confirm.getByRole("button", { name: copy.runJob.copy.confirm }).click();
   await expect(
     page.getByRole("heading", {
       level: 3,

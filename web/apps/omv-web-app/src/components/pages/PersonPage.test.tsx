@@ -392,6 +392,11 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
       LONG,
     );
     await user.click(within(row).getByRole("radio", { name: "No access" }));
+    expect(
+      screen.getByText(
+        /^.?sam.? loses their own access to .?Private.?, unless a group gives it\.$/u,
+      ),
+    ).toBeVisible();
     await user.click(saveButton());
     expect(
       (await screen.findAllByText(/is the only one with access to/, {}, LONG))
