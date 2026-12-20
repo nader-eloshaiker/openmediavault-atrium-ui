@@ -410,6 +410,7 @@ const PAIRS = [
   ["theme-art-line", "theme-page", "ui", "the disk's wall, its edge against the page (the wall's own fill is depth only)"],
   ["theme-brand", "theme-art-metal", "ui", "the disk's mechanism on its metal parts"],
   ["theme-brand", "theme-art-platter", "ui", "the platter's rim and the hub on the platter"],
+  ["theme-foreground", "theme-surface", "text", "the lid's label: openmediavault and the barcode on paper"],
   ["theme-foreground", CHASSIS, "text", "a device name on the chassis"],
   ["theme-tertiary-foreground", CHASSIS, "text", "the chassis caption"],
   ...STATUS.map((s) => [`theme-${s}-stroke`, CHASSIS, "ui", `a ${s} caddy edge on the chassis`]),

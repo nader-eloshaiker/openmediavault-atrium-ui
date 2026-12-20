@@ -21,7 +21,8 @@
 // light on the platter is a sheen, two broad lobes round the spindle that run from Racing blue into
 // Volt, as light lies on a spinning disk; with `field` it carries on across the page under the tracks,
 // fading outwards. The hub turns, with Debian's swirl on it, and with `field` the disk's lid lies under
-// it with openmediavault's label (open-disk-marks.ts). The spin is the disk's state, so it loops; it
+// it, in metal with a paper label (`surface`, words in `foreground`) carrying
+// openmediavault's mark (open-disk-marks.ts), solid enough to read beside the disk. The spin is the disk's state, so it loops; it
 // stops under reduced motion.
 import * as React from "react";
 import { cn } from "../../utils";
@@ -312,7 +313,7 @@ function OpenDiskPicture({
               width={DISK_CASE.w}
               height={DISK_CASE.l}
               rx={DISK_CASE.r}
-              className="fill-art-metal stroke-art-faint"
+              className="fill-art-metal stroke-art-line"
             />
             <rect
               x={2.5}
@@ -321,7 +322,7 @@ function OpenDiskPicture({
               height={DISK_CASE.l - 5}
               rx={DISK_CASE.r - 2.5}
               strokeWidth={1}
-              className="stroke-art-faint"
+              className="stroke-art-line"
             />
             {CASE_SCREWS.map(([x, y]) => (
               <circle
@@ -330,7 +331,7 @@ function OpenDiskPicture({
                 cy={y}
                 r={1.6}
                 strokeWidth={1}
-                className="stroke-art-faint"
+                className="stroke-art-line"
               />
             ))}
             <g
@@ -342,7 +343,7 @@ function OpenDiskPicture({
                 height={LABEL.height}
                 rx={1.5}
                 strokeWidth={1}
-                className="fill-art-plane stroke-art-faint"
+                className="fill-surface stroke-art-line"
               />
               <g
                 data-part="omv-mark"
@@ -369,7 +370,7 @@ function OpenDiskPicture({
                       cx={bay.lamp.cx}
                       cy={bay.lamp.cy}
                       r={bay.lamp.r}
-                      className="fill-art-metal"
+                      className="fill-surface"
                     />
                   </g>
                 ))}
@@ -381,7 +382,7 @@ function OpenDiskPicture({
                     x={bar.x}
                     width={bar.w}
                     height={10}
-                    className="fill-art-line"
+                    className="fill-foreground"
                   />
                 ))}
               </g>
@@ -390,7 +391,7 @@ function OpenDiskPicture({
                 y={25}
                 fontSize={5.2}
                 fontWeight={600}
-                className="fill-art-line"
+                className="fill-foreground"
               >
                 openmediavault
               </text>

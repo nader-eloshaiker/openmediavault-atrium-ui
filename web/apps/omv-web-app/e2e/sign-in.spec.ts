@@ -49,7 +49,9 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 
   await expectDashboard(page);
-  await expect(page.getByLabel(copy.signIn.password, { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByLabel(copy.signIn.password, { exact: true }),
+  ).toHaveCount(0);
 
   await signOut(page);
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
@@ -283,7 +285,7 @@ test("the card carries the app's name, a password that can be shown, and the lan
   page,
 }) => {
   await page.goto("/ui/");
-  const card = page.locator("[data-slot=sign-in-bezel]");
+  const card = page.locator("[data-slot=sign-in-card]");
   await expect(card.getByText(copy.app.name, { exact: true })).toBeVisible();
   const password = page.getByLabel(copy.signIn.password, { exact: true });
   await password.fill("typed");

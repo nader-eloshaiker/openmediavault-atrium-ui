@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The sign-in card's frame, drawn as a hard disk's casing (owner, 2026-12-20: "give the component some
-// Hard Disk Drive design cues, just to give it some character"): brushed metal round the card, a screw
-// at each corner, the SATA connector on its lower edge (the data and the power plug, each keyed, with
-// their pins), and the activity light beside it, which blinks once for each key typed, as a disk's
-// light does when it writes. Decorative: everything but the card is `aria-hidden`. The blink is an
-// event (foundation 7.2) and is still under reduced motion (open-disk.css).
+// The sign-in card with a hard disk's cues (owner, 2026-12-20: "give the component some Hard Disk
+// Drive design cues, just to give it some character"; "the original design still holds, just add HDD
+// cues without being tacky"): no frame round it, but a screw in each corner, the SATA connector at its
+// lower edge (the data and the power plug, each keyed, with their pins), and the activity light beside
+// it, which blinks once for each key typed, as a disk's light does when it writes. The cues are small
+// and in the picture's faint ink, so the form leads. Decorative: everything but the content is
+// `aria-hidden`. The blink is an event (foundation 7.2) and is still under reduced motion.
 import type { ReactNode } from "react";
 
 /** The pins of one plug, as ticks along it. */
@@ -50,33 +51,37 @@ function Screw({ className }: { className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`absolute grid size-2 place-items-center rounded-full border border-art-line bg-art-metal-shade ${className}`}
+      className={`absolute grid size-2.5 place-items-center rounded-full border border-art-line/70 ${className}`}
     >
-      <span className="h-px w-1 bg-art-line" />
+      <span className="h-px w-1.5 bg-art-line/70" />
     </span>
   );
 }
 
-export function DriveBezel({
+export function DriveCard({
   activity,
+  onInput,
   children,
 }: {
   /** Counts the keys typed in the card: each new value blinks the activity light once. */
   activity: number;
+  /** Called on each key typed in the card. */
+  onInput?: () => void;
   children: ReactNode;
 }) {
   return (
     <div
-      data-slot="sign-in-bezel"
-      className="relative w-full rounded-[var(--radius-squircle-lg)] border border-art-line/40 bg-art-metal px-2.5 pt-2.5 pb-7 shadow-raised"
+      data-slot="sign-in-card"
+      className="relative flex w-full flex-col gap-6 rounded-lg border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8"
+      onInput={onInput}
     >
-      <Screw className="start-8 top-[0.0625rem]" />
-      <Screw className="end-8 top-[0.0625rem]" />
-      <Screw className="start-5 bottom-2.5" />
-      <Screw className="end-5 bottom-2.5" />
+      <Screw className="start-3 top-3" />
+      <Screw className="end-3 top-3" />
+      <Screw className="start-3 bottom-3" />
+      <Screw className="end-3 bottom-3" />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-1.5 flex items-center justify-center gap-3"
+        className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2.5 opacity-80"
       >
         <SataConnector />
         {/* Remounted with each key, so its blink plays once per key. */}
