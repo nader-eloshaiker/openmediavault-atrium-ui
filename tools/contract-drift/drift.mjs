@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { sourceTree } from "../contract-bootstrap/bootstrap.mjs";
 import os from "node:os";
 import { readTrees } from "../lib/omv-source.mjs";
-import { checkContract } from "./compare.mjs";
+import { acceptedAt, checkContract, treeVersion } from "./compare.mjs";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -52,12 +52,33 @@ function main() {
   const all = checkContract(contract, datamodels, services);
   // Divergences accepted with a reason. The list only shrinks: an entry that no longer occurs is
   // itself a finding, so the change that removes a divergence also removes its entry.
-  const accepted = JSON.parse(
+  // An entry with a version range holds only for trees in that range (acceptedAt).
+  const changelog = path.join(root, "deb/openmediavault/debian/changelog");
+  const version = fs.existsSync(changelog)
+    ? treeVersion(fs.readFileSync(changelog, "utf8"))
+    : null;
+  const listed = JSON.parse(
     fs.readFileSync(
       path.join(path.dirname(fileURLToPath(import.meta.url)), "accepted.json"),
       "utf8",
     ),
   );
+  // A tree whose version cannot be read would silently drop every ranged entry: refuse it instead.
+  if (
+    version === null &&
+    listed.some(
+      (entry) => entry.from !== undefined || entry.before !== undefined,
+    )
+  ) {
+    console.error(
+      `contract-drift: cannot read the OMV version from ${changelog}; accepted.json has entries for a range of versions.`,
+    );
+    process.exit(2);
+  }
+  console.log(
+    `contract-drift: OMV ${version === null ? "version unknown" : version.join(".")}`,
+  );
+  const accepted = listed.filter((entry) => acceptedAt(entry, version));
   const key = (f) => `${f.where}\u0000${f.message}`;
   const acceptedKeys = new Set(accepted.map(key));
   const findings = all.filter((f) => !acceptedKeys.has(key(f)));

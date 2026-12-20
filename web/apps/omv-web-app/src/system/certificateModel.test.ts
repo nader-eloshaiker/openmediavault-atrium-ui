@@ -11,10 +11,12 @@ import {
   importProblems,
   importRequest,
   newCreateDraft,
+  omvVersion,
   restorePemLines,
   shortKey,
   sshImportProblems,
   sshImportRequest,
+  sshKeyTypes,
   sshTagsRequest,
   sshUse,
   sslUse,
@@ -302,5 +304,34 @@ describe("SSH keys", () => {
       publickey: PUBLIC,
       comment: "new",
     });
+  });
+});
+
+describe("SSH key types by OMV version (8.8.4 changed them)", () => {
+  it("reads the version from System.getInformation's text", () => {
+    expect(omvVersion("8.9.4-1 (Synchrony)")).toEqual([8, 9, 4]);
+    expect(omvVersion(undefined)).toBeNull();
+    expect(omvVersion("unknown")).toBeNull();
+  });
+
+  it("offers Ed25519 and RSA before 8.8.4, the sized types from 8.8.4, and the newer set when unknown", () => {
+    expect(sshKeyTypes([8, 6, 1])).toEqual(["ed25519", "rsa"]);
+    expect(sshKeyTypes([8, 8, 3])).toEqual(["ed25519", "rsa"]);
+    const sized = ["ecdsa-384", "ecdsa-521", "rsa-3072", "rsa-4096"];
+    expect(sshKeyTypes([8, 8, 4])).toEqual(sized);
+    expect(sshKeyTypes([9, 0, 0])).toEqual(sized);
+    expect(sshKeyTypes(null)).toEqual(sized);
+  });
+
+  it("imports ECDSA keys, public and private", () => {
+    expect(
+      sshImportProblems({
+        publickey:
+          "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQ= backup",
+        privatekey:
+          "-----BEGIN EC PRIVATE KEY-----\nMIGkAgEBBDBEXAMPLE\n-----END EC PRIVATE KEY-----",
+        comment: "",
+      }),
+    ).toEqual([]);
   });
 });

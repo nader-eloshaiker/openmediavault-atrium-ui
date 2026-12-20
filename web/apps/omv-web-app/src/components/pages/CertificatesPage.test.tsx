@@ -4,6 +4,8 @@
 // fields OMV takes, an unused certificate deleted after its name is typed, the one in use offered no
 // delete with the reason beside it, an SSH key created, an import whose private key appears in no
 // rendered text, cache or store afterwards, and the "only administrators" page for a normal user.
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { storageSnapshot } from "../../stores/storageSnapshot.ts";
@@ -22,9 +24,13 @@ const WRITES = [
   "CertificateMgmt.deleteSsh",
 ];
 
-async function certificatesPage(scenario: "admin" | "httpsOn" = "admin") {
+async function certificatesPage(
+  scenario: "admin" | "httpsOn" = "admin",
+  answers: Answers = {},
+) {
   const view = await renderApp({
     scenario,
+    answers,
     signedIn: true,
     path: "/system/certificate",
   });
@@ -207,6 +213,42 @@ describe("Certificates", () => {
       await within(keys).findByRole("button", { name: /^backup-key/u }, LONG),
     ).toBeVisible();
     expect(within(keys).getByText("Not applied yet")).toBeVisible();
+  });
+
+  it("offers the key types of OMV 8.8.4 and later on such a server, P-384 first", async () => {
+    const { user } = await certificatesPage("admin", {
+      systemGetInformation: {
+        status: 200,
+        value: {
+          ...CONTRACT_EXAMPLES.systemGetInformation.admin.value,
+          version: "8.9.4-1 (Synchrony)",
+        },
+      },
+    });
+    await user.click(screen.getByRole("button", { name: "SSH keys" }));
+    await screen.findByRole("list", { name: "SSH keys" }, LONG);
+    await user.click(screen.getByRole("button", { name: "Create a key…" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Create an SSH key",
+    });
+    expect(within(dialog).getAllByRole("radio")).toEqual(
+      ["ECDSA P-384", "ECDSA P-521", "RSA 3072", "RSA 4096"].map((name) =>
+        within(dialog).getByRole("radio", { name }),
+      ),
+    );
+    expect(
+      within(dialog).getByRole("radio", { name: "ECDSA P-384" }),
+    ).toBeChecked();
+    expect(within(dialog).queryByRole("radio", { name: "Ed25519" })).toBeNull();
+    await user.click(within(dialog).getByRole("radio", { name: "RSA 4096" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Create the key" }),
+    );
+    await waitFor(() =>
+      expect(paramsOf("CertificateMgmt.createSsh")).toEqual([
+        { type: "rsa-4096", comment: "" },
+      ]),
+    );
   });
 
   it("imports a certificate, and its private key stays in no text, cache or store afterwards", async () => {

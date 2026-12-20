@@ -42,6 +42,7 @@ jobs:
           path: omv-source
           persist-credentials: false
           sparse-checkout: |
+            deb/openmediavault/debian
             deb/openmediavault/usr/share/openmediavault/datamodels
             deb/openmediavault/usr/share/openmediavault/engined/rpc
             deb/openmediavault/var/www/openmediavault/rpc

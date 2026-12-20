@@ -268,5 +268,41 @@
     "where": "certificateMgmtCreate (CertificateMgmt.create)",
     "message": "$: has a field comment that OMV's datamodel does not declare",
     "reason": "rpc.certificatemgmt.create does not declare comment, but CertificateMgmt::create stores $params['comment'] with the new certificate, and validation ignores keys a datamodel does not declare. The contract declares it optional, as text."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"rsa\", which OMV does not",
+    "from": "8.8.4",
+    "reason": "OMV 8.8.4 replaced the key types rsa and ed25519 with <algorithm>-<bits> (rsa-3072, rsa-4096, ecdsa-384, ecdsa-521). The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"ed25519\", which OMV does not",
+    "from": "8.8.4",
+    "reason": "OMV 8.8.4 replaced the key types rsa and ed25519 with <algorithm>-<bits> (rsa-3072, rsa-4096, ecdsa-384, ecdsa-521). The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"rsa-3072\", which OMV does not",
+    "before": "8.8.4",
+    "reason": "These are the key types of OMV 8.8.4 and later. The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"rsa-4096\", which OMV does not",
+    "before": "8.8.4",
+    "reason": "These are the key types of OMV 8.8.4 and later. The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"ecdsa-384\", which OMV does not",
+    "before": "8.8.4",
+    "reason": "These are the key types of OMV 8.8.4 and later. The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "certificateMgmtCreateSsh (CertificateMgmt.createSsh)",
+    "message": "$.type: accepts \"ecdsa-521\", which OMV does not",
+    "before": "8.8.4",
+    "reason": "These are the key types of OMV 8.8.4 and later. The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
   }
 ]

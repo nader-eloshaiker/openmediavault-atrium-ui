@@ -20479,8 +20479,15 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["rsa", "ed25519"],
-            "description": "rsa makes a 3072-bit RSA key, ed25519 an Ed25519 key."
+            "enum": [
+              "rsa",
+              "ed25519",
+              "rsa-3072",
+              "rsa-4096",
+              "ecdsa-384",
+              "ecdsa-521"
+            ],
+            "description": "The key's algorithm, and from OMV 8.8.4 its size. Before 8.8.4 OMV takes rsa (a 3072-bit RSA key) or ed25519. From 8.8.4 it takes only <algorithm>-<bits>: rsa-3072, rsa-4096, ecdsa-384 (P-384, OMV's default) or ecdsa-521 (P-521); Ed25519 and P-256 are no longer made, after the NSA advisory on weakened cryptography. Each version refuses the other's values, so the client offers the set of the server it talks to."
           },
           "comment": {
             "$ref": "#/components/schemas/OneLineComment"
@@ -20490,19 +20497,19 @@
       },
       "SshPublicKeyOpenSsh": {
         "type": "string",
-        "description": "A public SSH key in OpenSSH's one-line form (RSA, Ed25519 or a security-key Ed25519), with an optional comment after a space. OMV's own check lets more through after the key; this is a subset of it: one line only.",
+        "description": "A public SSH key in OpenSSH's one-line form (RSA, Ed25519, ECDSA P-256, P-384 or P-521, or a security-key Ed25519 or ECDSA), with an optional comment after a space. OMV's own check lets more through after the key; this is a subset of it: one line only. OMV accepts the ECDSA forms from 8.8.4; an earlier server refuses them with its own message.",
         "x-omv-format": "sshpubkey-openssh",
         "maxLength": 16384,
-        "pattern": "^(?:sk-ssh-ed25519@openssh\\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\\r\\n]*)?$"
+        "pattern": "^(?:sk-ssh-ed25519@openssh\\.com|sk-ecdsa-sha2-nistp256@openssh\\.com|ecdsa-sha2-nistp(?:256|384|521)|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\\r\\n]*)?$"
       },
       "SshPrivateKeyPem": {
         "type": "string",
-        "description": "A private SSH key in PEM form, unencrypted: an OPENSSH or RSA PRIVATE KEY block. OMV's own check matches the block anywhere in the text; this is a subset of it: the block is the whole text.",
+        "description": "A private SSH key in PEM form, unencrypted: an OPENSSH, RSA or (from OMV 8.8.4) EC PRIVATE KEY block. OMV's own check matches the block anywhere in the text; this is a subset of it: the block is the whole text.",
         "format": "password",
         "x-omv-secret": true,
         "x-omv-format": "sshprivkey-pem",
         "maxLength": 65536,
-        "pattern": "^-----BEGIN (?:OPENSSH|RSA) PRIVATE KEY-----[\\n\\r\\f][\\s\\S]+[\\n\\r\\f]-----END (?:OPENSSH|RSA) PRIVATE KEY-----$"
+        "pattern": "^-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY-----[\\n\\r\\f][\\s\\S]+[\\n\\r\\f]-----END (?:OPENSSH|RSA|EC) PRIVATE KEY-----$"
       },
       "CertificateMgmtSetSshRequest": {
         "type": "object",
