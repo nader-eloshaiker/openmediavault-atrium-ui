@@ -13,6 +13,7 @@ import {
   Button,
   CheckboxField,
   DayChoice,
+  FitHeight,
   Identifier,
   InlineAlert,
   NumberField,
@@ -378,7 +379,7 @@ export function SetUpDecisions({
       </div>
 
       {/* B. Regular self-test */}
-      <div className="flex flex-col gap-2">
+      <FitHeight contentClassName="flex flex-col gap-2">
         <RadioGroupField
           legend={t("smart.setup.tests.label")}
           value={draft.tests}
@@ -415,7 +416,7 @@ export function SetUpDecisions({
                 })}
               </p>
             ))}
-      </div>
+      </FitHeight>
 
       {/* C. Sleeping disks */}
       <CheckboxField
@@ -426,7 +427,7 @@ export function SetUpDecisions({
       />
 
       {/* D. Temperature */}
-      <div className="flex flex-col gap-3">
+      <FitHeight contentClassName="flex flex-col gap-3">
         <CheckboxField
           label={t("smart.setup.temp")}
           checked={draft.temp}
@@ -459,7 +460,7 @@ export function SetUpDecisions({
             error={tempError ? t("smart.setup.tempRange") : undefined}
           />
         ) : null}
-      </div>
+      </FitHeight>
 
       {/* E. How you are told */}
       <section

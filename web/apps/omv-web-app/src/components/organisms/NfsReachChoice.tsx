@@ -12,6 +12,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  FitHeight,
   SegmentedChoice,
 } from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
@@ -55,7 +56,7 @@ export function NfsReachChoice({
 
   return (
     <div className="flex min-w-0 flex-col gap-group">
-      <div className="flex flex-col gap-2">
+      <FitHeight contentClassName="flex flex-col gap-2">
         <p className="font-semibold text-foreground">
           {t("nfsReach.question")}
         </p>
@@ -145,7 +146,7 @@ export function NfsReachChoice({
             <span>{error}</span>
           </p>
         ) : null}
-      </div>
+      </FitHeight>
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-foreground">
           {t("nfsReach.access")}

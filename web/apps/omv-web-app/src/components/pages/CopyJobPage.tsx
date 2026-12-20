@@ -36,6 +36,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
   Icon,
   Identifier,
   Page,
@@ -933,19 +934,21 @@ function JobLoaded({
                 components={{ src: draftSrc, dest: draftDest }}
               />
             </ExplainText>
-            <JobOnlyThereQuestion
-              deletes={values.deletes}
-              src={draftSrc}
-              dest={draftDest}
-              labelledBy={onlyThereId}
-              busy={save.running}
-              onChange={(deletes) => edit({ deletes })}
-            />
-            {deletion === "extra" && !values.deletes ? (
-              <ServiceWarnLine>
-                {t("changeJob.extraStillDeletes")}
-              </ServiceWarnLine>
-            ) : null}
+            <FitHeight contentClassName="flex flex-col gap-pair">
+              <JobOnlyThereQuestion
+                deletes={values.deletes}
+                src={draftSrc}
+                dest={draftDest}
+                labelledBy={onlyThereId}
+                busy={save.running}
+                onChange={(deletes) => edit({ deletes })}
+              />
+              {deletion === "extra" && !values.deletes ? (
+                <ServiceWarnLine>
+                  {t("changeJob.extraStillDeletes")}
+                </ServiceWarnLine>
+              ) : null}
+            </FitHeight>
           </section>
 
           <section

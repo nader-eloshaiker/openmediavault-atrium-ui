@@ -6,6 +6,7 @@
 // for those who read it. A part set elsewhere that the grid cannot show (a range, say) is shown as
 // stored and kept until it is changed here.
 import {
+  FitHeight,
   NumberField,
   SegmentedChoice,
   Select,
@@ -119,7 +120,9 @@ export function CronScheduleEditor({
     label: t(`system.cron.form.execution.${e}`),
   }));
   return (
-    <div className="flex flex-col">
+    // The parts open under the frequency when it is "at times you choose", and each part's grid
+    // opens under its choice: the height glides and what appears fades in.
+    <FitHeight contentClassName="flex flex-col">
       <ServiceSettingRow
         label={t("system.cron.form.frequency")}
         about={t("system.cron.form.frequencyAbout")}
@@ -184,7 +187,7 @@ export function CronScheduleEditor({
           </p>
         </div>
       </div>
-    </div>
+    </FitHeight>
   );
 }
 
@@ -244,7 +247,10 @@ function PartEditor({
       >
         {t(partWords.label)}
       </h3>
-      <div className="flex min-w-0 max-w-3xl flex-col items-start gap-3">
+      <FitHeight
+        className="max-w-3xl"
+        contentClassName="flex flex-col items-start gap-3"
+      >
         <SegmentedChoice
           size="sm"
           aria-label={t(partWords.label)}
@@ -293,7 +299,7 @@ function PartEditor({
             disabled={disabled}
           />
         ) : null}
-      </div>
+      </FitHeight>
     </section>
   );
 }

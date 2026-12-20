@@ -39,6 +39,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
   FlowPicture,
   Icon,
   InlineAlert,
@@ -821,7 +822,7 @@ function NotificationsForm({
     >
       <LeaveGuard when={count > 0} />
       <PageSection>
-        <div className={SETTING_FORM}>
+        <FitHeight contentClassName={SETTING_FORM}>
           <ServiceSettingRow
             label={t("system.notifications.enable")}
             about={t("system.notifications.enableAbout")}
@@ -994,7 +995,7 @@ function NotificationsForm({
               onBlur={() => touch("secondaryemail")}
             />
           </ServiceSettingRow>
-        </div>
+        </FitHeight>
       </PageSection>
 
       <PageSection

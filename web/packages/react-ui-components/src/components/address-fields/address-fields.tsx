@@ -11,6 +11,7 @@ import {
   FieldLabel,
   FieldRequired,
 } from "../field/field";
+import { FitHeight } from "../fit-height/fit-height";
 import { InlineAlert } from "../inline-alert/inline-alert";
 import { TextareaField } from "../textarea-field/textarea-field";
 
@@ -336,171 +337,177 @@ function AddressFields({
         </p>
       ) : null}
 
-      <fieldset data-slot="address-fields-ipv4" className={fieldsetClass}>
+      <fieldset data-slot="address-fields-ipv4" className="min-w-0">
         <legend className={legendClass}>{labels.ipv4.legend}</legend>
-        <div className="flex flex-col gap-2">
-          <span
-            id={`${note4Id}-how`}
-            className="text-sm font-medium text-foreground"
-          >
-            {labels.ipv4.how}
-          </span>
-          <ChoiceCards<Ipv4Method>
-            aria-labelledby={`${note4Id}-how`}
-            aria-describedby={describe(
-              reason,
-              familyNotes.ipv4 !== undefined && note4Id,
-            )}
-            invalid={errors["ipv4.method"] ? true : undefined}
-            value={value.ipv4.method}
-            onValueChange={(next) => {
-              if (!disabled && IPV4_METHODS.includes(next)) {
-                set4({ method: next });
-              }
-            }}
-          >
-            {IPV4_METHODS.map((method) => (
-              <ChoiceCard
-                key={method}
-                value={method}
-                title={labels.ipv4.methods[method].label}
-                line={labels.ipv4.methods[method].hint}
-              />
-            ))}
-          </ChoiceCards>
-          {errors["ipv4.method"] ? (
-            <p className="text-sm text-critical-label">
-              {errors["ipv4.method"]}
-            </p>
-          ) : null}
-          <FamilyNote id={note4Id} note={familyNotes.ipv4} />
-        </div>
-        {value.ipv4.method === "static" ? (
-          <div
-            data-slot="address-fields-fixed"
-            className="flex flex-col gap-4 ps-6"
-          >
-            <AddressInput
-              {...common}
-              fieldKey="ipv4.address"
-              now={now["ipv4.address"]}
-              label={labels.ipv4.address}
-              placeholder={labels.ipv4.addressPlaceholder}
-              error={errors["ipv4.address"]}
-              value={value.ipv4.address}
-              onValueChange={(address) => set4({ address })}
-            />
-            <AddressInput
-              {...common}
-              fieldKey="ipv4.size"
-              now={now["ipv4.size"]}
-              label={labels.ipv4.size}
-              placeholder={labels.ipv4.sizePlaceholder}
-              readout={sizeReadout}
-              error={errors["ipv4.size"]}
-              value={value.ipv4.size}
-              onValueChange={(size) => set4({ size })}
-            />
-            <AddressInput
-              {...common}
-              fieldKey="ipv4.router"
-              now={now["ipv4.router"]}
-              label={labels.ipv4.router}
-              optional={labels.optional}
-              placeholder={labels.ipv4.routerPlaceholder}
-              hint={labels.ipv4.routerHint}
-              error={errors["ipv4.router"]}
-              value={value.ipv4.router}
-              onValueChange={(router) => set4({ router })}
-            />
-            {labels.ipv4.fixedHint ? (
-              <p className="max-w-prose text-sm text-muted-foreground">
-                {labels.ipv4.fixedHint}
+        {/* The fixed address fields open under the choice when it is "Fixed". */}
+        <FitHeight contentClassName={fieldsetClass}>
+          <div className="flex flex-col gap-2">
+            <span
+              id={`${note4Id}-how`}
+              className="text-sm font-medium text-foreground"
+            >
+              {labels.ipv4.how}
+            </span>
+            <ChoiceCards<Ipv4Method>
+              aria-labelledby={`${note4Id}-how`}
+              aria-describedby={describe(
+                reason,
+                familyNotes.ipv4 !== undefined && note4Id,
+              )}
+              invalid={errors["ipv4.method"] ? true : undefined}
+              value={value.ipv4.method}
+              onValueChange={(next) => {
+                if (!disabled && IPV4_METHODS.includes(next)) {
+                  set4({ method: next });
+                }
+              }}
+            >
+              {IPV4_METHODS.map((method) => (
+                <ChoiceCard
+                  key={method}
+                  value={method}
+                  title={labels.ipv4.methods[method].label}
+                  line={labels.ipv4.methods[method].hint}
+                />
+              ))}
+            </ChoiceCards>
+            {errors["ipv4.method"] ? (
+              <p className="text-sm text-critical-label">
+                {errors["ipv4.method"]}
               </p>
             ) : null}
+            <FamilyNote id={note4Id} note={familyNotes.ipv4} />
           </div>
-        ) : null}
+          {value.ipv4.method === "static" ? (
+            <div
+              data-slot="address-fields-fixed"
+              className="flex flex-col gap-4 ps-6"
+            >
+              <AddressInput
+                {...common}
+                fieldKey="ipv4.address"
+                now={now["ipv4.address"]}
+                label={labels.ipv4.address}
+                placeholder={labels.ipv4.addressPlaceholder}
+                error={errors["ipv4.address"]}
+                value={value.ipv4.address}
+                onValueChange={(address) => set4({ address })}
+              />
+              <AddressInput
+                {...common}
+                fieldKey="ipv4.size"
+                now={now["ipv4.size"]}
+                label={labels.ipv4.size}
+                placeholder={labels.ipv4.sizePlaceholder}
+                readout={sizeReadout}
+                error={errors["ipv4.size"]}
+                value={value.ipv4.size}
+                onValueChange={(size) => set4({ size })}
+              />
+              <AddressInput
+                {...common}
+                fieldKey="ipv4.router"
+                now={now["ipv4.router"]}
+                label={labels.ipv4.router}
+                optional={labels.optional}
+                placeholder={labels.ipv4.routerPlaceholder}
+                hint={labels.ipv4.routerHint}
+                error={errors["ipv4.router"]}
+                value={value.ipv4.router}
+                onValueChange={(router) => set4({ router })}
+              />
+              {labels.ipv4.fixedHint ? (
+                <p className="max-w-prose text-sm text-muted-foreground">
+                  {labels.ipv4.fixedHint}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </FitHeight>
       </fieldset>
 
-      <fieldset data-slot="address-fields-ipv6" className={fieldsetClass}>
+      <fieldset data-slot="address-fields-ipv6" className="min-w-0">
         <legend className={legendClass}>{labels.ipv6.legend}</legend>
-        <div className="flex flex-col gap-2">
-          <span
-            id={`${note6Id}-how`}
-            className="text-sm font-medium text-foreground"
-          >
-            {labels.ipv6.how}
-          </span>
-          <ChoiceCards<Ipv6Method>
-            aria-labelledby={`${note6Id}-how`}
-            aria-describedby={describe(
-              reason,
-              familyNotes.ipv6 !== undefined && note6Id,
-            )}
-            invalid={errors["ipv6.method"] ? true : undefined}
-            value={value.ipv6.method}
-            onValueChange={(next) => {
-              if (!disabled && IPV6_METHODS.includes(next)) {
-                set6({ method: next });
-              }
-            }}
-          >
-            {IPV6_METHODS.map((method) => (
-              <ChoiceCard
-                key={method}
-                value={method}
-                title={labels.ipv6.methods[method].label}
-                line={labels.ipv6.methods[method].hint}
-              />
-            ))}
-          </ChoiceCards>
-          {errors["ipv6.method"] ? (
-            <p className="text-sm text-critical-label">
-              {errors["ipv6.method"]}
-            </p>
-          ) : null}
-          <FamilyNote id={note6Id} note={familyNotes.ipv6} />
-        </div>
-        {value.ipv6.method === "static" ? (
-          <div
-            data-slot="address-fields-fixed6"
-            className="flex flex-col gap-4 ps-6"
-          >
-            <AddressInput
-              {...common}
-              fieldKey="ipv6.address"
-              now={now["ipv6.address"]}
-              label={labels.ipv6.address}
-              placeholder={labels.ipv6.addressPlaceholder}
-              error={errors["ipv6.address"]}
-              value={value.ipv6.address}
-              onValueChange={(address) => set6({ address })}
-            />
-            <AddressInput
-              {...common}
-              fieldKey="ipv6.prefix"
-              now={now["ipv6.prefix"]}
-              label={labels.ipv6.prefix}
-              hint={labels.ipv6.prefixHint}
-              error={errors["ipv6.prefix"]}
-              value={value.ipv6.prefix}
-              onValueChange={(prefix) => set6({ prefix })}
-              numeric
-            />
-            <AddressInput
-              {...common}
-              fieldKey="ipv6.router"
-              now={now["ipv6.router"]}
-              label={labels.ipv6.router}
-              optional={labels.optional}
-              placeholder={labels.ipv6.routerPlaceholder}
-              hint={labels.ipv6.routerHint}
-              error={errors["ipv6.router"]}
-              value={value.ipv6.router}
-              onValueChange={(router) => set6({ router })}
-            />
+        {/* The fixed address fields open under the choice when it is "Fixed". */}
+        <FitHeight contentClassName={fieldsetClass}>
+          <div className="flex flex-col gap-2">
+            <span
+              id={`${note6Id}-how`}
+              className="text-sm font-medium text-foreground"
+            >
+              {labels.ipv6.how}
+            </span>
+            <ChoiceCards<Ipv6Method>
+              aria-labelledby={`${note6Id}-how`}
+              aria-describedby={describe(
+                reason,
+                familyNotes.ipv6 !== undefined && note6Id,
+              )}
+              invalid={errors["ipv6.method"] ? true : undefined}
+              value={value.ipv6.method}
+              onValueChange={(next) => {
+                if (!disabled && IPV6_METHODS.includes(next)) {
+                  set6({ method: next });
+                }
+              }}
+            >
+              {IPV6_METHODS.map((method) => (
+                <ChoiceCard
+                  key={method}
+                  value={method}
+                  title={labels.ipv6.methods[method].label}
+                  line={labels.ipv6.methods[method].hint}
+                />
+              ))}
+            </ChoiceCards>
+            {errors["ipv6.method"] ? (
+              <p className="text-sm text-critical-label">
+                {errors["ipv6.method"]}
+              </p>
+            ) : null}
+            <FamilyNote id={note6Id} note={familyNotes.ipv6} />
           </div>
-        ) : null}
+          {value.ipv6.method === "static" ? (
+            <div
+              data-slot="address-fields-fixed6"
+              className="flex flex-col gap-4 ps-6"
+            >
+              <AddressInput
+                {...common}
+                fieldKey="ipv6.address"
+                now={now["ipv6.address"]}
+                label={labels.ipv6.address}
+                placeholder={labels.ipv6.addressPlaceholder}
+                error={errors["ipv6.address"]}
+                value={value.ipv6.address}
+                onValueChange={(address) => set6({ address })}
+              />
+              <AddressInput
+                {...common}
+                fieldKey="ipv6.prefix"
+                now={now["ipv6.prefix"]}
+                label={labels.ipv6.prefix}
+                hint={labels.ipv6.prefixHint}
+                error={errors["ipv6.prefix"]}
+                value={value.ipv6.prefix}
+                onValueChange={(prefix) => set6({ prefix })}
+                numeric
+              />
+              <AddressInput
+                {...common}
+                fieldKey="ipv6.router"
+                now={now["ipv6.router"]}
+                label={labels.ipv6.router}
+                optional={labels.optional}
+                placeholder={labels.ipv6.routerPlaceholder}
+                hint={labels.ipv6.routerHint}
+                error={errors["ipv6.router"]}
+                value={value.ipv6.router}
+                onValueChange={(router) => set6({ router })}
+              />
+            </div>
+          ) : null}
+        </FitHeight>
       </fieldset>
 
       <fieldset data-slot="address-fields-dns" className={fieldsetClass}>

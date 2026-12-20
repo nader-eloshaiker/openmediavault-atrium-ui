@@ -15,6 +15,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FitHeight,
   InlineAlert,
   NumberField,
   SecretField,
@@ -319,8 +320,9 @@ export function ProxyForm({
                   {kindName(kind)}
                 </h2>
               </div>
-              <div
-                className={`${SETTING_CONTROL} flex flex-col items-start gap-3`}
+              <FitHeight
+                className={SETTING_CONTROL}
+                contentClassName="flex flex-col items-start gap-3"
               >
                 <div className="flex min-h-control items-center">
                   <Switch
@@ -403,7 +405,7 @@ export function ProxyForm({
                     )}
                   </div>
                 ) : null}
-              </div>
+              </FitHeight>
             </section>
           );
         })}

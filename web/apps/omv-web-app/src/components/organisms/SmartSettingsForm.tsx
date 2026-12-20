@@ -14,6 +14,7 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  FitHeight,
   InlineAlert,
   NumberField,
   RadioGroupField,
@@ -151,7 +152,7 @@ export function SmartSettingsForm({
         </InlineAlert>
       ) : null}
 
-      <div className="flex flex-col gap-2">
+      <FitHeight contentClassName="flex flex-col gap-2">
         <CheckboxField
           label={t("smart.settings.watch")}
           hint={t("smart.settings.watchHint")}
@@ -162,7 +163,7 @@ export function SmartSettingsForm({
         {values.enable ? null : (
           <p className="ps-6 text-sm">{t("smart.settings.watchOffWarn")}</p>
         )}
-      </div>
+      </FitHeight>
 
       <NumberField
         label={t("smart.settings.interval")}
@@ -202,7 +203,7 @@ export function SmartSettingsForm({
         ))}
       </RadioGroupField>
 
-      <div className="flex flex-col gap-3">
+      <FitHeight contentClassName="flex flex-col gap-3">
         <CheckboxField
           label={t("smart.settings.tempWarn")}
           checked={values.tempWarn}
@@ -228,12 +229,12 @@ export function SmartSettingsForm({
             onBlur={() => check("tempAt")}
           />
         ) : null}
-      </div>
+      </FitHeight>
 
       <Disclosure defaultOpen={saved.tempdiff > 0}>
         <DisclosureTrigger>{t("smart.settings.more")}</DisclosureTrigger>
         <DisclosurePanel>
-          <div className="flex flex-col gap-3">
+          <FitHeight contentClassName="flex flex-col gap-3">
             <CheckboxField
               label={t("smart.settings.tempDiff")}
               checked={values.tempDiffOn}
@@ -261,7 +262,7 @@ export function SmartSettingsForm({
                 onBlur={() => check("tempDiffAt")}
               />
             ) : null}
-          </div>
+          </FitHeight>
         </DisclosurePanel>
       </Disclosure>
 

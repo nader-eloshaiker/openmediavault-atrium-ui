@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "../../utils";
 import { DayChoice, type DayChoiceOption } from "../day-choice/day-choice";
 import { type FieldWidth, selectWidthFor } from "../field/control-class";
+import { FitHeight } from "../fit-height/fit-height";
 import {
   RadioGroupField,
   RadioOption,
@@ -542,7 +543,8 @@ function ScheduleField({
   }
 
   const scheduleControls = (
-    <div data-slot="schedule-field-schedule" className="flex flex-col gap-4">
+    // The parts of each frequency differ: the height glides to them and they fade in.
+    <FitHeight contentClassName="flex flex-col gap-4">
       <ScheduleSelect
         label={labels.frequency}
         value={value.frequency}
@@ -559,7 +561,7 @@ function ScheduleField({
         unavailable={disabled}
       />
       {parts}
-    </div>
+    </FitHeight>
   );
 
   const clockLine = clock ? (
