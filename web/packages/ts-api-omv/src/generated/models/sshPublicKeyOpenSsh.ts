@@ -4,8 +4,8 @@
  */
 
 /**
- * A public SSH key in OpenSSH's one-line form (RSA, Ed25519 or a security-key Ed25519), with an optional comment after a space. OMV's own check lets more through after the key; this is a subset of it: one line only.
+ * A public SSH key in OpenSSH's one-line form (RSA, Ed25519, ECDSA P-256, P-384 or P-521, or a security-key Ed25519 or ECDSA), with an optional comment after a space. OMV's own check lets more through after the key; this is a subset of it: one line only. OMV accepts the ECDSA forms from 8.8.4; an earlier server refuses them with its own message.
  * @maxLength 16384
- * @pattern ^(?:sk-ssh-ed25519@openssh\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\r\n]*)?$
+ * @pattern ^(?:sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com|ecdsa-sha2-nistp(?:256|384|521)|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\r\n]*)?$
  */
 export type SshPublicKeyOpenSsh = string;

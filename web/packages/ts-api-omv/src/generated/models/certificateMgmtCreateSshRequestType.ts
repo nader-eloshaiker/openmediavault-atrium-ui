@@ -4,7 +4,7 @@
  */
 
 /**
- * rsa makes a 3072-bit RSA key, ed25519 an Ed25519 key.
+ * The key's algorithm, and from OMV 8.8.4 its size. Before 8.8.4 OMV takes rsa (a 3072-bit RSA key) or ed25519. From 8.8.4 it takes only <algorithm>-<bits>: rsa-3072, rsa-4096, ecdsa-384 (P-384, OMV's default) or ecdsa-521 (P-521); Ed25519 and P-256 are no longer made, after the NSA advisory on weakened cryptography. Each version refuses the other's values, so the client offers the set of the server it talks to.
  */
 export type CertificateMgmtCreateSshRequestType = typeof CertificateMgmtCreateSshRequestType[keyof typeof CertificateMgmtCreateSshRequestType];
 
@@ -12,4 +12,8 @@ export type CertificateMgmtCreateSshRequestType = typeof CertificateMgmtCreateSs
 export const CertificateMgmtCreateSshRequestType = {
   rsa: 'rsa',
   ed25519: 'ed25519',
+  'rsa-3072': 'rsa-3072',
+  'rsa-4096': 'rsa-4096',
+  'ecdsa-384': 'ecdsa-384',
+  'ecdsa-521': 'ecdsa-521',
 } as const;

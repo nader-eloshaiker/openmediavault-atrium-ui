@@ -4,8 +4,8 @@
  */
 
 /**
- * A private SSH key in PEM form, unencrypted: an OPENSSH or RSA PRIVATE KEY block. OMV's own check matches the block anywhere in the text; this is a subset of it: the block is the whole text.
+ * A private SSH key in PEM form, unencrypted: an OPENSSH, RSA or (from OMV 8.8.4) EC PRIVATE KEY block. OMV's own check matches the block anywhere in the text; this is a subset of it: the block is the whole text.
  * @maxLength 65536
- * @pattern ^-----BEGIN (?:OPENSSH|RSA) PRIVATE KEY-----[\n\r\f][\s\S]+[\n\r\f]-----END (?:OPENSSH|RSA) PRIVATE KEY-----$
+ * @pattern ^-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY-----[\n\r\f][\s\S]+[\n\r\f]-----END (?:OPENSSH|RSA|EC) PRIVATE KEY-----$
  */
 export type SshPrivateKeyPem = string;

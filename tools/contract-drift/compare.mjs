@@ -221,3 +221,45 @@ export function checkContract(contract, datamodels, services) {
   }
   return findings;
 }
+
+/**
+ * The openmediavault version a source tree is at, from the first entry of its Debian changelog
+ * ("openmediavault (8.9.4-1) stable; ..."), as [major, minor, patch]; null when it cannot be read.
+ */
+export function treeVersion(changelog) {
+  const match = /^openmediavault \((\d+)\.(\d+)\.(\d+)/u.exec(changelog);
+  return match ? match.slice(1, 4).map(Number) : null;
+}
+
+function compareVersions(a, b) {
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) {
+      return a[i] - b[i];
+    }
+  }
+  return 0;
+}
+
+/**
+ * Whether an accepted divergence holds for a tree at `version`. An entry may name the OMV versions it
+ * holds for: `from` (inclusive) and `before` (exclusive), as "8.8.4". The contract serves every
+ * supported OMV version, so where OMV changed a request between versions, the contract accepts both
+ * and each side's divergence is accepted for its own versions. An entry with a range never applies to
+ * a tree whose version cannot be read.
+ */
+export function acceptedAt(entry, version) {
+  if (entry.from === undefined && entry.before === undefined) {
+    return true;
+  }
+  if (version === null) {
+    return false;
+  }
+  const parse = (v) => v.split(".").map(Number);
+  if (entry.from !== undefined && compareVersions(version, parse(entry.from)) < 0) {
+    return false;
+  }
+  if (entry.before !== undefined && compareVersions(version, parse(entry.before)) >= 0) {
+    return false;
+  }
+  return true;
+}

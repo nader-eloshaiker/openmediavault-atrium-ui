@@ -822,7 +822,15 @@ const NEW_PUBLIC = {
   ed25519:
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
   rsa: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
-} as const;
+  "rsa-3072":
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+  "rsa-4096":
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+  "ecdsa-384":
+    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+  "ecdsa-521":
+    "ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIEXAMPLEEXAMPLEEXAMPLEEXAMPLE",
+} as const satisfies Record<CertificateMgmtCreateSshRequest["type"], string>;
 
 /** CertificateMgmt.createSsh: a new pair, its comment written at the end of the public key. */
 export function createSshKeyAnswer(

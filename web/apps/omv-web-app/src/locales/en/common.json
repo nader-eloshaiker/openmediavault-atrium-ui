@@ -9433,7 +9433,14 @@
           "importTitle": "Import an SSH key",
           "tagsTitle": "Change the tags of {{name}}",
           "type": "Type",
-          "typeRsa": "RSA (3072 bits)",
+          "types": {
+            "ed25519": "Ed25519",
+            "rsa": "RSA (3072 bits)",
+            "ecdsa-384": "ECDSA P-384",
+            "ecdsa-521": "ECDSA P-521",
+            "rsa-3072": "RSA 3072",
+            "rsa-4096": "RSA 4096"
+          },
           "publickey": "Public key",
           "publickeyHint": "One line in OpenSSH form, such as ssh-ed25519 AAAA…",
           "privatekey": "Private key",

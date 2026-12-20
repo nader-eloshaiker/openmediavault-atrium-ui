@@ -3,7 +3,14 @@ import * as v from "valibot";
 
 /** The request body of CertificateMgmt.createSsh, as the contract accepts it. */
 export const CertificateMgmtCreateSshRequestSchema = v.strictObject({
-  type: v.picklist(["rsa", "ed25519"]),
+  type: v.picklist([
+    "rsa",
+    "ed25519",
+    "rsa-3072",
+    "rsa-4096",
+    "ecdsa-384",
+    "ecdsa-521",
+  ]),
   comment: v.optional(
     v.pipe(
       v.string(),

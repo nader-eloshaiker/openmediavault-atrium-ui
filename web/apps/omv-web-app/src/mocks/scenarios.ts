@@ -208,6 +208,7 @@ export const SCENARIOS = [
   "checklistHidden",
   "alertsConfigured",
   "httpsOn",
+  "currentOmv",
   "updatesNotChecked",
   "attention",
   "noSharedFolders",
@@ -305,6 +306,7 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   checklistHidden: "Administrator, set-up checklist hidden",
   alertsConfigured: "Administrator, email alerts set up",
   httpsOn: "Administrator, HTTPS on",
+  currentOmv: "Administrator, OMV 8.9.4",
   updatesNotChecked: "Administrator, never checked for updates",
   attention: "Administrator, restart needed and clocks differ",
   noSharedFolders: "Administrator, no shared folders",
@@ -488,7 +490,7 @@ const PROBLEM_FOLDERS: FixedAnswer = {
  */
 function information(
   example: keyof typeof INFO,
-  change: { now: boolean; rebootRequired?: boolean },
+  change: { now: boolean; rebootRequired?: boolean; version?: string },
 ): FixedAnswer {
   const { status, value } = INFO[example];
   if (status !== 200) {
@@ -500,6 +502,8 @@ function information(
       ...value,
       ...(change.now ? { ts: Math.floor(Date.now() / 1000) } : {}),
       ...(change.rebootRequired ? { rebootRequired: true } : {}),
+      // A newer OMV than the captured examples' (currentOmv): its SSH key types differ (8.8.4).
+      ...(change.version === undefined ? {} : { version: change.version }),
     },
   };
 }
@@ -1513,6 +1517,10 @@ export function scenarioAnswers(
                           !DASHBOARD_ATTENTION.has(name),
                         rebootRequired:
                           name === "attention" || DASHBOARD_ATTENTION.has(name),
+                        version:
+                          name === "currentOmv"
+                            ? "8.9.4-1 (Synchrony)"
+                            : undefined,
                       },
                     ),
                   ),

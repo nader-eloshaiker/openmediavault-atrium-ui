@@ -2,7 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { translate } from "../contract-bootstrap/translate.mjs";
-import { checkContract, compareSchemas } from "./compare.mjs";
+import {
+  acceptedAt,
+  checkContract,
+  compareSchemas,
+  treeVersion,
+} from "./compare.mjs";
 
 const omv = {
   type: "object",
@@ -338,4 +343,24 @@ test("each alternative of a contract oneOf is held to OMV's one shape", () => {
       '$.type: accepts "Disk", which OMV does not',
     ],
   );
+});
+
+test("reads a tree's version from its changelog", () => {
+  assert.deepEqual(
+    treeVersion("openmediavault (8.9.4-1) stable; urgency=medium\n"),
+    [8, 9, 4],
+  );
+  assert.equal(treeVersion("something else"), null);
+});
+
+test("an accepted divergence holds only for the versions it names", () => {
+  const always = { where: "w", message: "m", reason: "r" };
+  const newer = { ...always, from: "8.8.4" };
+  const older = { ...always, before: "8.8.4" };
+  assert.equal(acceptedAt(always, null), true);
+  assert.equal(acceptedAt(newer, [8, 8, 4]), true);
+  assert.equal(acceptedAt(newer, [8, 8, 3]), false);
+  assert.equal(acceptedAt(older, [8, 6, 1]), true);
+  assert.equal(acceptedAt(older, [8, 9, 0]), false);
+  assert.equal(acceptedAt(newer, null), false);
 });

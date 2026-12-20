@@ -17,7 +17,7 @@ export const CertificateMgmtSetSshRequestSchema = v.strictObject({
     v.maxLength(16384),
     v.regex(
       new RegExp(
-        "^(?:sk-ssh-ed25519@openssh\\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\\r\\n]*)?$",
+        "^(?:sk-ssh-ed25519@openssh\\.com|sk-ecdsa-sha2-nistp256@openssh\\.com|ecdsa-sha2-nistp(?:256|384|521)|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\\r\\n]*)?$",
         "u",
       ),
     ),
@@ -28,7 +28,7 @@ export const CertificateMgmtSetSshRequestSchema = v.strictObject({
       v.maxLength(65536),
       v.regex(
         new RegExp(
-          "^-----BEGIN (?:OPENSSH|RSA) PRIVATE KEY-----[\\n\\r\\f][\\s\\S]+[\\n\\r\\f]-----END (?:OPENSSH|RSA) PRIVATE KEY-----$",
+          "^-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY-----[\\n\\r\\f][\\s\\S]+[\\n\\r\\f]-----END (?:OPENSSH|RSA|EC) PRIVATE KEY-----$",
           "u",
         ),
       ),

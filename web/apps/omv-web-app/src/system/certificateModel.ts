@@ -391,17 +391,52 @@ export function importRequest(
 
 // ---- SSH keys ------------------------------------------------------------------------------------
 
-export const SSH_KEY_TYPES = [
+/**
+ * The key types OMV makes, by its version: 8.8.4 replaced rsa and ed25519 with <algorithm>-<bits>,
+ * and each version refuses the other's values (CertificateMgmtCreateSshRequest.yaml). The first of
+ * each set is the one chosen when the dialog opens: Ed25519 before, OMV's own default (ECDSA P-384)
+ * from 8.8.4.
+ */
+const SSH_KEY_TYPES_BEFORE_8_8_4 = [
   "ed25519",
   "rsa",
 ] as const satisfies readonly CertificateMgmtCreateSshRequestType[];
+const SSH_KEY_TYPES_FROM_8_8_4 = [
+  "ecdsa-384",
+  "ecdsa-521",
+  "rsa-3072",
+  "rsa-4096",
+] as const satisfies readonly CertificateMgmtCreateSshRequestType[];
+
+export type OmvVersion = readonly [number, number, number];
+
+/** The version in System.getInformation's `version` ("8.9.4-1 (Synchrony)"), or null. */
+export function omvVersion(text: string | undefined): OmvVersion | null {
+  const match = /^(\d+)\.(\d+)\.(\d+)/u.exec(text ?? "");
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+/**
+ * The key types the server at `version` makes. An unknown version (the system's information not
+ * read yet) is taken as the current one: OMV only moves forward, and a refused type is answered in
+ * the server's own words.
+ */
+export function sshKeyTypes(
+  version: OmvVersion | null,
+): readonly CertificateMgmtCreateSshRequestType[] {
+  if (version === null) {
+    return SSH_KEY_TYPES_FROM_8_8_4;
+  }
+  const [major, minor, patch] = version;
+  const before =
+    major < 8 || (major === 8 && (minor < 8 || (minor === 8 && patch < 4)));
+  return before ? SSH_KEY_TYPES_BEFORE_8_8_4 : SSH_KEY_TYPES_FROM_8_8_4;
+}
 
 export interface SshCreateDraft {
   type: CertificateMgmtCreateSshRequestType;
   comment: string;
 }
-
-export const NEW_SSH_KEY: SshCreateDraft = { type: "ed25519", comment: "" };
 
 export type SshProblem =
   | { field: "publickey"; code: "empty" | "notKey" }
@@ -445,10 +480,10 @@ export const NEW_SSH_IMPORT: SshImportDraft = {
 
 /** The contract's public key form (SshPublicKeyOpenSsh.yaml). */
 const SSH_PUBLIC =
-  /^(?:sk-ssh-ed25519@openssh\.com|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\r\n]*)?$/u;
+  /^(?:sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com|ecdsa-sha2-nistp(?:256|384|521)|ssh-(?:rsa|ed25519)) AAAA[0-9A-Za-z+/]+={0,3}(?: [^\r\n]*)?$/u;
 /** The contract's private key form (SshPrivateKeyPem.yaml). */
 const SSH_PRIVATE =
-  /^-----BEGIN (?:OPENSSH|RSA) PRIVATE KEY-----[\n\r\f][\s\S]+[\n\r\f]-----END (?:OPENSSH|RSA) PRIVATE KEY-----$/u;
+  /^-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY-----[\n\r\f][\s\S]+[\n\r\f]-----END (?:OPENSSH|RSA|EC) PRIVATE KEY-----$/u;
 
 export function sshImportProblems(draft: SshImportDraft): SshProblem[] {
   const problems: SshProblem[] = [];

@@ -27,14 +27,15 @@ import {
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useCertificateWrites } from "../../hooks/useCertificateWrites.ts";
+import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import {
   NEW_SSH_IMPORT,
-  NEW_SSH_KEY,
-  SSH_KEY_TYPES,
+  omvVersion,
   sshCreateProblems,
   sshCreateRequest,
   sshImportProblems,
   sshImportRequest,
+  sshKeyTypes,
   type SshCreateDraft,
   type SshImportDraft,
   type SshProblem,
@@ -217,7 +218,17 @@ function CreateForm({
   const toast = useToast();
   const writes = useCertificateWrites();
   const form = useWriteForm(onRunning);
-  const [draft, setDraft] = useState<SshCreateDraft>(NEW_SSH_KEY);
+  // The key types of the server this talks to (OMV 8.8.4 changed them).
+  const information = useSystemInformation();
+  const types = sshKeyTypes(omvVersion(information.data?.version));
+  const [chosen, setDraft] = useState<SshCreateDraft>({
+    type: types[0] ?? "rsa-3072",
+    comment: "",
+  });
+  // A type of the other set (the information arrived after the dialog opened) becomes this set's first.
+  const draft: SshCreateDraft = types.includes(chosen.type)
+    ? chosen
+    : { ...chosen, type: types[0] ?? chosen.type };
   const typeId = useId();
   const problems = sshCreateProblems(draft);
   const wordOf = (field: SshProblem["field"]): string | undefined => {
@@ -261,12 +272,9 @@ function CreateForm({
         <SegmentedChoice<SshCreateDraft["type"]>
           aria-labelledby={typeId}
           aria-label={t("system.certificates.ssh.dialog.type")}
-          options={SSH_KEY_TYPES.map((type) => ({
+          options={types.map((type) => ({
             value: type,
-            label:
-              type === "rsa"
-                ? t("system.certificates.ssh.dialog.typeRsa")
-                : "Ed25519",
+            label: t(`system.certificates.ssh.dialog.types.${type}`),
           }))}
           value={draft.type}
           disabled={form.running}
