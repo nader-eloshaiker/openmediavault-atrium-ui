@@ -1626,9 +1626,13 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   list; building each plugin's pages by hand costs a design slice per plugin. The owner: "Seems
   like contract first development is not compatible with the plug-in system", then "Is there a way
   for the plug-in to own contracts? that it allows us to append", then "For now, we can add the
-  contract extension into a repo that the plug-in will also download". **Decision:** D14. Each
-  plugin covered gets a contract fragment and a page description in a separate repository. The
-  Atrium UI build takes that repository in at a pinned commit, merges the fragments into the
-  contract and generates the client, so no `UI-*` rule changes. A plugin shipping its own fragment
-  is a later stage that needs rule changes first. Built after v8.0.0; the
-  [design](design/plugin-contracts.md) lists the points still to agree.
+  contract extension into a repo that the plug-in will also download", then "We can package a tool
+  the user runs to generate the contracts and can specify where to get their contract in the
+  plugin, if it's not indicated, then we we check our repo". **Decision:** D14. Atrium UI ships
+  `omv-atrium-ui-plugins`. For each installed plugin it takes the fragment from the plugin's own
+  package, from a source the plugin names, or else from the Atrium UI fragments repository (signed
+  index), checks it on the NAS (own calls only, no looser than the installed datamodels,
+  destructive calls marked) and publishes the fragments that pass for the interface to read.
+  Built after v8.0.0. The [design](design/plugin-contracts.md) proposes the wording of the rule
+  changes it needs (UI-4, UI-10, AGENTS rules 6 and 7), for the owner to approve, and lists the
+  points still to agree.

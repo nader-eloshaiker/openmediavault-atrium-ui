@@ -94,7 +94,7 @@ OMV e-mails a user when their account logs in from a browser it has not seen. Th
 
 ## D14. Plugin pages come from contract fragments
 
-*2026-12-21 (owner).* Contract-first development cannot take the backend calls that a plugin's page manifests name at run time. Each plugin covered gets a contract fragment in this repository's format instead, with a description of its pages in a small, closed vocabulary that one shared renderer draws. For now the fragments live in their own repository, which the build takes in at a pinned commit and merges into the contract, so plugin calls get generated, typed hooks like every other call, and the pin-bump pull request is where each new call is checked against the private review list. Later, a plugin may ship its own fragment, which needs rule changes first. Design: [plugin contracts](design/plugin-contracts.md).
+*2026-12-21 (owner).* Contract-first development cannot take the backend calls that a plugin's page manifests name. Each plugin covered gets a contract fragment in this repository's format, with a description of its pages in a small, closed vocabulary that one shared renderer draws. Atrium UI ships a tool that the administrator runs on the NAS. It takes each installed plugin's fragment from the plugin's own package, from a source the plugin names, or else from the Atrium UI fragments repository. It publishes a fragment only when it names the plugin's own calls only, no looser than the installed datamodels, and with its destructive calls marked. Plugin calls are checked at run time, not typed at compile time. This needs the owner's changes to UI-4, UI-10 and AGENTS rules 6 and 7 first. Design: [plugin contracts](design/plugin-contracts.md).
 
 ## Open questions
 
