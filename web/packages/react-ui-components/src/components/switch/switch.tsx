@@ -17,11 +17,11 @@ function Switch({
       data-slot="switch"
       className={cn(
         "group/switch relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-input bg-muted-strong p-0.5",
-        "transition-[background-color,border-color] duration-base ease-standard",
+        "transition-[background-color,border-color,box-shadow] duration-base ease-standard",
         // The track is 24px high, the WCAG 2.5.8 target; the pseudo-element keeps the target whole.
         "after:absolute after:-inset-px after:content-['']",
-        "data-checked:border-selected-mark data-checked:bg-selected-mark",
-        "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:opacity-60",
+        "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
+        "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:opacity-60 data-disabled:shadow-none",
         className,
       )}
       {...props}

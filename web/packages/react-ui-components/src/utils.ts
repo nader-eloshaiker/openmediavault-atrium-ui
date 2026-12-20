@@ -29,7 +29,7 @@ const twMerge = extendTailwindMerge({
         "control-sm",
         "control-lg",
       ],
-      shadow: ["control", "raised", "floating"],
+      shadow: ["control", "raised", "floating", "selected", "selected-mark"],
       ease: ["standard", "enter", "exit", "settle", "soft"],
       animate: ["rise", "settle-in", "fade-in", "draw", "leave", "spin"],
     },

@@ -17,6 +17,9 @@ describe("cn", () => {
     expect(cn("p-card", "p-4")).toBe("p-4");
     expect(cn("min-h-control", "min-h-control-sm")).toBe("min-h-control-sm");
     expect(cn("shadow-raised", "shadow-floating")).toBe("shadow-floating");
+    expect(
+      cn("data-checked:shadow-selected-mark", "data-checked:shadow-none"),
+    ).toBe("data-checked:shadow-none");
     expect(cn("duration-fast", "duration-slow")).toBe("duration-slow");
     expect(cn("ease-standard", "ease-settle")).toBe("ease-settle");
     expect(cn("rounded-control", "rounded-full")).toBe("rounded-full");
