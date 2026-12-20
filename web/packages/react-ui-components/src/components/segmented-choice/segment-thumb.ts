@@ -134,6 +134,39 @@ export function thumbBoxOf(item: HTMLElement): ThumbBox {
 }
 
 /**
+ * Where the item touches the track's edge, the fill reaches over the track's 1px of room for its edge
+ * (segmentTrackInsetClass), so the fill's own edge stands on the track's: one line, 1px on every side,
+ * not the track's grey line with the fill's line inside it. Toward a neighbour it stays in the item.
+ */
+function reachTrackEdge(fill: HTMLElement, box: ThumbBox): ThumbBox {
+  const layer = fill.parentElement;
+  const across = layer?.clientWidth ?? 0;
+  const down = layer?.clientHeight ?? 0;
+  if (across <= 0 || down <= 0) {
+    return box;
+  }
+  const room = 1.5;
+  let { start, top, width, height } = box;
+  if (start > 0 && start <= room) {
+    width += start;
+    start = 0;
+  }
+  if (top > 0 && top <= room) {
+    height += top;
+    top = 0;
+  }
+  const endGap = across - (start + width);
+  if (endGap > 0 && endGap <= room) {
+    width += endGap;
+  }
+  const bottomGap = down - (top + height);
+  if (bottomGap > 0 && bottomGap <= room) {
+    height += bottomGap;
+  }
+  return { start, top, width, height };
+}
+
+/**
  * Writes the box as shares of the layer the fill stands in, not as pixels. When the track narrows
  * (a window made smaller), the fill narrows with it at once, in the same layout, so it never stands
  * outside the track: nothing clips it (its glow shows past the edge), and a fill left at its old
@@ -167,7 +200,7 @@ export function placeThumb(
     fill.dataset.moved = "false";
     return;
   }
-  const box = thumbBoxOf(item);
+  const box = reachTrackEdge(fill, thumbBoxOf(item));
   // The corners of the item it stands on (markSegmentCorners): rounded where the item touches a
   // corner of the track, square elsewhere, so the fill follows the border with no clip.
   const corners =
