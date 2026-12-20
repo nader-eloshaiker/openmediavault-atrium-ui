@@ -1661,3 +1661,11 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   own-services check still applies, so no generated page reaches a call on the private review
   list. A fragment must now cover every delete on the pages it opens, or it is set aside. This
   needs an addition to UI-8, proposed in the design for the owner's approval.
+- **Q:** the owner: "Or even better, can we determine what a destructive call is from the
+  contract?" **Decision:** yes, from the plugin's own files. A call is destructive when a page runs
+  it from a delete action or after a confirmation the plugin declares, when its method name says
+  so, or when its PHP method runs something that erases. A delete whose PHP method only removes
+  configuration objects is `access`; every other destructive call is `data`, so an unsure reading
+  costs a typed name, never a lost file. The PHP role check gives each call's role. This replaces
+  "no call destructive": UI-8 holds as written, and no UI-8 change is needed. A fragment overrides
+  the reading where it knows better.

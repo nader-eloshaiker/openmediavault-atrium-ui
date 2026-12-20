@@ -53,6 +53,8 @@ The tool reads only files that the plugin's own package installs (checked with `
 | Background tasks (`x-omv-task`) | Actions of type `taskDialog` |
 | The exact request parameters | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend |
 | Who sees the pages | The routes' `permissions`. Administrators only when none is given |
+| Each call's role | The PHP method's own role check (section 3.2) |
+| Which calls are destructive, and their kind | The pages' actions, the method names and the PHP methods (section 3.2) |
 | The words | The `_("...")` labels, in English, and later the plugin's own translations |
 | The classic page, for "Open in the classic interface" | The route's `url`, as a literal relative path |
 
@@ -70,11 +72,9 @@ When neither the plugin's package nor the fragments repository has a fragment, t
 the plugin's pages from its configuration alone. The package trigger does this when the plugin is
 installed or upgraded, offline.
 
-- **No call is marked destructive** (owner, 2026-12-21: "will assume no destructive calls").
-- **The plugin's own confirmations stay.** A delete action (`template: delete`) and an action with a
-  confirmation of its own (`confirmationDialogConfig`) ask before they run, as they do in the
-  classic interface. The question names the row by its `rowEnumFmt` and uses the plugin's own words.
-  It never asks the user to type a name, and it says what is lost only where the plugin's words do.
+- **The tool marks the destructive calls itself**, from the plugin's own files (section 3.2). So
+  UI-8 holds as written: each one asks, names the object and says what is lost, and a
+  `data`-destructive one asks the user to type the name.
 - **Every page that can be drawn opens here.** A page with a part the renderer does not know keeps
   its classic link.
 - **The other checks still apply** (section 7.2, checks 3 to 6). Above all, the pages call only the
@@ -85,6 +85,46 @@ installed or upgraded, offline.
 
 A generated plugin moves to its fragment as soon as one appears, in its package or in the
 repository.
+
+### 3.2 How the tool tells a destructive call
+
+The tool reads three things that the plugin already ships. Each call that its pages make gets one
+of three results.
+
+**1. Is the call destructive?** Yes when any one of these holds:
+
+- A page runs it from a delete action (`template: delete`) or after a confirmation that the plugin
+  declares (`confirmationDialogConfig`).
+- Its method name says so: delete, remove, destroy, wipe, purge, format, reset, clear, restore,
+  rollback, prune or erase, at the start or the end of the name (`deleteShare`, `imageDelete`).
+- Its PHP method (in the plugin's `engined/rpc/*.inc`) runs a command or function that erases:
+  `rm`, `unlink`, `rmdir`, `wipefs`, `mkfs`, `dd`, `sgdisk`, `blkdiscard`, `lvremove`, `vgremove`,
+  `zfs destroy`, a container tool's remove, or `rsync --delete`.
+
+**2. Which kind?**
+
+- **`access`, settings only:** the PHP method does nothing but check the caller and the parameters,
+  read and delete configuration objects, and notify. This is the common delete of a plugin's
+  settings entry (an FTP share, a ban rule). The confirmation names the row and says: "Only its
+  settings are removed."
+- **`data`, in every other case:** the method erases, calls other code that the tool cannot follow,
+  or anything else. The confirmation names the row, says "This may erase data that cannot be
+  recovered.", and asks the user to type the row's name.
+
+So when the tool is not sure, it takes the strictest kind. A wrong guess costs one typed name, never
+a lost file.
+
+**3. Who may call it?** The PHP method's own role check (`validateMethodContext`) gives the role, and
+the parameter check (`validateMethodParams`) names the datamodel of its request.
+
+**How good this is.** Over the 204 methods of the 27 plugins in OMV's repository, the method names
+mark 19 calls. The delete actions add the ones that the names miss (`rmi` in the Kubernetes
+plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites, and a backup run
+that deletes). The fragments repository's CI runs the same reading over every plugin it knows and
+shows each result, so a reviewer confirms the result rather than writing it.
+
+A fragment overrides the result for any call it names: a better kind, and exact words for what is
+lost.
 
 ## 4. What the fragment adds
 
@@ -100,11 +140,9 @@ this repository holds every field and its limits.
 2. **The pages it opens in Atrium UI.** Only the pages it lists open here. The others keep their
    classic link.
 3. **For each destructive call (UI-8):** its kind (`data`, `access` or `service`) and the sentence
-   that says what is lost. For `data`, the name to type is the row's `rowEnumFmt` unless the
-   fragment names another field. A fragment must cover every delete action of the pages it opens,
-   or it fails check 7 and the plugin falls back to section 3.1.
-4. **For each call, what the configuration cannot say:** its role when it is not "administrator",
-   whether it is read-only, and the reply fields that must not reach the page (`x-omv-omit`,
+   that says what is lost, where they differ from the tool's own reading (section 3.2). For `data`,
+   the name to type is the row's `rowEnumFmt` unless the fragment names another field.
+4. **For each call, what the configuration cannot say:** whether it is read-only, and the reply fields that must not reach the page (`x-omv-omit`,
    `x-omv-presence`) or that need the number fixes (`x-omv-int64`, `x-omv-coerce`).
 5. **The service status**, if the plugin runs a service, so that it joins Diagnostics > Services
    and the dashboard's services.
@@ -180,9 +218,9 @@ not reach the network, so only `update` fetches the repository's fragments.
 
 ### 7.2 The checks
 
-The tool publishes a plugin only when all of these pass. Checks 1, 2 and 7 apply to a fragment.
-A fragment that fails them is set aside, and the plugin is generated (section 3.1). A plugin that
-fails checks 3 to 6 keeps its classic link.
+The tool publishes a plugin only when all of these pass. Checks 1 and 2 apply to a fragment. A
+fragment that fails them is set aside, and the plugin is generated (section 3.1). A plugin that
+fails checks 3 to 7 keeps its classic link.
 
 1. **The signature** of the fragment is valid for the one key of its source, and its serial is not
    lower than the last one accepted. Checked first, on the raw bytes, before anything is parsed.
@@ -197,7 +235,8 @@ fails checks 3 to 6 keeps its classic link.
    reach a call from the private review list.
 6. **Every page the fragment lists can be drawn:** only known field types, column kinds, actions
    and template forms. Every page, call and field the fragment names exists in the configuration.
-7. **Every delete action is covered** by the fragment, on every page that it opens.
+7. **Every destructive call has its kind**, from the fragment or from the tool's own reading
+   (section 3.2).
 
 The tool is written in Python 3 with the standard library only. It reads YAML through a small,
 safe reader of the subset that workbench files use. `openmediavault` already depends on Python 3;
@@ -224,8 +263,8 @@ fragment. The nginx location already serves that folder, with the UI-1 headers.
   checks the request against its schema before it sends it. The backend checks it again against its
   datamodel, as it does for every call.
 - Every text is drawn as text (UI-2). Secret fields are masked and never stored (UI-5, UI-6).
-  Destructive calls of a fragment get the same confirmations as OMV's own (UI-8). A generated
-  plugin keeps its own confirmations (section 3.1).
+  Destructive calls get the same confirmations as OMV's own (UI-8), whether their kind comes from a
+  fragment or from the tool's reading.
 - Plugin calls get checks at run time only, not compile-time types.
 
 ### 8.1 The rule changes this needs (owner)
@@ -236,9 +275,6 @@ Proposed wording. Nothing changes until the owner approves it.
   `omv-atrium-ui-plugins` published after its checks (plugin contracts, section 7.2)."
 - **UI-10:** add "The transport module also reads the plugin index, with `GET`, from its one fixed
   path."
-- **UI-8:** add "A plugin page generated without a fragment marks no call destructive. It asks before
-  each action that the plugin's own configuration confirms, and names the object, in the plugin's
-  own words (plugin contracts, section 3.1)."
 - **AGENTS rule 6:** a plugin page builds no `{service, method}` pair itself. The transport module
   takes the pair from the checked index.
 - **AGENTS rule 7:** the plugin index is the second source of types, checked at run time.
