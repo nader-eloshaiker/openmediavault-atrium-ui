@@ -6917,6 +6917,8 @@
       "region": "Changes not saved",
       "count_one": "{{count}} change not saved",
       "count_other": "{{count}} changes not saved",
+      "adding": "Not added yet",
+      "addingWords": "Nothing is saved until you press “{{action}}”.",
       "discard": "Discard",
       "cancel": "Cancel",
       "save_one": "Save the change",

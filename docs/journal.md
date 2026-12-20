@@ -1550,3 +1550,4 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 ## 2026-12-20 — The save dock takes the inverse theme (owner)
 
 - **Q:** the dark save dock "is awesome in light mode but useless in dark mode". **Decision:** the dock wears the theme opposite to the page's: dark on a light page, light on a dark one, also when the OS chooses the theme. The token build derives `[data-theme="inverse"]` from the light and dark blocks, so no colour is added and the audited pairs of each theme apply unchanged.
+- **Same day:** on an add page the dock shows before anything is typed, and it was an empty panel with only Cancel and the add button. It now says "Not added yet" and "Nothing is saved until you press “Add task”." (the page's own button words).

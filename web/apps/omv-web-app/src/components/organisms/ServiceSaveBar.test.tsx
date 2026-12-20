@@ -94,6 +94,29 @@ describe("ServiceSaveBar", () => {
     ).toBeNull();
   });
 
+  it("on an add page, says nothing is saved until the add, before anything changed", () => {
+    function Adding() {
+      const flow = useServiceSaveFlow();
+      return (
+        <ServiceSaveBar
+          count={0}
+          words=""
+          flow={flow.flow}
+          saveLabel="Add task"
+          onSave={() => undefined}
+          onDiscard={() => undefined}
+          onCancel={() => undefined}
+        />
+      );
+    }
+    render(<Adding />);
+    expect(bar()).toHaveTextContent("Not added yet");
+    expect(bar()).toHaveTextContent(
+      "Nothing is saved until you press \u201cAdd task\u201d.",
+    );
+    expect(within(bar()).getByRole("button", { name: "Cancel" })).toBeVisible();
+  });
+
   it("counts the changes, names them and says what they cut", () => {
     render(<Harness writes={[]} />);
     expect(bar()).toHaveTextContent("2 changes not saved");

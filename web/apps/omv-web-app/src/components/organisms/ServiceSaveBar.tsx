@@ -139,6 +139,19 @@ export function ServiceSaveBar({
               </span>
               <span className="text-sm text-muted-foreground">{words}</span>
             </>
+          ) : adding && !running && failed === null ? (
+            // An add page's dock shows from the start; it says what it is for, so it is never an
+            // empty panel with two buttons.
+            <>
+              <span className="font-semibold text-foreground">
+                {t("services.save.adding")}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t("services.save.addingWords", {
+                  action: saveLabel ?? t("services.save.save", { count }),
+                })}
+              </span>
+            </>
           ) : null}
           {count > 0 && note ? (
             <span className="mt-1 text-sm text-foreground">{note}</span>
