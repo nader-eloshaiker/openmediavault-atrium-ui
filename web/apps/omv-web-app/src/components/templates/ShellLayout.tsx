@@ -8,6 +8,7 @@
 // switch, the pending pill, the tasks and the account. The pages' toasts (5.10) are shown here. It
 // renders nothing the moment the session is gone, so no read under it fetches again after the server
 // data has been dropped.
+import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   CommandPaletteTrigger,
   DensityToggle,
@@ -24,7 +25,8 @@ import { Menu as MenuIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLiveReads } from "../../live/useLive.ts";
-import { areaOf } from "../../navigation/pageLook.tsx";
+import { areaOf, GROUP_AREA } from "../../navigation/pageLook.tsx";
+import { pluginGroupOf } from "../../plugins/pluginIndex.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { MAIN_ID } from "../../shell/ids.ts";
 import {
@@ -69,9 +71,12 @@ function ShellFrame({
   const density = useDensityStore((s) => s.density);
   const setDensity = useDensityStore((s) => s.setDensity);
   const admin = role === "admin";
-  const area = useRouterState({
-    select: (s) => areaOf(s.location.pathname),
-  });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // A plugin's page takes its menu group's hue (plugin contracts, section 8).
+  const pluginIndex = usePluginIndex(admin);
+  const pluginGroup = pluginGroupOf(pluginIndex.data, pathname);
+  const area =
+    pluginGroup === null ? areaOf(pathname) : GROUP_AREA[pluginGroup];
 
   const brand = (layout: "bar" | "panel", onNavigate?: () => void) => (
     <TopBarBrand

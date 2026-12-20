@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import type { PluginIndexNode } from "@atrium-ui/react-api-omv/generated";
+import { describe, expect, it } from "vitest";
+import {
+  binaryUnit,
+  evaluate,
+  readPath,
+  renderTemplate,
+  textOf,
+  valueOf,
+} from "./template.ts";
+
+const out = (...path: (string | number)[]): PluginIndexNode => ({
+  out: { path },
+});
+
+describe("the template interpreter", () => {
+  it("fills in values from the scope as text", () => {
+    expect(
+      renderTemplate(
+        [
+          { text: "Share " },
+          out("name"),
+          { text: " on " },
+          out("_routeParams", "uuid"),
+        ],
+        {
+          name: "media",
+          _routeParams: { uuid: "u-1" },
+        },
+      ),
+    ).toBe("Share media on u-1");
+  });
+
+  it("prints markup as the characters it is, never as markup", () => {
+    expect(textOf({ template: [out("name")] }, { name: "<b>x</b>" })).toBe(
+      "<b>x</b>",
+    );
+  });
+
+  it("reads nothing a row does not own", () => {
+    expect(renderTemplate([out("toString")], {})).toBe("");
+    expect(renderTemplate([out("name", "constructor")], { name: "x" })).toBe(
+      "",
+    );
+    expect(readPath({ a: [{ b: 2 }] }, "a.0.b")).toBe(2);
+  });
+
+  it("walks if, else and set", () => {
+    const nodes: PluginIndexNode[] = [
+      {
+        set: "label",
+        value: { filter: "upper", value: { path: ["name"] }, args: [] },
+      },
+      {
+        if: [
+          [
+            { op: "==", a: { path: ["enable"] }, b: { lit: true } },
+            [{ text: "on: " }, out("label")],
+          ],
+        ],
+        else: [{ text: "off" }],
+      },
+    ];
+    expect(renderTemplate(nodes, { name: "ftp", enable: true })).toBe(
+      "on: FTP",
+    );
+    expect(renderTemplate(nodes, { name: "ftp", enable: false })).toBe("off");
+  });
+
+  it("keeps a set inside its own template", () => {
+    const scope = { name: "a" };
+    renderTemplate([{ set: "name", value: { lit: "b" } }], scope);
+    expect(scope.name).toBe("a");
+  });
+
+  it("knows the operators and filters the plugins use", () => {
+    const scope = { size: 1610612736, list: ["a", "b"], text: " Mixed Case " };
+    expect(
+      evaluate(
+        { filter: "binaryunit", value: { path: ["size"] }, args: [] },
+        scope,
+      ),
+    ).toBe("1.50 GiB");
+    expect(
+      evaluate(
+        { filter: "join", value: { path: ["list"] }, args: [{ lit: ", " }] },
+        scope,
+      ),
+    ).toBe("a, b");
+    expect(
+      evaluate({ filter: "trim", value: { path: ["text"] }, args: [] }, scope),
+    ).toBe("Mixed Case");
+    expect(
+      evaluate(
+        {
+          filter: "default",
+          value: { path: ["missing"] },
+          args: [{ lit: "-" }],
+        },
+        scope,
+      ),
+    ).toBe("-");
+    expect(
+      evaluate(
+        { filter: "notavailable", value: { path: ["missing"] }, args: [] },
+        scope,
+        { notAvailable: "Not set" },
+      ),
+    ).toBe("Not set");
+    expect(
+      evaluate(
+        {
+          op: "ifelse",
+          c: { path: ["missing"] },
+          a: { lit: "yes" },
+          b: { lit: "no" },
+        },
+        scope,
+      ),
+    ).toBe("no");
+    expect(
+      evaluate({ op: "in", a: { lit: "a" }, b: { path: ["list"] } }, scope),
+    ).toBe(true);
+    expect(evaluate({ op: "+", a: { lit: 2 }, b: { lit: 3 } }, scope)).toBe(5);
+    expect(
+      evaluate(
+        {
+          filter: "substr",
+          value: { lit: "abcdef" },
+          args: [{ lit: 1 }, { lit: 3 }],
+        },
+        scope,
+      ),
+    ).toBe("bcd");
+    expect(binaryUnit(512)).toBe("512 B");
+  });
+
+  it("gives a lone value as it is and anything else as text", () => {
+    expect(valueOf({ template: [out("n")] }, { n: 3 })).toBe(3);
+    expect(valueOf({ template: [{ text: "#" }, out("n")] }, { n: 3 })).toBe(
+      "#3",
+    );
+    expect(
+      valueOf(
+        { data: { uuid: { template: [out("id")] }, keep: true } },
+        { id: "x" },
+      ),
+    ).toEqual({
+      uuid: "x",
+      keep: true,
+    });
+    expect(valueOf(["a", 1, null])).toEqual(["a", 1, null]);
+  });
+});

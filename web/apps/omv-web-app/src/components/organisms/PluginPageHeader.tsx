@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The top of a plugin's page (plugin contracts, section 8): the way back to the plugin's own pages,
+// the title beside the page's icon in its menu group's area colour, and one line that says the page
+// is built from the plugin's own settings pages when the plugin ships no page setup of its own. The
+// plugin's words are shown as they are, as text (UI-2).
+import {
+  AreaTile,
+  BreadcrumbItem,
+  Breadcrumbs,
+  PageHeader,
+} from "@atrium-ui/react-ui-components";
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { PluginIcon } from "../../plugins/pluginIcons.tsx";
+import {
+  pageTitleOf,
+  parentPageOf,
+  type PluginPlace,
+} from "../../plugins/pluginIndex.ts";
+import { textOf } from "../../plugins/template.ts";
+import { PageTitle } from "../atoms/PageTitle.tsx";
+import { PluginBuiltLine } from "../atoms/PluginBuiltLine.tsx";
+
+export function PluginPageHeader({
+  place,
+  title,
+  aside,
+  children,
+}: {
+  place: PluginPlace;
+  /** The heading, when it is not the page's own name (a row's name). */
+  title?: string;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { plugin, page, home } = place;
+  const homePage = home?.page ?? null;
+  const parent = parentPageOf(plugin, page);
+  const isHome = page.slug === homePage;
+  const heading =
+    title ??
+    (textOf(page.title, place.scope) || place.pageName || place.pluginName);
+  const entry = plugin.menu.find((m) => m.page === (parent?.slug ?? page.slug));
+  const tab = [heading, isHome ? null : place.pluginName]
+    .filter((part) => part !== null && part !== "")
+    .join(" – ");
+  return (
+    <PageHeader
+      before={
+        isHome ? undefined : (
+          <Breadcrumbs aria-label={t("app.breadcrumb")}>
+            {homePage === null ? null : (
+              <BreadcrumbItem
+                render={
+                  <Link
+                    to="/add-ons/$plugin/$page"
+                    params={{ plugin: plugin.id, page: homePage }}
+                  />
+                }
+              >
+                <bdi dir="auto">{home?.text ?? place.pluginName}</bdi>
+              </BreadcrumbItem>
+            )}
+            {parent === undefined || parent.slug === homePage ? null : (
+              <BreadcrumbItem
+                render={
+                  <Link
+                    to="/add-ons/$plugin/$page"
+                    params={{ plugin: plugin.id, page: parent.slug }}
+                  />
+                }
+              >
+                <bdi dir="auto">{pageTitleOf(plugin, parent)}</bdi>
+              </BreadcrumbItem>
+            )}
+            <BreadcrumbItem current>
+              <bdi dir="auto">{heading}</bdi>
+            </BreadcrumbItem>
+          </Breadcrumbs>
+        )
+      }
+      title={
+        <div className="flex min-w-0 items-center gap-3.5">
+          <AreaTile>
+            <PluginIcon
+              name={entry?.icon ?? home?.icon ?? null}
+              group={home?.group ?? null}
+            />
+          </AreaTile>
+          <PageTitle documentTitle={tab}>
+            <bdi dir="auto">{heading}</bdi>
+          </PageTitle>
+        </div>
+      }
+      subtitle={plugin.source === "generated" ? <PluginBuiltLine /> : undefined}
+      aside={aside}
+    >
+      {children}
+    </PageHeader>
+  );
+}

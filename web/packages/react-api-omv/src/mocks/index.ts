@@ -13,7 +13,7 @@ export {
 } from "./handlers.ts";
 // The plugin index, for the mock's own index and the tests (plugin contracts, section 8).
 export {
+  PLUGIN_INDEX_PATH,
   checkPluginIndex,
   forgetPluginIndex,
-  PLUGIN_INDEX_PATH,
 } from "../transport/plugins.ts";

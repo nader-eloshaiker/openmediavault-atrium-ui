@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What the plugin index offers the interface (plugin contracts, section 8): the routes'
+// segments, the menu entries per group, the area a plugin page is in, and the classic address of a
+// page. The routes are static (`/add-ons/$plugin/$page[/$item]`): their segments only select an
+// entry of the index, and anything else is "not found"; `$item` is only the validated value of the
+// page's one route parameter (UI-4). Pure.
+import type {
+  PluginIndex,
+  PluginIndexGroup,
+  PluginIndexLink,
+  PluginIndexMenuEntry,
+  PluginIndexPage,
+  PluginIndexPlugin,
+} from "@atrium-ui/react-api-omv/generated";
+import { textOfValue, valueOf, type TemplateScope } from "./template.ts";
+
+/** A segment as the index writes ids and slugs; anything else is never looked up. */
+const SEGMENT = /^[a-z0-9][a-z0-9+.-]{0,63}$/;
+const UUID =
+  /^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$/;
+/** A route parameter's value that is not a uuid: a name or a device's short name, never a path. */
+const ITEM = /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/;
+
+/** The plugin an `$plugin` segment selects, or undefined. */
+export function findPlugin(
+  index: PluginIndex | null | undefined,
+  plugin: string,
+): PluginIndexPlugin | undefined {
+  if (!index || !SEGMENT.test(plugin)) {
+    return undefined;
+  }
+  return index.plugins.find((p) => p.id === plugin);
+}
+
+/** The page a `$page` segment selects in a plugin, when it opens here; or undefined. */
+export function findPage(
+  plugin: PluginIndexPlugin | undefined,
+  slug: string,
+): PluginIndexPage | undefined {
+  if (!plugin || !SEGMENT.test(slug)) {
+    return undefined;
+  }
+  return plugin.pages.find(
+    (p) => p.slug === slug && p.opensHere && p.config !== undefined,
+  );
+}
+
+/**
+ * Whether `item` may fill the page's route parameter: only a page with one parameter takes it, a
+ * `uuid` parameter takes only a uuid, and any other only a short name. A page without a parameter
+ * takes no item, and one with a parameter needs it.
+ */
+export function itemFits(
+  page: PluginIndexPage,
+  item: string | undefined,
+): boolean {
+  if (page.param === null) {
+    return item === undefined;
+  }
+  if (item === undefined) {
+    return false;
+  }
+  return page.param.toLowerCase() === "uuid"
+    ? UUID.test(item)
+    : ITEM.test(item);
+}
+
+/** The route parameters a page's templates read (`_routeParams`): its one parameter, or none. */
+export const routeParamsOf = (
+  page: PluginIndexPage,
+  item: string | undefined,
+): Record<string, string> =>
+  page.param === null || item === undefined ? {} : { [page.param]: item };
+
+/** The classic address of a page, as a literal path of this server in the hash form (UI-3). */
+export function classicHref(
+  url: string | null | undefined,
+): `/#/${string}` | null {
+  if (typeof url !== "string" || !/^(?:\/[A-Za-z0-9_-]+)+$/.test(url)) {
+    return null;
+  }
+  return `/#${url}` as `/#/${string}`;
+}
+
+/**
+ * The plugin's top menu entries: each entry that no other entry of the plugin holds, one for each
+ * place of the menu it joins (`services.ftp`, `diagnostics.services.ftp`), by position.
+ */
+export function topEntries(plugin: PluginIndexPlugin): PluginIndexMenuEntry[] {
+  return plugin.menu
+    .filter(
+      (m) =>
+        m.group !== null &&
+        !plugin.menu.some((other) => m.path.startsWith(`${other.path}.`)),
+    )
+    .sort(byPosition);
+}
+
+/** The entries right under a top entry (`services.ftp.shares`), by position then name. */
+export function childEntries(
+  plugin: PluginIndexPlugin,
+  top: PluginIndexMenuEntry,
+): PluginIndexMenuEntry[] {
+  return plugin.menu
+    .filter(
+      (m) =>
+        m.path.startsWith(`${top.path}.`) &&
+        m.path.split(".").length === top.path.split(".").length + 1,
+    )
+    .sort(byPosition);
+}
+
+/** The plugin's other top entries: its pages in another place of the menu. */
+export const elsewhereEntries = (
+  plugin: PluginIndexPlugin,
+  top: PluginIndexMenuEntry,
+): PluginIndexMenuEntry[] =>
+  topEntries(plugin).filter((m) => m.path !== top.path);
+
+function byPosition(a: PluginIndexMenuEntry, b: PluginIndexMenuEntry): number {
+  const pa = a.position ?? Number.MAX_SAFE_INTEGER;
+  const pb = b.position ?? Number.MAX_SAFE_INTEGER;
+  return pa === pb ? a.text.localeCompare(b.text) : pa - pb;
+}
+
+/** Whether a menu entry opens a page here. */
+export const opensHere = (
+  plugin: PluginIndexPlugin,
+  entry: PluginIndexMenuEntry,
+): boolean => entry.page !== null && findPage(plugin, entry.page) !== undefined;
+
+/** One plugin entry of a menu group: the plugin's page that its top entry opens. */
+export interface PluginNavItem {
+  plugin: string;
+  page: string;
+  text: string;
+  icon: string | null;
+  group: PluginIndexGroup;
+}
+
+/**
+ * The plugin pages each menu group lists for a role: a plugin's top entry when it opens here. Its
+ * other pages are reached from that page. An entry whose roles do not hold the role is left out.
+ */
+export function pluginNav(
+  index: PluginIndex | null | undefined,
+  role: "admin" | "user",
+): PluginNavItem[] {
+  const out: PluginNavItem[] = [];
+  for (const plugin of index?.plugins ?? []) {
+    for (const entry of topEntries(plugin)) {
+      if (
+        entry.group !== null &&
+        entry.page !== null &&
+        entry.roles.includes(role) &&
+        opensHere(plugin, entry)
+      ) {
+        out.push({
+          plugin: plugin.id,
+          page: entry.page,
+          text: entry.text,
+          icon: entry.icon,
+          group: entry.group,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The plugin's top entry a page belongs to, for the menu and the area colour: the entry of the page
+ * itself, of a page under it, or of a page that links to it; else the plugin's first top entry.
+ */
+export function homeEntryOf(
+  plugin: PluginIndexPlugin,
+  slug: string,
+): PluginIndexMenuEntry | undefined {
+  const tops = topEntries(plugin);
+  const own = plugin.menu.find((m) => m.page === slug);
+  if (own !== undefined) {
+    const top = tops.find(
+      (t) => own.path === t.path || own.path.startsWith(`${t.path}.`),
+    );
+    if (top !== undefined) {
+      return top;
+    }
+  }
+  // An add or edit page has no entry of its own: it belongs with the page whose slug it starts with
+  // ("shares-create" with "shares"), else the plugin's home.
+  const parent = plugin.menu
+    .filter((m) => m.page !== null && slug.startsWith(`${m.page}-`))
+    .sort((a, b) => (b.page?.length ?? 0) - (a.page?.length ?? 0))[0];
+  if (parent !== undefined && parent.page !== slug) {
+    return homeEntryOf(plugin, parent.page as string);
+  }
+  return primaryEntry(plugin);
+}
+
+/**
+ * The plugin menu entry a path under /add-ons/<plugin>/<page> is in: the plugin's top entry its page
+ * belongs to, when the index places it in a menu group; else null.
+ */
+export function pluginNavOf(
+  index: PluginIndex | null | undefined,
+  pathname: string,
+): PluginNavItem | null {
+  const [, root, id, slug] = pathname.split("/");
+  if (root !== "add-ons" || id === undefined || slug === undefined) {
+    return null;
+  }
+  const plugin = findPlugin(index, id);
+  if (plugin === undefined || findPage(plugin, slug) === undefined) {
+    return null;
+  }
+  const top = homeEntryOf(plugin, slug);
+  return top === undefined || top.group === null || top.page === null
+    ? null
+    : {
+        plugin: plugin.id,
+        page: top.page,
+        text: top.text,
+        icon: top.icon,
+        group: top.group,
+      };
+}
+
+/** The menu group of a path under /add-ons/<plugin>/<page>, when the index places it; else null. */
+export const pluginGroupOf = (
+  index: PluginIndex | null | undefined,
+  pathname: string,
+): PluginIndexGroup | null => pluginNavOf(index, pathname)?.group ?? null;
+
+/** The text of a page's nearest named menu entry: "Shares" for "shares-edit". */
+export function pageTitleOf(
+  plugin: PluginIndexPlugin,
+  page: PluginIndexPage,
+): string {
+  const own = plugin.menu.find((m) => m.page === page.slug);
+  return own?.text ?? (typeof page.title === "string" ? page.title : "");
+}
+
+/**
+ * The plugin's main entry: the top entry nearest the menu's root (`services.ftp` before
+ * `diagnostics.services.ftp`), by position after that.
+ */
+export const primaryEntry = (
+  plugin: PluginIndexPlugin,
+): PluginIndexMenuEntry | undefined =>
+  [...topEntries(plugin)].sort(
+    (a, b) => a.path.split(".").length - b.path.split(".").length,
+  )[0];
+
+/** The name a plugin goes by: its main entry's text ("FTP"), else its package name. */
+export function pluginTitle(plugin: PluginIndexPlugin): string {
+  return primaryEntry(plugin)?.text ?? plugin.package;
+}
+
+/** Where a link of a plugin's page goes: one of its pages here, the dashboard, or nowhere. */
+export type LinkTarget =
+  | { kind: "page"; page: string; item: string | undefined }
+  | { kind: "dashboard" };
+
+/**
+ * A link's target, checked as a route's segments are: a page of this plugin that opens here, with an
+ * item that fits its parameter. A link to a page of the interface's own goes to the dashboard. Null
+ * when the link leads nowhere here; the action then does nothing rather than guess.
+ */
+export function linkTarget(
+  plugin: PluginIndexPlugin,
+  link: PluginIndexLink | undefined,
+  scope: TemplateScope,
+): LinkTarget | null {
+  if (link === undefined) {
+    return null;
+  }
+  if ("core" in link) {
+    return { kind: "dashboard" };
+  }
+  const page = findPage(plugin, link.page);
+  if (page === undefined) {
+    return null;
+  }
+  const raw = link.item === null ? undefined : valueOf(link.item, scope);
+  const item = raw === undefined || raw === null ? "" : textOfValue(raw);
+  const value = item === "" ? undefined : item;
+  return itemFits(page, value)
+    ? { kind: "page", page: page.slug, item: value }
+    : null;
+}
+
+/** What a plugin's page knows of where it is. */
+export interface PluginPlace {
+  plugin: PluginIndexPlugin;
+  page: PluginIndexPage;
+  item: string | undefined;
+  /** The plugin's name: "FTP". */
+  pluginName: string;
+  /** The page's own name in the menu ("Shares"), else its title. */
+  pageName: string;
+  /** The plugin's top entry this page is under. */
+  home: PluginIndexMenuEntry | undefined;
+  /** The scope every template of the page sees. */
+  scope: TemplateScope;
+}
+
+export function placeOf(
+  plugin: PluginIndexPlugin,
+  page: PluginIndexPage,
+  item: string | undefined,
+): PluginPlace {
+  return {
+    plugin,
+    page,
+    item,
+    pluginName: pluginTitle(plugin),
+    pageName: pageTitleOf(plugin, page),
+    home: homeEntryOf(plugin, page.slug),
+    scope: { _routeParams: routeParamsOf(page, item), _routeConfig: {} },
+  };
+}
+
+/** The page an add or edit page belongs with ("shares" for "shares-edit"), when it has a menu entry. */
+export function parentPageOf(
+  plugin: PluginIndexPlugin,
+  page: PluginIndexPage,
+): PluginIndexPage | undefined {
+  if (plugin.menu.some((m) => m.page === page.slug)) {
+    return undefined;
+  }
+  const candidates = plugin.menu
+    .map((m) => m.page)
+    .filter(
+      (slug): slug is string =>
+        slug !== null && page.slug.startsWith(`${slug}-`),
+    )
+    .sort((a, b) => b.length - a.length);
+  const slug =
+    candidates[0] ?? homeEntryOf(plugin, page.slug)?.page ?? undefined;
+  return slug === undefined || slug === page.slug
+    ? undefined
+    : findPage(plugin, slug);
+}

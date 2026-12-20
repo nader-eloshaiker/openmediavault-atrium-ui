@@ -5,6 +5,7 @@
 // administrator with changes waiting, "Apply N pending changes", which opens the band's own apply
 // confirmation (pending/requests.ts). Nothing else for now: it only navigates and asks to apply.
 import type { Role } from "@atrium-ui/react-api-omv/generated";
+import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   CommandPalette,
   useCommandKeys,
@@ -21,6 +22,7 @@ import {
 } from "../../navigation/navigation.ts";
 import { isKnownModule, pendingModules } from "../../pending/modules.ts";
 import { requestApply } from "../../pending/requests.ts";
+import { pluginNav } from "../../plugins/pluginIndex.ts";
 
 export function ShellPalette({
   role,
@@ -35,6 +37,8 @@ export function ShellPalette({
   const navigate = useNavigate();
   const groups = useNavGroups(role);
   const admin = role === "admin";
+  const pluginIndex = usePluginIndex(admin);
+  const pluginItems = pluginNav(pluginIndex.data, role);
   const info = useSystemInformation();
   const modules = admin ? pendingModules(info.data?.dirtyModules) : [];
   const dirty =
@@ -101,14 +105,25 @@ export function ShellPalette({
         };
       }),
     ),
+    // A plugin's pages, from the plugin index, under its menu group; its name is its own (UI-2).
+    ...pluginItems.map((item): CommandItem => ({
+      id: `plugin:${item.plugin}:${item.page}`,
+      label: item.text,
+      group: go,
+      hint: t(`nav.groups.${item.group}`),
+      keywords: [item.plugin],
+      onSelect: () =>
+        void navigate({
+          to: "/add-ons/$plugin/$page",
+          params: { plugin: item.plugin, page: item.page },
+        }),
+    })),
     ...(admin
       ? [
           {
             id: "add-ons",
             label: t("nav.addOns"),
             group: go,
-            hint: t("palette.classicHint", { group: t("nav.addOns") }),
-            external: true,
             onSelect: () => void navigate({ to: "/add-ons" }),
           },
         ]

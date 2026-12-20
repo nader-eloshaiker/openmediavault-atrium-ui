@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// A plugin's page here (plugin contracts, section 8; decision D14). The route's segments only select a
+// plugin and one of its pages in the index the transport read and checked; the item only fills the
+// page's one route parameter, after its check (UI-4). Anything else is "not found", before any call.
+// One renderer draws every kind of page: form, table, text, navigation and tabs. The plugin's words
+// are shown as they are, as text (UI-2), and each page says where it came from.
+import type {
+  PluginIndexFormConfig,
+  PluginIndexTableConfig,
+  PluginIndexTabsConfig,
+  PluginIndexTextConfig,
+} from "@atrium-ui/react-api-omv/generated";
+import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
+import {
+  EmptyState,
+  ExternalLink,
+  Page,
+  PageHeader,
+  PageSection,
+  Skeleton,
+} from "@atrium-ui/react-ui-components";
+import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import {
+  classicHref,
+  findPage,
+  findPlugin,
+  itemFits,
+  placeOf,
+  type PluginPlace,
+} from "../../plugins/pluginIndex.ts";
+import { useSession } from "../../session/sessionContext.ts";
+import { PageTitle } from "../atoms/PageTitle.tsx";
+import { PluginForm } from "../organisms/PluginForm.tsx";
+import { PluginNavigation } from "../organisms/PluginNavigation.tsx";
+import { PluginPageHeader } from "../organisms/PluginPageHeader.tsx";
+import { PluginTable } from "../organisms/PluginTable.tsx";
+import { PluginTabs } from "../organisms/PluginTabs.tsx";
+import { PluginText } from "../organisms/PluginText.tsx";
+import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
+
+export function PluginRoutePage({
+  plugin,
+  page,
+  item,
+}: {
+  plugin: string;
+  page: string;
+  item?: string;
+}) {
+  const { t } = useTranslation();
+  const session = useSession();
+  const signedIn = session.status === "signedIn";
+  const index = usePluginIndex(signedIn);
+  if (!signedIn) {
+    return null;
+  }
+  if (index.data === undefined) {
+    return (
+      <Page>
+        <div aria-busy="true" className="flex flex-col gap-3">
+          <p role="status" className="sr-only">
+            {t("pluginPages.loading")}
+          </p>
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="w-96 max-w-full" />
+        </div>
+      </Page>
+    );
+  }
+  const found = findPlugin(index.data, plugin);
+  const shown = findPage(found, page);
+  if (found === undefined || shown === undefined || !itemFits(shown, item)) {
+    return <PluginNotFound />;
+  }
+  if (!shown.roles.includes(session.role)) {
+    return <AdminOnlyPage title={placeOf(found, shown, item).pageName} />;
+  }
+  return <PluginPageView place={placeOf(found, shown, item)} />;
+}
+
+function PluginPageView({ place }: { place: PluginPlace }) {
+  const { t } = useTranslation();
+  const { page } = place;
+  const classic = classicHref(page.classicUrl);
+  let body;
+  switch (page.kind) {
+    case "form":
+      body = (
+        <PluginForm
+          place={place}
+          config={page.config as PluginIndexFormConfig}
+        />
+      );
+      break;
+    case "table":
+      body = (
+        <PluginTable
+          place={place}
+          config={page.config as PluginIndexTableConfig}
+        />
+      );
+      break;
+    case "text":
+      body = (
+        <PluginText
+          place={place}
+          config={page.config as PluginIndexTextConfig}
+        />
+      );
+      break;
+    case "tabs":
+      body = (
+        <PluginTabs
+          place={place}
+          config={page.config as PluginIndexTabsConfig}
+        />
+      );
+      break;
+    default:
+      body = <PluginNavigation place={place} />;
+  }
+  return (
+    <Page>
+      <PluginPageHeader place={place} />
+      <PageSection>{body}</PageSection>
+      {classic === null ? null : (
+        <footer className="text-sm text-muted-foreground">
+          <ExternalLink href={classic} newTabLabel={t("app.newTab")}>
+            {t("pluginPages.classicLink")}
+          </ExternalLink>
+        </footer>
+      )}
+    </Page>
+  );
+}
+
+/** No such plugin page: the address names no page of the index that opens here. */
+function PluginNotFound() {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <PageHeader
+        title={<PageTitle>{t("pluginPages.notFound.title")}</PageTitle>}
+      />
+      <PageSection>
+        <EmptyState
+          className="max-w-4xl"
+          action={
+            <Link to="/add-ons" className="text-action-label underline">
+              {t("pluginPages.notFound.back")}
+            </Link>
+          }
+        >
+          {t("pluginPages.notFound.text")}
+        </EmptyState>
+      </PageSection>
+    </Page>
+  );
+}

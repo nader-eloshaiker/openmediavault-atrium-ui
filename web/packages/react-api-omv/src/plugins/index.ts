@@ -40,20 +40,45 @@ export function usePluginIndex(enabled = true) {
 export const pluginReadKey = (plugin: string, call: string, params: unknown) =>
   [ROOT, "call", plugin, call, params] as const;
 
-/** One read of a plugin's call. A background read (autoReload) keeps an idle session idle (UI-14). */
+/** The reply without its secret fields (x-omv-secret): a secret is never kept in the cache (UI-6). */
+function withoutSecrets(reply: unknown, secrets: readonly string[]): unknown {
+  if (
+    secrets.length === 0 ||
+    typeof reply !== "object" ||
+    reply === null ||
+    Array.isArray(reply)
+  ) {
+    return reply;
+  }
+  return Object.fromEntries(
+    Object.entries(reply).filter(([name]) => !secrets.includes(name)),
+  );
+}
+
+/**
+ * One read of a plugin's call. A background read (autoReload) keeps an idle session idle (UI-14).
+ * `secrets` are the reply's fields that hold a secret: they are dropped before the reply is kept.
+ */
 export function pluginReadQuery(
   plugin: string,
   call: string,
   params: unknown,
-  options: { background?: boolean } = {},
+  options: { background?: boolean; secrets?: readonly string[] } = {},
 ) {
+  const secrets = options.secrets ?? [];
   return queryOptions({
-    queryKey: pluginReadKey(plugin, call, params),
-    queryFn: ({ signal }) =>
-      pluginCall<unknown>(plugin, call, params, {
-        signal,
-        background: options.background === true,
-      }),
+    queryKey:
+      secrets.length === 0
+        ? pluginReadKey(plugin, call, params)
+        : ([...pluginReadKey(plugin, call, params), { secrets }] as const),
+    queryFn: async ({ signal }) =>
+      withoutSecrets(
+        await pluginCall<unknown>(plugin, call, params, {
+          signal,
+          background: options.background === true,
+        }),
+        secrets,
+      ),
   });
 }
 
@@ -67,11 +92,14 @@ export function usePluginRead(
     refetchInterval?: number;
     /** Read again when the window gets focus (default true). */
     focus?: boolean;
+    /** The reply's secret fields, never kept (UI-6). */
+    secrets?: readonly string[];
   } = {},
 ) {
   return useQuery({
     ...pluginReadQuery(plugin, call ?? "", params, {
       background: options.refetchInterval !== undefined,
+      secrets: options.secrets,
     }),
     enabled: call !== undefined && (options.enabled ?? true),
     ...(options.refetchInterval === undefined
@@ -79,6 +107,25 @@ export function usePluginRead(
       : { refetchInterval: options.refetchInterval }),
     refetchOnWindowFocus: options.focus ?? true,
   });
+}
+
+/**
+ * The stored values of a form's secret fields, read once just before a save that leaves them as
+ * they are: they go into that one request and are never kept (UI-6).
+ */
+export async function readStoredSecrets(
+  plugin: string,
+  call: string,
+  params: unknown,
+  secrets: readonly string[],
+): Promise<Record<string, unknown>> {
+  const reply = await pluginCall<unknown>(plugin, call, params);
+  if (typeof reply !== "object" || reply === null || Array.isArray(reply)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(reply).filter(([name]) => secrets.includes(name)),
+  );
 }
 
 /** Drop every read of the plugin, so the page shows what is stored after a write. */
