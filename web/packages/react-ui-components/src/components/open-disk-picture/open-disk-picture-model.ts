@@ -36,6 +36,12 @@ const ELEVATION = Math.asin(0.84);
  * The far end of the case is drawn about four fifths as wide as the near end.
  */
 const DISTANCE = 400;
+/**
+ * The camera stands to the left of the case's centre, so the case's left side wall faces it and
+ * shows its depth (owner, 2026-12-20: from straight in front, that wall was edge-on and its top and
+ * foot fell on one line).
+ */
+const CAMERA_ACROSS = -70;
 /** The case's side wall, in the drawing's units under the top's outline. */
 export const WALL_DEPTH = 9;
 /** The case's height on the plan's scale, so its wall shows `WALL_DEPTH` deep. */
@@ -101,7 +107,11 @@ function look(p: Point, z: number): Seen {
   const toward = along * Math.cos(ELEVATION) + z * Math.sin(ELEVATION);
   const down = along * Math.sin(ELEVATION) - z * Math.cos(ELEVATION);
   const scale = DISTANCE / (DISTANCE - toward);
-  return { x: across * scale, y: down * scale, toward };
+  return {
+    x: CAMERA_ACROSS + (across - CAMERA_ACROSS) * scale,
+    y: down * scale,
+    toward,
+  };
 }
 
 /** Points round a rounded rectangle on the plan, corner arcs included, `steps` per corner. */
@@ -148,7 +158,7 @@ export function circlePoints(
 }
 
 /** The outline round a set of points on the drawing (Andrew's monotone chain). */
-function hull(points: Point[]): Point[] {
+export function hull(points: Point[]): Point[] {
   const sorted = [...points].sort((p, q) => p.x - q.x || p.y - q.y);
   const cross = (o: Point, a: Point, b: Point) =>
     (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);

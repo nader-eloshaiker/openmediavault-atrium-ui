@@ -29,17 +29,28 @@ import * as React from "react";
 import { cn } from "../../utils";
 import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
 import { reducedMotionAt } from "../motion/reduced-motion";
+import {
+  BOARD,
+  BOARD_AT,
+  chipPins,
+  CHIPS,
+  HOLES,
+  PASSIVES,
+  TRACES,
+} from "./open-disk-board";
 import { DEBIAN_SWIRL, OMV_MARK } from "./open-disk-marks";
 import {
   ARM_LENGTH,
   ARM_PARK_DEG,
   ARM_REST_DEG,
   armAngle,
+  CASE_HEIGHT,
   circlePoints,
   compose,
   DISK_CASE,
   HEAD_TRACK,
   headAt,
+  hull,
   type Matrix,
   matrixTransform,
   openDiskLayout,
@@ -73,6 +84,7 @@ function outline(points: readonly Point[], z?: number): string {
 }
 
 const SPINDLE: Point = { x: PLATTER.cx, y: PLATTER.cy };
+const SPINDLE_PLAN = SPINDLE;
 
 /** The screws round the case's rim: the corners and the middle of each long side. */
 const CASE_SCREWS: readonly [number, number][] = [
@@ -217,7 +229,7 @@ const FIELD = Array.from({ length: 30 }, (_, k) => {
       ),
     ),
     brand: k % 5 === 4,
-    opacity: Math.max(0.15, 0.9 - k * 0.028),
+    opacity: Math.max(0.1, 0.6 - k * 0.02),
   };
 });
 
@@ -235,13 +247,99 @@ const LABEL = { x: 5, y: 14, width: 48, height: 30 } as const;
 const LID = roundedRect(0, 0, DISK_CASE.w, DISK_CASE.l, DISK_CASE.r).map((p) =>
   on(LID_PLACE, p),
 );
-const LID_LIP = roundedRect(
-  2.5,
-  2.5,
-  DISK_CASE.w - 5,
-  DISK_CASE.l - 5,
-  DISK_CASE.r - 2.5,
-).map((p) => on(LID_PLACE, p));
+/**
+ * The lid as a drive's top cover is pressed (owner, 2026-12-20: "not typically flat"): a raised top
+ * inside a flat rim, pockets where the screws sink below it, a shallow ring pressed over the platter
+ * and a dome over the actuator, the spindle's and the pivot's screws on top. The label stays on the
+ * top where it was.
+ */
+const LID_RISE = 3;
+const LID_TOP_PLAN = roundedRect(
+  4,
+  4,
+  DISK_CASE.w - 8,
+  DISK_CASE.l - 8,
+  DISK_CASE.r - 3,
+);
+const LID_TOP = LID_TOP_PLAN.map((p) => on(LID_PLACE, p));
+const LID_STEP = pathThrough(
+  hull([
+    ...LID_TOP.map((p) => LAYOUT.project(p, 0)),
+    ...LID_TOP.map((p) => LAYOUT.project(p, LID_RISE)),
+  ]),
+);
+const LID_RINGS = [
+  { at: SPINDLE_PLAN, r: 44 },
+  { at: PIVOT, r: 13 },
+].map(({ at, r }) => ({
+  r,
+  d: outline(
+    circlePoints(at.x, at.y, r).map((p) => on(LID_PLACE, p)),
+    LID_RISE,
+  ),
+}));
+const LID_SCREWS = [SPINDLE_PLAN, PIVOT];
+
+/** The heads' small board on the flex cable beside the pivot, a little proud of the floor (open-disk-board.ts). */
+const BOARD_PLACE = placed(BOARD_AT.x, BOARD_AT.y, BOARD_AT.deg);
+const BOARD_RISE = CASE_HEIGHT + 0.8;
+const boardPlan = (p: readonly [number, number]) =>
+  on(BOARD_PLACE, { x: p[0], y: p[1] });
+/** A shape on the board, projected point by point onto its top. */
+const onBoard = (
+  points: readonly (readonly [number, number])[],
+  closed = true,
+) =>
+  pathThrough(
+    points.map((p) => LAYOUT.project(boardPlan(p), BOARD_RISE)),
+    closed,
+  );
+const BOARD_OUTLINE = roundedRect(0, 0, BOARD.w, BOARD.l, BOARD.r).map((p) =>
+  on(BOARD_PLACE, p),
+);
+const BOARD_EDGE = pathThrough(
+  hull([
+    ...BOARD_OUTLINE.map((p) => LAYOUT.project(p, CASE_HEIGHT)),
+    ...BOARD_OUTLINE.map((p) => LAYOUT.project(p, BOARD_RISE)),
+  ]),
+);
+const BOARD_TOP = outline(BOARD_OUTLINE, BOARD_RISE);
+const rectOn = (x: number, y: number, w: number, l: number) =>
+  onBoard([
+    [x, y],
+    [x + w, y],
+    [x + w, y + l],
+    [x, y + l],
+  ]);
+const BOARD_CHIPS = CHIPS.map((chip) => ({
+  key: `${String(chip.x)} ${String(chip.y)}`,
+  body: rectOn(chip.x, chip.y, chip.w, chip.l),
+  pins: chipPins(chip)
+    .map((pin) => onBoard(pin, false))
+    .join(" "),
+}));
+const BOARD_PASSIVES = PASSIVES.map(([x, y, across]) =>
+  across ? rectOn(x, y, 2.8, 1.4) : rectOn(x, y, 1.4, 2.8),
+).join(" ");
+const BOARD_TRACES = TRACES.map((trace) => onBoard(trace, false)).join(" ");
+const BOARD_VIAS = TRACES.map((trace) => trace.at(-1) ?? [0, 0]);
+
+/** The flex: from the actuator to the board's far end, and from its near end to the connector. */
+const FLEX = [
+  outline([
+    { x: PIVOT.x - 3, y: PIVOT.y + 6 },
+    { x: PIVOT.x - 6, y: PIVOT.y + 9 },
+    boardPlan([BOARD.w - 3, 3]),
+  ]).replace(/ Z$/, ""),
+  outline([
+    boardPlan([1.5, BOARD.l - 3]),
+    { x: 36, y: DISK_CASE.l - 14 },
+    { x: 30, y: DISK_CASE.l - 12 },
+  ]).replace(/ Z$/, ""),
+].join(" ");
+/** The connector the flex ends at, through the case's end. */
+const CONNECTOR = outline(roundedRect(14, DISK_CASE.l - 13, 18, 6, 1.5, 3));
+
 const LABEL_PLACE = compose(LID_PLACE, placed(LABEL.x, LABEL.y, 0));
 const LABEL_CENTRE = on(LABEL_PLACE, {
   x: LABEL.width / 2,
@@ -376,7 +474,7 @@ function OpenDiskPicture({
           <g
             data-part="field-sheen"
             mask={`url(#${uid}-reach)`}
-            className="opacity-30 dark:opacity-40"
+            className="opacity-20 dark:opacity-25"
           >
             {FIELD_SHEEN.map((part) => (
               <path
@@ -404,22 +502,61 @@ function OpenDiskPicture({
             className="fill-art-metal stroke-art-line"
           />
           <path
-            d={outline(LID_LIP, 0)}
-            strokeWidth={1}
-            className="stroke-art-line"
+            data-part="lid-step"
+            d={LID_STEP}
+            className="fill-art-metal-shade stroke-art-line"
           />
-          {CASE_SCREWS.map(([x, y]) => (
-            <circle
-              key={`${String(x)} ${String(y)}`}
-              transform={seen(on(LID_PLACE, { x, y }), LID_PLACE, 0)}
-              cx={x}
-              cy={y}
-              r={1.6}
-              strokeWidth={1}
+          <path
+            data-part="lid-top"
+            d={outline(LID_TOP, LID_RISE)}
+            className="fill-art-metal stroke-art-line"
+          />
+          {LID_RINGS.map((ring) => (
+            <path
+              key={ring.r}
+              data-part="lid-press"
+              d={ring.d}
+              strokeWidth={0.75}
               className="stroke-art-line"
             />
           ))}
-          <g data-part="label" transform={seen(LABEL_CENTRE, LABEL_PLACE, 0)}>
+          {CASE_SCREWS.map(([x, y]) => (
+            <g
+              key={`${String(x)} ${String(y)}`}
+              data-part="lid-screw"
+              transform={seen(on(LID_PLACE, { x, y }), LID_PLACE, LID_RISE)}
+            >
+              <circle
+                cx={x}
+                cy={y}
+                r={3.4}
+                strokeWidth={1}
+                className="fill-art-metal-shade stroke-art-line"
+              />
+              <circle
+                cx={x}
+                cy={y + 0.8}
+                r={1.6}
+                strokeWidth={1}
+                className="fill-art-metal stroke-art-line"
+              />
+            </g>
+          ))}
+          {LID_SCREWS.map(({ x, y }) => (
+            <circle
+              key={`${String(x)} ${String(y)}`}
+              transform={seen(on(LID_PLACE, { x, y }), LID_PLACE, LID_RISE)}
+              cx={x}
+              cy={y}
+              r={2.6}
+              strokeWidth={1}
+              className="fill-art-metal stroke-art-line"
+            />
+          ))}
+          <g
+            data-part="label"
+            transform={seen(LABEL_CENTRE, LABEL_PLACE, LID_RISE)}
+          >
             <rect
               width={LABEL.width}
               height={LABEL.height}
@@ -512,24 +649,74 @@ function OpenDiskPicture({
           />
         ))}
 
-        {/* The flex cable from the actuator to its connector at the end of the case. */}
+        {/* The flex cable from the actuator to the heads' board, and on to the connector at the end of the case. */}
         <path
           data-part="cable"
-          transform={seen({ x: 60, y: PIVOT.y + 18 })}
-          d={`M${String(PIVOT.x - 4)} ${String(PIVOT.y + 8)} C${String(PIVOT.x - 10)} ${String(PIVOT.y + 22)} 52 ${String(PIVOT.y + 8)} 44 ${String(DISK_CASE.l - 12)}`}
-          strokeWidth={4}
-          className="stroke-art-faint"
+          d={FLEX}
+          strokeWidth={2.5}
+          className="stroke-art-board"
         />
-        <rect
+        <path
           data-part="connector"
-          transform={seen({ x: 44, y: DISK_CASE.l - 10 })}
-          x={34}
-          y={DISK_CASE.l - 13}
-          width={20}
-          height={6}
-          rx={1.5}
+          d={CONNECTOR}
           className="fill-art-metal-shade stroke-art-line"
         />
+        {/* The small board that drives the heads. */}
+        <g data-part="board">
+          <path
+            d={BOARD_EDGE}
+            strokeWidth={1}
+            className="fill-art-board stroke-art-line"
+          />
+          <path
+            d={BOARD_TOP}
+            strokeWidth={1}
+            className="fill-art-board stroke-art-line"
+          />
+          <path
+            data-part="traces"
+            d={BOARD_TRACES}
+            strokeWidth={0.5}
+            className="stroke-art-trace"
+          />
+          {BOARD_VIAS.map(([x, y]) => (
+            <circle
+              key={`${String(x)} ${String(y)}`}
+              transform={seen(boardPlan([x, y]), BOARD_PLACE, BOARD_RISE)}
+              cx={x}
+              cy={y}
+              r={0.6}
+              strokeWidth={0.4}
+              className="fill-art-board stroke-art-trace"
+            />
+          ))}
+          {HOLES.map(([x, y]) => (
+            <circle
+              key={`${String(x)} ${String(y)}`}
+              transform={seen(boardPlan([x, y]), BOARD_PLACE, BOARD_RISE)}
+              cx={x}
+              cy={y}
+              r={1.1}
+              strokeWidth={0.8}
+              className="fill-art-metal-shade stroke-art-pin"
+            />
+          ))}
+          <path d={BOARD_PASSIVES} className="fill-art-pin" />
+          {BOARD_CHIPS.map((chip) => (
+            <g key={chip.key} data-part="chip">
+              <path
+                d={chip.pins}
+                strokeWidth={0.5}
+                className="stroke-art-pin"
+              />
+              <path
+                d={chip.body}
+                strokeWidth={0.6}
+                className="fill-art-chip stroke-art-line"
+              />
+            </g>
+          ))}
+        </g>
 
         {/* The magnet the coil swings over. */}
         <path
