@@ -343,6 +343,7 @@ describe("running a job now (7)", () => {
     const dialog = await screen.findByRole("alertdialog", {
       name: `Copy ${iso("Media")} to ${iso("Backup")} now?`,
     });
+    await user.type(within(dialog).getByRole("textbox"), "Backup");
     await user.click(
       within(dialog).getByRole("button", { name: "Start copying" }),
     );
@@ -393,8 +394,10 @@ describe("running a job now (7)", () => {
       LONG,
     );
     await user.click(run);
+    const confirm = await screen.findByRole("alertdialog");
+    await user.type(within(confirm).getByRole("textbox"), "Backup");
     await user.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", {
+      within(confirm).getByRole("button", {
         name: "Start copying",
       }),
     );
@@ -458,8 +461,10 @@ describe("another computer in the words of 0.2, and a failed run's output (7.2, 
       LONG,
     );
     await user.click(run);
+    const confirm = await screen.findByRole("alertdialog");
+    await user.type(within(confirm).getByRole("textbox"), "backup.example.org");
     await user.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", {
+      within(confirm).getByRole("button", {
         name: "Start copying",
       }),
     );

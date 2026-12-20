@@ -267,7 +267,7 @@ test("Updates: the install asked about first, and the package sources saved at o
   expect(rpc.calls).not.toContain("Apt.upgrade");
 });
 
-test("Scheduled tasks: a task opened from the list, run as root with run typed, and its command saved", async ({
+test("Scheduled tasks: a task opened from the list, run as root with its name typed, and its command saved", async ({
   page,
   rpc,
 }) => {
@@ -295,7 +295,7 @@ test("Scheduled tasks: a task opened from the list, run as root with run typed, 
     page.getByRole("heading", { level: 1, name: "backup-photos.sh" }),
   ).toBeVisible(LONG);
 
-  // Run now asks first; as root, run must be typed.
+  // Run now asks first; the task's name must be typed (UI-8).
   await page.getByRole("button", { name: cron.run.button }).press("Enter");
   const dialog = page.getByRole("alertdialog", {
     name: "Run backup-photos.sh now?",
@@ -307,7 +307,7 @@ test("Scheduled tasks: a task opened from the list, run as root with run typed, 
   });
   await expect(confirm).toBeDisabled();
   expect(rpc.calls).not.toContain("Cron.execute");
-  await dialog.getByRole("textbox").fill("run");
+  await dialog.getByRole("textbox").fill("backup-photos.sh");
   await confirm.press("Enter");
   await expect(dialog).toBeHidden(LONG);
   await expect(page.getByText("Backup finished in 41 seconds.")).toBeVisible(

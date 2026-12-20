@@ -123,6 +123,19 @@ export const folderOfSide = (
     ? folders.find((f) => f.uuid === side.uuid)
     : undefined;
 
+/**
+ * The destination's name, typed before a run changes it (UI-8): its shared folder's name, or the
+ * remote computer's host. "" when the folder is not in the list or the address cannot be read.
+ */
+export function destinationName(
+  side: Side,
+  folders: readonly SharedFolder[] | undefined,
+): string {
+  return side.kind === "folder"
+    ? (folders?.find((f) => f.uuid === side.uuid)?.name ?? "")
+    : (parseRemoteUri(side.uri)?.address.host ?? "");
+}
+
 /** The shared folders a job uses, by UUID (for a folder's Used by and Run now's checks). */
 export const jobFolders = (sides: JobSides): string[] =>
   [sides.from, sides.to].flatMap((s) => (s.kind === "folder" ? [s.uuid] : []));

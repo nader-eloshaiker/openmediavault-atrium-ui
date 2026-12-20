@@ -20,6 +20,7 @@ import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { StepRefused } from "../../hooks/useFolderSave.ts";
 import type { SaveFlow } from "../../hooks/useFolderSaveFlow.ts";
 import { useFolderSaveWords } from "../../hooks/useFolderSaveWords.ts";
+import type { Choices } from "../../sharedFolders/accessModel.ts";
 import type {
   DraftProblem,
   FolderChanges,
@@ -29,6 +30,7 @@ import type {
 } from "../../sharedFolders/folderDraft.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 
 /** Where each problem is on the page, for the summary's links. */
 export interface SaveBarTargets {
@@ -178,6 +180,7 @@ const problemTarget = (
 export function FolderSaveBar({
   folder,
   changes,
+  choices,
   smb,
   clientOf,
   flow,
@@ -188,6 +191,8 @@ export function FolderSaveBar({
 }: {
   folder: string;
   changes: FolderChanges;
+  /** The access grid's choices, for what a change takes away. */
+  choices: Choices;
   /** The Windows and Mac rows as changed, for the sentence's words. */
   smb: SmbChoice | null;
   /** The client a new Linux entry would send, for the sentence's words. */
@@ -201,6 +206,7 @@ export function FolderSaveBar({
 }) {
   const { t } = useTranslation();
   const words = useFolderSaveWords(folder);
+  const cuts = words.cuts(changes, choices);
   const running = flow.kind === "checking" || flow.kind === "running";
   const failed = flow.kind === "failed" ? flow : null;
   const refused =
@@ -306,7 +312,7 @@ export function FolderSaveBar({
         </div>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <p
+        <div
           aria-live="polite"
           className="flex min-w-0 max-w-[60ch] flex-col gap-0.5"
         >
@@ -320,7 +326,14 @@ export function FolderSaveBar({
               </span>
             </>
           ) : null}
-        </p>
+          {changes.count > 0 && !running && cuts.length > 0 ? (
+            <div className="mt-1 flex flex-col gap-line">
+              {cuts.map((cut) => (
+                <ServiceWarnLine key={cut.id}>{cut.text}</ServiceWarnLine>
+              ))}
+            </div>
+          ) : null}
+        </div>
         {changes.count > 0 ? (
           <div className="ms-auto flex gap-2">
             <Button variant="neutral" disabled={running} onClick={onDiscard}>

@@ -7,7 +7,7 @@
 // read-change-write (Cron.get just before, only the changed fields replaced).
 //
 // A stored task also has Run now and Delete. Run now asks first, naming the command and the account
-// (typed "run" for root), then streams the output on this page (CronRun). While cron has pending
+// (the task's name typed), then streams the output on this page (CronRun). While cron has pending
 // changes OMV refuses to run a task, so the button gives way to a line saying to apply them first;
 // with unsaved changes here it waits for the save. Delete is typed with the task's first tag or the
 // head of its command, and says what is lost.

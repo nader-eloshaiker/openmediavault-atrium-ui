@@ -303,7 +303,7 @@ export const OPERATIONS = {
     role: "admin",
     readonly: false,
     dirty: true,
-    destructive: "data",
+    destructive: "access",
     response: {
       $ref: "HomeFolderSettings",
     },

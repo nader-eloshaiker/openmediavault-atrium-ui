@@ -351,7 +351,7 @@ describe("the row menu", () => {
     );
   });
 
-  it("asks plainly before copying, then runs the job as a task and shows it in This session", async () => {
+  it("asks for the destination's name before copying, then runs the job as a task and shows it in This session", async () => {
     const { user } = await jobsPage("servicesSome");
     await listed("Media to Backup");
     await waitFor(() => expect(callNames()).toContain("System.getInformation"));
@@ -368,10 +368,12 @@ describe("the row menu", () => {
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
+    const start = within(dialog).getByRole("button", { name: "Start copying" });
+    expect(start).toHaveAttribute("aria-disabled", "true");
+    await user.click(start);
     expect(callNames()).not.toContain("Rsync.execute");
-    await user.click(
-      within(dialog).getByRole("button", { name: "Start copying" }),
-    );
+    await user.type(within(dialog).getByRole("textbox"), "Backup");
+    await user.click(start);
     await waitFor(() =>
       expect(params("Rsync.execute")).toEqual([{ uuid: SERVICES_JOBS.local }]),
     );

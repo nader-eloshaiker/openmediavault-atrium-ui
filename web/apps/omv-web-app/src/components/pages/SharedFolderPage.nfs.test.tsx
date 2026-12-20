@@ -356,6 +356,11 @@ describe("a folder shared over NFS (3.5)", () => {
     expect(within(section()).getByText("Removed when you save.")).toBeVisible();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.getByText(/NFS: stop .?192\.0\.2\.10/u)).toBeVisible();
+    expect(
+      screen.getByText(
+        /^.?192\.0\.2\.10.? can no longer mount .+\. The files stay\.$/u,
+      ),
+    ).toBeVisible();
     await user.click(within(section()).getByRole("button", { name: "Keep" }));
     expect(screen.queryByText(/not saved/u)).not.toBeInTheDocument();
 
