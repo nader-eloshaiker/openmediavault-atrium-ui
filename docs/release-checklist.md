@@ -34,16 +34,24 @@ Sign each one in the release's pull request with your name and the date.
 - [ ] **UI-8:** the destructive flows. Every operation marked `x-omv-destructive` in the contract
       opens a confirmation that names the object and says what is lost. A `data` one asks for the
       typed name.
-      Evidence (2026-12-20): 51 operations are marked, 19 of them `data`. Every delete, wipe, erase,
-      rollback, power action, unmount, apply and upgrade asks first, names the object and says what
-      is lost; 16 of the `data` ones ask for the typed name. **Not as worded, for your decision:** 1. `Rsync.execute` and `Cron.execute` are `data` and ask for no typed name (a task run as root
-      asks for the word "run"). Design 7.2 chose no typing for a run. 2. `UserMgmt.setSettings` (home folders on or off) is `data`, but its dialog says nothing is
-      erased and asks for no typed name. The mark or the dialog is wrong. 3. Saving from a save bar asks no question on the shared folder page (privileges, SMB and NFS
-      share deletes), the group page (members) and the SMB, NFS and Rsync server pages (turning a
-      service off shows a warning in the bar). Some settings pages ask only when the change moves
-      or cuts this page. Each of these is staged: it takes effect only at Apply, which always asks
-      and lists what changes. Either Apply counts as the confirmation for staged changes, or these
-      need their own dialogs.
+
+      Evidence (2026-12-21): 51 operations are marked, 18 of them `data`, and every `data` one asks
+      for the typed name. Every delete, wipe, erase, rollback, power action, unmount, apply and
+      upgrade asks first, names the object and says what is lost. Changed for this review, on the
+      owner's delegation (journal, 2026-12-21):
+
+      - A run of a copy job asks for the destination's name, and a run of a scheduled task asks
+        for the task's name (`Rsync.execute`, `Cron.execute`). A trial run changes nothing and
+        asks plainly.
+      - Home folders (`UserMgmt.setSettings`) are marked `access`: turning them off erases nothing,
+        and turning them on moves files without losing any.
+      - A staged change saved from a save bar is confirmed there: the bar names each change and
+        says in the warning shape what it takes away (who loses access, who can no longer change
+        files, which NFS client can no longer mount the folder, which member loses the group's
+        access, which firewall rules are deleted). Save is the confirmation, and nothing takes
+        effect before Apply, which asks again. **For your signature:** this reading of UI-8 for
+        staged changes.
+
 - [ ] **UI-11:** the runtime dependencies in `web/apps/omv-web-app/package.json` and the packages it
       uses.
       Evidence (2026-12-20): React 19.3, TanStack Query 5.108 and Router 1.170, i18next and

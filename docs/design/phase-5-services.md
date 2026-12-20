@@ -1307,11 +1307,11 @@ reason beside it or in the menu item's description) when:
 
 `ConfirmDialog`, focus on Cancel, by kind:
 
-| Job                     | Variant                                                                          | Title                                            | Body                                                                                                     | Button            |
-| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------- |
-| Trial runs only         | plain                                                                            | "Run a trial of {{job}}?"                        | "It lists what the job would copy and delete, and changes nothing."                                      | "Run the trial"   |
-| Copies, does not delete | plain                                                                            | "Copy {{src}} to {{dest}} now?"                  | The direction sentence. "Files in {{dest}} with the same name are replaced by the versions in {{src}}."  | "Start copying"   |
-| Also deletes            | **destructive** (no typing: the name was typed when deletion was turned on, 5.7) | "Copy {{src}} to {{dest}} and delete there now?" | The direction sentence. "Files in {{dest}} that are not in {{src}} are deleted, and cannot be got back." | "Copy and delete" |
+| Job                     | Variant                                                          | Title                                            | Body                                                                                                     | Button            |
+| ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------- |
+| Trial runs only         | plain                                                            | "Run a trial of {{job}}?"                        | "It lists what the job would copy and delete, and changes nothing."                                      | "Run the trial"   |
+| Copies, does not delete | **destructive**, the destination's name typed (UI-8; 2026-12-21) | "Copy {{src}} to {{dest}} now?"                  | The direction sentence. "Files in {{dest}} with the same name are replaced by the versions in {{src}}."  | "Start copying"   |
+| Also deletes            | **destructive**, the destination's name typed (UI-8; 2026-12-21) | "Copy {{src}} to {{dest}} and delete there now?" | The direction sentence. "Files in {{dest}} that are not in {{src}} are deleted, and cannot be got back." | "Copy and delete" |
 
 ### 7.3 The task
 

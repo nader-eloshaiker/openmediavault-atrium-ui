@@ -122,6 +122,27 @@ export const changedFolders = (
   choices: FolderChoices,
 ): FolderRow[] => rows.filter((r) => folderValue(r, choices) !== r.row.stored);
 
+/**
+ * What the changed rows take away from the account (UI-8): the folders it loses its own access to,
+ * and the folders it can no longer change files in. By folder name, in the rows' order.
+ */
+export function accessTaken(
+  rows: readonly FolderRow[],
+  choices: FolderChoices,
+): { lost: string[]; readOnly: string[] } {
+  const lost: string[] = [];
+  const readOnly: string[] = [];
+  for (const r of rows) {
+    const now = folderValue(r, choices);
+    if ((r.row.stored === "rw" || r.row.stored === "ro") && now === "none") {
+      lost.push(r.folder.name);
+    } else if (r.row.stored === "rw" && now === "ro") {
+      readOnly.push(r.folder.name);
+    }
+  }
+  return { lost, readOnly };
+}
+
 /** The whole list one folder sends back with the account's new value (0.11, D9). */
 export const listToSave = (
   r: FolderRow,

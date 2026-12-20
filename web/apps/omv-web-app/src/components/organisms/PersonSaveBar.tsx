@@ -29,6 +29,10 @@ import {
   type PersonSaveFlow,
   type SavedNote,
 } from "../../hooks/usePersonSaveFlow.ts";
+import {
+  accessTaken,
+  type FolderChoices,
+} from "../../users/accessByAccount.ts";
 import { listWords } from "../../users/personAccess.ts";
 import type {
   PersonChanges,
@@ -43,6 +47,7 @@ import {
 } from "../../users/personPage.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { PersonNameText } from "../atoms/PersonNameText.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 
 /** The changes as one phrase each, in the order of the page. */
 function useChangeParts() {
@@ -80,6 +85,50 @@ function useChangeParts() {
       parts.push(t("personPage.save.part.email"));
     }
     return parts;
+  };
+}
+
+/** What the changes take away, each a line for the warning shape (UI-8). */
+function usePersonCuts() {
+  const { t } = useTranslation();
+  return (
+    name: string,
+    changes: PersonChanges,
+    choices: FolderChoices,
+  ): { id: string; text: string }[] => {
+    const names = (list: readonly string[]) => listWords(list.map(isolateName));
+    const who = isolateName(name);
+    const lines: { id: string; text: string }[] = [];
+    const taken = accessTaken(changes.folders, choices);
+    if (taken.lost.length > 0) {
+      lines.push({
+        id: "lost",
+        text: t("personPage.save.cut.lost", {
+          name: who,
+          folders: names(taken.lost),
+        }),
+      });
+    }
+    if (taken.readOnly.length > 0) {
+      lines.push({
+        id: "read-only",
+        text: t("personPage.save.cut.readOnly", {
+          name: who,
+          folders: names(taken.readOnly),
+        }),
+      });
+    }
+    if (changes.left.length > 0) {
+      lines.push({
+        id: "left",
+        text: t("personPage.save.cut.left", {
+          name: who,
+          groups: names(changes.left),
+          count: changes.left.length,
+        }),
+      });
+    }
+    return lines;
   };
 }
 
@@ -192,6 +241,7 @@ const problemTarget = (problem: PersonProblem | PersonRefusal) => {
 export function PersonSaveBar({
   name,
   changes,
+  choices,
   flow,
   savedNote,
   folderName,
@@ -201,6 +251,8 @@ export function PersonSaveBar({
 }: {
   name: string;
   changes: PersonChanges;
+  /** The folder access choices, for what a change takes away. */
+  choices: FolderChoices;
   flow: PersonSaveFlow;
   savedNote: SavedNote | null;
   /** A folder's name by UUID, for a refusal that names folders. */
@@ -212,6 +264,7 @@ export function PersonSaveBar({
 }) {
   const { t } = useTranslation();
   const parts = useChangeParts();
+  const cuts = usePersonCuts()(name, changes, choices);
   const stepWords = (step: PersonStep) =>
     step.kind === "account"
       ? t("personPage.save.account", { name: isolateName(name) })
@@ -356,7 +409,7 @@ export function PersonSaveBar({
         </div>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <p
+        <div
           aria-live="polite"
           className="flex min-w-0 max-w-[60ch] flex-col gap-0.5"
         >
@@ -370,7 +423,14 @@ export function PersonSaveBar({
               </span>
             </>
           ) : null}
-        </p>
+          {changes.count > 0 && !running && cuts.length > 0 ? (
+            <div className="mt-1 flex flex-col gap-line">
+              {cuts.map((cut) => (
+                <ServiceWarnLine key={cut.id}>{cut.text}</ServiceWarnLine>
+              ))}
+            </div>
+          ) : null}
+        </div>
         {changes.count > 0 ? (
           <div className="ms-auto flex gap-2">
             <Button variant="neutral" disabled={running} onClick={onDiscard}>

@@ -299,7 +299,8 @@ a power job now (PowerMgmt.executeScheduledJob), System.suspend and hibernate (S
   schedule in words, live, and the cron line in small type. A value set elsewhere that the grid cannot
   show (a range) is shown as stored and kept until that part is changed.
 - **Run now…**: a confirmation that names the command and the account ("Runs `<command>` as root
-  now"); for root, "run" is typed. Then `Cron.execute` as a task, its output streamed into a log under
+  now"); the task's name is typed (UI-8: `Cron.execute` is data-destructive; 2026-12-21; it was the
+  word "run", for root only). Then `Cron.execute` as a task, its output streamed into a log under
   the button; the end says the command finished, or its exit code, and the output stays until
   Dismiss. While cron has pending changes OMV refuses to run a task, so a line replaces the button:
   "Apply the pending changes before you run this task." `Cron.execute` is not called then. With unsaved

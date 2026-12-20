@@ -412,7 +412,7 @@ describe("deleting a rule (11.8)", () => {
     expect(rows[1]).toHaveTextContent("Deleted:");
     expect(rows[1]).toHaveTextContent("Incoming, TCP to port 445 (SMB)");
     expect(rows[2]).toHaveTextContent("2");
-    expect(bar()).toHaveTextContent("1 rule deleted.");
+    expect(bar()).toHaveTextContent("Rule 2 deleted.");
     expect(saveButton()).toHaveAccessibleName("Review the change…");
     await user.click(
       within(rows[1] as HTMLElement).getByRole("button", {

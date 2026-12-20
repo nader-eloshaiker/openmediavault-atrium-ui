@@ -602,6 +602,7 @@ function Sections({
       <GroupSaveBar
         group={name}
         changes={changes}
+        choices={draft.access}
         flow={flow.flow}
         targets={{
           access: `${GROUP_SECTIONS.open}-rows`,
