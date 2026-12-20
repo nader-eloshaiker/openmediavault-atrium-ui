@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Text, templates, PHP and datamodels, read one at a time."""
+
+import unittest
+
+from tests import TREE  # noqa: F401  (sets the import path)
+
+from omv_atrium_ui_plugins import classify, datamodel, php, template, text
+
+
+class TextTest(unittest.TestCase):
+    def test_gettext_gives_the_english_words(self):
+        self.assertEqual(text.plain('_("Shared folder")'), "Shared folder")
+        self.assertEqual(text.strip_gettext({"a": ["_('Tags')"]}), {"a": ["Tags"]})
+
+    def test_html_keeps_its_words_and_drops_its_addresses(self):
+        s = "Please check the <a href='http://www.example.org/x' target='_blank'>manual page</a> for more details."
+        self.assertEqual(text.plain(s), "Please check the manual page for more details.")
+        self.assertEqual(text.plain("Use the <em>admin</em> account &amp; change it."), "Use the admin account & change it.")
+        self.assertEqual(text.plain("See https://www.example.org/more."), "See")
+        self.assertEqual(text.plain("Bad <script>alert(1)</script>words"), "Bad words")
+
+    def test_long_text_is_cut_at_a_word(self):
+        s = text.plain("word " * 100, 40)
+        self.assertLessEqual(len(s), 40)
+        self.assertTrue(s.endswith("\u2026"))
+
+    def test_a_text_with_a_field_becomes_a_template(self):
+        w = text.words('_("Updated \\"{{ name }}\\".")', "message")
+        self.assertIn("template", w)
+        self.assertEqual(w["template"][1], {"out": {"path": ["name"]}})
+
+
+class TemplateTest(unittest.TestCase):
+    def test_the_subset_compiles_to_data(self):
+        nodes = template.compile_template("{{ _selected[0].uuid }}")
+        self.assertEqual(nodes, [{"out": {"path": ["_selected", 0, "uuid"]}}])
+        nodes = template.compile_template("{% if a %}x{% else %}{{ b | default('-') }}{% endif %}")
+        self.assertEqual(nodes[0]["if"][0][0], {"path": ["a"]})
+
+    def test_code_and_unknown_values_are_refused(self):
+        for src in ("{{ location() }}", "{% for x in y %}{% endfor %}", "{{ x | entries }}", "{{ _session.username }}"):
+            with self.assertRaises(template.Unsupported, msg=src):
+                template.compile_template(src)
+
+    def test_a_name_set_in_the_template_may_be_read(self):
+        nodes = template.compile_template("{% set _minute = minute %}{{ _minute }}")
+        self.assertEqual(nodes[1], {"out": {"path": ["_minute"]}})
+
+    def test_single_field(self):
+        self.assertEqual(template.single_field(template.compile_template("{{ name | safe }}")), "name")
+        self.assertIsNone(template.single_field(template.compile_template("{{ a }}:{{ b }}")))
+
+
+PHP = """<?php
+// a comment that says rm -rf and wipefs
+class OMVRpcServiceDemo extends \\OMV\\Rpc\\ServiceAbstract {
+    public function getName() { return "Demo"; }
+    public function initialize() {
+        $this->registerMethod("deleteRule");
+        $this->registerMethod("wipeDisk");
+        $this->registerMethod("getList", "listAll");
+        $this->registerMethod("getInfo");
+    }
+    public function deleteRule($params, $context) {
+        $this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+        $this->validateMethodParams($params, "rpc.common.objectuuid");
+        $db = \\OMV\\Config\\Database::getInstance();
+        $db->delete($db->get("conf.demo.rule", $params['uuid']));
+    }
+    public function wipeDisk($params, $context) {
+        $this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+        $this->validateMethodParams(
+            $params,
+            "rpc.demo.wipe"
+        );
+        $cmd = new \\OMV\\System\\Process("wipefs", "-a", $params['devicefile']);
+        $cmd->execute();
+    }
+    public function listAll($params, $context) {
+        $this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR | OMV_ROLE_USER]);
+        return [];
+    }
+    public function getInfo($params, $context) {
+        $this->validateMethodParams($params, $model);
+        return [];
+    }
+}
+"""
+
+
+class PhpTest(unittest.TestCase):
+    def setUp(self):
+        (self.svc,) = php.read_services(PHP)
+
+    def test_service_and_methods(self):
+        self.assertEqual(self.svc.name, "Demo")
+        self.assertEqual(sorted(self.svc.methods), ["deleteRule", "getInfo", "getList", "wipeDisk"])
+
+    def test_roles_and_params(self):
+        m = self.svc.methods
+        self.assertEqual(m["deleteRule"].role, "admin")
+        self.assertEqual(m["getList"].role, "user")
+        self.assertEqual(m["deleteRule"].params, ["rpc.common.objectuuid"])
+        self.assertEqual(m["wipeDisk"].params, ["rpc.demo.wipe"])
+        self.assertTrue(m["getInfo"].params_unreadable)
+
+    def test_erasing_and_settings_only(self):
+        m = self.svc.methods
+        self.assertTrue(m["deleteRule"].settings_only)
+        self.assertEqual(m["deleteRule"].erases, [])
+        self.assertEqual(m["wipeDisk"].erases, ["wipefs"])
+        self.assertFalse(m["wipeDisk"].settings_only)
+
+    def test_comments_do_not_count(self):
+        self.assertEqual(self.svc.methods["getList"].erases, [])
+        self.assertEqual(self.svc.methods["deleteRule"].erases, [])
+
+
+class DatamodelTest(unittest.TestCase):
+    def test_translate(self):
+        s = datamodel.translate(
+            {
+                "type": "object",
+                "properties": {
+                    "uuid": {"type": "string", "format": "uuidv4", "required": True},
+                    "limit": {"type": ["integer", "null"]},
+                    "any": {"type": "any"},
+                },
+            }
+        )
+        self.assertEqual(s["required"], ["uuid"])
+        self.assertEqual(s["properties"]["limit"]["type"], ["integer", "null"])
+        self.assertIn("pattern", s["properties"]["uuid"])
+        self.assertEqual(s["properties"]["any"], {})
+
+    def test_unknown_datamodel_is_refused(self):
+        with self.assertRaises(datamodel.Unreadable):
+            datamodel.request_schema({}, ["rpc.nowhere"])
+        with self.assertRaises(datamodel.Unreadable):
+            datamodel.request_schema({"a": {}, "b": {}}, ["a", "b"])
+
+    def test_no_check_means_only_what_the_pages_send(self):
+        s = datamodel.from_pages({"uuid"})
+        self.assertFalse(s["additionalProperties"])
+        self.assertEqual(list(s["properties"]), ["uuid"])
+
+
+class NameTest(unittest.TestCase):
+    def test_verbs_at_the_start_or_the_end(self):
+        self.assertEqual(classify.name_verb("deleteShare"), "delete")
+        self.assertEqual(classify.name_verb("imageDelete"), "delete")
+        self.assertEqual(classify.name_verb("deleteObjectBg"), "delete")
+        self.assertEqual(classify.name_verb("rollbackSnapshot"), "rollback")
+        self.assertIsNone(classify.name_verb("getDeletedList"))
+        self.assertIsNone(classify.name_verb("setSettings"))
+
+
+if __name__ == "__main__":
+    unittest.main()

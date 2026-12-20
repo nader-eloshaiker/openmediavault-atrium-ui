@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/beta/items/create"
+  title: _("Create")
+  component: omv-services-beta-item-form-page

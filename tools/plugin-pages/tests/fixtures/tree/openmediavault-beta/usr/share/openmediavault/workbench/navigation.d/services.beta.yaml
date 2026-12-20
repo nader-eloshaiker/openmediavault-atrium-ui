@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.beta"
+  position: 5
+  text: _("Beta")
+  icon: "mdi:beta"
+  url: "/services/beta/items"

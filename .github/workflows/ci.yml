@@ -1,6 +1,6 @@
 # Lint, types, tests, the production build and its UI-1/UI-7/UI-11 checks, the Debian package and
 # lintian, the contract and its drift against pinned openmediavault and openmediavault-zfs trees,
-# the colour audit and pnpm audit, in the job `build`, which the main branch ruleset requires. The
+# the colour audit, pnpm audit and the plugin pages tool, in the job `build`, which the main branch ruleset requires. The
 # browser specs run beside it, in the job `browser`.
 name: CI
 
@@ -57,8 +57,28 @@ jobs:
           path: omv-zfs-source
           persist-credentials: false
           sparse-checkout: |
+            debian
             usr/share/openmediavault/datamodels
             usr/share/openmediavault/engined/rpc
+            usr/share/openmediavault/workbench
+
+      # Every package's settings pages, datamodels and RPC services, for the plugin pages tool's
+      # golden test (plugin contracts, section 6). Non-cone patterns: one set per package folder.
+      - name: Check out the pinned openmediavault plugin files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openmediavault/openmediavault
+          ref: ${{ env.OMV_REF }}
+          path: omv-plugin-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /deb/*/debian/changelog
+            /deb/*/debian/control
+            /deb/*/usr/share/openmediavault/workbench/
+            /deb/*/usr/share/openmediavault/datamodels/
+            /deb/*/usr/share/openmediavault/engined/rpc/
+            /deb/*/usr/share/openmediavault-atrium-ui/
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -129,6 +149,22 @@ jobs:
 
       - name: Colour audit
         run: node tools/colour-audit.mjs contrast --quiet
+
+      # The plugin pages tool (tools/plugin-pages) on the Python of Debian 13, with only PyYAML
+      # added, at a pinned version and hash. Its unit tests on synthetic plugins, then the golden
+      # test over every plugin at OMV_REF and the ZFS plugin at OMV_ZFS_REF.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Plugin pages tool
+        working-directory: tools/plugin-pages
+        env:
+          OMV_SOURCE_DIR: ${{ github.workspace }}/omv-plugin-source
+          OMV_ZFS_SOURCE_DIR: ${{ github.workspace }}/omv-zfs-source
+        run: |
+          python -m pip install --disable-pip-version-check --no-deps --require-hashes --only-binary=:all: -r requirements-ci.txt
+          python -m unittest discover -s tests -t . -v
 
       - name: Dependency audit
         working-directory: web

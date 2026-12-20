@@ -44,7 +44,7 @@ The tool reads only files that the plugin's own package installs (checked with `
 | The menu icon | The `icon` name, mapped to the interface's own icon set by a fixed table. An unknown name gets the group's icon |
 | Form fields: type, name, label, help, starting value | The form's `fields` (`checkbox`, `textInput`, `numberInput`, `select`, `passwordInput`, `textarea`, `tagInput`, `sharedFolderSelect`, `sslCertSelect`, ...) |
 | Fields that show or are required only for a given value | The fields' `modifiers` and `validators` (`requiredIf`, `visible`, ...) |
-| Fields that refer to an OMV object | `sharedFolderSelect`, `sslCertSelect` and the like. The renderer uses its own picker and OMV's list call from the built contract |
+| Fields that refer to an OMV object | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList` |
 | Secret fields (`x-omv-secret`) | `passwordInput` |
 | Table columns and how each is shown | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...) |
 | The name of a row, for confirmations | The table's `rowEnumFmt` (`{{ sharedfoldername }}`) |
@@ -57,6 +57,34 @@ The tool reads only files that the plugin's own package installs (checked with `
 | Which calls are destructive, and their kind | The pages' actions, the method names and the PHP methods (section 3.2) |
 | The words | The `_("...")` labels, in English, and later the plugin's own translations |
 | The classic page, for "Open in the classic interface" | The route's `url`, as a literal relative path |
+
+**What the tool reads, and what keeps a page classic (built 2026-12-21).** The tool rebuilds each
+page config from an allow-list. Each setting is converted, dropped because it only changes looks
+(sizes, colours, state ids), or keeps the page in the classic interface with the reason in words.
+
+- **Page kinds:** `formPage`, `datatablePage`, `textPage`, `navigationPage` and `tabsPage` (with
+  form, table and text tabs). Not `rrdPage`, `codeEditorPage`, `blankPage` or
+  `selectionListPage`.
+- **Field types:** all but `datatable`, `fileInput`, `button`, `image`, `folderBrowser`,
+  `codeEditor`, `datePicker` and `iconButton`. A check that OMV's own form ignores (such as
+  `minValue`) is dropped.
+- **Column kinds:** all but `shapeShifter`, `html`, `image` and `buttonToggle`.
+- **Actions:** `create`, `edit`, `delete`, `iconButton`, `menu` and `divider`, run as `url`,
+  `request` or `taskDialog`. A `formDialog` action keeps its page classic in this version; it is
+  the main reason that the ZFS pools, datasets and snapshots pages and the Podman images page
+  stay classic.
+- **Links:** a `url` action must go to a route of the same plugin. It goes to a page that does not
+  open here only without an item, and then opens that page's literal classic address. A link with
+  an item to such a page keeps the linking page classic too. A link to a core menu group's page
+  (`/services`, `/storage`, `/dashboard` and the like) opens the interface's own page for it. Any
+  other link, `/externalRedirect` included, keeps the page classic.
+- **Addresses:** a route with one parameter (`/edit/:uuid`) fills it from the third segment of
+  `/add-ons/<plugin>/<slug>/<item>`. A route with two parameters, or a page that reads the query
+  (`_routeQueryParams`), stays classic.
+- **Templates:** a row's or form's field, `_selected`, `_routeParams`, `_routeConfig`, and names
+  that the same template sets with `{% set %}`. No function call (`location()`, `moment()`), no
+  `for` loop, and only the fixed filters of `template.py`.
+- **Text pages** show plain text only. `contentFormat: markdown` keeps the page classic (UI-2).
 
 **What the tool does with the plugin's text.** It reads every text as plain text. It removes HTML
 tags, keeps their words and drops their addresses (UI-2, UI-3). It evaluates no template except the
@@ -75,7 +103,8 @@ the plugin is installed or upgraded. It runs offline.
   UI-8 holds as written: each one asks, names the object and says what is lost, and a
   `data`-destructive one asks the user to type the name.
 - **Every page that can be drawn opens here.** A page with a part the renderer does not know keeps
-  its classic link.
+  its classic link. A plugin is published when at least one page that is not only a menu page
+  opens.
 - **The checks of section 7.2 apply.** Above all, the pages call only the plugin's own services, so
   a generated page can never reach a call on the private review list.
 - **The page says where it came from.** A generated page carries one line under its title: "Built
@@ -97,9 +126,12 @@ of three results.
 - Its PHP method (in the plugin's `engined/rpc/*.inc`) runs a command or function that erases:
   `rm`, `unlink`, `rmdir`, `wipefs`, `mkfs`, `dd`, `sgdisk`, `blkdiscard`, `lvremove`, `vgremove`,
   `zfs destroy` or a container tool's remove.
-- A page runs it as a background task (`taskDialog`). A job run can delete at its destination
-  through a script that the PHP only starts, as Atrium UI's own Rsync jobs can (the run of a copy
-  job asks for a typed name).
+- A page runs it as a background task (`taskDialog`, or a request with `task: true`). A job run
+  can delete at its destination through a script that the PHP only starts, as Atrium UI's own
+  Rsync jobs can (the run of a copy job asks for a typed name). The same holds when its PHP
+  starts a background process (`execBgProc`) and a page runs it from an action, a button or a
+  save. A list that a page only reads in the background (Podman's `imageListBg`) is not
+  destructive.
 
 **2. Which kind?**
 
@@ -122,6 +154,23 @@ mark 19 calls. The delete actions add the ones that the names miss (`rmi` in the
 plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites). The USB backup
 plugin's run is caught by the task rule: its `rsync --delete` is in a script that its PHP only
 starts, where no reading of the PHP can see it.
+
+**Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
+repository and the ZFS plugin, 17 are published, with 102 of their 175 pages. Their pages make 35
+destructive calls: 6 `access` (FTP's share and ban rule deletes, ClamAV's on-access path delete,
+the three ZFS job deletes) and 29 `data`. The golden test (section 6) holds the full list.
+
+**Other parts of the reading:**
+
+- **Request schema.** A method that checks its parameters against one datamodel gets that
+  datamodel as its schema. A method that checks none gets exactly the parameters its pages send,
+  and nothing else. A method that checks against two datamodels, a datamodel named at run time,
+  or one the tool cannot read keeps the pages that call it classic.
+- **Read-only.** A guess from the name (`get*`, `enumerate*`, `list*`) for a call that is not
+  destructive. A fragment can say otherwise.
+- **The name to type.** For a `data` call run on a table row, the row's `rowEnumFmt`; when it is
+  one field, that field. A `data` call run from a form button has no row, and the renderer chooses
+  what the user types.
 
 A fragment overrides the result for any call it names: a better kind, and exact words for what is
 lost.
@@ -151,6 +200,14 @@ repository holds every field and its limits.
 
 **Not allowed in a fragment:** HTML, addresses, styles, pictures, and `x-omv-download`. The download
 endpoint stays limited to the built contract's fixed list (UI-4).
+
+**The format as built** (`web/packages/spec-api-omv/src/plugin-index/page-setup.schema.json`).
+Pages are keyed by the component's `name`, calls by `Service.method`. A page's `opensHere: false`
+keeps it classic; `true` cannot open a page that the tool cannot draw. A call's kind can also be
+`none`, to say it is not destructive. The service status must read a read-only call that the
+plugin's pages make. The header can name `pluginVersion`, the plugin version it was written for
+(section 8.1, "After a plugin upgrade"). The file is at most 256 KiB; a title is at most 80
+characters, a label 80, a help text 600, an empty state 200 and a "what is lost" sentence 300.
 
 A packaged fragment's pages carry no "built from" line.
 
@@ -193,6 +250,12 @@ The administrator can also run it from a shell:
   back. The choice is kept in `/var/lib/openmediavault-atrium-ui/`.
 - `check <file>`: checks a fragment against an installed plugin, without publishing anything. A
   plugin's owner uses it while writing their fragment.
+- `summary`: per plugin, the pages that open and each destructive call's kind, as JSON. The
+  golden test of section 6 compares it.
+
+Every command also takes `--tree <dir>`, to read a source tree (OMV's `deb/` folder or one
+plugin's repository) in place of the installed packages. CI and a plugin's owner use it. The tool
+and its tests are in `tools/plugin-pages/`.
 
 ### 7.2 The checks
 
@@ -203,23 +266,39 @@ The tool publishes a plugin only when all of these pass. A plugin that fails kee
 2. **The format:** a packaged fragment parses as JSON, within a size limit, matches the fragment
    schema, names its own package, and holds for the installed OMV.
 3. **Its own calls only:** every service that the plugin's pages call is registered by a file of
-   the plugin's own package (`/usr/share/openmediavault/engined/rpc/*.inc`). The only other calls
-   are the built contract's list calls behind the renderer's own pickers. So a plugin page can never
-   reach a call on the private review list.
+   the plugin's own package (`/usr/share/openmediavault/engined/rpc/*.inc`), and registers the
+   method called. The only other calls are the core list calls behind the renderer's own pickers
+   (section 3). So a plugin page can never reach a call on the private review list.
 4. **Every page can be drawn:** only known field types, column kinds, actions and template forms.
    Every page, call and field that a fragment names exists in the configuration.
+
+Checks 3 and 4 hold for each page (built 2026-12-21): a page that calls another package's service,
+or has a part the renderer does not know, keeps its classic link, and the plugin's other pages
+still open. Only the calls of the pages that open reach the index. A packaged fragment that names
+something the configuration does not have fails check 4 for the whole plugin. A correction that
+fails a check is not used, and `status` says why; the plugin keeps its packaged or generated page
+setup.
 5. **Every destructive call has its kind**, from the fragment or from the tool's own reading
    (section 3.2).
 
-The tool is written in Python 3. It reads the workbench YAML with `yaml.safe_load` and the plugin's
-translations with `polib`, as OMV's own workbench builder (`omv-mkworkbench`) does, so the package
-needs nothing that OMV does not already install.
+The tool is written in Python 3. It reads the workbench YAML with `yaml.safe_load`, as OMV's own
+workbench builder (`omv-mkworkbench`) does. It needs only the standard library and PyYAML. **The
+package must `Depends: python3-yaml`** (found 2026-12-21): `omv-mkworkbench` imports `yaml`, but no
+OMV package declares `python3-yaml`, so nothing guarantees it. The plugin's translations
+(`polib`) come later; the index holds English words now.
 
 ### 7.3 What it publishes
 
 One file, `/var/www/openmediavault-atrium-ui/plugins/index.json`, root-owned and not writable by
 the web user: for each plugin that passed, its calls, pages and words. The nginx location already
 serves that folder, with the UI-1 headers.
+
+The tool writes it whole or not at all (a temporary file in the same folder, then a rename), with
+mode 0644. Its format is `web/packages/spec-api-omv/src/plugin-index/plugin-index.schema.json`;
+the spec package owns it, and the interface's types are generated from it. The tool checks every
+plugin's entry against it before it writes, and leaves out an entry that does not match. The
+package installs both schemas in `/usr/share/openmediavault-atrium-ui/plugin-index/`, where the
+tool reads them.
 
 ## 8. In the interface
 
@@ -228,8 +307,10 @@ serves that folder, with the UI-1 headers.
   the classic interface.
 - **Add-ons** lists each installed plugin. A plugin in the index opens here; any other opens in the
   classic interface, as now. A plugin's pages also appear in the menu group the index gives.
-- The routes are static: `/add-ons/$plugin/$page`. Both segments only select an entry of the index,
-  so anything else is "not found".
+- The routes are static: `/add-ons/$plugin/$page`, and `/add-ons/$plugin/$page/$item` for a page
+  whose route has one parameter (an edit page's `:uuid`). `$plugin` and `$page` only select an
+  entry of the index (the index's plugin `id` and page `slug`), so anything else is "not found".
+  `$item` is only the validated value of that one parameter (UI-4).
 - One shared renderer draws forms, tables, and add and edit forms, in our design and with our
   components. A save goes into the pending-changes banner, as every save does.
 - A plugin call goes through the transport module by its entry in the index. The transport module
@@ -290,7 +371,9 @@ fragment (section 7.2). A file for another plugin, or for an OMV version it does
 refused with the reason.
 
 **After a plugin upgrade,** the trigger keeps each correction whose call, page or field still
-exists. It sets aside the others, and the page and `status` list them.
+exists. It sets aside the others, and the page and `status` list them. The tool tells an upgrade
+by the correction's `pluginVersion`: a correction written for the installed version that names
+something the plugin does not have tries to add it, and is refused whole.
 
 **What this needs on the NAS.** The browser cannot write files on the NAS. So Atrium UI gains its own
 small RPC service in OMV's engine, its first backend code. It has four methods, for administrators

@@ -1,0 +1,9 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-alpha-rrd-page
+  type: rrdPage
+  config:
+    graphs:
+      - id: alpha
+        label: _("Alpha")

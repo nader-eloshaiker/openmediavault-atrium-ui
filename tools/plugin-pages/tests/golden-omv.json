@@ -1,0 +1,292 @@
+{
+  "openmediavault-2fa-emailotp": {
+    "destructive": {
+      "TFAEmailOtp.deleteItem": "data"
+    },
+    "opens": [
+      "account-disable-tfaemailotp",
+      "account-enable-tfaemailotp",
+      "tfaemailotp",
+      "tfaemailotp-edit"
+    ],
+    "published": true
+  },
+  "openmediavault-2fa-totp": {
+    "destructive": {
+      "TFATotp.deleteItem": "data"
+    },
+    "opens": [
+      "account-disable-tfatotp",
+      "tfatotp",
+      "tfatotp-edit"
+    ],
+    "published": true
+  },
+  "openmediavault-apt": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-bcache": {
+    "destructive": {
+      "bcache.clearBackingStatistic": "data",
+      "bcache.clearCacheStatistic": "data",
+      "bcache.deleteBacking": "data"
+    },
+    "opens": [
+      "backing",
+      "backing-configuration",
+      "backing-details",
+      "backing-edit",
+      "cache-configuration",
+      "cache-details",
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-clamav": {
+    "destructive": {
+      "ClamAV.deleteOnAccessPath": "access"
+    },
+    "opens": [
+      "diagnostics-services-clamav",
+      "home",
+      "onaccess-scans",
+      "onaccess-scans-create",
+      "onaccess-scans-edit",
+      "settings"
+    ],
+    "published": true
+  },
+  "openmediavault-diskstats": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-envvars": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-filebrowser": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-ftp": {
+    "destructive": {
+      "FTP.deleteModBanRule": "access",
+      "FTP.deleteShare": "access"
+    },
+    "opens": [
+      "ban-rules",
+      "ban-rules-create",
+      "ban-rules-edit",
+      "diagnostics-services-ftp",
+      "home",
+      "settings",
+      "shares",
+      "shares-create",
+      "shares-edit",
+      "tls-settings"
+    ],
+    "published": true
+  },
+  "openmediavault-hosts": {
+    "destructive": {},
+    "opens": [
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-k8s": {
+    "destructive": {
+      "Crictl.rmi": "data",
+      "K3s.deleteSnapshot": "data",
+      "K3s.restoreSnapshot": "data"
+    },
+    "opens": [
+      "events",
+      "home",
+      "resources",
+      "resources-images",
+      "snapshots"
+    ],
+    "published": true
+  },
+  "openmediavault-lvm2": {
+    "destructive": {
+      "LogicalVolumeMgmt.createPhysicalVolume": "data",
+      "LogicalVolumeMgmt.deleteLogicalVolume": "data",
+      "LogicalVolumeMgmt.deletePhysicalVolume": "data",
+      "LogicalVolumeMgmt.deleteVolumeGroup": "data",
+      "LogicalVolumeMgmt.resizePhysicalVolume": "data"
+    },
+    "opens": [
+      "lvm",
+      "lvm-lvs",
+      "lvm-lvs-create",
+      "lvm-lvs-edit",
+      "lvm-lvs-extend",
+      "lvm-lvs-reduce",
+      "lvm-pvs",
+      "lvm-pvs-create",
+      "lvm-vgs",
+      "lvm-vgs-create",
+      "lvm-vgs-edit",
+      "lvm-vgs-extend",
+      "lvm-vgs-reduce"
+    ],
+    "published": true
+  },
+  "openmediavault-md": {
+    "destructive": {
+      "MdMgmt.delete": "data",
+      "MdMgmt.remove": "data",
+      "MdMgmt.setSyncAction": "data"
+    },
+    "opens": [
+      "create",
+      "details",
+      "grow",
+      "home",
+      "recover",
+      "remove"
+    ],
+    "published": true
+  },
+  "openmediavault-nut": {
+    "destructive": {},
+    "opens": [
+      "diagnostics-services-nut",
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-onedrive": {
+    "destructive": {},
+    "opens": [
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-owntone": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-photoprism": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-podman": {
+    "destructive": {
+      "Podman.containerRestart": "data",
+      "Podman.podRestart": "data"
+    },
+    "opens": [
+      "containers",
+      "containers-inspect",
+      "containers-logs",
+      "containers-stats",
+      "home",
+      "images-inspect",
+      "pods",
+      "pods-inspect",
+      "pods-logs",
+      "pods-stats",
+      "stats",
+      "volumes",
+      "volumes-inspect"
+    ],
+    "published": true
+  },
+  "openmediavault-shairport": {
+    "destructive": {},
+    "opens": [
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-snmp": {
+    "destructive": {},
+    "opens": [
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-tftp": {
+    "destructive": {},
+    "opens": [
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-usbbackup": {
+    "destructive": {
+      "UsbBackup.delete": "data",
+      "UsbBackup.execute": "data"
+    },
+    "opens": [
+      "create",
+      "edit",
+      "home"
+    ],
+    "published": true
+  },
+  "openmediavault-wbprefs": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-wetty": {
+    "destructive": {},
+    "opens": [],
+    "published": false
+  },
+  "openmediavault-zfs": {
+    "destructive": {
+      "zfs.addVdev": "data",
+      "zfs.deleteReplicationJob": "access",
+      "zfs.deleteScrubJob": "access",
+      "zfs.deleteSnapshotJob": "access",
+      "zfs.deviceAttach": "data",
+      "zfs.deviceDetach": "data",
+      "zfs.deviceOffline": "data",
+      "zfs.deviceReplace": "data",
+      "zfs.expandPool": "data",
+      "zfs.removeVdev": "data",
+      "zfs.runReplicationJobBg": "data",
+      "zfs.runSnapshotJobBg": "data"
+    },
+    "opens": [
+      "arcstats",
+      "home",
+      "pools-add-vdev",
+      "pools-create",
+      "pools-device-attach",
+      "pools-device-detach",
+      "pools-device-offline",
+      "pools-device-online",
+      "pools-device-replace",
+      "pools-expand",
+      "pools-history",
+      "pools-scrub-status",
+      "pools-vdev-removal-status",
+      "pools-vdev-remove",
+      "replicationjobs",
+      "replicationjobs-create",
+      "replicationjobs-edit",
+      "scrubjobs",
+      "scrubjobs-create",
+      "scrubjobs-edit",
+      "settings",
+      "snapshotjobs",
+      "snapshotjobs-create",
+      "snapshotjobs-edit",
+      "snapshots-diff"
+    ],
+    "published": true
+  }
+}

@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/beta/links"
+  title: _("Links")
+  component: omv-services-beta-links-datatable-page

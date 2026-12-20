@@ -1,0 +1,45 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-alpha-settings-form-page
+  type: formPage
+  config:
+    request:
+      service: Alpha
+      get:
+        method: getSettings
+      post:
+        method: setSettings
+    fields:
+      - type: checkbox
+        name: enable
+        label: _("Enabled")
+        value: false
+      - type: numberInput
+        name: port
+        label: _("Port")
+        hint: _("Read the <a href='https://www.example.org/alpha' target='_blank'>manual</a> first, or see https://www.example.org/more.")
+        value: 4711
+        validators:
+          min: 1
+          max: 65535
+          patternType: port
+          required: true
+      - type: sharedFolderSelect
+        name: sharedfolderref
+        label: _("Shared folder")
+        modifiers:
+          - type: disabled
+            constraint:
+              operator: falsy
+              arg0:
+                prop: enable
+      - type: passwordInput
+        name: password
+        label: _("Password")
+    buttons:
+      - template: submit
+      - template: cancel
+        execute:
+          type: url
+          url: "/services"

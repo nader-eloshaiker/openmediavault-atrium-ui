@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.alpha.jobs"
+  position: 20
+  text: _("Jobs")
+  icon: "<script>"
+  url: "/services/alpha/jobs"

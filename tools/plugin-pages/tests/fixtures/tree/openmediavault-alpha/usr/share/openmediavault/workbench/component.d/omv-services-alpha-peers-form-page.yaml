@@ -1,0 +1,14 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-alpha-peers-form-page
+  type: formPage
+  config:
+    request:
+      service: Alpha
+      get:
+        method: getStats
+    fields:
+      - type: datatable
+        name: peers
+        label: _("Peers")

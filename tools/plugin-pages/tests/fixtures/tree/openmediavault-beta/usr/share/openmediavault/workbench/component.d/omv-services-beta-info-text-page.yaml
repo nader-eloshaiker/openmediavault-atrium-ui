@@ -1,0 +1,11 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-beta-info-text-page
+  type: textPage
+  config:
+    hasReloadButton: true
+    request:
+      service: Beta
+      get:
+        method: getInfo

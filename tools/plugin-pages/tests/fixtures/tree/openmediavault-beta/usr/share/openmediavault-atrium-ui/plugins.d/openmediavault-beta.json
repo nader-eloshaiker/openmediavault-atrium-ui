@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "atriumUi": { "min": "8.0.0" },
+  "package": "openmediavault-beta",
+  "pluginVersion": "2.0.0-1",
+  "omv": { "min": "8.0", "below": "9" },
+  "pages": {
+    "omv-services-beta-info-text-page": { "opensHere": false },
+    "omv-services-beta-item-datatable-page": { "title": "All items", "emptyText": "No items yet." },
+    "omv-services-beta-item-form-page": {
+      "fields": { "name": { "label": "Item name", "hint": "The name shown in the list of {{name}}." } }
+    }
+  },
+  "calls": {
+    "Beta.deleteItem": { "destructive": { "kind": "access", "lost": "Only the item's settings are removed." } },
+    "Beta.getItemList": { "omit": ["data[].secret"] }
+  }
+}

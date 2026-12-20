@@ -1,0 +1,12 @@
+[{
+	"type": "rpc",
+	"id": "rpc.beta.setitem",
+	"params": {
+		"type": "object",
+		"properties": {
+			"uuid": { "type": "string", "format": "uuidv4", "required": true },
+			"name": { "type": "string", "minLength": 1, "maxLength": 32, "required": true },
+			"owner": { "type": ["string", "null"] }
+		}
+	}
+}]

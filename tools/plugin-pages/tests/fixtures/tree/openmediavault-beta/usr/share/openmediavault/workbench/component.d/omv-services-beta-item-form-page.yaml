@@ -1,0 +1,40 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-beta-item-form-page
+  type: formPage
+  config:
+    request:
+      service: Beta
+      get:
+        method: getItem
+        params:
+          uuid: "{{ _routeParams.uuid }}"
+      post:
+        method: setItem
+    fields:
+      - type: confObjUuid
+      - type: textInput
+        name: name
+        label: _("Name")
+        validators:
+          required: true
+      - type: select
+        name: owner
+        label: _("Owner")
+        valueField: name
+        textField: name
+        store:
+          proxy:
+            service: UserMgmt
+            get:
+              method: enumerateAllUsers
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: "/services/beta/items"
+      - template: cancel
+        execute:
+          type: url
+          url: "/services/beta/items"

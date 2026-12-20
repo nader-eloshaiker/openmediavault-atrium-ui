@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/alpha/settings"
+  title: _("Settings")
+  component: omv-services-alpha-settings-form-page

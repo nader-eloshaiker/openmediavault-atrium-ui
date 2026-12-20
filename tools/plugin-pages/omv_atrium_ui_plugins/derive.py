@@ -1,0 +1,985 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""A plugin's pages, menu entries and calls, from its own workbench YAML (plugin contracts,
+section 3).
+
+Each page config is rebuilt from an allow-list: every setting is either converted, dropped as
+looks only (sizes, colours, state ids), or refuses the page. A refused page keeps its link to the
+classic interface. Templates compile to the data tree of template.py; text becomes plain text.
+"""
+
+import re
+
+from . import template, text
+from .template import Unsupported
+
+# The menu groups of the interface: the first segment of a navigation path.
+GROUPS = ("storage", "services", "system", "network", "usermgmt", "diagnostics")
+
+# The core list calls behind the renderer's own pickers. They are the only calls to a service of
+# another package that a plugin page may make (plugin contracts, section 7.2, check 3). The key is
+# what the renderer shows; each holds the exact core methods.
+PICKERS = {
+    "sharedFolder": (("ShareMgmt", "enumerateSharedFolders"),),
+    "sslCertificate": (("CertificateMgmt", "getList"),),
+    "sshCertificate": (("CertificateMgmt", "getSshList"),),
+    "user": (("UserMgmt", "enumerateUsers"), ("UserMgmt", "enumerateAllUsers")),
+    "networkInterface": (
+        ("Network", "enumerateDevices"),
+        ("Network", "enumerateConfiguredDevices"),
+        ("Network", "enumerateDevicesList"),
+    ),
+}
+PICKER_OF_CALL = {f"{s}.{m}".lower(): (kind, s, m) for kind, calls in PICKERS.items() for s, m in calls}
+PICKER_FIELDS = {"sharedFolderSelect": "sharedFolder", "sslCertSelect": "sslCertificate", "sshCertSelect": "sshCertificate"}
+
+PAGE_KINDS = {
+    "formPage": "form",
+    "datatablePage": "table",
+    "textPage": "text",
+    "navigationPage": "navigation",
+    "tabsPage": "tabs",
+}
+TAB_KINDS = {"form": "form", "datatable": "table", "text": "text"}
+
+FIELD_TYPES = {
+    "checkbox", "textInput", "numberInput", "select", "passwordInput", "textarea", "tagInput",
+    "sharedFolderSelect", "sslCertSelect", "sshCertSelect", "hidden", "confObjUuid", "container",
+    "divider", "hint", "binaryUnitInput", "slider", "paragraph",
+}
+CELLS = {
+    "text", "checkIcon", "chip", "binaryUnit", "relativeTime", "localeDateTime", "copyToClipboard",
+    "progressBar", "unsortedList", "template",
+}
+PATTERN_TYPES = {
+    "userName", "groupName", "shareName", "email", "macAddress", "ip", "ipv4", "ipv6", "ipList",
+    "ipNetCidr", "hostName", "hostNameIpNetCidr", "hostNameIpNetCidrList", "domainName",
+    "domainNameList", "domainNameIp", "domainNameIpList", "netbiosName", "port", "time", "numeric",
+    "decimal", "integer", "float", "sshPubKey", "sshPubKeyRfc4716", "sshPubKeyOpenSsh", "pgpPubKey",
+    "netmask", "wordChars", "binaryUnit",
+}
+OPERATORS = {
+    "&&": "and", "and": "and", "||": "or", "or": "or", "!": "not", "not": "not", "if": "if",
+    "==": "eq", "===": "eq", "eq": "eq", "!=": "ne", "!==": "ne", "ne": "ne", "<>": "ne",
+    "<": "lt", "lt": "lt", "<=": "le", "le": "le", ">": "gt", "gt": "gt", ">=": "ge", "ge": "ge",
+    "empty": "empty", "z": "empty", "notEmpty": "notEmpty", "n": "notEmpty", "in": "in",
+    "startsWith": "startsWith", "endsWith": "endsWith", "regex": "regex", "length": "length",
+    "UUID": "uuid", "UUIDv4": "uuid", "truthy": "truthy", "falsy": "falsy",
+}
+MODIFIERS = {"visible", "hidden", "disabled", "enabled", "checked", "unchecked", "focused", "value"}
+HINT_TYPES = {"info", "warning", "tip", "error", "success"}
+CONFIRM_TEMPLATES = {"confirmation", "confirmation-danger", "confirmation-critical", "yesNo", "yesNoDanger"}
+
+# The checks that OMV's own form knows. A plugin may write others; OMV ignores them, and so does
+# Atrium UI.
+OMV_VALIDATORS = {"required", "requiredIf", "min", "max", "minLength", "maxLength", "pattern", "patternType", "custom"}
+
+# The core pages a plugin's buttons go back to: each opens the interface's own page for that menu
+# group, never an address.
+CORE_PAGES = {"/dashboard": "dashboard", **{f"/{g}": g for g in GROUPS}}
+
+# Settings that only change looks or the classic interface's own state: dropped.
+LOOKS = {"flexGrow", "flex", "class", "stateId", "autofocus", "autocomplete", "icon", "monospace", "hasClearButton", "width", "height", "align", "buttonAlign", "id"}
+
+_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
+_ICON = re.compile(r"^(?:mdi:)?[a-z0-9]+(?:-[a-z0-9]+)*$")
+_PARAM = re.compile(r"^:([A-Za-z_][A-Za-z0-9_]*)$")
+
+
+def short_id(package):
+    return package[len("openmediavault-"):] if package.startswith("openmediavault-") else package
+
+
+def is_read_name(method):
+    return bool(re.match(r"^(?:get|enumerate|list)(?:[A-Z0-9_]|$)", method))
+
+
+class Usage:
+    """One place where a page makes a call."""
+
+    def __init__(self, service, method, use, page, where):
+        self.service = service
+        self.method = method
+        self.use = use  # "read", "save" or "run"
+        self.page = page
+        self.where = where
+        self.delete = False
+        self.confirmed = False
+        self.task = False  # run as a background job by the page (taskDialog, or `task: true`)
+        self.row_name = None  # the rowEnumFmt nodes when run on a table row
+        self.params = set()
+        self.picker = None
+
+    @property
+    def key(self):
+        return f"{self.service}.{self.method}"
+
+
+class Page:
+    def __init__(self, slug, route, component, kind, title):
+        self.slug = slug
+        self.route = route
+        self.component = component
+        self.kind = kind
+        self.title = title
+        self.param = None
+        self.config = None
+        self.problems = []
+        self.links = set()
+        self.usages = []
+        self.roles = None
+        self.closed_by = None  # "packaged" or "correction" when a page setup keeps it classic
+        self.from_ = {}  # value -> "packaged" or "correction"
+
+    @property
+    def opens(self):
+        return not self.problems
+
+
+def _url_segments(url):
+    if "?" in url or "#" in url:
+        raise Unsupported("a link with a query")
+    return [s for s in url.split("/") if s != ""]
+
+
+def slug_for(url, plugin, taken):
+    segs = [s for s in url.split("/") if s and not s.startswith(":")]
+    full = "-".join(segs)
+    rest = list(segs)
+    if len(rest) > 1 and rest[0] in GROUPS and rest[0] != "diagnostics":
+        rest = rest[1:]
+        if rest and rest[0] == plugin:
+            rest = rest[1:]
+    for candidate in ("-".join(rest) or "home", full or "home"):
+        s = re.sub(r"[^a-z0-9]+", "-", candidate.lower()).strip("-")[:64].strip("-") or "home"
+        if s not in taken:
+            return s
+    n = 2
+    while f"{s}-{n}" in taken:
+        n += 1
+    return f"{s}-{n}"
+
+
+class Deriver:
+    """Builds the pages of one plugin. `services` are the plugin's own (php.load), `core` the core
+    package's services, for the picker calls."""
+
+    def __init__(self, package, wb, services, core_services):
+        self.package = package
+        self.plugin = short_id(package)
+        self.wb = wb
+        self.services = services
+        self.core_services = core_services or {}
+        self.pages = []
+        self.menu = []
+        self.by_url = {}
+
+    # --- pages -------------------------------------------------------------------------------
+
+    def run(self):
+        taken = set()
+        for route in self.wb.routes:
+            if route["kind"] != "workbench":
+                continue
+            comp = self.wb.components.get(route["component"])
+            slug = slug_for(route["url"], self.plugin, taken)
+            taken.add(slug)
+            ptype = comp["type"] if comp else None
+            page = Page(slug, route, route["component"], PAGE_KINDS.get(ptype), None)
+            self.pages.append(page)
+            self.by_url[route["url"]] = page
+        for page in self.pages:
+            self._page(page)
+        self.close_links()
+        return self
+
+    def _page(self, page):
+        route = page.route
+        comp = self.wb.components.get(page.component)
+        try:
+            page.title = text.words(route.get("title"), "title")
+        except Unsupported as e:
+            page.problems.append(f"its title uses a template Atrium UI does not read ({e})")
+        if comp is None:
+            page.problems.append(f"its page {page.component} is not one of this plugin's own")
+            return
+        if comp.get("unsupported"):
+            page.problems.append(comp["unsupported"])
+            return
+        if page.kind is None:
+            page.problems.append(f"its page type {comp['type']} is not drawn in Atrium UI")
+            return
+        params = []
+        try:
+            for seg in _url_segments(route["url"]):
+                if seg.startswith(":"):
+                    m = _PARAM.match(seg)
+                    if not m:
+                        raise Unsupported(f"the address part {seg}")
+                    params.append(m.group(1))
+        except Unsupported as e:
+            page.problems.append(f"its address cannot be read ({e})")
+            return
+        if len(params) > 1:
+            page.problems.append("its address holds more than one value")
+            return
+        page.param = params[0] if params else None
+        self.cur = page
+        try:
+            page.config = self._kind_config(page.kind, comp["config"], page)
+            if route.get("notificationTitle") is not None:
+                page.config["notice"] = text.words(route["notificationTitle"], "message")
+            page.config["editing"] = route.get("editing", False)
+        except Unsupported as e:
+            page.problems.append(str(e))
+            page.config = None
+            page.usages = []
+            page.links = set()
+
+    def _kind_config(self, kind, cfg, page):
+        if kind == "form":
+            return self._form(cfg)
+        if kind == "table":
+            return self._table(cfg)
+        if kind == "text":
+            return self._text(cfg)
+        if kind == "tabs":
+            return self._tabs(cfg)
+        if kind == "navigation":
+            self._only(cfg, set(), "navigation page")
+            return {}
+        raise Unsupported(f"the page kind {kind}")
+
+    # --- helpers ------------------------------------------------------------------------------
+
+    def _only(self, obj, known, what):
+        if not isinstance(obj, dict):
+            raise Unsupported(f"a {what} that is not a map")
+        for k in obj:
+            if k not in known and k not in LOOKS:
+                raise Unsupported(f"it uses the setting {k} in a {what}, which Atrium UI does not know")
+
+    def _tpl(self, s, kind="text"):
+        try:
+            return text.words(s, kind)
+        except Unsupported as e:
+            raise Unsupported(f"it uses a template Atrium UI does not read ({e})") from None
+
+    def _value(self, v):
+        """Data from the config: `_("...")` strings become plain text, templates compile."""
+        if isinstance(v, str):
+            if v.strip().startswith("_("):
+                return self._tpl(v, "label")
+            try:
+                return template.compile_value(v)
+            except Unsupported as e:
+                raise Unsupported(f"it uses a template Atrium UI does not read ({e})") from None
+        if isinstance(v, list):
+            return [self._value(x) for x in v]
+        if isinstance(v, dict):
+            return {"data": {str(k): self._value(x) for k, x in v.items()}}
+        return v
+
+    def _params(self, params, usage):
+        if params is None:
+            return {}
+        if not isinstance(params, dict):
+            raise Unsupported("call parameters that are not a map")
+        out = {}
+        for k, v in params.items():
+            if not isinstance(k, str) or not _NAME.match(k):
+                raise Unsupported("a call parameter with an unusual name")
+            out[k] = self._value(v)
+            usage.params.add(k)
+        return out
+
+    def _bool(self, v, what):
+        if not isinstance(v, bool):
+            raise Unsupported(f"{what} that is not true or false")
+        return v
+
+    def _call(self, service, method, use, where):
+        if not isinstance(service, str) or not isinstance(method, str):
+            raise Unsupported("a call without a service or method")
+        page = self.cur
+        own = self.services.get(service.lower())
+        if own is None:
+            pick = PICKER_OF_CALL.get(f"{service}.{method}".lower())
+            if pick and use == "read":
+                kind, svc, meth = pick
+                u = Usage(svc, meth, "read", page.slug, where)
+                u.picker = kind
+                page.usages.append(u)
+                return u
+            raise Unsupported(f"it calls {service}.{method}, a service of another package")
+        if method not in own.methods:
+            raise Unsupported(f"it calls {own.name}.{method}, which its service does not register")
+        u = Usage(own.name, method, use, page.slug, where)
+        page.usages.append(u)
+        return u
+
+    def _picker(self, kind, where):
+        svc, meth = PICKERS[kind][0]
+        u = Usage(svc, meth, "read", self.cur.slug, where)
+        u.picker = kind
+        self.cur.usages.append(u)
+
+    def _link(self, url):
+        """A url action: must go to a route of this plugin. Returns {"page", "item"}."""
+        if not isinstance(url, str):
+            raise Unsupported("a link that is not text")
+        if url.rstrip("/") in CORE_PAGES:
+            return {"core": CORE_PAGES[url.rstrip("/")]}
+        try:
+            segs = _url_segments(url)
+        except Unsupported:
+            raise Unsupported("it links to an address with a query") from None
+        for route_url, target in self.by_url.items():
+            rsegs = [s for s in route_url.split("/") if s]
+            if len(rsegs) != len(segs):
+                continue
+            item, ok = None, True
+            for a, r in zip(segs, rsegs):
+                if r.startswith(":"):
+                    item = self._value(a)
+                elif a != r:
+                    ok = False
+                    break
+            if ok:
+                self.cur.links.add(target.slug)
+                return {"page": target.slug, "item": item}
+        raise Unsupported("it links to a page outside this plugin")
+
+    def _constraint(self, c):
+        if isinstance(c, dict) and "operator" in c:
+            op = OPERATORS.get(c["operator"])
+            if op is None:
+                raise Unsupported(f"the condition {c['operator']}")
+            self._only(c, {"operator", "arg0", "arg1"}, "condition")
+            args = [self._operand(c[k]) for k in ("arg0", "arg1") if k in c]
+            return {"op": op, "args": args}
+        raise Unsupported("a condition that cannot be read")
+
+    def _operand(self, a):
+        if isinstance(a, dict):
+            if "operator" in a:
+                return self._constraint(a)
+            if "prop" in a:
+                self._only(a, {"prop"}, "condition")
+                if not isinstance(a["prop"], str):
+                    raise Unsupported("a condition on an unusual field")
+                return {"prop": a["prop"]}
+            if "value" in a:
+                self._only(a, {"value"}, "condition")
+                return {"value": self._value(a["value"])}
+            raise Unsupported("a condition that cannot be read")
+        return {"value": self._value(a)}
+
+    def _confirm(self, c):
+        if c is None:
+            return None
+        self._only(c, {"template", "title", "message"}, "confirmation")
+        if "template" in c and c["template"] not in CONFIRM_TEMPLATES:
+            raise Unsupported(f"the confirmation {c['template']}")
+        out = {"danger": "danger" in str(c.get("template", "")).lower() or "critical" in str(c.get("template", ""))}
+        if "title" in c:
+            out["title"] = self._tpl(c["title"], "title")
+        if "message" in c:
+            out["message"] = self._tpl(c["message"], "message")
+        return out
+
+    def _hints(self, hints):
+        if hints is None:
+            return None
+        if not isinstance(hints, list):
+            raise Unsupported("hints that are not a list")
+        out = []
+        for h in hints:
+            self._only(h, {"type", "text", "dismissible"}, "hint")
+            t = h.get("type", "info")
+            if t not in HINT_TYPES:
+                raise Unsupported(f"the hint type {t}")
+            out.append({"type": t, "text": self._tpl(h.get("text", ""), "hint"), "dismissible": h.get("dismissible") is True})
+        return out
+
+    # --- calls and actions --------------------------------------------------------------------
+
+    def _request(self, req, where, use="run", row_name=None):
+        """execute.request or taskDialog.config.request -> {"call", "params", ...}."""
+        self._only(
+            req,
+            {"service", "method", "params", "task", "progressMessage", "successNotification", "successUrl", "reloadDataOnSuccess"},
+            "request",
+        )
+        u = self._call(req.get("service"), req.get("method"), use, where)
+        u.row_name = row_name
+        out = {"call": u.key, "params": self._params(req.get("params"), u)}
+        if req.get("task") is True:
+            u.task = True
+            out["task"] = True
+        if "progressMessage" in req:
+            out["progressMessage"] = self._tpl(req["progressMessage"], "message")
+        if "successNotification" in req:
+            out["successNotification"] = self._tpl(req["successNotification"], "message")
+        if "successUrl" in req:
+            out["then"] = self._link(req["successUrl"])
+        if "reloadDataOnSuccess" in req:
+            out["reload"] = self._bool(req["reloadDataOnSuccess"], "a reload setting")
+        return out, u
+
+    def _execute(self, ex, where, row_name=None, delete=False, confirmed=False):
+        if not isinstance(ex, dict):
+            raise Unsupported("an action without a way to run")
+        t = ex.get("type")
+        if t == "url":
+            self._only(ex, {"type", "url"}, "link action")
+            return {"type": "link", "to": self._link(ex.get("url"))}
+        if t == "request":
+            self._only(ex, {"type", "request"}, "request action")
+            out, u = self._request(ex.get("request") or {}, where, row_name=row_name)
+            u.delete, u.confirmed = delete, confirmed
+            return {"type": "request", "request": out}
+        if t == "taskDialog":
+            self._only(ex, {"type", "taskDialog"}, "task action")
+            td = ex.get("taskDialog") or {}
+            self._only(td, {"config"}, "task action")
+            cfg = td.get("config") or {}
+            self._only(cfg, {"title", "startOnInit", "request", "showCompletion", "buttons", "autoScroll"}, "task action")
+            out, u = self._request(cfg.get("request") or {}, where, row_name=row_name)
+            u.task, u.delete, u.confirmed = True, delete, confirmed
+            res = {"type": "task", "request": out, "title": self._tpl(cfg.get("title", ""), "title")}
+            res["startOnInit"] = cfg.get("startOnInit") is not False
+            if "showCompletion" in cfg:
+                res["showCompletion"] = self._bool(cfg["showCompletion"], "a completion setting")
+            buttons = cfg.get("buttons") or {}
+            self._only(buttons, {"stop", "start", "close"}, "task buttons")
+            stop = buttons.get("stop") or {}
+            self._only(stop, {"hidden"}, "task button")
+            res["canStop"] = stop.get("hidden") is not True
+            return res
+        raise Unsupported(f"it uses a {t} action, which Atrium UI does not draw")
+
+    def _enabled(self, ec):
+        if ec is None:
+            return None
+        self._only(ec, {"minSelected", "maxSelected", "constraint"}, "action rule")
+        out = {}
+        for k in ("minSelected", "maxSelected"):
+            if k in ec:
+                if not isinstance(ec[k], int) or isinstance(ec[k], bool):
+                    raise Unsupported("an action rule that is not a number")
+                out[k] = ec[k]
+        if "constraint" in ec:
+            cons = ec["constraint"] if isinstance(ec["constraint"], list) else [ec["constraint"]]
+            out["constraint"] = [self._constraint(c) for c in cons]
+        return out
+
+    def _action(self, a, row_name, in_menu=False):
+        if not isinstance(a, dict):
+            raise Unsupported("an action that is not a map")
+        tpl, typ = a.get("template"), a.get("type")
+        known = {"template", "type", "execute", "tooltip", "text", "enabledConstraints", "confirmationDialogConfig", "actions", "hidden"}
+        self._only(a, known, "action")
+        if tpl is not None:
+            if tpl not in ("create", "edit", "delete"):
+                raise Unsupported(f"it uses the action {tpl}, which Atrium UI does not draw")
+            kind = tpl
+        elif typ in ("iconButton", "button"):
+            kind = "button"
+        elif typ == "menu":
+            kind = "menu"
+        elif typ == "divider":
+            kind = "divider"
+        elif in_menu and typ is None:
+            kind = "button"
+        else:
+            raise Unsupported(f"it uses the action {typ}, which Atrium UI does not draw")
+        out = {"kind": kind}
+        if a.get("icon") and isinstance(a["icon"], str) and _ICON.match(a["icon"]):
+            out["icon"] = a["icon"]
+        for k, kk in (("tooltip", "tooltip"), ("text", "label")):
+            if k in a:
+                out[kk] = self._tpl(a[k], "tooltip")
+        if "enabledConstraints" in a:
+            out["enabled"] = self._enabled(a["enabledConstraints"])
+        confirm = self._confirm(a.get("confirmationDialogConfig"))
+        if confirm:
+            out["confirm"] = confirm
+        if kind == "menu":
+            subs = a.get("actions") or []
+            if not isinstance(subs, list):
+                raise Unsupported("a menu that is not a list")
+            out["actions"] = [self._action(s, row_name, in_menu=True) for s in subs]
+            return out
+        if kind == "divider":
+            return out
+        if "execute" not in a:
+            raise Unsupported("an action without a way to run")
+        where = {"create": "the add action", "edit": "the edit action", "delete": "the delete action"}.get(
+            kind, f"the action \"{text.plain(a.get('tooltip') or a.get('text') or '')}\""
+        )
+        out["execute"] = self._execute(a["execute"], where, row_name=row_name, delete=kind == "delete", confirmed=confirm is not None)
+        return out
+
+    def _button(self, b):
+        self._only(b, {"template", "text", "execute", "url", "enabledConstraint", "disabled", "confirmationDialogConfig"}, "button")
+        tpl = b.get("template")
+        if tpl is not None and tpl not in ("submit", "cancel", "back"):
+            raise Unsupported(f"the button {tpl}")
+        out = {"kind": tpl or "button"}
+        if "text" in b:
+            out["label"] = self._tpl(b["text"], "label")
+        if "enabledConstraint" in b:
+            out["enabled"] = self._constraint(b["enabledConstraint"])
+        if "disabled" in b:
+            out["disabled"] = self._bool(b["disabled"], "a disabled setting")
+        confirm = self._confirm(b.get("confirmationDialogConfig"))
+        if confirm:
+            out["confirm"] = confirm
+        if "url" in b:
+            out["execute"] = {"type": "link", "to": self._link(b["url"])}
+        elif "execute" in b:
+            where = f"the button \"{text.plain(b.get('text') or tpl or '')}\""
+            out["execute"] = self._execute(b["execute"], where, confirmed=confirm is not None)
+        elif tpl is None:
+            raise Unsupported("a button without a way to run")
+        return out
+
+    # --- fields -------------------------------------------------------------------------------
+
+    _FIELD_KEYS = {
+        "type", "name", "label", "hint", "placeholder", "tooltip", "title", "text", "value", "readonly",
+        "disabled", "submitValue", "multiple", "rows", "hintType", "validators", "modifiers", "store",
+        "valueField", "textField", "hasEmptyOption", "emptyOptionText", "fields", "defaultUnit",
+        "fractionDigits", "valueType", "hasCopyToClipboardButton", "suggestions", "dismissible", "min",
+        "max", "step", "separator", "wrap", "trim", "hasCreateButton",
+    }
+
+    def _fields(self, fields):
+        if fields is None:
+            return []
+        if not isinstance(fields, list):
+            raise Unsupported("fields that are not a list")
+        return [self._field(f) for f in fields]
+
+    def _field(self, f):
+        if not isinstance(f, dict):
+            raise Unsupported("a field that is not a map")
+        t = f.get("type")
+        if t not in FIELD_TYPES:
+            raise Unsupported(f"it uses the field type {t}, which Atrium UI does not draw")
+        self._only(f, self._FIELD_KEYS, f"{t} field")
+        out = {"type": t}
+        if "name" in f:
+            if not isinstance(f["name"], str) or not _NAME.match(f["name"]):
+                raise Unsupported("a field with an unusual name")
+            out["name"] = f["name"]
+        elif t == "confObjUuid":
+            out["name"] = "uuid"
+        for k, kind in (("label", "label"), ("placeholder", "label"), ("tooltip", "tooltip"), ("title", "title"), ("emptyOptionText", "label")):
+            if k in f:
+                out[k] = self._tpl(f[k], kind)
+        for k in ("hint", "text"):
+            if k in f:
+                out[k] = self._tpl(f[k], "hint")
+        if "value" in f:
+            out["value"] = self._value(f["value"])
+        for k in ("readonly", "submitValue", "multiple", "hasEmptyOption", "hasCopyToClipboardButton", "suggestions", "dismissible", "trim"):
+            if k in f:
+                out[k] = self._bool(f[k], f"the setting {k}")
+        if "disabled" in f:
+            out["disabled"] = self._value(f["disabled"]) if isinstance(f["disabled"], str) else self._bool(f["disabled"], "a disabled setting")
+        for k in ("rows", "fractionDigits", "min", "max", "step"):
+            if k in f:
+                if not isinstance(f[k], (int, float)) or isinstance(f[k], bool):
+                    raise Unsupported(f"the setting {k} that is not a number")
+                out[k] = f[k]
+        for k in ("valueField", "textField", "defaultUnit", "valueType", "separator", "wrap"):
+            if k in f:
+                if not isinstance(f[k], str) or len(f[k]) > 64:
+                    raise Unsupported(f"the setting {k}")
+                out[k] = f[k]
+        if "hintType" in f:
+            if f["hintType"] not in HINT_TYPES:
+                raise Unsupported(f"the hint type {f['hintType']}")
+            out["hintType"] = f["hintType"]
+        if t == "passwordInput":
+            out["secret"] = True
+        if t in PICKER_FIELDS:
+            out["picker"] = PICKER_FIELDS[t]
+            self._picker(out["picker"], f"the field {f.get('name')}")
+        if "store" in f:
+            out["options"] = self._store(f["store"], f"the field {f.get('name')}", options=True)
+            if "call" in out["options"] and out["options"].get("picker"):
+                out["picker"] = out["options"]["picker"]
+        if "validators" in f:
+            out["validators"] = self._validators(f["validators"])
+        if "modifiers" in f:
+            out["modifiers"] = self._modifiers(f["modifiers"])
+        if t == "container":
+            out["fields"] = self._fields(f.get("fields"))
+        elif "fields" in f:
+            raise Unsupported(f"fields inside a {t} field")
+        return out
+
+    def _validators(self, v):
+        if not isinstance(v, dict):
+            raise Unsupported("validators that are not a map")
+        out = {}
+        for k, x in v.items():
+            if k == "required":
+                out[k] = self._bool(x, "a required setting")
+            elif k == "requiredIf":
+                out[k] = self._constraint(x)
+            elif k in ("min", "max", "minLength", "maxLength"):
+                if not isinstance(x, (int, float)) or isinstance(x, bool):
+                    raise Unsupported(f"the check {k} that is not a number")
+                out[k] = x
+            elif k == "pattern":
+                pat = x.get("pattern") if isinstance(x, dict) else x
+                if not isinstance(pat, str) or len(pat) > 300:
+                    raise Unsupported("a pattern check that cannot be read")
+                out[k] = {"pattern": pat}
+                if isinstance(x, dict):
+                    self._only(x, {"pattern", "errorData"}, "pattern check")
+                    if "errorData" in x:
+                        out[k]["message"] = self._tpl(x["errorData"], "message")
+            elif k == "patternType":
+                if x not in PATTERN_TYPES:
+                    raise Unsupported(f"the check {x}")
+                out[k] = x
+            elif k == "custom":
+                items = x if isinstance(x, list) else [x]
+                res = []
+                for c in items:
+                    self._only(c, {"constraint", "errorData"}, "custom check")
+                    item = {"constraint": self._constraint(c.get("constraint"))}
+                    if "errorData" in c:
+                        item["message"] = self._tpl(c["errorData"], "message")
+                    res.append(item)
+                out[k] = res
+            elif k not in OMV_VALIDATORS:
+                continue
+        return out
+
+    def _modifiers(self, mods):
+        if not isinstance(mods, list):
+            raise Unsupported("modifiers that are not a list")
+        out = []
+        for m in mods:
+            self._only(m, {"type", "constraint", "opposite", "typeConfig", "deps"}, "modifier")
+            if m.get("type") not in MODIFIERS:
+                raise Unsupported(f"the modifier {m.get('type')}")
+            item = {"type": m["type"]}
+            if "constraint" in m:
+                item["constraint"] = self._constraint(m["constraint"])
+            if "opposite" in m:
+                item["opposite"] = self._bool(m["opposite"], "an opposite setting")
+            if "typeConfig" in m:
+                item["typeConfig"] = self._value(m["typeConfig"])
+            if "deps" in m:
+                deps = m["deps"] if isinstance(m["deps"], list) else [m["deps"]]
+                if not all(isinstance(x, str) and _NAME.match(x) for x in deps):
+                    raise Unsupported("a modifier that watches unusual fields")
+                item["deps"] = deps
+            out.append(item)
+        return out
+
+    def _sorters(self, s):
+        items = s if isinstance(s, list) else [s]
+        out = []
+        for x in items:
+            self._only(x, {"dir", "prop"}, "sort order")
+            if x.get("dir") not in ("asc", "desc") or not isinstance(x.get("prop"), str):
+                raise Unsupported("a sort order that cannot be read")
+            out.append({"dir": x["dir"], "prop": x["prop"]})
+        return out
+
+    def _store(self, store, where, options=False):
+        self._only(store, {"proxy", "data", "sorters", "filters", "fields", "transform", "uniqBy", "idProperty"}, "data source")
+        out = {}
+        if "proxy" in store:
+            proxy = store["proxy"]
+            self._only(proxy, {"service", "get", "sorters"}, "data source")
+            get = proxy.get("get") or {}
+            self._only(get, {"method", "params", "task"}, "data source")
+            u = self._call(proxy.get("service"), get.get("method"), "read", where)
+            out["call"] = u.key
+            out["params"] = self._params(get.get("params"), u)
+            if get.get("task") is True:
+                u.task = True
+                out["task"] = True
+            if u.picker:
+                out["picker"] = u.picker
+            if "sorters" in proxy:
+                out["sorters"] = self._sorters(proxy["sorters"])
+        if "data" in store:
+            if not isinstance(store["data"], list):
+                raise Unsupported("a list of choices that is not a list")
+            out["data"] = [self._value(x) for x in store["data"]]
+        if "sorters" in store:
+            out["sorters"] = self._sorters(store["sorters"])
+        if "filters" in store:
+            out["filters"] = self._value(store["filters"])
+        if "fields" in store:
+            out["fields"] = [str(x) for x in store["fields"]] if isinstance(store["fields"], list) else None
+        if "transform" in store:
+            out["transform"] = self._transform(store["transform"])
+        if "uniqBy" in store:
+            out["uniqBy"] = str(store["uniqBy"])
+        return out
+
+    def _transform(self, t):
+        if not isinstance(t, dict):
+            raise Unsupported("a transform that is not a map")
+        return {str(k): self._value(v) for k, v in t.items()}
+
+    def _columns(self, cols):
+        if not isinstance(cols, list):
+            raise Unsupported("columns that are not a list")
+        out = []
+        for c in cols:
+            self._only(c, {"name", "prop", "sortable", "hidden", "cellTemplateName", "cellTemplateConfig"}, "column")
+            cell = c.get("cellTemplateName") or "text"
+            if cell not in CELLS:
+                raise Unsupported(f"it uses the column kind {cell}, which Atrium UI does not draw")
+            if not isinstance(c.get("prop"), str):
+                raise Unsupported("a column without a field")
+            col = {"prop": c["prop"], "name": self._tpl(c.get("name", ""), "label"), "cell": cell}
+            for k in ("sortable", "hidden"):
+                if k in c:
+                    col[k] = self._bool(c[k], f"the setting {k}")
+            if "cellTemplateConfig" in c:
+                col["cellConfig"] = self._cell_config(cell, c["cellTemplateConfig"])
+            out.append(col)
+        return out
+
+    def _cell_config(self, cell, cfg):
+        if cell == "template":
+            if not isinstance(cfg, str):
+                raise Unsupported("a template column that cannot be read")
+            return {"template": self._tpl(cfg, "text")}
+        self._only(cfg, {"separator", "map", "template", "text", "tooltip", "warningThreshold", "trueIcon", "falseIcon"}, "column")
+        out = {}
+        for k, x in cfg.items():
+            if k == "separator":
+                out[k] = str(x)[:8]
+            elif k == "map":
+                if not isinstance(x, dict):
+                    raise Unsupported("a column map that cannot be read")
+                m = {}
+                for key, val in x.items():
+                    if isinstance(val, dict):
+                        self._only(val, {"value", "class", "tooltip"}, "column map")
+                        m[str(key)] = {kk: self._tpl(vv, "label") for kk, vv in val.items() if kk in ("value", "tooltip")}
+                    else:
+                        m[str(key)] = {"value": self._tpl(val, "label")}
+                out[k] = m
+            elif k in ("template", "text"):
+                out[k] = self._tpl(x, "text")
+            elif k == "tooltip":
+                out[k] = x if isinstance(x, bool) else self._tpl(x, "tooltip")
+            elif k == "warningThreshold":
+                if isinstance(x, bool) or not isinstance(x, (int, float, str)):
+                    raise Unsupported("a threshold that cannot be read")
+                out[k] = self._value(x)
+        return out
+
+    # --- page kinds ---------------------------------------------------------------------------
+
+    def _form(self, cfg):
+        self._only(cfg, {"request", "fields", "buttons", "hints", "autoReload"}, "form page")
+        out = {}
+        req = cfg.get("request")
+        if req is not None:
+            self._only(req, {"service", "get", "post"}, "form request")
+            svc = req.get("service")
+            if "get" in req:
+                g = req["get"]
+                self._only(g, {"method", "params", "filter", "transform"}, "form request")
+                u = self._call(svc, g.get("method"), "read", "the form's loading")
+                out["get"] = {"call": u.key, "params": self._params(g.get("params"), u)}
+                if "filter" in g:
+                    out["get"]["filter"] = self._value(g["filter"])
+                if "transform" in g:
+                    out["get"]["transform"] = self._transform(g["transform"])
+            if "post" in req:
+                p = req["post"]
+                self._only(p, {"method", "params", "confirmationDialogConfig", "progressMessage", "task"}, "form request")
+                u = self._call(svc, p.get("method"), "save", "the form's save")
+                out["post"] = {"call": u.key, "params": self._params(p.get("params"), u)}
+                confirm = self._confirm(p.get("confirmationDialogConfig"))
+                if confirm:
+                    out["post"]["confirm"] = confirm
+                    u.confirmed = True
+                if "progressMessage" in p:
+                    out["post"]["progressMessage"] = self._tpl(p["progressMessage"], "message")
+                if p.get("task") is True:
+                    u.task = True
+                    out["post"]["task"] = True
+        out["fields"] = self._fields(cfg.get("fields"))
+        post = out.get("post")
+        if post:
+            # A save sends the form's fields: name them, for a method that checks nothing.
+            names = {
+                f["name"]
+                for f in _flat(out["fields"])
+                if f.get("name") and f.get("submitValue", True) and f["type"] not in ("divider", "hint", "paragraph")
+            }
+            for u in self.cur.usages:
+                if u.key == post["call"] and u.use == "save":
+                    u.params |= names
+        if "buttons" in cfg:
+            if not isinstance(cfg["buttons"], list):
+                raise Unsupported("buttons that are not a list")
+            out["buttons"] = [self._button(b) for b in cfg["buttons"]]
+        hints = self._hints(cfg.get("hints"))
+        if hints:
+            out["hints"] = hints
+        if "autoReload" in cfg:
+            out["autoReload"] = _reload(cfg["autoReload"])
+        return out
+
+    def _table(self, cfg):
+        known = {
+            "store", "columns", "actions", "sorters", "rowId", "rowEnumFmt", "selectionType",
+            "hasSearchField", "limit", "remoteSorting", "remotePaging", "remoteSearching",
+            "autoReload", "hints", "hasHeader", "hasFooter", "hasActionBar", "columnMode",
+            "sortType", "searchFields",
+        }
+        self._only(cfg, known, "table page")
+        out = {}
+        row_name = None
+        if "rowEnumFmt" in cfg:
+            out["rowName"] = self._tpl(cfg["rowEnumFmt"], "label")
+            row_name = out["rowName"]
+        if "store" not in cfg:
+            raise Unsupported("a table without a data source")
+        out["store"] = self._store(cfg["store"], "the table's rows")
+        out["columns"] = self._columns(cfg.get("columns") or [])
+        actions = cfg.get("actions") or []
+        if not isinstance(actions, list):
+            raise Unsupported("actions that are not a list")
+        out["actions"] = [self._action(a, row_name) for a in actions]
+        if "sorters" in cfg:
+            out["sorters"] = self._sorters(cfg["sorters"])
+        if "rowId" in cfg:
+            out["rowId"] = str(cfg["rowId"])
+        if "selectionType" in cfg:
+            if cfg["selectionType"] not in ("single", "multi", "none"):
+                raise Unsupported(f"the selection {cfg['selectionType']}")
+            out["selection"] = cfg["selectionType"]
+        for k in ("hasSearchField", "remoteSorting", "remotePaging", "remoteSearching", "hasHeader", "hasFooter", "hasActionBar"):
+            if k in cfg:
+                out[k] = self._bool(cfg[k], f"the setting {k}")
+        if "limit" in cfg:
+            if not isinstance(cfg["limit"], int) or isinstance(cfg["limit"], bool):
+                raise Unsupported("a page size that is not a number")
+            out["limit"] = cfg["limit"]
+        if "autoReload" in cfg:
+            out["autoReload"] = _reload(cfg["autoReload"])
+        hints = self._hints(cfg.get("hints"))
+        if hints:
+            out["hints"] = hints
+        return out
+
+    def _text(self, cfg):
+        self._only(cfg, {"request", "hasReloadButton", "hasCopyToClipboardButton", "buttons", "contentFormat", "autoReload"}, "text page")
+        if cfg.get("contentFormat", "plain") not in ("plain", "text"):
+            raise Unsupported(f"it shows {cfg['contentFormat']}, which Atrium UI draws only as plain text")
+        req = cfg.get("request") or {}
+        self._only(req, {"service", "get"}, "text request")
+        g = req.get("get") or {}
+        self._only(g, {"method", "params", "format"}, "text request")
+        u = self._call(req.get("service"), g.get("method"), "read", "the page's text")
+        out = {"get": {"call": u.key, "params": self._params(g.get("params"), u)}}
+        if "format" in g:
+            out["get"]["format"] = self._tpl(g["format"], "text")
+        for k, kk in (("hasReloadButton", "reload"), ("hasCopyToClipboardButton", "copy")):
+            if k in cfg:
+                out[kk] = self._bool(cfg[k], f"the setting {k}")
+        if "buttons" in cfg:
+            out["buttons"] = [self._button(b) for b in cfg["buttons"]]
+        if "autoReload" in cfg:
+            out["autoReload"] = _reload(cfg["autoReload"])
+        return out
+
+    def _tabs(self, cfg):
+        self._only(cfg, {"tabs"}, "tabs page")
+        tabs = cfg.get("tabs")
+        if not isinstance(tabs, list) or not tabs:
+            raise Unsupported("tabs that cannot be read")
+        out = []
+        for t in tabs:
+            self._only(t, {"type", "label", "config"}, "tab")
+            kind = TAB_KINDS.get(t.get("type"))
+            if kind is None:
+                raise Unsupported(f"a tab of the kind {t.get('type')}, which Atrium UI does not draw")
+            out.append({"label": self._tpl(t.get("label", ""), "title"), "kind": kind, "config": self._kind_config(kind, t.get("config") or {}, self.cur)})
+        return {"tabs": out}
+
+    # --- links and menu -----------------------------------------------------------------------
+
+    def close_links(self):
+        """A page that links, with an item, to a page that does not open here does not open
+        either. A link without an item to such a page opens the page's literal classic address."""
+        by_slug = {p.slug: p for p in self.pages}
+        changed = True
+        while changed:
+            changed = False
+            for p in self.pages:
+                if not p.opens:
+                    continue
+                for target in sorted(p.links):
+                    t = by_slug.get(target)
+                    if t is not None and t is not p and not t.opens and (t.param or not _classic(t.route["url"])):
+                        p.problems.append(f"it links to the page {target}, which does not open here")
+                        changed = True
+                        break
+
+    def menu_entries(self):
+        self.menu = []
+        by_url = {r["url"]: p for p in self.pages for r in [p.route]}
+        for n in self.wb.navigation:
+            if n["hidden"]:
+                continue
+            group = n["path"].split(".", 1)[0]
+            target = by_url.get(n["url"])
+            entry = {
+                "path": n["path"],
+                "group": group if group in GROUPS else None,
+                "text": text.plain(n["text"], text.LIMITS["title"]),
+                "icon": n["icon"] if n["icon"] and _ICON.match(n["icon"]) else None,
+                "position": n["position"],
+                "page": target.slug if target is not None and target.opens else None,
+                "classicUrl": n["url"] if _classic(n["url"]) else None,
+                "roles": _roles(n["roles"]),
+            }
+            if target is not None and n["roles"]:
+                target.roles = _roles(n["roles"])
+            self.menu.append(entry)
+        return self.menu
+
+
+def _flat(fields):
+    for f in fields:
+        yield f
+        if f.get("fields"):
+            yield from _flat(f["fields"])
+
+
+def _reload(v):
+    if isinstance(v, bool) or (isinstance(v, int) and v >= 1000):
+        return v
+    raise Unsupported("an automatic reload that cannot be read")
+
+
+def _classic(url):
+    """A classic address the interface may open: a literal relative path, no value in it."""
+    return isinstance(url, str) and bool(re.match(r"^/[A-Za-z0-9/_-]*$", url))
+
+
+def _roles(roles):
+    if not roles:
+        return ["admin"]
+    out = sorted({r for r in roles if r in ("admin", "user")})
+    return out or ["admin"]
