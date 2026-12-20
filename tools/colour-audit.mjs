@@ -266,6 +266,7 @@ const PAIRS = [
   ["theme-action-foreground", "theme-action", "text", "words on the primary button"],
   ["theme-action-foreground", "theme-action-hover", "text", "words on the primary button, hovered"],
   ["theme-action-foreground", on("theme-action", "theme-art-plane"), "ui", "an icon's outline over its plane on the primary button"],
+  ...["theme-surface", "theme-muted-strong"].map((g) => ["theme-muted-foreground", on(g, "theme-nav-plane"), "ui", "a rail drawing's outline over its Lagoon plane"]),
   ["theme-action-foreground", on("theme-action-hover", "theme-art-plane"), "ui", "an icon's outline over its plane on the primary button, hovered"],
   ...onGrounds("theme-action", "deco", "the primary fill alone (edged by action-stroke)"),
   ...onGrounds("theme-action-stroke", "ui", "the primary and outlined next step's edge"),

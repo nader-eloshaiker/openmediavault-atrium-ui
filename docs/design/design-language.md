@@ -239,8 +239,16 @@ Three kinds, each for its own job:
 
 **The drawing rules of the rail set** (the style of a silkscreen on a device panel):
 
-- A 24 grid, a 1.5 stroke, **square ends and mitred corners**, small radii.
-- One closed plane (`data-part="plane"`) filled in the area's fill; the outline in `currentColor`.
+- A 24 grid, a 1.5 stroke, **square ends and mitred corners**, small radii. In the rail they are
+  28px (24px in the compact density).
+- One closed plane (`data-part="plane"`); the outline in `currentColor`. Where the reader is not, the
+  plane is a Lagoon tint (`nav-plane`), the palette's splash; on the current area it takes the
+  area's fill.
+- **One LED** (`data-part="led"`): one small part of each drawing (the gauge's pivot, a bay's
+  light, a socket's link light, a lit fader knob). It is drawn as an outline and lights in Volt only
+  where the reader is: the current rail item and the index's masthead (owner, 2026-12-20). This is
+  the one place the accent enters a drawing; it says "you are here" once in the rail and once over
+  the list.
 - Each draws the thing the area looks after, as it looks on a NAS:
 
   | Area        | Drawing                     |
@@ -276,7 +284,8 @@ folding sidebar.
 - **Each area is a tile**: its drawing over its name (12px label). The order: Dashboard, System,
   Network, Storage, Services, Users, Diagnostics, Account, and Add-ons at the foot, below a gap. An
   area with one page is a link.
-- **The index** lists one area's pages under the area's name, in the area's title ink. No folding
+- **The index** lists one area's pages under its **masthead**: the area's drawing at 56px (a 0.85
+  line, near the rail's weight) over the area's name in the area's title ink. No folding
   groups: one press to an area, one press to a page. A page that exists only in the classic
   interface stays listed, in the secondary ink, with "Classic" and the external mark (on the current row, the row's ink).
 - **Which area the index shows**: the area of the current page. A press on another area's tile lists
@@ -308,8 +317,11 @@ folding sidebar.
 
 - **Under 1024px** the same rail and index sit in the drawer. The drawer always shows an index, also
   on the dashboard (the first area's), so the panel is never bare. Following a link closes it.
-- **The index arrives from the rail's side** on the enter curve (`duration-slow`, `ease-enter`).
-- **Reduced motion**: the durations are 0, so the thumb and the index land at once.
+- **The index's arrival plays inside its own column** (owner, 2026-12-20: a slide from the rail's
+  side ended before the eye reached it). The masthead's lines draw, its plane fills, its LED lights
+  on the settle curve; the name and then each page drop 4px into place, about 30ms apart. About half
+  a second, once per area switch, nothing loops (`css-ui-style/src/nav.css`).
+- **Reduced motion**: the thumb lands at once and the arrival is not played.
 
 ## 7. Practices taken from well-made products
 

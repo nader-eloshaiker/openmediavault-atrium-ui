@@ -1,0 +1,117 @@
+/* The navigation's drawings and the index's arrival (owner, 2026-12-20), in the stylesheet so
+ * nothing is inserted at run time (UI-1). The parts are react-ui-components' `NavIcon` (`data-part`
+ * "plane" and "led"), `NavRailItem` (`area-tile-nav`) and `NavIndex` (`nav-masthead`,
+ * `nav-index-item`).
+ *
+ * Colour: a splash of the palette on every rail drawing (its plane in the Lagoon tint, `nav-plane`);
+ * the current area's drawing takes its own area's fill instead (areas.css). Each drawing has one LED:
+ * unlit (an outline) everywhere, lit in Volt where the reader is, on the current rail item and on
+ * the index's masthead. The accent's job there is "you are here", once in the rail and once over the
+ * list, which keeps it within the accent budget (style guide 2.1).
+ *
+ * Motion: the index plays its arrival inside its own column, once per area (it is mounted again for
+ * each): the masthead's lines draw, its plane fills, its LED lights on the settle curve; the name and
+ * then each page drop 4px into place, one after another. About half a second in all; an event, so it
+ * runs once and nothing loops. Under reduced motion it is not played: the system setting through
+ * the base rule in index.css, the "Animations: Reduced" preference through the last rule here.
+ */
+@layer components {
+  [data-slot="area-tile-nav"][data-area="neutral"]
+    [data-slot="icon"]
+    [data-part="plane"] {
+    fill: var(--theme-nav-plane);
+  }
+
+  [data-slot="icon"] [data-part="led"] {
+    fill: none;
+  }
+  [data-slot="area-tile-nav"]:not([data-area="neutral"]) [data-part="led"],
+  [data-slot="nav-masthead"] [data-part="led"] {
+    fill: var(--theme-action);
+    stroke: var(--theme-action-stroke);
+  }
+
+  /* The masthead's second tone: the area's fill, as on the current rail item. */
+  [data-slot="nav-masthead"] [data-slot="icon"] [data-part="plane"] {
+    fill: var(--area-fill);
+  }
+
+  /* The arrival. */
+  [data-slot="nav-masthead"] [data-slot="icon"] > :not([data-part]) {
+    animation: nav-draw calc(var(--duration-slow) * 1.25) var(--ease-standard)
+      both;
+  }
+  [data-slot="nav-masthead"] [data-part="plane"] {
+    animation: nav-fade var(--duration-base) var(--ease-standard)
+      var(--duration-base) both;
+  }
+  [data-slot="nav-masthead"] [data-part="led"] {
+    animation: nav-led var(--duration-base) var(--ease-settle)
+      var(--duration-slow) both;
+  }
+  /* The link inside each row moves, not the row: a moving row would become its link's offset
+     parent, and the thumb, placed from the link's offset box, would stand at the top. */
+  [data-slot="nav-masthead"] > p,
+  [data-slot="nav-index-item"] > * {
+    animation: nav-drop var(--duration-slow) var(--ease-enter) both;
+  }
+  [data-slot="nav-masthead"] > p {
+    animation-delay: 40ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(1) > * {
+    animation-delay: 80ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(2) > * {
+    animation-delay: 110ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(3) > * {
+    animation-delay: 140ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(4) > * {
+    animation-delay: 170ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(5) > * {
+    animation-delay: 200ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(6) > * {
+    animation-delay: 230ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(7) > * {
+    animation-delay: 260ms;
+  }
+  [data-slot="nav-index-item"]:nth-child(n + 8) > * {
+    animation-delay: 290ms;
+  }
+
+  [data-motion="reduced"] [data-slot="nav-masthead"],
+  [data-motion="reduced"] [data-slot="nav-masthead"] *,
+  [data-motion="reduced"] [data-slot="nav-index-item"] > * {
+    animation: none;
+  }
+}
+
+@keyframes nav-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+  to {
+    stroke-dasharray: 100 0;
+  }
+}
+@keyframes nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nav-led {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

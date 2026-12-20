@@ -211,6 +211,8 @@ interface NavIndexProps {
   heading: React.ReactNode;
   /** The area, whose hue the current page's row and the heading take. */
   area: Area;
+  /** The area's drawing, shown large over its name (the masthead). */
+  icon: NavIconName;
   /** The value of the current page's item, or null when the reader is elsewhere. */
   current: string | null;
   className?: string;
@@ -219,13 +221,19 @@ interface NavIndexProps {
 }
 
 /**
- * The index: one area's pages under its name. It arrives from the rail's side on the enter curve;
- * the current page's row wears the area's filled thumb, which slides when the page changes.
+ * The index: one area's pages under its masthead, the area's drawing at full size over its name.
+ * The current page's row wears the area's filled thumb, which slides when the page changes.
+ *
+ * Its arrival plays inside its own column, so nothing is cut off by the rail or the page (owner,
+ * 2026-12-20: the old slide "seems to not have time to fully animate"): the masthead's drawing
+ * draws its lines, its plane fills, its LED lights; the name and then each page drop into place one
+ * after another (`nav.css`). Mounted again for each area, so each switch plays it once.
  */
 function NavIndex({
   id,
   heading,
   area,
+  icon,
   current,
   className,
   children,
@@ -244,16 +252,22 @@ function NavIndex({
         // form keeps the 900px its side rail needs (useFormLayoutWide).
         className={cn(
           "flex w-52 shrink-0 flex-col overflow-y-auto overscroll-contain ps-3 pe-2 pt-3 pb-6 compact:w-48",
-          "transition-[opacity,translate] duration-slow ease-enter starting:-translate-x-2 starting:opacity-0",
           className,
         )}
       >
-        <p
-          id={headingId}
-          className="px-2.5 pb-2 text-section font-semibold text-area-title"
+        <div
+          data-slot="nav-masthead"
+          data-area={area}
+          className="flex flex-col items-start gap-1.5 px-2.5 pt-1 pb-3"
         >
-          {heading}
-        </p>
+          <NavIcon name={icon} size="masthead" className="-ms-1 text-area" />
+          <p
+            id={headingId}
+            className="text-section font-semibold text-area-title"
+          >
+            {heading}
+          </p>
+        </div>
         <div ref={trackRef} className="relative">
           <span
             className="pointer-events-none absolute inset-0 z-0"

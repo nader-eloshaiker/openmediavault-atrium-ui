@@ -18,8 +18,8 @@ export async function openNavGroup(page: Page, group: NavGroupKey) {
     await head.click();
   }
   await expect(head).toHaveAttribute("aria-expanded", "true");
-  // The index arrives from the rail's side; a press during the slide can miss its link on a slow
-  // machine, so wait until the navigation has no running animation or transition.
+  // The index's pages drop into place one after another; a press during that can miss its link on
+  // a slow machine, so wait until the navigation has no running animation or transition.
   await head
     .locator("xpath=ancestor::*[@data-slot='rail-nav'][1]")
     .evaluate(async (group) => {

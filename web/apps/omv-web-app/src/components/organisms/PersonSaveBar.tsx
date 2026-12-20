@@ -17,6 +17,7 @@ import {
   ConfirmDialog,
   ErrorSummary,
   RunSteps,
+  SaveDock,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
@@ -283,11 +284,10 @@ export function PersonSaveBar({
     flow.kind === "refused" &&
     (flow.refusal.kind === "changed" || flow.refusal.kind === "folderChanged");
   return (
-    <div
+    <SaveDock
       role="region"
       aria-label={t("sharedFolder.page.save.region")}
-      data-refused={refused || undefined}
-      className={`sticky bottom-3 z-10 flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 shadow-raised animate-slot-in ${refused || failed !== null ? "border-critical-stroke" : "border-border-control"}`}
+      refused={refused || failed !== null}
     >
       {summary.length > 0 && "attempt" in flow ? (
         <ErrorSummary
@@ -386,7 +386,7 @@ export function PersonSaveBar({
           </div>
         ) : null}
       </div>
-    </div>
+    </SaveDock>
   );
 }
 
