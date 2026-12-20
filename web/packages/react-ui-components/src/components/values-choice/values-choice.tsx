@@ -183,7 +183,7 @@ function ValuesChoice({
             className={cn(
               segmentItemClass,
               "flex min-h-10.5 min-w-0 items-center justify-center text-sm text-foreground tabular-nums select-none",
-              "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong",
+              "transition-[background-color,color,box-shadow] duration-base ease-standard hover:bg-muted-strong",
               // Pressed is more than colour, as on DayChoice: filled, the words in the fill's ink and
               // semibold, plus aria-pressed.
               "data-pressed:bg-selected-fill data-pressed:ring-1 data-pressed:ring-selected-fill data-pressed:shadow-selected data-pressed:font-semibold data-pressed:text-selected-fill-foreground data-pressed:hover:bg-selected-fill",
