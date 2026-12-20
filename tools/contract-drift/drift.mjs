@@ -57,12 +57,28 @@ function main() {
   const version = fs.existsSync(changelog)
     ? treeVersion(fs.readFileSync(changelog, "utf8"))
     : null;
-  const accepted = JSON.parse(
+  const listed = JSON.parse(
     fs.readFileSync(
       path.join(path.dirname(fileURLToPath(import.meta.url)), "accepted.json"),
       "utf8",
     ),
-  ).filter((entry) => acceptedAt(entry, version));
+  );
+  // A tree whose version cannot be read would silently drop every ranged entry: refuse it instead.
+  if (
+    version === null &&
+    listed.some(
+      (entry) => entry.from !== undefined || entry.before !== undefined,
+    )
+  ) {
+    console.error(
+      `contract-drift: cannot read the OMV version from ${changelog}; accepted.json has entries for a range of versions.`,
+    );
+    process.exit(2);
+  }
+  console.log(
+    `contract-drift: OMV ${version === null ? "version unknown" : version.join(".")}`,
+  );
+  const accepted = listed.filter((entry) => acceptedAt(entry, version));
   const key = (f) => `${f.where}\u0000${f.message}`;
   const acceptedKeys = new Set(accepted.map(key));
   const findings = all.filter((f) => !acceptedKeys.has(key(f)));
