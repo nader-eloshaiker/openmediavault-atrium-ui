@@ -61,6 +61,70 @@ no longer pulls it in.
 **A key is replaced** by a new version of the package that carries it. The Atrium UI release key is
 kept offline by the owner (section 8).
 
+### 2.2 What a fragment carries
+
+A fragment is one JSON file with five parts. The fragment schema in this repository holds every
+field and its limits. The tool and the renderer accept nothing outside it.
+
+**1. Its header**
+
+- The fragment format's version, and the Atrium UI versions that can read it. An Atrium UI that is
+  too old or too new for the format leaves the plugin on its classic link.
+- The plugin's package name, the plugin versions it holds for (`from`, `before`), and the OMV
+  versions it holds for.
+- The serial number of section 2.1.
+
+**2. Its calls, with every mark that OMV's own calls carry** ([04](../04-api-contract.md#extensions))
+
+- `x-omv-rpc` (the service and method), `x-omv-role` and `x-omv-readonly`.
+- `x-omv-dirty`: the modules that a save marks as changed, so that the pending-changes banner and
+  Apply work.
+- `x-omv-task`: a call that starts a background task, so that the task helper follows it.
+- `x-omv-destructive`, its kind, and which field names the object that a confirmation names and
+  that `data` asks the user to type.
+- `x-omv-secret` on secret fields, `x-omv-omit` and `x-omv-presence` on reply fields that must not
+  reach the page, and `x-omv-int64` and `x-omv-coerce` for the backend's number quirks, so that the
+  transport module normalises a plugin's replies as it does OMV's.
+- Request and response schemas. The request schemas are no looser than the plugin's datamodel
+  (section 4.2).
+- **Not allowed:** `x-omv-download`. The download endpoint stays limited to the built contract's
+  fixed list (UI-4).
+
+**3. Its place in the interface**
+
+- The menu group it joins (Storage, Services, System, Network, Users or Diagnostics). Its pages
+  take that group's area colour.
+- Its menu title, and an icon chosen by name from the interface's own icon set. A fragment carries
+  no pictures and no styles.
+- Who sees it: administrators only, or every user.
+- The plugin's classic page, as a literal relative path, for the link "Open in the classic
+  interface".
+
+**4. Its pages**
+
+- Each page in the vocabulary of section 5: its title, its sections, and for each field its type,
+  its label and its help.
+- For each field that refers to an OMV object (a shared folder, a certificate, a user, a network
+  interface), the kind of object. The renderer then uses its own picker and OMV's own list call,
+  which is in the built contract.
+- For each table: the field that identifies a row, the columns and how each is shown (text, size,
+  date and time, a switch, a status word), and the row actions.
+- Fields that show only when another field has a given value.
+- The service status, if the plugin runs a service, so that it joins Diagnostics > Services and the
+  dashboard's services.
+
+**5. Its words**
+
+- Every label, help text, empty state, confirmation and status word, in English, as plain text with
+  `{{name}}` placeholders only. No HTML and no addresses (UI-2, UI-3).
+- The "what is lost" sentence of each destructive call (UI-8).
+- A length limit on each kind of text, so that a long label cannot break a page on a phone.
+- Room for other languages later, keyed as in the interface's own locale files.
+
+The fragments repository also keeps an example reply for each call (scrubbed, rule 2 of AGENTS.md).
+These are not part of the published file. They feed the renderer's tests and a mock scenario, so
+that each plugin's pages can be seen and checked on the mock before a release.
+
 ## 3. The fragments repository
 
 Name to agree (section 8); this design calls it `atrium-ui-plugin-contracts`. It holds the fragments
