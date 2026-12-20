@@ -67,18 +67,18 @@
      0.125 at 400 and falling either side. It is the brand and the interaction hue: the mark, links,
      selection and checked controls, the focus ring, the live trace and the health ring. It is never
      the primary action: that is Volt's, below. */
-  --color-brand-50: #fef1f7; /* 0.971 0.016 348 */
-  --color-brand-100: #fee2ef; /* 0.939 0.035 348 */
-  --color-brand-200: #ffc4e1; /* 0.881 0.076 348 */
-  --color-brand-300: #ff97cd; /* 0.800 0.139 348 */
-  --color-brand-400: #f766b8; /* 0.715 0.197 348 */
-  --color-brand-500: #dc449f; /* 0.630 0.207 348 */
-  --color-brand-550: #cb2f90; /* 0.580 0.210 348: dark theme's chosen-segment fill, white words 4.83:1, 3:1 on every dark ground */
-  --color-brand-600: #ac397c; /* 0.530 0.165 348 */
-  --color-brand-700: #862f62; /* 0.449 0.132 348 */
-  --color-brand-800: #642649; /* 0.371 0.099 348 */
-  --color-brand-900: #421c31; /* 0.290 0.066 348 */
-  --color-brand-950: #28141e; /* 0.222 0.037 348 */
+  --color-brand-50: #ecf8fe; /* 0.971 0.015 230 */
+  --color-brand-100: #d4f0fe; /* 0.939 0.035 230 */
+  --color-brand-200: #a7e1fe; /* 0.881 0.071 230 */
+  --color-brand-300: #5accfe; /* 0.800 0.124 230 */
+  --color-brand-400: #0eb2e9; /* 0.715 0.140 230 */
+  --color-brand-500: #0996c5; /* 0.630 0.124 230 */
+  --color-brand-550: #037ca5; /* 0.550 0.109 230: the light theme's deep step */
+  --color-brand-600: #02769d; /* 0.530 0.106 230 */
+  --color-brand-700: #055d7c; /* 0.449 0.088 230 */
+  --color-brand-800: #0a465d; /* 0.371 0.069 230 */
+  --color-brand-900: #0f2f3e; /* 0.290 0.046 230 */
+  --color-brand-950: #081e28; /* 0.222 0.034 230 */
 
   /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
      brightest thing on a healthy screen, with ink on it (14:1). It does one job: the action this
@@ -450,7 +450,7 @@
      they part in greyscale too. A single-series live chart draws in --theme-trace instead. */
   --theme-series-1: #11458c; /* blue    0.40 0.13 258 */
   --theme-series-2: #269380; /* sea     0.60 0.10 178 */
-  --theme-series-3: #017d9f; /* sky     0.55 0.12 225 */
+  --theme-series-3: #943171; /* magenta 0.48 0.15 345 */
   --theme-series-4: #142f4b; /* ink     0.30 0.06 250: the ladder's dark end, apart from the trace */
 
   /* Areas (owner, 2026-12-07: "the site looks monotoned"; reworked 2026-12-17: "an after thought
@@ -478,7 +478,7 @@
   --theme-area-users: #3e5e8d; /* denim    0.48 0.085 258 */
   --theme-area-services: #1a6b65; /* sea      0.48 0.075 188 */
   --theme-area-system: #4e6166; /* graphite 0.48 0.025 215 */
-  --theme-area-brand-title: #612948; /* 0.37 0.09 348 */
+  --theme-area-brand-title: #08465d; /* 0.37 0.07 230 */
   --theme-area-storage-title: #1d4639;
   --theme-area-network-title: #1a4255;
   --theme-area-users-title: #2b3e5a;
@@ -589,8 +589,9 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
-  --theme-selected-fill: var(--color-brand-550); /* deep, not the brightest thing on the page (2026-12-20) */
-  --theme-selected-fill-foreground: #ffffff;
+  /* The racing blue at full strength, ink words on it (owner, 2026-12-20: the deep fill read as average). */
+  --theme-selected-fill: var(--color-brand-400);
+  --theme-selected-fill-foreground: var(--color-brand-950);
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
 
@@ -615,7 +616,7 @@
 
   --theme-series-1: #74a6ef; /* blue    0.72 0.12 258 */
   --theme-series-2: #7ef0d7; /* sea     0.88 0.11 178 */
-  --theme-series-3: #70ccee; /* sky     0.80 0.10 225 */
+  --theme-series-3: #cd6ca6; /* magenta 0.66 0.14 345 */
   --theme-series-4: #e3f0fe; /* ice     0.95 0.03 250: the ladder's light end */
 
   --theme-area-brand: var(--color-brand-300);
@@ -624,7 +625,7 @@
   --theme-area-users: #9ec0f2; /* denim    0.80 0.08 258 */
   --theme-area-services: #83cec7; /* sea      0.80 0.075 188 */
   --theme-area-system: #acc2c8; /* graphite 0.80 0.025 215 */
-  --theme-area-brand-title: #f6d3e3; /* 0.90 0.045 348 */
+  --theme-area-brand-title: #c4e4f4; /* 0.90 0.04 230 */
   --theme-area-storage-title: #c8e6da;
   --theme-area-network-title: #c6e3f3;
   --theme-area-users-title: #cfdff8;
@@ -718,8 +719,8 @@
     --theme-selected-label: var(--color-brand-300);
     --theme-selected-mark: var(--color-brand-400);
     --theme-selected-mark-foreground: var(--color-brand-950);
-    --theme-selected-fill: var(--color-brand-550);
-    --theme-selected-fill-foreground: #ffffff;
+    --theme-selected-fill: var(--color-brand-400);
+    --theme-selected-fill-foreground: var(--color-brand-950);
     --theme-focus-ring: var(--color-brand-300);
     --theme-selection: var(--color-brand-800);
     --theme-brand: var(--color-brand-400);
@@ -739,7 +740,7 @@
     --theme-destructive-foreground: var(--color-brand-950);
     --theme-series-1: #74a6ef;
     --theme-series-2: #7ef0d7;
-    --theme-series-3: #70ccee;
+    --theme-series-3: #cd6ca6;
     --theme-series-4: #e3f0fe;
     --theme-area-brand: var(--color-brand-300);
     --theme-area-storage: #88cfb6;
@@ -747,7 +748,7 @@
     --theme-area-users: #9ec0f2;
     --theme-area-services: #83cec7;
     --theme-area-system: #acc2c8;
-    --theme-area-brand-title: #f6d3e3;
+    --theme-area-brand-title: #c4e4f4;
     --theme-area-storage-title: #c8e6da;
     --theme-area-network-title: #c6e3f3;
     --theme-area-users-title: #cfdff8;
@@ -837,7 +838,7 @@
   --theme-destructive-foreground: #ffffff;
   --theme-series-1: #11458c;
   --theme-series-2: #269380;
-  --theme-series-3: #017d9f;
+  --theme-series-3: #943171;
   --theme-series-4: #142f4b;
   --theme-area-brand: var(--color-brand-700);
   --theme-area-storage: #236c57;
@@ -845,7 +846,7 @@
   --theme-area-users: #3e5e8d;
   --theme-area-services: #1a6b65;
   --theme-area-system: #4e6166;
-  --theme-area-brand-title: #612948;
+  --theme-area-brand-title: #08465d;
   --theme-area-storage-title: #1d4639;
   --theme-area-network-title: #1a4255;
   --theme-area-users-title: #2b3e5a;
@@ -913,8 +914,8 @@
   --theme-selected-label: var(--color-brand-300);
   --theme-selected-mark: var(--color-brand-400);
   --theme-selected-mark-foreground: var(--color-brand-950);
-  --theme-selected-fill: var(--color-brand-550);
-  --theme-selected-fill-foreground: #ffffff;
+  --theme-selected-fill: var(--color-brand-400);
+  --theme-selected-fill-foreground: var(--color-brand-950);
   --theme-focus-ring: var(--color-brand-300);
   --theme-selection: var(--color-brand-800);
   --theme-brand: var(--color-brand-400);
@@ -934,7 +935,7 @@
   --theme-destructive-foreground: var(--color-brand-950);
   --theme-series-1: #74a6ef;
   --theme-series-2: #7ef0d7;
-  --theme-series-3: #70ccee;
+  --theme-series-3: #cd6ca6;
   --theme-series-4: #e3f0fe;
   --theme-area-brand: var(--color-brand-300);
   --theme-area-storage: #88cfb6;
@@ -942,7 +943,7 @@
   --theme-area-users: #9ec0f2;
   --theme-area-services: #83cec7;
   --theme-area-system: #acc2c8;
-  --theme-area-brand-title: #f6d3e3;
+  --theme-area-brand-title: #c4e4f4;
   --theme-area-storage-title: #c8e6da;
   --theme-area-network-title: #c6e3f3;
   --theme-area-users-title: #cfdff8;
@@ -1029,7 +1030,7 @@
   --theme-destructive-foreground: #ffffff;
   --theme-series-1: #11458c;
   --theme-series-2: #269380;
-  --theme-series-3: #017d9f;
+  --theme-series-3: #943171;
   --theme-series-4: #142f4b;
   --theme-area-brand: var(--color-brand-700);
   --theme-area-storage: #236c57;
@@ -1037,7 +1038,7 @@
   --theme-area-users: #3e5e8d;
   --theme-area-services: #1a6b65;
   --theme-area-system: #4e6166;
-  --theme-area-brand-title: #612948;
+  --theme-area-brand-title: #08465d;
   --theme-area-storage-title: #1d4639;
   --theme-area-network-title: #1a4255;
   --theme-area-users-title: #2b3e5a;
@@ -1125,7 +1126,7 @@
     --theme-destructive-foreground: #ffffff;
     --theme-series-1: #11458c;
     --theme-series-2: #269380;
-    --theme-series-3: #017d9f;
+    --theme-series-3: #943171;
     --theme-series-4: #142f4b;
     --theme-area-brand: var(--color-brand-700);
     --theme-area-storage: #236c57;
@@ -1133,7 +1134,7 @@
     --theme-area-users: #3e5e8d;
     --theme-area-services: #1a6b65;
     --theme-area-system: #4e6166;
-    --theme-area-brand-title: #612948;
+    --theme-area-brand-title: #08465d;
     --theme-area-storage-title: #1d4639;
     --theme-area-network-title: #1a4255;
     --theme-area-users-title: #2b3e5a;
