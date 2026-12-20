@@ -82,7 +82,7 @@ describe("the segmented choice's track", () => {
     const group = screen.getByRole("radiogroup", { name: "Access" });
     expect(group).toHaveClass(segmentTrackInsetClass);
     const thumb = group.querySelector('[data-slot="segmented-choice-thumb"]');
-    expect(thumb).toHaveClass("rounded-none", "bg-selected-fill", "ring-1");
+    expect(thumb).toHaveClass("bg-selected-fill", "ring-1", "shadow-selected");
     // The track does not clip, so a segment's focus ring is drawn outside it, as on a button.
     expect(group).not.toHaveClass("overflow-hidden");
     expect(screen.getByRole("radio", { name: "Read only" })).toHaveClass(

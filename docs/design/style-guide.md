@@ -382,7 +382,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
   or overlay per component and do not mix them.
 - **Gradients**: superseded by [visual foundation](visual-foundation.md), section 3.4: one kind is
   left, the area under a live line, audited at its stops. No glow, no lit card, no gradient on a
-  surface or a button (10).
+  surface or a button (10). One glow is allowed (owner, 2026-12-20): the chosen item of a group
+  selector, lit just past the track's edge in its own fill (`shadow-selected`).
 
 ### 3.11 Contrast and colour-vision deficiency
 

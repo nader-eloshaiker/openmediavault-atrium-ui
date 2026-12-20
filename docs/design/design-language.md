@@ -96,7 +96,8 @@ This language adds (2026-12-20; the owner named violet, the rest follows from th
 - **violet, indigo or purple anywhere**: not as the accent, a gradient, an area or chart emphasis.
   It is the signature of generated design. No chart series sits between blue 258 and magenta 345;
 - a blue-to-purple gradient, or any gradient of more than one hue;
-- glass, frosted blur and glow halos;
+- glass, frosted blur and glow halos (one owner-approved exception, 2026-12-20: the chosen item of a
+  group selector is lit a little past the track's edge, `shadow-selected`, tight and in its own hue);
 - gradient text;
 - mesh or blob backgrounds;
 - the default kit look: Inter, lucide everywhere, slate-500 text and rounded-xl cards with ring

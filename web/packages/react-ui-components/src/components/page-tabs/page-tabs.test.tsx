@@ -76,7 +76,7 @@ describe("PageTabs", () => {
     const thumb = container.querySelector<HTMLElement>(
       '[data-slot="page-tabs-thumb"]',
     );
-    expect(thumb).toHaveClass("bg-selected-fill", "rounded-none");
+    expect(thumb).toHaveClass("bg-selected-fill", "shadow-selected");
     expect(thumb?.dataset.shown).toBe("true");
     rerender(tabs("nfs"));
     expect(thumb?.dataset.shown).toBe("true");

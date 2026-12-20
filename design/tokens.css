@@ -537,6 +537,9 @@
   --theme-shadow-raised:
     0 0 0 1px rgb(16 24 26 / 0.05), 0 1px 2px rgb(16 24 26 / 0.05), 0 10px 28px rgb(16 24 26 / 0.06);
   --theme-shadow-floating: 0 0 0 1px rgb(16 24 26 / 0.06), 0 24px 56px rgb(16 24 26 / 0.18);
+  /* The chosen item of a group selector lit past the track's edge (owner, 2026-12-20: "glow past its
+     border"). Tight and in the fill's own hue; the one glow in the interface, never behind a hero. */
+  --theme-shadow-selected: 0 0 12px 1px color-mix(in srgb, var(--color-brand-600) 40%, transparent);
   /* The scrim under a modal dialog. Nothing is read on it, so it has no contrast pair; it only takes
      the page back so the dialog is the one thing in front. */
   --theme-scrim: rgb(16 24 26 / 0.42);
@@ -660,6 +663,7 @@
   --theme-shadow-floating:
     inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07),
     0 24px 60px rgb(0 0 0 / 0.55);
+  --theme-shadow-selected: 0 0 14px 2px color-mix(in srgb, var(--color-brand-550) 60%, transparent);
   --theme-scrim: rgb(0 0 0 / 0.62);
 }
 
