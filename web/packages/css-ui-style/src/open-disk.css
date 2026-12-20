@@ -36,6 +36,15 @@
     animation: open-disk-spin 9s linear infinite;
   }
 
+  /* The sign-in card's activity light (DriveBezel): one blink per key typed, an event. */
+  [data-slot="drive-led"][data-active] {
+    animation: drive-led-blink var(--duration-base) var(--ease-standard) both;
+  }
+
+  [data-motion="reduced"] [data-slot="drive-led"] {
+    animation-name: none;
+  }
+
   [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="arm"],
   [data-motion="reduced"] [data-slot="open-disk-picture"] [data-part="spin"] {
     animation-name: none;
@@ -51,5 +60,12 @@
 @keyframes open-disk-spin {
   to {
     rotate: 360deg;
+  }
+}
+
+@keyframes drive-led-blink {
+  from,
+  40% {
+    background-color: var(--theme-brand);
   }
 }

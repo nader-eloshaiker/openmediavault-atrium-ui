@@ -5,20 +5,34 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import common from "../../locales/en/common.json";
+import { LANGUAGES, useLanguageStore } from "../../stores/useLanguageStore.ts";
 
 export const defaultNS = "common";
 export const resources = { en: { common } } as const;
 
 void i18n.use(initReactI18next).init({
-  lng: "en",
+  lng: useLanguageStore.getState().language,
   fallbackLng: "en",
-  supportedLngs: ["en"],
+  supportedLngs: [...LANGUAGES],
   ns: [defaultNS],
   defaultNS,
   resources,
   initAsync: false,
   interpolation: { escapeValue: false },
   returnNull: false,
+});
+
+// The language preference (useLanguageStore) is the language: a change applies at once, and the
+// page's own `lang` follows it, so a screen reader reads it in the right voice.
+const applyLanguage = (language: string) => {
+  void i18n.changeLanguage(language);
+  document.documentElement.lang = language;
+};
+applyLanguage(useLanguageStore.getState().language);
+useLanguageStore.subscribe((state, previous) => {
+  if (state.language !== previous.language) {
+    applyLanguage(state.language);
+  }
 });
 
 export { i18n };

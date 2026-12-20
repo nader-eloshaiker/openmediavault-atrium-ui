@@ -68,7 +68,7 @@ async function expectTextContains(
 
 async function signIn(page: Page, account: Account) {
   await page.getByLabel(copy.signIn.username).fill(account.username);
-  await page.getByLabel(copy.signIn.password).fill(account.password);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 }
 
@@ -224,7 +224,7 @@ test.describe("an administrator without a second factor", () => {
     await expect(username).toBeFocused();
     await page.keyboard.type(vm.admin.username);
     await page.keyboard.press("Tab");
-    await expect(page.getByLabel(copy.signIn.password)).toBeFocused();
+    await expect(page.getByLabel(copy.signIn.password, { exact: true })).toBeFocused();
     await page.keyboard.type(vm.admin.password);
     await page.keyboard.press("Enter");
     await expectShell(page, rpcLog, "admin");

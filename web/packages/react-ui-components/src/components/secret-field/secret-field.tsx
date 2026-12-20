@@ -2,7 +2,13 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { Button } from "../button/button";
-import { Field, FieldError, FieldHint, FieldLabel } from "../field/field";
+import {
+  Field,
+  FieldError,
+  FieldHint,
+  FieldLabel,
+  type FieldWidth,
+} from "../field/field";
 import {
   RadioGroupField,
   RadioOption,
@@ -44,8 +50,10 @@ interface StoredSecretChoice {
 
 type SecretFieldProps = Omit<
   React.ComponentProps<"input">,
-  "value" | "defaultValue" | "type" | "children"
+  "value" | "defaultValue" | "type" | "children" | "width"
 > & {
+  /** How wide the input is (FieldControl's `width`): a name's width unless given. */
+  width?: FieldWidth;
   label: React.ReactNode;
   hint?: React.ReactNode;
   /** The message for a refused value; marks the field invalid. */
@@ -87,6 +95,7 @@ function SecretField({
   className,
   disabled,
   autoComplete = "new-password",
+  width,
   ref,
   ...inputProps
 }: SecretFieldProps) {
@@ -237,6 +246,7 @@ function SecretField({
           revealed={revealed}
           onRevealedChange={setRevealed}
           revealLabel={revealLabel}
+          width={width}
         />
         {stored ? (
           <Button

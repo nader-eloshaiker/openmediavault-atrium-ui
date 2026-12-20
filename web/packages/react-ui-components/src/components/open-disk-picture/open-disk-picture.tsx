@@ -6,10 +6,11 @@
 // parks on, the flex cable, and the case drawn from its edges only. The disk is the hero; the case is
 // its outline and a wall.
 //
-// Inks: the mechanism in Racing blue (`brand`) over the platter's `art-plane`, the case and the secondary
-// parts in the picture inks (`art-line`, `art-faint`). The case's top and wall are filled with the page
-// ground, so what is behind the drawing stays behind it. JSX from constants, no string of SVG (UI-2).
-// Decorative: `aria-hidden`.
+// Inks: the mechanism in Racing blue (`brand`) over the mirror of the platter (`art-platter`), the case
+// and its parts in brushed metal (`art-metal`, the wall a shade darker, `art-metal-shade`; owner,
+// 2026-12-20: white on white read washed out), the secondary lines in the picture inks (`art-line`,
+// `art-faint`). All opaque, so what is behind the drawing stays behind it. JSX from constants, no
+// string of SVG (UI-2). Decorative: `aria-hidden`.
 //
 // On arrival the head arm swings in once from its park position on the ramp to its track (an event
 // plays once, foundation 7.2). The motion is css-ui-style's `src/open-disk.css`, keyed on `data-slot`
@@ -311,7 +312,7 @@ function OpenDiskPicture({
               width={DISK_CASE.w}
               height={DISK_CASE.l}
               rx={DISK_CASE.r}
-              className="fill-page stroke-art-faint"
+              className="fill-art-metal stroke-art-faint"
             />
             <rect
               x={2.5}
@@ -368,7 +369,7 @@ function OpenDiskPicture({
                       cx={bay.lamp.cx}
                       cy={bay.lamp.cy}
                       r={bay.lamp.r}
-                      className="fill-page"
+                      className="fill-art-metal"
                     />
                   </g>
                 ))}
@@ -405,7 +406,7 @@ function OpenDiskPicture({
             width={DISK_CASE.w}
             height={DISK_CASE.l}
             rx={DISK_CASE.r}
-            className="fill-page stroke-art-line"
+            className="fill-art-metal-shade stroke-art-line"
           />
         </g>
       </g>
@@ -427,7 +428,7 @@ function OpenDiskPicture({
           width={DISK_CASE.w}
           height={DISK_CASE.l}
           rx={DISK_CASE.r}
-          className="fill-page stroke-art-line"
+          className="fill-art-metal stroke-art-line"
         />
         <rect
           data-part="lip"
@@ -465,7 +466,7 @@ function OpenDiskPicture({
           width={20}
           height={6}
           rx={1.5}
-          className="fill-page stroke-art-line"
+          className="fill-art-metal-shade stroke-art-line"
         />
 
         {/* The magnet the coil swings over. */}
@@ -483,7 +484,7 @@ function OpenDiskPicture({
           cy={PLATTER.cy}
           r={PLATTER.r}
           strokeWidth={2}
-          className="fill-art-plane stroke-brand"
+          className="fill-art-platter stroke-brand"
         />
         <g
           data-part="sheen"
@@ -515,7 +516,7 @@ function OpenDiskPicture({
             <circle
               data-part="clamp"
               r={14}
-              className="fill-page stroke-brand"
+              className="fill-art-metal stroke-brand"
             />
             {CLAMP_SCREWS.map(([x = 0, y = 0]) => (
               <circle
@@ -548,7 +549,7 @@ function OpenDiskPicture({
             width={8}
             height={8}
             rx={1.5}
-            className="fill-page stroke-art-line"
+            className="fill-art-metal-shade stroke-art-line"
           />
         </g>
 
@@ -564,13 +565,13 @@ function OpenDiskPicture({
           >
             <g ref={seekRef} data-part="seek">
               <g transform={`rotate(${ARM_REST_DEG.toFixed(2)})`}>
-                <path d={COIL} className="fill-page stroke-brand" />
+                <path d={COIL} className="fill-art-metal stroke-brand" />
                 <path
                   d={COIL_WINDOW}
                   strokeWidth={1}
                   className="stroke-brand"
                 />
-                <path d={ARM_BODY} className="fill-page stroke-brand" />
+                <path d={ARM_BODY} className="fill-art-metal stroke-brand" />
                 <path d={ARM_SLOT} strokeWidth={1} className="stroke-brand" />
                 <path
                   d={SUSPENSION}
@@ -586,7 +587,7 @@ function OpenDiskPicture({
                   rx={1}
                   className="fill-brand stroke-brand"
                 />
-                <circle r={6.5} className="fill-page stroke-brand" />
+                <circle r={6.5} className="fill-art-metal stroke-brand" />
                 <circle r={2.5} strokeWidth={1.25} className="stroke-brand" />
               </g>
             </g>

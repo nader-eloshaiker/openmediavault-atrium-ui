@@ -31,6 +31,12 @@ import { useSession } from "../../session/sessionContext.ts";
 import { useSignOut } from "../../session/useSignOut.ts";
 import { askShowAround } from "../../shell/showAround.ts";
 import {
+  isLanguage,
+  languageName,
+  LANGUAGES,
+  useLanguageStore,
+} from "../../stores/useLanguageStore.ts";
+import {
   isThemePreference,
   THEME_PREFERENCES,
   useThemeStore,
@@ -44,6 +50,8 @@ export function UserMenu({ username }: { username: string | null }) {
   const admin = session.status === "signedIn" && session.role === "admin";
   const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
+  const language = useLanguageStore((s) => s.language);
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const { signOut, failure } = useSignOut();
   const [failureShown, setFailureShown] = useState(false);
 
@@ -85,6 +93,24 @@ export function UserMenu({ username }: { username: string | null }) {
               {THEME_PREFERENCES.map((value) => (
                 <MenuRadioItem key={value} value={value}>
                   {t(`theme.${value}`)}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuGroupLabel>{t("language.label")}</MenuGroupLabel>
+            <MenuRadioGroup
+              value={language}
+              onValueChange={(value: unknown) => {
+                if (isLanguage(value)) {
+                  setLanguage(value);
+                }
+              }}
+            >
+              {LANGUAGES.map((code) => (
+                <MenuRadioItem key={code} value={code} lang={code}>
+                  {languageName(code)}
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>

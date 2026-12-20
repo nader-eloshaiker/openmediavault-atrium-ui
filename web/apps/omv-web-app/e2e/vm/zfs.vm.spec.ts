@@ -137,7 +137,7 @@ function watch(page: Page): Watch {
 async function signIn(page: Page, account: Account) {
   await page.goto("/ui/");
   await page.getByLabel(copy.signIn.username).fill(account.username);
-  await page.getByLabel(copy.signIn.password).fill(account.password);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(account.password);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
   await expectDashboard(page);
 }

@@ -86,7 +86,8 @@
     "challengeExpiredNotice": "The sign-in stopped at the code step. Sign in again.",
     "rejectedBody": "Check the user name and password and try again.",
     "unreachableBody": "Check that the NAS is on and connected to the network. Then try again.",
-    "restartedNotice": "The NAS restarted. Sign in again."
+    "restartedNotice": "The NAS restarted. Sign in again.",
+    "showPassword": "Show password"
   },
   "totp": {
     "title": "Enter your code",
@@ -9682,5 +9683,8 @@
       },
       "classicLink": "Updates in the classic interface"
     }
+  },
+  "language": {
+    "label": "Language"
   }
 }

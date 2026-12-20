@@ -26,7 +26,7 @@ const ACCOUNT = new RegExp(`^${copy.user.menu.split("{{name}}")[0] ?? ""}`);
 
 async function signIn(page: Page, username: string) {
   await page.getByLabel(copy.signIn.username).fill(username);
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 }
 
@@ -45,11 +45,11 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   await expect(notice).toContainText(copy.httpNotice.signInBody);
   await expect(notice.getByRole("link")).toHaveCount(0);
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 
   await expectDashboard(page);
-  await expect(page.getByLabel(copy.signIn.password)).toHaveCount(0);
+  await expect(page.getByLabel(copy.signIn.password, { exact: true })).toHaveCount(0);
 
   await signOut(page);
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
@@ -93,7 +93,7 @@ test("signed out, a user with a one-time code signs in and out", async ({
   await page.goto("/ui/");
 
   await page.getByLabel(copy.signIn.username).fill("example-2fa");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 
   const code = page.getByRole("textbox", { name: copy.totp.code });
@@ -241,7 +241,7 @@ test("every reply under /ui/ carries the snippet's headers", async ({
   expect(redirect.headers().location).toBe("/ui/");
 });
 
-test("on arrival the head arm swings in from its ramp once, and nothing loops", async ({
+test("on arrival the head arm swings in from its ramp once, and only the hub keeps turning", async ({
   page,
   rpc,
 }) => {
@@ -250,12 +250,49 @@ test("on arrival the head arm swings in from its ramp once, and nothing loops", 
   const runs = await page
     .locator("[data-slot=open-disk-picture]")
     .evaluate((svg) =>
-      svg
-        .getAnimations({ subtree: true })
-        .map((a) => a.effect?.getComputedTiming().iterations),
+      svg.getAnimations({ subtree: true }).map((a) => ({
+        part: (a.effect as KeyframeEffect | null)?.target?.getAttribute(
+          "data-part",
+        ),
+        iterations: a.effect?.getComputedTiming().iterations,
+      })),
     );
-  expect(runs).toEqual([1]);
+  expect(runs).toEqual([
+    { part: "arm", iterations: 1 },
+    { part: "spin", iterations: Infinity },
+  ]);
   expect(rpc.calls).not.toContain("Session.login");
+});
+
+test("under reduced motion the disk stands still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ui/");
+  await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+  const running = await page
+    .locator("[data-slot=open-disk-picture]")
+    .evaluate(
+      (svg) =>
+        svg
+          .getAnimations({ subtree: true })
+          .filter((a) => a.playState === "running").length,
+    );
+  expect(running).toBe(0);
+});
+
+test("the card carries the app's name, a password that can be shown, and the language", async ({
+  page,
+}) => {
+  await page.goto("/ui/");
+  const card = page.locator("[data-slot=sign-in-bezel]");
+  await expect(card.getByText(copy.app.name, { exact: true })).toBeVisible();
+  const password = page.getByLabel(copy.signIn.password, { exact: true });
+  await password.fill("typed");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: copy.signIn.showPassword }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(
+    page.getByRole("button", { name: `${copy.language.label}: English` }),
+  ).toBeVisible();
 });
 
 test.describe("the rain behind the sign-in, after the stock sign-in's", () => {

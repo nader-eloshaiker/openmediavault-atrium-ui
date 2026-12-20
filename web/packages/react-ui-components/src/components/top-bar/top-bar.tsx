@@ -157,7 +157,7 @@ function ProductMark({ className }: { className?: string }) {
       aria-hidden="true"
       data-slot="product-mark"
       className={cn(
-        "dark grid size-8 shrink-0 place-items-center rounded-control bg-surface text-brand shadow-raised",
+        "dark grid size-8 shrink-0 place-items-center rounded-control border border-border-control bg-muted-strong text-brand shadow-raised",
         className,
       )}
     >
