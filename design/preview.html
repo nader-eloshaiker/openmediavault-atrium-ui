@@ -13,13 +13,13 @@
 -->
 <style>
 :root {
-  --brand-50:#eaf9fb; --brand-100:#d0f2f6; --brand-200:#a0e6ee; --brand-300:#5ed1de; --brand-400:#0ab8c7;
-  --brand-500:#0b9ba8; --brand-600:#087a84; --brand-700:#026169; --brand-800:#014950; --brand-900:#023237; --brand-950:#012023;
+  --brand-50:#ebf8ff; --brand-100:#d4f0fe; --brand-200:#a8e1fe; --brand-300:#5bccfe; --brand-400:#08b2ea;
+  --brand-500:#0795cb; --brand-600:#0674a6; --brand-700:#035a8a; --brand-800:#00436e; --brand-900:#012d50; --brand-950:#001b39;
   --volt-50:#f6fee8; --volt-100:#e9fcc9; --volt-200:#daf99e; --volt-300:#c3f344; --volt-400:#b5e615; --volt-500:#9eca0a;
   --volt-600:#83a804; --volt-700:#698703; --volt-800:#506803; --volt-900:#384a00; --volt-950:#222e00;
-  --graphite-50:#f6f8f8; --graphite-100:#f0f3f3; --graphite-200:#eaeeef; --graphite-300:#dee3e4; --graphite-350:#c7cfd0; --graphite-400:#aeb6b8; --graphite-500:#8a9395;
-  --graphite-550:#828c8d; --graphite-600:#70787a; --graphite-650:#5a6465; --graphite-700:#4d5759; --graphite-750:#404a4c; --graphite-800:#273133; --graphite-850:#202a2c;
-  --graphite-900:#1a2223; --graphite-925:#131b1d; --graphite-950:#0c1213;
+  --graphite-50:#f1f9fd; --graphite-100:#ecf4f8; --graphite-200:#e7eff3; --graphite-300:#dce3e7; --graphite-350:#c7cfd3; --graphite-400:#b8bfc3; --graphite-500:#a0a7ab;
+  --graphite-550:#848b8f; --graphite-600:#71787b; --graphite-650:#5c6366; --graphite-700:#50565a; --graphite-750:#43494c; --graphite-800:#373d40; --graphite-850:#32383b;
+  --graphite-900:#1f2528; --graphite-925:#1b2023; --graphite-950:#151a1d;
   --status-ok:#74e791; --status-warning:#f78f00; --status-critical:#d01d21; --status-unknown:#b6bfc7;
   --pending-fill:#ffcd47; --pending-ink:var(--brand-950);
 
@@ -41,7 +41,7 @@
   --destructive:#b7191c; --destructive-foreground:#ffffff;
   --series-1:#11458c; --series-2:#269380; --series-3:#943171; --series-4:#142f4b;
   --area-brand:var(--brand-700); --area-storage:#236c57; --area-network:#1e6585; --area-users:#3e5e8d; --area-services:#1a6b65; --area-system:#4e6166;
-  --area-brand-title:#03464c; --area-storage-title:#1d4639; --area-network-title:#1a4255; --area-users-title:#2b3e5a; --area-services-title:#194542; --area-system-title:#343f42;
+  --area-brand-title:#08465d; --area-storage-title:#1d4639; --area-network-title:#1a4255; --area-users-title:#2b3e5a; --area-services-title:#194542; --area-system-title:#343f42;
   --area-fill-mix:18%; --area-wash-mix:10%;
   --usage:var(--brand-600); --usage-empty:var(--graphite-350); --usage-track:var(--graphite-200);
   --terminal:#111617; --terminal-foreground:var(--graphite-200); --terminal-muted:var(--graphite-500); --terminal-edge:#111617;
@@ -238,10 +238,10 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
 
 <main>
   <h1>Your NAS is well</h1>
-  <p class="note">Specimen sheet for <span class="mono">design/tokens.css</span>: Graphite, Lagoon and Volt (<span class="mono">docs/design/design-language.md</span>), with compact density from the top bar. The fonts are IBM Plex Sans and Plex Mono where installed; this page fetches nothing, so it may fall back to a system face. Unofficial community plugin; the wordmark is a text placeholder. Numbers are in the design documents and come from <span class="mono">node tools/colour-audit.mjs</span>.</p>
+  <p class="note">Specimen sheet for <span class="mono">design/tokens.css</span>: Graphite, Racing blue and Volt (<span class="mono">docs/design/design-language.md</span>), with compact density from the top bar. The fonts are IBM Plex Sans and Plex Mono where installed; this page fetches nothing, so it may fall back to a system face. Unofficial community plugin; the wordmark is a text placeholder. Numbers are in the design documents and come from <span class="mono">node tools/colour-audit.mjs</span>.</p>
 
   <h2>Primitive ramps</h2>
-  <h3>Lagoon, the brand (400 sits at the stock OMV sky blue's lightness, at hue 205)</h3>
+  <h3>Racing blue, the brand (400 sits at the stock OMV sky blue's lightness, at hue 230; deep steps turn to true blue)</h3>
   <div class="ramp" id="ramp-brand"></div>
   <h3 style="margin-top:12px">Volt, the accent (300 is the fill in both themes)</h3>
   <div class="ramp" id="ramp-volt"></div>
@@ -261,7 +261,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
   <div class="grid">
     <div class="swatch" style="background:var(--surface);color:var(--brand)">brand: the mark, the health ring</div>
     <div class="swatch" style="background:var(--action);color:var(--action-foreground);border:1px solid var(--action-stroke)">action (Volt, "do this") + ink</div>
-    <div class="swatch" style="background:var(--surface);color:var(--link)">link and selection (Lagoon)</div>
+    <div class="swatch" style="background:var(--surface);color:var(--link)">link and selection (Racing blue)</div>
     <div class="swatch" style="background:var(--pending);color:var(--pending-foreground)">pending + ink</div>
     <div class="swatch" style="background:var(--destructive);color:var(--destructive-foreground)">destructive + foreground</div>
   </div>
@@ -375,11 +375,11 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
       <span><i style="border-color:var(--series-3);border-top-style:dotted"></i>Receive</span>
       <span><i style="border-color:var(--series-4);border-top-style:dashed"></i>Transmit</span>
     </div>
-    <p class="note">No status hue, Lagoon, Volt, violet or the pending gold is ever a series.</p>
+    <p class="note">No status hue, Racing blue, Volt, violet or the pending gold is ever a series.</p>
   </div>
   <h2>Areas: the ink, the page title and the wash</h2>
   <div class="areas">
-    <div data-area="brand"><b>Dashboard</b>Lagoon 205</div>
+    <div data-area="brand"><b>Dashboard</b>Racing blue 230</div>
     <div data-area="storage"><b>Storage</b>jade 170</div>
     <div data-area="services"><b>Services</b>sea 188</div>
     <div data-area="network"><b>Network</b>azure 232</div>
@@ -433,7 +433,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
     steps.forEach(function (s) {
       var d = document.createElement("div");
       d.style.background = "var(--" + name + "-" + s + ")";
-      d.style.color = s >= light ? "#ffffff" : "#012023";
+      d.style.color = s >= light ? "#ffffff" : "#001b39";
       d.textContent = String(s);
       el.appendChild(d);
     });

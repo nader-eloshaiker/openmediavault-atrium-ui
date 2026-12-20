@@ -1,4 +1,4 @@
-# Design language: Graphite, Lagoon and Volt
+# Design language: Graphite, Racing blue and Volt
 
 The look and feel of the interface since 2026-12-20: its palette, its type, its icons and its
 navigation, and the cues it never uses. The tokens and the code cite it as "design language N",
@@ -36,8 +36,8 @@ and Roboto Mono, and a sidebar with groups that fold. The two interfaces looked 
 
 ## 1. Identity
 
-**Graphite, Lagoon and Volt: an engineered instrument, the front panel of a NAS.** Graphite grounds
-with light from above, near-neutral and only just cool. One blue-green interaction hue, Lagoon, for
+**Graphite, Racing blue and Volt: an engineered instrument, the front panel of a NAS.** Graphite grounds
+with light from above, near-neutral and only just cool. One blue interaction hue, Racing blue, for
 the brand, links, selection and live data. One lime accent, Volt, that says "do this" and nothing
 else, the brightest thing on a healthy screen. Type with the character of an engineered tool, IBM
 Plex. A dark navigation rail that looks like a device's panel, with drawings of the things each area
@@ -54,10 +54,10 @@ Upstream values are from the OMV 8 Material 3 theme; the hue and lightness are O
 
 | Part       | Upstream OMV 8                                                                  | Here                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Brand      | Sky blue `#5dacdf` (0.715, hue 239)                                             | Lagoon, `brand-400` `#0ab8c7` (0.715, hue 205): the same lightness, 34 degrees round toward green                        |
-| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 210 at chroma 0.002 to 0.014: grey, not blue metal                                                         |
-| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Lagoon's near-black ink; other buttons are neutral outlines or plain                   |
-| Selection  | Secondary steel blue `#5a6c78`                                                  | A Lagoon tint behind the selected row; a filled Lagoon segment; in the navigation, a filled thumb in the area's fill (6) |
+| Brand      | Sky blue `#5dacdf` (0.715, hue 239)                                             | Racing blue, `brand-400` `#08b2ea` (0.715, hue 230): the same lightness, but chroma 0.142 against 0.108, and deep steps that turn to true blue |
+| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 230 at chroma 0.010: grey, not blue metal                                                                    |
+| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Racing blue's near-black ink; other buttons are neutral outlines or plain                   |
+| Selection  | Secondary steel blue `#5a6c78`                                                  | A Racing blue tint behind the selected row; a filled Racing blue segment; in the navigation, a filled thumb in the area's fill (6) |
 | Accent     | Tertiary yellow `#f8d400`; a cobalt `#0054aa`                                   | Volt, a lime at hue 124. Yellow is not an accent here: the gold `#ffcd47` means pending configuration and nothing else   |
 | Error      | `#ff3b30`                                                                       | Critical `#d01d21`, a status with its word; destructive is a form (style guide 3.6)                                      |
 | Type       | Inter and Roboto Mono                                                           | IBM Plex Sans and IBM Plex Mono (4)                                                                                      |
@@ -97,7 +97,7 @@ This language adds (2026-12-20; the owner named violet, the rest follows from th
   It is the signature of generated design. No chart series sits between blue 258 and magenta 345;
 - a blue-to-purple gradient, or any gradient of more than one hue;
 - glass, frosted blur and glow halos (one owner-approved exception, 2026-12-20: a control that is
-  on is lit a little past its edge, tight and in Lagoon: the chosen item of a group selector,
+  on is lit a little past its edge, tight and in Racing blue: the chosen item of a group selector,
   `shadow-selected`; a switch, ticked box or chosen radio, `shadow-selected-mark`);
 - gradient text;
 - mesh or blob backgrounds;
@@ -121,21 +121,25 @@ primitives in `tokens.css`; OKLCH hue in brackets.
 | Role                    | Hue                                    | Its one job                                                                                                                                                               | Never                                                            |
 | ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **Graphite**            | 210, chroma 0.002 to 0.014             | Every ground, line and word that is not a signal, in both themes; the navigation rail                                                                                     | A second neutral temperature; a blue grey with chroma of its own |
-| **Lagoon** (`brand-*`)  | 205                                    | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path         | The primary action; a surface or a bar; a status; a glow         |
+| **Racing blue** (`brand-*`)  | 230, turning to 252 as it darkens       | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path         | The primary action; a surface or a bar; a status; a glow         |
 | **Volt** (`volt-*`)     | 124                                    | "Do this": the primary button of a region, the next step on an item that needs the person, the current step, the first-steps progress, an empty state's create            | See 3.2                                                          |
 | **Status**              | OK 151, warning 62, critical 27        | The state of a monitored thing, always with its word or icon                                                                                                              | Emphasis, decoration, a button                                   |
-| **Pending**             | 87, gold, inked in Lagoon's near-black | Configuration saved but not applied                                                                                                                                       | Warning; an accent; a highlight                                  |
-| **Areas**               | 170 to 258                             | Where the reader is: storage jade 170, services sea 188, the brand's Lagoon 205 (dashboard, diagnostics), network azure 232, users and account denim 258, system graphite | A state; a control; the only sign of anything; violet or indigo  |
-| **Series**              | 258, 178, 345, 250                     | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                                    | A state, Lagoon, Volt or the gold                                |
-| **Ink on a light fill** | 205                                    | Lagoon's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                                          | A new hue as ink                                                 |
+| **Pending**             | 87, gold, inked in Racing blue's near-black | Configuration saved but not applied                                                                                                                                       | Warning; an accent; a highlight                                  |
+| **Areas**               | 170 to 258                             | Where the reader is: storage jade 170, services sea 188, the brand's Racing blue 230 (dashboard, diagnostics), network azure 232, users and account denim 258, system graphite | A state; a control; the only sign of anything; violet or indigo  |
+| **Series**              | 258, 178, 345, 250                     | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                                    | A state, Racing blue, Volt or the gold                                |
+| **Ink on a light fill** | 252                                    | Racing blue's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                                          | A new hue as ink                                                 |
 
-- **Attention sits on the warm side, opposite Lagoon.** Lagoon's complement is about 25: critical
-  (27) sits on it, warning (62) and pending (87) beside it. Their lightness falls with hue, gold
+- **Attention sits on the warm side, opposite Racing blue.** Racing blue's complement is about 50:
+  warning (62) sits by it, critical (27) and pending (87) either side. Their lightness falls with hue, gold
   lightest and red darkest, which keeps them apart under colour-vision deficiency.
 - **The status hues and the gold did not change.** Warning is still OMV's own orange `#f78f00`. That
   is the familiar part: an OMV owner reads the states and the pending band as before.
-- **Graphite reads as grey.** The audit's `neutrals` section: median hue 211, no step off-hue. Upstream
-  dark neutral `#212b37` has chroma 0.026 at hue 253; graphite at the same depth is 0.014.
+- **Graphite reads as grey.** The audit's `neutrals` section: median hue 229, no step off-hue. Upstream
+  dark neutral `#212b37` has chroma 0.026 at hue 253; graphite at the same depth is 0.010.
+- **Why racing blue (owner, 2026-12-20).** The lagoon teal at 205 read flat beside Volt (both on the
+  green side), and a magenta brand, Volt's near-complement, vibrated against it. Racing blue sits next
+  to Volt's complement, not on it (that is violet, which stays out): the pair harmonises without
+  vibrating, and blue is the colour a reader expects of links and selection.
 
 ### 3.2 Volt, the accent
 
@@ -167,22 +171,27 @@ it, because it reads at once as "go" without being a state, and because it is no
   first-steps arc; OK is an icon with its word; pending is the gold band or a labelled chip with the
   pending icon. None of them is ever a bare dot or a bare line beside another.
 
-- **Against Lagoon, Volt stands apart** in every view: the fills are 42.4 apart under normal vision
-  in light and 28.6 in dark, never under 36.8 / 19.8 in a simulated view. The old Cobalt and sky blue
+- **Against Racing blue, Volt stands apart** in every view: the fills are 45.6 apart under normal vision
+  in light and 33.1 in dark, never under 36.3 / 18.5 in a simulated view. The old Cobalt and sky blue
   shared their lightness in light and were 8.6 apart; that open question (foundation 3.6) is closed.
 
-### 3.3 Lagoon
+### 3.3 Racing blue
 
-Lagoon is the base: one hue in eleven lightness steps. It is a state of a control, never a call to
-act.
+Racing blue is the base: one blue in twelve lightness steps, hue 230 in the light steps (the light
+blue of a racing livery, `#47c7fc`) and turning toward true blue as it darkens, so a deep step reads
+blue and not petrol. It is a state of a control, never a call to act.
 
-- **Light**: links and Lagoon words take a deep step (6.16 to 7.20:1 on the four grounds); checked
-  marks and the focus ring a middle step (4.36 to 5.09:1), with white on the mark (5.09:1).
-- **Dark**: links take a light step (8.15 to 10.48:1); the checked mark is the 400 step with the
-  near-black on it (7.06:1).
-- **The selected tint** is Lagoon at 9% (light) and 14% (dark); its words clear 6.37 and 7.69:1 on
+- **Two strengths, both themes (60-30-10).** A chosen item is a muted fill of the blue with its words
+  and its 1px edge in the blue at strength. Volt is the only full-strength fill on a page. Small marks
+  (a switch that is on, a ticked box, a chosen radio) are solid: they are too small to vibrate.
+- **Light**: links and Racing blue words take a deep step (6.37 to 7.41:1 on the four grounds); checked
+  marks, the focus ring and the chosen item's edge a middle step (4.45 to 5.18:1), with white on the
+  mark (5.18:1). A chosen item's words clear 5.97:1 on its fill.
+- **Dark**: links, the chosen item's words and edge take the light step (6.53 to 9.62:1); the checked
+  mark is the 400 step with the near-black on it (7.05:1). A chosen item's words clear 5.55:1.
+- **The selected tint** is Racing blue at 9% (light) and 14% (dark); its words clear 6.55 and 7.15:1 on
   a card.
-- **No large Lagoon fill.** Nothing is painted Lagoon as a surface; there is no Lagoon bar, glow or
+- **No large Racing blue fill.** Nothing is painted Racing blue as a surface; there is no Racing blue bar, glow or
   "live" dot.
 
 ### 3.4 Dark is derived, not inverted
@@ -190,12 +199,13 @@ act.
 Every semantic role has its own dark value. Grounds are deep graphite, stepping up in lightness;
 words and marks go lighter and less saturated; Volt keeps one fill and one button in both themes.
 The navigation rail is a piece of the dark theme in both themes (6). The text tiers on the four
-grounds: body 14.95 to 17.47:1 light and 12.58 to 16.17:1 dark; secondary 6.37 to 7.44 and 7.13 to
-9.16:1; captions 5.22 to 6.09 and 4.68 to 6.02:1.
+grounds: body 14.12 to 16.44:1 light and 10.22 to 15.06:1 dark; secondary 6.40 to 7.45 and 6.39 to
+9.42:1; captions 5.26 to 6.12 and 4.88 to 7.19:1. The dark grounds are lifted graphite (page 0.215,
+not near-black; owner, 2026-12-20), and the hover step stands clear of the track.
 
 ### 3.5 What the audit says
 
-`node tools/colour-audit.mjs` on 2026-12-20: **732 required pairs, 0 failed**, both themes. 45 text
+`node tools/colour-audit.mjs` on 2026-12-20: **738 required pairs, 0 failed**, both themes. 39 text
 pairs pass 4.5:1 but sit under APCA Lc 60; all are captions, secondary text, labels or the
 terminal's timestamps (style guide 3.8 and 3.11). Under simulated
 colour-vision deficiency the weakest chart pair is the trace against `series-3`, 4.5 under
@@ -244,7 +254,7 @@ Three kinds, each for its own job:
 - A 24 grid, a 1.5 stroke, **square ends and mitred corners**, small radii. In the rail they are
   28px (24px in the compact density).
 - One closed plane (`data-part="plane"`); the outline in `currentColor`. Where the reader is not, the
-  plane is a Lagoon tint (`nav-plane`), the palette's splash; on the current area it takes the
+  plane is a Racing blue tint (`nav-plane`), the palette's splash; on the current area it takes the
   area's fill.
 - **One LED** (`data-part="led"`): one small part of each drawing (the gauge's pivot, a bay's
   light, a socket's link light, a lit fader knob). It is drawn as an outline and lights in Volt only
@@ -268,7 +278,7 @@ Three kinds, each for its own job:
 - **Never the stock pictograms**: a grid of four squares, a puzzle piece, a sparkle, a CPU chip, a
   gear for "settings". If a generated kit would pick it, draw the object instead.
 
-**The product mark** is two drive caddies in Lagoon on a dark graphite tile, with square ends. It is
+**The product mark** is two drive caddies in Racing blue on a dark graphite tile, with square ends. It is
 not the openmediavault logo (style guide, introduction).
 
 ## 6. Navigation
@@ -348,7 +358,7 @@ observations of those products' design, not claims about them.
 - [ ] No violet, indigo or purple; no multi-hue gradient, glass, glow, gradient text, mesh or grain.
 - [ ] Volt only as a fill with ink on it; in light no lime words; one filled per region, at most
       three accent elements in the viewport; next to OK or pending, told apart by form.
-- [ ] Lagoon only for interaction and identity; hover neutral; no Lagoon surface.
+- [ ] Racing blue only for interaction and identity; hover neutral; no Racing blue surface.
 - [ ] Neutrals are graphite tokens; no new grey, no blue-metal grey.
 - [ ] IBM Plex Sans and Plex Mono only; mono for identifiers; tabular figures where numbers align.
 - [ ] Area icons follow 5 (square ends, mitred, one plane in the area's fill); lucide only for

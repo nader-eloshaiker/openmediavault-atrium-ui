@@ -21,7 +21,7 @@ type CheckboxProps = React.ComponentProps<typeof BaseCheckbox.Root> & {
 };
 
 /**
- * A checkbox on Base UI's Checkbox. Checked is Lagoon's selected mark with a check, so selection never rests on
+ * A checkbox on Base UI's Checkbox. Checked is Racing blue's selected mark with a check, so selection never rests on
  * colour alone. `indeterminate` for a "select all" that covers part of a list. Give it a name: a
  * `<label>` around it, or `aria-label` in a table row.
  */

@@ -24,7 +24,7 @@ still says is kept only where the foundation does not replace it. What survives 
 there too: status semantics, contrast and colour-vision rules, accessibility, focus behaviour,
 forms, destructive confirmation, tasks, the pending loop, empty states, toasts and security.
 
-**The design language (2026-12-20).** [design-language.md](design-language.md), "Graphite, Lagoon and
+**The design language (2026-12-20).** [design-language.md](design-language.md), "Graphite, Racing blue and
 Volt", wins over this guide and the foundation on the palette, the type, the icons and the
 navigation: upstream OMV 8 had moved to the look this interface had (OMV's sky blue, blue-metal
 greys, Inter and Roboto Mono, a folding sidebar). The sections below were updated to agree with it;
@@ -66,11 +66,11 @@ broke. The first two should be quick and unobtrusive. The third must be unmistak
 
 | OMV trait                                                       | Decision                                                                                                                                                                                       | Why                                                                                                                                                                    |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sky "corporate" blue `#5dacdf`                                  | **Replaced on 2026-12-20** by Lagoon, hue 205, at the same lightness (design language 3.3). From 2026-11-24 it was kept exactly as the brand; it was never the primary action, which is Volt's | Upstream OMV 8's Material 3 theme took the same blue, so the two looked alike. It cannot carry white words: see 3.3                                                    |
+| Sky "corporate" blue `#5dacdf`                                  | **Replaced on 2026-12-20** by Racing blue, hue 230, at the same lightness and a third more chroma (design language 3.3). From 2026-11-24 it was kept exactly as the brand; it was never the primary action, which is Volt's | Upstream OMV 8's Material 3 theme took the same blue, so the two looked alike. It cannot carry white words: see 3.3                                                    |
 | White text on the blue bar                                      | **Gone with the bar** (foundation 3.2)                                                                                                                                                         | White on `#5dacdf` is 2.49:1                                                                                                                                           |
 | Slate-gray neutrals                                             | **Replaced on 2026-12-20** by graphite: one ramp at one hue, at about a third of the old chroma (design language 3)                                                                            | Upstream OMV 8's neutrals are blue-metal greys; graphite reads as grey, not blue metal                                                                                 |
-| Yellow `#f8d400` with coffee ink `#4d2e25`                      | **Kept as the idea, warmed to gold `#ffcd47`** (foundation 3.6, owner, 2026-11-24), inked in Lagoon's near-black since 2026-12-20, with exactly one job: pending configuration changes         | It is OMV's signature banner. In stock OMV the same yellow is also "accent" and "warning": one hue, three jobs. The coffee ink sat on neither side of the colour wheel |
-| Dark orange `#f78f00`                                           | **Kept, exactly**, as the warning fill                                                                                                                                                         | It frees the pending gold from the warning job, and it sits on the warm arc opposite Lagoon                                                                            |
+| Yellow `#f8d400` with coffee ink `#4d2e25`                      | **Kept as the idea, warmed to gold `#ffcd47`** (foundation 3.6, owner, 2026-11-24), inked in Racing blue's near-black since 2026-12-20, with exactly one job: pending configuration changes         | It is OMV's signature banner. In stock OMV the same yellow is also "accent" and "warning": one hue, three jobs. The coffee ink sat on neither side of the colour wheel |
+| Dark orange `#f78f00`                                           | **Kept, exactly**, as the warning fill                                                                                                                                                         | It frees the pending gold from the warning job, and it sits on the warm arc opposite Racing blue                                                                            |
 | Green / red status                                              | **Kept as hues**, retuned, and split into fill, stroke and label                                                                                                                               | The stock fills are used as words and fail (3.6)                                                                                                                       |
 | Inter and Roboto Mono                                           | **Replaced on 2026-12-20** by IBM Plex Sans and IBM Plex Mono (design language 4)                                                                                                              | Upstream OMV 8 uses the same pair. Plex keeps I, l and 1 apart and has tabular numerals                                                                                |
 | Green-on-black terminal                                         | **Kept as an idea**: a dark output ground in both themes, now with the graphite text tiers (foundation 3.6)                                                                                    | Neon `#33ff33` glares, and green, even as a tint, is OK's hue                                                                                                          |
@@ -83,7 +83,7 @@ broke. The first two should be quick and unobtrusive. The third must be unmistak
 Colour in this console may say five things, and only five:
 
 1. **Where you can act**: the one action expected here (the accent, Volt), and where you can
-   interact (Lagoon): the focused control, the selected item, a link.
+   interact (Racing blue): the focused control, the selected item, a link.
 2. **The state of a thing the system monitors**: a disk, a file system, a service, a task. OK,
    Warning, Critical, or Unknown/Disabled.
 3. **That configuration is pending**: changes are saved but not yet applied.
@@ -112,29 +112,29 @@ nothing around it is shouting. Each hue has one job.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Graphite neutrals**                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Every surface, border, divider and word that is not a signal; the navigation rail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | A second neutral temperature; a warm grey; a blue-metal grey; an off-hue step                                                                                                              |
 | **The accent, Volt** (`action`, `action-label`, `action-stroke`, `action-wash`; design language 3.2)                                                                                                                                                                                                                                                                                                                                                                                          | "Do this": the primary button of a view, the next step on an item that needs the person, the current step of a flow, the first-steps progress, an empty state's create button. Only a fill, with ink on it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | A status; pending; a link; selection; a checked control; the focus ring; a hover; a destructive confirm; a chart series; decoration; a lime word in light; more than one filled per region |
-| **Interaction Lagoon** (`link`, `selected`, `selected-label`, `selected-mark`, `focus-ring`)                                                                                                                                                                                                                                                                                                                                                                                                  | "You can interact with this": links, the ghost button, selection, the current tab, checked controls, the focus ring (the current navigation place takes its area's hue)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | The primary action; a status; a chart series; an "info" severity; decoration                                                                                                               |
-| **Brand Lagoon** (`brand`, `trace`, `art-path`)                                                                                                                                                                                                                                                                                                                                                                                                                                               | The mark, the health ring, the live trace, the traced path on a map (foundation 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | A surface fill or bar; a glow; a "live" dot; a button or anything that looks pressable in light theme; a status                                                                            |
+| **Interaction Racing blue** (`link`, `selected`, `selected-label`, `selected-mark`, `focus-ring`)                                                                                                                                                                                                                                                                                                                                                                                                  | "You can interact with this": links, the ghost button, selection, the current tab, checked controls, the focus ring (the current navigation place takes its area's hue)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | The primary action; a status; a chart series; an "info" severity; decoration                                                                                                               |
+| **Brand Racing blue** (`brand`, `trace`, `art-path`)                                                                                                                                                                                                                                                                                                                                                                                                                                               | The mark, the health ring, the live trace, the traced path on a map (foundation 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | A surface fill or bar; a glow; a "live" dot; a button or anything that looks pressable in light theme; a status                                                                            |
 | **Pending gold** (`pending`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Configuration saved but not applied: the banner, and a mark on the item that is pending                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Warning; "accent"; highlight; a hover; a badge count; anything decorative                                                                                                                  |
 | **OK green**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | A monitored thing is healthy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | "Success" confetti; a positive button; decoration; a chart series                                                                                                                          |
 | **Warning orange**                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | A monitored thing needs attention soon (a threshold crossed, a degraded-but-working state)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Emphasis; a hover; a "new" badge; pending changes                                                                                                                                          |
 | **Critical red**                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | A monitored thing has failed or is failing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Emphasis; decoration; a gradient; a chart series                                                                                                                                           |
 | **Destructive red** (`destructive`)                                                                                                                                                                                                                                                                                                                                                                                                                                                           | The confirm button of an irreversible action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | A status mark; a cancel button; a link                                                                                                                                                     |
 | **Unknown grey** (`unknown`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | No reading, not monitored, disabled, stopped on purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | "Fine"; plain secondary text                                                                                                                                                               |
-| **Chart categorical** (`series-1..4`: blue, sea, magenta, ink/ice, in the gaps of the scheme, design language 3.1)                                                                                                                                                                                                                                                                                                                                                                            | Telling series apart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Lagoon, Volt, gold, green, orange, red, violet; a fifth generated hue                                                                                                                      |
-| **Area hues** (`area-<name>` the ink, `area-<name>-fill` the icon's inside and the navigation's thumb, `area-<name>-wash` a row's ground: storage jade, services sea, network azure, users and account denim, system graphite; the dashboard and diagnostics take the brand; one family on the cool arc either side of Lagoon (170 to 258), at one lightness and nearly one chroma, clear of every status hue and of the accent, never violet; `area-<name>-title` the page title's deep ink) | Where the reader is, and only there (owner, 2026-12-07; reworked 2026-12-17, "an after thought that was bolted onto the UI"; the navigation of 2026-12-20, design language 6): the current tile in the rail (its drawing in the ink, the thumb in the fill), the current page in the index (the thumb and its words), the index's heading, the page's icon and title (the title in the area's deep ink), its sections' icons and its picture. The rail's other tiles are neutral, so one hue runs from the navigation into the page and a page shows no other area's hue except where a section is about that area (the dashboard). The icon stands on the page with no tile: its outline in the ink, its closed shapes filled with the fill tint | A status; a word that carries a state; a control or a call to act; the only sign of anything; an area the reader is not in                                                                 |
-| **Usage ramp** (Lagoon by lightness)                                                                                                                                                                                                                                                                                                                                                                                                                                                          | How full something is, on a meter or a sequential chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | A status; thresholds are the status hues with words (5.6)                                                                                                                                  |
+| **Chart categorical** (`series-1..4`: blue, sea, magenta, ink/ice, in the gaps of the scheme, design language 3.1)                                                                                                                                                                                                                                                                                                                                                                            | Telling series apart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Racing blue, Volt, gold, green, orange, red, violet; a fifth generated hue                                                                                                                      |
+| **Area hues** (`area-<name>` the ink, `area-<name>-fill` the icon's inside and the navigation's thumb, `area-<name>-wash` a row's ground: storage jade, services sea, network azure, users and account denim, system graphite; the dashboard and diagnostics take the brand; one family on the cool arc either side of Racing blue (170 to 258), at one lightness and nearly one chroma, clear of every status hue and of the accent, never violet; `area-<name>-title` the page title's deep ink) | Where the reader is, and only there (owner, 2026-12-07; reworked 2026-12-17, "an after thought that was bolted onto the UI"; the navigation of 2026-12-20, design language 6): the current tile in the rail (its drawing in the ink, the thumb in the fill), the current page in the index (the thumb and its words), the index's heading, the page's icon and title (the title in the area's deep ink), its sections' icons and its picture. The rail's other tiles are neutral, so one hue runs from the navigation into the page and a page shows no other area's hue except where a section is about that area (the dashboard). The icon stands on the page with no tile: its outline in the ink, its closed shapes filled with the fill tint | A status; a word that carries a state; a control or a call to act; the only sign of anything; an area the reader is not in                                                                 |
+| **Usage ramp** (Racing blue by lightness)                                                                                                                                                                                                                                                                                                                                                                                                                                                          | How full something is, on a meter or a sequential chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | A status; thresholds are the status hues with words (5.6)                                                                                                                                  |
 | **Terminal pair**                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Task and log output                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Any other surface                                                                                                                                                                          |
 
 Checks that follow from the table:
 
-- **One interaction hue, one accent.** Lagoon means "you can interact with this"; Volt means "this
+- **One interaction hue, one accent.** Racing blue means "you can interact with this"; Volt means "this
   is the one to press". A control that acts in place hovers with a neutral step (`muted` inside a
-  card, `muted-strong` on a control); selected is the `selected` tint; focus is the Lagoon ring.
+  card, `muted-strong` on a control); selected is the `selected` tint; focus is the Racing blue ring.
 - **One filled accent per region, at most three accent elements in a viewport.** If two things are
   filled Volt, one of them is not primary.
-- **Count the hues on a screen.** Graphite, Lagoon, the Volt fill, the page's own area hue, the
+- **Count the hues on a screen.** Graphite, Racing blue, the Volt fill, the page's own area hue, the
   status hues actually present, and chart series. Any other hue must name its job from the table.
-- **There is no "info" colour.** Informational messages are neutral with an icon. Lagoon is taken,
+- **There is no "info" colour.** Informational messages are neutral with an icon. Racing blue is taken,
   and the blues belong to the areas.
 
 ---
@@ -143,7 +143,7 @@ Checks that follow from the table:
 
 ### 3.1 Three tiers
 
-1. **Primitives**: the static scales in `@theme` (`--color-brand-*` (Lagoon), `--color-volt-*`,
+1. **Primitives**: the static scales in `@theme` (`--color-brand-*` (Racing blue), `--color-volt-*`,
    `--color-graphite-*`, `--color-status-*`, `--color-pending-fill`, `--color-pending-ink`).
 2. **Semantic roles**: `--theme-*`, declared on `:root` and redefined under `.dark`.
 3. **Component vocabulary**: the shadcn names, mapped onto the semantic tier in `css-ui-style`.
@@ -172,9 +172,9 @@ Components read tier 2 or 3. A component never uses a primitive, a raw Tailwind 
 
 **Superseded in part**: the identity bar is gone ([visual foundation](visual-foundation.md), section
 3.2), so the `identity` bullets below are history; the primary action moved to the accent (Cobalt
-on 2026-11-25, Volt since 2026-12-20); and since 2026-12-20 the hue is Lagoon, not the sky blue
+on 2026-11-25, Volt since 2026-12-20); and since 2026-12-20 the hue is Racing blue, not the sky blue
 ([design language](design-language.md) 3.3). The split by job stands: the values below are
-Lagoon's interaction roles, `selected-mark` and `link` and `selected-label`, measured on the
+Racing blue's interaction roles, `selected-mark` and `link` and `selected-label`, measured on the
 graphite grounds. The stock measurements still explain why the split exists.
 
 Measured on the stock palette (`node tools/colour-audit.mjs legacy`):
@@ -189,16 +189,21 @@ Measured on the stock palette (`node tools/colour-audit.mjs legacy`):
 
 A blue this light cannot carry white text or be read as text on a light ground; no adjustment of
 the surrounding greys fixes that. So the hue is split by job, staying at one OKLCH hue (240 until
-2026-12-20, Lagoon's 205 since):
+2026-12-20, Racing blue's 230 since, its deep steps turning toward 252):
 
 - (History) `identity` was `#5dacdf` with deep-navy ink on the light top bar, and the container
   blue `#074469` in dark. Both went with the bar.
-- **`selected-mark` = `#087a84`** (brand-600) for checked controls and the focus ring: white on it
-  is 5.09:1, and it clears 3:1 as an edge on every ground (4.36 to 5.09:1).
-- **`link` and `selected-label` = `#026169`** (brand-700) for links and Lagoon words: 6.16 to 7.20:1
-  on the four grounds, 6.37:1 on the selected-row tint over a card.
-- **In dark, `#0ab8c7` (brand-400) is the checked mark itself**, with Lagoon's near-black on it
-  (7.06:1), and `#5ed1de` (brand-300) is the link colour (8.15 to 10.48:1).
+- **`selected-mark` and `selected-edge` = `#0674a6`** (brand-600) for checked controls, the focus
+  ring and a chosen item's edge: white on it is 5.18:1, and it clears 3:1 as an edge on every ground
+  (4.45 to 5.18:1).
+- **`link`, `selected-label` and `selected-fill-foreground` = `#035a8a`** (brand-700) for links
+  and Racing blue words: 6.37 to 7.41:1 on the four grounds, 6.55:1 on the selected-row tint over a
+  card, 5.97:1 on a chosen item's muted fill.
+- **In dark, `#08b2ea` (brand-400) is the checked mark itself**, with Racing blue's near-black on
+  it (7.05:1), and `#5bccfe` (brand-300) is the link colour and a chosen item's words and edge
+  (6.53 to 9.62:1).
+- **A chosen item is one design in both themes**: a muted Racing blue fill (14% light, 24% dark), its
+  words and its 1px edge in the blue at strength. Volt is the only full-strength fill on a page.
 - **The primary button is Volt** in both themes, the near-black on `#c3f344` (13.17:1), edged in
   light by `action-stroke`, since the fill alone is under 3:1 on a light ground; its rules are
   design language 3.2.
@@ -206,8 +211,8 @@ the surrounding greys fixes that. So the hue is split by job, staying at one OKL
 ### 3.4 Decision: gold means "pending", and only that
 
 **Values superseded** by [visual foundation](visual-foundation.md), section 3.6 (owner, 2026-11-24):
-the pending colour is gold `#ffcd47`, inked since 2026-12-20 in Lagoon's near-black `#012023`
-(11.42:1; design language 3), on the warm arc opposite Lagoon. The decision below, one hue with one
+the pending colour is gold `#ffcd47`, inked since 2026-12-20 in Racing blue's near-black `#001b39`
+(11.42:1; design language 3), on the warm arc opposite Racing blue. The decision below, one hue with one
 job, stands; the table is the measured result for the gold.
 
 In stock OMV, `$omv-color-accent`, `$omv-color-warning` and the pending-changes banner are all
@@ -301,7 +306,7 @@ labels and strokes flip.
 - **Same meaning, same treatment.** One status label (its icon and its word) per status, on every
   surface; where the word does not fit, the same icon with the word in its name (5.5).
 - **Destructive is a form, not a status.** `destructive` (`#b7191c` with white, 6.63:1; in dark
-  `#f66d67` with Lagoon's near-black ink, 5.93:1) is used only on the confirm button of an irreversible
+  `#f66d67` with Racing blue's near-black ink, 5.93:1) is used only on the confirm button of an irreversible
   action, with a verb ("Wipe disk"). Critical is a status label or a ring with its word. The two
   never share a shape.
 - **Blue is not a severity.** There is no blue "info" tier between OK and Warning.
@@ -313,7 +318,7 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 
 - **One hue, low chroma.** The graphite ramp (design language 3, 2026-12-20; Sky's slate before)
   sits at OKLCH hue about 210 (median 211, no step more than 14 degrees off, and those only at the
-  lightest steps, where chroma is 0.003 or less) with chroma 0.002 to 0.014. It leans toward Lagoon
+  lightest steps, where chroma is 0.003 or less) with chroma 0.002 to 0.014. It leans toward Racing blue
   so the greys belong with the base, at a chroma low enough that they read as grey, not as blue
   metal.
 - **Four grounds** (`page`, `surface`, `muted`, `muted-strong`) and **three reading tiers** plus one
@@ -347,7 +352,7 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 - **Categorical: at most four series** (`series-1..4`). A fifth folds into "Other" or the chart
   becomes small multiples. **The hues and values are [visual foundation](visual-foundation.md),
   section 3.6, and design language 3.1**: blue, sea, magenta, and ink (light) or ice (dark) at the
-  ends of the lightness ladder sit in the gaps between the scheme's hues, never on Lagoon, the Volt accent, the pending gold, the
+  ends of the lightness ladder sit in the gaps between the scheme's hues, never on Racing blue, the Volt accent, the pending gold, the
   three status hues or violet, so a line can never be mistaken for an alarm.
 - Each series clears 3:1 against the plot ground (page, surface or an inset): 3.38 to 13.65:1 light,
   4.85 to 16.34:1 dark. A single-series live chart draws in `trace` with its `trace-area` fill
@@ -358,14 +363,14 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
   `series-4` to 5.5 under protanopia). So **label
   lines directly** and give each series its own dash pattern or marker shape. The legend is never
   the only link.
-- **Sequential (how full, how much): one hue by lightness**, Lagoon's usage step. Darker is more in
+- **Sequential (how full, how much): one hue by lightness**, Racing blue's usage step. Darker is more in
   light; lighter is more in dark.
 - **Progress and amounts of a whole are filled, never outlined** (owner, 2026-11-26): the amount in
   `usage`, the rest in `usage-empty`, and no stroke round the track or the cells. This holds for
   every chart that shows how much of something is done or used; the anatomy and the numbers are
   in 5.6. Line charts are not amounts and keep their own rules.
 - **Grey for context, colour for the series being discussed.**
-- **Thresholds are status, with words.** A capacity meter is Lagoon; when it crosses a threshold the
+- **Thresholds are status, with words.** A capacity meter is Racing blue; when it crosses a threshold the
   admin configured, the _label_ gains a Warning or Critical status label. The bar may take the
   status fill only together with that word.
 - Chart text uses the text tokens, never a series colour.
@@ -375,7 +380,7 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 - Alpha is safe on one known ground and unpredictable over variable ones. The audited washes are
   tokens, not `x/NN` classes: `ok-wash`, `warning-wash`, `critical-wash`, `unknown-wash` and
   `pending-wash` over each of the four grounds, `action-wash` (the accent at 40% light, 16% dark,
-  behind accent words), `selected` (Lagoon at 9% light, 14% dark) for a selected row on `surface`
+  behind accent words), `selected` (Racing blue at 9% light, 14% dark) for a selected row on `surface`
   and the map's plate on `page`, and the area fills and washes (the navigation's thumb is the area
   fill, design language 6.2). Any other combination must be added to the audit before it ships.
 - **State layers** (hover, pressed) use the neutral steps (`muted`, `muted-strong`). Pick tonal step
@@ -385,7 +390,7 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
   surface or a button (10). One glow is allowed (owner, 2026-12-20): a control that is on is lit.
   The chosen item of a group selector glows just past the track's edge (`shadow-selected`); a
   switch that is on, a ticked box and a chosen radio carry a smaller light (`shadow-selected-mark`).
-  In dark the light is a brighter Lagoon than the fill. The light moves with the control: it slides
+  In dark the light is a brighter Racing blue than the fill. The light moves with the control: it slides
   with a selector's fill and fades in and out as a control turns on and off. A control that cannot
   be used has no light.
 
@@ -704,7 +709,7 @@ and the skip link stand.
   values choice, page tabs and quick filters. The chosen item's fill meets the bounding border on
   every side, has no corners of its own, and the track clips it, so at the ends it follows the
   border's rounded corners. The edge is drawn under the fill and the fill covers it, so the chosen
-  item is one solid shape with no grey line over it. In dark the fill is Lagoon 550 with white
+  item is one solid shape with no grey line over it. In dark the fill is Racing blue 550 with white
   words, deep enough that it is not the brightest thing on the page. The focus ring is drawn as on a
   button, 2px outside the item, so the track does not clip; an item at a corner of the track takes
   that corner's rounding, so its hover fill follows the border too. The track keeps its height.
@@ -747,7 +752,7 @@ One anatomy per status, used everywhere:
 **Filled, never outlined** (owner, 2026-11-26). Anything that shows progress or an amount of a
 whole is drawn in two fills and nothing else:
 
-- **The amount is `usage`**, Lagoon.
+- **The amount is `usage`**, Racing blue.
 - **The rest is `usage-empty`**, a graphite: `#c7cfd0` light (OKLCH 0.849 0.009 206), `#404a4c` dark
   (0.401 0.013 211).
 - **No stroke** round the track, the ring or the cells. The amount is read against the rest, so that
@@ -760,7 +765,7 @@ progress, a password-strength line, and a level drawn against a fixed range, suc
 gauge. A level with no whole (a temperature column on a chart) is a filled bar with no track.
 
 - **Always paired with numbers**: "3.1 TiB of 3.6 TiB (86%)", tabular.
-- The bar is Lagoon. Crossing an admin-configured threshold adds a Warning or Critical status label
+- The bar is Racing blue. Crossing an admin-configured threshold adds a Warning or Critical status label
   beside the figure; only then may the amount take the status colour, and never without its word.
   It takes the status **stroke**, not the fill, because it must clear 3:1 on the rest:
   `warning-stroke` 3.07:1 light, 3.86:1 dark; `critical-stroke` 3.70:1 light, 3.17:1 dark. The fills
@@ -801,7 +806,7 @@ gauge. A level with no whole (a temperature column on a chart) is a filled bar w
 ### 5.8 The pending-changes banner
 
 OMV's signature, and the only place the pending gold appears at size. Its colours are
-[visual foundation](visual-foundation.md), section 3.6: gold `#ffcd47`, inked in Lagoon's near-black
+[visual foundation](visual-foundation.md), section 3.6: gold `#ffcd47`, inked in Racing blue's near-black
 (navy until 2026-12-20).
 
 - A full-width band on `pending` with `pending-foreground` text, directly under the top bar, shown
@@ -913,8 +918,8 @@ The rules below are the ones that shape components; where the two differ, that d
 
 1. **Name its job** from the table in 2.1. If none fits, it does not get a hue.
 2. **Give it its place in the scheme** of [design language](design-language.md) 3 and [visual
-   foundation](visual-foundation.md), section 3.6: the Lagoon base, the attention arc opposite it,
-   OK beside it, the areas' arc, or a gap between them. Words on a light fill are Lagoon's
+   foundation](visual-foundation.md), section 3.6: the Racing blue base, the attention arc opposite it,
+   OK beside it, the areas' arc, or a gap between them. Words on a light fill are Racing blue's
    near-black. No violet. A colour with no place in the scheme does not come in.
 3. **Reuse a family.** If a new one is unavoidable, give it the full shape (fill, foreground,
    label, stroke) with light and dark values. Build values in OKLCH so the hue stays put:
@@ -951,12 +956,12 @@ proof that a pair is safe.
 ## 9. Checklist
 
 - [ ] Every chromatic element names one of the five jobs (section 2); the rest is neutral.
-- [ ] Lagoon is the only interaction hue and Volt only says "do this", only as a fill; no lime
+- [ ] Racing blue is the only interaction hue and Volt only says "do this", only as a fill; no lime
       words in light; hover is neutral; one filled accent per region.
 - [ ] It would not pass for the stock OMV 8 interface or for a generated page (design language 2).
 - [ ] The pending gold appears only for pending configuration; nothing else is gold or yellow.
 - [ ] Every colour has its place in the scheme of design language 3; ink on a light fill is
-      Lagoon's near-black; no violet, indigo or purple.
+      Racing blue's near-black; no violet, indigo or purple.
 - [ ] Status hues mean only status; there is no blue "info" severity.
 - [ ] Words use `-label` (or `-foreground` on a solid fill); fills and strokes are not text colours.
 - [ ] Every status has its word or a distinct icon shape; Unknown is a dashed ring; greyscale and
@@ -967,7 +972,7 @@ proof that a pair is safe.
 - [ ] None of the twenty habits of section 10, checked element by element: is it here because this
       screen needs it?
 - [ ] Charts: at most four series, directly labelled, each with its own dash or marker; no status
-      hues, Lagoon, Volt, violet or the pending gold in a series.
+      hues, Racing blue, Volt, violet or the pending gold in a series.
 - [ ] Both themes checked; dark is not an inversion.
 - [ ] Focus ring visible on every control, on every ground, including the top bar.
 - [ ] Keyboard-only pass of the screen; targets at least 24 by 24.

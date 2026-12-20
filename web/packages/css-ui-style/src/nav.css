@@ -3,7 +3,7 @@
  * "plane" and "led"), `NavRailItem` (`area-tile-nav`) and `NavIndex` (`nav-masthead`,
  * `nav-index-item`).
  *
- * Colour: a splash of the palette on every rail drawing (its plane in the Lagoon tint, `nav-plane`);
+ * Colour: a splash of the palette on every rail drawing (its plane in the Racing blue tint, `nav-plane`);
  * the current area's drawing takes its own area's fill instead (areas.css). Each drawing has one LED:
  * unlit (an outline) everywhere, lit in Volt where the reader is, on the current rail item and on
  * the index's masthead. The accent's job there is "you are here", once in the rail and once over the

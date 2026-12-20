@@ -1,8 +1,8 @@
 /* Design tokens for the new openmediavault web UI (unofficial community plugin).
  *
  * This file is the single source of truth for colour, type, space, density, radius, elevation and
- * motion. The look is "Graphite, Lagoon and Volt" (owner, 2026-12-20; docs/design/design-language.md):
- * graphite grounds with light from above, a lagoon interaction hue, a volt lime accent, IBM Plex type,
+ * motion. The look is "Graphite, Racing blue and Volt" (owner, 2026-12-20; docs/design/design-language.md):
+ * graphite grounds with light from above, a racing blue interaction hue, a volt lime accent, IBM Plex type,
  * raised cards with large squircle corners and generous space; Instrument's values as the compact
  * density, both themes first-class and dark first. Why each value is what it
  * is: docs/design/visual-foundation.md, which is normative for everything its section 0 lists, and
@@ -37,32 +37,38 @@
 
 /* ─── Tier 1: primitives ──────────────────────────────────────────────────────────────────────── */
 @theme {
-  /* One colour scheme (foundation 3.6), in OKLCH hue: "Graphite, Lagoon and Volt" (owner, 2026-12-20).
+  /* One colour scheme (foundation 3.6), in OKLCH hue: "Graphite, Racing blue and Volt" (owner, 2026-12-20;
+     the brand moved from a lagoon teal at 205 to a racing blue the same day: the teal read flat
+     beside Volt, and a magenta brand vibrated against it).
      Upstream OMV 8 moved to Material 3 in OMV's own sky blue, blue-metal greys, a cobalt and a yellow:
      the look this interface had. So the scheme moved off it: familiar (cool, technical, one
-     interaction hue on the blue-green side), noticeably different (graphite, not blue metal; lagoon,
-     not sky; an accent no NAS console uses). Every colour below has its place in it, and a new colour
+     interaction hue in the blue), noticeably different (graphite, not blue metal; a saturated racing
+     blue, not the soft sky; an accent no NAS console uses). Every colour below has its place in it, and a new colour
      takes a place in it or does not come in:
-       - the base is Lagoon, about 205: the brand, selection, links, checked controls, the focus ring,
-         the live trace, usage and the map path are this one hue in lightness steps, and the graphite
-         neutrals lean toward it (210) at a third of the old slate's chroma, so the greys read as
-         graphite, not as blue metal;
+       - the base is Racing blue, hue 230 in its light steps and turning to 252 as it darkens: the brand,
+         selection, links, checked controls, the focus ring, the live trace, usage and the map path are
+         this one blue in lightness steps. It sits next to Volt's complement, not on it (violet), so the
+         two harmonise without vibrating. The graphite neutrals lean toward it (230, chroma 0.010), so
+         the greys read as graphite, not as blue metal;
        - the accent, Volt, is a lime at 124 and the lightest, most saturated colour on the screen. It
          says "do this" and nothing else. It is only ever a fill: words and edges on it, and accent
          words in light, are ink, so no accent word reads as OK's green or the pending gold;
        - the colours that ask for attention keep their places on the warm arc: critical 27, warning
          62, pending 87. Their lightness falls with hue, gold lightest, red darkest;
        - OK stays at 151;
-       - the areas take the cool arc either side of Lagoon (170 to 258), never violet;
+       - the areas take the cool arc (170 to 258), never violet;
        - the four chart series take the gaps (178, 258, 345) and the ladder's far end (250), so a series never looks like a
          state or like the accent;
-       - ink on a light fill is Lagoon's own near-black, brand-950, never a new hue.
+       - ink on a light fill is Racing blue's own near-black, brand-950, never a new hue.
      No violet or indigo anywhere: it is the signature of generated design (design language, 2). */
 
-  /* Lagoon, the base: OKLCH hue 205 in eleven lightness steps (0.971 to 0.222), chroma rising to
-     0.125 at 400 and falling either side. It is the brand and the interaction hue: the mark, links,
-     selection and checked controls, the focus ring, the live trace and the health ring. It is never
-     the primary action: that is Volt's, below. */
+  /* Racing blue, the base, after the light blue of a racing livery (#47c7fc, 0.78 0.13 230): twelve
+     lightness steps (0.971 to 0.222). The light steps stay at hue 230; from 400 down the hue turns
+     toward true blue (252 at 950), so a deep step reads blue and not petrol. Chroma peaks at 400. It
+     is the brand and the interaction hue: the mark, links, selection and checked controls, the focus
+     ring, the live trace and the health ring. It is never the primary action: that is Volt's, below.
+     In both themes a chosen item is this hue in two strengths: a muted fill, its words and edge at
+     strength (60-30-10: only Volt is a full-strength fill). */
   --color-brand-50: #ebf8ff; /* 0.971 0.017 230 */
   --color-brand-100: #d4f0fe; /* 0.939 0.035 230 */
   --color-brand-200: #a8e1fe; /* 0.881 0.071 230 */
@@ -92,8 +98,8 @@
   --color-volt-900: #384a00; /* 0.380 0.100 124 */
   --color-volt-950: #222e00; /* 0.280 0.075 124 */
 
-  /* Graphite: the one neutral family. OKLCH hue 210, leaning toward Lagoon, at chroma 0.002 (the
-     lightest) to 0.015, a third of the blue-metal slate it replaces: grey that belongs with the
+  /* Graphite: the one neutral family. OKLCH hue 230, leaning toward Racing blue, at chroma 0.010, a
+     third of the blue-metal slate it replaces: grey that belongs with the
      base, never a blue of its own. Every ground, line and text tier of both themes is one step; the
      numbers that are skipped are steps nothing uses. */
   --color-graphite-50: #f1f9fd; /* 0.978 0.010 230 */
@@ -123,7 +129,7 @@
   --color-status-unknown: #b6bfc7;
 
   /* Pending configuration changes: gold (OKLCH 0.87 0.155 87), warmer and softer than OMV's lemon
-     but as light, so it stays apart from the orange; inked in Lagoon's near-black. The owner's
+     but as light, so it stays apart from the orange; inked in Racing blue's near-black. The owner's
      choice, 2026-11-24. It and Volt are both light and warm-sided: they never share a form (pending
      is a band or a labelled chip, the accent a button with a verb). */
   --color-pending-fill: #ffcd47;
@@ -376,8 +382,8 @@
   --theme-action-stroke: var(--color-volt-800);
   --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 40%, transparent);
 
-  /* Interaction: Lagoon, which says "you can interact with this" (style guide 2.1). Links and
-     Lagoon words; selection (a selected row, the current navigation item and tab, a chosen segment or
+  /* Interaction: Racing blue, which says "you can interact with this" (style guide 2.1). Links and
+     Racing blue words; selection (a selected row, the current navigation item and tab, a chosen segment or
      option); checked controls; the focus ring. A state of a control, never a call to act.
        link                     links in running text, breadcrumbs, plain in-place actions
        selected                 the selected tint, behind a selected row or the current item
@@ -410,7 +416,7 @@
   --theme-trace: var(--color-brand-600);
   --theme-trace-area: color-mix(in srgb, var(--color-brand-600) 32%, transparent);
 
-  /* Pending configuration changes: the gold, inked in Lagoon's near-black. In light, pending words
+  /* Pending configuration changes: the gold, inked in Racing blue's near-black. In light, pending words
      are that ink on the gold wash (a dark gold word would read olive or brown) and the stroke is a deep gold that
      clears 3:1, which also edges the top bar's pill; in dark, the words are a lighter gold. */
   --theme-pending: var(--color-pending-fill);
@@ -462,12 +468,12 @@
      area's hue and no other. Identity, never a state, a control or a call to act, and never the only
      sign of anything.
      One family on the app's own arc (owner, 2026-12-17: the hues must fit the theme; 2026-12-20:
-     no violet): the cool greens and blues either side of Lagoon, at one lightness and nearly one
+     no violet): the cool greens and blues either side of Racing blue, at one lightness and nearly one
      chroma (light 0.48 / 0.075 to 0.085, dark 0.80 / 0.08), clear of every status hue and of the
-     accent: storage jade 170, services sea 188, the brand's Lagoon 205 (the dashboard and
+     accent: storage jade 170, services sea 188, the brand's Racing blue 230 (the dashboard and
      diagnostics), network azure 232, users and account denim 258, system graphite. The page's title
      takes a deep ink of its area (light 0.36, dark 0.90, at about two thirds of its chroma), the way
-     the scheme's words are Lagoon's near-black, so the title and its icon belong to one hue. Each ink clears 4.5:1 on the page,
+     the scheme's words are Racing blue's near-black, so the title and its icon belong to one hue. Each ink clears 4.5:1 on the page,
      a card and its own wash, so a word may take it.
        area-<name>        the ink: an icon's outline, the current group's and page's words
        area-<name>-title  the page's title
@@ -584,7 +590,7 @@
   --theme-action-stroke: var(--color-volt-300);
   --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 16%, transparent);
 
-  /* In dark, Lagoon's 400 step is the checked mark, with the near-black on it. */
+  /* In dark, Racing blue's 400 step is the checked mark, with the near-black on it. */
   --theme-link: var(--color-brand-300);
   --theme-selected: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-selected-label: var(--color-brand-300);
@@ -672,7 +678,7 @@
   --theme-shadow-floating:
     inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07),
     0 24px 60px rgb(0 0 0 / 0.55);
-  /* In dark the fill's own step barely shows on the night ground, so the light is a brighter Lagoon. */
+  /* In dark the fill's own step barely shows on the night ground, so the light is a brighter Racing blue. */
   --theme-shadow-selected: 0 0 8px 1px color-mix(in srgb, var(--color-brand-400) 55%, transparent);
   --theme-shadow-selected-mark: 0 0 9px 1px color-mix(in srgb, var(--color-brand-400) 55%, transparent);
   --theme-scrim: rgb(0 0 0 / 0.62);

@@ -141,7 +141,7 @@ const SCHEME_SPOKES: readonly {
   label: string;
   anchor: boolean;
 }[] = [
-  { hue: 205, label: "Lagoon 205", anchor: true },
+  { hue: 230, label: "Racing blue 230", anchor: true },
   { hue: 124, label: "Volt 124", anchor: true },
   { hue: 62, label: "warning 62", anchor: true },
   { hue: 27, label: "critical 27", anchor: true },
@@ -160,7 +160,7 @@ const WHEEL_FAMILIES: readonly {
   fill: string;
   bg: string;
 }[] = [
-  { id: "brand", name: "Lagoon", fill: "fill-brand", bg: "bg-brand" },
+  { id: "brand", name: "Racing blue", fill: "fill-brand", bg: "bg-brand" },
   { id: "action", name: "Volt", fill: "fill-action", bg: "bg-action" },
   { id: "ok", name: "OK", fill: "fill-ok", bg: "bg-ok" },
   { id: "warning", name: "Warning", fill: "fill-warning", bg: "bg-warning" },

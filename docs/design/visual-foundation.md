@@ -21,7 +21,7 @@ document wins.
 
 **The palette, the type, the icons and the navigation changed on 2026-12-20.** Upstream OMV 8 moved
 to Material 3 in OMV's sky blue, blue-metal greys, Inter and Roboto Mono and a folding sidebar, the
-look this interface had, so the owner asked for a language of its own: "Graphite, Lagoon and Volt"
+look this interface had, so the owner asked for a language of its own: "Graphite, Racing blue and Volt"
 ([design-language.md](design-language.md)). It wins over this document on those four. The sections
 below were updated to agree with it; the passages that record the Sky scheme of 2026-11-24 and the
 Cobalt accent of 2026-11-25 are kept as history and say so. "Sky" stays the name of the chosen
@@ -110,7 +110,7 @@ them: to show what is in front, what is live and what changed.
 6. **Honest liveness.** Only what is sampled moves; a chart says how long it has been sampling
    (OMV keeps no history as numbers, journal A7). "No data yet" is never drawn as calm.
 7. **Status colour is a claim.** Status hues mean only the state of a monitored thing, always with
-   a word or shape. The brand hue, Lagoon, is for identity and interaction and never for state.
+   a word or shape. The brand hue, Racing blue, is for identity and interaction and never for state.
 8. **One interface for beginners and experts.** The same screens, layered: plain first view,
    explanations on demand, technical detail one disclosure away, and fast keyboard paths for those
    who want them (section 13).
@@ -121,7 +121,7 @@ them: to show what is in front, what is live and what changed.
 
 Dark is the first theme. The grounds step up in lightness in the graphite family (design language
 3): OKLCH hue about 210 with chroma 0.002 to 0.014 (the audit's `neutrals`: median hue 211, no step
-off-hue), leaning toward Lagoon at about a third of the old slate's chroma, so the greys read as
+off-hue), leaning toward Racing blue at about a third of the old slate's chroma, so the greys read as
 graphite and not as the blue metal of upstream OMV 8. Every ground, line and text tier is one step of
 the `--color-graphite-*` ramp. Light is re-derived, not inverted: a graphite page and white cards.
 
@@ -151,8 +151,9 @@ own graphite step, `usage-empty`, filled with no outline (style guide 5.6). From
 
 ### 3.2 How the brand is expressed
 
-The brand is Lagoon, OKLCH hue 205 (design language 3.3; 2026-12-20). Its 400 step sits at the
-lightness of OMV's sky blue `#5dacdf`, 34 degrees round toward green: familiar, and not upstream's.
+The brand is Racing blue, OKLCH hue 230, turning toward true blue in its deep steps (design language
+3.3; 2026-12-20). Its 400 step sits at the lightness of OMV's sky blue `#5dacdf`, at a third more
+chroma: familiar, and not upstream's.
 It does (tokens in brackets):
 
 - **As the mark** (`brand`): the product mark (two drive caddies on a dark graphite tile) and the
@@ -160,14 +161,14 @@ It does (tokens in brackets):
   (style guide 10).
 - **As the focus ring** (`focus-ring`): brand-600 in light, brand-300 in dark.
 - **As the trace of live data** (`trace`, `trace-area`). Single-series live charts (processor,
-  memory, network, temperature) draw in Lagoon: they are "how much", which the old guide already
+  memory, network, temperature) draw in Racing blue: they are "how much", which the old guide already
   gave to the usage ramp.
-- **As the path** (`art-path`). On maps, the lineage you are tracing lights in Lagoon.
-- **As interaction and selection**: in light, links and Lagoon words are brand-700 (6.16 to 7.20:1 on
+- **As the path** (`art-path`). On maps, the lineage you are tracing lights in Racing blue.
+- **As interaction and selection**: in light, links and Racing blue words are brand-700 (6.16 to 7.20:1 on
   the four grounds) and checked controls brand-600 (4.36 to 5.09:1), with white on the mark (5.09:1);
-  in dark, links are brand-300 (8.15 to 10.48:1) and the checked mark is brand-400 with Lagoon's
-  near-black on it (7.06:1). The `selected` tint is Lagoon at 9% (light) and 14% (dark). The
-  primary action is not Lagoon's: it is the accent, Volt (3.6; design language 3.2).
+  in dark, links are brand-300 (8.15 to 10.48:1) and the checked mark is brand-400 with Racing blue's
+  near-black on it (7.06:1). The `selected` tint is Racing blue at 9% (light) and 14% (dark). The
+  primary action is not Racing blue's: it is the accent, Volt (3.6; design language 3.2).
 
 From 2026-11-24 to 2026-12-20 the brand was OMV's own sky blue `#5dacdf` (the Sky scheme, 3.6).
 Upstream OMV 8's Material 3 theme uses the same blue, so it went.
@@ -224,7 +225,7 @@ themes** (164 before the new grounds, 430 before the scheme of 3.6, 624 on 2026-
 grows as families and grounds are added). Highlights:
 
 - Status labels on their own wash over any ground: 5.11 to 6.78:1 light, 6.02 to 9.01:1 dark; the
-  pending words, Lagoon's near-black in light and gold in dark, 14.60 to 16.08:1 and 8.82 to 9.79:1.
+  pending words, Racing blue's near-black in light and gold in dark, 14.60 to 16.08:1 and 8.82 to 9.79:1.
 - The trace over the top of its own area fill: 3.06 to 3.22:1 light, 4.23 to 4.55:1 dark.
 - Secondary text on any wash over any ground: at least 5.07:1 (dark, on the pending wash over
   `muted-strong`).
@@ -241,7 +242,7 @@ grows as families and grounds are added). Highlights:
   5.6 under protanopia; in dark `series-2` and `series-4` fall to 5.5 under protanopia, the trace
   beside `series-1` and `series-2` to 7.8 or more, and `series-2` against OK to 4.4 under
   tritanopia. `series-4` sits at the end of the lightness ladder (ink in light, ice in dark) so the
-  trace, Lagoon at mid lightness, never meets it. A chart that shows them together labels each line directly
+  trace, Racing blue at mid lightness, never meets it. A chart that shows them together labels each line directly
   and gives each its own dash, as style guide 3.9 already asks; colour is never the only link.
 - The accent against OK and against pending needs its form (design language 3.2): the fills are
   10.8 and 12.2 apart under normal vision, and 2.7 for the accent and the gold under deuteranopia.
@@ -249,7 +250,7 @@ grows as families and grounds are added). Highlights:
 ### 3.6 One colour scheme
 
 Every colour takes a place in one scheme, and `design/tokens.css` states it at the top of its
-primitives (the owner's rule of 2026-11-24). Since 2026-12-20 the scheme is **Graphite, Lagoon and
+primitives (the owner's rule of 2026-11-24). Since 2026-12-20 the scheme is **Graphite, Racing blue and
 Volt** ([design language](design-language.md) 3): familiar to an OMV owner, noticeably apart from
 upstream OMV 8, and with no violet anywhere.
 
@@ -257,23 +258,23 @@ upstream OMV 8, and with no violet anywhere.
 
 | Place                 | Hue                | Who sits there                                                                                                                                        |
 | --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The base              | 205                | Lagoon: brand, links, selection, checked controls, the focus ring, the live trace, usage and the map path. The graphite neutrals lean toward it (210) |
+| The base              | 230                | Racing blue: brand, links, selection, checked controls, the focus ring, the live trace, usage and the map path. The graphite neutrals lean toward it (230) |
 | The accent            | 124                | Volt `#c3f344`: "do this", the one action expected here, only as a fill with ink on it (design language 3.2)                                          |
 | The attention arc     | 27, 62 and 87      | Critical `#d01d21` (about the complement), warning, OMV's orange `#f78f00`, and pending gold `#ffcd47`                                                |
 | Calm, beside the base | 151                | OK `#74e791`                                                                                                                                          |
-| The areas             | 170 to 258         | Storage jade 170, services sea 188, the brand's Lagoon 205, network azure 232, users denim 258; system graphite                                       |
+| The areas             | 170 to 258         | Storage jade 170, services sea 188, the brand's Racing blue 230, network azure 232, users denim 258; system graphite                                       |
 | The gaps between      | 178, 258, 345, 250 | The four chart series: sea, blue, magenta, and ink / ice (250) at the ends of the ladder                                                              |
-| Ink on a light fill   | 205                | Lagoon's near-black, brand-950 `#012023`                                                                                                              |
+| Ink on a light fill   | 252                | Racing blue's near-black, brand-950 `#001b39`                                                                                                              |
 
-- **Attention is opposite the brand.** Lagoon's complement is about 25, so the three colours that
+- **Attention is opposite the brand.** Racing blue's complement is about 25, so the three colours that
   ask for attention sit on the warm arc across from it, where the eye goes on a graphite screen.
   Their lightness falls with hue (gold 0.87, orange 0.75, red 0.55), which keeps them apart under
   colour-vision deficiency. They did not change on 2026-12-20.
-- **Calm is beside it.** OK sits on the cool side between Lagoon and Volt.
+- **Calm is beside it.** OK sits on the cool side between Racing blue and Volt.
 - **The accent is louder by lightness and chroma**, the lightest and most saturated colour on a
   healthy screen, and is kept apart from OK and the gold by form, since it sits near both.
 - **Series live in the gaps**, never on a signal hue, an area hue or violet.
-- **One ink.** Words on a light fill are Lagoon's near-black: the Volt button (13.17:1), pending
+- **One ink.** Words on a light fill are Racing blue's near-black: the Volt button (13.17:1), pending
   (11.42:1), "Saved" on the OK fill (11.02:1), the dark destructive button (5.93:1), the dark
   checked mark. White on the dark fills.
 - **Labels hold one weight and never go muddy.** In light, the status words clear 5.11 to 5.88:1 at
@@ -288,7 +289,7 @@ upstream OMV 8, and with no violet anywhere.
   custom icon set (rethink 5.2), under an outline in `currentColor`.
 
 **For a colour added later**: name its job (style guide 2.1), give it a place in this scheme (the
-base, the attention arc, OK beside the base, the areas' arc or a gap), ink it in Lagoon's near-black
+base, the attention arc, OK beside the base, the areas' arc or a gap), ink it in Racing blue's near-black
 if words sit on it, and measure it with the audit before it ships. A colour that has no place in the
 scheme does not come in.
 
@@ -434,7 +435,7 @@ to take here**. Sky keeps "you can interact with this".
   link, a small checked mark or a tint. **Open for the owner**: moving the light theme's
   `selected-mark` and `focus-ring` to brand-700 would part them by lightness (12.8 / 12.8 / 9.8
   against the Cobalt fill) and darken every checked control in light. (Closed on 2026-12-20: Volt
-  and Lagoon stand apart in every view, design language 3.2.)
+  and Racing blue stand apart in every view, design language 3.2.)
 - Against the nearest chart series (violet, 292): 14.4 / 11.5 / 13.7 / 14.6 light, 20.9 / 18.9 /
   14.7 / 16.3 dark.
 
@@ -590,7 +591,7 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
 | **Disclosure**           | That more is there, and its size                                                                                      | The height Base UI measures into `--collapsible-panel-height`, on the soft spring (works where `interpolate-size` does not yet); the chevron turns on the settle spring                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Opens at once                                                                               |
 | **Trace**                | What depends on this                                                                                                  | Pointing at or focusing a map node in the band lights its whole lineage and the rest recedes: lower opacity and less colour, captions in the secondary ink, never under 3:1 for text. On the System map's rows the trace takes the form of the row in focus, where nothing recedes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same, no transition                                                                         |
 | **Map draw**             | That lines are connections                                                                                            | Lines draw along their length on entrance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Drawn                                                                                       |
-| **Arrival**              | Where to look after a jump                                                                                            | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus ring's Lagoon appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The ring is shown still for a second, then removed without a fade                           |
+| **Arrival**              | Where to look after a jump                                                                                            | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus ring's Racing blue appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The ring is shown still for a second, then removed without a fade                           |
 | **Skeleton**             | That this is loading, with its final shape                                                                            | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same                                                                                        |
 | **Disk failing preview** | What a layout survives                                                                                                | One disk greys and is crossed through; lost blocks go dashed red only where data is lost                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Same, no transition                                                                         |
 | **Copy direction**       | Which way files go                                                                                                    | A dash travels from source to destination twice on arrival, not in a loop (the job is not running)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Static arrow                                                                                |
@@ -631,7 +632,7 @@ words.
 - **Sparkline**: one series, brand trace with its area fill, fixed scale for percentages, a rounded
   "nice" maximum for throughput, a text alternative with now and peak.
 - **Capacity meter**: filled, never outlined: the amount in `usage`, the rest in `usage-empty`
-  (style guide 5.6). Lagoon until an administrator's threshold; then the warning stroke _with_ a status
+  (style guide 5.6). Racing blue until an administrator's threshold; then the warning stroke _with_ a status
   label ("Almost full"). Instrument segments it (24 or 40 cells) so the amount can be counted; numbers
   always beside it. Every other picture of progress or of an amount of a whole is drawn the same way.
 - **Ring**: for a few capacities side by side (Sky) and for roll-ups (the health ring: one segment
@@ -766,7 +767,7 @@ of them stale.
 
 **For a new owner (affordance)**
 
-- **Clickable looks clickable at rest**: filled or outlined buttons, underlined links in Lagoon, cards
+- **Clickable looks clickable at rest**: filled or outlined buttons, underlined links in Racing blue, cards
   that act have a resting depth and a hover state; the words say where each goes, with no arrow or
   chevron (style guide 10); nothing depends on hover to be found.
 - **Every action says what it does**: "Run a quick health check", "Save sharing", "Apply 1 change",
@@ -863,7 +864,7 @@ tables and readouts as the compact density.**
 - **No sky-blue top bar** (section 3.2). **Pending changes** stay in a band under the top bar
   (section 10). **Live samples** are kept for the session, in memory only (section 8, journal).
 - **2026-12-20**: the palette, the type, the icons and the navigation of this mix were replaced by
-  the design language (Graphite, Lagoon and Volt; IBM Plex; the rail + index). Sky's layout, cards
+  the design language (Graphite, Racing blue and Volt; IBM Plex; the rail + index). Sky's layout, cards
   and headline, Atlas's map and Instrument's density stand.
 
 Why: the people this is for are home and small-office owners who mostly open it to check that all
@@ -917,7 +918,7 @@ section is kept as the record of what the directions were.
 
 1. **Direction**: the recommended mix (section 14.4).
 2. **The identity bar** goes; the sky blue stays as the brand accent (section 3.2). (Replaced on
-   2026-12-20: the brand is Lagoon, design language 3.3.)
+   2026-12-20: the brand is Racing blue, design language 3.3.)
 3. **Live samples** are kept for the session, in this tab's memory only, at most the last 10
    minutes, cleared by signing out or closing the tab; the reads never keep the session alive
    (journal, "The new look: the owner's four choices").

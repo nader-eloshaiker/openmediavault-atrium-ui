@@ -6,11 +6,11 @@ description: Standards for engineering the design system - the token architectur
 # Design system engineering standards
 
 How the token package and the shared component library are built. The
-[design language](../../../docs/design/design-language.md) ("Graphite, Lagoon and Volt", 2026-12-20)
+[design language](../../../docs/design/design-language.md) ("Graphite, Racing blue and Volt", 2026-12-20)
 governs the palette, the type, the icons and the navigation, and wins over the other two documents
 where they disagree about those. The
 [visual foundation](../../../docs/design/visual-foundation.md) governs what surfaces look like and
-why (Lagoon as the base, Instrument's values as the compact density, Atlas's map as the diagram
+why (Racing blue as the base, Instrument's values as the compact density, Atlas's map as the diagram
 language), and is normative over the [style guide](../../../docs/design/style-guide.md) for
 everything its section 0 lists; the `uiux-design` skill governs how screens are designed; **this
 skill governs the system that produces them.** Colour choices go through the `colour-theory` skill.
@@ -33,7 +33,7 @@ the default kit look. Check every change against both lists before reporting it 
 The single source of truth is [`design/tokens.css`](../../../design/tokens.css). Nothing else
 declares a colour, size or duration.
 
-1. **Primitives**: the static scales in `@theme` (`--color-brand-*` (Lagoon), `--color-volt-*`,
+1. **Primitives**: the static scales in `@theme` (`--color-brand-*` (Racing blue), `--color-volt-*`,
    `--color-graphite-*`, `--color-status-*`, `--color-pending-fill`, `--color-pending-ink`).
    Theme-invariant.
 2. **Semantic roles**: `--theme-*` on `:root`, redefined under `.dark`. This is the layer that makes
@@ -55,16 +55,16 @@ Rules:
   a card), `muted-strong` (hover on a control, chips, tracks). **Text** is `foreground`,
   `muted-foreground`, `tertiary-foreground` (captions, still 4.5:1) and `subtle-foreground`
   (placeholder and disabled only).
-- **There is no identity bar.** Lagoon is the brand and the interaction hue: `brand` (the
+- **There is no identity bar.** Racing blue is the brand and the interaction hue: `brand` (the
   mark, the health ring), `trace` and `trace-area` (live data), `art-path` (the traced lineage),
   `link`, `selected`, `selected-label`, `selected-mark` (checked controls, the current tab's
-  underline) and the focus ring. Nothing is painted Lagoon as a surface; controls on the top bar
+  underline) and the focus ring. Nothing is painted Racing blue as a surface; controls on the top bar
   use the button's `plain` variant (`quiet` is its deprecated alias).
 - **The accent is Volt, the `action` family** (design language 3): `action`, `action-hover`,
   `action-foreground`, `action-label`, `action-stroke`, `action-wash`; shadcn's `primary` maps to
   it. It says "do this" only: `Button` `primary` (edged in `action-stroke`), `primaryOutline` for a
   next step that is not the region's one filled primary, the first-steps `ProgressRing`. Never a
-  link, selection, a checked control or the focus ring: those are Lagoon's roles above. The fill is
+  link, selection, a checked control or the focus ring: those are Racing blue's roles above. The fill is
   the same in both themes with ink on it; in light, accent words are `action-label` (ink) and the
   edge is `action-stroke`, never a lime word.
 - **Icons** (design language 5): lucide for small interface glyphs only (chevrons, copy, close);
@@ -220,7 +220,7 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
 ## 7. Charts and data display
 
 - Chart colours come from the `series-1..4` tokens, `trace` and `trace-area` for a single live
-  series, and the usage ramp, never hex in a chart config. No status hue, the Volt accent, Lagoon,
+  series, and the usage ramp, never hex in a chart config. No status hue, the Volt accent, Racing blue,
   violet or pending gold in a categorical series (style guide 3.9); a chart showing the trace beside
   a series labels each line directly and gives it its own dash.
 - Numeric display uses tabular numerals; callers format values and units.

@@ -72,7 +72,7 @@ function isGroup(node: React.ReactNode) {
 /**
  * A choice with consequences (rethink 3.6): format, how disks are combined, which disk, an access
  * preset. Not a row of same-shaped tiles: the options read down as a list, one per row with its
- * control at the start, rows apart by a hairline, the chosen one on the selection ground (Lagoon, never
+ * control at the start, rows apart by a hairline, the chosen one on the selection ground (Racing blue, never
  * the accent). On Base UI's RadioGroup (`type="radio"`, the default: one tab stop, arrows move and
  * choose) or CheckboxGroup (`type="checkbox"`). An unavailable card stays in the list, readable, with
  * its reason in place of its line.

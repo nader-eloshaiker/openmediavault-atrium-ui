@@ -305,7 +305,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* The surfaces nobody drew: text selection and the caret, in Lagoon (a control's state, never the
+  /* The surfaces nobody drew: text selection and the caret, in Racing blue (a control's state, never the
      accent). */
   ::selection {
     background-color: var(--theme-selection);

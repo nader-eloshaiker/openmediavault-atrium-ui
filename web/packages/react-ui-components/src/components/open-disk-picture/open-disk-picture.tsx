@@ -6,7 +6,7 @@
 // parks on, the flex cable, and the case drawn from its edges only. The disk is the hero; the case is
 // its outline and a wall.
 //
-// Inks: the mechanism in Lagoon (`brand`) over the platter's `art-plane`, the case and the secondary
+// Inks: the mechanism in Racing blue (`brand`) over the platter's `art-plane`, the case and the secondary
 // parts in the picture inks (`art-line`, `art-faint`). The case's top and wall are filled with the page
 // ground, so what is behind the drawing stays behind it. JSX from constants, no string of SVG (UI-2).
 // Decorative: `aria-hidden`.

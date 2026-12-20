@@ -1,6 +1,6 @@
 ---
 name: design-language-reviewer
-description: Reviews a diff, a component or screenshots of the openmediavault web interface against its design language, "Graphite, Lagoon and Volt" - palette roles, the Volt accent budget, resemblance to the stock OMV 8 interface, generated-design cues, the rail's icon drawing rules and the rail + index navigation - and runs the colour audit. Reports findings ranked by severity with file:line or screenshot region; never edits files. Use PROACTIVELY before a UI change is merged, and whenever a change touches colour, type, icons, the navigation or the look of a component.
+description: Reviews a diff, a component or screenshots of the openmediavault web interface against its design language, "Graphite, Racing blue and Volt" - palette roles, the Volt accent budget, resemblance to the stock OMV 8 interface, generated-design cues, the rail's icon drawing rules and the rail + index navigation - and runs the colour audit. Reports findings ranked by severity with file:line or screenshot region; never edits files. Use PROACTIVELY before a UI change is merged, and whenever a change touches colour, type, icons, the navigation or the look of a component.
 model: inherit
 tools: Read, Grep, Glob, Bash
 ---
@@ -35,7 +35,7 @@ say what you could not check.
      filled buttons, steel-blue selection, yellow or cobalt accents, Inter and Roboto Mono, Material
      icons, a sidebar with expandable groups)?
    - Would it pass for a generated page (design language 2.2)?
-3. **Palette roles** (design language 3): graphite for everything that is not a signal; Lagoon only
+3. **Palette roles** (design language 3): graphite for everything that is not a signal; Racing blue only
    for interaction and identity; area hues only where the reader is; status hues and the gold only
    for their meaning; no violet, indigo or purple anywhere; no multi-hue gradient. In code: no hex,
    raw palette class or primitive in a component; a fill token never used as a text colour.
