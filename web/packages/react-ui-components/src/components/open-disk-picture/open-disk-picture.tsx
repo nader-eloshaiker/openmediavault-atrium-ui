@@ -6,19 +6,29 @@
 // parks on, the flex cable, and the case drawn from its edges only. The disk is the hero; the case is
 // its outline and a wall.
 //
-// Inks: the mechanism in Racing blue (`brand`) over the platter's `art-plane`, the case and the secondary
-// parts in the picture inks (`art-line`, `art-faint`). The case's top and wall are filled with the page
-// ground, so what is behind the drawing stays behind it. JSX from constants, no string of SVG (UI-2).
-// Decorative: `aria-hidden`.
+// Inks: the mechanism in Racing blue (`brand`) over the mirror of the platter (`art-platter`), the case
+// and its parts in brushed metal (`art-metal`, the wall a shade darker, `art-metal-shade`; owner,
+// 2026-12-20: white on white read washed out), the secondary lines in the picture inks (`art-line`,
+// `art-faint`). All opaque, so what is behind the drawing stays behind it. JSX from constants, no
+// string of SVG (UI-2). Decorative: `aria-hidden`.
 //
 // On arrival the head arm swings in once from its park position on the ramp to its track (an event
 // plays once, foundation 7.2). The motion is css-ui-style's `src/open-disk.css`, keyed on `data-slot`
 // and `data-part`; the park angle is geometry, set through React's `style` (the CSSOM, never markup,
 // UI-1). Under reduced motion the arm is on its track from the start.
+//
+// The sign-in scene (owner, 2026-12-20: "some kind of modern gradient … NAS themed and playful"): the
+// light on the platter is a sheen, two broad lobes round the spindle that run from Racing blue into
+// Volt, as light lies on a spinning disk; with `field` it carries on across the page under the tracks,
+// fading outwards. The hub turns, with Debian's swirl on it, and with `field` the disk's lid lies under
+// it, in metal with a paper label (`surface`, words in `foreground`) carrying
+// openmediavault's mark (open-disk-marks.ts), solid enough to read beside the disk. The spin is the disk's state, so it loops; it
+// stops under reduced motion.
 import * as React from "react";
 import { cn } from "../../utils";
 import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
 import { reducedMotionAt } from "../motion/reduced-motion";
+import { DEBIAN_SWIRL, OMV_MARK } from "./open-disk-marks";
 import {
   ARM_LENGTH,
   ARM_PARK_DEG,
@@ -102,6 +112,47 @@ function seekAngle(seek: number): number {
 }
 
 /**
+ * The sheen: a ring round the spindle cut into narrow sectors, each lit by where it faces. Light on a
+ * spinning platter lies in two lobes opposite each other, the Racing blue one the brighter. With
+ * `volt`, the far lobe is a narrow Volt highlight instead, as on the platter itself; on the page it
+ * stays blue, because a faint lime over a dark ground turns olive. Never a blend of the two (that
+ * passes through teal). `weight` is how lit a sector is, 0 to 1.
+ */
+const SHEEN_FACING = -38;
+const SHEEN_STEPS = 240;
+function sheen(inner: number, outer: number, volt: boolean) {
+  const rad = Math.PI / 180;
+  const at = (r: number, deg: number) =>
+    `${(r * Math.cos(deg * rad)).toFixed(2)} ${(r * Math.sin(deg * rad)).toFixed(2)}`;
+  return Array.from({ length: SHEEN_STEPS }, (_, i) => {
+    const from = (i * 360) / SHEEN_STEPS;
+    const to = ((i + 1) * 360) / SHEEN_STEPS;
+    const facing = ((from + to) / 2 - SHEEN_FACING) * rad;
+    const lobe = (1 + Math.cos(2 * facing)) / 2;
+    const far = Math.cos(facing) < 0;
+    const o = String(outer);
+    const n = String(inner);
+    return {
+      key: i,
+      d: `M${at(inner, from)} L${at(outer, from)} A${o} ${o} 0 0 1 ${at(outer, to)} L${at(inner, to)} A${n} ${n} 0 0 0 ${at(inner, from)} Z`,
+      volt: volt && far,
+      weight:
+        volt && far
+          ? lobe ** 12 * 0.85
+          : lobe ** 2.6 * (far ? 0.55 : 1) * (volt ? 0.5 : 1),
+    };
+  });
+}
+
+/** The sheen's colour and strength for one sector, through the CSSOM (React's `style`, UI-1). */
+function sheenStyle(volt: boolean, weight: number): React.CSSProperties {
+  return {
+    fill: volt ? "var(--theme-action)" : "var(--theme-brand)",
+    fillOpacity: weight.toFixed(3),
+  };
+}
+
+/**
  * The disk's tracks carried out past its case across the page, on the platter's own plane (owner,
  * 2026-12-20: the sign-in page "looks very barren, it needs some kind of background"). Each ring a
  * little wider apart than the last; every fifth in the brand's line, the rest faint, fading outwards.
@@ -111,6 +162,26 @@ const FIELD = Array.from({ length: 30 }, (_, k) => ({
   brand: k % 5 === 4,
   opacity: Math.max(0.15, 0.9 - k * 0.028),
 }));
+
+const PLATTER_SHEEN = sheen(15, PLATTER.r, true);
+const FIELD_SHEEN_REACH = (FIELD.at(-1)?.r ?? PLATTER.r) * 0.8;
+const FIELD_SHEEN = sheen(PLATTER.r, FIELD_SHEEN_REACH, false);
+
+/** The swirl on the hub, centred on the spindle, 13 units tall. */
+const SWIRL_SCALE = 13 / DEBIAN_SWIRL.height;
+const SWIRL_PLACE = `translate(${(-(DEBIAN_SWIRL.width * SWIRL_SCALE) / 2).toFixed(2)} -6.5) scale(${SWIRL_SCALE.toFixed(4)})`;
+
+/** The lid, set down under the disk to its left, and its label: the mark, the name and a barcode. */
+const LID_PLACE = "translate(-58 -12) rotate(-6)";
+const LABEL = { x: 5, y: 14, width: 48, height: 30 } as const;
+const MARK_SCALE = 0.3;
+const BARCODE = [
+  1, 0.5, 0.5, 1.5, 0.5, 1, 0.5, 0.5, 1.5, 1, 0.5, 0.5, 1, 1.5, 0.5, 1,
+].reduce<{ x: number; w: number }[]>((bars, w, i) => {
+  const last = bars.at(-1);
+  const x = last ? last.x + last.w + (i % 3 === 0 ? 1 : 0.7) : 0;
+  return [...bars, { x, w }];
+}, []);
 
 type OpenDiskPictureProps = Omit<React.ComponentProps<"svg">, "children"> & {
   /** The disk's tracks continued across what is behind the picture, as a backdrop. */
@@ -131,6 +202,8 @@ function OpenDiskPicture({
 }: OpenDiskPictureProps) {
   const { width, height, wallEdges } = LAYOUT;
   const seekRef = React.useRef<SVGGElement>(null);
+  // The mask's ids: unique on the page, and plain enough for `url(#…)`.
+  const uid = `open-disk-${React.useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const angleRef = React.useRef(0);
 
   // A seek is an event: the head moves on the settle curve from where it is to its new track. Under
@@ -175,6 +248,51 @@ function OpenDiskPicture({
     >
       {field ? (
         <g data-part="field" transform={PLAN}>
+          <defs>
+            <radialGradient
+              id={`${uid}-fade`}
+              gradientUnits="userSpaceOnUse"
+              cx={0}
+              cy={0}
+              r={FIELD_SHEEN_REACH}
+            >
+              <stop
+                offset={0.05}
+                className="[stop-color:#fff]"
+                stopOpacity={1}
+              />
+              <stop
+                offset={0.35}
+                className="[stop-color:#fff]"
+                stopOpacity={0.45}
+              />
+              <stop offset={1} className="[stop-color:#fff]" stopOpacity={0} />
+            </radialGradient>
+            <mask
+              id={`${uid}-reach`}
+              maskUnits="userSpaceOnUse"
+              x={-FIELD_SHEEN_REACH}
+              y={-FIELD_SHEEN_REACH}
+              width={FIELD_SHEEN_REACH * 2}
+              height={FIELD_SHEEN_REACH * 2}
+            >
+              <circle r={FIELD_SHEEN_REACH} fill={`url(#${uid}-fade)`} />
+            </mask>
+          </defs>
+          <g
+            data-part="field-sheen"
+            transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}
+            mask={`url(#${uid}-reach)`}
+            className="opacity-30 dark:opacity-40"
+          >
+            {FIELD_SHEEN.map((part) => (
+              <path
+                key={part.key}
+                d={part.d}
+                style={sheenStyle(part.volt, part.weight)}
+              />
+            ))}
+          </g>
           {FIELD.map((ring) => (
             <circle
               key={ring.r}
@@ -188,6 +306,99 @@ function OpenDiskPicture({
           ))}
         </g>
       ) : null}
+      {field ? (
+        <g data-part="lid" transform={PLAN} className="max-lg:hidden">
+          <g transform={LID_PLACE}>
+            <rect
+              width={DISK_CASE.w}
+              height={DISK_CASE.l}
+              rx={DISK_CASE.r}
+              className="fill-art-metal stroke-art-line"
+            />
+            <rect
+              x={2.5}
+              y={2.5}
+              width={DISK_CASE.w - 5}
+              height={DISK_CASE.l - 5}
+              rx={DISK_CASE.r - 2.5}
+              strokeWidth={1}
+              className="stroke-art-line"
+            />
+            {CASE_SCREWS.map(([x, y]) => (
+              <circle
+                key={`${String(x)} ${String(y)}`}
+                cx={x}
+                cy={y}
+                r={1.6}
+                strokeWidth={1}
+                className="stroke-art-line"
+              />
+            ))}
+            <g
+              data-part="label"
+              transform={`translate(${String(LABEL.x)} ${String(LABEL.y)})`}
+            >
+              <rect
+                width={LABEL.width}
+                height={LABEL.height}
+                rx={1.5}
+                strokeWidth={1}
+                className="fill-surface stroke-art-line"
+              />
+              <g
+                data-part="omv-mark"
+                transform={`translate(4 4) scale(${String(MARK_SCALE)})`}
+              >
+                <rect
+                  width={OMV_MARK.frame.width}
+                  height={OMV_MARK.frame.height}
+                  rx={OMV_MARK.frame.r}
+                  strokeWidth={1.25}
+                  className="stroke-brand"
+                />
+                {OMV_MARK.bays.map((bay) => (
+                  <g key={bay.y}>
+                    <rect
+                      x={bay.x}
+                      y={bay.y}
+                      width={bay.width}
+                      height={bay.height}
+                      rx={bay.r}
+                      className="fill-brand"
+                    />
+                    <circle
+                      cx={bay.lamp.cx}
+                      cy={bay.lamp.cy}
+                      r={bay.lamp.r}
+                      className="fill-surface"
+                    />
+                  </g>
+                ))}
+              </g>
+              <g data-part="barcode" transform="translate(21 5)">
+                {BARCODE.map((bar) => (
+                  <rect
+                    key={bar.x}
+                    x={bar.x}
+                    width={bar.w}
+                    height={10}
+                    className="fill-foreground"
+                  />
+                ))}
+              </g>
+              <text
+                x={4}
+                y={25}
+                fontSize={5.2}
+                fontWeight={600}
+                className="fill-foreground"
+              >
+                openmediavault
+              </text>
+            </g>
+          </g>
+        </g>
+      ) : null}
       {/* The wall: the case's outline again, lower, and the two lines where its sides turn away. */}
       <g transform={`translate(0 ${String(WALL_DEPTH)})`}>
         <g transform={PLAN}>
@@ -196,7 +407,7 @@ function OpenDiskPicture({
             width={DISK_CASE.w}
             height={DISK_CASE.l}
             rx={DISK_CASE.r}
-            className="fill-page stroke-art-line"
+            className="fill-art-metal-shade stroke-art-line"
           />
         </g>
       </g>
@@ -218,7 +429,7 @@ function OpenDiskPicture({
           width={DISK_CASE.w}
           height={DISK_CASE.l}
           rx={DISK_CASE.r}
-          className="fill-page stroke-art-line"
+          className="fill-art-metal stroke-art-line"
         />
         <rect
           data-part="lip"
@@ -256,7 +467,7 @@ function OpenDiskPicture({
           width={20}
           height={6}
           rx={1.5}
-          className="fill-page stroke-art-line"
+          className="fill-art-metal-shade stroke-art-line"
         />
 
         {/* The magnet the coil swings over. */}
@@ -274,8 +485,21 @@ function OpenDiskPicture({
           cy={PLATTER.cy}
           r={PLATTER.r}
           strokeWidth={2}
-          className="fill-art-plane stroke-brand"
+          className="fill-art-platter stroke-brand"
         />
+        <g
+          data-part="sheen"
+          transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}
+          className="dark:opacity-90"
+        >
+          {PLATTER_SHEEN.map((part) => (
+            <path
+              key={part.key}
+              d={part.d}
+              style={sheenStyle(part.volt, part.weight)}
+            />
+          ))}
+        </g>
         {[40, 33, 26, 20].map((r) => (
           <circle
             key={r}
@@ -287,37 +511,33 @@ function OpenDiskPicture({
             className="stroke-art-faint"
           />
         ))}
-        <circle
-          data-part="clamp"
-          cx={PLATTER.cx}
-          cy={PLATTER.cy}
-          r={14}
-          className="fill-page stroke-brand"
-        />
-        {CLAMP_SCREWS.map(([x = 0, y = 0]) => (
-          <circle
-            key={`${x.toFixed(2)} ${y.toFixed(2)}`}
-            data-part="clamp-screw"
-            cx={x}
-            cy={y}
-            r={1.5}
-            strokeWidth={1.25}
-            className="stroke-brand"
-          />
-        ))}
-        <circle
-          data-part="spindle"
-          cx={PLATTER.cx}
-          cy={PLATTER.cy}
-          r={4}
-          className="stroke-brand"
-        />
-        <circle
-          cx={PLATTER.cx}
-          cy={PLATTER.cy}
-          r={1.2}
-          className="fill-brand"
-        />
+        {/* The hub: the clamp, its screws and the swirl on the spindle, turning as the disk spins. */}
+        <g transform={`translate(${String(PLATTER.cx)} ${String(PLATTER.cy)})`}>
+          <g data-part="spin">
+            <circle
+              data-part="clamp"
+              r={14}
+              className="fill-art-metal stroke-brand"
+            />
+            {CLAMP_SCREWS.map(([x = 0, y = 0]) => (
+              <circle
+                key={`${x.toFixed(2)} ${y.toFixed(2)}`}
+                data-part="clamp-screw"
+                cx={x - PLATTER.cx}
+                cy={y - PLATTER.cy}
+                r={1.5}
+                strokeWidth={1.25}
+                className="stroke-brand"
+              />
+            ))}
+            <path
+              data-part="swirl"
+              transform={SWIRL_PLACE}
+              d={DEBIAN_SWIRL.d}
+              className="fill-brand"
+            />
+          </g>
+        </g>
 
         {/* The ramp the head parks on, at the rim. */}
         <g
@@ -330,7 +550,7 @@ function OpenDiskPicture({
             width={8}
             height={8}
             rx={1.5}
-            className="fill-page stroke-art-line"
+            className="fill-art-metal-shade stroke-art-line"
           />
         </g>
 
@@ -346,13 +566,13 @@ function OpenDiskPicture({
           >
             <g ref={seekRef} data-part="seek">
               <g transform={`rotate(${ARM_REST_DEG.toFixed(2)})`}>
-                <path d={COIL} className="fill-page stroke-brand" />
+                <path d={COIL} className="fill-art-metal stroke-brand" />
                 <path
                   d={COIL_WINDOW}
                   strokeWidth={1}
                   className="stroke-brand"
                 />
-                <path d={ARM_BODY} className="fill-page stroke-brand" />
+                <path d={ARM_BODY} className="fill-art-metal stroke-brand" />
                 <path d={ARM_SLOT} strokeWidth={1} className="stroke-brand" />
                 <path
                   d={SUSPENSION}
@@ -368,7 +588,7 @@ function OpenDiskPicture({
                   rx={1}
                   className="fill-brand stroke-brand"
                 />
-                <circle r={6.5} className="fill-page stroke-brand" />
+                <circle r={6.5} className="fill-art-metal stroke-brand" />
                 <circle r={2.5} strokeWidth={1.25} className="stroke-brand" />
               </g>
             </g>

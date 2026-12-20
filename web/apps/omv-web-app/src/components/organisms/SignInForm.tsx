@@ -13,6 +13,7 @@ import {
   FieldError,
   FieldLabel,
   InlineAlert,
+  SecretField,
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -69,6 +70,9 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       return;
     }
     setPassword("");
+    if (passwordRef.current) {
+      passwordRef.current.value = "";
+    }
     setProblem(null);
     setShowNotice(false);
     try {
@@ -95,12 +99,9 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       className="flex flex-col gap-4"
       aria-labelledby="sign-in-title"
     >
-      <div className="flex flex-col gap-1">
-        <h1 id="sign-in-title" className="text-xl font-semibold">
-          {t("signIn.title")}
-        </h1>
-        <p className="text-muted-foreground">{t("signIn.intro")}</p>
-      </div>
+      <h1 id="sign-in-title" className="text-center text-xl font-semibold">
+        {t("signIn.title")}
+      </h1>
       {notice && showNotice ? (
         <InlineAlert tone="neutral">{t(NOTICE_KEY[notice])}</InlineAlert>
       ) : null}
@@ -121,6 +122,7 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
+          width="full"
           className="h-10"
           value={username}
           onChange={(event) => {
@@ -132,24 +134,22 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
           <FieldError>{t("signIn.missingUsername")}</FieldError>
         ) : null}
       </Field>
-      <Field invalid={missing.password || undefined}>
-        <FieldLabel>{t("signIn.password")}</FieldLabel>
-        <FieldControl
-          ref={passwordRef}
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          className="h-10"
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-            setMissing((m) => ({ ...m, password: false }));
-          }}
-        />
-        {missing.password ? (
-          <FieldError>{t("signIn.missingPassword")}</FieldError>
-        ) : null}
-      </Field>
+      {/* Masked with a reveal toggle (style guide 7.5). The field holds no value of its own: what is
+          typed is mirrored into form state, and the input is emptied when the password is sent. */}
+      <SecretField
+        ref={passwordRef}
+        name="password"
+        label={t("signIn.password")}
+        revealLabel={t("signIn.showPassword")}
+        autoComplete="current-password"
+        width="full"
+        className="[&_input]:h-10"
+        error={missing.password ? t("signIn.missingPassword") : undefined}
+        onChange={(event) => {
+          setPassword(event.target.value);
+          setMissing((m) => ({ ...m, password: false }));
+        }}
+      />
       <Button
         type="submit"
         size="lg"
@@ -158,6 +158,9 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       >
         {t("signIn.submit")}
       </Button>
+      <p className="text-center text-sm text-muted-foreground">
+        {t("signIn.intro")}
+      </p>
     </form>
   );
 }

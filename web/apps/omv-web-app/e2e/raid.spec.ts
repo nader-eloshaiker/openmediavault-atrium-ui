@@ -20,7 +20,7 @@ const PASSWORD = "not-a-real-password";
 async function signIn(page: Page) {
   await page.goto("/ui/");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
   await expectDashboard(page);
 }

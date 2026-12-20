@@ -78,8 +78,8 @@ async function signInWith(
   // The page is opened where the story says it is.
   expect(new URL(page.url()).hostname).toBe(openedAt(scenario));
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expectDashboard(page);
   return answerWithScenario(page, scenario, STORY_CALLS);
 }

@@ -16,8 +16,8 @@ test("Date and time: a new time zone, chosen by typing a place, saved to the ban
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/date-time");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/date-time$/, LONG);
   await expect(
     page.getByRole("heading", { level: 1, name: copy.system.time.title }),
@@ -51,8 +51,8 @@ test("Web interface: a new port that moves this page, reviewed with move typed, 
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/workbench");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/workbench$/, LONG);
   await expect(
     page.getByRole("heading", { level: 1, name: copy.system.web.title }),
@@ -92,8 +92,8 @@ test("Power: the power button changed and a job added, saved together to the ban
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/powermgmt");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/powermgmt$/, LONG);
   await expect(
     page.getByRole("heading", { level: 1, name: copy.system.power.title }),
@@ -137,8 +137,8 @@ test("Notifications: mail turned on with sign-in and an event, the password type
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/notification");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/notification$/, LONG);
   const words = copy.system.notifications;
   await expect(
@@ -186,8 +186,8 @@ test("Certificates: a self-signed certificate created from the keyboard", async 
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/certificate");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/certificate$/, LONG);
   const certificates = copy.system.certificates;
   await expect(
@@ -226,8 +226,8 @@ test("Updates: the install asked about first, and the package sources saved at o
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/updatemgmt");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/updatemgmt$/, LONG);
   const updates = copy.system.updates;
   await expect(
@@ -274,8 +274,8 @@ test("Scheduled tasks: a task opened from the list, run as root with run typed, 
   rpc.loginWith("authenticated");
   await page.goto("/ui/system/cron");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
-  await page.getByLabel(copy.signIn.password).press("Enter");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/ui\/system\/cron$/, LONG);
   const cron = copy.system.cron;
   await expect(

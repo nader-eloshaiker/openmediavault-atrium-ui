@@ -528,6 +528,12 @@
      drawings until they are flat too; the library paints no gradient with it. */
   --theme-art-chassis-top: var(--color-graphite-50);
   --theme-art-chassis-bottom: var(--color-graphite-200);
+  /* The sign-in disk and its bezel (owner, 2026-12-20: the drawing was washed out, white on white):
+     the case and its parts in brushed metal, the wall a shade darker, the platter a mirror of the
+     base blue. Opaque, so the page never shows through the drawing. */
+  --theme-art-metal: var(--color-graphite-300);
+  --theme-art-metal-shade: var(--color-graphite-350);
+  --theme-art-platter: var(--color-brand-100);
   /* The one inner plane of a two-tone icon (rethink 5.2): a tinted step of the base blue behind the
      outline, which stays in currentColor. Translucent, so it sits on any ground and on the
      primary button. */
@@ -667,6 +673,9 @@
   --theme-art-path: var(--color-brand-300);
   --theme-art-chassis-top: var(--color-graphite-850);
   --theme-art-chassis-bottom: var(--color-graphite-900);
+  --theme-art-metal: var(--color-graphite-800);
+  --theme-art-metal-shade: var(--color-graphite-900);
+  --theme-art-platter: var(--color-brand-900);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
 
@@ -789,6 +798,9 @@
     --theme-art-path: var(--color-brand-300);
     --theme-art-chassis-top: var(--color-graphite-850);
     --theme-art-chassis-bottom: var(--color-graphite-900);
+    --theme-art-metal: var(--color-graphite-800);
+    --theme-art-metal-shade: var(--color-graphite-900);
+    --theme-art-platter: var(--color-brand-900);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
     --theme-terminal: #0b0e11;
@@ -888,6 +900,9 @@
   --theme-art-path: var(--color-brand-600);
   --theme-art-chassis-top: var(--color-graphite-50);
   --theme-art-chassis-bottom: var(--color-graphite-200);
+  --theme-art-metal: var(--color-graphite-300);
+  --theme-art-metal-shade: var(--color-graphite-350);
+  --theme-art-platter: var(--color-brand-100);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
   --theme-terminal: #111617;
@@ -986,6 +1001,9 @@
   --theme-art-path: var(--color-brand-300);
   --theme-art-chassis-top: var(--color-graphite-850);
   --theme-art-chassis-bottom: var(--color-graphite-900);
+  --theme-art-metal: var(--color-graphite-800);
+  --theme-art-metal-shade: var(--color-graphite-900);
+  --theme-art-platter: var(--color-brand-900);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
   --theme-terminal: #0b0e11;
@@ -1082,6 +1100,9 @@
   --theme-art-path: var(--color-brand-600);
   --theme-art-chassis-top: var(--color-graphite-50);
   --theme-art-chassis-bottom: var(--color-graphite-200);
+  --theme-art-metal: var(--color-graphite-300);
+  --theme-art-metal-shade: var(--color-graphite-350);
+  --theme-art-platter: var(--color-brand-100);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
   --theme-terminal: #111617;
@@ -1179,6 +1200,9 @@
     --theme-art-path: var(--color-brand-600);
     --theme-art-chassis-top: var(--color-graphite-50);
     --theme-art-chassis-bottom: var(--color-graphite-200);
+    --theme-art-metal: var(--color-graphite-300);
+    --theme-art-metal-shade: var(--color-graphite-350);
+    --theme-art-platter: var(--color-brand-100);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
     --theme-terminal: #111617;
@@ -1314,6 +1338,9 @@
   --color-art-path: var(--theme-art-path);
   --color-art-chassis-top: var(--theme-art-chassis-top);
   --color-art-chassis-bottom: var(--theme-art-chassis-bottom);
+  --color-art-metal: var(--theme-art-metal);
+  --color-art-metal-shade: var(--theme-art-metal-shade);
+  --color-art-platter: var(--theme-art-platter);
   --color-art-plane: var(--theme-art-plane);
   --color-nav-plane: var(--theme-nav-plane);
   --color-terminal: var(--theme-terminal);

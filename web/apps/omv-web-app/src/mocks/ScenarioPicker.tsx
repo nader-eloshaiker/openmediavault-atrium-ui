@@ -33,7 +33,10 @@ export default function ScenarioPicker() {
         title={current}
         className={
           "fixed start-3 bottom-3 z-50 inline-flex h-8 max-w-[13.5rem] items-center gap-1.5 " +
-          "lg:top-3.5 lg:bottom-auto lg:start-[19rem] lg:compact:top-2.5 lg:compact:start-[17rem] " +
+          // From 1024px it sits in the top bar's free space, when the page has a top bar (sign-in has none).
+          "[html:has([data-slot=top-bar])_&]:lg:top-3.5 [html:has([data-slot=top-bar])_&]:lg:bottom-auto " +
+          "[html:has([data-slot=top-bar])_&]:lg:start-[19rem] [html:has([data-slot=top-bar])_&]:lg:compact:top-2.5 " +
+          "[html:has([data-slot=top-bar])_&]:lg:compact:start-[17rem] " +
           "rounded-full surface-popover px-2.5 text-sm text-foreground shadow-floating " +
           "outline-hidden transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-focus-ring " +
           "data-popup-open:bg-accent"

@@ -29,7 +29,7 @@ function say(template: string, values: Record<string, string | number>) {
 async function signInWithZfs(page: Page) {
   await page.goto("/ui/");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
   await expectDashboard(page);
   // The storage calls are the scenario's from a fresh load of the start page on.
@@ -146,7 +146,7 @@ async function signInWith(
 ) {
   await page.goto("/ui/");
   await page.getByLabel(copy.signIn.username).fill("example-admin");
-  await page.getByLabel(copy.signIn.password).fill(PASSWORD);
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
   await expectDashboard(page);
   expect(rpc.calls).toContain("Session.login");

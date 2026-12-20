@@ -95,7 +95,8 @@ This language adds (2026-12-20; the owner named violet, the rest follows from th
 
 - **violet, indigo or purple anywhere**: not as the accent, a gradient, an area or chart emphasis.
   It is the signature of generated design. No chart series sits between blue 258 and magenta 345;
-- a blue-to-purple gradient, or any gradient of more than one hue;
+- a blue-to-purple gradient, or any gradient of more than one hue (the sign-in platter's sheen, the
+  owner's, keeps each of its two lobes to one hue: visual foundation 3.4);
 - glass, frosted blur and glow halos (one owner-approved exception, 2026-12-20: a control that is
   on is lit a little past its edge, tight and in Racing blue: the chosen item of a group selector,
   `shadow-selected`; a switch, ticked box or chosen radio, `shadow-selected-mark`);
