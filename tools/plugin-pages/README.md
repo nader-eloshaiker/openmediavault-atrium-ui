@@ -12,13 +12,21 @@ It needs Python 3 (Debian 13 has 3.13) and PyYAML (`python3-yaml`), nothing else
 Run as root on the NAS. A package trigger runs `rebuild` when a plugin is installed, upgraded or
 removed.
 
-| Command | What it does |
-| ------- | ------------ |
-| `status [package ...]` | Each plugin: its page setup (packaged or built from its own settings pages), the result of each check with its reasons, its pages, and each destructive call with its kind and why. `--short` shows the checks only |
-| `rebuild` | Builds every plugin's page setup again and writes the index |
-| `disable <package>`, `enable <package>` | Takes a plugin's pages out of Atrium UI, or puts them back, then rebuilds |
-| `check <file>` | Checks a page setup file against its plugin. Publishes nothing |
-| `summary` | Per plugin, the pages that open and the destructive calls, as JSON. The golden test compares it |
+| Command                                 | What it does                                                                                                                                                                                                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status [package ...]`                  | Each plugin: its page setup (packaged or built from its own settings pages), the result of each check with its reasons, its pages, and each destructive call with its kind and why. `--short` shows the checks only                                                                                       |
+| `rebuild`                               | Builds every plugin's page setup again and writes the index                                                                                                                                                                                                                                               |
+| `disable <package>`, `enable <package>` | Takes a plugin's pages out of Atrium UI, or puts them back, then rebuilds                                                                                                                                                                                                                                 |
+| `check <file>`                          | Checks a page setup file against its plugin. Publishes nothing                                                                                                                                                                                                                                            |
+| `summary`                               | Per plugin, the pages that open and the destructive calls, as JSON. The golden test compares it                                                                                                                                                                                                           |
+| `page-setup <package>`                  | One plugin's page setup in effect. With `--json`, every call and page with where each value comes from (the plugin's own pages, its packaged page setup or a correction), and `pageSetup`, the full page setup that Atrium UI exports                                                                     |
+| `set-corrections <package> <file>`      | Checks a page setup file as a packaged one is checked and keeps it as the plugin's corrections, then publishes that plugin again. Only what differs from the packaged page setup and the tool's reading is kept, with the plugin version it was made for. A refusal gives its reasons and changes nothing |
+| `reset-corrections <package>`           | Removes the plugin's corrections, then publishes that plugin again                                                                                                                                                                                                                                        |
+
+`status`, `page-setup`, `set-corrections` and `reset-corrections` take `--json`; Atrium UI's
+`AtriumUi` RPC service runs them so (the Page setup page, plugin contracts section 8.1). Writes take
+a lock in the state folder, so two saves and the package trigger take turns. A page slug
+`page-setup` is kept for that page: no plugin page takes it.
 
 Options, after the command:
 
@@ -57,6 +65,7 @@ kind for a call, pages that should stay in the classic interface, or better word
    ```
 
    It prints every check and every destructive call, and says whether the page setup passes.
+
 3. Install it in your package as
    `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`.
 

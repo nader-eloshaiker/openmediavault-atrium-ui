@@ -66,3 +66,25 @@ pages is left out."""
             "destructive": {k: c["destructive"]["kind"] for k, c in sorted(r.calls.items()) if c.get("destructive")},
         }
     return out
+
+
+def update(ctx, path, package):
+    """Build one plugin again and put its entry in the index at `path` in place of the old one (or
+    take it out when it no longer passes). The whole index is built again when the file is missing
+    or is not one this tool reads."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            old = json.load(fh)
+    except (OSError, ValueError):
+        old = None
+    plugins = old.get("plugins") if isinstance(old, dict) and old.get("format") == INDEX_FORMAT else None
+    if not isinstance(plugins, list):
+        write(path, make(ctx, build_all(ctx)))
+        return
+    versions = dict(ctx.source.plugins())
+    fresh = make(ctx, [build.build(ctx, package, versions[package])]) if package in versions else make(ctx, [])
+    others = [p for p in plugins if isinstance(p, dict) and p.get("package") != package]
+    doc = dict(fresh, plugins=sorted(others + fresh["plugins"], key=lambda p: str(p.get("package"))))
+    if jsonschema.errors(jsonschema.load("plugin-index.schema.json"), doc):
+        doc = make(ctx, build_all(ctx))
+    write(path, doc)
