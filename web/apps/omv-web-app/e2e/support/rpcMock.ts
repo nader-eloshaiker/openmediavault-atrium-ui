@@ -8,6 +8,12 @@ import {
   DEFAULT_EXAMPLE,
 } from "@atrium-ui/react-api-omv/examples";
 import type { Page, Request, Route } from "@playwright/test";
+import {
+  isPluginCall,
+  newPluginMockState,
+  PLUGIN_INDEX,
+  pluginAnswer,
+} from "../../src/mocks/pluginScenarios.ts";
 
 type OperationId = keyof typeof CONTRACT_EXAMPLES;
 type ExampleOf<Op extends OperationId> = keyof (typeof CONTRACT_EXAMPLES)[Op] &
@@ -106,6 +112,11 @@ export class RpcMock {
   private readonly store = new Map<string, Map<string, unknown>>();
   /** Configuration changes are saved and not applied; a finished apply or undo clears them. */
   private dirty = false;
+  /**
+   * The FTP, USB backup and ClamAV plugins' backend (src/mocks/pluginScenarios.ts), one per page, so
+   * every page has the mock's plugin index and its plugin pages; a plugin write leaves changes pending.
+   */
+  private readonly plugins = newPluginMockState();
 
   /** The example Session.login answers with from now on. */
   loginWith(example: LoginExample): void {
@@ -119,6 +130,13 @@ export class RpcMock {
 
   async install(page: Page, origin: string): Promise<void> {
     await page.route(`${origin}/rpc.php`, (route) => this.answer(route));
+    await page.route(`${origin}/ui/plugins/index.json`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(PLUGIN_INDEX),
+      }),
+    );
   }
 
   private async answer(route: Route): Promise<void> {
@@ -157,6 +175,30 @@ export class RpcMock {
       call: `${service}.${method}`,
       params: (body as { params?: unknown }).params,
     });
+    const params = (body as { params?: unknown }).params;
+    if (isPluginCall(service, params)) {
+      this.pending = false;
+      if (!this.signedIn) {
+        return errorReply(401, NOT_SIGNED_IN);
+      }
+      const answer = pluginAnswer(this.plugins, service, method, params);
+      if (answer === undefined) {
+        return errorReply(404, UNKNOWN_METHOD);
+      }
+      if (answer.status !== 200) {
+        return errorReply(answer.status, {
+          code: 0,
+          message: (answer as { message: string }).message,
+        });
+      }
+      if ("dirty" in answer && answer.dirty !== undefined) {
+        this.dirty = true;
+      }
+      return {
+        status: 200,
+        body: { response: (answer as { value: unknown }).value, error: null },
+      };
+    }
     const operationId = operationIdOf(service, method);
     if (!isOperationId(operationId)) {
       this.problems.push(

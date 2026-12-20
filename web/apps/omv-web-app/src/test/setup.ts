@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Runs before every test file: Testing Library's matchers and clean-up, the MSW server on the
 // contract's examples, and the network guard that fails any test whose request nothing answered.
+import { forgetPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { failOnLeakedRequests, installNetworkGuard } from "./networkGuard.ts";
-import { seenCalls, server } from "./server.ts";
+import { pluginLayer, seenCalls, server } from "./server.ts";
 
 configure({ asyncUtilTimeout: 3000 });
 
@@ -43,6 +44,9 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   seenCalls.length = 0;
+  pluginLayer.length = 0;
+  // The transport reads the index once per page load; each test is a new page load.
+  forgetPluginIndex();
   vi.useRealTimers();
   vi.restoreAllMocks();
   failOnLeakedRequests();

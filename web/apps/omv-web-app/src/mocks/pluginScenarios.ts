@@ -1,0 +1,665 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
+// three plugins from OMV's own repository, FTP, USB backup and ClamAV, so their generated pages can be
+// seen and walked on `pnpm dev:mock`, in the app's tests and in the browser test. The answers remember
+// what is written: a share added, a ban rule deleted or a backup job changed reads back as stored, and
+// every write leaves the plugin's module pending, as OMV does. Example names and documentation
+// addresses only. Development and test code only (UI-11); a production build never imports it.
+//
+// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these three
+// plugins at the pinned OMV_REF (.github/workflows/ci.yml). It is never edited by hand. To write it
+// again, from the repository root, with a Python that has PyYAML:
+//
+//   ref=$(sed -n 's/^  OMV_REF: //p' .github/workflows/ci.yml)
+//   tree=$(mktemp -d)
+//   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
+//       deb/openmediavault-usbbackup deb/openmediavault-clamav | tar -x -C "$tree"
+//   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
+//       --state "$(mktemp -d)" \
+//       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
+//   (cd web && pnpm exec prettier --write apps/omv-web-app/src/mocks/plugins/pluginIndex.json)
+//
+// pluginScenarios.test.ts checks that the file still passes the transport's check of an index.
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { PluginIndex } from "@atrium-ui/react-api-omv/generated";
+import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
+import { http, HttpResponse } from "msw";
+import index from "./plugins/pluginIndex.json" with { type: "json" };
+
+/** The index the mock serves at /ui/plugins/index.json. */
+// A JSON import widens the index's enums to string, so the type is asserted here;
+// pluginScenarios.test.ts checks the file with the transport's own check of an index.
+export const PLUGIN_INDEX = index as unknown as PluginIndex;
+
+/** OMV's uuid for an object not stored yet: a set with it adds a new one. */
+export const NEW_OBJECT_UUID = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+
+/** The handle UsbBackup.execute answers with; Exec answers for it here. */
+export const USB_BACKUP_HANDLE = "/tmp/bgstatus-usbbackup-example";
+
+/** The modules a write of each plugin leaves pending, with OMV's descriptions of them. */
+export const PLUGIN_MODULES = {
+  FTP: { ftp: "FTP server." },
+  UsbBackup: { usbbackup: "USB backup." },
+  ClamAV: { clamav: "Antivirus." },
+} as const satisfies Record<string, Record<string, string>>;
+
+type Row = Record<string, unknown>;
+
+export interface PluginMockState {
+  ftp: {
+    settings: Row;
+    tls: Row;
+    shares: Row[];
+    banRules: Row[];
+    stats: string;
+  };
+  usbBackup: {
+    jobs: Row[];
+    candidates: Row[];
+  };
+  clamav: {
+    settings: Row;
+    onAccess: Row[];
+    stats: string;
+  };
+  /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
+  dirty: Record<string, string>;
+  /** Polls of the backup task so far: the first one carries output, the second ends it. */
+  task: { polls: number; running: boolean } | null;
+}
+
+// The shared folders the contract's examples know, by uuid: the rows carry their names, as OMV's
+// list calls add `sharedfoldername` from the folder each row refers to.
+const FOLDER_NAMES: ReadonlyMap<string, string> = new Map(
+  Object.values(CONTRACT_EXAMPLES.shareMgmtGetList).flatMap((example) => {
+    const value = example.value as {
+      data?: readonly { uuid?: unknown; name?: unknown }[];
+    };
+    return (value.data ?? []).flatMap((f) =>
+      typeof f.uuid === "string" && typeof f.name === "string"
+        ? [[f.uuid, f.name] as const]
+        : [],
+    );
+  }),
+);
+
+/** The default scenario's one shared folder (a4share), and a second one the examples know (Photos). */
+const FOLDER_A = "00000000-0000-4000-8000-000000000001";
+const FOLDER_B = "00000000-0000-4000-8000-000000000005";
+
+const FTP_STATS = [
+  "Currently logged in users:",
+  "standalone FTP daemon [1042], up for 2 days,  3 hrs 14 min",
+  "  1201 alex     [ 0m 42s]  0m 3s idle",
+  "      client: 192.0.2.24 [192.0.2.24]",
+  "      server: 192.0.2.10:21 (nas.example.org)",
+  "    location: /srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/a4share",
+  "  1207 sam      [ 5m 10s]  STOR holiday.mp4",
+  "      client: 2001:db8::24 [2001:db8::24]",
+  "      server: 192.0.2.10:21 (nas.example.org)",
+  "Service class                      -   2 users",
+  "",
+  "Ban statistics:",
+  "Banned Hosts:",
+  "  192.0.2.77",
+  "    Reason: MaxLoginAttempts autoban at Sun Dec 20 09:12:44 2026",
+  "    Expires: Sun Dec 20 09:22:44 2026 (in 4 minutes)",
+].join("\n");
+
+const CLAMAV_STATS = [
+  "Checking configuration files in /etc/clamav",
+  "",
+  "Config file: clamd.conf",
+  "-----------------------",
+  'LogFile = "/var/log/clamav/clamav.log"',
+  'MaxThreads = "12"',
+  'DatabaseDirectory = "/var/lib/clamav"',
+  "",
+  "Config file: freshclam.conf",
+  "---------------------------",
+  'Checks = "24"',
+  'DatabaseMirror = "database.clamav.net"',
+  "",
+  "Database information",
+  "--------------------",
+  "Database directory: /var/lib/clamav",
+  "daily.cld: version 27500, sigs: 2071038, built on Sun Dec 20 08:23:00 2026",
+  "main.cvd: version 62, sigs: 6647427, built on Thu Sep 16 12:32:42 2021",
+  "bytecode.cvd: version 335, sigs: 86, built on Tue Feb 27 15:37:24 2024",
+  "Total number of signatures: 8718551",
+].join("\n");
+
+const BACKUP_OUTPUT = [
+  "Please wait, syncing </srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000008/Photos/> to </srv/usbbackup/photos/> ...\n",
+  "sending incremental file list\n2026/beach.jpg\n2026/garden.jpg\n2026/lake.jpg\n",
+  "\nsent 14,233,108 bytes  received 92 bytes  9,488,800.00 bytes/sec\ntotal size is 1,904,331,582  speedup is 133.80\nThe synchronisation has completed successfully.\n",
+];
+
+/** A new mock backend for the three plugins: what a NAS with them installed and set up holds. */
+export function newPluginMockState(): PluginMockState {
+  return {
+    ftp: {
+      settings: {
+        enable: true,
+        port: 21,
+        maxclients: 5,
+        maxconnectionsperhost: 2,
+        maxloginattempts: 1,
+        timeoutidle: 1200,
+        displaylogin: "",
+        allowforeignaddress: false,
+        allowrestart: false,
+        identlookups: false,
+        usereversedns: false,
+        rootlogin: false,
+        masqueradeaddress: "",
+        dynmasqrefresh: 0,
+        usepassiveports: false,
+        minpassiveports: 49152,
+        maxpassiveports: 65534,
+        limittransferrate: false,
+        maxuptransferrate: 0,
+        maxdowntransferrate: 0,
+        anonymous: false,
+        requirevalidshell: true,
+        transferlog: false,
+        extraoptions: "",
+      },
+      tls: {
+        enable: false,
+        sslcertificateref: "",
+        required: false,
+        nosessionreuserequired: false,
+        useimplicitssl: false,
+        extraoptions: "",
+      },
+      shares: [
+        {
+          uuid: "6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61",
+          enable: true,
+          sharedfolderref: FOLDER_A,
+          comment: "office,scans",
+          extraoptions: "",
+        },
+        {
+          uuid: "6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a62",
+          enable: false,
+          sharedfolderref: FOLDER_B,
+          comment: "",
+          extraoptions: "",
+        },
+      ],
+      banRules: [
+        {
+          uuid: "8a2b4c6d-3e5f-4a7b-8c9d-0e1f2a3b4c71",
+          event: "MaxLoginAttempts",
+          occurrence: 3,
+          timeinterval: "00:30:00",
+          expire: "00:10:00",
+        },
+        {
+          uuid: "8a2b4c6d-3e5f-4a7b-8c9d-0e1f2a3b4c72",
+          event: "ClientConnectRate",
+          occurrence: 10,
+          timeinterval: "00:01:00",
+          expire: "01:00:00",
+        },
+      ],
+      stats: FTP_STATS,
+    },
+    usbBackup: {
+      jobs: [
+        {
+          uuid: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e81",
+          enable: true,
+          mode: "push",
+          sendemail: true,
+          comment: "weekly",
+          devicefile: "/dev/disk/by-id/usb-Example_Disk_0001-0:0-part1",
+          sharedfolderref: FOLDER_B,
+          reldirpath: "/photos",
+          optionrecursive: true,
+          optiontimes: true,
+          optiongroup: true,
+          optionowner: true,
+          optioncompress: false,
+          optionarchive: true,
+          optiondelete: true,
+          optionquiet: false,
+          optionperms: true,
+          optionacls: false,
+          optionxattrs: false,
+          optionpartial: false,
+          extraoptions: "",
+        },
+        {
+          uuid: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e82",
+          enable: false,
+          mode: "pull",
+          sendemail: false,
+          comment: "",
+          devicefile: "/dev/disk/by-id/usb-Example_Disk_0002-0:0-part1",
+          sharedfolderref: FOLDER_A,
+          reldirpath: "/",
+          optionrecursive: true,
+          optiontimes: true,
+          optiongroup: true,
+          optionowner: true,
+          optioncompress: false,
+          optionarchive: true,
+          optiondelete: false,
+          optionquiet: false,
+          optionperms: true,
+          optionacls: false,
+          optionxattrs: false,
+          optionpartial: false,
+          extraoptions: "",
+        },
+      ],
+      candidates: [
+        {
+          devicefile: "/dev/disk/by-id/usb-Example_Disk_0001-0:0-part1",
+          description: "Example USB disk [/dev/sdf1, 931.51 GiB]",
+        },
+        {
+          devicefile: "/dev/disk/by-id/usb-Example_Disk_0002-0:0-part1",
+          description: "Example USB disk [/dev/sdg1, 1.82 TiB]",
+        },
+      ],
+    },
+    clamav: {
+      settings: {
+        enable: true,
+        checks: 24,
+        quarantine_sharedfolderref: "",
+        logclean: false,
+        scanpe: true,
+        scanole2: true,
+        scanhtml: true,
+        scanpdf: true,
+        scanelf: true,
+        scanarchive: true,
+        detectbrokenexecutables: false,
+        alertbrokenmedia: false,
+        algorithmicdetection: true,
+        followdirectorysymlinks: false,
+        followfilesymlinks: false,
+        detectpua: false,
+        extraoptions: "",
+      },
+      onAccess: [
+        {
+          uuid: "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a91",
+          enable: true,
+          sharedfolderref: FOLDER_A,
+        },
+      ],
+      stats: CLAMAV_STATS,
+    },
+    dirty: {},
+    task: null,
+  };
+}
+
+/** What a plugin call answers: OMV's reply, and the modules a write left pending. */
+export type PluginAnswer =
+  | { status: 200; value: unknown; dirty?: Readonly<Record<string, string>> }
+  | { status: number; message: string };
+
+const ok = (value: unknown): PluginAnswer => ({ status: 200, value });
+const clone = <T>(value: T): T => structuredClone(value);
+const paramsOf = (params: unknown): Row =>
+  typeof params === "object" && params !== null && !Array.isArray(params)
+    ? (params as Row)
+    : {};
+
+/** OMV's error for an object that is not stored (the database's XPath query finds nothing). */
+const notFound = (uuid: unknown): PluginAnswer => ({
+  status: 500,
+  message: `Failed to execute XPath query '//*[uuid='${String(uuid)}']'.`,
+});
+
+const withFolderName = (row: Row): Row => ({
+  ...row,
+  sharedfoldername: FOLDER_NAMES.get(String(row.sharedfolderref)) ?? "",
+});
+
+/** A rpc.common.getlist reply: sorted, then the page asked for; limit null or -1 is all of it. */
+function listReply(rows: readonly Row[], params: unknown): PluginAnswer {
+  const p = paramsOf(params);
+  let data = rows.map(clone);
+  const field = typeof p.sortfield === "string" ? p.sortfield : null;
+  if (field !== null) {
+    data = [...data].sort((a, b) =>
+      String(a[field] ?? "").localeCompare(String(b[field] ?? ""), "en", {
+        numeric: true,
+      }),
+    );
+  }
+  if (typeof p.sortdir === "string" && p.sortdir.toLowerCase() === "desc") {
+    data.reverse();
+  }
+  const start = typeof p.start === "number" ? p.start : 0;
+  const limit = typeof p.limit === "number" ? p.limit : -1;
+  const total = data.length;
+  if (start >= 0 && limit >= 0) {
+    data = data.slice(start, start + limit);
+  }
+  return ok({ total, data });
+}
+
+/** A set of one object of a list: a new one for OMV's new-object uuid, else the stored one replaced. */
+function setRow(
+  rows: Row[],
+  params: unknown,
+  keys: readonly string[],
+): PluginAnswer {
+  const p = paramsOf(params);
+  const object: Row = Object.fromEntries(keys.map((k) => [k, clone(p[k])]));
+  if (p.uuid === NEW_OBJECT_UUID) {
+    object.uuid = crypto.randomUUID();
+    rows.push(object);
+    return ok(object);
+  }
+  const at = rows.findIndex((r) => r.uuid === p.uuid);
+  if (at < 0) {
+    return notFound(p.uuid);
+  }
+  rows[at] = object;
+  return ok(object);
+}
+
+function deleteRow(rows: Row[], params: unknown): PluginAnswer {
+  const uuid = paramsOf(params).uuid;
+  const at = rows.findIndex((r) => r.uuid === uuid);
+  if (at < 0) {
+    return notFound(uuid);
+  }
+  rows.splice(at, 1);
+  return ok(null);
+}
+
+function getRow(rows: readonly Row[], params: unknown): PluginAnswer {
+  const uuid = paramsOf(params).uuid;
+  const row = rows.find((r) => r.uuid === uuid);
+  return row === undefined ? notFound(uuid) : ok(clone(row));
+}
+
+const USB_KEYS = [
+  "uuid",
+  "enable",
+  "mode",
+  "sendemail",
+  "comment",
+  "devicefile",
+  "sharedfolderref",
+  "reldirpath",
+  "optionrecursive",
+  "optiontimes",
+  "optiongroup",
+  "optionowner",
+  "optioncompress",
+  "optionarchive",
+  "optiondelete",
+  "optionquiet",
+  "optionperms",
+  "optionacls",
+  "optionxattrs",
+  "optionpartial",
+  "extraoptions",
+];
+const SHARE_KEYS = [
+  "uuid",
+  "enable",
+  "sharedfolderref",
+  "comment",
+  "extraoptions",
+];
+const BAN_KEYS = ["uuid", "event", "occurrence", "timeinterval", "expire"];
+const ON_ACCESS_KEYS = ["uuid", "enable", "sharedfolderref"];
+
+/** A write that succeeded: the stored value, and its module left pending. */
+function written(
+  state: PluginMockState,
+  service: keyof typeof PLUGIN_MODULES,
+  result: PluginAnswer,
+): PluginAnswer {
+  if (result.status !== 200) {
+    return result;
+  }
+  const dirty = PLUGIN_MODULES[service];
+  state.dirty = { ...state.dirty, ...dirty };
+  return {
+    status: 200,
+    value: clone((result as { value: unknown }).value),
+    dirty,
+  };
+}
+
+function ftpAnswer(state: PluginMockState, method: string, params: unknown) {
+  const ftp = state.ftp;
+  switch (method) {
+    case "getSettings":
+      return ok(clone(ftp.settings));
+    case "setSettings":
+      ftp.settings = { ...ftp.settings, ...clone(paramsOf(params)) };
+      return written(state, "FTP", ok(ftp.settings));
+    case "getModTLSSettings":
+      return ok(clone(ftp.tls));
+    case "setModTLSSettings":
+      ftp.tls = { ...ftp.tls, ...clone(paramsOf(params)) };
+      return written(state, "FTP", ok(ftp.tls));
+    case "getShareList":
+      return listReply(ftp.shares.map(withFolderName), params);
+    case "getShare":
+      return getRow(ftp.shares, params);
+    case "setShare":
+      return written(state, "FTP", setRow(ftp.shares, params, SHARE_KEYS));
+    case "deleteShare":
+      return written(state, "FTP", deleteRow(ftp.shares, params));
+    case "getModBanRuleList":
+      return listReply(ftp.banRules, params);
+    case "getModBanRule":
+      return getRow(ftp.banRules, params);
+    case "setModBanRule":
+      return written(state, "FTP", setRow(ftp.banRules, params, BAN_KEYS));
+    case "deleteModBanRule":
+      return written(state, "FTP", deleteRow(ftp.banRules, params));
+    case "getStats":
+      return ok(ftp.settings.enable === true ? ftp.stats : "Service disabled");
+    default:
+      return undefined;
+  }
+}
+
+function usbBackupAnswer(
+  state: PluginMockState,
+  method: string,
+  params: unknown,
+) {
+  const usb = state.usbBackup;
+  switch (method) {
+    case "getList":
+      return listReply(usb.jobs.map(withFolderName), params);
+    case "get":
+      return getRow(usb.jobs, params);
+    case "getCandidates":
+      return ok(clone(usb.candidates));
+    case "set":
+      return written(state, "UsbBackup", setRow(usb.jobs, params, USB_KEYS));
+    case "delete":
+      return written(state, "UsbBackup", deleteRow(usb.jobs, params));
+    case "execute": {
+      const found = getRow(usb.jobs, params);
+      if (found.status !== 200) {
+        return found;
+      }
+      state.task = { polls: 0, running: true };
+      return ok(USB_BACKUP_HANDLE);
+    }
+    default:
+      return undefined;
+  }
+}
+
+function clamavAnswer(state: PluginMockState, method: string, params: unknown) {
+  const clamav = state.clamav;
+  switch (method) {
+    case "getSettings":
+      return ok(clone(clamav.settings));
+    case "setSettings":
+      clamav.settings = { ...clamav.settings, ...clone(paramsOf(params)) };
+      return written(state, "ClamAV", ok(clamav.settings));
+    case "getOnAccessPathList":
+      return listReply(clamav.onAccess.map(withFolderName), params);
+    case "getOnAccessPath":
+      return getRow(clamav.onAccess, params);
+    case "setOnAccessPath":
+      return written(
+        state,
+        "ClamAV",
+        setRow(clamav.onAccess, params, ON_ACCESS_KEYS),
+      );
+    case "deleteOnAccessPath":
+      return written(state, "ClamAV", deleteRow(clamav.onAccess, params));
+    case "getStats":
+      return clamav.settings.enable === true
+        ? ok(clamav.stats)
+        : ok("Service disabled");
+    default:
+      return undefined;
+  }
+}
+
+/** Exec for the backup task's handle only: the output in two polls, then it ends. */
+function execAnswer(state: PluginMockState, method: string, params: unknown) {
+  const p = paramsOf(params);
+  if (p.filename !== USB_BACKUP_HANDLE || state.task === null) {
+    return undefined;
+  }
+  const task = state.task;
+  switch (method) {
+    case "getOutput": {
+      const pos = typeof p.pos === "number" ? p.pos : 0;
+      const all = task.running
+        ? BACKUP_OUTPUT.slice(
+            0,
+            Math.min(task.polls + 1, BACKUP_OUTPUT.length),
+          ).join("")
+        : BACKUP_OUTPUT.join("");
+      task.polls += 1;
+      const running = task.running && task.polls < BACKUP_OUTPUT.length;
+      task.running = running;
+      return ok({
+        filename: USB_BACKUP_HANDLE,
+        pos: all.length,
+        output: all.slice(pos),
+        pendingOutput: false,
+        running,
+      });
+    }
+    case "isRunning":
+      return ok({ filename: USB_BACKUP_HANDLE, running: task.running });
+    case "stop":
+      task.running = false;
+      return ok(null);
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The mock backend's answer to one rpc.php call, or undefined when the call is not one of the three
+ * plugins' (nor Exec for the backup task's handle): another handler answers it then. A write changes
+ * `state` and says in `dirty` which modules it left pending.
+ */
+export function pluginAnswer(
+  state: PluginMockState,
+  service: string,
+  method: string,
+  params: unknown,
+): PluginAnswer | undefined {
+  switch (service) {
+    case "FTP":
+      return ftpAnswer(state, method, params) ?? unknownMethod();
+    case "UsbBackup":
+      return usbBackupAnswer(state, method, params) ?? unknownMethod();
+    case "ClamAV":
+      return clamavAnswer(state, method, params) ?? unknownMethod();
+    case "Exec":
+      return execAnswer(state, method, params);
+    default:
+      return undefined;
+  }
+}
+
+const unknownMethod = (): PluginAnswer => ({
+  status: 404,
+  message: "The method does not exist for the RPC service.",
+});
+
+/** The answer as the transport reads it from the wire. */
+export const fixedAnswerOf = (answer: PluginAnswer): FixedAnswer =>
+  answer.status === 200
+    ? { status: 200, value: (answer as { value: unknown }).value }
+    : {
+        status: answer.status,
+        message: (answer as { message: string }).message,
+        code: 0,
+      };
+
+/** Whether the mock's plugins answer this call: one of the three plugins', or Exec for the backup task. */
+export const isPluginCall = (service: string, params: unknown): boolean =>
+  Object.hasOwn(PLUGIN_MODULES, service) ||
+  (service === "Exec" && paramsOf(params).filename === USB_BACKUP_HANDLE);
+
+export interface PluginHandlerOptions {
+  /** Whether the mock session is signed in; every plugin call answers 401 while it is not. */
+  signedIn?: () => boolean;
+  /** Called with the modules a write left pending, so Config.isDirty and the band follow. */
+  dirty?: (modules: Readonly<Record<string, string>>) => void;
+}
+
+/**
+ * MSW handlers for the plugin index and the three plugins' calls. Put them before createRpcHandlers:
+ * any other call passes through to it.
+ */
+export function pluginHandlers(
+  state: PluginMockState,
+  options: PluginHandlerOptions = {},
+) {
+  return [
+    http.get("*/ui/plugins/index.json", () => HttpResponse.json(PLUGIN_INDEX)),
+    http.post("*/rpc.php", async ({ request }) => {
+      let body: { service?: unknown; method?: unknown; params?: unknown };
+      try {
+        body = (await request.clone().json()) as typeof body;
+      } catch {
+        return undefined;
+      }
+      if (typeof body.service !== "string" || typeof body.method !== "string") {
+        return undefined;
+      }
+      if (!isPluginCall(body.service, body.params)) {
+        return undefined;
+      }
+      if (options.signedIn !== undefined && !options.signedIn()) {
+        return replyOf({ status: 401, message: "Session not authenticated." });
+      }
+      const answer = pluginAnswer(
+        state,
+        body.service,
+        body.method,
+        body.params,
+      );
+      if (answer === undefined) {
+        return undefined;
+      }
+      if ("dirty" in answer && answer.dirty !== undefined) {
+        options.dirty?.(answer.dirty);
+      }
+      return replyOf(fixedAnswerOf(answer));
+    }),
+  ];
+}

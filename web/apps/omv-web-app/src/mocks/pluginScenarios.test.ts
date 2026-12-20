@@ -1,0 +1,206 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The mock backend of the plugin pages (pluginScenarios.ts): the committed index passes the
+// transport's check, and the answers remember what is written, page and sort lists as OMV's
+// rpc.common.getlist does, answer Exec only for the backup task's handle, and leave a write's module
+// pending.
+import { checkPluginIndex } from "@atrium-ui/react-api-omv/mocks";
+import { describe, expect, it } from "vitest";
+import {
+  NEW_OBJECT_UUID,
+  newPluginMockState,
+  PLUGIN_INDEX,
+  pluginAnswer,
+  USB_BACKUP_HANDLE,
+} from "./pluginScenarios.ts";
+
+const ALL = {
+  start: 0,
+  limit: null,
+  sortfield: null,
+  sortdir: null,
+  search: null,
+};
+
+const valueOf = (answer: ReturnType<typeof pluginAnswer>) => {
+  expect(answer?.status).toBe(200);
+  return (answer as { value: unknown }).value;
+};
+
+describe("the plugin mock", () => {
+  it("serves an index that passes the transport's check", () => {
+    expect(() => checkPluginIndex(PLUGIN_INDEX)).not.toThrow();
+    expect(PLUGIN_INDEX.plugins.map((p) => p.id).sort()).toEqual([
+      "clamav",
+      "ftp",
+      "usbbackup",
+    ]);
+  });
+
+  it("adds a share with the new-object uuid, reads it back, and names its folder in the list", () => {
+    const state = newPluginMockState();
+    const stored = valueOf(
+      pluginAnswer(state, "FTP", "setShare", {
+        uuid: NEW_OBJECT_UUID,
+        enable: true,
+        sharedfolderref: "00000000-0000-4000-8000-000000000001",
+        comment: "new",
+        extraoptions: "",
+      }),
+    ) as { uuid: string };
+    expect(stored.uuid).not.toBe(NEW_OBJECT_UUID);
+    expect(
+      valueOf(pluginAnswer(state, "FTP", "getShare", { uuid: stored.uuid })),
+    ).toMatchObject({ comment: "new", enable: true });
+    const list = valueOf(pluginAnswer(state, "FTP", "getShareList", ALL)) as {
+      total: number;
+      data: { uuid: string; sharedfoldername: string }[];
+    };
+    expect(list.total).toBe(3);
+    expect(
+      list.data.find((r) => r.uuid === stored.uuid)?.sharedfoldername,
+    ).toBe("a4share");
+  });
+
+  it("replaces a stored object on a set with its uuid, and refuses an unknown one", () => {
+    const state = newPluginMockState();
+    const [rule] = state.ftp.banRules;
+    valueOf(
+      pluginAnswer(state, "FTP", "setModBanRule", { ...rule, occurrence: 7 }),
+    );
+    expect(
+      valueOf(
+        pluginAnswer(state, "FTP", "getModBanRule", { uuid: rule?.uuid }),
+      ),
+    ).toMatchObject({ occurrence: 7 });
+    expect(
+      pluginAnswer(state, "FTP", "getModBanRule", {
+        uuid: "00000000-0000-4000-8000-00000000ffff",
+      }),
+    ).toMatchObject({ status: 500 });
+  });
+
+  it("deletes an object", () => {
+    const state = newPluginMockState();
+    const uuid = state.clamav.onAccess[0]?.uuid;
+    expect(
+      valueOf(pluginAnswer(state, "ClamAV", "deleteOnAccessPath", { uuid })),
+    ).toBeNull();
+    expect(
+      valueOf(pluginAnswer(state, "ClamAV", "getOnAccessPathList", ALL)),
+    ).toEqual({ total: 0, data: [] });
+    expect(
+      pluginAnswer(state, "ClamAV", "getOnAccessPath", { uuid }),
+    ).toMatchObject({ status: 500 });
+  });
+
+  it("sorts and pages a list, with the total of all rows", () => {
+    const state = newPluginMockState();
+    const page = (params: object) =>
+      valueOf(
+        pluginAnswer(state, "UsbBackup", "getList", { ...ALL, ...params }),
+      ) as {
+        total: number;
+        data: { devicefile: string }[];
+      };
+    const desc = page({ sortfield: "devicefile", sortdir: "DESC" });
+    expect(desc.data.map((r) => r.devicefile)).toEqual([
+      "/dev/disk/by-id/usb-Example_Disk_0002-0:0-part1",
+      "/dev/disk/by-id/usb-Example_Disk_0001-0:0-part1",
+    ]);
+    const second = page({
+      sortfield: "devicefile",
+      sortdir: "ASC",
+      start: 1,
+      limit: 1,
+    });
+    expect(second.total).toBe(2);
+    expect(second.data.map((r) => r.devicefile)).toEqual([
+      "/dev/disk/by-id/usb-Example_Disk_0002-0:0-part1",
+    ]);
+    expect(page({ limit: -1 }).data).toHaveLength(2);
+  });
+
+  it("answers Exec only for the backup task's handle, and ends the task after its output", () => {
+    const state = newPluginMockState();
+    expect(
+      pluginAnswer(state, "Exec", "getOutput", {
+        filename: USB_BACKUP_HANDLE,
+        pos: 0,
+      }),
+    ).toBeUndefined();
+    const uuid = state.usbBackup.jobs[0]?.uuid;
+    expect(valueOf(pluginAnswer(state, "UsbBackup", "execute", { uuid }))).toBe(
+      USB_BACKUP_HANDLE,
+    );
+    expect(
+      pluginAnswer(state, "Exec", "getOutput", {
+        filename: "/tmp/bgstatusOTHER",
+        pos: 0,
+      }),
+    ).toBeUndefined();
+    expect(pluginAnswer(state, "Config", "isDirty", null)).toBeUndefined();
+    const first = valueOf(
+      pluginAnswer(state, "Exec", "getOutput", {
+        filename: USB_BACKUP_HANDLE,
+        pos: 0,
+      }),
+    ) as {
+      pos: number;
+      output: string;
+      running: boolean;
+      pendingOutput: boolean;
+    };
+    expect(first.running).toBe(true);
+    expect(first.output).toContain("Please wait, syncing");
+    const polls = [first];
+    while (polls.at(-1)?.running === true && polls.length < 5) {
+      polls.push(
+        valueOf(
+          pluginAnswer(state, "Exec", "getOutput", {
+            filename: USB_BACKUP_HANDLE,
+            pos: polls.at(-1)?.pos,
+          }),
+        ) as typeof first,
+      );
+    }
+    const last = polls.at(-1);
+    expect(polls.length).toBeLessThanOrEqual(3);
+    expect(last).toMatchObject({ running: false, pendingOutput: false });
+    expect(polls.map((p) => p.output).join("")).toContain(
+      "The synchronisation has completed successfully.",
+    );
+    expect(
+      valueOf(
+        pluginAnswer(state, "Exec", "isRunning", {
+          filename: USB_BACKUP_HANDLE,
+        }),
+      ),
+    ).toEqual({ filename: USB_BACKUP_HANDLE, running: false });
+  });
+
+  it("leaves the plugin's module pending after a write, and not after a read", () => {
+    const state = newPluginMockState();
+    expect(
+      pluginAnswer(state, "ClamAV", "getSettings", null),
+    ).not.toHaveProperty("dirty");
+    expect(state.dirty).toEqual({});
+    const answer = pluginAnswer(state, "ClamAV", "setSettings", {
+      ...state.clamav.settings,
+      checks: 12,
+    });
+    expect(answer).toMatchObject({
+      status: 200,
+      dirty: { clamav: "Antivirus." },
+    });
+    expect(state.dirty).toEqual({ clamav: "Antivirus." });
+    pluginAnswer(state, "FTP", "deleteShare", {
+      uuid: state.ftp.shares[0]?.uuid,
+    });
+    expect(Object.keys(state.dirty).sort()).toEqual(["clamav", "ftp"]);
+    expect(
+      valueOf(pluginAnswer(state, "ClamAV", "getSettings", null)),
+    ).toMatchObject({
+      checks: 12,
+    });
+  });
+});
