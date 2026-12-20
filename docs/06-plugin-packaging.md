@@ -29,7 +29,9 @@ Follow the conventions of the owner's other OMV plugins for `debian/`, the `Make
 
 **The snippet in `/etc` is a symbolic link, not a configuration file** *(recommended, 2026-11-21)*. A regular file under `/etc` would be a dpkg conffile: it would stay behind after `remove`, and once `postinst` had deleted a snippet that failed `nginx -t`, dpkg would treat it as deleted by the administrator and never install it again. The snippet carries the UI-1 headers and is not meant to be edited, so it belongs to the package like any other file: dpkg removes the link on `remove` and puts it back on a reinstall.
 
-No daemon, no system user, no datamodel, no backend service, no Salt state, no configuration database entry. Version 1 has no settings.
+No daemon, no system user, no Salt state, no configuration database entry. Version 1 has no settings.
+
+*2026-12-21 (owner, D14).* The package also installs the plugin page tool `/usr/sbin/omv-atrium-ui-plugins`, a dpkg trigger on the workbench and RPC folders that runs it, the `AtriumUi` RPC service in `/usr/share/openmediavault/engined/rpc/` with its datamodel, and the folders `/var/www/openmediavault-atrium-ui/plugins/` (the published index) and `/var/lib/openmediavault-atrium-ui/` (page setup corrections, kept on `remove`, deleted on `purge`). See [plugin contracts](design/plugin-contracts.md).
 
 The files are deliberately **not** placed inside `/var/www/openmediavault/`, which belongs to the `openmediavault` package and is rebuilt by its tooling.
 

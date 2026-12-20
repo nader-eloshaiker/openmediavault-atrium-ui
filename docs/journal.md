@@ -1618,3 +1618,87 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
      now do, as the service bars did). Save is the confirmation; nothing takes effect before
      Apply, which asks again. This reading is recorded for the owner's signature on the release
      checklist.
+
+## 2026-12-21 — Other plugins' pages: contract fragments
+
+- **Q:** "Can we add support for plugins? Is it possible?" Drawing a plugin's YAML pages at run
+  time would let the plugin choose the backend calls, past the contract and the private review
+  list; building each plugin's pages by hand costs a design slice per plugin. The owner: "Seems
+  like contract first development is not compatible with the plug-in system", then "Is there a way
+  for the plug-in to own contracts? that it allows us to append", then "For now, we can add the
+  contract extension into a repo that the plug-in will also download", then "We can package a tool
+  the user runs to generate the contracts and can specify where to get their contract in the
+  plugin, if it's not indicated, then we we check our repo". **Decision:** D14. Atrium UI ships
+  `omv-atrium-ui-plugins`. For each installed plugin it takes the fragment from the plugin's own
+  package, from a source the plugin names, or else from the Atrium UI fragments repository (signed
+  index), checks it on the NAS (own calls only, no looser than the installed datamodels,
+  destructive calls marked) and publishes the fragments that pass for the interface to read.
+  Built after v8.0.0. The [design](design/plugin-contracts.md) proposes the wording of the rule
+  changes it needs (UI-4, UI-10, AGENTS rules 6 and 7), for the owner to approve, and lists the
+  points still to agree.
+- **Q:** the owner: "The fragments will need to be signed". **Decision:** every fragment carries a
+  detached OpenPGP signature, checked with `gpgv` before the tool parses it. A plugin's own
+  fragment, and one from a source it names, are signed by its author with a key that the plugin's
+  package ships; the repository's fragments are signed by the Atrium UI release key, held offline
+  by the owner, never in CI. Each fragment names its plugin and a serial number, and a lower serial
+  is refused, so a fragment cannot be moved to another plugin or rolled back.
+- **Q:** the owner: "the plug-in owner can attach the contract inside the plug-in if it doesn't find
+  it there, then it looks into our repo. Also, I want to make use of the plug-in's own
+  configuration as much as possible, rather than ask them to duplicate into ours". **Decision:** a
+  plugin's fragment comes from inside its own package, or else from the fragments repository; the
+  source that a plugin names by address is dropped. The tool derives the pages, fields, words,
+  menu place, calls and request schemas from the plugin's own workbench YAML and datamodels. The
+  fragment keeps only what those cannot say (destructive kinds and what each loses, roles other
+  than administrator, reply fields to drop, the service status, replacement words) and which pages
+  open here.
+- **Q:** the owner: "are we able to generate the contract on install of the plug-in if the user does
+  not provide a contract? Sure, it won't have destructive calls, but that's fine if the user
+  doesn't provide a contract. will assume no destructive calls." **Decision:** yes. With no
+  fragment in the package or the repository, the package trigger generates the plugin's pages from
+  its configuration when it installs. No call is marked destructive. The plugin's own confirmations
+  (its delete actions and the confirmations it declares) still ask, naming the row, as in the
+  classic interface; a generated page says that its actions are not reviewed for Atrium UI. The
+  own-services check still applies, so no generated page reaches a call on the private review
+  list. A fragment must now cover every delete on the pages it opens, or it is set aside. This
+  needs an addition to UI-8, proposed in the design for the owner's approval.
+- **Q:** the owner: "Or even better, can we determine what a destructive call is from the
+  contract?" **Decision:** yes, from the plugin's own files. A call is destructive when a page runs
+  it from a delete action or after a confirmation the plugin declares, when its method name says
+  so, or when its PHP method runs something that erases. A delete whose PHP method only removes
+  configuration objects is `access`; every other destructive call is `data`, so an unsure reading
+  costs a typed name, never a lost file. The PHP role check gives each call's role. This replaces
+  "no call destructive": UI-8 holds as written, and no UI-8 change is needed. A fragment overrides
+  the reading where it knows better.
+- **Q:** the owner: "So the design is if the plug-in owner packages a contract, then we use it;
+  otherwise, we set one up during install time. We no longer host fragments". **Decision:** the
+  fragments repository, its release key and every network fetch are dropped. A fragment lives
+  only in the plugin's own package; without one, the package trigger generates the contract when
+  the plugin installs. The tool's commands are `status`, `rebuild`, `disable`, `enable` and
+  `check` (for a plugin's owner writing a fragment). With fragments only inside packages, apt's
+  signature covers them and the tool checks each file with `dpkg --verify`; a detached signature
+  would add nothing, since its key would ship in the same package. That replaces the earlier
+  signing design and is listed for the owner to confirm.
+- **Q:** the owner: "we will need a page where the user can edit the contract if we make a wrong
+  decision, and potentially export it so that it can be packaged with the plug-in or if the user
+  wants to format and reinstall can then add the modified contract". **Decision:** Add-ons > a
+  plugin > Contract. An administrator changes a call's kind, its "what is lost" sentence, its
+  typed field, read-only, which pages open here, and words; never a call, a schema or a role.
+  Lowering a kind asks first. Corrections come before the packaged fragment and the tool's
+  reading, and Reset removes them. Export saves the full contract in the fragment format, built in
+  the browser; Import reads one back and the tool checks it. The browser cannot write on the NAS,
+  so this proposes Atrium UI's own RPC service (four administrator-only methods), its first
+  backend code; a per-administrator store with no backend code is the alternative, listed for the
+  owner to choose.
+- **Q:** the owner: "We are not releasing version 8 without this feature. I can't give the users
+  atrium UI without supporting plug-ins. No one will use it." **Decision:** plugin pages (D14) are
+  required for v8.0.0; the release checklist gains row 9. The tool is written in Python 3 with
+  `yaml.safe_load` and `polib`, as OMV's own `omv-mkworkbench` is, so it needs nothing new on the
+  NAS. The build starts with the tool, which needs no rule change; the interface's part waits for
+  the owner's approval of the rule changes in the design, section 8.2.
+- **Q:** the rule changes for plugin pages (UI-4, UI-10, AGENTS rules 6 and 7, D1 for Atrium UI's
+  own RPC service, and signing through apt with `dpkg --verify`). The owner: "Yes, I approve", and
+  "I don't think we should call it contracts in the UI for users to see, will need something more
+  identifiable and relatable, but ultimately yes, it's a contract". **Decision:** the changes are
+  made in the rules. Users see "Page setup": the tab Add-ons > a plugin > Page setup, the files
+  `<package>.page-setup.json`, the `AtriumUi.*PageSetup*` methods and the tool's messages.
+  "Contract" and "fragment" stay the words of the design and the code.

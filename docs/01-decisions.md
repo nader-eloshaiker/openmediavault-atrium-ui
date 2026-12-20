@@ -19,6 +19,8 @@ Every decision that shapes the build, with its reason. Dated entries were decide
 
 **Kept open:** D5.
 
+*2026-12-21 (owner, with D14).* One exception: Atrium UI ships a small RPC service of its own, `AtriumUi`, with four methods for administrators only, so that an administrator can correct, export and import a plugin's page setup ([plugin contracts](design/plugin-contracts.md#81-the-plugins-page-setup-page-correct-export-import)). It runs inside OMV's own engine, through `rpc.php`, like any plugin's service. Atrium UI still has no daemon, no port and no login of its own.
+
 ## D2. One plugin, named for what the user gets
 
 *2026-11-19.* Package `openmediavault-atrium-ui`, repository `openmediavault-atrium-ui`, described as "A new web interface for openmediavault". One package, never split into pieces a user must choose between.
@@ -92,11 +94,15 @@ OMV e-mails a user when their account logs in from a browser it has not seen. Th
 
 *2026-11-19.* The contract and the generated client packages have no dependency on the application. Someone building a different interface can consume `spec-api-omv`, `ts-api-omv` and `react-api-omv` on their own. The packages are structured so they could be published separately later.
 
+## D14. Plugin pages come from the plugin's own configuration
+
+*2026-12-21 (owner).* Contract-first development cannot take backend calls that nothing has checked. Atrium UI ships a tool that a package trigger runs on the NAS whenever a plugin is installed, upgraded or removed. It builds each plugin's contract and pages from the plugin's own configuration: its workbench YAML (pages, fields, labels, menu place, calls), its datamodels (exact request parameters) and its PHP methods (roles, and which calls are destructive). When the plugin's owner packages a fragment, the tool uses it for what that configuration cannot say, such as exact words for what a destructive action loses. Otherwise the tool sets the contract up itself: a call is destructive when a page deletes or confirms with it, its name says so, its PHP erases, or it runs as a background job; a delete that only removes settings is `access`, and anything the tool cannot be sure of is `data`. Atrium UI hosts no fragments and never reaches the network. An administrator corrects a wrong reading on the plugin's Page setup page (users never see the word "contract"), which can also export the full page setup as a fragment (to package it with the plugin, or to keep it before a reinstall) and import one; this needs Atrium UI's own small RPC service, its first backend code. The tool publishes a plugin only when its files are its own package's and unchanged since install, and its pages call only the plugin's own services. Plugin calls are checked at run time, not typed at compile time. Required for v8.0.0 (owner: "We are not releasing version 8 without this feature"). The owner approved the changes to D1, UI-4, UI-10 and AGENTS rules 6 and 7 on 2026-12-21. Design: [plugin contracts](design/plugin-contracts.md).
+
 ## Open questions
 
 None blocks the build. Each is decided by the owner when its phase arrives.
 
-1. **Other plugins' pages.** Plugins describe their settings pages in YAML manifests for the stock interface. Version 1 links to the stock interface for them. Whether to render those manifests natively is a later decision (Phase 5). Two plugins are an exception, decided on 2026-11-20: version 1 covers the storage tasks of the RAID plugin (`openmediavault-md`) and the ZFS plugin (`openmediavault-zfs`) with its own pages, shown only when the plugin is installed ([UX audit](design/ux-audit.md), Q8).
+1. **Other plugins' pages.** Plugins describe their settings pages in YAML manifests for the stock interface. Version 1 links to the stock interface for them. Decided on 2026-12-21: [D14](#d14-plugin-pages-come-from-the-plugins-own-configuration), required for v8.0.0. Two plugins are an exception, decided on 2026-11-20: version 1 covers the storage tasks of the RAID plugin (`openmediavault-md`) and the ZFS plugin (`openmediavault-zfs`) with its own pages, shown only when the plugin is installed ([UX audit](design/ux-audit.md), Q8).
 2. **Languages.** The plan builds with i18next from the start and ships English first. Reusing OMV's existing translations is to be investigated in Phase 5.
 3. **Making the new interface the default landing page.** Possible later as an opt-in setting; not in version 1.
 4. **Order of domains** in Phase 5: a suggested order is in [07](07-implementation-plan.md#phase-5--coverage-by-domain).
