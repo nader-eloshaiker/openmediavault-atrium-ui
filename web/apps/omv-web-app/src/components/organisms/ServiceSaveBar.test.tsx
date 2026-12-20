@@ -94,13 +94,13 @@ describe("ServiceSaveBar", () => {
     ).toBeNull();
   });
 
-  it("on an add page, says nothing is saved until the add, before anything changed", () => {
-    function Adding() {
+  it("on an add page, ends the form with Cancel and the add button, never a dock", () => {
+    function Adding({ count }: { count: number }) {
       const flow = useServiceSaveFlow();
       return (
         <ServiceSaveBar
-          count={0}
-          words=""
+          count={count}
+          words="The schedule changed."
           flow={flow.flow}
           saveLabel="Add task"
           onSave={() => undefined}
@@ -109,12 +109,17 @@ describe("ServiceSaveBar", () => {
         />
       );
     }
-    render(<Adding />);
-    expect(bar()).toHaveTextContent("Not added yet");
-    expect(bar()).toHaveTextContent(
-      "Nothing is saved until you press \u201cAdd task\u201d.",
-    );
-    expect(within(bar()).getByRole("button", { name: "Cancel" })).toBeVisible();
+    const { rerender } = render(<Adding count={0} />);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add task" })).toBeVisible();
+    rerender(<Adding count={1} />);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(screen.queryByText("1 change not saved")).toBeNull();
   });
 
   it("counts the changes, names them and says what they cut", () => {

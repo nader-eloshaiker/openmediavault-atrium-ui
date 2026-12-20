@@ -14,8 +14,8 @@
 // what the save needs, and a password field before the buttons (redesign-services 8.5). The Web
 // interface page gives what keeps Save unavailable while a setting is refused (redesign-system 4), and
 // "Review the change…" in the destructive look for a change that moves the page, as a network page's
-// bar does. An add page gives `onCancel`: the bar is there from the start, so the finishing action is
-// in view before anything is typed, and Cancel (back to the list) takes Discard's place.
+// bar does. An add page gives `onCancel`: then there is no dock, and Cancel (back to the list) and the
+// add button end the form in the page, with the save's steps and problems above them.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -87,12 +87,8 @@ export function ServiceSaveBar({
         }))
       : [];
   const failedStep = failed === null ? null : failed.steps[failed.failedAt];
-  return (
-    <SaveDock
-      role="region"
-      aria-label={t("services.save.region")}
-      refused={refused || failed !== null}
-    >
+  const content = (
+    <>
       {flow.kind === "problems" ? (
         <ErrorSummary
           title={t("services.save.refused")}
@@ -132,25 +128,12 @@ export function ServiceSaveBar({
           aria-live="polite"
           className="flex min-w-0 max-w-[60ch] flex-col gap-0.5"
         >
-          {count > 0 ? (
+          {count > 0 && !adding ? (
             <>
               <span className="font-semibold text-foreground">
                 {t("services.save.count", { count })}
               </span>
               <span className="text-sm text-muted-foreground">{words}</span>
-            </>
-          ) : adding && !running && failed === null ? (
-            // An add page's dock shows from the start; it says what it is for, so it is never an
-            // empty panel with two buttons.
-            <>
-              <span className="font-semibold text-foreground">
-                {t("services.save.adding")}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t("services.save.addingWords", {
-                  action: saveLabel ?? t("services.save.save", { count }),
-                })}
-              </span>
             </>
           ) : null}
           {count > 0 && note ? (
@@ -202,6 +185,28 @@ export function ServiceSaveBar({
           </div>
         ) : null}
       </div>
+    </>
+  );
+  // An add page has nothing unsaved yet: its way out and its add button end the form, in the page,
+  // as a form's buttons do (owner, 2026-12-20: the dock there, "before doing anything", was
+  // "annoying"). The dock is for changes to something that exists.
+  if (adding) {
+    return (
+      <div
+        data-slot="add-actions"
+        className="mt-2 flex flex-col gap-3 border-t border-border pt-5"
+      >
+        {content}
+      </div>
+    );
+  }
+  return (
+    <SaveDock
+      role="region"
+      aria-label={t("services.save.region")}
+      refused={refused || failed !== null}
+    >
+      {content}
     </SaveDock>
   );
 }
