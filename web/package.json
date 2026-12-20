@@ -12,6 +12,7 @@
     "dev": "pnpm --filter omv-web-app dev:mock",
     "dev:mock": "pnpm --filter omv-web-app dev:mock",
     "dev:nas": "pnpm --filter omv-web-app dev",
+    "review": "pnpm --filter omv-web-app review",
     "preview": "pnpm --filter omv-web-app preview",
     "storybook": "pnpm --filter @atrium-ui/react-ui-components storybook",
     "build": "pnpm --filter omv-web-app build",

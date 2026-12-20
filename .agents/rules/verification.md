@@ -123,7 +123,7 @@ changed (wiring, a query key, a type, a copy edit).
 
 Where the data comes from has two forms, and a request to verify names one:
 
-- **the mock**: `pnpm dev:mock`, then the route. Holds no state; right for any screen state an
+- **the mock**: `pnpm dev:mock`, then the route. The owner reviews on `pnpm review` (the mock on port 5174), from `web/` or the app folder. Holds no state; right for any screen state an
   example reaches.
 - **the test VM**: the dev server pointed at `$NAS_HOST`, or the packaged plugin installed on the VM.
   Right for writes read back, tasks, sessions, headers and CSP.

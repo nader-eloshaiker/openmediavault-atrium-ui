@@ -94,6 +94,34 @@ describe("ServiceSaveBar", () => {
     ).toBeNull();
   });
 
+  it("on an add page, ends the form with Cancel and the add button, never a dock", () => {
+    function Adding({ count }: { count: number }) {
+      const flow = useServiceSaveFlow();
+      return (
+        <ServiceSaveBar
+          count={count}
+          words="The schedule changed."
+          flow={flow.flow}
+          saveLabel="Add task"
+          onSave={() => undefined}
+          onDiscard={() => undefined}
+          onCancel={() => undefined}
+        />
+      );
+    }
+    const { rerender } = render(<Adding count={0} />);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add task" })).toBeVisible();
+    rerender(<Adding count={1} />);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
+    expect(screen.queryByText("1 change not saved")).toBeNull();
+  });
+
   it("counts the changes, names them and says what they cut", () => {
     render(<Harness writes={[]} />);
     expect(bar()).toHaveTextContent("2 changes not saved");

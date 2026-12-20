@@ -14,9 +14,10 @@ interface SaveDockProps extends React.ComponentProps<"div"> {
  * Two parts, so it never reads as one more card of the page:
  *   - the tray: a band of the page ground along the foot of the view, with a hairline on top. The
  *     page scrolls under it and is hidden there, so no field or label shows round the dock.
- *   - the dock: the rail's front-panel material (`dark` in both themes), with the control edge and
- *     the floating shadow. The rail and the dock are the console's two pieces of hardware: where you
- *     go and what you commit.
+ *   - the dock: in the theme opposite to the page's (`data-theme="inverse"`): a dark panel on the
+ *     light page, a light panel on the dark page, with the control edge and the floating shadow. So
+ *     it stands apart from everything on the page in both themes (owner, 2026-12-20: always dark
+ *     was "awesome in light mode but useless in dark mode").
  *
  * It arrives once on the settle curve. The props go to the dock, which carries the region's name.
  */
@@ -35,8 +36,9 @@ function SaveDock({
         data-slot="save-dock"
         data-refused={refused || undefined}
         {...props}
+        data-theme="inverse"
         className={cn(
-          "dark flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 text-foreground shadow-floating",
+          "flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 text-foreground shadow-floating",
           refused ? "border-critical-stroke" : "border-border-control",
           className,
         )}

@@ -1,6 +1,6 @@
 /* GENERATED from design/tokens.css by web/packages/css-ui-style/scripts/tokens.mjs. Do not edit:
    change design/tokens.css and run `pnpm --filter @atrium-ui/css-ui-style tokens`. The source is
-   copied verbatim first; the four derived blocks follow it. */
+   copied verbatim first; the five derived blocks follow it. */
 
 /* Design tokens for the new openmediavault web UI (unofficial community plugin).
  *
@@ -873,7 +873,290 @@
   --theme-scrim: rgb(16 24 26 / 0.42);
 }
 
-/* ─── Derived 3: comfortable density, also inside a compact subtree ───────────────────────── */
+/* ─── Derived 3: the inverse theme, opposite to the page's ─────────────────────────────────── */
+[data-theme="inverse"] {
+  --theme-page: var(--color-graphite-950);
+  --theme-surface: var(--color-graphite-925);
+  --theme-muted: var(--color-graphite-900);
+  --theme-muted-strong: var(--color-graphite-850);
+  --theme-popover: var(--color-graphite-850);
+  --theme-popover-hover: var(--color-graphite-800);
+  --theme-popover-border: var(--color-graphite-700);
+  --theme-row-hover: var(--color-graphite-800);
+  --theme-row-pressed: color-mix(in srgb, var(--color-graphite-800), var(--color-graphite-750));
+  --theme-foreground: var(--color-graphite-200);
+  --theme-muted-foreground: var(--color-graphite-400);
+  --theme-tertiary-foreground: var(--color-graphite-500);
+  --theme-subtle-foreground: var(--color-graphite-600);
+  --theme-border: var(--color-graphite-800);
+  --theme-border-control: var(--color-graphite-550);
+  --theme-action: var(--color-volt-300);
+  --theme-action-hover: var(--color-volt-200);
+  --theme-action-foreground: var(--color-brand-950);
+  --theme-action-label: var(--color-volt-300);
+  --theme-action-stroke: var(--color-volt-300);
+  --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 16%, transparent);
+  --theme-link: var(--color-brand-300);
+  --theme-selected: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
+  --theme-selected-label: var(--color-brand-300);
+  --theme-selected-mark: var(--color-brand-400);
+  --theme-selected-mark-foreground: var(--color-brand-950);
+  --theme-selected-fill: var(--color-brand-550);
+  --theme-selected-fill-foreground: #ffffff;
+  --theme-focus-ring: var(--color-brand-300);
+  --theme-selection: var(--color-brand-800);
+  --theme-brand: var(--color-brand-400);
+  --theme-trace: var(--color-brand-300);
+  --theme-trace-area: color-mix(in srgb, var(--color-brand-300) 32%, transparent);
+  --theme-pending-label: #f4d660;
+  --theme-pending-stroke: var(--color-pending-fill);
+  --theme-ok-stroke: var(--color-status-ok);
+  --theme-ok-label: #70e093;
+  --theme-warning-stroke: var(--color-status-warning);
+  --theme-warning-label: #ffa659;
+  --theme-critical-stroke: #f66d67;
+  --theme-critical-label: #fb9890;
+  --theme-unknown-stroke: var(--color-status-unknown);
+  --theme-unknown-label: #b3bcc3;
+  --theme-destructive: #f66d67;
+  --theme-destructive-foreground: var(--color-brand-950);
+  --theme-series-1: #74a6ef;
+  --theme-series-2: #7ef0d7;
+  --theme-series-3: #cd6ca6;
+  --theme-series-4: #e3f0fe;
+  --theme-area-brand: var(--color-brand-300);
+  --theme-area-storage: #88cfb6;
+  --theme-area-network: #88c7e9;
+  --theme-area-users: #9ec0f2;
+  --theme-area-services: #83cec7;
+  --theme-area-system: #acc2c8;
+  --theme-area-brand-title: #c0e6eb;
+  --theme-area-storage-title: #c8e6da;
+  --theme-area-network-title: #c6e3f3;
+  --theme-area-users-title: #cfdff8;
+  --theme-area-services-title: #c6e6e2;
+  --theme-area-system-title: #d6e0e3;
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #88cfb6 22%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #88c7e9 22%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #9ec0f2 22%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #83cec7 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #acc2c8 22%, transparent);
+  --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #88cfb6 14%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #88c7e9 14%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
+  --theme-usage: var(--color-brand-400);
+  --theme-usage-empty: var(--color-graphite-750);
+  --theme-usage-track: var(--color-graphite-850);
+  --theme-art-surface: var(--color-graphite-900);
+  --theme-art-line: var(--color-graphite-550);
+  --theme-art-idle: var(--color-graphite-600);
+  --theme-art-faint: var(--color-graphite-800);
+  --theme-art-path: var(--color-brand-300);
+  --theme-art-chassis-top: var(--color-graphite-850);
+  --theme-art-chassis-bottom: var(--color-graphite-900);
+  --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
+  --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+  --theme-terminal: #0b0e11;
+  --theme-terminal-edge: var(--color-graphite-750);
+  --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --theme-shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
+  --theme-shadow-floating: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 60px rgb(0 0 0 / 0.55);
+  --theme-scrim: rgb(0 0 0 / 0.62);
+}
+.dark [data-theme="inverse"] {
+  --theme-page: var(--color-graphite-100);
+  --theme-surface: #ffffff;
+  --theme-muted: var(--color-graphite-50);
+  --theme-muted-strong: var(--color-graphite-200);
+  --theme-popover: #ffffff;
+  --theme-popover-hover: var(--color-graphite-100);
+  --theme-popover-border: var(--color-graphite-350);
+  --theme-row-hover: var(--color-graphite-100);
+  --theme-row-pressed: var(--color-graphite-300);
+  --theme-foreground: var(--color-graphite-925);
+  --theme-muted-foreground: var(--color-graphite-700);
+  --theme-tertiary-foreground: var(--color-graphite-650);
+  --theme-subtle-foreground: var(--color-graphite-550);
+  --theme-border: var(--color-graphite-300);
+  --theme-border-control: var(--color-graphite-600);
+  --theme-action: var(--color-volt-300);
+  --theme-action-hover: var(--color-volt-400);
+  --theme-action-foreground: var(--color-brand-950);
+  --theme-action-label: var(--color-brand-950);
+  --theme-action-stroke: var(--color-volt-800);
+  --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 40%, transparent);
+  --theme-link: var(--color-brand-700);
+  --theme-selected: color-mix(in srgb, var(--color-brand-600) 9%, transparent);
+  --theme-selected-label: var(--color-brand-700);
+  --theme-selected-mark: var(--color-brand-600);
+  --theme-selected-mark-foreground: #ffffff;
+  --theme-selected-fill: var(--color-brand-700);
+  --theme-selected-fill-foreground: #ffffff;
+  --theme-focus-ring: var(--color-brand-600);
+  --theme-selection: var(--color-brand-200);
+  --theme-brand: var(--color-brand-600);
+  --theme-trace: var(--color-brand-600);
+  --theme-trace-area: color-mix(in srgb, var(--color-brand-600) 32%, transparent);
+  --theme-pending-label: var(--color-brand-950);
+  --theme-pending-stroke: #9e7b0b;
+  --theme-ok-stroke: #1d8545;
+  --theme-ok-label: #096a33;
+  --theme-warning-stroke: #ad5c15;
+  --theme-warning-label: #8a4613;
+  --theme-critical-stroke: #c51e21;
+  --theme-critical-label: #a32321;
+  --theme-unknown-stroke: #6b7782;
+  --theme-unknown-label: #4d5964;
+  --theme-destructive: #b7191c;
+  --theme-destructive-foreground: #ffffff;
+  --theme-series-1: #11458c;
+  --theme-series-2: #269380;
+  --theme-series-3: #943171;
+  --theme-series-4: #142f4b;
+  --theme-area-brand: var(--color-brand-700);
+  --theme-area-storage: #236c57;
+  --theme-area-network: #1e6585;
+  --theme-area-users: #3e5e8d;
+  --theme-area-services: #1a6b65;
+  --theme-area-system: #4e6166;
+  --theme-area-brand-title: #03464c;
+  --theme-area-storage-title: #1d4639;
+  --theme-area-network-title: #1a4255;
+  --theme-area-users-title: #2b3e5a;
+  --theme-area-services-title: #194542;
+  --theme-area-system-title: #343f42;
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
+  --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
+  --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
+  --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
+  --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
+  --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
+  --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+  --theme-usage: var(--color-brand-600);
+  --theme-usage-empty: var(--color-graphite-350);
+  --theme-usage-track: var(--color-graphite-200);
+  --theme-art-surface: var(--color-graphite-50);
+  --theme-art-line: var(--color-graphite-600);
+  --theme-art-idle: var(--color-graphite-550);
+  --theme-art-faint: var(--color-graphite-300);
+  --theme-art-path: var(--color-brand-600);
+  --theme-art-chassis-top: var(--color-graphite-50);
+  --theme-art-chassis-bottom: var(--color-graphite-200);
+  --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
+  --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  --theme-terminal: #111617;
+  --theme-terminal-edge: #111617;
+  --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
+  --theme-shadow-raised: 0 0 0 1px rgb(16 24 26 / 0.05), 0 1px 2px rgb(16 24 26 / 0.05), 0 10px 28px rgb(16 24 26 / 0.06);
+  --theme-shadow-floating: 0 0 0 1px rgb(16 24 26 / 0.06), 0 24px 56px rgb(16 24 26 / 0.18);
+  --theme-scrim: rgb(16 24 26 / 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) [data-theme="inverse"] {
+    --theme-page: var(--color-graphite-100);
+    --theme-surface: #ffffff;
+    --theme-muted: var(--color-graphite-50);
+    --theme-muted-strong: var(--color-graphite-200);
+    --theme-popover: #ffffff;
+    --theme-popover-hover: var(--color-graphite-100);
+    --theme-popover-border: var(--color-graphite-350);
+    --theme-row-hover: var(--color-graphite-100);
+    --theme-row-pressed: var(--color-graphite-300);
+    --theme-foreground: var(--color-graphite-925);
+    --theme-muted-foreground: var(--color-graphite-700);
+    --theme-tertiary-foreground: var(--color-graphite-650);
+    --theme-subtle-foreground: var(--color-graphite-550);
+    --theme-border: var(--color-graphite-300);
+    --theme-border-control: var(--color-graphite-600);
+    --theme-action: var(--color-volt-300);
+    --theme-action-hover: var(--color-volt-400);
+    --theme-action-foreground: var(--color-brand-950);
+    --theme-action-label: var(--color-brand-950);
+    --theme-action-stroke: var(--color-volt-800);
+    --theme-action-wash: color-mix(in srgb, var(--color-volt-300) 40%, transparent);
+    --theme-link: var(--color-brand-700);
+    --theme-selected: color-mix(in srgb, var(--color-brand-600) 9%, transparent);
+    --theme-selected-label: var(--color-brand-700);
+    --theme-selected-mark: var(--color-brand-600);
+    --theme-selected-mark-foreground: #ffffff;
+    --theme-selected-fill: var(--color-brand-700);
+    --theme-selected-fill-foreground: #ffffff;
+    --theme-focus-ring: var(--color-brand-600);
+    --theme-selection: var(--color-brand-200);
+    --theme-brand: var(--color-brand-600);
+    --theme-trace: var(--color-brand-600);
+    --theme-trace-area: color-mix(in srgb, var(--color-brand-600) 32%, transparent);
+    --theme-pending-label: var(--color-brand-950);
+    --theme-pending-stroke: #9e7b0b;
+    --theme-ok-stroke: #1d8545;
+    --theme-ok-label: #096a33;
+    --theme-warning-stroke: #ad5c15;
+    --theme-warning-label: #8a4613;
+    --theme-critical-stroke: #c51e21;
+    --theme-critical-label: #a32321;
+    --theme-unknown-stroke: #6b7782;
+    --theme-unknown-label: #4d5964;
+    --theme-destructive: #b7191c;
+    --theme-destructive-foreground: #ffffff;
+    --theme-series-1: #11458c;
+    --theme-series-2: #269380;
+    --theme-series-3: #943171;
+    --theme-series-4: #142f4b;
+    --theme-area-brand: var(--color-brand-700);
+    --theme-area-storage: #236c57;
+    --theme-area-network: #1e6585;
+    --theme-area-users: #3e5e8d;
+    --theme-area-services: #1a6b65;
+    --theme-area-system: #4e6166;
+    --theme-area-brand-title: #03464c;
+    --theme-area-storage-title: #1d4639;
+    --theme-area-network-title: #1a4255;
+    --theme-area-users-title: #2b3e5a;
+    --theme-area-services-title: #194542;
+    --theme-area-system-title: #343f42;
+    --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
+    --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
+    --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
+    --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
+    --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
+    --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
+    --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
+    --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
+    --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
+    --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
+    --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
+    --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+    --theme-usage: var(--color-brand-600);
+    --theme-usage-empty: var(--color-graphite-350);
+    --theme-usage-track: var(--color-graphite-200);
+    --theme-art-surface: var(--color-graphite-50);
+    --theme-art-line: var(--color-graphite-600);
+    --theme-art-idle: var(--color-graphite-550);
+    --theme-art-faint: var(--color-graphite-300);
+    --theme-art-path: var(--color-brand-600);
+    --theme-art-chassis-top: var(--color-graphite-50);
+    --theme-art-chassis-bottom: var(--color-graphite-200);
+    --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
+    --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+    --theme-terminal: #111617;
+    --theme-terminal-edge: #111617;
+    --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
+    --theme-shadow-raised: 0 0 0 1px rgb(16 24 26 / 0.05), 0 1px 2px rgb(16 24 26 / 0.05), 0 10px 28px rgb(16 24 26 / 0.06);
+    --theme-shadow-floating: 0 0 0 1px rgb(16 24 26 / 0.06), 0 24px 56px rgb(16 24 26 / 0.18);
+    --theme-scrim: rgb(16 24 26 / 0.42);
+  }
+}
+
+/* ─── Derived 4: comfortable density, also inside a compact subtree ───────────────────────── */
 [data-density="comfortable"] {
   --density-card: 1.5rem;
   --density-gutter: 1.25rem;
@@ -897,7 +1180,7 @@
   --font-readout: var(--font-sans);
 }
 
-/* ─── Derived 4: one utility per semantic role, by its own name ───────────────────────────── */
+/* ─── Derived 5: one utility per semantic role, by its own name ───────────────────────────── */
 @theme inline {
   --color-page: var(--theme-page);
   --color-surface: var(--theme-surface);

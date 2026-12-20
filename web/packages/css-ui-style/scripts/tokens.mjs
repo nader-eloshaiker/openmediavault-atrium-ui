@@ -10,10 +10,14 @@
 //      to drift from the first.
 //   2. A `.light` rule resetting the same names to their light values, so an explicit light choice
 //      also works on an element inside a dark one (a side-by-side story, say).
-//   3. A `[data-density="comfortable"]` rule resetting every name the `[data-density="compact"]`
+//   3. The inverse theme: `[data-theme="inverse"]` takes the theme opposite to the page's, dark on a
+//      light page and light on a dark one (from the class on <html> or, with none, the OS
+//      preference). For a surface that must stand apart from everything on the page in both themes,
+//      such as the save dock (owner, 2026-12-20).
+//   4. A `[data-density="comfortable"]` rule resetting every name the `[data-density="compact"]`
 //      block sets to its default (from `:root` or `@theme`), so a comfortable subtree inside a compact
 //      one also works, the way `.light` does for themes.
-//   4. One Tailwind utility per semantic role, by its own name, with `@theme inline`: `--theme-page`
+//   5. One Tailwind utility per semantic role, by its own name, with `@theme inline`: `--theme-page`
 //      becomes `bg-page`, `--theme-warning-label` becomes `text-warning-label`,
 //      `--theme-shadow-raised` becomes `shadow-raised`. `inline` makes each utility read the
 //      `--theme-*` variable where it is used, so a `.dark` or `.light` subtree flips. The shadcn
@@ -29,6 +33,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const COMPACT = '[data-density="compact"]';
 const COMFORTABLE = '[data-density="comfortable"]';
+const INVERSE = '[data-theme="inverse"]';
 const SOURCE = path.resolve(here, "../../../../design/tokens.css");
 const TARGET = path.resolve(here, "../generated/tokens.css");
 
@@ -143,10 +148,14 @@ export function generate(source) {
     return `  ${utility}: var(${name});`;
   });
 
+  const lightOfDark = darkDecls.map((d) => ({
+    name: d.name,
+    value: light.get(d.name),
+  }));
   return [
     "/* GENERATED from design/tokens.css by web/packages/css-ui-style/scripts/tokens.mjs. Do not edit:",
     "   change design/tokens.css and run `pnpm --filter @atrium-ui/css-ui-style tokens`. The source is",
-    "   copied verbatim first; the four derived blocks follow it. */",
+    "   copied verbatim first; the five derived blocks follow it. */",
     "",
     source.trimEnd(),
     "",
@@ -159,19 +168,30 @@ export function generate(source) {
     "",
     "/* ─── Derived 2: an explicit light choice, also inside a dark subtree ──────────────────────── */",
     ".light {",
-    ...lines(
-      darkDecls.map((d) => ({ name: d.name, value: light.get(d.name) })),
-    ).map((l) => l.slice(2)),
+    ...lines(lightOfDark).map((l) => l.slice(2)),
     "}",
     "",
-    "/* ─── Derived 3: comfortable density, also inside a compact subtree ───────────────────────── */",
+    "/* ─── Derived 3: the inverse theme, opposite to the page's ─────────────────────────────────── */",
+    `${INVERSE} {`,
+    ...lines(darkDecls).map((l) => l.slice(2)),
+    "}",
+    `.dark ${INVERSE} {`,
+    ...lines(lightOfDark).map((l) => l.slice(2)),
+    "}",
+    "@media (prefers-color-scheme: dark) {",
+    `  :root:not(.light) ${INVERSE} {`,
+    ...lines(lightOfDark),
+    "  }",
+    "}",
+    "",
+    "/* ─── Derived 4: comfortable density, also inside a compact subtree ───────────────────────── */",
     `${COMFORTABLE} {`,
     ...lines(
       compactDecls.map((d) => ({ name: d.name, value: defaults.get(d.name) })),
     ).map((l) => l.slice(2)),
     "}",
     "",
-    "/* ─── Derived 4: one utility per semantic role, by its own name ───────────────────────────── */",
+    "/* ─── Derived 5: one utility per semantic role, by its own name ───────────────────────────── */",
     "@theme inline {",
     ...mapping,
     "}",
