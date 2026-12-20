@@ -37,7 +37,8 @@ describe("placeThumb", () => {
       height: 28,
     });
     placeThumb(fill, item);
-    expect(fill.style.translate).toBe("3px 3px");
+    expect(fill.style.insetInlineStart).toBe("3px");
+    expect(fill.style.top).toBe("3px");
     expect(fill.style.width).toBe("80px");
     expect(fill.style.height).toBe("28px");
     expect(fill.dataset.shown).toBe("true");
@@ -55,8 +56,29 @@ describe("placeThumb", () => {
     });
     placeThumb(fill, item, { start: 3, top: 3, width: 80, height: 28 });
     expect(fill.dataset.moved).toBe("true");
-    expect(fill.style.translate).toBe("120px 3px");
+    expect(fill.style.insetInlineStart).toBe("120px");
     expect(fill.style.width).toBe("60px");
+  });
+
+  it("stands in shares of its layer, so a narrower track narrows it at once", () => {
+    const layer = document.createElement("span");
+    Object.defineProperties(layer, {
+      clientWidth: { configurable: true, get: () => 200 },
+      clientHeight: { configurable: true, get: () => 40 },
+    });
+    const fill = document.createElement("span");
+    layer.append(fill);
+    const item = withBox(document.createElement("span"), {
+      left: 100,
+      top: 4,
+      width: 50,
+      height: 32,
+    });
+    placeThumb(fill, item);
+    expect(fill.style.insetInlineStart).toBe("50%");
+    expect(fill.style.width).toBe("25%");
+    expect(fill.style.top).toBe("10%");
+    expect(fill.style.height).toBe("80%");
   });
 
   it("hides when nothing is chosen", () => {

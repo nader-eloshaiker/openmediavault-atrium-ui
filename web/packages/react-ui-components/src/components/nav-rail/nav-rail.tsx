@@ -42,7 +42,7 @@ function useRegister(value: string) {
 /** The thumb under the current item: filled in the area's tint, sliding on the standard curve. */
 const thumbClass =
   "pointer-events-none absolute start-0 top-0 rounded-control bg-area-fill " +
-  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
+  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
 
 function useThumbTrack(current: string | null, layout: string) {
   const trackRef = React.useRef<HTMLDivElement>(null);

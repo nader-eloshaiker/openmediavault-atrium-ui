@@ -42,7 +42,7 @@ export const segmentTrackEdgeClass =
 
 export const segmentThumbClass =
   "absolute start-0 top-0 bg-selected-fill ring-1 ring-selected-fill shadow-selected " +
-  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[translate,width,height,background-color,border-radius] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
+  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color,border-radius] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
   "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-disabled:shadow-none in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground in-data-unavailable:shadow-none";
 
 /** Classes for an item of a group selector: above the layer, and its focus ring above its neighbours. */
@@ -131,11 +131,23 @@ export function thumbBoxOf(item: HTMLElement): ThumbBox {
   };
 }
 
+/**
+ * Writes the box as shares of the layer the fill stands in, not as pixels. When the track narrows
+ * (a window made smaller), the fill narrows with it at once, in the same layout, so it never stands
+ * outside the track: nothing clips it (its glow shows past the edge), and a fill left at its old
+ * pixel place would make the page scroll sideways until the resize was seen. Pixels only when the
+ * layer has no size yet.
+ */
 function setBox(fill: HTMLElement, box: ThumbBox) {
-  const rtl = getComputedStyle(fill).direction === "rtl";
-  fill.style.width = `${String(box.width)}px`;
-  fill.style.height = `${String(box.height)}px`;
-  fill.style.translate = `${String(rtl ? -box.start : box.start)}px ${String(box.top)}px`;
+  const layer = fill.parentElement;
+  const across = layer?.clientWidth ?? 0;
+  const down = layer?.clientHeight ?? 0;
+  const share = (value: number, of: number) =>
+    of > 0 ? `${String((value / of) * 100)}%` : `${String(value)}px`;
+  fill.style.insetInlineStart = share(box.start, across);
+  fill.style.top = share(box.top, down);
+  fill.style.width = share(box.width, across);
+  fill.style.height = share(box.height, down);
 }
 
 /**
