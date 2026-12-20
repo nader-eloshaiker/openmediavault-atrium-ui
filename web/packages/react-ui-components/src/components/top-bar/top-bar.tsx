@@ -43,7 +43,7 @@ interface TopBarProps
 /**
  * The top bar (foundation 10): on the solid page ground with a hairline under it, never painted in a
  * brand colour (3.2) and never frosted or blurred (style guide 10). It sticks to the top of the
- * window, and the solid ground keeps it legible over any content scrolling under it. Lagoon is only
+ * window, and the solid ground keeps it legible over any content scrolling under it. Racing blue is only
  * its accent: the mark and the focus ring. Its controls are `variant="plain"`: ink with no fill, the
  * ordinary focus ring. It is named for the page-change view transition, so it stays still while the
  * page changes.
@@ -113,7 +113,7 @@ interface TopBarBrandProps
 
 /**
  * The product mark, name and host. Renders an `<a>` (to the dashboard); pass `render` to use the
- * router's link. The mark is a drawing of two drive caddies with their handles, in Lagoon on a tile
+ * router's link. The mark is a drawing of two drive caddies with their handles, in Racing blue on a tile
  * of the rail's dark graphite, so it stands at the head of the front panel: generic, not the project's logo artwork (this is an unofficial community plugin).
  */
 function TopBarBrand({

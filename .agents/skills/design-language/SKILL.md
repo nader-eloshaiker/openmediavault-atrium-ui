@@ -1,6 +1,6 @@
 ---
 name: design-language
-description: The design language of the openmediavault web interface, "Graphite, Lagoon and Volt" (2026-12-20) - how to apply it in practice - graphite neutrals, the Lagoon interaction hue, the Volt lime accent and its budget, IBM Plex type, the rail's drawn area icons, the rail + index navigation, the two tests (not upstream OMV 8, not generated) and the banned generated cues. Triggers on look and feel, a new screen or component, the navigation, the rail or the index, icons, palette or accent choices, typography, "does this look like upstream OMV", "does this look generated" or "does this look AI", and design reviews.
+description: The design language of the openmediavault web interface, "Graphite, Racing blue and Volt" (2026-12-20) - how to apply it in practice - graphite neutrals, the Racing blue interaction hue, the Volt lime accent and its budget, IBM Plex type, the rail's drawn area icons, the rail + index navigation, the two tests (not upstream OMV 8, not generated) and the banned generated cues. Triggers on look and feel, a new screen or component, the navigation, the rail or the index, icons, palette or accent choices, typography, "does this look like upstream OMV", "does this look generated" or "does this look AI", and design reviews.
 ---
 
 # Applying the design language
@@ -34,7 +34,7 @@ else is right about it.
 
 - **Start neutral.** Build the screen in graphite grounds and text tiers first. Add colour only
   where it does one of the jobs in design language 3.1, and name the job.
-- **Lagoon is "you can interact with this".** Links, selection, checked controls, the focus ring,
+- **Racing blue is "you can interact with this".** Links, selection, checked controls, the focus ring,
   the live trace, usage, the map path and the mark. Never the primary action and never a surface.
 - **Volt is "do this", and it is scarce.** Before you place it, find the one action this region
   expects. That is the only filled Volt in the region. Check the viewport: at most three accent
@@ -104,7 +104,7 @@ Use design language 8. In short:
 - [ ] No violet, indigo, purple or multi-hue gradient.
 - [ ] Volt only as a fill with ink, one per region, at most three per viewport; no lime words in
       light; apart from OK and pending by form.
-- [ ] Lagoon only for interaction and identity; graphite for everything else.
+- [ ] Racing blue only for interaction and identity; graphite for everything else.
 - [ ] Plex Sans and Plex Mono only; mono for identifiers; tabular figures where numbers align.
 - [ ] Rail icons drawn to the rules; lucide only for glyphs; no stock pictogram.
 - [ ] Navigation through the rail + index with its accessibility contract.

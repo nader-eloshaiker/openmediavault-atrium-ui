@@ -36,7 +36,7 @@ const triggerClass = cva(
         // it hovers with the neutral step, not a colour (style guide 2.1).
         section:
           "-mx-2 min-h-control rounded-control px-2 font-medium text-foreground transition-colors duration-fast hover:bg-muted-strong",
-        // A toggle inside running content: "Show full key", "Show all". Lagoon, like a link.
+        // A toggle inside running content: "Show full key", "Show all". Racing blue, like a link.
         inline: "min-h-6 text-sm text-link hover:underline",
       },
     },

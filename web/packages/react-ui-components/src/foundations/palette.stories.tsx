@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The palette and the one colour scheme it follows (foundation 3.6): the hue wheel that shows where
 // each family sits, then every family as fill, stroke, word and wash on every ground, the inks on
-// solid fills, the accent and Lagoon's interaction roles, the chart series with the live trace, usage, the terminal and the
+// solid fills, the accent and Racing blue's interaction roles, the chart series with the live trace, usage, the terminal and the
 // drawings. Every colour is the shipped token; the hex values beside them are read back from the page.
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type * as React from "react";
@@ -84,7 +84,7 @@ function Scheme() {
   return (
     <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground marker:text-tertiary-foreground">
       <li>
-        The base is Lagoon, about 205: brand, links, selection, the live trace
+        The base is Racing blue, 230: brand, links, selection, the live trace
         and usage, with graphite neutrals leaning toward it.
       </li>
       <li>
@@ -100,7 +100,7 @@ function Scheme() {
         OK stays at 151; the chart series take the gaps (178, 258, 345) and the
         ladder&apos;s far end (250).
       </li>
-      <li>Words on a light fill are Lagoon&apos;s near-black.</li>
+      <li>Words on a light fill are Racing blue&apos;s near-black.</li>
     </ul>
   );
 }
@@ -166,7 +166,7 @@ function FamilyRow({ family }: { family: (typeof FAMILIES)[number] }) {
   );
 }
 
-/** The inks on solid fills: one rule, Lagoon's near-black on every light fill. */
+/** The inks on solid fills: one rule, Racing blue's near-black on every light fill. */
 function Inks() {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -193,7 +193,7 @@ function Inks() {
 }
 
 /**
- * The accent and Lagoon side by side: Volt says "do this" (the primary, the outlined next step); Lagoon
+ * The accent and Racing blue side by side: Volt says "do this" (the primary, the outlined next step); Racing blue
  * says "you can interact with this" (a link, an action in place, the selected row, the checked mark, the
  * focus ring).
  */
@@ -387,7 +387,9 @@ function Sheet({ theme }: { theme: "dark" | "light" }) {
       ))}
       <SectionTitle>Inks on solid fills</SectionTitle>
       <Inks />
-      <SectionTitle>The accent, and Lagoon's interaction roles</SectionTitle>
+      <SectionTitle>
+        The accent, and Racing blue's interaction roles
+      </SectionTitle>
       <ActionAndSelection />
       <SectionTitle>Chart series and the live trace</SectionTitle>
       <SeriesAndTrace />

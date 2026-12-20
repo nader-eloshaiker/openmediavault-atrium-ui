@@ -63,7 +63,7 @@ export const Failed: Story = {
   args: { steps: at(3, "failed") },
 };
 
-/** Lagoon's selected mark instead of the accent, where the run is not the page's one action. */
+/** Racing blue's selected mark instead of the accent, where the run is not the page's one action. */
 export const SelectedRing: Story = {
   args: { ring: "selected" },
 };

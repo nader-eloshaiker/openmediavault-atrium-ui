@@ -1,13 +1,13 @@
 ---
 name: colour-theory
-description: Colour theory applied to the openmediavault web interface - colour as a signal channel, the colour budget (which hue may do which job), the one colour scheme every hue takes a place in ("Graphite, Lagoon and Volt": Lagoon base, attention on the warm arc opposite it, OK beside it, areas on the cool arc, series in the gaps, Lagoon's near-black ink), Lagoon's brand and interaction roles and the Volt accent, light and gradients, pending gold, warning orange, status fill/label/stroke families, the graphite neutral ramp, dark-theme derivation, chart palettes, tints and gradients, contrast (WCAG 2.2 bar, APCA advisory), colour-vision deficiency, and the scripted colour audit. Triggers on choosing or changing a colour, a token, a status or pending colour, a hover/selected/focus colour, a chart series, a tint, dark-mode colour, contrast, colour blindness, and colour reviews.
+description: Colour theory applied to the openmediavault web interface - colour as a signal channel, the colour budget (which hue may do which job), the one colour scheme every hue takes a place in ("Graphite, Racing blue and Volt": Racing blue base, attention on the warm arc opposite it, OK beside it, areas on the cool arc, series in the gaps, Racing blue's near-black ink), Racing blue's brand and interaction roles and the Volt accent, light and gradients, pending gold, warning orange, status fill/label/stroke families, the graphite neutral ramp, dark-theme derivation, chart palettes, tints and gradients, contrast (WCAG 2.2 bar, APCA advisory), colour-vision deficiency, and the scripted colour audit. Triggers on choosing or changing a colour, a token, a status or pending colour, a hover/selected/focus colour, a chart series, a tint, dark-mode colour, contrast, colour blindness, and colour reviews.
 ---
 
 # Colour theory for the openmediavault web interface
 
 This skill is **how to think about colour and how to audit it**. The decisions themselves, with
 their measured numbers, are in the [design language](../../../docs/design/design-language.md),
-section 3 (normative for the palette since 2026-12-20: Graphite, Lagoon and Volt), the [visual
+section 3 (normative for the palette since 2026-12-20: Graphite, Racing blue and Volt), the [visual
 foundation](../../../docs/design/visual-foundation.md), section 3 (normative for the grounds, the
 brand, light and gradients, washes and elevation), and the [style
 guide](../../../docs/design/style-guide.md), sections 2 and 3 (status semantics, the
@@ -48,28 +48,28 @@ a destructive button is red by form, not by status.
 
 ### The scheme: every colour has its place
 
-Every colour sits in one scheme, "Graphite, Lagoon and Volt" (owner, 2026-12-20; it replaced the
+Every colour sits in one scheme, "Graphite, Racing blue and Volt" (owner, 2026-12-20; it replaced the
 Sky, Cobalt and slate scheme of 2026-11-24, which had come to look like upstream OMV 8). The values
 are in `tokens.css`, which states the scheme at the top of its primitives; the reasons are in design
 language 3. Measure hue in OKLCH (`node tools/colour-audit.mjs measure '#hex' '#fff'` prints it):
 
-- **The base, Lagoon, about 205**: one blue-green in lightness steps does the brand, links,
+- **The base, Racing blue, 230 (deep steps turn to 252)**: one blue in lightness steps does the brand, links,
   selection, checked controls, the focus ring, the trace, usage and the map path. The graphite
-  neutrals lean toward it (210) at very low chroma, so they read as grey, not as blue metal.
+  neutrals lean toward it (230) at very low chroma, so they read as grey, not as blue metal.
 - **The accent, Volt, 124**: a lime, the lightest and most saturated colour on a healthy screen. It
   says "do this" and nothing else. It is only ever a fill, with ink on it; it is louder by lightness
   and chroma, and its form (a button with a verb) keeps it apart from OK and pending, which sit near
   it in hue and lightness.
-- **The attention arc, on the warm side opposite Lagoon**: critical at 27 (about the complement),
+- **The attention arc, on the warm side opposite Racing blue**: critical at 27 (about the complement),
   warning at 62, pending at 87. Lightness falls with hue, gold lightest, red darkest; keep that
   order, it is what separates them under colour-vision deficiency.
-- **OK at 151**, between Lagoon and Volt on the calm side.
-- **The areas, the cool arc either side of Lagoon (170 to 258)**: jade, sea, Lagoon, azure, denim,
+- **OK at 151**, between Racing blue and Volt on the calm side.
+- **The areas, the cool arc either side of Racing blue (170 to 258)**: jade, sea, Racing blue, azure, denim,
   and graphite for System. Never violet or indigo.
 - **The gaps, 178, 258, 345, 250**: the chart series, on an even lightness ladder; the fourth,
   ink in light and ice in dark, holds the ladder's far end so it never meets the trace, and no
   series reads as violet.
-- **Ink on a light fill is Lagoon's near-black** (brand-950): on Volt, on the pending gold, on the
+- **Ink on a light fill is Racing blue's near-black** (brand-950): on Volt, on the pending gold, on the
   OK fill and on dark-theme checked marks; white on a dark fill. Never a new hue as ink.
 - **Words never go muddy**: a word in a hue leans toward red as it darkens and toward yellow as it
   lightens. A darkened yellow reads olive or brown, which is why pending words in light are ink; a
@@ -87,24 +87,24 @@ Colour now also expresses identity and depth (the live trace, raised surfaces;
 foundation 3), but each hue still has one job, listed in style guide 2.1, and status stays honest.
 The checks that follow from it:
 
-- **One interaction hue, one accent.** Lagoon means "you can interact with this" (links, selection,
+- **One interaction hue, one accent.** Racing blue means "you can interact with this" (links, selection,
   checked controls, the focus ring: `link`, `selected*`, `focus-ring`). Volt (`action*`, shadcn
   `primary`) means "this is the one to press": the primary button, the next step on an item that
   needs the person, the current step, the first-steps progress, an empty state's create. In-place
-  hover is the neutral `muted` step; selected is a Lagoon tint or fill; focus is the Lagoon ring, so
+  hover is the neutral `muted` step; selected is a Racing blue tint or fill; focus is the Racing blue ring, so
   tabbing through a form never paints the accent.
 - **The accent is scarce.** One filled per region, at most three accent elements in a viewport,
   about 2% of it by area. Never a status, pending, a link, selection, a hover, a heading, a chart
   series or decoration; it never pulses.
-- **Count the hues on a screen.** Graphite, Lagoon, the Volt fill, the page's own area hue, the
+- **Count the hues on a screen.** Graphite, Racing blue, the Volt fill, the page's own area hue, the
   status hues present, chart series. Any other hue names its job from the table or goes.
-- **There is no "info" colour.** Lagoon is taken by interaction and the blues by the areas.
+- **There is no "info" colour.** Racing blue is taken by interaction and the blues by the areas.
 
 The four project-specific splits, and why (design language 3; style guide 3.3 and 3.4):
 
-- **Lagoon is the brand and the interaction hue, never a surface and never the primary action**:
+- **Racing blue is the brand and the interaction hue, never a surface and never the primary action**:
   the mark, the health ring, the trace of live data, the traced path on a map, the focus ring,
-  links and selection. There is no Lagoon bar, no glow and no "live" dot (style guide 10). White on
+  links and selection. There is no Racing blue bar, no glow and no "live" dot (style guide 10). White on
   its middle steps fails, so in light a deeper step of the same hue does links and checked marks;
   in dark a lighter step is the checked mark itself, with the near-black on it.
 - **Volt is the accent, a family of its own**: fill, hover, foreground, label, stroke and wash. The
@@ -116,7 +116,7 @@ The four project-specific splits, and why (design language 3; style guide 3.3 an
   never by a bare accent dot beside an OK one. `distinct` flags `action / ok` and `action / pending`
   "relies on word/icon": that is the honest reading, and the form rule is the answer to it.
 - **Gold means pending configuration and nothing else.** It is OMV's signature banner, warmed from
-  the stock lemon to the gold of the scheme and inked in Lagoon's near-black; it is never warning,
+  the stock lemon to the gold of the scheme and inked in Racing blue's near-black; it is never warning,
   accent, highlight or hover.
 - **Warning is OMV's own orange**, on the warm arc between critical and the gold.
 - **shadcn's `accent` and `secondary` are neutral.** Mapping `accent` to a hue would paint every menu
@@ -144,7 +144,7 @@ stock interface, and the new fills are no better as words. A word always takes `
 
 - One hue at low chroma, stepping in lightness. A step far off its neighbours' hue, or at several
   times their chroma, reads as a different colour rather than a darker grey. `neutrals` reports both.
-- The graphite ramp leans toward Lagoon at a third of the old slate's chroma, so the greys belong
+- The graphite ramp leans toward Racing blue at a third of the old slate's chroma, so the greys belong
   with the base without reading as blue metal (upstream OMV 8's neutrals are blue-metal greys).
 - Text tiers that read as tiers: `foreground`, `muted-foreground`, `tertiary-foreground` (captions,
   still 4.5:1), `subtle-foreground` (placeholders and disabled only).
@@ -154,10 +154,10 @@ stock interface, and the new fills are no better as words. A word always takes `
 ## 5. Dark theme: re-derive, never invert
 
 - Every semantic token has its own dark value. Chromatic words and marks go lighter and less
-  saturated; grounds are deep graphite, the same family leaning toward Lagoon.
+  saturated; grounds are deep graphite, the same family leaning toward Racing blue.
 - No pure black, no pure white for text. Elevation is a lighter surface with a 1px inner top
   highlight (light from above) and a soft long shadow; light uses a layered soft shadow in graphite ink.
-- No large brand fill: a full-width Lagoon surface would outshout the accent. Volt keeps one fill in
+- No large brand fill: a full-width Racing blue surface would outshout the accent. Volt keeps one fill in
   both themes; it is the brightest thing on a healthy screen, which is why it stays small.
 - The navigation rail is a piece of the dark theme in both themes (the `dark` class on it), so its
   tokens take their dark values; check it in light as a dark panel on a light page.
@@ -180,11 +180,11 @@ stock interface, and the new fills are no better as words. A word always takes `
 ## 7. Charts
 
 - **At most four categorical series**; a fifth folds into Other or the chart becomes small multiples.
-  The series take the gaps between the scheme's hues, never Lagoon, Volt, the pending gold or a
+  The series take the gaps between the scheme's hues, never Racing blue, Volt, the pending gold or a
   status hue, and never violet.
 - Label lines directly and give each series its own dash or marker; the legend is never the only
   link.
-- Sequential (how full, how much): one hue by lightness, Lagoon's usage step.
+- Sequential (how full, how much): one hue by lightness, Racing blue's usage step.
 - Grey for context, colour for the series being discussed.
 - Thresholds are status with words: a meter is blue until an admin-configured threshold adds a
   Warning or Critical status label.
@@ -241,9 +241,9 @@ guide's numbers.
 ## 12. Checklist
 
 - [ ] Every chromatic element names one of the five jobs; decoration is neutral.
-- [ ] Lagoon is the only interaction hue and Volt only says "do this", only as a fill; in light no
+- [ ] Racing blue is the only interaction hue and Volt only says "do this", only as a fill; in light no
       lime words; hover neutral; one filled accent per region.
-- [ ] Every colour has its place in the scheme; inks on light fills are Lagoon's near-black; no muddy
+- [ ] Every colour has its place in the scheme; inks on light fills are Racing blue's near-black; no muddy
       in-between hue, and chroma and lightness in step with the family's siblings.
 - [ ] No violet, indigo or purple; no multi-hue gradient.
 - [ ] Volt next to OK or pending is told apart by form (a button with a verb), never by hue alone.

@@ -46,7 +46,7 @@ export const buttonClass = cva(
           "border-input bg-surface text-foreground shadow-control hover:bg-muted-strong " +
           "data-popup-open:bg-muted-strong " +
           "data-disabled:border-transparent data-disabled:bg-muted-strong data-disabled:text-subtle-foreground",
-        // An action in place: Lagoon words, like a link ("you can interact with this"), a neutral hover.
+        // An action in place: Racing blue words, like a link ("you can interact with this"), a neutral hover.
         // Never the accent: an action in place is not the one to press.
         ghost:
           "border-transparent bg-transparent text-link hover:bg-muted-strong data-popup-open:bg-muted-strong " +

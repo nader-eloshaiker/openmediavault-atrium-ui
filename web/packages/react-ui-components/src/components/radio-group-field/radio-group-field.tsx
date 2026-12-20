@@ -164,7 +164,7 @@ interface RadioOptionProps {
 
 /**
  * One option of a `RadioGroupField`, as a row of the list: the round button, its label beside it and
- * its hint under the label, the chosen row on the selection ground (Lagoon, never the accent), as a
+ * its hint under the label, the chosen row on the selection ground (Racing blue, never the accent), as a
  * `ChoiceCard` looks. The row's words are the button's label, so the whole row chooses it; the
  * fields the choice needs sit in the row under them.
  */

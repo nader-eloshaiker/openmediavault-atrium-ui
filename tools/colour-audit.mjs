@@ -266,7 +266,7 @@ const PAIRS = [
   ["theme-action-foreground", "theme-action", "text", "words on the primary button"],
   ["theme-action-foreground", "theme-action-hover", "text", "words on the primary button, hovered"],
   ["theme-action-foreground", on("theme-action", "theme-art-plane"), "ui", "an icon's outline over its plane on the primary button"],
-  ...["theme-surface", "theme-muted-strong"].map((g) => ["theme-muted-foreground", on(g, "theme-nav-plane"), "ui", "a rail drawing's outline over its Lagoon plane"]),
+  ...["theme-surface", "theme-muted-strong"].map((g) => ["theme-muted-foreground", on(g, "theme-nav-plane"), "ui", "a rail drawing's outline over its Racing blue plane"]),
   ["theme-action-foreground", on("theme-action-hover", "theme-art-plane"), "ui", "an icon's outline over its plane on the primary button, hovered"],
   ...onGrounds("theme-action", "deco", "the primary fill alone (edged by action-stroke)"),
   ...onGrounds("theme-action-stroke", "ui", "the primary and outlined next step's edge"),
@@ -282,14 +282,15 @@ const PAIRS = [
   // the empty part in dark, so the arc takes the label step, which does in both themes.
   ["theme-action-label", "theme-usage-empty", "ui", "the first-steps progress arc on the empty part"],
   ["theme-action-stroke", "theme-usage-empty", "deco", "the accent stroke on the empty part (not used: under 3:1 in dark)"],
-  // Interaction: Lagoon, "you can interact with this": links, selection, checked controls, focus.
+  // Interaction: Racing blue, "you can interact with this": links, selection, checked controls, focus.
   ...onGrounds("theme-link", "text", "a link"),
   ["theme-link", on("theme-surface", "theme-pending-wash"), "text", "a link on the pending wash"],
   ...onGrounds("theme-focus-ring", "ui", "focus ring (2.4.11 / 1.4.11)"),
   ...onGrounds("theme-selected-mark", "ui", "a checked control, the current tab's underline"),
   ["theme-selected-mark-foreground", "theme-selected-mark", "ui", "the check, the dot, the thumb on the mark"],
-  ["theme-selected-fill-foreground", "theme-selected-fill", "text", "the chosen segment's words on its fill"],
-  ...onGrounds("theme-selected-fill", "ui", "the chosen segment's fill against the track"),
+  ["theme-selected-fill-foreground", on("theme-muted", "theme-selected-fill"), "text", "the chosen segment's words on its fill, on the track"],
+  ["theme-selected-fill-foreground", on("theme-surface", "theme-selected-fill"), "text", "the chosen segment's words on its fill, on a card"],
+  ...onGrounds("theme-selected-edge", "ui", "the chosen segment's edge against the track"),
   ...onGrounds("theme-selected-label", "text", "the chosen segment's words on its raised surface"),
   // The selected tint, and selected text.
   ["theme-selected-label", on("theme-surface", "theme-selected"), "text", "label on a selected row"],
@@ -431,8 +432,14 @@ const DISTINCT = [
   ["theme-pending", "theme-ok"],
   ["theme-pending", "theme-critical"],
   ["theme-brand", "theme-unknown"],
+  // A magenta brand sits 39 degrees from the critical red: the chosen fill, the checked mark and a
+  // link must never read as a failure, nor the critical label as a selection.
+  ["theme-selected-edge", "theme-critical"],
+  ["theme-selected-mark", "theme-critical"],
+  ["theme-link", "theme-critical-label"],
+  ["theme-selected-edge", "theme-destructive"],
   // The accent against every state it may sit beside (it never carries one), the pending gold and
-  // the destructive red; and against Lagoon, the interaction hue it must be told from. Volt against
+  // the destructive red; and against Racing blue, the interaction hue it must be told from. Volt against
   // OK and the pending gold relies on form: the accent is a button with a verb, OK an icon and its
   // word, pending a band or a labelled chip. In light the accent's words are ink, the pending words'
   // ink, so that pair reads 0 and is told apart by its ground (the volt wash, the gold wash).
