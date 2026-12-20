@@ -25,14 +25,41 @@ with a description of its pages. Atrium UI ships a **tool that the administrator
 For each installed plugin, the tool finds the plugin's fragment, checks it against what is
 installed, and gives the interface the fragments that pass.
 
+**Every fragment is signed** (owner, 2026-12-21). The tool checks the signature before it reads
+anything else in the file, and refuses a fragment without a valid one (section 4.2).
+
 **Where a fragment comes from, in this order:**
 
-1. **The plugin's own package.** A plugin may ship its fragment as a file. It arrives through apt,
-   signed with the plugin's repository.
+1. **The plugin's own package.** A plugin may ship its fragment as a file, with its signature.
 2. **A source that the plugin names.** A plugin may name an HTTPS address for its fragment in its
    package's control fields.
 3. **The Atrium UI fragments repository.** When a plugin names nothing, the tool looks there.
 4. **None.** The plugin keeps its link to the classic interface under **Add-ons**.
+
+### 2.1 Who signs, and how the tool knows the key
+
+| Source | Signed by | The public key comes from |
+| ------ | --------- | ------------------------- |
+| The plugin's own package | The plugin's author | A key file in the plugin's own package, at a fixed path |
+| A source the plugin names | The plugin's author | The same key file. A named source without a key file in the package is refused |
+| The fragments repository | The Atrium UI release key | The Atrium UI package |
+
+So every key reaches the NAS inside a package that apt has already checked. A key file from one
+plugin's package checks only that plugin's fragments. A fragment from a named source cannot be
+changed by whoever runs the web server, because they do not hold the author's key.
+
+**What the signature covers.** A fragment is one file, signed whole with a detached OpenPGP
+signature. The file names its plugin package, its version range and a serial number, so a valid
+fragment for one plugin cannot be passed off as another's. The tool remembers the highest serial it
+accepted for each plugin and refuses a lower one, so nobody can roll a plugin back to an older
+fragment.
+
+**The tool checks with `gpgv`,** against only the one key that section 2.1 names for that source,
+never the system's keyrings. The Atrium UI package gains `Depends: gpgv`, because Debian 13's apt
+no longer pulls it in.
+
+**A key is replaced** by a new version of the package that carries it. The Atrium UI release key is
+kept offline by the owner (section 8).
 
 ## 3. The fragments repository
 
@@ -53,8 +80,9 @@ plugins/
 
 Its CI runs the checks of section 4.2 against each plugin's source at the pinned ref. It also runs
 the contract lint rules of `spec-api-omv`, which it takes in from this repository as a package, so
-the two never differ. A release publishes one JSON file for each plugin and version range, and a
-signed index of them. The public key that checks the index ships in the Atrium UI package.
+the two never differ. A release publishes one JSON file for each plugin and version range, each
+with its signature by the Atrium UI release key. CI builds the files; the owner signs them, so the
+key never sits in CI.
 
 The same format is the one a plugin author ships (section 2, sources 1 and 2). This repository is
 where the format is proved before any author depends on it.
@@ -78,10 +106,12 @@ It uses only fragments already on the NAS, because a maintainer script must not 
 
 The tool publishes a fragment only when all of these pass. A fragment that fails stays out.
 
-1. **The format:** the file parses as JSON, within a size limit, and matches the fragment schema.
-   The tool fetches JSON only, never YAML.
-2. **The source:** a fragment from the network comes over HTTPS. One from the fragments repository
-   must match its signed index.
+1. **The signature:** the fragment's signature is valid for the one key of its source (section
+   2.1), and its serial is not lower than the last one accepted. The tool checks this first, on the
+   raw bytes, before it parses anything.
+2. **The format:** the file parses as JSON, within a size limit, and matches the fragment schema.
+   It names the plugin it was asked for. The tool fetches JSON only, never YAML, and only over
+   HTTPS.
 3. **The version:** the installed version of the plugin (from `dpkg-query`) is inside the fragment's
    range.
 4. **Its own calls only:** every service the fragment names is registered by a file that the
@@ -96,7 +126,7 @@ The tool publishes a fragment only when all of these pass. A fragment that fails
    section 5.
 
 The tool is written in Python 3 with the standard library only. `openmediavault` already depends on
-Python 3, so the package needs nothing new.
+Python 3. The one new dependency is `gpgv`.
 
 ### 4.3 What it publishes
 
@@ -148,16 +178,19 @@ Proposed wording. Nothing changes until the owner approves it.
   takes the pair from the checked index.
 - **AGENTS rule 7:** the plugin index is the second source of types, checked at run time.
 - **05-security, "What the plugin adds":** a root tool that may fetch over HTTPS when the
-  administrator runs it, a package trigger and one generated file.
-- **06-plugin-packaging:** the package installs the tool, the trigger, the index's public key and
-  the `plugins/` folder.
+  administrator runs it and accepts only signed fragments, a package trigger and one generated
+  file.
+- **06-plugin-packaging:** the package installs the tool, the trigger, the Atrium UI release key
+  and the `plugins/` folder, and depends on `gpgv`.
 
 ## 8. Points to agree before the build
 
 1. The repository's name and owner account.
-2. The control field a plugin uses to name its source (proposed: `XB-Atrium-UI-Contract`) and the
-   path where a plugin ships its own fragment (proposed:
-   `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`).
-3. The first plugins. Proposed: the owner's own plugins, and then the most-used plugins from
+2. The control field a plugin uses to name its source (proposed: `XB-Atrium-UI-Contract`), and the
+   paths where a plugin ships its own fragment and its key (proposed:
+   `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`, `.json.sig` and `.asc`).
+3. The Atrium UI release key: who holds it and where it is kept offline. Proposed: the owner, with a
+   second, offline key ready to replace it.
+4. The first plugins. Proposed: the owner's own plugins, and then the most-used plugins from
    OMV-Extras.
-4. Who may review a fragment in the repository: the owner only, or also a plugin's author.
+5. Who may review a fragment in the repository: the owner only, or also a plugin's author.

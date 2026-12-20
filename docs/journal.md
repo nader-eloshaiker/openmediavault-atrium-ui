@@ -1636,3 +1636,9 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   Built after v8.0.0. The [design](design/plugin-contracts.md) proposes the wording of the rule
   changes it needs (UI-4, UI-10, AGENTS rules 6 and 7), for the owner to approve, and lists the
   points still to agree.
+- **Q:** the owner: "The fragments will need to be signed". **Decision:** every fragment carries a
+  detached OpenPGP signature, checked with `gpgv` before the tool parses it. A plugin's own
+  fragment, and one from a source it names, are signed by its author with a key that the plugin's
+  package ships; the repository's fragments are signed by the Atrium UI release key, held offline
+  by the owner, never in CI. Each fragment names its plugin and a serial number, and a lower serial
+  is refused, so a fragment cannot be moved to another plugin or rolled back.
