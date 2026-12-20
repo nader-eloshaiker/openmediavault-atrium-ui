@@ -4,7 +4,7 @@ Other plugins' pages in Atrium UI, without giving up contract-first development.
 [open question 1](../01-decisions.md#open-questions) of the decisions.
 
 **Status: direction decided by the owner (2026-12-21, [D14](../01-decisions.md)). To be built after
-v8.0.0.** It needs the rule changes of section 8.1, which only the owner can make. Section 9 lists
+v8.0.0.** It needs the rule changes of section 8.2, which only the owner can make. Section 9 lists
 the points still to agree.
 
 ## 1. The problem
@@ -239,7 +239,69 @@ serves that folder, with the UI-1 headers.
   fragment or from the tool's reading.
 - Plugin calls get checks at run time only, not compile-time types.
 
-### 8.1 The rule changes this needs (owner)
+### 8.1 The plugin's contract page: correct, export, import
+
+The tool can read a call wrongly. The administrator corrects it on a page, without a shell
+(owner, 2026-12-21).
+
+**Where:** Add-ons > a plugin > **Contract**, for administrators only. The page has one row for each
+call that the plugin's pages make, and one row for each page.
+
+**What each row shows:** the call, its kind (not destructive, `access`, `service` or `data`) and the
+reason in words ("a delete action", "its PHP runs `wipefs`", "a background job"), the "what is lost"
+sentence, and where each value comes from: the tool's reading, the packaged fragment, or a
+correction.
+
+**What the administrator can change:**
+
+- A call's kind, its "what is lost" sentence and, for `data`, the field whose value the user types.
+- Whether a call is read-only.
+- Whether each page opens here or in the classic interface.
+- The words of a label, help text or empty state.
+
+They cannot add a call, change a request schema or widen a role. Those come only from the plugin's
+own files, so a correction can never reach a call that the checks of section 7.2 would refuse.
+
+**Making a confirmation weaker asks first.** A change that lowers a call's kind names the call and
+says what changes: "Deleting a share will no longer ask you to type its name." Save, and the
+correction takes effect for every user of this NAS.
+
+**Order of precedence:** a correction, then the packaged fragment, then the tool's reading. **Reset**
+removes the plugin's corrections and goes back to the other two.
+
+**Export** saves the plugin's full contract as `<package>.json`, in the fragment format of
+section 4: every value, whatever its source. The browser builds the file from what the page already
+shows and saves it, as the task output dialog saves its log, so no download endpoint is used
+(UI-4). The file serves two purposes:
+
+- A plugin's owner can package it as the plugin's fragment, as it is.
+- An administrator keeps it before they reinstall the NAS. The corrections live in
+  `/var/lib/openmediavault-atrium-ui/`, which OMV's configuration backup does not hold.
+
+**Import** reads a `<package>.json` that the administrator chooses, in the browser, within a size
+limit, and saves it as the plugin's corrections. The tool checks it as it checks a packaged
+fragment (section 7.2). A file for another plugin, or for an OMV version it does not hold for, is
+refused with the reason.
+
+**After a plugin upgrade,** the trigger keeps each correction whose call, page or field still
+exists. It sets aside the others, and the page and `status` list them.
+
+**What this needs on the NAS.** The browser cannot write files on the NAS. So Atrium UI gains its own
+small RPC service in OMV's engine, its first backend code. It has four methods, for administrators
+only, each in the built contract like any other call:
+
+- `AtriumUi.getPluginContract`: the effective contract, with each value's source.
+- `AtriumUi.setPluginCorrections`: checks the package name against the installed plugins, writes the
+  corrections, and runs the tool for that plugin. It returns the result of the checks.
+- `AtriumUi.resetPluginCorrections`: removes them, and runs the tool.
+- `AtriumUi.getPluginStatus`: what `status` prints.
+
+The alternative is to keep the corrections in each administrator's own store on the NAS
+(`WebGui.setLocalStorageItem`), with no backend code. That store belongs to one user, so a
+correction would hold only for the administrator who made it, and the tool and `status` would not
+see it. This design does not take it.
+
+### 8.2 The rule changes this needs (owner)
 
 Proposed wording. Nothing changes until the owner approves it.
 
@@ -250,9 +312,11 @@ Proposed wording. Nothing changes until the owner approves it.
 - **AGENTS rule 6:** a plugin page builds no `{service, method}` pair itself. The transport module
   takes the pair from the checked index.
 - **AGENTS rule 7:** the plugin index is the second source of types, checked at run time.
-- **05-security, "What the plugin adds":** a root tool run by a package trigger that never reaches
-  the network, and one generated file.
-- **06-plugin-packaging:** the package installs the tool, the trigger and the `plugins/` folder.
+- **D1 and 05-security, "What the plugin adds":** a root tool run by a package trigger that never
+  reaches the network, one generated file, and the `AtriumUi` RPC service of section 8.1 with its
+  four administrator-only methods. This ends "no PHP, no new backend methods".
+- **06-plugin-packaging:** the package installs the tool, the trigger, the `plugins/` folder, the
+  RPC service and its datamodel, and keeps the corrections in `/var/lib/openmediavault-atrium-ui/`.
 
 ## 9. Points to agree before the build
 
@@ -261,5 +325,8 @@ Proposed wording. Nothing changes until the owner approves it.
    signature can be added if the owner still wants one.
 2. The path where a plugin packages its fragment (proposed:
    `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`).
-3. The first plugins to see on the mock. Proposed: the owner's own plugins, and FTP from OMV's
+3. **The corrections page needs backend code** (section 8.1): Atrium UI's own RPC service, or
+   corrections kept for each administrator alone, with no backend code. This design proposes the
+   service.
+4. The first plugins to see on the mock. Proposed: the owner's own plugins, and FTP from OMV's
    repository.

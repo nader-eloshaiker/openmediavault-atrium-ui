@@ -1678,3 +1678,14 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   signature covers them and the tool checks each file with `dpkg --verify`; a detached signature
   would add nothing, since its key would ship in the same package. That replaces the earlier
   signing design and is listed for the owner to confirm.
+- **Q:** the owner: "we will need a page where the user can edit the contract if we make a wrong
+  decision, and potentially export it so that it can be packaged with the plug-in or if the user
+  wants to format and reinstall can then add the modified contract". **Decision:** Add-ons > a
+  plugin > Contract. An administrator changes a call's kind, its "what is lost" sentence, its
+  typed field, read-only, which pages open here, and words; never a call, a schema or a role.
+  Lowering a kind asks first. Corrections come before the packaged fragment and the tool's
+  reading, and Reset removes them. Export saves the full contract in the fragment format, built in
+  the browser; Import reads one back and the tool checks it. The browser cannot write on the NAS,
+  so this proposes Atrium UI's own RPC service (four administrator-only methods), its first
+  backend code; a per-administrator store with no backend code is the alternative, listed for the
+  owner to choose.
