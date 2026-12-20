@@ -1618,3 +1618,17 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
      now do, as the service bars did). Save is the confirmation; nothing takes effect before
      Apply, which asks again. This reading is recorded for the owner's signature on the release
      checklist.
+
+## 2026-12-21 — Other plugins' pages: contract fragments
+
+- **Q:** "Can we add support for plugins? Is it possible?" Drawing a plugin's YAML pages at run
+  time would let the plugin choose the backend calls, past the contract and the private review
+  list; building each plugin's pages by hand costs a design slice per plugin. The owner: "Seems
+  like contract first development is not compatible with the plug-in system", then "Is there a way
+  for the plug-in to own contracts? that it allows us to append", then "For now, we can add the
+  contract extension into a repo that the plug-in will also download". **Decision:** D14. Each
+  plugin covered gets a contract fragment and a page description in a separate repository. The
+  Atrium UI build takes that repository in at a pinned commit, merges the fragments into the
+  contract and generates the client, so no `UI-*` rule changes. A plugin shipping its own fragment
+  is a later stage that needs rule changes first. Built after v8.0.0; the
+  [design](design/plugin-contracts.md) lists the points still to agree.

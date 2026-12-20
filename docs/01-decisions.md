@@ -92,11 +92,15 @@ OMV e-mails a user when their account logs in from a browser it has not seen. Th
 
 *2026-11-19.* The contract and the generated client packages have no dependency on the application. Someone building a different interface can consume `spec-api-omv`, `ts-api-omv` and `react-api-omv` on their own. The packages are structured so they could be published separately later.
 
+## D14. Plugin pages come from contract fragments
+
+*2026-12-21 (owner).* Contract-first development cannot take the backend calls that a plugin's page manifests name at run time. Each plugin covered gets a contract fragment in this repository's format instead, with a description of its pages in a small, closed vocabulary that one shared renderer draws. For now the fragments live in their own repository, which the build takes in at a pinned commit and merges into the contract, so plugin calls get generated, typed hooks like every other call, and the pin-bump pull request is where each new call is checked against the private review list. Later, a plugin may ship its own fragment, which needs rule changes first. Design: [plugin contracts](design/plugin-contracts.md).
+
 ## Open questions
 
 None blocks the build. Each is decided by the owner when its phase arrives.
 
-1. **Other plugins' pages.** Plugins describe their settings pages in YAML manifests for the stock interface. Version 1 links to the stock interface for them. Whether to render those manifests natively is a later decision (Phase 5). Two plugins are an exception, decided on 2026-11-20: version 1 covers the storage tasks of the RAID plugin (`openmediavault-md`) and the ZFS plugin (`openmediavault-zfs`) with its own pages, shown only when the plugin is installed ([UX audit](design/ux-audit.md), Q8).
+1. **Other plugins' pages.** Plugins describe their settings pages in YAML manifests for the stock interface. Version 1 links to the stock interface for them. Decided on 2026-12-21: [D14](#d14-plugin-pages-come-from-contract-fragments), built after v8.0.0. Two plugins are an exception, decided on 2026-11-20: version 1 covers the storage tasks of the RAID plugin (`openmediavault-md`) and the ZFS plugin (`openmediavault-zfs`) with its own pages, shown only when the plugin is installed ([UX audit](design/ux-audit.md), Q8).
 2. **Languages.** The plan builds with i18next from the start and ships English first. Reusing OMV's existing translations is to be investigated in Phase 5.
 3. **Making the new interface the default landing page.** Possible later as an opt-in setting; not in version 1.
 4. **Order of domains** in Phase 5: a suggested order is in [07](07-implementation-plan.md#phase-5--coverage-by-domain).
