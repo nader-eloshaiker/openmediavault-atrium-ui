@@ -1,5 +1,6 @@
 export * from "@atrium-ui/ts-api-omv";
 export * from "./omv/apt/apt.ts";
+export * from "./omv/atrium-ui/atrium-ui.ts";
 export * from "./omv/certificate-mgmt/certificate-mgmt.ts";
 export * from "./omv/config/config.ts";
 export * from "./omv/cron/cron.ts";

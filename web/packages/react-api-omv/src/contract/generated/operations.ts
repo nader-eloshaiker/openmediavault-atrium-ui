@@ -2335,6 +2335,51 @@ export const OPERATIONS = {
       $ref: "TaskHandle",
     },
   },
+  "/rpc/AtriumUi/getPageSetup": {
+    operationId: "atriumUiGetPageSetup",
+    service: "AtriumUi",
+    method: "getPageSetup",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PageSetup",
+    },
+  },
+  "/rpc/AtriumUi/setPageSetupCorrections": {
+    operationId: "atriumUiSetPageSetupCorrections",
+    service: "AtriumUi",
+    method: "setPageSetupCorrections",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    response: {
+      $ref: "PageSetupSaveResult",
+    },
+  },
+  "/rpc/AtriumUi/resetPageSetupCorrections": {
+    operationId: "atriumUiResetPageSetupCorrections",
+    service: "AtriumUi",
+    method: "resetPageSetupCorrections",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "service",
+    response: {
+      $ref: "PageSetupResetResult",
+    },
+  },
+  "/rpc/AtriumUi/getPageSetupStatus": {
+    operationId: "atriumUiGetPageSetupStatus",
+    service: "AtriumUi",
+    method: "getPageSetupStatus",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "PageSetupStatusList",
+    },
+  },
 } as const satisfies OperationTable;
 
 export type OperationUrl = keyof typeof OPERATIONS;
@@ -4625,6 +4670,562 @@ export const SCHEMAS: SchemaTable = {
     type: "string",
     pattern:
       "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+  },
+  PageSetup: {
+    allOf: [
+      {
+        $ref: "PageSetupState",
+      },
+      {
+        type: "object",
+        required: ["defaultLost", "calls", "pages", "pageSetup"],
+        properties: {
+          defaultLost: {
+            type: "object",
+            required: ["access", "service", "data"],
+            properties: {
+              access: {
+                type: "string",
+              },
+              service: {
+                type: "string",
+              },
+              data: {
+                type: "string",
+              },
+            },
+          },
+          calls: {
+            type: "array",
+            items: {
+              $ref: "PageSetupCall",
+            },
+          },
+          pages: {
+            type: "array",
+            items: {
+              $ref: "PageSetupPage",
+            },
+          },
+          pageSetup: {
+            $ref: "PageSetupDocument",
+          },
+        },
+      },
+    ],
+  },
+  PageSetupCall: {
+    type: "object",
+    required: [
+      "key",
+      "kind",
+      "reasons",
+      "lost",
+      "typeField",
+      "typeFields",
+      "readonly",
+      "task",
+      "usedBy",
+      "from",
+    ],
+    properties: {
+      key: {
+        type: "string",
+      },
+      kind: {
+        $ref: "PageSetupKind",
+      },
+      reasons: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      lost: {
+        type: "string",
+        nullable: true,
+      },
+      typeField: {
+        type: "string",
+        nullable: true,
+      },
+      typeFields: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      readonly: {
+        type: "boolean",
+      },
+      task: {
+        type: "boolean",
+      },
+      usedBy: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      from: {
+        type: "object",
+        required: ["kind", "readonly"],
+        properties: {
+          kind: {
+            $ref: "PageSetupSource",
+          },
+          readonly: {
+            $ref: "PageSetupSource",
+          },
+        },
+      },
+    },
+  },
+  PageSetupCheck: {
+    type: "object",
+    required: ["name", "passed", "notes"],
+    properties: {
+      name: {
+        type: "string",
+      },
+      passed: {
+        type: "boolean",
+        nullable: true,
+      },
+      notes: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+  },
+  PageSetupDocument: {
+    type: "object",
+    required: ["format", "package"],
+    properties: {
+      format: {
+        type: "integer",
+        enum: [1],
+      },
+      package: {
+        $ref: "PageSetupPackageName",
+      },
+      pluginVersion: {
+        type: "string",
+      },
+      atriumUi: {
+        type: "object",
+        properties: {
+          min: {
+            type: "string",
+          },
+        },
+      },
+      omv: {
+        type: "object",
+        properties: {
+          min: {
+            type: "string",
+          },
+          below: {
+            type: "string",
+          },
+        },
+      },
+      pages: {
+        type: "object",
+        additionalProperties: {
+          $ref: "PageSetupDocumentPage",
+        },
+      },
+      calls: {
+        type: "object",
+        additionalProperties: {
+          $ref: "PageSetupDocumentCall",
+        },
+      },
+      serviceStatus: {
+        type: "object",
+        required: ["call", "title"],
+        properties: {
+          call: {
+            type: "string",
+          },
+          title: {
+            type: "string",
+          },
+          enabledField: {
+            type: "string",
+          },
+          runningField: {
+            type: "string",
+          },
+        },
+      },
+    },
+  },
+  PageSetupDocumentCall: {
+    type: "object",
+    properties: {
+      destructive: {
+        type: "object",
+        required: ["kind"],
+        properties: {
+          kind: {
+            $ref: "PageSetupKind",
+          },
+          lost: {
+            type: "string",
+            maxLength: 300,
+          },
+          typeField: {
+            type: "string",
+          },
+        },
+      },
+      readonly: {
+        type: "boolean",
+      },
+      omit: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      presence: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      int64: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      coerce: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+  },
+  PageSetupDocumentPage: {
+    type: "object",
+    properties: {
+      opensHere: {
+        type: "boolean",
+      },
+      title: {
+        type: "string",
+        maxLength: 80,
+      },
+      emptyText: {
+        type: "string",
+        maxLength: 200,
+      },
+      fields: {
+        type: "object",
+        additionalProperties: {
+          type: "object",
+          properties: {
+            label: {
+              type: "string",
+              maxLength: 80,
+            },
+            hint: {
+              type: "string",
+              maxLength: 600,
+            },
+          },
+        },
+      },
+      columns: {
+        type: "object",
+        additionalProperties: {
+          type: "object",
+          properties: {
+            name: {
+              type: "string",
+              maxLength: 80,
+            },
+          },
+        },
+      },
+    },
+  },
+  PageSetupKind: {
+    type: "string",
+    enum: ["none", "access", "service", "data"],
+  },
+  PageSetupPackageName: {
+    type: "string",
+    maxLength: 100,
+    pattern: "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+  },
+  PageSetupPage: {
+    type: "object",
+    required: [
+      "component",
+      "slugs",
+      "title",
+      "kind",
+      "opensHere",
+      "canOpen",
+      "why",
+      "emptyText",
+      "fields",
+      "columns",
+      "from",
+    ],
+    properties: {
+      component: {
+        type: "string",
+      },
+      slugs: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      title: {
+        type: "string",
+      },
+      kind: {
+        type: "string",
+      },
+      opensHere: {
+        type: "boolean",
+      },
+      canOpen: {
+        type: "boolean",
+      },
+      why: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      emptyText: {
+        type: "string",
+        nullable: true,
+      },
+      fields: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["name", "label", "hint", "from"],
+          properties: {
+            name: {
+              type: "string",
+            },
+            label: {
+              type: "string",
+              nullable: true,
+            },
+            hint: {
+              type: "string",
+              nullable: true,
+            },
+            from: {
+              type: "object",
+              required: ["label", "hint"],
+              properties: {
+                label: {
+                  $ref: "PageSetupSource",
+                },
+                hint: {
+                  $ref: "PageSetupSource",
+                },
+              },
+            },
+          },
+        },
+      },
+      columns: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["prop", "name", "from"],
+          properties: {
+            prop: {
+              type: "string",
+            },
+            name: {
+              type: "string",
+            },
+            from: {
+              type: "object",
+              required: ["name"],
+              properties: {
+                name: {
+                  $ref: "PageSetupSource",
+                },
+              },
+            },
+          },
+        },
+      },
+      from: {
+        type: "object",
+        required: ["opensHere", "title"],
+        properties: {
+          opensHere: {
+            $ref: "PageSetupSource",
+          },
+          title: {
+            $ref: "PageSetupSource",
+          },
+          emptyText: {
+            $ref: "PageSetupSource",
+          },
+        },
+      },
+    },
+  },
+  PageSetupResetResult: {
+    type: "object",
+    required: ["package", "reset", "pageSetup"],
+    properties: {
+      package: {
+        type: "string",
+      },
+      reset: {
+        type: "boolean",
+      },
+      pageSetup: {
+        $ref: "PageSetup",
+      },
+    },
+  },
+  PageSetupSaveResult: {
+    type: "object",
+    required: ["package", "saved", "refused"],
+    properties: {
+      package: {
+        type: "string",
+      },
+      saved: {
+        type: "boolean",
+      },
+      refused: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      pageSetup: {
+        $ref: "PageSetup",
+      },
+    },
+  },
+  PageSetupSource: {
+    type: "string",
+    enum: ["reading", "packaged", "correction"],
+  },
+  PageSetupState: {
+    type: "object",
+    required: [
+      "package",
+      "version",
+      "plugin",
+      "published",
+      "disabled",
+      "source",
+      "corrected",
+      "checks",
+      "correctionRefused",
+      "setAside",
+    ],
+    properties: {
+      package: {
+        type: "string",
+      },
+      version: {
+        type: "string",
+        nullable: true,
+      },
+      plugin: {
+        type: "string",
+      },
+      published: {
+        type: "boolean",
+      },
+      disabled: {
+        type: "boolean",
+      },
+      source: {
+        type: "string",
+        enum: ["generated", "packaged"],
+      },
+      corrected: {
+        type: "boolean",
+      },
+      checks: {
+        type: "array",
+        items: {
+          $ref: "PageSetupCheck",
+        },
+      },
+      correctionRefused: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      setAside: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+  },
+  PageSetupStatusList: {
+    type: "array",
+    items: {
+      allOf: [
+        {
+          $ref: "PageSetupState",
+        },
+        {
+          type: "object",
+          required: ["pages", "destructive"],
+          properties: {
+            pages: {
+              type: "object",
+              required: ["total", "open"],
+              properties: {
+                total: {
+                  type: "integer",
+                },
+                open: {
+                  type: "integer",
+                },
+              },
+            },
+            destructive: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["key", "kind"],
+                properties: {
+                  key: {
+                    type: "string",
+                  },
+                  kind: {
+                    $ref: "PageSetupKind",
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
   },
   PerfStatsSettings: {
     type: "object",

@@ -1,0 +1,34 @@
+type: object
+properties:
+  destructive:
+    type: object
+    required:
+      - kind
+    properties:
+      kind:
+        $ref: ./PageSetupKind.yaml
+      lost:
+        type: string
+        maxLength: 300
+        description: What the confirmation says is lost.
+      typeField:
+        type: string
+        description: For data, the row field whose value the user types.
+  readonly:
+    type: boolean
+  omit:
+    type: array
+    items:
+      type: string
+  presence:
+    type: array
+    items:
+      type: string
+  int64:
+    type: array
+    items:
+      type: string
+  coerce:
+    type: array
+    items:
+      type: string

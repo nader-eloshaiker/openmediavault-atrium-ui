@@ -1,0 +1,54 @@
+type: object
+description: >-
+  A plugin's page setup in the page setup format (web/packages/spec-api-omv/src/plugin-index/
+  page-setup.schema.json, which holds every limit): what the plugin's own configuration cannot say.
+  The same format is a plugin's packaged page setup, the administrator's corrections and the export
+  file.
+required:
+  - format
+  - package
+properties:
+  format:
+    type: integer
+    enum: [1]
+  package:
+    $ref: ./PageSetupPackageName.yaml
+  pluginVersion:
+    type: string
+    description: The plugin version it was written for.
+  atriumUi:
+    type: object
+    properties:
+      min:
+        type: string
+  omv:
+    type: object
+    properties:
+      min:
+        type: string
+      below:
+        type: string
+  pages:
+    type: object
+    description: By the component's name in the plugin's workbench.
+    additionalProperties:
+      $ref: ./PageSetupDocumentPage.yaml
+  calls:
+    type: object
+    description: By Service.method, as the plugin's pages call it.
+    additionalProperties:
+      $ref: ./PageSetupDocumentCall.yaml
+  serviceStatus:
+    type: object
+    required:
+      - call
+      - title
+    properties:
+      call:
+        type: string
+      title:
+        type: string
+      enabledField:
+        type: string
+      runningField:
+        type: string

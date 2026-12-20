@@ -1,0 +1,12 @@
+type: object
+description: >-
+  A page setup to keep as the plugin's corrections. The service refuses one larger than 256 KiB;
+  the tool checks it as a packaged page setup is checked.
+required:
+  - package
+  - corrections
+properties:
+  package:
+    $ref: ./PageSetupPackageName.yaml
+  corrections:
+    $ref: ./PageSetupDocument.yaml

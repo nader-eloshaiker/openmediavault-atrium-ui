@@ -1,0 +1,420 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+summary: The tool's answer for the USB backup plugin at the pinned OMV_REF, without corrections
+x-omv-status: 200
+value:
+  calls:
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.delete
+      kind: data
+      lost: This may erase data that cannot be recovered.
+      readonly: false
+      reasons:
+        - a page deletes with it
+        - its name says "delete"
+        - the tool cannot tell that it removes only settings
+      task: false
+      typeField: sharedfoldername
+      typeFields:
+        - comment
+        - devicefile
+        - enable
+        - sharedfoldername
+      usedBy:
+        - home
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.execute
+      kind: data
+      lost: This may erase data that cannot be recovered.
+      readonly: false
+      reasons:
+        - a page runs it as a background job
+        - a background job can erase where it works, through code the tool cannot see
+      task: true
+      typeField: sharedfoldername
+      typeFields:
+        - comment
+        - devicefile
+        - enable
+        - sharedfoldername
+      usedBy:
+        - home
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.get
+      kind: none
+      lost: null
+      readonly: true
+      reasons: []
+      task: false
+      typeField: null
+      typeFields: []
+      usedBy:
+        - create
+        - edit
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.getCandidates
+      kind: none
+      lost: null
+      readonly: true
+      reasons: []
+      task: false
+      typeField: null
+      typeFields: []
+      usedBy:
+        - create
+        - edit
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.getList
+      kind: none
+      lost: null
+      readonly: true
+      reasons: []
+      task: false
+      typeField: null
+      typeFields:
+        - comment
+        - devicefile
+        - enable
+        - sharedfoldername
+      usedBy:
+        - home
+    - from:
+        kind: reading
+        readonly: reading
+      key: UsbBackup.set
+      kind: none
+      lost: null
+      readonly: false
+      reasons: []
+      task: false
+      typeField: null
+      typeFields: []
+      usedBy:
+        - create
+        - edit
+  checks:
+    - name: Its own files
+      notes: []
+      passed: true
+    - name: Page setup format
+      notes:
+        - "no packaged page setup: built from the plugin's own settings pages"
+      passed: true
+    - name: Own calls only
+      notes: []
+      passed: true
+    - name: Every page can be drawn
+      notes: []
+      passed: true
+    - name: Every destructive call has its kind
+      notes: []
+      passed: true
+  corrected: false
+  correctionRefused: []
+  defaultLost:
+    access: Only its settings are removed.
+    data: This may erase data that cannot be recovered.
+    service: This stops the service for a moment.
+  disabled: false
+  package: openmediavault-usbbackup
+  pageSetup:
+    calls:
+      UsbBackup.delete:
+        destructive:
+          kind: data
+          lost: This may erase data that cannot be recovered.
+          typeField: sharedfoldername
+        readonly: false
+      UsbBackup.execute:
+        destructive:
+          kind: data
+          lost: This may erase data that cannot be recovered.
+          typeField: sharedfoldername
+        readonly: false
+      UsbBackup.get:
+        destructive:
+          kind: none
+        readonly: true
+      UsbBackup.getCandidates:
+        destructive:
+          kind: none
+        readonly: true
+      UsbBackup.getList:
+        destructive:
+          kind: none
+        readonly: true
+      UsbBackup.set:
+        destructive:
+          kind: none
+        readonly: false
+    format: 1
+    package: openmediavault-usbbackup
+    pages:
+      omv-services-usbbackup-job-datatable-page:
+        columns:
+          comment:
+            name: Tags
+          devicefile:
+            name: External Storage Device
+          enable:
+            name: Enabled
+          sharedfoldername:
+            name: Shared folder
+        opensHere: true
+        title: USB Backup
+      omv-services-usbbackup-job-form-page:
+        fields:
+          comment:
+            label: Tags
+          devicefile:
+            hint: The external storage device. Please make sure that the device has only one file system.
+            label: Device
+          enable:
+            label: Enabled
+          extraoptions:
+            hint: Please check the manual page for more details.
+            label: Extra options
+          mode:
+            label: Mode
+          optionacls:
+            hint: Update the destination ACLs to be the same as the source ACLs.
+            label: Preserve ACLs
+          optionarchive:
+            hint: Enable archive mode.
+            label: Archive
+          optioncompress:
+            hint: Compress file data during the transfer.
+            label: Compress
+          optiondelete:
+            hint: Delete files on the receiving side that don't exist on sender.
+            label: Delete
+          optiongroup:
+            hint: Set the group of the destination file to be the same as the source file.
+            label: Preserve group
+          optionowner:
+            hint:
+              Set the owner of the destination file to be the same as the source file, but only if
+              the receiving rsync is being run as the super-user.
+            label: Preserve owner
+          optionpartial:
+            hint:
+              Enable this option to keep partially transferred files, otherwise they will be deleted
+              if the transfer is interrupted.
+            label: Keep partially transferred files
+          optionperms:
+            hint: Set the destination permissions to be the same as the source permissions.
+            label: Preserve permissions
+          optionquiet:
+            hint: Suppress non-error messages.
+            label: Quiet
+          optionrecursive:
+            hint: Recurse into directories.
+            label: Recursive
+          optiontimes:
+            hint: Transfer modification times along with the files and update them on the remote system.
+            label: Preserve modification times
+          optionxattrs:
+            hint: Update the destination extended attributes to be the same as the local ones.
+            label: Preserve extended attributes
+          reldirpath:
+            hint:
+              The relative directory path on the external storage device from/to which the content
+              of the shared folder is to be synchronized. The directory is created if it does not exist.
+            label: Relative path
+          sendemail:
+            hint: An email message with the command output (if any produced) is sent to the administrator.
+            label: Send email
+          sharedfolderref:
+            hint: The shared folder to synchronise when the external storage device is connected.
+            label: Shared folder
+        opensHere: true
+        title: Create
+    pluginVersion: 8.0.2-1
+  pages:
+    - canOpen: true
+      columns: []
+      component: omv-services-usbbackup-job-form-page
+      emptyText: null
+      fields:
+        - from:
+            hint: reading
+            label: reading
+          hint: null
+          label: Tags
+          name: comment
+        - from:
+            hint: reading
+            label: reading
+          hint: The external storage device. Please make sure that the device has only one file system.
+          label: Device
+          name: devicefile
+        - from:
+            hint: reading
+            label: reading
+          hint: null
+          label: Enabled
+          name: enable
+        - from:
+            hint: reading
+            label: reading
+          hint: Please check the manual page for more details.
+          label: Extra options
+          name: extraoptions
+        - from:
+            hint: reading
+            label: reading
+          hint: null
+          label: Mode
+          name: mode
+        - from:
+            hint: reading
+            label: reading
+          hint: Update the destination ACLs to be the same as the source ACLs.
+          label: Preserve ACLs
+          name: optionacls
+        - from:
+            hint: reading
+            label: reading
+          hint: Enable archive mode.
+          label: Archive
+          name: optionarchive
+        - from:
+            hint: reading
+            label: reading
+          hint: Compress file data during the transfer.
+          label: Compress
+          name: optioncompress
+        - from:
+            hint: reading
+            label: reading
+          hint: Delete files on the receiving side that don't exist on sender.
+          label: Delete
+          name: optiondelete
+        - from:
+            hint: reading
+            label: reading
+          hint: Set the group of the destination file to be the same as the source file.
+          label: Preserve group
+          name: optiongroup
+        - from:
+            hint: reading
+            label: reading
+          hint:
+            Set the owner of the destination file to be the same as the source file, but only if the receiving
+            rsync is being run as the super-user.
+          label: Preserve owner
+          name: optionowner
+        - from:
+            hint: reading
+            label: reading
+          hint:
+            Enable this option to keep partially transferred files, otherwise they will be deleted if
+            the transfer is interrupted.
+          label: Keep partially transferred files
+          name: optionpartial
+        - from:
+            hint: reading
+            label: reading
+          hint: Set the destination permissions to be the same as the source permissions.
+          label: Preserve permissions
+          name: optionperms
+        - from:
+            hint: reading
+            label: reading
+          hint: Suppress non-error messages.
+          label: Quiet
+          name: optionquiet
+        - from:
+            hint: reading
+            label: reading
+          hint: Recurse into directories.
+          label: Recursive
+          name: optionrecursive
+        - from:
+            hint: reading
+            label: reading
+          hint: Transfer modification times along with the files and update them on the remote system.
+          label: Preserve modification times
+          name: optiontimes
+        - from:
+            hint: reading
+            label: reading
+          hint: Update the destination extended attributes to be the same as the local ones.
+          label: Preserve extended attributes
+          name: optionxattrs
+        - from:
+            hint: reading
+            label: reading
+          hint:
+            The relative directory path on the external storage device from/to which the content of the
+            shared folder is to be synchronized. The directory is created if it does not exist.
+          label: Relative path
+          name: reldirpath
+        - from:
+            hint: reading
+            label: reading
+          hint: An email message with the command output (if any produced) is sent to the administrator.
+          label: Send email
+          name: sendemail
+        - from:
+            hint: reading
+            label: reading
+          hint: The shared folder to synchronise when the external storage device is connected.
+          label: Shared folder
+          name: sharedfolderref
+      from:
+        emptyText: reading
+        opensHere: reading
+        title: reading
+      kind: form
+      opensHere: true
+      slugs:
+        - create
+        - edit
+      title: Create
+      why: []
+    - canOpen: true
+      columns:
+        - from:
+            name: reading
+          name: Tags
+          prop: comment
+        - from:
+            name: reading
+          name: External Storage Device
+          prop: devicefile
+        - from:
+            name: reading
+          name: Enabled
+          prop: enable
+        - from:
+            name: reading
+          name: Shared folder
+          prop: sharedfoldername
+      component: omv-services-usbbackup-job-datatable-page
+      emptyText: null
+      fields: []
+      from:
+        emptyText: reading
+        opensHere: reading
+        title: reading
+      kind: table
+      opensHere: true
+      slugs:
+        - home
+      title: USB Backup
+      why: []
+  plugin: usbbackup
+  published: true
+  setAside: []
+  source: generated
+  version: 8.0.2-1

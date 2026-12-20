@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: atriumUiSetPageSetupCorrections
+  tags:
+    - AtriumUi
+  summary: Correct a plugin's page setup
+  description: >-
+    Atrium UI's own service (plugin contracts, section 8.1). The plugin pages tool checks the page
+    setup as it checks one that a plugin packages (it may name only pages, calls and fields the
+    plugin has, and cannot add a call, change a request or widen a role), keeps what differs from
+    the plugin's own reading and packaged page setup in /var/lib/openmediavault-atrium-ui/, and
+    writes the plugin index again, so the plugin's pages use it at once for every user. A refusal is
+    an answer with its reasons in words, and changes nothing. Leaves nothing pending in
+    openmediavault.
+  x-omv-rpc:
+    service: AtriumUi
+    method: setPageSetupCorrections
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-source:
+    datamodel: rpc.atriumui.setpagesetupcorrections
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/AtriumUiSetPageSetupCorrectionsRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PageSetupSaveResult.yaml
+          examples:
+            saved:
+              $ref: ../../examples/atriumUiSetPageSetupCorrections.saved.yaml
+            refused:
+              $ref: ../../examples/atriumUiSetPageSetupCorrections.refused.yaml

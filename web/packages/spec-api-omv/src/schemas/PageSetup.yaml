@@ -1,0 +1,36 @@
+description: >-
+  A plugin's page setup in effect, for the Page setup page: every call its pages make and every
+  page, with where each value comes from, and the full page setup to export.
+allOf:
+  - $ref: ./PageSetupState.yaml
+  - type: object
+    required:
+      - defaultLost
+      - calls
+      - pages
+      - pageSetup
+    properties:
+      defaultLost:
+        type: object
+        description: What each kind's confirmation says is lost when nothing more exact is known.
+        required:
+          - access
+          - service
+          - data
+        properties:
+          access:
+            type: string
+          service:
+            type: string
+          data:
+            type: string
+      calls:
+        type: array
+        items:
+          $ref: ./PageSetupCall.yaml
+      pages:
+        type: array
+        items:
+          $ref: ./PageSetupPage.yaml
+      pageSetup:
+        $ref: ./PageSetupDocument.yaml

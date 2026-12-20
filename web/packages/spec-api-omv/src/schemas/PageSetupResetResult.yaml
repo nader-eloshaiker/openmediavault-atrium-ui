@@ -1,0 +1,14 @@
+type: object
+description: The answer to a reset, with the page setup now in effect.
+required:
+  - package
+  - reset
+  - pageSetup
+properties:
+  package:
+    type: string
+  reset:
+    type: boolean
+    description: False when the plugin had no corrections.
+  pageSetup:
+    $ref: ./PageSetup.yaml

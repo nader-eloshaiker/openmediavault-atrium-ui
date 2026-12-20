@@ -8,6 +8,14 @@ export {
   type AptSetUpdatesSettingsFormValues,
 } from "./aptSetUpdatesSettings.ts";
 export {
+  AtriumUiResetPageSetupCorrectionsRequestSchema,
+  type AtriumUiResetPageSetupCorrectionsFormValues,
+} from "./atriumUiResetPageSetupCorrections.ts";
+export {
+  AtriumUiSetPageSetupCorrectionsRequestSchema,
+  type AtriumUiSetPageSetupCorrectionsFormValues,
+} from "./atriumUiSetPageSetupCorrections.ts";
+export {
   CertificateMgmtCreateRequestSchema,
   type CertificateMgmtCreateFormValues,
 } from "./certificateMgmtCreate.ts";

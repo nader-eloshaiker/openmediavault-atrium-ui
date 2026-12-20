@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+summary: The tool's status for FTP, USB backup and ClamAV at the pinned OMV_REF
+x-omv-status: 200
+value:
+  - checks:
+      - name: Its own files
+        notes: []
+        passed: true
+      - name: Page setup format
+        notes:
+          - "no packaged page setup: built from the plugin's own settings pages"
+        passed: true
+      - name: Own calls only
+        notes: []
+        passed: true
+      - name: Every page can be drawn
+        notes:
+          - "the page scans stays in the classic interface: it links to the page scans-edit, which does not
+            open here"
+          - "the page scans-create stays in the classic interface: it uses a template Atrium UI does not read
+            (function moment())"
+          - "the page scans-edit stays in the classic interface: it uses a template Atrium UI does not read
+            (function moment())"
+        passed: true
+      - name: Every destructive call has its kind
+        notes: []
+        passed: true
+    corrected: false
+    correctionRefused: []
+    destructive:
+      - key: ClamAV.deleteOnAccessPath
+        kind: access
+    disabled: false
+    package: openmediavault-clamav
+    pages:
+      open: 6
+      total: 9
+    plugin: clamav
+    published: true
+    setAside: []
+    source: generated
+    version: 8.0.3-1
+  - checks:
+      - name: Its own files
+        notes: []
+        passed: true
+      - name: Page setup format
+        notes:
+          - "no packaged page setup: built from the plugin's own settings pages"
+        passed: true
+      - name: Own calls only
+        notes: []
+        passed: true
+      - name: Every page can be drawn
+        notes: []
+        passed: true
+      - name: Every destructive call has its kind
+        notes: []
+        passed: true
+    corrected: false
+    correctionRefused: []
+    destructive:
+      - key: FTP.deleteModBanRule
+        kind: access
+      - key: FTP.deleteShare
+        kind: access
+    disabled: false
+    package: openmediavault-ftp
+    pages:
+      open: 10
+      total: 10
+    plugin: ftp
+    published: true
+    setAside: []
+    source: generated
+    version: 8.0.5-1
+  - checks:
+      - name: Its own files
+        notes: []
+        passed: true
+      - name: Page setup format
+        notes:
+          - "no packaged page setup: built from the plugin's own settings pages"
+        passed: true
+      - name: Own calls only
+        notes: []
+        passed: true
+      - name: Every page can be drawn
+        notes: []
+        passed: true
+      - name: Every destructive call has its kind
+        notes: []
+        passed: true
+    corrected: false
+    correctionRefused: []
+    destructive:
+      - key: UsbBackup.delete
+        kind: data
+      - key: UsbBackup.execute
+        kind: data
+    disabled: false
+    package: openmediavault-usbbackup
+    pages:
+      open: 3
+      total: 3
+    plugin: usbbackup
+    published: true
+    setAside: []
+    source: generated
+    version: 8.0.2-1

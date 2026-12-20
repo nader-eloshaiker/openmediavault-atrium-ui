@@ -1,0 +1,18 @@
+type: object
+description: One of the tool's checks (plugin contracts, section 7.2), with its notes in words.
+required:
+  - name
+  - passed
+  - notes
+properties:
+  name:
+    type: string
+    description: Display text.
+  passed:
+    type: boolean
+    nullable: true
+    description: Null when the check did not run.
+  notes:
+    type: array
+    items:
+      type: string

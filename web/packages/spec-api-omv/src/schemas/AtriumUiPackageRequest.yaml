@@ -1,0 +1,7 @@
+type: object
+description: One installed plugin, by its package name.
+required:
+  - package
+properties:
+  package:
+    $ref: ./PageSetupPackageName.yaml

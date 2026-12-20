@@ -1,0 +1,20 @@
+type: object
+description: >-
+  The answer to a save: saved, with the page setup now in effect, or refused with the reasons in
+  words, and nothing changed.
+required:
+  - package
+  - saved
+  - refused
+properties:
+  package:
+    type: string
+  saved:
+    type: boolean
+  refused:
+    type: array
+    description: Display text.
+    items:
+      type: string
+  pageSetup:
+    $ref: ./PageSetup.yaml

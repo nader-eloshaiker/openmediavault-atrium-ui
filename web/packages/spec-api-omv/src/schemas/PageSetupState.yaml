@@ -1,0 +1,52 @@
+type: object
+description: >-
+  What the tool knows of one installed plugin: whether its pages open here, where its page setup
+  comes from, and the result of each check.
+required:
+  - package
+  - version
+  - plugin
+  - published
+  - disabled
+  - source
+  - corrected
+  - checks
+  - correctionRefused
+  - setAside
+properties:
+  package:
+    type: string
+  version:
+    type: string
+    nullable: true
+  plugin:
+    type: string
+    description: The plugin's id in the plugin index, the <plugin> of /add-ons/<plugin>.
+  published:
+    type: boolean
+    description: Its pages are in the plugin index.
+  disabled:
+    type: boolean
+    description: The administrator took its pages out of Atrium UI.
+  source:
+    type: string
+    enum:
+      - generated
+      - packaged
+  corrected:
+    type: boolean
+    description: The administrator's corrections are in effect.
+  checks:
+    type: array
+    items:
+      $ref: ./PageSetupCheck.yaml
+  correctionRefused:
+    type: array
+    description: Why the stored corrections are not used, in words.
+    items:
+      type: string
+  setAside:
+    type: array
+    description: What the corrections name that the plugin no longer has, in words.
+    items:
+      type: string

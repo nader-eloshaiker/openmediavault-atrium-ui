@@ -1,0 +1,6 @@
+type: string
+description: >-
+  An openmediavault plugin's package name. The service refuses a name that is not an installed
+  package.
+pattern: "^openmediavault-[a-z0-9][a-z0-9+.-]*$"
+maxLength: 100

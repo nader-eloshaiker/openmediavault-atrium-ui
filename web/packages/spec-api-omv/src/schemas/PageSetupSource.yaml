@@ -1,0 +1,8 @@
+type: string
+description: >-
+  Where a value comes from: the tool's reading of the plugin's own files, the page setup the
+  plugin's owner packaged, or the administrator's correction.
+enum:
+  - reading
+  - packaged
+  - correction

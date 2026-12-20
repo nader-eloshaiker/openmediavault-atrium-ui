@@ -1,0 +1,32 @@
+type: array
+description: Every installed plugin, as the tool's status prints it.
+items:
+  allOf:
+    - $ref: ./PageSetupState.yaml
+    - type: object
+      required:
+        - pages
+        - destructive
+      properties:
+        pages:
+          type: object
+          required:
+            - total
+            - open
+          properties:
+            total:
+              type: integer
+            open:
+              type: integer
+        destructive:
+          type: array
+          items:
+            type: object
+            required:
+              - key
+              - kind
+            properties:
+              key:
+                type: string
+              kind:
+                $ref: ./PageSetupKind.yaml

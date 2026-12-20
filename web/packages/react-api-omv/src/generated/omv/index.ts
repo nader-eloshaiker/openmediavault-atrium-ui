@@ -1,4 +1,5 @@
 export * from "./apt/apt.ts";
+export * from "./atrium-ui/atrium-ui.ts";
 export * from "./certificate-mgmt/certificate-mgmt.ts";
 export * from "./config/config.ts";
 export * from "./cron/cron.ts";

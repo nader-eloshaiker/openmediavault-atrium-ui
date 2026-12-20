@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: atriumUiGetPageSetupStatus
+  tags:
+    - AtriumUi
+  summary: Every plugin's page setup and checks
+  description: >-
+    Atrium UI's own service (plugin contracts, section 8.1). What the plugin pages tool's status
+    prints, for every installed plugin: whether its pages open here, where its page setup comes
+    from, whether corrections are in effect, each check with its notes in words, and its
+    destructive calls. Changes nothing.
+  x-omv-rpc:
+    service: AtriumUi
+    method: getPageSetupStatus
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PageSetupStatusList.yaml
+          examples:
+            threePlugins:
+              $ref: ../../examples/atriumUiGetPageSetupStatus.threePlugins.yaml
