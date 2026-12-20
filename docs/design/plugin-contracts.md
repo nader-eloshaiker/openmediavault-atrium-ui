@@ -3,8 +3,8 @@
 Other plugins' pages in Atrium UI, without giving up contract-first development. This answers
 [open question 1](../01-decisions.md#open-questions) of the decisions.
 
-**Status: direction decided by the owner (2026-12-21, [D14](../01-decisions.md)). To be built after
-v8.0.0.** It needs the rule changes of section 8.2, which only the owner can make. Section 9 lists
+**Status: direction decided by the owner (2026-12-21, [D14](../01-decisions.md)). Required for
+v8.0.0** (owner, 2026-12-21: "We are not releasing version 8 without this feature."). It needs the rule changes of section 8.2, which only the owner can make. Section 9 lists
 the points still to agree.
 
 ## 1. The problem
@@ -210,9 +210,9 @@ The tool publishes a plugin only when all of these pass. A plugin that fails kee
 5. **Every destructive call has its kind**, from the fragment or from the tool's own reading
    (section 3.2).
 
-The tool is written in Python 3 with the standard library only. It reads YAML through a small,
-safe reader of the subset that workbench files use. `openmediavault` already depends on Python 3,
-so the package needs nothing new.
+The tool is written in Python 3. It reads the workbench YAML with `yaml.safe_load` and the plugin's
+translations with `polib`, as OMV's own workbench builder (`omv-mkworkbench`) does, so the package
+needs nothing that OMV does not already install.
 
 ### 7.3 What it publishes
 

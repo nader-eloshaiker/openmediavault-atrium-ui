@@ -1689,3 +1689,9 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   so this proposes Atrium UI's own RPC service (four administrator-only methods), its first
   backend code; a per-administrator store with no backend code is the alternative, listed for the
   owner to choose.
+- **Q:** the owner: "We are not releasing version 8 without this feature. I can't give the users
+  atrium UI without supporting plug-ins. No one will use it." **Decision:** plugin pages (D14) are
+  required for v8.0.0; the release checklist gains row 9. The tool is written in Python 3 with
+  `yaml.safe_load` and `polib`, as OMV's own `omv-mkworkbench` is, so it needs nothing new on the
+  NAS. The build starts with the tool, which needs no rule change; the interface's part waits for
+  the owner's approval of the rule changes in the design, section 8.2.
