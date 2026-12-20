@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The plugin index (plugin contracts, section 7.3): one file, written whole or not at all."""
+
+import json
+
+from . import INDEX_FORMAT, VERSION, build, jsonschema
+from .state import write_atomic
+
+
+def build_all(ctx, only=None):
+    """Every plugin of the source, built and checked. Returns the results in name order."""
+    results = []
+    for name, version in ctx.source.plugins():
+        if only and name not in only:
+            continue
+        results.append(build.build(ctx, name, version))
+    return results
+
+
+def make(ctx, results):
+    """The index document. A plugin entry that does not match the index schema (a fault of this
+    tool) is left out, with the reason, rather than published."""
+    schema = jsonschema.load("plugin-index.schema.json")
+    plugin_schema = {"$ref": "#/$defs/plugin"}
+    plugins = []
+    for r in results:
+        if r.entry is None:
+            continue
+        errs = jsonschema.errors(plugin_schema, r.entry, root=schema)
+        if errs:
+            r.fail(4, "the tool built an entry that does not match the index format: " + errs[0])
+            r.entry = None
+            continue
+        plugins.append(r.entry)
+    doc = {
+        "format": INDEX_FORMAT,
+        "generator": f"omv-atrium-ui-plugins {VERSION}",
+        "omvVersion": ctx.omv_version,
+        "plugins": plugins,
+    }
+    errs = jsonschema.errors(schema, doc)
+    if errs:
+        raise ValueError("the index does not match its format: " + "; ".join(errs))
+    return doc
+
+
+def dumps(doc):
+    return json.dumps(doc, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def write(path, doc):
+    write_atomic(path, dumps(doc), mode=0o644)
+
+
+def summary(results):
+    """What the renderer's own tests compare (plugin contracts, section 6): per plugin, whether it
+    is published, the pages that open, and each destructive call with its kind. A plugin without
+pages is left out."""
+    out = {}
+    for r in results:
+        if not r.pages:
+            continue  # a plugin with no settings pages (it may have no workbench folder at all)
+        out[r.package] = {
+            "published": r.published,
+            "opens": sorted(p.slug for p in r.pages if p.opens),
+            "destructive": {k: c["destructive"]["kind"] for k, c in sorted(r.calls.items()) if c.get("destructive")},
+        }
+    return out

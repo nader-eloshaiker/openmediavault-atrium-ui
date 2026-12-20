@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:atrium-ui:page-setup:1",
+  "title": "A plugin's page setup (a contract fragment)",
+  "description": "What a plugin's own configuration cannot say: the pages that open in Atrium UI, each destructive call's kind and words, read-only marks, reply fields to remove, and replacement words. A plugin's owner packages it as /usr/share/openmediavault-atrium-ui/plugins.d/<package>.json; an administrator's corrections use the same format. It refers to pages by the component's name and to calls as Service.method. It cannot add a call, change a request schema or widen a role. Plain text only: no HTML, addresses, styles or pictures (plugin contracts, section 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "package"],
+  "properties": {
+    "format": { "const": 1 },
+    "atriumUi": {
+      "description": "The Atrium UI versions that can read this file.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "min": { "$ref": "#/$defs/version" } }
+    },
+    "package": {
+      "type": "string",
+      "pattern": "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+      "maxLength": 100
+    },
+    "pluginVersion": {
+      "description": "The plugin version this was written for. A correction for an older version is kept where its names still exist and set aside where they do not.",
+      "$ref": "#/$defs/version"
+    },
+    "omv": {
+      "description": "The openmediavault versions this holds for: min and later, below `below`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/version" },
+        "below": { "$ref": "#/$defs/version" }
+      }
+    },
+    "pages": {
+      "description": "By the component's name in the plugin's workbench/component.d.",
+      "type": "object",
+      "maxProperties": 200,
+      "propertyNames": { "$ref": "#/$defs/componentName" },
+      "additionalProperties": { "$ref": "#/$defs/page" }
+    },
+    "calls": {
+      "description": "By Service.method, as the plugin's pages call it.",
+      "type": "object",
+      "maxProperties": 500,
+      "propertyNames": { "$ref": "#/$defs/callKey" },
+      "additionalProperties": { "$ref": "#/$defs/call" }
+    },
+    "serviceStatus": {
+      "description": "The plugin's service, for Diagnostics > Services and the dashboard. The call must be a read-only call that the plugin's pages make.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["call", "title"],
+      "properties": {
+        "call": { "$ref": "#/$defs/callKey" },
+        "title": { "$ref": "#/$defs/title" },
+        "enabledField": { "$ref": "#/$defs/fieldName" },
+        "runningField": { "$ref": "#/$defs/fieldName" }
+      }
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9][A-Za-z0-9.+~:-]{0,63}$"
+    },
+    "componentName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "callKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]{1,64}\\.[A-Za-z0-9_]{1,64}$"
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$"
+    },
+    "replyPath": {
+      "description": "A reply field, as x-omv-omit writes it: `password`, `data[].wpapsk`, `users.user[].password`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]{1,64}(\\[\\])?(\\.[A-Za-z0-9_]{1,64}(\\[\\])?){0,7}$"
+    },
+    "replyPaths": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/replyPath" }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^<>]*$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^<>]*$"
+    },
+    "hint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^<>]*$"
+    },
+    "empty": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^<>]*$"
+    },
+    "lost": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^<>]*$"
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opensHere": {
+          "description": "False keeps the page in the classic interface. True cannot open a page that Atrium UI cannot draw.",
+          "type": "boolean"
+        },
+        "title": { "$ref": "#/$defs/title" },
+        "emptyText": { "$ref": "#/$defs/empty" },
+        "fields": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": { "$ref": "#/$defs/label" },
+              "hint": { "$ref": "#/$defs/hint" }
+            }
+          }
+        },
+        "columns": {
+          "type": "object",
+          "maxProperties": 100,
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "name": { "$ref": "#/$defs/label" } }
+          }
+        }
+      }
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "destructive": {
+          "description": "The call's kind (UI-8). `none` says it is not destructive. For `data`, the user types the value of `typeField`, or the row's name when none is given.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["none", "access", "service", "data"] },
+            "lost": { "$ref": "#/$defs/lost" },
+            "typeField": { "$ref": "#/$defs/fieldName" }
+          }
+        },
+        "readonly": { "type": "boolean" },
+        "omit": { "$ref": "#/$defs/replyPaths" },
+        "presence": { "$ref": "#/$defs/replyPaths" },
+        "int64": { "$ref": "#/$defs/replyPaths" },
+        "coerce": { "$ref": "#/$defs/replyPaths" }
+      }
+    }
+  }
+}

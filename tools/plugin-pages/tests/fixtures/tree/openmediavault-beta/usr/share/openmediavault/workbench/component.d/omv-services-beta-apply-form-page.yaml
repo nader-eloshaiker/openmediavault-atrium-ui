@@ -1,0 +1,16 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-beta-apply-form-page
+  type: formPage
+  config:
+    fields:
+      - type: hint
+        text: _("Apply the pending changes.")
+    buttons:
+      - text: _("Apply")
+        execute:
+          type: request
+          request:
+            service: Config
+            method: applyChanges

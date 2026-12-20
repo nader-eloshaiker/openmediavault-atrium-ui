@@ -1702,3 +1702,38 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
   made in the rules. Users see "Page setup": the tab Add-ons > a plugin > Page setup, the files
   `<package>.page-setup.json`, the `AtriumUi.*PageSetup*` methods and the tool's messages.
   "Contract" and "fragment" stay the words of the design and the code.
+
+## 2026-12-21 — The plugin pages tool, slice 1 (implementer's decisions)
+
+The tool `omv-atrium-ui-plugins` is in `tools/plugin-pages/`; its two formats are in
+`web/packages/spec-api-omv/src/plugin-index/`. These decisions were taken while building it, each
+on the design's rule that when the tool is unsure, the stricter result wins. Each is in
+[plugin contracts](design/plugin-contracts.md).
+
+- **Checks 3 and 4 hold per page.** A page that calls another package's service, or has a part
+  the renderer does not know, stays classic; the plugin's other pages still open. Only the calls
+  of the pages that open reach the index. A plugin is published when one page that is not only a
+  menu page opens.
+- **Links.** A link with an item must go to a page that opens here; a link without one may go to
+  a classic page, by its literal address. Links to a core menu group (`/services`) open the
+  interface's own page. Every other link keeps the page classic.
+- **Addresses.** `/add-ons/<plugin>/<slug>/<item>`: the third segment fills a route's one
+  parameter. Two parameters, or query parameters, keep the page classic.
+- **`formDialog` actions keep their page classic** in this slice; the task named `url`,
+  `request` and `taskDialog` only. This keeps the ZFS pools, datasets and snapshots pages and the
+  Podman images page classic.
+- **A background process (`execBgProc`) is destructive only when a page runs the call** from an
+  action, a button or a save, not when a page only reads a list in the background.
+- **A method that checks no parameters** gets a request schema of exactly the parameters its pages
+  send. Two datamodels, a datamodel named at run time, or one the tool cannot read keep the pages
+  classic.
+- **Corrections carry `pluginVersion`.** Names missing in a correction for the installed version
+  refuse it whole; names missing after an upgrade are set aside.
+- **The picker calls** are fixed in the tool. `ShareMgmt.enumerateSharedFolders`,
+  `UserMgmt.enumerateUsers`, `Network.enumerateDevices` and `Network.enumerateConfiguredDevices`
+  are not yet in the built contract; the interface's slice adds them, or its pickers use the list
+  calls already there.
+- **The package must `Depends: python3-yaml`.** `omv-mkworkbench` imports `yaml`, but no OMV
+  package declares it. The packaging slice adds it with the trigger; `debian/` is not changed yet.
+- **CI** runs the tool in the job `build` (already required), on Python 3.13 with PyYAML 6.0.2
+  (Debian 13's version) installed by hash, over OMV at `OMV_REF` and ZFS at `OMV_ZFS_REF`.

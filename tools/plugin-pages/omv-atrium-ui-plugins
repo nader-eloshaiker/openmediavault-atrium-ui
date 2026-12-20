@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# omv-atrium-ui-plugins: builds Atrium UI's plugin index from each plugin's own configuration
+# (docs/design/plugin-contracts.md). Run as root by a package trigger, or by the administrator.
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("OMV_ATRIUM_UI_PLUGINS_LIB", os.path.dirname(os.path.realpath(__file__))))
+
+from omv_atrium_ui_plugins.cli import main  # noqa: E402
+
+sys.exit(main())

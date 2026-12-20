@@ -1,0 +1,46 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-alpha-job-datatable-page
+  type: datatablePage
+  config:
+    stateId: 00000000-0000-4000-8000-000000000001
+    rowEnumFmt: "{{ name }}"
+    columns:
+      - name: _("Name")
+        prop: name
+        flexGrow: 1
+      - name: _("Enabled")
+        prop: enable
+        cellTemplateName: checkIcon
+    store:
+      proxy:
+        service: Alpha
+        get:
+          method: getJobList
+    actions:
+      - type: iconButton
+        icon: start
+        tooltip: _("Run")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Run the job")
+              startOnInit: true
+              request:
+                service: Alpha
+                method: runJob
+                params:
+                  uuid: "{{ _selected[0].uuid }}"
+      - template: delete
+        execute:
+          type: request
+          request:
+            service: Alpha
+            method: deleteJob
+            params:
+              uuid: "{{ uuid }}"

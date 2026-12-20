@@ -1,0 +1,21 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-beta-links-datatable-page
+  type: datatablePage
+  config:
+    columns:
+      - name: _("Name")
+        prop: name
+    store:
+      proxy:
+        service: Beta
+        get:
+          method: getItemList
+    actions:
+      - type: iconButton
+        icon: "mdi:link"
+        tooltip: _("Alpha jobs")
+        execute:
+          type: url
+          url: "/services/alpha/jobs"

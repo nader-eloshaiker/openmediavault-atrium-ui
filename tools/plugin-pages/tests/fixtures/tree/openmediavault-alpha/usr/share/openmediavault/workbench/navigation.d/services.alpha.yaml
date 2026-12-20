@@ -1,0 +1,7 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.alpha"
+  text: _("Alpha")
+  icon: "mdi:alpha"
+  url: "/services/alpha"

@@ -1,0 +1,27 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-alpha-volume-datatable-page
+  type: datatablePage
+  config:
+    rowEnumFmt: "{{ name | safe }}"
+    columns:
+      - name: _("Name")
+        prop: name
+      - name: _("Size")
+        prop: size
+        cellTemplateName: binaryUnit
+    store:
+      proxy:
+        service: Alpha
+        get:
+          method: getVolumeList
+    actions:
+      - template: delete
+        execute:
+          type: request
+          request:
+            service: Alpha
+            method: deleteVolume
+            params:
+              uuid: "{{ uuid }}"

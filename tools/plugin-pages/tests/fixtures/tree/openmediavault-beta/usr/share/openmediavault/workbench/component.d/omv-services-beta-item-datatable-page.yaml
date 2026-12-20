@@ -1,0 +1,34 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-beta-item-datatable-page
+  type: datatablePage
+  config:
+    rowEnumFmt: "{{ name }}"
+    columns:
+      - name: _("Name")
+        prop: name
+      - name: _("Owner")
+        prop: owner
+    store:
+      proxy:
+        service: Beta
+        get:
+          method: getItemList
+    actions:
+      - template: create
+        execute:
+          type: url
+          url: "/services/beta/items/create"
+      - template: edit
+        execute:
+          type: url
+          url: "/services/beta/items/edit/{{ _selected[0].uuid }}"
+      - template: delete
+        execute:
+          type: request
+          request:
+            service: Beta
+            method: deleteItem
+            params:
+              uuid: "{{ uuid }}"

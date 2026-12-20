@@ -1,0 +1,5 @@
+Source: openmediavault-alpha
+Section: net
+
+Package: openmediavault-alpha
+Architecture: all
