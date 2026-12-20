@@ -38,6 +38,8 @@
 @import "./src/firewall-lanes.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
+/* Group selectors: the corners of an item that touches a corner of its track. */
+@import "./src/segments.css";
 /* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
 @import "./src/rows.css";
 
@@ -227,16 +229,6 @@
   @supports (corner-shape: squircle) {
     corner-shape: squircle;
     border-radius: calc(var(--radius-squircle-md) - 1px);
-  }
-}
-
-/* The chosen item inside a track that holds it with a 3px gap all round (a segmented choice, page
-   tabs; owner, 2026-12-19): the track's radius less its 1px edge and the 3px inset, so the corners nest. */
-@utility rounded-control-thumb {
-  border-radius: calc(var(--radius-md) - 4px);
-  @supports (corner-shape: squircle) {
-    corner-shape: squircle;
-    border-radius: calc(var(--radius-squircle-md) - 4px);
   }
 }
 

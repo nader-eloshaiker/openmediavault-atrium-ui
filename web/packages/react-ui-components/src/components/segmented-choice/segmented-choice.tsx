@@ -6,8 +6,10 @@ import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import {
+  segmentItemClass,
   segmentThumbClass,
   segmentThumbLayerClass,
+  segmentTrackEdgeClass,
   segmentTrackInsetClass,
   useSegmentThumb,
 } from "./segment-thumb";
@@ -21,11 +23,11 @@ interface SegmentedChoiceOption<V extends string = string> {
 }
 
 const trackClass = cva(
-  // The joined buttons sit in one track with the control edge (3:1 on every ground), held with a 3px
-  // gap all round, so the chosen segment's fill sits inside the edge (owner, 2026-12-19). No overflow
-  // clipping on the track, so a segment's focus ring is drawn whole.
-  `relative isolate flex max-w-full rounded-control border border-input bg-muted ${segmentTrackInsetClass} ` +
-    "aria-invalid:border-critical-stroke data-disabled:border-border data-disabled:bg-muted",
+  // The joined buttons sit in one track with the control edge (3:1 on every ground), with no gap: the
+  // chosen segment's fill meets the edge and covers it (owner, 2026-12-20). The track does not clip,
+  // so a segment's focus ring is drawn whole outside it, as on a button.
+  `relative isolate flex max-w-full rounded-control bg-muted ${segmentTrackInsetClass} ${segmentTrackEdgeClass} ` +
+    "aria-invalid:before:border-critical-stroke data-disabled:before:border-border data-disabled:bg-muted",
   {
     variants: {
       layout: {
@@ -40,8 +42,8 @@ const trackClass = cva(
 const segmentClass = cva(
   // A segment may shrink below its label in a row: that is how "it does not fit" is measured
   // (`overflow-hidden` clips the label, never the segment's own focus ring). It then stacks.
-  "relative z-[1] flex min-w-0 shrink items-center overflow-hidden rounded-control-thumb text-foreground select-none " +
-    "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong focus-visible:z-10 " +
+  `${segmentItemClass} flex min-w-0 shrink items-center overflow-hidden text-foreground select-none ` +
+    "transition-[background-color,color] duration-base ease-standard hover:bg-muted-strong  " +
     // Checked is more than colour: the fill (the thumb under it, which slides from the last choice),
     // the words in the fill's ink and semibold, plus aria-checked. The segment itself stays clear.
     "data-checked:font-semibold data-checked:text-selected-fill-foreground data-checked:hover:bg-transparent " +
@@ -50,10 +52,11 @@ const segmentClass = cva(
   {
     variants: {
       size: {
-        // In a table row (36px): a 32px track, 24px segments (the WCAG 2.5.8 minimum target).
-        sm: "min-h-6 px-2 py-0.5 text-sm",
-        // The small control height of the density (28px, 24px compact), inside the 3px gap.
-        md: "min-h-control-sm px-3 py-0.5 text-base",
+        // In a table row (36px): a 32px track, its segments the full 30px inside the edge.
+        sm: "min-h-7.5 px-2 py-0.5 text-sm",
+        // The small control height of the density and 6px (34px, 30px compact), the full height
+        // inside the edge: the track stays the height it had with the inset of 2026-12-19.
+        md: "min-h-[calc(var(--spacing-control-sm)+6px)] px-3 py-0.5 text-base",
       },
       layout: {
         row: "justify-center text-center",
@@ -330,12 +333,12 @@ function SegmentedChoice<V extends string = string>({
         // the labels wraps (so its narrowest need is the widest label) but would lie in one line if
         // it could (so its widest need is the row). A container that sizes by content, such as the
         // access grid's column, then still offers the row width, and the choice can unstack. The
-        // extra 4px at the end is the slack the unstack check needs; 3px a side is the track's inset.
+        // extra 4px at the end is the slack the unstack check needs.
         // `-mt-1` cancels the gap.
         <div
           aria-hidden="true"
           data-slot="segmented-choice-sizer"
-          className="invisible -mt-1 flex h-0 flex-wrap gap-0.5 overflow-hidden border-x border-transparent ps-1.25 pe-2.25"
+          className="invisible -mt-1 flex h-0 flex-wrap gap-0.5 overflow-hidden border-x border-transparent ps-0.75 pe-1.75"
         >
           {options.map((option) => (
             <span

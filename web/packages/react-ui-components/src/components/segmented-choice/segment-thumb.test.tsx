@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { placeThumb, segmentTrackInsetClass } from "./segment-thumb";
+import {
+  markSegmentCorners,
+  placeThumb,
+  segmentTrackInsetClass,
+} from "./segment-thumb";
 import { SegmentedChoice } from "./segmented-choice";
 
 /** jsdom lays nothing out: give an element the offset box a browser would. */
@@ -23,7 +27,7 @@ afterEach(() => {
 });
 
 describe("placeThumb", () => {
-  it("stands on the item's box, inside the track's gap, placed the first time without a slide", () => {
+  it("stands on the item's box, flush with the track's edge, placed the first time without a slide", () => {
     vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 0);
     const fill = document.createElement("span");
     const item = withBox(document.createElement("span"), {
@@ -63,7 +67,7 @@ describe("placeThumb", () => {
 });
 
 describe("the segmented choice's track", () => {
-  it("holds the chosen segment's fill inside its edge, with nested corners", () => {
+  it("lets the chosen segment's fill meet its edge, with no gap", () => {
     render(
       <SegmentedChoice
         aria-label="Access"
@@ -78,9 +82,61 @@ describe("the segmented choice's track", () => {
     const group = screen.getByRole("radiogroup", { name: "Access" });
     expect(group).toHaveClass(segmentTrackInsetClass);
     const thumb = group.querySelector('[data-slot="segmented-choice-thumb"]');
-    expect(thumb).toHaveClass("rounded-control-thumb", "bg-selected-fill");
+    expect(thumb).toHaveClass("rounded-none", "bg-selected-fill", "ring-1");
+    // The track does not clip, so a segment's focus ring is drawn outside it, as on a button.
+    expect(group).not.toHaveClass("overflow-hidden");
     expect(screen.getByRole("radio", { name: "Read only" })).toHaveClass(
-      "rounded-control-thumb",
+      "focus-visible:z-10",
     );
+  });
+});
+
+describe("markSegmentCorners", () => {
+  function box(
+    el: HTMLElement,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ) {
+    Object.defineProperties(el, {
+      offsetLeft: { value: left },
+      offsetTop: { value: top },
+      offsetWidth: { value: width },
+      offsetHeight: { value: height },
+    });
+  }
+
+  it("marks only the corners of the track an item touches, in a grid of two rows", () => {
+    const track = document.createElement("div");
+    track.style.padding = "1px";
+    Object.defineProperties(track, {
+      clientWidth: { value: 202 },
+      clientHeight: { value: 82 },
+    });
+    document.body.append(track);
+    const cells = Array.from({ length: 6 }, () =>
+      document.createElement("span"),
+    );
+    // Two rows of three, 1px of room all round.
+    cells.forEach((cell, i) =>
+      box(
+        cell,
+        1 + (i % 3) * 67,
+        1 + Math.floor(i / 3) * 40,
+        i % 3 === 2 ? 66 : 67,
+        40,
+      ),
+    );
+    markSegmentCorners(track, cells);
+    expect(cells.map((cell) => cell.dataset.segmentCorners)).toEqual([
+      "tl",
+      undefined,
+      "tr",
+      "bl",
+      undefined,
+      "br",
+    ]);
+    track.remove();
   });
 });
