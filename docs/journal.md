@@ -1558,7 +1558,6 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - **Q:** the sign-in page "looks very barren, it needs some kind of background"; "can the head animate as the user types". **Decision:** the disk's tracks continue past its case across the page, on the platter's own plane (`OpenDiskPicture field`): faint rings widening outwards, every fifth in the brand's line. Each key typed in the card moves the head to another track on the settle curve (`seek`), as a disk seeks when it writes; not under reduced motion. The rain stays as the idle easter egg.
 - **Q:** "can we make the selected item perhaps also glow past its border?" **Decision:** the chosen item of every group selector is lit just past the track's edge in its own fill (`--theme-shadow-selected`, stronger in dark). This is the one glow the design language allows. The thumb's layer no longer clips, so the thumb takes the rounded corners of the item it stands on (`placeThumb` copies `data-segment-corners`) and still follows the border.
 
-
 ## 2026-12-20 — Racing blue replaces Lagoon; one chosen-item design in both themes (owner)
 
 - **Q:** "I'm just not feeling" the teal/cyan, "the black is too deep", the brand needs "more exciting colour and shades" and the accent "needs to be complimentary". **Tried:** a magenta brand (Volt's near-complement): rejected, it "looks average in dark mode" when muted and is "jarring against" Volt. **A:** the owner chose the light blue of the McLaren livery up to 2025. **Decision:** Racing blue, hue 230 in its light steps and turning toward true blue (252) as it darkens, so a deep step reads blue and not petrol. The graphite greys lean to the same hue at chroma 0.010, and the dark grounds are lifted (page 0.215, not near-black).
@@ -1586,3 +1585,19 @@ The disposable OMV 8 test VM now runs in Lima (Apple's Virtualization framework)
 - **Q:** "a small circuit board on the foreground HDD … typically there is a small circuit board driving the head". **Decision:** the heads' board (the preamplifier's) sits on the actuator's flex cable beside the pivot, a little proud of the case's floor: blue solder mask (`art-board`), lighter blue traces with vias (`art-trace`), near-black chips (`art-chip`) with metal pins (`art-pin`), passives and two screws. The flex, in the board's blue, runs from the actuator to the board and on to the connector at the case's end. The layout is in `open-disk-board.ts`, an illustration, not a vendor's board.
 - **Q:** the lid "is not typically flat". **Decision:** the lid is pressed as a drive's top cover is: a raised top inside a flat rim, a pocket where each screw sinks below it, a shallow ring over the platter and one over the actuator, the spindle's and the pivot's screws on top. The label stays where it was, on the raised top.
 - **Q:** "add the language selector in the user profile menu in the header menu". **Decision:** the user menu's language is a selector: one row, "Language" with the language in use at its end and a chevron, opens a submenu with the languages (`MenuSubmenu` in the shared menu). A flat list would grow with every language the app gains.
+
+## 2026-12-20 — OMV 8.8.4 changed the SSH key types; the release evidence
+
+- **Found:** the contract drift check against current upstream (8.9.4) found that 8.8.4 changed
+  `CertificateMgmt.createSsh`: the type is now `rsa-3072`, `rsa-4096`, `ecdsa-384` or `ecdsa-521`
+  (default `ecdsa-384`), and `ed25519` and `rsa` are refused. ECDSA public keys and EC private keys
+  can be imported from 8.8.4. **Decision:** the contract accepts both sets, and the dialog offers the
+  set of the server's version, read from `System.getInformation` (an unknown version gets the newer
+  set). Import accepts ECDSA and EC keys. The drift tool's accepted divergences may name the
+  versions they hold for (`from` inclusive, `before` exclusive, read from the tree's
+  `debian/changelog`), so the check is clean against 8.6.2 and 8.9.4. The mock has a scenario,
+  "Administrator, OMV 8.9.4", that shows the newer set.
+- **Release evidence** for the owner's review items is in the release checklist. UI-3, UI-4, UI-11
+  and EXCLUDED.md hold. UI-8 does not hold as worded in three places (a run of an Rsync job or a
+  scheduled task, home folders, staged saves without a dialog); they are listed there for the
+  owner's decision at sign-off. Nothing was changed in those flows.

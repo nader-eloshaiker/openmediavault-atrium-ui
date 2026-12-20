@@ -12,11 +12,12 @@ This release is cut only when the release gate in
 
 ### Supported openmediavault versions
 
-| Version | State |
-| --- | --- |
-| 8.6 | Supported. The package needs `openmediavault (>= 8.6)`. Tested on 8.6.1. |
-| 8.7 | Not declared yet. The package installed and served its pages on 8.7.0, but the contract drift check and the integration suite have not run against it. |
-| 7 and earlier | Not supported. |
+| Version       | State                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8.6           | Supported. The package needs `openmediavault (>= 8.6)`. Tested on 8.6.1.                                                                                                              |
+| 8.7           | Not declared yet. The package installed and served its pages on 8.7.0, but the contract drift check and the integration suite have not run against it.                                |
+| 8.8 and 8.9   | Not declared yet. The contract drift check is clean against 8.9.4, and the SSH key dialog offers the key types that 8.8.4 introduced. The integration suite has not run against them. |
+| 7 and earlier | Not supported.                                                                                                                                                                        |
 
 ### What is in it
 
