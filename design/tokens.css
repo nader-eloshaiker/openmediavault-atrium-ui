@@ -63,18 +63,18 @@
      0.125 at 400 and falling either side. It is the brand and the interaction hue: the mark, links,
      selection and checked controls, the focus ring, the live trace and the health ring. It is never
      the primary action: that is Volt's, below. */
-  --color-brand-50: #eaf9fb; /* 0.971 0.016 205 */
-  --color-brand-100: #d0f2f6; /* 0.939 0.036 205 */
-  --color-brand-200: #a0e6ee; /* 0.881 0.070 205 */
-  --color-brand-300: #5ed1de; /* 0.800 0.105 205 */
-  --color-brand-400: #0ab8c7; /* 0.715 0.125 205 */
-  --color-brand-500: #0b9ba8; /* 0.630 0.120 205 */
-  --color-brand-550: #00828f; /* 0.550 0.105 205: dark theme's chosen-segment fill, white words 4.58:1 */
-  --color-brand-600: #087a84; /* 0.530 0.105 205 */
-  --color-brand-700: #026169; /* 0.449 0.090 205 */
-  --color-brand-800: #014950; /* 0.371 0.075 205 */
-  --color-brand-900: #023237; /* 0.290 0.060 205 */
-  --color-brand-950: #012023; /* 0.222 0.045 205 */
+  --color-brand-50: #fef1f7; /* 0.971 0.016 348 */
+  --color-brand-100: #fee2ef; /* 0.939 0.035 348 */
+  --color-brand-200: #ffc4e1; /* 0.881 0.076 348 */
+  --color-brand-300: #ff97cd; /* 0.800 0.139 348 */
+  --color-brand-400: #f766b8; /* 0.715 0.197 348 */
+  --color-brand-500: #dc449f; /* 0.630 0.207 348 */
+  --color-brand-550: #cb2f90; /* 0.580 0.210 348: dark theme's chosen-segment fill, white words 4.83:1, 3:1 on every dark ground */
+  --color-brand-600: #ac397c; /* 0.530 0.165 348 */
+  --color-brand-700: #862f62; /* 0.449 0.132 348 */
+  --color-brand-800: #642649; /* 0.371 0.099 348 */
+  --color-brand-900: #421c31; /* 0.290 0.066 348 */
+  --color-brand-950: #28141e; /* 0.222 0.037 348 */
 
   /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
      brightest thing on a healthy screen, with ink on it (14:1). It does one job: the action this
@@ -96,23 +96,23 @@
      lightest) to 0.015, a third of the blue-metal slate it replaces: grey that belongs with the
      base, never a blue of its own. Every ground, line and text tier of both themes is one step; the
      numbers that are skipped are steps nothing uses. */
-  --color-graphite-50: #f6f8f8;
-  --color-graphite-100: #f0f3f3;
-  --color-graphite-200: #eaeeef;
-  --color-graphite-300: #dee3e4;
-  --color-graphite-350: #c7cfd0; /* 0.848 0.009 210: the empty part of a meter, light */
-  --color-graphite-400: #aeb6b8;
-  --color-graphite-500: #8a9395;
-  --color-graphite-550: #828c8d;
-  --color-graphite-600: #70787a;
-  --color-graphite-650: #5a6465;
-  --color-graphite-700: #4d5759;
-  --color-graphite-750: #404a4c; /* 0.401 0.014 210: the empty part of a meter, dark */
-  --color-graphite-800: #273133;
-  --color-graphite-850: #202a2c;
-  --color-graphite-900: #1a2223;
-  --color-graphite-925: #131b1d;
-  --color-graphite-950: #0c1213;
+  --color-graphite-50: #f2f9fb; /* 0.978 0.008 210 */
+  --color-graphite-100: #edf4f5; /* 0.962 0.008 210 */
+  --color-graphite-200: #e7eff0; /* 0.946 0.008 210 */
+  --color-graphite-300: #dce4e5; /* 0.912 0.008 210 */
+  --color-graphite-350: #c8cfd0; /* 0.849 0.008 210: the empty part of a meter, light */
+  --color-graphite-400: #afb6b7; /* 0.771 0.008 210 */
+  --color-graphite-500: #969d9e; /* 0.690 0.008 210 */
+  --color-graphite-550: #858b8c; /* 0.632 0.008 210 */
+  --color-graphite-600: #717879; /* 0.567 0.008 210 */
+  --color-graphite-650: #5d6364; /* 0.495 0.008 210 */
+  --color-graphite-700: #505657; /* 0.449 0.008 210 */
+  --color-graphite-750: #43494a; /* 0.401 0.008 210: the empty part of a meter, dark */
+  --color-graphite-800: #2c3132; /* 0.310 0.008 210 */
+  --color-graphite-850: #24292a; /* 0.277 0.008 210 */
+  --color-graphite-900: #202526; /* 0.260 0.008 210 */
+  --color-graphite-925: #1b2021; /* 0.240 0.008 210 */
+  --color-graphite-950: #151a1b; /* 0.215 0.008 210 */
 
   /* Status FILLS: theme-invariant, so a state reads as the same state in both themes. They draw
      (dots, meter segments, pill washes); they are never words. Words come from the -label members
@@ -446,7 +446,7 @@
      they part in greyscale too. A single-series live chart draws in --theme-trace instead. */
   --theme-series-1: #11458c; /* blue    0.40 0.13 258 */
   --theme-series-2: #269380; /* sea     0.60 0.10 178 */
-  --theme-series-3: #943171; /* magenta 0.48 0.15 345 */
+  --theme-series-3: #017d9f; /* sky     0.55 0.12 225 */
   --theme-series-4: #142f4b; /* ink     0.30 0.06 250: the ladder's dark end, apart from the trace */
 
   /* Areas (owner, 2026-12-07: "the site looks monotoned"; reworked 2026-12-17: "an after thought
@@ -474,7 +474,7 @@
   --theme-area-users: #3e5e8d; /* denim    0.48 0.085 258 */
   --theme-area-services: #1a6b65; /* sea      0.48 0.075 188 */
   --theme-area-system: #4e6166; /* graphite 0.48 0.025 215 */
-  --theme-area-brand-title: #03464c;
+  --theme-area-brand-title: #612948; /* 0.37 0.09 348 */
   --theme-area-storage-title: #1d4639;
   --theme-area-network-title: #1a4255;
   --theme-area-users-title: #2b3e5a;
@@ -611,7 +611,7 @@
 
   --theme-series-1: #74a6ef; /* blue    0.72 0.12 258 */
   --theme-series-2: #7ef0d7; /* sea     0.88 0.11 178 */
-  --theme-series-3: #cd6ca6; /* magenta 0.66 0.14 345 */
+  --theme-series-3: #70ccee; /* sky     0.80 0.10 225 */
   --theme-series-4: #e3f0fe; /* ice     0.95 0.03 250: the ladder's light end */
 
   --theme-area-brand: var(--color-brand-300);
@@ -620,7 +620,7 @@
   --theme-area-users: #9ec0f2; /* denim    0.80 0.08 258 */
   --theme-area-services: #83cec7; /* sea      0.80 0.075 188 */
   --theme-area-system: #acc2c8; /* graphite 0.80 0.025 215 */
-  --theme-area-brand-title: #c0e6eb;
+  --theme-area-brand-title: #f6d3e3; /* 0.90 0.045 348 */
   --theme-area-storage-title: #c8e6da;
   --theme-area-network-title: #c6e3f3;
   --theme-area-users-title: #cfdff8;
