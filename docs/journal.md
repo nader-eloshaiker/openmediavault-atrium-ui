@@ -1799,8 +1799,14 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
 - **`formDialog` actions open in Atrium UI.** The tool reads a table action's dialog into the
   index: its title, fields (the same checks as a form's) and its button's call (`request`,
   `taskDialog` or `url`). The slice-1 deviation ("`formDialog` actions keep their page classic")
-  is replaced. Measured at the pinned refs: 103 of 175 pages open (was 102), 37 destructive calls
-  (was 35: Podman's `imageDelete` and `imagePullBg`, both `data`).
+  is replaced. Measured at the pinned refs: 103 of 175 pages open (was 102), 36 destructive calls
+  (was 35: Podman's `imageDelete`, `data`).
+- **A background job that says it creates or reads is not destructive by being a job** (owner's
+  coordinator, review of this slice). A job run from a page whose method name starts or ends
+  with pull, add, create, install, download, build, scan, check, refresh, import or backup is
+  destructive only when another signal holds (a delete action, a declared confirmation, a
+  destructive name, an erasing command). At the pinned refs this changes one call:
+  `Podman.imagePullBg`, `data` to not destructive. No delete changed kind.
 - **A form's button that opens a dialog keeps its page classic.** OMV's form page runs only `url`,
   `request`, `taskDialog`, `click` and `reloadData` from a button, so there is nothing to copy.
 - **`intersectParams` sends the request's parameters that are also fields**, as OMV's dialog does;
@@ -1821,8 +1827,7 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
   and their output read as the reply. Podman's published pages needed this already.
 - **Podman is the mock's form dialog example** (Images > Pull image, from OMV's own repository at
   the pinned ref). QNAP is not pinned and its page needs `successCopyToClipboard`; ZFS calls a
-  service of the built contract, which plugin pages may not call. The typed confirmation of a pull
-  asks for the row's `Repository:Tag`, the tool's reading of a background job; Page setup can
-  lower it.
+  service of the built contract, which plugin pages may not call. A pull runs without a
+  confirmation.
 - **A text field's `suggestions` are offered as the reader types** (a list the browser shows), and
   a read-only text field reads as text, not as a box.

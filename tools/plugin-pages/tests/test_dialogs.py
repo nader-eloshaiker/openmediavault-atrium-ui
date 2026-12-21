@@ -101,7 +101,8 @@ class DialogTest(unittest.TestCase):
         self.assertEqual((run["type"], run["title"], run["startOnInit"]), ("task", "Pull item", True))
         c = self.r.calls["Gamma.pullBg"]
         self.assertTrue(c["task"])
-        self.assertEqual(c["destructive"]["kind"], "data")
+        # A job whose name says it pulls adds; nothing else says it erases.
+        self.assertIsNone(c["destructive"])
         # A task sends only its own parameters, not the dialog's fields.
         self.assertEqual(sorted(c["request"]["properties"]), ["source"])
 
@@ -143,7 +144,7 @@ class DialogPageSetupTest(unittest.TestCase):
 
     def test_a_correction_of_a_dialog_call_and_field(self):
         doc = self.run_cli("page-setup", PACKAGE, "--json")["pageSetup"]
-        doc["calls"]["Gamma.pullBg"]["destructive"] = {"kind": "none"}
+        doc["calls"]["Gamma.restoreItem"]["destructive"] = {"kind": "access"}
         doc["pages"]["omv-services-gamma-item-datatable-page"].setdefault("fields", {})["point"] = {"label": "Snapshot"}
         path = os.path.join(self.tmp, "in.page-setup.json")
         with open(path, "w", encoding="utf-8") as fh:
@@ -152,7 +153,7 @@ class DialogPageSetupTest(unittest.TestCase):
         self.assertTrue(answer["saved"], answer)
         with open(self.out, encoding="utf-8") as fh:
             entry = json.load(fh)["plugins"][0]
-        self.assertIsNone(entry["calls"]["Gamma.pullBg"]["destructive"])
+        self.assertEqual(entry["calls"]["Gamma.restoreItem"]["destructive"]["kind"], "access")
         restore = action(next(p for p in entry["pages"] if p["slug"] == "items")["config"]["actions"], "Restore")
         point = next(f for f in restore["execute"]["fields"] if f["name"] == "point")
         self.assertEqual(point["label"], "Snapshot")

@@ -2357,34 +2357,7 @@
           "usedBy": ["images"]
         },
         "Podman.imagePullBg": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": [
-              "a page runs it as a background job",
-              "a background job can erase where it works, through code the tool cannot see"
-            ],
-            "typeField": null,
-            "typeName": {
-              "template": [
-                {
-                  "out": {
-                    "args": [],
-                    "filter": "safe",
-                    "value": { "path": ["Repository"] }
-                  }
-                },
-                { "text": ":" },
-                {
-                  "out": {
-                    "args": [],
-                    "filter": "safe",
-                    "value": { "path": ["Tag"] }
-                  }
-                }
-              ]
-            }
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "imagePullBg",
           "picker": null,

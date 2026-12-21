@@ -184,7 +184,6 @@
     "destructive": {
       "Podman.containerRestart": "data",
       "Podman.imageDelete": "data",
-      "Podman.imagePullBg": "data",
       "Podman.podRestart": "data"
     },
     "opens": [

@@ -138,7 +138,10 @@ of three results.
   Rsync jobs can (the run of a copy job asks for a typed name). The same holds when its PHP
   starts a background process (`execBgProc`) and a page runs it from an action, a button or a
   save. A list that a page only reads in the background (Podman's `imageListBg`) is not
-  destructive.
+  destructive. Nor is a job whose method name says that it adds or reads: pull, add, create,
+  install, download, build, scan, check, refresh, import or backup, at the start or the end of the
+  name (Podman's `imagePullBg`), unless another signal above holds too: a delete action, a
+  declared confirmation, a destructive name or an erasing command keeps it destructive.
 
 **2. Which kind?**
 
@@ -163,9 +166,9 @@ plugin's run is caught by the task rule: its `rsync --delete` is in a script tha
 starts, where no reading of the PHP can see it.
 
 **Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
-repository and the ZFS plugin, 17 are published, with 103 of their 175 pages. Their pages make 37
+repository and the ZFS plugin, 17 are published, with 103 of their 175 pages. Their pages make 36
 destructive calls: 6 `access` (FTP's share and ban rule deletes, ClamAV's on-access path delete,
-the three ZFS job deletes) and 31 `data`. The golden test (section 6) holds the full list. Form
+the three ZFS job deletes) and 30 `data`. The golden test (section 6) holds the full list. Form
 dialogs opened one more page, Podman's images; the ZFS pools, datasets and snapshots pages stay
 classic for other parts (a link outside the plugin, a query address, `errorData` in a condition),
 and the Kubernetes plugin's dialogs are in a `datatable` field, which stays classic.

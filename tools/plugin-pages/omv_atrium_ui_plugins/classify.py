@@ -2,7 +2,9 @@
 """Which calls are destructive, and their kind (plugin contracts, section 3.2).
 
 A call is destructive when a page deletes or confirms with it, its name says so, its PHP erases,
-or it runs as a background job. A destructive call whose PHP only checks, reads and removes
+or it runs as a background job. A background job whose name says it creates or reads (a pull, an
+import, a scan) is not destructive by being a job alone: only another of the signals makes it so.
+A destructive call whose PHP only checks, reads and removes
 configuration objects is `access`; every other one is `data`. When the tool is not sure, `data`
 wins: a wrong guess costs one typed name, never a lost file.
 """
@@ -12,6 +14,9 @@ import re
 from .template import single_field
 
 VERBS = ("delete", "remove", "destroy", "wipe", "purge", "format", "reset", "clear", "restore", "rollback", "prune", "erase")
+
+# A background job named with one of these adds or reads; it erases nothing by being a job.
+CREATING = ("pull", "add", "create", "install", "download", "build", "scan", "check", "refresh", "import", "backup")
 
 LOST = {
     "access": "Only its settings are removed.",
@@ -37,6 +42,17 @@ def name_verb(method):
     return None
 
 
+def creating_verb(method):
+    """The creating or reading verb at the start or the end of a method name, or None."""
+    words = name_words(method)
+    if not words:
+        return None
+    for w in (words[0], words[-1]):
+        if w in CREATING:
+            return w
+    return None
+
+
 def classify(key, usages, method):
     """`usages`: the derive.Usage records of one call, over all pages that open. `method`: its
     php.Method, or None for a core picker call. Returns (destructive or None, task flag)."""
@@ -55,7 +71,11 @@ def classify(key, usages, method):
     if method.erases:
         reasons.append(f"its PHP runs {', '.join(method.erases)}")
     page_task = any(u.task for u in runs)
-    if page_task:
+    # A job that says it creates or reads is destructive only by another signal.
+    creates = not reasons and creating_verb(method.name) is not None
+    if creates:
+        page_task = False
+    elif page_task:
         reasons.append("a page runs it as a background job")
     elif method.task and not reads_only:
         reasons.append("its PHP starts a background job")

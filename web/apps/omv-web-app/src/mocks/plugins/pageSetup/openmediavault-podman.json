@@ -156,13 +156,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Podman.imagePullBg",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": [
-        "a page runs it as a background job",
-        "a background job can erase where it works, through code the tool cannot see"
-      ],
+      "reasons": [],
       "task": true,
       "typeField": null,
       "typeFields": [
@@ -376,10 +373,7 @@
         "readonly": false
       },
       "Podman.imagePullBg": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
+        "destructive": { "kind": "none" },
         "readonly": false
       },
       "Podman.imageTags": {

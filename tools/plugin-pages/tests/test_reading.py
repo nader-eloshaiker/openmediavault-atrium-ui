@@ -155,6 +155,47 @@ class NameTest(unittest.TestCase):
         self.assertIsNone(classify.name_verb("getDeletedList"))
         self.assertIsNone(classify.name_verb("setSettings"))
 
+    def test_creating_verbs_at_the_start_or_the_end(self):
+        self.assertEqual(classify.creating_verb("imagePullBg"), "pull")
+        self.assertEqual(classify.creating_verb("importItems"), "import")
+        self.assertEqual(classify.creating_verb("scanBg"), "scan")
+        self.assertIsNone(classify.creating_verb("execute"))
+        self.assertIsNone(classify.creating_verb("getAddressList"))
+
+
+class ClassifyTest(unittest.TestCase):
+    """A background job is destructive by being a job only when nothing says it creates."""
+
+    class _Use:
+        def __init__(self, task=False, confirmed=False, delete=False):
+            self.use, self.task, self.confirmed, self.delete, self.row_name = "run", task, confirmed, delete, None
+
+    def method(self, name, body="$this->execBgProc(function () {});"):
+        return php.Method(name, body)
+
+    def test_a_job_that_pulls_is_not_destructive_by_itself(self):
+        d, task = classify.classify("P.imagePullBg", [self._Use(task=True)], self.method("imagePullBg"))
+        self.assertIsNone(d)
+        self.assertTrue(task)
+
+    def test_a_job_with_another_name_stays_data(self):
+        d, _ = classify.classify("P.execute", [self._Use(task=True)], self.method("execute"))
+        self.assertEqual(d["kind"], "data")
+        self.assertIn("a page runs it as a background job", d["reasons"])
+
+    def test_another_signal_keeps_a_creating_job_destructive(self):
+        d, _ = classify.classify("P.importBg", [self._Use(task=True, confirmed=True)], self.method("importBg"))
+        self.assertEqual(d["kind"], "data")
+        self.assertIn("a page runs it as a background job", d["reasons"])
+        d, _ = classify.classify(
+            "P.restoreBackup", [self._Use(task=True)], self.method("restoreBackup")
+        )
+        self.assertIn('its name says "restore"', d["reasons"])
+        d, _ = classify.classify(
+            "P.pullBg", [self._Use(task=True)], self.method("pullBg", "$this->execBgProc(function () { exec('rm -rf x'); });")
+        )
+        self.assertEqual(d["kind"], "data")
+
 
 if __name__ == "__main__":
     unittest.main()
