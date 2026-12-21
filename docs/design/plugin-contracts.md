@@ -385,6 +385,35 @@ only, each in the built contract like any other call:
 - `AtriumUi.resetPageSetupCorrections`: removes them, and runs the tool.
 - `AtriumUi.getPageSetupStatus`: what `status` prints.
 
+**As built (slice 3).** Where the build differs from or adds to the design above:
+
+- **The address is `/add-ons/<plugin>/page-setup`.** The tool reserves the slug `page-setup`: no
+  plugin page gets it, and the index schema refuses it, so the static route can never hide a
+  plugin's page.
+- **Each dialog saves at once.** A change row and a page row each open a dialog; its Save sends the
+  page setup in effect with that one change, and the page shows the tool's answer: the new page
+  setup, or its reasons in words. A change that lowers a kind asks first, inside the dialog, so the
+  edit stays when the administrator goes back.
+- **The tool keeps only what differs.** It compares the corrections with the plugin's reading and
+  packaged fragment and stores only the values that differ; a page setup that says what the plugin
+  says removes the corrections file. A changed `destructive` object is kept whole.
+- **`pluginVersion`.** A file without one, or with the installed version, is checked strictly and
+  stored with the installed version. A file written for an older version keeps that version, so
+  names the plugin no longer has are set aside rather than refused.
+- **Export uses the saved page setup** (`pageSetup` of `AtriumUi.getPageSetup`), never unsaved edits.
+  **Import** reads at most 256 KiB in the browser, checks JSON, the format and the package there,
+  and asks first when the file lowers a kind; the tool checks the rest.
+- **One writer at a time.** The tool takes a lock on its state directory for a correction, a reset
+  and an index build, and writes the index again for the one plugin only.
+- **The service.** `AtriumUi` runs the tool through `\OMV\System\Process` with each argument
+  escaped, checks that the package is installed, and passes the corrections in a temporary file
+  only root can read. CI runs `php -l` on it, and contract drift reads the repository's own
+  datamodel beside OMV's.
+- **The Add-ons row** links Page setup for a plugin in the index; a plugin's home page links it in
+  its header, for administrators.
+- **Not yet:** the packaging slice installs the service and its datamodel (`debian/` is not
+  changed here).
+
 The alternative is to keep the corrections in each administrator's own store on the NAS
 (`WebGui.setLocalStorageItem`), with no backend code. That store belongs to one user, so a
 correction would hold only for the administrator who made it, and the tool and `status` would not

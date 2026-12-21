@@ -1737,3 +1737,23 @@ on the design's rule that when the tool is unsure, the stricter result wins. Eac
   package declares it. The packaging slice adds it with the trigger; `debian/` is not changed yet.
 - **CI** runs the tool in the job `build` (already required), on Python 3.13 with PyYAML 6.0.2
   (Debian 13's version) installed by hash, over OMV at `OMV_REF` and ZFS at `OMV_ZFS_REF`.
+
+## 2026-12-21 — Page setup page, slice 3 (implementer's decisions)
+
+Taken while building the Page setup page, the `AtriumUi` service and the tool's corrections
+commands. Each is in [plugin contracts](design/plugin-contracts.md), section 8.1, "As built".
+
+- **The route is `/add-ons/<plugin>/page-setup`;** the tool reserves the slug `page-setup`.
+- **Each dialog saves at once,** one change at a time, and shows the tool's answer in words. A
+  change that lowers a kind asks first, in the dialog.
+- **The tool stores only what differs** from the plugin's own setup; an empty result removes the
+  corrections file.
+- **An older `pluginVersion` is kept,** so an imported file for an older plugin version sets
+  names aside instead of being refused.
+- **Export saves the page setup in effect,** not unsaved edits; import asks first when the file
+  lowers a kind.
+- **The tool takes a lock** for a correction, a reset and an index build.
+- **The Add-ons row links Page setup only for a plugin in the index.** A plugin outside the index
+  has no pages here; its Page setup still opens by address.
+- **Contract drift reads the repository's own datamodel** beside OMV's.
+- **Packaging is not part of this slice:** `debian/` does not install the service yet.
