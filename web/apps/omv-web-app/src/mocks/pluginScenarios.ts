@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
-// four plugins from OMV's own repository, FTP, USB backup, ClamAV and Podman, so their generated
-// pages can be seen and walked on `pnpm dev:mock`, in the app's tests and in the browser test. The
-// answers remember what is written: a share added, a ban rule deleted, a backup job changed or an
-// image pulled reads back as stored, and every write of the first three leaves the plugin's module
-// pending, as OMV does. Podman's backend is in podmanAnswers.ts. Example names and documentation
-// addresses only. Development and test code only (UI-11); a production build never imports it.
+// five plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman and Kubernetes, so their
+// generated pages can be seen and walked on `pnpm dev:mock`, in the app's tests and in the browser
+// test. The answers remember what is written: a share added, a ban rule deleted, a backup job changed
+// or an image pulled reads back as stored, and every write of the first three leaves the plugin's
+// module pending, as OMV does. Podman's backend is in podmanAnswers.ts and Kubernetes' in
+// k8sAnswers.ts. Example names and documentation addresses only. Development and test code only
+// (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these four
+// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these five
 // plugins at the pinned OMV_REF (.github/workflows/ci.yml). It is never edited by hand. To write it
 // again, from the repository root, with a Python that has PyYAML:
 //
@@ -15,7 +16,7 @@
 //   tree=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
-//       | tar -x -C "$tree"
+//       deb/openmediavault-k8s | tar -x -C "$tree"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
 //       --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
@@ -26,6 +27,12 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { PluginIndex } from "@atrium-ui/react-api-omv/generated";
 import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { http, HttpResponse } from "msw";
+import {
+  K8S_SERVICES,
+  k8sAnswer,
+  newK8sMockState,
+  type K8sMockState,
+} from "./k8sAnswers.ts";
 import {
   indexWithCorrections,
   pageSetupOf,
@@ -53,6 +60,9 @@ export const NEW_OBJECT_UUID = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
 /** The handle UsbBackup.execute answers with; Exec answers for it here. */
 export const USB_BACKUP_HANDLE = "/tmp/bgstatus-usbbackup-example";
 
+/** The handle ClamAV.executeJob answers with; Exec answers for it here. */
+export const CLAMAV_SCAN_HANDLE = "/tmp/bgstatus-clamav-example";
+
 /** The modules a write of each plugin leaves pending, with OMV's descriptions of them. */
 export const PLUGIN_MODULES = {
   FTP: { ftp: "FTP server." },
@@ -60,10 +70,14 @@ export const PLUGIN_MODULES = {
   ClamAV: { clamav: "Antivirus." },
 } as const satisfies Record<string, Record<string, string>>;
 
-/** The plugins' services the mock answers: those above, and Podman, whose calls leave nothing pending. */
+/**
+ * The plugins' services the mock answers: those above, and Podman's and Kubernetes', whose calls
+ * leave nothing pending.
+ */
 const PLUGIN_SERVICES: ReadonlySet<string> = new Set([
   ...Object.keys(PLUGIN_MODULES),
   "Podman",
+  ...K8S_SERVICES,
 ]);
 
 type Row = Record<string, unknown>;
@@ -83,13 +97,21 @@ export interface PluginMockState {
   clamav: {
     settings: Row;
     onAccess: Row[];
+    /** The scheduled scans (ClamAV.getJobList). */
+    jobs: Row[];
     stats: string;
   };
   podman: PodmanMockState;
+  k8s: K8sMockState;
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
   dirty: Record<string, string>;
-  /** Polls of the backup task so far: the first one carries output, the second ends it. */
-  task: { polls: number; running: boolean } | null;
+  /** The backup or scan task: its handle, its output in parts, and the polls so far. */
+  task: {
+    handle: string;
+    output: readonly string[];
+    polls: number;
+    running: boolean;
+  } | null;
   /** The administrator's page setup corrections, by package (AtriumUi, pageSetupScenarios.ts). */
   pageSetup: PageSetupCorrections;
 }
@@ -155,13 +177,19 @@ const CLAMAV_STATS = [
   "Total number of signatures: 8718551",
 ].join("\n");
 
+const SCAN_OUTPUT = [
+  "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000008/Photos/2026/beach.jpg: OK\n",
+  "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000008/Photos/2026/garden.jpg: OK\n",
+  "\n----------- SCAN SUMMARY -----------\nInfected files: 0\nTime: 4.210 sec (0 m 4 s)\n",
+];
+
 const BACKUP_OUTPUT = [
   "Please wait, syncing </srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000008/Photos/> to </srv/usbbackup/photos/> ...\n",
   "sending incremental file list\n2026/beach.jpg\n2026/garden.jpg\n2026/lake.jpg\n",
   "\nsent 14,233,108 bytes  received 92 bytes  9,488,800.00 bytes/sec\ntotal size is 1,904,331,582  speedup is 133.80\nThe synchronisation has completed successfully.\n",
 ];
 
-/** A new mock backend for the four plugins: what a NAS with them installed and set up holds. */
+/** A new mock backend for the five plugins: what a NAS with them installed and set up holds. */
 export function newPluginMockState(): PluginMockState {
   return {
     ftp: {
@@ -320,9 +348,31 @@ export function newPluginMockState(): PluginMockState {
           sharedfolderref: FOLDER_A,
         },
       ],
+      jobs: [
+        {
+          uuid: "6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b92",
+          enable: true,
+          sharedfolderref: FOLDER_A,
+          minute: "30",
+          everynminute: false,
+          hour: "2",
+          everynhour: false,
+          month: "*",
+          dayofmonth: "*",
+          everyndayofmonth: false,
+          dayofweek: "7",
+          sendemail: true,
+          onaccess: false,
+          virusaction: "quarantine",
+          multiscan: true,
+          verbose: false,
+          comment: "weekly",
+        },
+      ],
       stats: CLAMAV_STATS,
     },
     podman: newPodmanMockState(),
+    k8s: newK8sMockState(),
     dirty: {},
     task: null,
     pageSetup: new Map(),
@@ -449,6 +499,34 @@ const SHARE_KEYS = [
 ];
 const BAN_KEYS = ["uuid", "event", "occurrence", "timeinterval", "expire"];
 const ON_ACCESS_KEYS = ["uuid", "enable", "sharedfolderref"];
+/** OMV stores a scan's schedule as text and answers getJob with lists (explode), set with text. */
+const SCHEDULE = ["minute", "hour", "dayofmonth", "month", "dayofweek"];
+const scheduleOf = (row: Row, map: (value: unknown) => unknown): Row => ({
+  ...row,
+  ...Object.fromEntries(
+    SCHEDULE.filter((k) => k in row).map((k) => [k, map(row[k])]),
+  ),
+});
+
+const SCAN_KEYS = [
+  "uuid",
+  "enable",
+  "sharedfolderref",
+  "minute",
+  "everynminute",
+  "hour",
+  "everynhour",
+  "month",
+  "dayofmonth",
+  "everyndayofmonth",
+  "dayofweek",
+  "sendemail",
+  "onaccess",
+  "virusaction",
+  "multiscan",
+  "verbose",
+  "comment",
+];
 
 /** A write that succeeded: the stored value, and its module left pending. */
 function written(
@@ -526,7 +604,12 @@ function usbBackupAnswer(
       if (found.status !== 200) {
         return found;
       }
-      state.task = { polls: 0, running: true };
+      state.task = {
+        handle: USB_BACKUP_HANDLE,
+        output: BACKUP_OUTPUT,
+        polls: 0,
+        running: true,
+      };
       return ok(USB_BACKUP_HANDLE);
     }
     default:
@@ -554,6 +637,61 @@ function clamavAnswer(state: PluginMockState, method: string, params: unknown) {
       );
     case "deleteOnAccessPath":
       return written(state, "ClamAV", deleteRow(clamav.onAccess, params));
+    case "getJobList":
+      return listReply(clamav.jobs.map(withFolderName), params);
+    case "getJob": {
+      const found = getRow(clamav.jobs, params);
+      return found.status === 200
+        ? ok(
+            scheduleOf((found as { value: Row }).value, (v) =>
+              String(v).split(","),
+            ),
+          )
+        : found;
+    }
+    case "setJob": {
+      const stored = setRow(
+        clamav.jobs,
+        scheduleOf(paramsOf(params), (v) =>
+          Array.isArray(v) ? v.join(",") : String(v),
+        ),
+        SCAN_KEYS,
+      );
+      return written(
+        state,
+        "ClamAV",
+        stored.status === 200
+          ? ok(
+              scheduleOf((stored as { value: Row }).value, (v) =>
+                String(v).split(","),
+              ),
+            )
+          : stored,
+      );
+    }
+    case "deleteJob":
+      return written(state, "ClamAV", deleteRow(clamav.jobs, params));
+    case "executeJob": {
+      // OMV refuses a run while the module is pending: the scan's cron script is not written yet.
+      if ("clamav" in state.dirty) {
+        return {
+          status: 500,
+          message:
+            "The configuration has been modified. You must apply the changes in order for them to take effect.",
+        };
+      }
+      const found = getRow(clamav.jobs, params);
+      if (found.status !== 200) {
+        return found;
+      }
+      state.task = {
+        handle: CLAMAV_SCAN_HANDLE,
+        output: SCAN_OUTPUT,
+        polls: 0,
+        running: true,
+      };
+      return ok(CLAMAV_SCAN_HANDLE);
+    }
     case "getStats":
       return clamav.settings.enable === true
         ? ok(clamav.stats)
@@ -563,27 +701,25 @@ function clamavAnswer(state: PluginMockState, method: string, params: unknown) {
   }
 }
 
-/** Exec for the backup task's handle only: the output in two polls, then it ends. */
+/** Exec for the backup or scan task's handle only: one part of the output a poll, then it ends. */
 function execAnswer(state: PluginMockState, method: string, params: unknown) {
   const p = paramsOf(params);
-  if (p.filename !== USB_BACKUP_HANDLE || state.task === null) {
+  if (state.task === null || p.filename !== state.task.handle) {
     return undefined;
   }
   const task = state.task;
+  const OUTPUT = task.output;
   switch (method) {
     case "getOutput": {
       const pos = typeof p.pos === "number" ? p.pos : 0;
       const all = task.running
-        ? BACKUP_OUTPUT.slice(
-            0,
-            Math.min(task.polls + 1, BACKUP_OUTPUT.length),
-          ).join("")
-        : BACKUP_OUTPUT.join("");
+        ? OUTPUT.slice(0, Math.min(task.polls + 1, OUTPUT.length)).join("")
+        : OUTPUT.join("");
       task.polls += 1;
-      const running = task.running && task.polls < BACKUP_OUTPUT.length;
+      const running = task.running && task.polls < OUTPUT.length;
       task.running = running;
       return ok({
-        filename: USB_BACKUP_HANDLE,
+        filename: task.handle,
         pos: all.length,
         output: all.slice(pos),
         pendingOutput: false,
@@ -591,7 +727,7 @@ function execAnswer(state: PluginMockState, method: string, params: unknown) {
       });
     }
     case "isRunning":
-      return ok({ filename: USB_BACKUP_HANDLE, running: task.running });
+      return ok({ filename: task.handle, running: task.running });
     case "stop":
       task.running = false;
       return ok(null);
@@ -601,7 +737,7 @@ function execAnswer(state: PluginMockState, method: string, params: unknown) {
 }
 
 /**
- * The mock backend's answer to one rpc.php call, or undefined when the call is not one of the four
+ * The mock backend's answer to one rpc.php call, or undefined when the call is not one of the five
  * plugins' (nor Exec for the backup task's handle): another handler answers it then. A write changes
  * `state` and says in `dirty` which modules it left pending.
  */
@@ -620,6 +756,10 @@ export function pluginAnswer(
       return clamavAnswer(state, method, params) ?? unknownMethod();
     case "Podman":
       return podmanAnswer(state.podman, method, params) ?? unknownMethod();
+    case "Kubectl":
+    case "Crictl":
+    case "K3s":
+      return k8sAnswer(state.k8s, service, method, params) ?? unknownMethod();
     case "Exec":
       return isPodmanHandle(state.podman, paramsOf(params).filename)
         ? podmanExecAnswer(state.podman, method, params)
@@ -632,7 +772,7 @@ export function pluginAnswer(
 }
 
 /**
- * Atrium UI's own service: the page setup of the four plugins, with corrections kept for the
+ * Atrium UI's own service: the page setup of the five plugins, with corrections kept for the
  * session. The service refuses a package that is not installed, as OMV refuses with its message.
  */
 function atriumUiAnswer(
@@ -689,7 +829,7 @@ export const fixedAnswerOf = (answer: PluginAnswer): FixedAnswer =>
       };
 
 /**
- * Whether the mock's plugins answer this call: one of the four plugins', Atrium UI's own service, or
+ * Whether the mock's plugins answer this call: one of the five plugins', Atrium UI's own service, or
  * Exec for the backup task or one of Podman's.
  */
 export const isPluginCall = (
@@ -701,6 +841,7 @@ export const isPluginCall = (
   service === "AtriumUi" ||
   (service === "Exec" &&
     (paramsOf(params).filename === USB_BACKUP_HANDLE ||
+      paramsOf(params).filename === CLAMAV_SCAN_HANDLE ||
       isPodmanHandle(state.podman, paramsOf(params).filename)));
 
 export interface PluginHandlerOptions {
@@ -711,7 +852,7 @@ export interface PluginHandlerOptions {
 }
 
 /**
- * MSW handlers for the plugin index and the four plugins' calls. Put them before createRpcHandlers:
+ * MSW handlers for the plugin index and the five plugins' calls. Put them before createRpcHandlers:
  * any other call passes through to it.
  */
 export function pluginHandlers(

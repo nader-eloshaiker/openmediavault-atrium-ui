@@ -284,7 +284,10 @@ describe("a plugin's pages", () => {
     "/add-ons/nope/home",
     "/add-ons/ftp/shares-edit/not-a-uuid",
     "/add-ons/ftp/shares/extra",
-    "/add-ons/clamav/scans",
+    "/add-ons/k8s/settings",
+    "/add-ons/k8s/resources-service-describe/traefik",
+    "/add-ons/k8s/resources-service-describe/traefik?namespace=kube-system&kind=x",
+    "/add-ons/k8s/resources-service-describe/traefik?namespace=a%2Fb",
   ])("says %s is not a page and calls nothing of the plugin", async (path) => {
     await open(path);
     expect(
@@ -295,8 +298,40 @@ describe("a plugin's pages", () => {
       ),
     ).toBeVisible();
     expect(
-      callNames().filter((c) => /^(FTP|UsbBackup|ClamAV)\./u.test(c)),
+      callNames().filter((c) =>
+        /^(FTP|UsbBackup|ClamAV|Kubectl|Crictl|K3s)\./u.test(c),
+      ),
     ).toEqual([]);
+  });
+
+  it("reads a page's namespace from its address, and its kind from the page", async () => {
+    await open(
+      "/add-ons/k8s/resources-service-describe/traefik?namespace=kube-system",
+    );
+    const output = await screen.findByLabelText(
+      "Describe @ kube-system/traefik output",
+      {},
+      LONG,
+    );
+    expect(output.textContent).toMatch(
+      /^Name: +traefik\nNamespace: +kube-system/u,
+    );
+    expect(
+      seenCalls.find((r) => r.call === "Kubectl.describe")?.params,
+    ).toEqual({ type: "service", name: "traefik", namespace: "kube-system" });
+  });
+
+  it("shows a code page as read-only text in its language", async () => {
+    await open(
+      "/add-ons/k8s/resources-configmap-get/coredns?namespace=kube-system",
+    );
+    const code = await screen.findByLabelText(
+      "View @ coredns, YAML text",
+      {},
+      LONG,
+    );
+    expect(code.textContent).toMatch(/^apiVersion: v1\nkind: ConfigMap/u);
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("shows no plugin page when the NAS has no plugin index", async () => {

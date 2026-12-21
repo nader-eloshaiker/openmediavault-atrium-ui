@@ -3,6 +3,7 @@
 // transport's check, and the answers remember what is written, page and sort lists as OMV's
 // rpc.common.getlist does, answer Exec only for the backup task's handle and Podman's, and leave a
 // write's module pending. Podman reads its lists as background tasks and pulls an image as one.
+// Kubernetes answers kubectl's lists, text and manifests, and its pages open in the index.
 import { checkPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,9 +33,85 @@ describe("the plugin mock", () => {
     expect(PLUGIN_INDEX.plugins.map((p) => p.id).sort()).toEqual([
       "clamav",
       "ftp",
+      "k8s",
       "podman",
       "usbbackup",
     ]);
+  });
+
+  it("opens the Kubernetes pages that read a namespace of their address, and its code pages", () => {
+    const k8s = PLUGIN_INDEX.plugins.find((p) => p.id === "k8s");
+    const page = (slug: string) => k8s?.pages.find((p) => p.slug === slug);
+    expect(page("resources-service")?.opensHere).toBe(true);
+    expect(page("resources-service-describe")).toMatchObject({
+      opensHere: true,
+      param: "name",
+      query: ["namespace"],
+      fixed: { type: "service" },
+    });
+    expect(page("resources-configmap-get")).toMatchObject({
+      opensHere: true,
+      config: { code: "yaml" },
+    });
+  });
+
+  it("lists kubectl's objects of one kind, in one namespace or all, and deletes one", () => {
+    const state = newPluginMockState();
+    const all = valueOf(
+      pluginAnswer(state, "Kubectl", "getList", { type: "services" }),
+    ) as { total: number; data: { metadata: { name: string } }[] };
+    expect(all.total).toBe(4);
+    const media = valueOf(
+      pluginAnswer(state, "Kubectl", "getList", {
+        type: "services",
+        namespace: "media",
+      }),
+    ) as { total: number };
+    expect(media.total).toBe(1);
+    valueOf(
+      pluginAnswer(state, "Kubectl", "delete", {
+        type: "service",
+        name: "jellyfin",
+        namespace: "media",
+      }),
+    );
+    expect(
+      (
+        valueOf(
+          pluginAnswer(state, "Kubectl", "getList", { type: "services" }),
+        ) as { total: number }
+      ).total,
+    ).toBe(3);
+  });
+
+  it("answers kubectl's text for describe and logs, and a manifest in YAML for get", () => {
+    const state = newPluginMockState();
+    const ask = {
+      type: "configmap",
+      name: "coredns",
+      namespace: "kube-system",
+    };
+    expect(valueOf(pluginAnswer(state, "Kubectl", "describe", ask))).toMatch(
+      /^Name: +coredns\nNamespace: +kube-system/,
+    );
+    const got = valueOf(
+      pluginAnswer(state, "Kubectl", "get", { ...ask, format: "yaml" }),
+    ) as { manifest: string };
+    expect(got.manifest).toMatch(/^apiVersion: v1\nkind: ConfigMap\n/);
+    expect(got.manifest).toContain("  Corefile: |\n    .:53 {");
+    expect(
+      valueOf(
+        pluginAnswer(state, "Kubectl", "get", { ...ask, name: "nothing" }),
+      ),
+    ).toMatchObject({ manifest: expect.stringContaining("NotFound") });
+    expect(
+      valueOf(
+        pluginAnswer(state, "Kubectl", "logs", {
+          name: "jellyfin-7c9f6b8d5-r2t6w",
+          namespace: "media",
+        }),
+      ),
+    ).toContain("Startup complete");
   });
 
   it("adds a share with the new-object uuid, reads it back, and names its folder in the list", () => {

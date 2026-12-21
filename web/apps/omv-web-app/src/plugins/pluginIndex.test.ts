@@ -30,7 +30,7 @@ describe("the plugin routes", () => {
   it("select only pages of the index that open here", () => {
     expect(findPage(ftp, "shares")?.kind).toBe("table");
     expect(findPage(ftp, "nope")).toBeUndefined();
-    expect(findPage(findPlugin(index, "clamav"), "scans")).toBeUndefined();
+    expect(findPage(findPlugin(index, "k8s"), "settings")).toBeUndefined();
     expect(findPlugin(index, "unknown")).toBeUndefined();
   });
 

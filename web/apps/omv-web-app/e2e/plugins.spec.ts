@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Plugin pages (decision D14, docs/design/plugin-contracts.md) in the production build under the
-// snippet's headers, on the mock's plugin index and its FTP, USB backup, ClamAV and Podman backend
+// snippet's headers, on the mock's plugin index and its FTP, USB backup, ClamAV, Podman and
+// Kubernetes backend
 // (src/mocks/pluginScenarios.ts): FTP opened from the Add-ons page, a share added through the
 // plugin's own form, a ban rule deleted through the plain confirmation, a USB backup job deleted
-// behind its typed name, and an image pulled through Podman's form dialog. Only calls the index
+// behind its typed name, an image pulled through Podman's form dialog, Kubernetes' describe and code
+// pages reached from a list with the namespace in their address, and a ClamAV scan added with its
+// schedule in words and the time now as its start. Only calls the index
 // lists are sent. Every page loads without a page error, console error or CSP violation
 // (support/fixtures.ts fails the test on any). No real system is involved.
 import type { Page } from "@playwright/test";
@@ -269,4 +272,79 @@ test("pulls an image through Podman's form dialog, with a tag from its suggestio
   await page.keyboard.press("Escape");
   await expect(images.getByRole("listitem")).toHaveCount(5, { timeout: 15000 });
   await expect(images).toContainText("docker.io/library/nginx:1.27-alpine");
+});
+
+test("opens a Kubernetes service's describe and code pages from its list, the namespace in the address", async ({
+  page,
+  rpc,
+}) => {
+  await signIn(page);
+  await page.goto("/ui/add-ons/k8s/resources-service");
+  const services = page.getByRole("list", { name: "Services" });
+  await expect(services.getByRole("listitem")).toHaveCount(4);
+  // The ports column is a loop over the service's ports.
+  await expect(services).toContainText("80:30080/TCP,443:30443/TCP");
+  await page
+    .getByRole("button", {
+      name: fill(copy.pluginPages.table.action, {
+        action: "Describe",
+        name: "kube-system/traefik",
+      }),
+    })
+    .click();
+  await expect(page).toHaveURL(
+    /\/ui\/add-ons\/k8s\/resources-service-describe\/traefik\?namespace=kube-system$/u,
+  );
+  await expect(
+    page.getByLabel("Describe @ kube-system/traefik output"),
+  ).toContainText("Type:         LoadBalancer");
+  expect(
+    rpc.requests.find((r) => r.call === "Kubectl.describe")?.params,
+  ).toEqual({ type: "service", name: "traefik", namespace: "kube-system" });
+
+  await page.goto("/ui/add-ons/k8s/resources-service");
+  await page
+    .getByRole("button", {
+      name: fill(copy.pluginPages.table.action, {
+        action: "View",
+        name: "media/jellyfin",
+      }),
+    })
+    .click();
+  await expect(page).toHaveURL(
+    /\/ui\/add-ons\/k8s\/resources-service-get\/jellyfin\?namespace=media$/u,
+  );
+  await expect(
+    page.getByLabel("View @ media/jellyfin, YAML text"),
+  ).toContainText("kind: Service");
+  expect(rpc.calls.filter((c) => c === "Kubectl.delete")).toEqual([]);
+});
+
+test("adds a ClamAV scan, its schedule in words, starting at the time now", async ({
+  page,
+  rpc,
+}) => {
+  await signIn(page);
+  await page.goto("/ui/add-ons/clamav/scans");
+  const scans = page.getByRole("list", { name: "Scheduled Scans" });
+  await expect(scans.getByRole("listitem")).toHaveCount(1);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: copy.pluginPages.table.add, exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/ui\/add-ons\/clamav\/scans-create$/u);
+  const hour = String(new Date().getHours());
+  await expect(page.getByRole("combobox", { name: "Hour" })).toContainText(
+    new RegExp(`^(${hour}|${(Number(hour) + 1) % 24})$`, "u"),
+  );
+  const when = page.getByRole("textbox", { name: "Time of execution" });
+  await expect(when).toHaveValue(/^\d+ \d+ \* \* \*$/u);
+  await page.getByRole("combobox", { name: "Shared folder" }).click();
+  await page.getByRole("option", { name: "a4share" }).click();
+  await page.getByRole("button", { name: copy.pluginPages.form.add }).click();
+  await expect(page).toHaveURL(/\/ui\/add-ons\/clamav\/scans$/u);
+  await expect(scans.getByRole("listitem")).toHaveCount(2);
+  const sent = rpc.requests.filter((r) => r.call === "ClamAV.setJob");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.params).not.toHaveProperty("cronexprdesc");
 });
