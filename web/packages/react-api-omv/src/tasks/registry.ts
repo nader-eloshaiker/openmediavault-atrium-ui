@@ -30,7 +30,8 @@ export interface TaskSnapshot {
 /** Waits `ms` unless aborted. Tests pass their own. */
 export type Wait = (ms: number, signal: AbortSignal) => Promise<void>;
 
-const realWait: Wait = (ms, signal) =>
+/** Waits `ms`, or rejects once `signal` aborts: the poll interval of a task. */
+export const realWait: Wait = (ms, signal) =>
   new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(signal.reason);

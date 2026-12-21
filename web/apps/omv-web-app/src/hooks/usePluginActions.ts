@@ -9,8 +9,8 @@ import type {
   PluginIndexLink,
 } from "@atrium-ui/react-api-omv/generated";
 import {
-  startPluginTask,
   usePluginWrite,
+  useStartPluginTask,
 } from "@atrium-ui/react-api-omv/plugins";
 import { useNavigate } from "@tanstack/react-router";
 import { use } from "react";
@@ -21,6 +21,7 @@ import { ShowTaskContext } from "../shell/taskDialog.ts";
 export function usePluginActions(place: PluginPlace) {
   const navigate = useNavigate();
   const write = usePluginWrite();
+  const startTask = useStartPluginTask();
   const showTask = use(ShowTaskContext);
   const plugin = place.plugin.id;
 
@@ -48,11 +49,14 @@ export function usePluginActions(place: PluginPlace) {
 
   /**
    * Run the action on the scope (a row with `_selected`, or the form's values). A request resolves
-   * once OMV answered and rejects with its error; a task resolves once it started.
+   * once OMV answered and rejects with its error; a task resolves once it started, and the page is
+   * read again once it ends. `params`, when given, are the request's parameters as the caller built
+   * them (a dialog sends its fields' values); otherwise they are the request's own, filled in.
    */
   const run = async (
     execute: PluginIndexExecute,
     scope: TemplateScope,
+    params?: Readonly<Record<string, unknown>>,
   ): Promise<void> => {
     const full = { ...place.scope, ...scope };
     if (execute.type === "link") {
@@ -63,14 +67,14 @@ export function usePluginActions(place: PluginPlace) {
     const call = {
       plugin,
       call: request.call,
-      params: paramsOf(request.params, full),
+      params: params ?? paramsOf(request.params, full),
     };
     if (execute.type === "task" || request.task === true) {
       const title =
         execute.type === "task"
           ? textOf(execute.title, full)
           : textOf(request.progressMessage, full);
-      const id = startPluginTask(title || place.pageName, call);
+      const id = await startTask(title || place.pageName, call);
       showTask(id);
       return;
     }

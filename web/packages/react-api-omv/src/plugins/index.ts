@@ -9,11 +9,19 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { taskRegistry, type TaskRegistry } from "../tasks/registry.ts";
+import { execGetOutput } from "../generated/omv/exec/exec.ts";
+import {
+  FIRST_DELAY,
+  nextDelay,
+  realWait,
+  taskRegistry,
+  type TaskRegistry,
+} from "../tasks/registry.ts";
 import {
   forgetPluginIndex,
   loadPluginIndex,
   pluginCall,
+  pluginTaskReply,
 } from "../transport/plugins.ts";
 
 export {
@@ -70,14 +78,57 @@ function withoutSecrets(reply: unknown, secrets: readonly string[]): unknown {
 }
 
 /**
+ * A read that the plugin runs as a background task (a table's `task: true` list, OMV's
+ * requestTask): the call starts it, the task's output is followed with Exec.getOutput as a
+ * background read until it ends, and that output is the reply. The handle stays in the transport
+ * and here (UI-5).
+ */
+async function readByTask(
+  plugin: string,
+  call: string,
+  params: unknown,
+  signal: AbortSignal,
+): Promise<unknown> {
+  const handle = await pluginCall<unknown>(plugin, call, params, {
+    signal,
+    background: true,
+  });
+  if (typeof handle !== "string") {
+    throw new Error("The list did not start.");
+  }
+  let pos = 0;
+  let output = "";
+  let delay = FIRST_DELAY;
+  for (;;) {
+    await realWait(delay, signal);
+    const reply = await execGetOutput(
+      { filename: handle, pos },
+      { background: true },
+      signal,
+    );
+    output += reply.output;
+    pos = reply.pos;
+    if (!reply.running && !reply.pendingOutput) {
+      return pluginTaskReply(plugin, call, output);
+    }
+    delay = nextDelay(delay, reply.output !== "", reply.pendingOutput);
+  }
+}
+
+/**
  * One read of a plugin's call. A background read (autoReload) keeps an idle session idle (UI-14).
  * `secrets` are the reply's fields that hold a secret: they are dropped before the reply is kept.
+ * `task`: the call starts a background task whose output is the reply.
  */
 export function pluginReadQuery(
   plugin: string,
   call: string,
   params: unknown,
-  options: { background?: boolean; secrets?: readonly string[] } = {},
+  options: {
+    background?: boolean;
+    secrets?: readonly string[];
+    task?: boolean;
+  } = {},
 ) {
   const secrets = options.secrets ?? [];
   return queryOptions({
@@ -87,10 +138,12 @@ export function pluginReadQuery(
         : ([...pluginReadKey(plugin, call, params), { secrets }] as const),
     queryFn: async ({ signal }) =>
       withoutSecrets(
-        await pluginCall<unknown>(plugin, call, params, {
-          signal,
-          background: options.background === true,
-        }),
+        options.task === true
+          ? await readByTask(plugin, call, params, signal)
+          : await pluginCall<unknown>(plugin, call, params, {
+              signal,
+              background: options.background === true,
+            }),
         secrets,
       ),
   });
@@ -108,12 +161,15 @@ export function usePluginRead(
     focus?: boolean;
     /** The reply's secret fields, never kept (UI-6). */
     secrets?: readonly string[];
+    /** The call runs as a background task whose output is the reply. */
+    task?: boolean;
   } = {},
 ) {
   return useQuery({
     ...pluginReadQuery(plugin, call ?? "", params, {
       background: options.refetchInterval !== undefined,
       secrets: options.secrets,
+      task: options.task,
     }),
     enabled: call !== undefined && (options.enabled ?? true),
     ...(options.refetchInterval === undefined
@@ -169,19 +225,30 @@ export function usePluginWrite() {
 }
 
 /**
- * Start a plugin's background task (a taskDialog action) and follow it with the task helper. The
- * handle stays in the transport and the registry (UI-5); the page gets the registry's id.
+ * Start a plugin's background task from a page and follow it. The task-starting call is made first,
+ * so a refusal rejects here, where the page can show it beside what was asked; once it started,
+ * the registry follows it, and the plugin's pages are read again when it ends, whatever the outcome:
+ * a pull or a run changes what the page lists. The handle stays here and in the registry (UI-5);
+ * the page gets the registry's id.
  */
-export function startPluginTask(
-  label: string,
-  { plugin, call, params }: PluginWrite,
-  registry: TaskRegistry = taskRegistry,
-): number {
-  return registry.start(label, async () => {
-    const handle = await pluginCall<unknown>(plugin, call, params);
+export function useStartPluginTask(registry: TaskRegistry = taskRegistry) {
+  const queryClient = useQueryClient();
+  return async (label: string, write: PluginWrite): Promise<number> => {
+    const handle = await pluginCall<unknown>(
+      write.plugin,
+      write.call,
+      write.params,
+    );
     if (typeof handle !== "string") {
       throw new Error("The task did not start.");
     }
-    return handle;
-  });
+    const id = registry.start(label, () => Promise.resolve(handle));
+    const off = registry.onSettled((task) => {
+      if (task.id === id) {
+        off();
+        void invalidatePluginReads(queryClient, write.plugin);
+      }
+    });
+    return id;
+  };
 }
