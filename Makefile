@@ -88,19 +88,16 @@ drift:
 deb:
 	dpkg-buildpackage -us -uc -b
 
-# The package in a Debian 13 container, then lintian; the .deb lands in dist/. Run `make build` first.
-# The container gets a copy of the tree without node_modules and .git.
+# The package in a Debian 13 container, then lintian, then the package test in the same container
+# (tools/package-test/in-container.sh: install, the plugin pages trigger, nginx, remove and purge);
+# the .deb lands in dist/. Run `make build` first. The container builds from a copy of the tree
+# without node_modules and .git.
 DEBIAN_IMAGE ?= debian:trixie
 docker-deb:
 	@test -f web/apps/omv-web-app/dist/index.html || { echo "Run make build first."; exit 1; }
 	mkdir -p dist
-	docker run --rm -v "$(CURDIR)":/src:ro -v "$(CURDIR)/dist":/dist $(DEBIAN_IMAGE) sh -ec '\
-		apt-get update -qq && \
-		apt-get install -y -qq --no-install-recommends build-essential debhelper fakeroot lintian >/dev/null && \
-		mkdir /build && tar -C /src --exclude=./.git --exclude="*/node_modules" --exclude=./dist --exclude=./scratch --exclude=./omv-source -cf - . | tar -C /build -xf - && \
-		cd /build && dpkg-buildpackage -us -uc -b && \
-		lintian --fail-on error --info ../*.changes && \
-		cp ../*.deb /dist/'
+	docker run --rm -v "$(CURDIR)":/src:ro -v "$(CURDIR)/dist":/dist $(DEBIAN_IMAGE) \
+		sh /src/tools/package-test/docker-deb.sh
 	ls -l dist/*.deb
 
 # The package's install, upgrade, removal and broken-snippet checks, on a disposable test VM only

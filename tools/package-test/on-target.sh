@@ -22,6 +22,8 @@ SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf
 SHARE=/usr/share/openmediavault-atrium-ui
 NAV=/usr/share/openmediavault/workbench/navigation.d/atrium-ui.yaml
 NAVJSON=/var/www/openmediavault/assets/navigation-config.json
+INDEX=$WEBROOT/plugins/index.json
+STATE=/var/lib/openmediavault-atrium-ui
 WORK=$(mktemp -d /tmp/atrium-ui-package-test.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 export DEBIAN_FRONTEND=noninteractive
@@ -96,6 +98,21 @@ header_of() { # header_of <url> <header-name>: the header's value, or nothing
 status_of() { curl -sk -o /dev/null -w '%{http_code}' "$1"; }
 
 nginx_ok() { nginx -t -q; }
+# openmediavault's engine has the AtriumUi service; it restarts after dpkg, so allow it some seconds.
+atriumui_loaded() {
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        omv-rpc -u admin AtriumUi getPageSetupStatus '{}' >/dev/null 2>&1 && return 0
+        sleep 2
+    done
+    return 1
+}
+atriumui_gone() {
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        omv-rpc -u admin AtriumUi getPageSetupStatus '{}' >/dev/null 2>&1 || return 0
+        sleep 2
+    done
+    return 1
+}
 nginx_active() { systemctl is-active --quiet nginx.service; }
 pkg_status() { dpkg-query -W -f='${db:Status-Abbrev}' "$PKG" 2>/dev/null || echo "un"; }
 
@@ -111,6 +128,10 @@ installed_checks() {
     check "www-data cannot write to the web root" sh -c "! su -s /bin/sh www-data -c 'test -w $WEBROOT || test -w $WEBROOT/index.html || test -w $WEBROOT/assets'"
     check "nginx -t passes and nginx is running" sh -c "nginx -t -q && systemctl is-active --quiet nginx.service"
     check "menu entry in the stock interface" grep -q '/externalRedirect/%2Fui%2F' "$NAVJSON"
+    check "plugin index written by the tool, root-owned 0644" sh -c "[ \"\$(stat -c '%a %U:%G' $INDEX)\" = '644 root:root' ]"
+    check "omv-atrium-ui-plugins status runs" omv-atrium-ui-plugins status --short
+    check "state folder is root only" sh -c "[ \"\$(stat -c '%a %U:%G' $STATE)\" = '700 root:root' ]"
+    check "the engine has the AtriumUi service" atriumui_loaded
     css=$(cd "$WEBROOT/assets" && ls ./*.css | head -1 | sed 's|^\./||')
     for o in $ORIGINS; do
         check "$o/ui redirects to /ui/" sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code} %{redirect_url}' $o/ui)\" = '301 $o/ui/' ]"
@@ -121,6 +142,10 @@ installed_checks() {
         check "$o deep link answers with index.html" sh -c "[ \"\$(curl -sk $o/ui/storage/shared-folders | sha256sum)\" = \"\$(sha256sum <$WEBROOT/index.html)\" ]"
         check "$o asset is immutable" sh -c "[ \$(curl -sk -o /dev/null -w '%{http_code}' $o/ui/assets/$css) = 200 ] &&
             curl -sk -D - -o /dev/null $o/ui/assets/$css | tr -d '\r' | grep -qi '^Cache-Control: public, max-age=31536000, immutable$'"
+        check "$o plugin index is JSON, never cached" sh -c "[ \"\$(curl -sk $o/ui/plugins/index.json | sha256sum)\" = \"\$(sha256sum <$INDEX)\" ] &&
+            curl -sk -D - -o /dev/null $o/ui/plugins/index.json | tr -d '\r' | grep -qi '^Content-Type: application/json' &&
+            curl -sk -D - -o /dev/null $o/ui/plugins/index.json | tr -d '\r' | grep -qi '^Cache-Control: no-store$' &&
+            curl -sk -D - -o /dev/null $o/ui/plugins/index.json | tr -d '\r' | grep -qi \"^Content-Security-Policy: default-src 'none'\""
         check "$o missing asset is a plain, uncached 404" sh -c "[ \"\$(curl -sk $o/ui/assets/missing-0000.js)\" = 'Not found' ] &&
             [ \$(curl -sk -o /dev/null -w '%{http_code}' $o/ui/assets/missing-0000.js) = 404 ] &&
             curl -sk -D - -o /dev/null $o/ui/assets/missing-0000.js | tr -d '\r' | grep -qi '^Cache-Control: no-store$'"
@@ -136,6 +161,8 @@ nothing_left_checks() {
     check "menu entry gone from the stock interface" sh -c "! grep -q externalRedirect/%2Fui%2F $NAVJSON"
     check "nginx -t passes and nginx is running" sh -c "nginx -t -q && systemctl is-active --quiet nginx.service"
     check "nginx configuration has no /ui/ location" sh -c "! nginx -T 2>/dev/null | grep -q 'location \\^~ /ui/'"
+    check "no tool" sh -c "[ ! -e /usr/sbin/omv-atrium-ui-plugins ] && [ ! -L /usr/sbin/omv-atrium-ui-plugins ]"
+    check "the engine no longer has the AtriumUi service" atriumui_gone
     same_as_baseline "every reply as before the package was installed, /ui included"
 }
 
@@ -204,10 +231,12 @@ lifecycle() {
     apt-get remove -y -qq "$PKG" >"$WORK/apt.log" 2>&1 || { fail "apt-get remove"; cat "$WORK/apt.log"; }
     sleep 1
     nothing_left_checks
+    check "the page setup corrections folder is kept for a reinstall" test -d "$STATE/corrections"
 
     step "Purge"
     apt-get purge -y -qq "$PKG" >"$WORK/apt.log" 2>&1 || { fail "apt-get purge"; cat "$WORK/apt.log"; }
     check "dpkg no longer knows the package" sh -c "! dpkg-query -W -f='\${db:Status-Abbrev}' $PKG 2>/dev/null | grep -q '^[a-z][a-z]'"
+    check "no state folder" test ! -e "$STATE"
     nothing_left_checks
 
     step "A broken snippet is rolled back by postinst"
