@@ -2,7 +2,7 @@
 
 ## What this is
 
-`openmediavault-atrium-ui` is a plugin for openmediavault (OMV) 8. To the person installing it, it is a new web interface for their NAS. It is one package. It installs static files and one small web-server rule, and nothing else.
+`openmediavault-atrium-ui` is a plugin for openmediavault (OMV) 8. To the person installing it, it is a new web interface for their NAS. It is one package. It installs static files and one small web-server rule, plus (D14, 2026-12-21) the plugin pages tool, its package trigger and one small RPC service for administrators ([06](06-plugin-packaging.md#files-installed)).
 
 ## How it fits
 
@@ -31,38 +31,38 @@ browser ──▶ nginx (OMV's own site, OMV's own port)
 - **Fixing security weaknesses in OMV's web layer.** The interface cannot, and does not claim to. Those are reported and fixed upstream. See [05](05-security.md#inherited-and-not-fixable-here).
 - **The API gateway.** Designed, parked: [later-gateway](later-gateway/README.md).
 - **Feature parity on day one.** Coverage grows domain by domain; the stock interface remains available for everything else.
-- **Rendering other plugins' pages** in version 1. Other plugins keep working in the stock interface. The exceptions are the RAID and ZFS plugins, whose storage tasks version 1 covers. See [01](01-decisions.md#open-questions).
+- **Drawing every page of every plugin.** Since D14 (2026-12-21), a plugin's pages open in the new interface when they pass the checks of [plugin contracts](design/plugin-contracts.md); the others keep working in the stock interface. The RAID and ZFS plugins have their own pages. See [01](01-decisions.md#open-questions).
 
 ## Glossary
 
-| Term | Meaning |
-|------|---------|
-| **engined** | `omv-engined`, OMV's root RPC daemon |
-| **`rpc.php`** | OMV's web endpoint; takes `{service, method, params}` and forwards to engined |
-| **stock interface** | The Angular "workbench" OMV ships |
-| **contract** | The OpenAPI document in the `spec-api-omv` package (`web/packages/spec-api-omv/src/`) |
-| **operation** | One entry in the contract; maps to exactly one backend `service.method` |
-| **transport module** | The single hand-written module that turns a generated client call into an `rpc.php` request |
-| **pending changes** | OMV stores most settings first and applies them to the system only when the administrator confirms ("apply") |
-| **review ID** | `H1`…, `M1`…: findings of a private security review of OMV's web layer, named here by class only |
-| **UI-…** | A numbered security rule in [05](05-security.md) |
-| **D…** | A numbered decision in [01](01-decisions.md) |
-| **A…** | A numbered assumption to verify in Phase 0, listed in [07](07-implementation-plan.md) |
+| Term                 | Meaning                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **engined**          | `omv-engined`, OMV's root RPC daemon                                                                         |
+| **`rpc.php`**        | OMV's web endpoint; takes `{service, method, params}` and forwards to engined                                |
+| **stock interface**  | The Angular "workbench" OMV ships                                                                            |
+| **contract**         | The OpenAPI document in the `spec-api-omv` package (`web/packages/spec-api-omv/src/`)                        |
+| **operation**        | One entry in the contract; maps to exactly one backend `service.method`                                      |
+| **transport module** | The single hand-written module that turns a generated client call into an `rpc.php` request                  |
+| **pending changes**  | OMV stores most settings first and applies them to the system only when the administrator confirms ("apply") |
+| **review ID**        | `H1`…, `M1`…: findings of a private security review of OMV's web layer, named here by class only             |
+| **UI-…**             | A numbered security rule in [05](05-security.md)                                                             |
+| **D…**               | A numbered decision in [01](01-decisions.md)                                                                 |
+| **A…**               | A numbered assumption to verify in Phase 0, listed in [07](07-implementation-plan.md)                        |
 
 ## Facts this design rests on
 
 Read from the OMV source at upstream `master` (8.6.x), November 2026. Each is re-checked on a running system in Phase 0.
 
-| Fact | Source in the OMV tree |
-|------|------------------------|
-| One endpoint, `rpc.php`; body `{service, method, params, options?}`; reply `{response, error}`; on error an HTTP error status and `error: {code, message, trace}` | `var/www/openmediavault/rpc.php`, `rpc/proxy/json.inc` |
-| 448 registered methods (266 core); 181 parameter schemas (`rpc.*`) and 66 configuration schemas (`conf.*`) in an OMV-specific JSON Schema dialect; no response schemas | `engined/rpc/*.inc`, `datamodels/*.json` |
+| Fact                                                                                                                                                                       | Source in the OMV tree                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| One endpoint, `rpc.php`; body `{service, method, params, options?}`; reply `{response, error}`; on error an HTTP error status and `error: {code, message, trace}`          | `var/www/openmediavault/rpc.php`, `rpc/proxy/json.inc`                |
+| 448 registered methods (266 core); 181 parameter schemas (`rpc.*`) and 66 configuration schemas (`conf.*`) in an OMV-specific JSON Schema dialect; no response schemas     | `engined/rpc/*.inc`, `datamodels/*.json`                              |
 | Login is `Session.login {username, password}`; if a second factor is enrolled the reply is `challengeRequired` and `Session.verify` completes it; `Session.logout` ends it | `var/www/openmediavault/rpc/session.inc`, `docs/AUTH_PLUGIN_GUIDE.md` |
-| The session is a PHP session cookie (HttpOnly, SameSite=Strict); idle timeout from `conf.webadmin` (default 5 minutes) | `session.inc`, `php.ini` |
-| Roles: administrator and user; 377 methods are administrator-only, 14 open to any signed-in user | `engined/rpc/*.inc` |
-| Paged lists return `{total, data}` and take `{start, limit, sortfield, sortdir, search}` | `rpc.common.json`, `serviceabstract.inc` |
-| Long work returns a task handle (a file name) followed through `Exec.getOutput` / `isRunning` / `stop` | `engined/rpc/exec.inc` |
-| Settings mark modules "dirty"; `Config.isDirty`, `applyChangesBg`, `revertChangesBg` | `engined/rpc/config.inc` |
-| nginx serves `/var/www/openmediavault` and includes `/etc/nginx/openmediavault-webgui.d/*.conf` inside the server block | `srv/salt/omv/deploy/nginx/files/site-webgui.j2` |
-| The stock Content Security Policy allows inline and evaluated script | `srv/salt/omv/deploy/nginx/files/headers.conf.j2` |
-| Empty maps come back as `[]` (PHP encoding) | `usr/sbin/omv-engined` |
+| The session is a PHP session cookie (HttpOnly, SameSite=Strict); idle timeout from `conf.webadmin` (default 5 minutes)                                                     | `session.inc`, `php.ini`                                              |
+| Roles: administrator and user; 377 methods are administrator-only, 14 open to any signed-in user                                                                           | `engined/rpc/*.inc`                                                   |
+| Paged lists return `{total, data}` and take `{start, limit, sortfield, sortdir, search}`                                                                                   | `rpc.common.json`, `serviceabstract.inc`                              |
+| Long work returns a task handle (a file name) followed through `Exec.getOutput` / `isRunning` / `stop`                                                                     | `engined/rpc/exec.inc`                                                |
+| Settings mark modules "dirty"; `Config.isDirty`, `applyChangesBg`, `revertChangesBg`                                                                                       | `engined/rpc/config.inc`                                              |
+| nginx serves `/var/www/openmediavault` and includes `/etc/nginx/openmediavault-webgui.d/*.conf` inside the server block                                                    | `srv/salt/omv/deploy/nginx/files/site-webgui.j2`                      |
+| The stock Content Security Policy allows inline and evaluated script                                                                                                       | `srv/salt/omv/deploy/nginx/files/headers.conf.j2`                     |
+| Empty maps come back as `[]` (PHP encoding)                                                                                                                                | `usr/sbin/omv-engined`                                                |

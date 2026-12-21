@@ -30,7 +30,9 @@ export interface SnippetReplies {
   app: readonly Header[];
   /** `location ^~ /ui/assets/`: a file of the bundle's assets/. */
   assets: readonly Header[];
-  /** `location @openmediavault_atrium_ui_missing`: a missing asset. */
+  /** `location = /ui/plugins/index.json`: the plugin index, when the folder has one. */
+  pluginIndex: readonly Header[];
+  /** `location @openmediavault_atrium_ui_missing`: a missing asset or plugin index. */
   missing: readonly Header[];
   missingBody: string;
 }
@@ -51,6 +53,8 @@ export function readSnippet(path: string = SNIPPET): SnippetReplies {
   const tree = parseNginxConf(readFileSync(path, "utf8"));
   const app = findLocation(tree, ["^~", "/ui/"]);
   const assets = findLocation(tree, ["^~", "/ui/assets/"]);
+  const pluginIndex = findLocation(tree, ["=", "/ui/plugins/index.json"]);
+  const pluginFolder = findLocation(tree, ["^~", "/ui/plugins/"]);
   const missing = findLocation(tree, ["@openmediavault_atrium_ui_missing"]);
   expectArgs(directiveArgs(findLocation(tree, ["=", "/ui"]), "return"), [
     "301",
@@ -62,11 +66,24 @@ export function readSnippet(path: string = SNIPPET): SnippetReplies {
     "404",
     "@openmediavault_atrium_ui_missing",
   ]);
+  expectArgs(directiveArgs(pluginIndex, "alias"), [
+    "/var/www/openmediavault-atrium-ui/plugins/index.json",
+  ]);
+  expectArgs(directiveArgs(pluginIndex, "error_page"), [
+    "404",
+    "@openmediavault_atrium_ui_missing",
+  ]);
+  expectArgs(directiveArgs(pluginFolder, "return"), ["404"]);
+  expectArgs(directiveArgs(pluginFolder, "error_page"), [
+    "404",
+    "@openmediavault_atrium_ui_missing",
+  ]);
   const [status, body] = directiveArgs(missing, "return");
   expectArgs([status ?? ""], ["404"]);
   return {
     app: headersOf(app),
     assets: headersOf(assets),
+    pluginIndex: headersOf(pluginIndex),
     missing: headersOf(missing),
     missingBody: body ?? "",
   };
@@ -154,6 +171,19 @@ export function startSnippetServer(
       const found = bundleFile(dist, path.slice("/ui/".length));
       if (found) {
         file(replies.assets, found);
+      } else {
+        send(404, replies.missing, "text/plain", replies.missingBody);
+      }
+      return;
+    }
+    if (path.startsWith("/ui/plugins/")) {
+      // Only the index is served from the folder; a missing one is the plain 404, never index.html.
+      const found =
+        path === "/ui/plugins/index.json"
+          ? bundleFile(dist, "plugins/index.json")
+          : null;
+      if (found) {
+        file(replies.pluginIndex, found);
       } else {
         send(404, replies.missing, "text/plain", replies.missingBody);
       }

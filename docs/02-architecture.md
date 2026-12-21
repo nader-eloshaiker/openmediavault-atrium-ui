@@ -2,10 +2,13 @@
 
 ## Runtime
 
-The plugin is static files plus one nginx rule. There is no server-side code of its own.
+The plugin is static files plus one nginx rule. Since D14 (2026-12-21) it also has a little code on
+the NAS for other plugins' pages: the tool `omv-atrium-ui-plugins`, run by a package trigger, and the
+`AtriumUi` RPC service for the Page setup page ([plugin contracts](design/plugin-contracts.md)).
 
 ```
 /var/www/openmediavault-atrium-ui/          the built interface (index.html, assets/)
+/var/www/openmediavault-atrium-ui/plugins/  index.json, the plugin index the tool writes
 /etc/nginx/openmediavault-webgui.d/     one snippet: serve the directory above at /ui/, with its own headers
 ```
 
@@ -36,15 +39,15 @@ Rules:
 
 A pnpm workspace under `web/`, mirroring the reference application.
 
-| Package | Contents | Depends on |
-|---------|----------|------------|
-| `@atrium-ui/spec-api-omv` | The contract itself: OpenAPI source, examples, Redocly lint rules, bundle script; exports `generated/openapi.json` | — |
-| `@atrium-ui/ts-api-omv` | Generated DTOs (types and enum constants). Committed. No dependencies | — |
-| `@atrium-ui/react-api-omv` | Generated TanStack Query hooks (committed); the transport module (on `fetch`); the task helper; example data for mocks | `ts-api-omv`, React, TanStack Query |
-| `@atrium-ui/css-ui-style` | Tailwind entry stylesheet built from `design/tokens.css` | — |
-| `@atrium-ui/react-ui-components` | Shared components (button, field, table, pill, meter, dialog, task log, banner…) with Storybook | `css-ui-style` |
-| `@atrium-ui/ts-app-tooling` | Shared ESLint (including the `UI-*` forbidden-API rules), Prettier and tsconfig base | — (dev only) |
-| `omv-web-app` | The interface: routes, pages, feature hooks, i18n catalogues, mocks wiring | all of the above |
+| Package                          | Contents                                                                                                               | Depends on                          |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `@atrium-ui/spec-api-omv`        | The contract itself: OpenAPI source, examples, Redocly lint rules, bundle script; exports `generated/openapi.json`     | —                                   |
+| `@atrium-ui/ts-api-omv`          | Generated DTOs (types and enum constants). Committed. No dependencies                                                  | —                                   |
+| `@atrium-ui/react-api-omv`       | Generated TanStack Query hooks (committed); the transport module (on `fetch`); the task helper; example data for mocks | `ts-api-omv`, React, TanStack Query |
+| `@atrium-ui/css-ui-style`        | Tailwind entry stylesheet built from `design/tokens.css`                                                               | —                                   |
+| `@atrium-ui/react-ui-components` | Shared components (button, field, table, pill, meter, dialog, task log, banner…) with Storybook                        | `css-ui-style`                      |
+| `@atrium-ui/ts-app-tooling`      | Shared ESLint (including the `UI-*` forbidden-API rules), Prettier and tsconfig base                                   | — (dev only)                        |
+| `omv-web-app`                    | The interface: routes, pages, feature hooks, i18n catalogues, mocks wiring                                             | all of the above                    |
 
 Technology choices and versions follow the reference application's pnpm catalog, with the differences listed under D7 in [01](01-decisions.md#d7-the-stack-mirrors-the-reference-application).
 
@@ -84,17 +87,17 @@ docs/
 
 ## Cross-cutting behaviour
 
-| Concern | Where | Behaviour |
-|---------|-------|-----------|
-| Session | transport + a session store | `Session.login` / `verify` / `logout`; a 401 from any call clears state and shows login; an idle-warning before OMV's timeout |
-| Role | session store, route guards | Administrator-only routes are hidden from users. This is presentation only; the backend enforces |
-| Pending changes | a query on `Config.isDirty`, refetched after every mutation marked `x-omv-dirty` | The banner of the style guide; apply and revert are tasks |
-| Tasks | the task helper in `react-api-omv`, and one task registry for the whole application | Start, poll `Exec.getOutput`, expose output and state to a hook; stop. The registry holds running tasks in memory, so a task keeps being followed when the user moves to another page and stays reachable from the top bar (style guide 5.7). Polling stops when the task ends, when the user signs out or the session ends, or when the tab closes |
-| Errors | transport | One error type with `status`, `message`, `code`; never a stack trace on screen (UI-9) |
-| Polling | TanStack Query `refetchInterval` per page | Sent with `options.updatelastaccess: false` so background polling does not keep a session alive |
-| Mocks | MSW in development and tests | Serve the contract's examples; excluded from the production bundle |
-| i18n | i18next, typed keys | English catalogue first; no user-facing string in code |
-| Theme | Dark by default (owner, 2026-11-27): `index.html` puts `.dark` on `<html>` and the stored preference defaults to dark. A `.light` class for that choice; no class for "system", where `prefers-color-scheme` in the stylesheet follows the OS | The page is dark from the first paint with no script (UI-1 forbids an inline script). The user's stored choice is set by the entry module before the first render, so at most a stored light or system choice shows dark for a moment |
+| Concern         | Where                                                                                                                                                                                                                                         | Behaviour                                                                                                                                                                                                                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session         | transport + a session store                                                                                                                                                                                                                   | `Session.login` / `verify` / `logout`; a 401 from any call clears state and shows login; an idle-warning before OMV's timeout                                                                                                                                                                                                                       |
+| Role            | session store, route guards                                                                                                                                                                                                                   | Administrator-only routes are hidden from users. This is presentation only; the backend enforces                                                                                                                                                                                                                                                    |
+| Pending changes | a query on `Config.isDirty`, refetched after every mutation marked `x-omv-dirty`                                                                                                                                                              | The banner of the style guide; apply and revert are tasks                                                                                                                                                                                                                                                                                           |
+| Tasks           | the task helper in `react-api-omv`, and one task registry for the whole application                                                                                                                                                           | Start, poll `Exec.getOutput`, expose output and state to a hook; stop. The registry holds running tasks in memory, so a task keeps being followed when the user moves to another page and stays reachable from the top bar (style guide 5.7). Polling stops when the task ends, when the user signs out or the session ends, or when the tab closes |
+| Errors          | transport                                                                                                                                                                                                                                     | One error type with `status`, `message`, `code`; never a stack trace on screen (UI-9)                                                                                                                                                                                                                                                               |
+| Polling         | TanStack Query `refetchInterval` per page                                                                                                                                                                                                     | Sent with `options.updatelastaccess: false` so background polling does not keep a session alive                                                                                                                                                                                                                                                     |
+| Mocks           | MSW in development and tests                                                                                                                                                                                                                  | Serve the contract's examples; excluded from the production bundle                                                                                                                                                                                                                                                                                  |
+| i18n            | i18next, typed keys                                                                                                                                                                                                                           | English catalogue first; no user-facing string in code                                                                                                                                                                                                                                                                                              |
+| Theme           | Dark by default (owner, 2026-11-27): `index.html` puts `.dark` on `<html>` and the stored preference defaults to dark. A `.light` class for that choice; no class for "system", where `prefers-color-scheme` in the stylesheet follows the OS | The page is dark from the first paint with no script (UI-1 forbids an inline script). The user's stored choice is set by the entry module before the first render, so at most a stored light or system choice shows dark for a moment                                                                                                               |
 
 ## What is deliberately absent
 

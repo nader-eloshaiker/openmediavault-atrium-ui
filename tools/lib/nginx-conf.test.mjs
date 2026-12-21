@@ -153,6 +153,7 @@ const tree = parseNginxConf(readFileSync(SNIPPET, "utf8"));
 const SERVING = {
   app: findLocation(tree, ["^~", "/ui/"]),
   assets: findLocation(tree, ["^~", "/ui/assets/"]),
+  pluginIndex: findLocation(tree, ["=", "/ui/plugins/index.json"]),
   missing: findLocation(tree, ["@openmediavault_atrium_ui_missing"]),
 };
 
@@ -194,7 +195,44 @@ test("snippet: the security headers are the same in every location; only caching
   const security = (loc) =>
     headersOf(loc).filter((h) => h.name !== "Cache-Control");
   assert.deepEqual(security(SERVING.assets), security(SERVING.app));
+  assert.deepEqual(security(SERVING.pluginIndex), security(SERVING.app));
   assert.deepEqual(security(SERVING.missing), security(SERVING.app));
+});
+
+test("snippet: the plugin index is JSON, never cached, and a plain 404 when it is missing", () => {
+  const index = SERVING.pluginIndex;
+  const cache = (loc) =>
+    headersOf(loc).find((h) => h.name === "Cache-Control")?.value;
+  assert.equal(cache(index), "no-store");
+  assert.deepEqual(directiveArgs(index, "alias"), [
+    "/var/www/openmediavault-atrium-ui/plugins/index.json",
+  ]);
+  assert.deepEqual(directiveArgs(index, "default_type"), ["application/json"]);
+  assert.deepEqual(directiveArgs(index, "types"), []);
+  // No try_files: a missing index must never fall back to the interface's index.html.
+  assert.equal(
+    (index.block ?? []).filter((d) => d.name === "try_files").length,
+    0,
+  );
+  assert.deepEqual(directiveArgs(index, "error_page"), [
+    "404",
+    "@openmediavault_atrium_ui_missing",
+  ]);
+  // Nothing else in the folder is served: the rest of /ui/plugins/ is the same plain 404, whose
+  // reply (and headers) come from the missing location.
+  const folder = findLocation(tree, ["^~", "/ui/plugins/"]);
+  assert.deepEqual(directiveArgs(folder, "return"), ["404"]);
+  assert.deepEqual(directiveArgs(folder, "error_page"), [
+    "404",
+    "@openmediavault_atrium_ui_missing",
+  ]);
+  assert.deepEqual(headersOf(folder), []);
+  // Both sit inside the /ui/ location, as the assets do.
+  const nested = [...locations(SERVING.app.block ?? [])].map((l) =>
+    l.args.join(" "),
+  );
+  assert.ok(nested.includes("= /ui/plugins/index.json"));
+  assert.ok(nested.includes("^~ /ui/plugins/"));
 });
 
 test("snippet: routing is what the browser test's server reproduces", () => {

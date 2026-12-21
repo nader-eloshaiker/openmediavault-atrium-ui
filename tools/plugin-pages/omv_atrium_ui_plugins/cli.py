@@ -100,7 +100,8 @@ def cmd_status(args, out):
     return 0
 
 
-def cmd_rebuild(args, out):
+def _rebuild(args, out):
+    """Build every plugin and write the index. The caller holds the state lock."""
     ctx = build.Context(_source(args), State(args.state))
     results = index.build_all(ctx)
     doc = index.make(ctx, results)
@@ -110,15 +111,23 @@ def cmd_rebuild(args, out):
     return 0
 
 
+def cmd_rebuild(args, out):
+    # The package trigger and a save on the Page setup page take turns (plugin contracts, 8.1).
+    with State(args.state).lock():
+        return _rebuild(args, out)
+
+
 def cmd_enable(args, out, disabled=False):
     src = _source(args)
     names = {n for n, _v in src.plugins()}
     if args.package not in names:
         out.write(f"{args.package} is not an installed plugin.\n")
         return 1
-    State(args.state).set_disabled(args.package, disabled)
-    out.write(f"{args.package}: {'taken out of' if disabled else 'put back in'} Atrium UI.\n")
-    return cmd_rebuild(args, out)
+    state = State(args.state)
+    with state.lock():
+        state.set_disabled(args.package, disabled)
+        out.write(f"{args.package}: {'taken out of' if disabled else 'put back in'} Atrium UI.\n")
+        return _rebuild(args, out)
 
 
 def cmd_check(args, out):

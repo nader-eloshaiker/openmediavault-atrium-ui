@@ -153,6 +153,22 @@ describe("the plugin index", () => {
 
   it.each([
     ["missing", () => new HttpResponse(null, { status: 404 })],
+    [
+      "missing, as the nginx snippet answers it",
+      () =>
+        new HttpResponse("Not found\n", {
+          status: 404,
+          headers: { "Content-Type": "text/plain" },
+        }),
+    ],
+    [
+      "the interface's index.html",
+      () =>
+        new HttpResponse("<!doctype html><html></html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html" },
+        }),
+    ],
     ["not JSON", () => new HttpResponse("<html>", { status: 200 })],
     ["another format", () => HttpResponse.json({ ...INDEX, format: 2 })],
     [

@@ -1,0 +1,11 @@
+# openmediavault's engine loads the AtriumUi RPC service and its datamodel when it starts. Restart it
+# whenever this package is installed, upgraded or removed, as every openmediavault plugin does
+# (openmediavault's own postinst handles restart-engined). noawait: nothing here waits for it.
+activate-noawait restart-engined
+
+# A plugin was installed, upgraded or removed, or openmediavault itself changed: its settings pages,
+# its datamodels, its RPC services or a packaged page setup. postinst rebuilds the plugin index.
+interest-noawait /usr/share/openmediavault/workbench
+interest-noawait /usr/share/openmediavault/datamodels
+interest-noawait /usr/share/openmediavault/engined/rpc
+interest-noawait /usr/share/openmediavault-atrium-ui/plugins.d
