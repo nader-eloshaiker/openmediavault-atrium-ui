@@ -1,0 +1,14 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-script-code-editor-page
+  type: codeEditorPage
+  config:
+    language: brainfuck
+    request:
+      service: Delta
+      get:
+        method: view
+        params:
+          kind: script
+          name: script

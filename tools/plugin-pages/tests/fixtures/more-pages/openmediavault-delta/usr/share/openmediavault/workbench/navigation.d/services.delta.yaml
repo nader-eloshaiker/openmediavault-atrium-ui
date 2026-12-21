@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.delta"
+  position: 8
+  text: _("Delta")
+  icon: "mdi:delta"
+  url: "/services/delta/resources"

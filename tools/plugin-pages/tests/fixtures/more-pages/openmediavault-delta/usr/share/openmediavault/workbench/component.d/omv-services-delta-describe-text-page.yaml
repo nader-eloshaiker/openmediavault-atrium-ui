@@ -1,0 +1,16 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-describe-text-page
+  type: textPage
+  config:
+    hasCopyToClipboardButton: true
+    hasReloadButton: true
+    request:
+      service: Delta
+      get:
+        method: describe
+        params:
+          namespace: "{{ _routeQueryParams.namespace }}"
+          kind: "{{ _routeQueryParams.kind }}"
+          name: "{{ _routeParams.name }}"

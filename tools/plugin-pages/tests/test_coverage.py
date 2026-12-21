@@ -13,7 +13,7 @@ from omv_atrium_ui_plugins import build, index, packages
 from omv_atrium_ui_plugins.state import State
 
 CORE = os.path.join(TREE, "openmediavault")
-DELTA = os.path.join(HERE, "fixtures", "coverage", "openmediavault-delta")
+DELTA = os.path.join(HERE, "fixtures", "more-pages", "openmediavault-delta")
 PACKAGE = "openmediavault-delta"
 
 

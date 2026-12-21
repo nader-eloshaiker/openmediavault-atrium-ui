@@ -1,0 +1,5 @@
+openmediavault-delta (4.0.0-1) stable; urgency=low
+
+  * A synthetic plugin for the tests, with the parts slice 6 opens.
+
+ -- Test <test@example.org>  Mon, 21 Dec 2026 00:00:00 +0000

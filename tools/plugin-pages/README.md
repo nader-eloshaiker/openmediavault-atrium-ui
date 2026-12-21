@@ -111,7 +111,7 @@ python3 -m unittest discover -s tests -t .
 
 The unit tests use the small synthetic plugins in `tests/fixtures/tree`, the form dialogs of
 `tests/fixtures/dialogs`, and the slice-6 kinds (query values, code pages, loops, copy text) of
-`tests/fixtures/coverage`. The golden test runs when
+`tests/fixtures/more-pages`. The golden test runs when
 `OMV_SOURCE_DIR` names an openmediavault checkout at the pinned `OMV_REF` (and reads the ZFS plugin
 when `OMV_ZFS_SOURCE_DIR` names its checkout at `OMV_ZFS_REF`). It compares every plugin with
 `tests/golden-omv.json` and fails when a page that opened no longer does, or a destructive reading

@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/resources"
+  title: _("Resources")
+  component: omv-services-delta-resources-datatable-page

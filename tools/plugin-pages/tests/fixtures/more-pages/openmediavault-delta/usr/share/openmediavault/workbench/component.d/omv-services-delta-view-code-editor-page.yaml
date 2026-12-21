@@ -1,0 +1,19 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-view-code-editor-page
+  type: codeEditorPage
+  config:
+    hasCopyToClipboardButton: true
+    hasReloadButton: true
+    language: yaml
+    lineNumbers: true
+    request:
+      service: Delta
+      get:
+        method: view
+        params:
+          namespace: "{{ _routeQueryParams.namespace }}"
+          kind: "{{ _routeQueryParams.kind }}"
+          name: "{{ _routeParams.name }}"
+        format: "{{ manifest | safe }}"

@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/whole"
+  title: _("Whole query")
+  component: omv-services-delta-whole-text-page
