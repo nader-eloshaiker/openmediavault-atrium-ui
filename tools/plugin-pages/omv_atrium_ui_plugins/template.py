@@ -95,7 +95,25 @@ def _tokens(src):
     return out
 
 
-_NOW_FORMAT = re.compile(r"^(?:YYYY|MM?|DD?|HH?|mm?|ss?|[-:/ .T])+$")
+_NOW_TOKENS = ("YYYY", "MM", "M", "DD", "D", "HH", "H", "mm", "m", "ss", "s")
+_NOW_SEPARATORS = frozenset("-:/ .T")
+
+
+def _is_now_format(fmt):
+    """A moment() format made only of the date and time tokens the renderer knows and separators.
+    Scanned token by token, longest first, so no pattern can backtrack on a long input."""
+    if not isinstance(fmt, str) or not fmt or len(fmt) > 64:
+        return False
+    i = 0
+    while i < len(fmt):
+        if fmt[i] in _NOW_SEPARATORS:
+            i += 1
+            continue
+        token = next((t for t in _NOW_TOKENS if fmt.startswith(t, i)), None)
+        if token is None:
+            return False
+        i += len(token)
+    return True
 
 
 class _Expr:
@@ -222,7 +240,7 @@ class _Expr:
                 raise Unsupported("function moment() with a format that is not text")
             fmt = self.take()
         self.take("op", ")")
-        if not _NOW_FORMAT.match(fmt):
+        if not _is_now_format(fmt):
             raise Unsupported(f"function moment() with the format {fmt!r}")
         return {"now": fmt}
 
