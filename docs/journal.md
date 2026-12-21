@@ -1790,3 +1790,6 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
   `tools/package-test/on-target.sh` gained those checks.
 - **lintian fails on warnings too** in `make docker-deb`. The description's first line was wrapped
   to 80 columns.
+- **Security goal 1 names the D14 additions.** It said "static files and one nginx location", which the
+  approved tool, index file and `AtriumUi` service (owner, 2026-12-21) went past. The goal now names
+  them and points to the table that weighs each one. No `UI-*` rule changed.

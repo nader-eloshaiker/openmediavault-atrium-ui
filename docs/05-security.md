@@ -6,7 +6,7 @@ The interface is a new client of OMV's existing web layer. Authentication, sessi
 
 Two obligations follow:
 
-1. **Add nothing to the attack surface** beyond static files and one nginx location.
+1. **Add nothing to the attack surface** beyond static files, one nginx location and the plugin pages additions the owner approved on 2026-12-21 (D14): the tool, its index file and the `AtriumUi` service, each listed with its risk in [What the plugin adds](#what-the-plugin-adds-and-why-it-is-small).
 2. **Do not reproduce the client-side mistakes** that turn backend weaknesses into attacks. Several findings of the private review of OMV's web layer needed a cooperating client: a route that turned a URL into a backend call, pages that rendered data as markup, a redirect that followed a supplied address. The new interface must have none of these.
 
 An OMV administrator is root-equivalent by OMV's design. Anything that lets someone act as the administrator in the browser is a compromise of the NAS. That is the standard the rules below are held to.
