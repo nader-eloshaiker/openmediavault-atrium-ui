@@ -1757,3 +1757,36 @@ commands. Each is in [plugin contracts](design/plugin-contracts.md), section 8.1
   has no pages here; its Page setup still opens by address.
 - **Contract drift reads the repository's own datamodel** beside OMV's.
 - **Packaging is not part of this slice:** `debian/` does not install the service yet.
+
+## 2026-12-21 — Packaging for plugin pages, slice 4 (implementer's decisions)
+
+Taken while packaging the plugin pages tool, the `AtriumUi` service and the trigger. Each is in
+[06](06-plugin-packaging.md#triggers).
+
+- **The engine loads `AtriumUi` through openmediavault's own trigger.** `debian/triggers` has
+  `activate-noawait restart-engined`, as every OMV plugin activates it (they write `activate`;
+  `-noawait` is the same trigger without making dpkg wait, and keeps lintian clean). No restart in
+  the scripts.
+- **The rebuild trigger watches four folders:** OMV's `workbench`, `datamodels` and `engined/rpc`,
+  and `plugins.d`. So an OMV upgrade also rebuilds the index.
+- **A tool failure is logged and ignored.** `postinst` prints the reason and the command to run on
+  stderr, writes one line with `logger -t openmediavault-atrium-ui`, and returns 0. The repository
+  had no logging convention yet; this is the first.
+- **`rebuild`, `enable` and `disable` take the state lock** too, so the trigger and a Page setup save
+  take turns. Slice 3 took it only for corrections.
+- **The entry script writes no byte code** (`sys.dont_write_bytecode`). Otherwise a root run leaves
+  `__pycache__` in `/usr/share`, which dpkg does not remove. No `dh-python`.
+- **The tool is `/usr/sbin/omv-atrium-ui-plugins`, a link** to the entry script beside its Python
+  package in `/usr/share/openmediavault-atrium-ui/plugin-pages/`, with a manual page.
+- **The state folder is made by `postinst`, not shipped,** root only (0700) with `corrections/`, so
+  that dpkg does not try to remove it on `remove`. `purge` deletes it.
+- **The generated index goes on `remove`** (`prerm`), not only on purge, so dpkg removes the web root
+  whole and `remove` leaves no file of the interface. Only the corrections stay.
+- **nginx serves only `index.json` from `plugins/`:** an exact location without `try_files`, and the
+  rest of the folder is the plain 404, so a temporary file of a write is never served.
+- **The container package test uses a stand-in `openmediavault` package** (version 8.6.0-1, the
+  tool's synthetic core files, the same trigger interests), because openmediavault does not run in
+  a container. The engine itself, the stock interface and the system log line are for the VM run;
+  `tools/package-test/on-target.sh` gained those checks.
+- **lintian fails on warnings too** in `make docker-deb`. The description's first line was wrapped
+  to 80 columns.

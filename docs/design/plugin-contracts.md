@@ -37,26 +37,26 @@ A plugin whose pages cannot be drawn (section 7.2) keeps its link to the classic
 
 The tool reads only files that the plugin's own package installs (checked with `dpkg -S`).
 
-| Atrium UI needs | Taken from |
-| --------------- | ---------- |
-| The pages, their kind (form, table) and their order | `workbench/route.d` and `component.d` |
-| The menu place, title and position | `workbench/navigation.d` (`path`, `text`, `position`). The parent path gives the menu group (`services.ftp` joins Services) and so the area colour |
-| The menu icon | The `icon` name, mapped to the interface's own icon set by a fixed table. An unknown name gets the group's icon |
-| Form fields: type, name, label, help, starting value | The form's `fields` (`checkbox`, `textInput`, `numberInput`, `select`, `passwordInput`, `textarea`, `tagInput`, `sharedFolderSelect`, `sslCertSelect`, ...) |
-| Fields that show or are required only for a given value | The fields' `modifiers` and `validators` (`requiredIf`, `visible`, ...) |
-| Fields that refer to an OMV object | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList` |
-| Secret fields (`x-omv-secret`) | `passwordInput` |
-| Table columns and how each is shown | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...) |
-| The name of a row, for confirmations | The table's `rowEnumFmt` (`{{ sharedfoldername }}`) |
-| Row actions: add, edit, delete, run | The table's `actions` (`template: create`, `edit`, `delete`) |
-| The calls a page makes | `request` and `store.proxy`: the service and the methods |
-| Background tasks (`x-omv-task`) | Actions of type `taskDialog` |
-| The exact request parameters | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend |
-| Who sees the pages | The routes' `permissions`. Administrators only when none is given |
-| Each call's role | The PHP method's own role check (section 3.2) |
-| Which calls are destructive, and their kind | The pages' actions, the method names and the PHP methods (section 3.2) |
-| The words | The `_("...")` labels, in English, and later the plugin's own translations |
-| The classic page, for "Open in the classic interface" | The route's `url`, as a literal relative path |
+| Atrium UI needs                                         | Taken from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pages, their kind (form, table) and their order     | `workbench/route.d` and `component.d`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| The menu place, title and position                      | `workbench/navigation.d` (`path`, `text`, `position`). The parent path gives the menu group (`services.ftp` joins Services) and so the area colour                                                                                                                                                                                                                                                                                                                                                      |
+| The menu icon                                           | The `icon` name, mapped to the interface's own icon set by a fixed table. An unknown name gets the group's icon                                                                                                                                                                                                                                                                                                                                                                                         |
+| Form fields: type, name, label, help, starting value    | The form's `fields` (`checkbox`, `textInput`, `numberInput`, `select`, `passwordInput`, `textarea`, `tagInput`, `sharedFolderSelect`, `sslCertSelect`, ...)                                                                                                                                                                                                                                                                                                                                             |
+| Fields that show or are required only for a given value | The fields' `modifiers` and `validators` (`requiredIf`, `visible`, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Fields that refer to an OMV object                      | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList` |
+| Secret fields (`x-omv-secret`)                          | `passwordInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Table columns and how each is shown                     | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...)                                                                                                                                                                                                                                                                                                                                                                        |
+| The name of a row, for confirmations                    | The table's `rowEnumFmt` (`{{ sharedfoldername }}`)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Row actions: add, edit, delete, run                     | The table's `actions` (`template: create`, `edit`, `delete`)                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| The calls a page makes                                  | `request` and `store.proxy`: the service and the methods                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Background tasks (`x-omv-task`)                         | Actions of type `taskDialog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| The exact request parameters                            | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend                                                                                                                                                                                                                                                                                                                                                                |
+| Who sees the pages                                      | The routes' `permissions`. Administrators only when none is given                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Each call's role                                        | The PHP method's own role check (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Which calls are destructive, and their kind             | The pages' actions, the method names and the PHP methods (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The words                                               | The `_("...")` labels, in English, and later the plugin's own translations                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| The classic page, for "Open in the classic interface"   | The route's `url`, as a literal relative path                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 **What the tool reads, and what keeps a page classic (built 2026-12-21).** The tool rebuilds each
 page config from an allow-list. Each setting is converted, dropped because it only changes looks
@@ -277,9 +277,8 @@ or has a part the renderer does not know, keeps its classic link, and the plugin
 still open. Only the calls of the pages that open reach the index. A packaged fragment that names
 something the configuration does not have fails check 4 for the whole plugin. A correction that
 fails a check is not used, and `status` says why; the plugin keeps its packaged or generated page
-setup.
-5. **Every destructive call has its kind**, from the fragment or from the tool's own reading
-   (section 3.2).
+setup. 5. **Every destructive call has its kind**, from the fragment or from the tool's own reading
+(section 3.2).
 
 The tool is written in Python 3. It reads the workbench YAML with `yaml.safe_load`, as OMV's own
 workbench builder (`omv-mkworkbench`) does. It needs only the standard library and PyYAML. **The
@@ -290,8 +289,10 @@ OMV package declares `python3-yaml`, so nothing guarantees it. The plugin's tran
 ### 7.3 What it publishes
 
 One file, `/var/www/openmediavault-atrium-ui/plugins/index.json`, root-owned and not writable by
-the web user: for each plugin that passed, its calls, pages and words. The nginx location already
-serves that folder, with the UI-1 headers.
+the web user: for each plugin that passed, its calls, pages and words. The nginx snippet serves that
+one file at `/ui/plugins/index.json`, as JSON, with the UI-1 headers and `Cache-Control: no-store`;
+a missing index is a plain 404, never the interface's `index.html` (built in slice 4,
+[06](../06-plugin-packaging.md#nginx-snippet)).
 
 The tool writes it whole or not at all (a temporary file in the same folder, then a rename), with
 mode 0644. Its format is `web/packages/spec-api-omv/src/plugin-index/plugin-index.schema.json`;
@@ -411,8 +412,9 @@ only, each in the built contract like any other call:
   datamodel beside OMV's.
 - **The Add-ons row** links Page setup for a plugin in the index; a plugin's home page links it in
   its header, for administrators.
-- **Not yet:** the packaging slice installs the service and its datamodel (`debian/` is not
-  changed here).
+- **Packaging (slice 4):** the package installs the service and its datamodel, and activates
+  openmediavault's `restart-engined` trigger, so the engine loads the service after an install and
+  drops it after a removal ([06](../06-plugin-packaging.md#triggers)).
 
 The alternative is to keep the corrections in each administrator's own store on the NAS
 (`WebGui.setLocalStorageItem`), with no backend code. That store belongs to one user, so a

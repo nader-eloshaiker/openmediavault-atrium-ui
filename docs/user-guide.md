@@ -48,9 +48,15 @@ their settings.
 Every page that comes with openmediavault opens in Atrium UI, with one exception:
 **Diagnostics > Performance statistics** opens in the classic interface.
 
-Pages that other plugins add stay in the classic interface. **Add-ons** lists them, and each one opens
-in the classic interface in a new tab. If a page you need is not here, use **Open the classic
-interface** from the user menu.
+**Add-ons** lists the plugins you installed. Their pages open in Atrium UI when Atrium UI can draw
+them: it reads each plugin's own settings pages when the plugin is installed, upgraded or removed.
+Other pages open in the classic interface in a new tab. If a page you need is not here, use **Open
+the classic interface** from the user menu.
+
+As an administrator, open **Add-ons >** the plugin **> Page setup** to see how its pages ask before
+an action, and to correct it. Your corrections hold for every user of the NAS. In a shell, as root,
+`omv-atrium-ui-plugins status` lists each plugin, its checks and why a page stays in the classic
+interface.
 
 ## Pending changes
 
@@ -85,8 +91,10 @@ Read this before you rely on Atrium UI.
   interface over HTTP. Change the password and turn on HTTPS.
 
 What Atrium UI adds is small: static files, one nginx location for `/ui/` with stricter browser
-security headers than OMV's own pages, and the menu entry in the classic interface. It adds no
-backend method, no service, no user and no port. It does not change any file of openmediavault.
+security headers than OMV's own pages, the menu entry in the classic interface, and the plugin pages
+tool `omv-atrium-ui-plugins` with its one generated file. It adds one backend service, `AtriumUi`,
+for administrators only, that keeps the page setup corrections. It adds no daemon, no user and no
+port. It does not change any file of openmediavault.
 
 The interface itself is built not to make things worse:
 
@@ -102,6 +110,9 @@ The interface itself is built not to make things worse:
 Remove the package `openmediavault-atrium-ui` from **System > Plugins**, or with
 `apt remove openmediavault-atrium-ui`. This removes the files, the nginx location and the menu entry.
 OMV's settings and the classic interface are unchanged, because Atrium UI never changed them.
+
+Removing the package keeps your page setup corrections, so a reinstall finds them. To delete them
+too, purge the package: `apt purge openmediavault-atrium-ui`.
 
 ## Problems and questions
 

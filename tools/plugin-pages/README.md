@@ -41,6 +41,24 @@ The tool reads the JSON Schemas of the index and the page setup from
 `$OMV_ATRIUM_UI_SCHEMA_DIR`, then `/usr/share/openmediavault-atrium-ui/plugin-index/`, then this
 repository's `web/packages/spec-api-omv/src/plugin-index/`.
 
+## On the NAS
+
+The package `openmediavault-atrium-ui` installs the tool and runs it
+([docs/06](../../docs/06-plugin-packaging.md#triggers)):
+
+- `/usr/sbin/omv-atrium-ui-plugins`, a link to the entry script in
+  `/usr/share/openmediavault-atrium-ui/plugin-pages/`, beside the `omv_atrium_ui_plugins` package.
+  The entry script writes no byte code there.
+- The two schemas in `/usr/share/openmediavault-atrium-ui/plugin-index/`.
+- An empty `/usr/share/openmediavault-atrium-ui/plugins.d/` for packaged page setups.
+- `/var/lib/openmediavault-atrium-ui/`, root only, made by `postinst`, kept on remove and deleted
+  on purge.
+
+A dpkg trigger on openmediavault's `workbench`, `datamodels` and `engined/rpc` folders and on
+`plugins.d` runs `rebuild` whenever a package changes a file there. `rebuild`, `enable` and
+`disable` take the lock in the state folder, as a save does. When the tool fails during a dpkg run,
+the run goes on, the previous index stays, and the reason goes to stderr and the system log.
+
 ## For a plugin's owner: packaging a page setup
 
 Without a page setup, the tool builds one from your plugin's settings pages. Package one only to
