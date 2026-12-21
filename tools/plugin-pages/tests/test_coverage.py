@@ -75,3 +75,20 @@ class QueryTest(CoverageBase):
         pg = self.page("elsewhere")
         self.assertFalse(pg["opensHere"])
         self.assertIn("it links to the page whole, which does not open here", pg["why"])
+
+
+class CodePageTest(CoverageBase):
+    def test_a_code_page_opens_as_a_text_page_in_its_language(self):
+        pg = self.page("resources-view")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertEqual(pg["kind"], "text")
+        self.assertEqual(pg["config"]["code"], "yaml")
+        self.assertEqual(pg["config"]["get"]["call"], "Delta.view")
+        self.assertEqual(pg["config"]["get"]["format"], {"template": [{"out": {"filter": "safe", "value": {"path": ["manifest"]}, "args": []}}]})
+        self.assertTrue(pg["config"]["copy"])
+        self.assertIsNone(self.r.calls["Delta.view"]["destructive"])
+
+    def test_a_language_it_does_not_know_keeps_the_page_classic(self):
+        pg = self.page("script")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("it shows code in the language brainfuck, which Atrium UI does not know", pg["why"])

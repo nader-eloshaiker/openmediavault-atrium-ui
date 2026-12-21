@@ -1046,6 +1046,11 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         },
         reload: { type: "boolean" },
         copy: { type: "boolean" },
+        code: {
+          description:
+            "A code page of the plugin (OMV's codeEditorPage): the text is code in this language, drawn as text in code type, never run or rendered (UI-2).",
+          enum: ["json", "python", "shell", "xml", "yaml", "none"],
+        },
         buttons: { type: "array", items: { $ref: "#/$defs/button" } },
         notice: { $ref: "#/$defs/text" },
         editing: { type: "boolean" },

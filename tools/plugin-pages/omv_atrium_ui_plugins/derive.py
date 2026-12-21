@@ -38,7 +38,11 @@ PAGE_KINDS = {
     "textPage": "text",
     "navigationPage": "navigation",
     "tabsPage": "tabs",
+    # OMV's code editor page only shows what a call answers (it has no save): drawn as a text page,
+    # in code type, never as markup or code that runs (UI-2).
+    "codeEditorPage": "text",
 }
+CODE_LANGUAGES = {"json", "python", "shell", "xml", "yaml", "none"}
 TAB_KINDS = {"form": "form", "datatable": "table", "text": "text"}
 
 FIELD_TYPES = {
@@ -303,7 +307,8 @@ class Deriver:
         if kind == "table":
             return self._table(cfg)
         if kind == "text":
-            return self._text(cfg)
+            comp = self.wb.components.get(page.component) or {}
+            return self._text(cfg, code=comp.get("type") == "codeEditorPage" and page is self.cur and cfg is comp.get("config"))
         if kind == "tabs":
             return self._tabs(cfg)
         if kind == "navigation":
@@ -1070,8 +1075,16 @@ class Deriver:
             out["hints"] = hints
         return out
 
-    def _text(self, cfg):
-        self._only(cfg, {"request", "hasReloadButton", "hasCopyToClipboardButton", "buttons", "contentFormat", "autoReload"}, "text page")
+    def _text(self, cfg, code=False):
+        known = {"request", "hasReloadButton", "hasCopyToClipboardButton", "buttons", "contentFormat", "autoReload"}
+        if code:
+            # Line numbers only change looks; the language names what the text is.
+            known = (known - {"contentFormat"}) | {"language", "lineNumbers"}
+            if cfg.get("language", "none") not in CODE_LANGUAGES:
+                raise Unsupported(f"it shows code in the language {cfg.get('language')}, which Atrium UI does not know")
+            if "lineNumbers" in cfg:
+                self._bool(cfg["lineNumbers"], "a line numbers setting")
+        self._only(cfg, known, "code page" if code else "text page")
         if cfg.get("contentFormat", "plain") not in ("plain", "text"):
             raise Unsupported(f"it shows {cfg['contentFormat']}, which Atrium UI draws only as plain text")
         req = cfg.get("request") or {}
@@ -1089,6 +1102,8 @@ class Deriver:
             out["buttons"] = [self._button(b) for b in cfg["buttons"]]
         if "autoReload" in cfg:
             out["autoReload"] = _reload(cfg["autoReload"])
+        if code:
+            out["code"] = cfg.get("language", "none")
         return out
 
     def _tabs(self, cfg):

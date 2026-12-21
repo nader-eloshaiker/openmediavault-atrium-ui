@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A plugin's text page (plugin contracts, section 3): what one of its calls answers, such as a
 // service's status, shown as it is in code type, with a button to read it again and one to copy it.
-// The text is never markup (UI-2).
+// A code page (OMV's code editor page, such as a manifest in YAML) is drawn the same way, read-only,
+// and says its language. The text is never markup, and code is never run (UI-2).
 import type { PluginIndexTextConfig } from "@atrium-ui/react-api-omv/generated";
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import {
@@ -98,7 +99,14 @@ export function PluginText({
         </EmptyState>
       ) : (
         <pre
-          aria-label={t("pluginPages.text.output", { page: place.pageName })}
+          aria-label={
+            config.code === undefined || config.code === "none"
+              ? t("pluginPages.text.output", { page: place.pageName })
+              : t("pluginPages.text.code", {
+                  page: place.pageName,
+                  language: t(`pluginPages.text.languages.${config.code}`),
+                })
+          }
           tabIndex={0}
           className="m-0 max-h-[70vh] overflow-auto rounded-card border border-border bg-surface p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]"
         >

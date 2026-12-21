@@ -13,7 +13,12 @@ import type {
   PluginIndexPage,
   PluginIndexPlugin,
 } from "@atrium-ui/react-api-omv/generated";
-import { textOfValue, valueOf, type TemplateScope } from "./template.ts";
+import {
+  textOf,
+  textOfValue,
+  valueOf,
+  type TemplateScope,
+} from "./template.ts";
 
 /** A segment as the index writes ids and slugs; anything else is never looked up. */
 const SEGMENT = /^[a-z0-9][a-z0-9+.-]{0,63}$/;
@@ -381,19 +386,22 @@ export function placeOf(
   item: string | undefined,
   query: PageQuery = {},
 ): PluginPlace {
+  const scope = {
+    _routeParams: routeParamsOf(page, item),
+    _routeQueryParams: routeQueryOf(page, query),
+    _routeConfig: {},
+  };
   return {
     plugin,
     page,
     item,
     query,
     pluginName: pluginTitle(plugin),
-    pageName: pageTitleOf(plugin, page),
+    // A page without a menu entry of its own and with a templated title ("Describe @ default/web")
+    // goes by that title, filled in.
+    pageName: pageTitleOf(plugin, page) || textOf(page.title, scope),
     home: homeEntryOf(plugin, page.slug),
-    scope: {
-      _routeParams: routeParamsOf(page, item),
-      _routeQueryParams: routeQueryOf(page, query),
-      _routeConfig: {},
-    },
+    scope,
   };
 }
 

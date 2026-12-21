@@ -574,6 +574,8 @@ export type PluginIndexTextConfig = {
   };
   readonly reload?: boolean;
   readonly copy?: boolean;
+  /** A code page of the plugin (OMV's codeEditorPage): the text is code in this language, drawn as text in code type, never run or rendered (UI-2). */
+  readonly code?: "json" | "python" | "shell" | "xml" | "yaml" | "none";
   readonly buttons?: readonly PluginIndexButton[];
   readonly notice?: PluginIndexText;
   readonly editing?: boolean;

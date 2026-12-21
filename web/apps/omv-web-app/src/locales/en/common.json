@@ -9819,7 +9819,15 @@
       "copied": "Copied",
       "copySelected": "Selected. Press Ctrl+C to copy.",
       "empty": "Nothing to show.",
-      "output": "{{page}} output"
+      "output": "{{page}} output",
+      "code": "{{page}}, {{language}} text",
+      "languages": {
+        "json": "JSON",
+        "python": "Python",
+        "shell": "shell script",
+        "xml": "XML",
+        "yaml": "YAML"
+      }
     },
     "confirm": {
       "deleteTitle": "Delete the {{page}} entry {{name}}?",
