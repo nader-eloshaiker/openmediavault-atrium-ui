@@ -7,6 +7,7 @@
 // console error or CSP violation (support/fixtures.ts fails the test on any). No real system is
 // involved.
 import type { Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { expectDashboard } from "./support/shell.ts";
@@ -127,4 +128,92 @@ test("deletes a USB backup job only after its name is typed", async ({
   await confirm.click();
   await expect(jobs.getByRole("listitem")).toHaveCount(1);
   expect(rpc.calls.filter((c) => c === "UsbBackup.delete")).toHaveLength(1);
+});
+
+test("lowers the USB backup delete in Page setup, then deletes without typing; exports and resets", async ({
+  page,
+  rpc,
+}) => {
+  await signIn(page);
+  await page.goto("/ui/add-ons/usbbackup/home");
+  await page
+    .getByRole("link", { name: copy.pluginPages.pageSetupLink })
+    .click();
+  await expect(page).toHaveURL(/\/ui\/add-ons\/usbbackup\/page-setup$/u);
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.pageSetup.title }),
+  ).toBeVisible();
+
+  // Lower the delete from "can erase data" to "removes access": it asks first.
+  const changes = page.getByRole("list", { name: copy.pageSetup.calls.list });
+  await changes.getByRole("button", { name: /^Delete/u }).click();
+  let dialog = page.getByRole("dialog", { name: "Delete" });
+  await dialog
+    .getByRole("combobox", { name: copy.pageSetup.callDialog.kind })
+    .click();
+  await page.getByRole("option", { name: copy.pageSetup.kind.access }).click();
+  await dialog
+    .getByRole("button", { name: copy.pageSetup.callDialog.save })
+    .click();
+  dialog = page.getByRole("dialog", { name: copy.pageSetup.lower.title });
+  await expect(dialog).toContainText(
+    "Deleting an entry of USB Backup will no longer ask you to type its name.",
+  );
+  await dialog
+    .getByRole("button", { name: copy.pageSetup.lower.confirm })
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    changes.getByText(
+      `${copy.pageSetup.kind.access} · ${copy.pageSetup.asks.confirm}`,
+    ),
+  ).toBeVisible();
+  expect(
+    rpc.calls.filter((c) => c === "AtriumUi.setPageSetupCorrections"),
+  ).toHaveLength(1);
+
+  // Export: a file the browser builds, from the setup in effect.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: copy.pageSetup.file.export }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe(
+    "openmediavault-usbbackup.page-setup.json",
+  );
+  const exported = JSON.parse(await readFile(await file.path(), "utf8")) as {
+    calls: Record<string, { destructive?: { kind: string } }>;
+  };
+  expect(exported.calls["UsbBackup.delete"]?.destructive?.kind).toBe("access");
+
+  // The delete now asks for a plain confirmation, without a typed name.
+  await page.getByRole("link", { name: "USB Backup" }).first().click();
+  const jobs = page.getByRole("list", { name: "USB Backup" });
+  await expect(jobs.getByRole("listitem")).toHaveCount(2);
+  await page
+    .getByRole("button", {
+      name: fill(copy.pluginPages.table.delete, { name: "Photos" }),
+    })
+    .click();
+  const confirmDelete = page.getByRole("alertdialog");
+  await expect(confirmDelete.getByRole("textbox")).toHaveCount(0);
+  await confirmDelete
+    .getByRole("button", { name: copy.pluginPages.confirm.confirmDelete })
+    .click();
+  await expect(jobs.getByRole("listitem")).toHaveCount(1);
+
+  // Reset asks, then the plugin's own setup applies again.
+  await page.goto("/ui/add-ons/usbbackup/page-setup");
+  await page.getByRole("button", { name: copy.pageSetup.reset.button }).click();
+  const reset = page.getByRole("alertdialog");
+  await reset
+    .getByRole("button", { name: copy.pageSetup.reset.confirm })
+    .click();
+  await expect(reset).toBeHidden();
+  await expect(
+    page
+      .getByRole("list", { name: copy.pageSetup.calls.list })
+      .getByText(
+        `${copy.pageSetup.kind.data} · ${fill(copy.pageSetup.asks.typeField, { field: "shared folder" })}`,
+      ),
+  ).toHaveCount(2);
+  expect(rpc.calls).toContain("AtriumUi.resetPageSetupCorrections");
 });

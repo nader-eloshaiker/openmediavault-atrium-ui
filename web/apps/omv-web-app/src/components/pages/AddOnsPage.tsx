@@ -17,6 +17,7 @@ import {
   Page,
   PageHeader,
   PageSection,
+  RowControl,
   RowIcon,
   RowLink,
   Skeleton,
@@ -183,6 +184,22 @@ function AddOnRowView({ row }: { row: AddOnRow }) {
       ? titleOf(row)
       : t(row.name === "md" ? "nav.items.storage.md" : "nav.items.storage.zfs");
   const summary = row.summary.trim();
+  // A plugin in the index has a Page setup, for administrators as this page is: how its pages open
+  // and how they ask before a change. The plugins whose pages the interface draws itself have none.
+  const setup =
+    plugin === undefined ? null : (
+      <RowControl
+        render={
+          <Link
+            to="/add-ons/$plugin/page-setup"
+            params={{ plugin: plugin.id }}
+          />
+        }
+        className="text-sm text-action-label underline underline-offset-2"
+      >
+        {t("addOns.pageSetup")}
+      </RowControl>
+    );
   let link: ReactNode;
   let answer: ReactNode;
   if (plugin !== undefined && top?.page != null) {
@@ -244,7 +261,10 @@ function AddOnRowView({ row }: { row: AddOnRow }) {
         )}
         {plugin?.source === "generated" ? <PluginBuiltLine /> : null}
       </span>
-      <span className="flex shrink-0 items-center">{answer}</span>
+      <span className="flex shrink-0 items-center gap-4">
+        {answer}
+        {setup}
+      </span>
     </ListRow>
   );
 }
