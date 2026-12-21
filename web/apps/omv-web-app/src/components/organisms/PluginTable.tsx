@@ -70,6 +70,7 @@ import {
   isStateColumn,
   rowIdOf,
   rowNameOf,
+  shapeOf,
   shownColumns,
   sortRows,
   storeParams,
@@ -509,6 +510,10 @@ function cellText(column: PluginIndexColumn, row: Row): string {
       column.cellConfig?.template ?? column.cellConfig?.text,
       row,
     ).trim();
+  }
+  if (column.cell === "shapeShifter") {
+    const shape = shapeOf(cellValue(column, row));
+    return (shape.text || textOfValue(shape.value)).trim();
   }
   return textOfValue(cellValue(column, row)).trim();
 }

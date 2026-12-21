@@ -887,6 +887,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "progressBar",
             "unsortedList",
             "template",
+            "shapeShifter",
           ],
         },
         sortable: { type: "boolean" },

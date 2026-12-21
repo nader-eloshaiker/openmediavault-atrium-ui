@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One value of a plugin's table row, drawn by the column's kind (plugin contracts, section 3): text,
 // on or off in words beside its mark, tags, a size, a template filled in as text, a time, a value to
-// copy, a progress bar or a short list. Every value is text (UI-2); a template never becomes markup.
+// copy, a progress bar or a short list, or the kind the row's value names (shapeShifter). Every value
+// is text (UI-2); a template never becomes markup.
 import type { PluginIndexColumn } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
@@ -10,7 +11,12 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { isOn } from "../../plugins/constraint.ts";
-import { cellItems, cellValue, type Row } from "../../plugins/tableModel.ts";
+import {
+  cellItems,
+  cellValue,
+  shapeOf,
+  type Row,
+} from "../../plugins/tableModel.ts";
 import { binaryUnit, textOf, textOfValue } from "../../plugins/template.ts";
 
 const seconds = (v: unknown): number | null => {
@@ -132,20 +138,87 @@ export function PluginCell({
         </span>
       );
     }
-    case "progressBar": {
-      const n = Number(textOfValue(value));
-      return Number.isFinite(n) ? (
-        <ProgressBar
-          value={Math.max(0, Math.min(100, n))}
-          label={name}
-          valueText={`${Math.round(n)} %`}
-          size="compact"
-          className="w-40"
-        />
-      ) : null;
-    }
+    case "progressBar":
+      return <Bar value={value} name={name} />;
+    case "shapeShifter":
+      return <ShapedCell value={value} name={name} />;
     case "text":
     default:
       return <bdi dir="auto">{textOfValue(value)}</bdi>;
+  }
+}
+
+function Bar({
+  value,
+  name,
+  text,
+}: {
+  value: unknown;
+  name: string;
+  text?: string;
+}) {
+  const raw = textOfValue(value);
+  const n = raw.trim() === "" ? Number.NaN : Number(raw);
+  return Number.isFinite(n) ? (
+    <ProgressBar
+      value={Math.max(0, Math.min(100, n))}
+      label={name}
+      valueText={text || `${Math.round(n)} %`}
+      size="compact"
+      className="w-40"
+    />
+  ) : null;
+}
+
+/** A shapeShifter cell: drawn by the kind its value names, as OMV's cell is. */
+function ShapedCell({ value, name }: { value: unknown; name: string }) {
+  const { t, i18n } = useTranslation();
+  const shape = shapeOf(value);
+  const text = textOfValue(
+    Array.isArray(shape.value)
+      ? shape.value.map(textOfValue).join(", ")
+      : shape.value,
+  );
+  switch (shape.kind) {
+    case "bold":
+      return (
+        <strong className="font-semibold">
+          <bdi dir="auto">{text}</bdi>
+        </strong>
+      );
+    case "placeholder":
+      return <bdi dir="auto">{text === "" ? "-" : text}</bdi>;
+    case "notAvailable":
+      return (
+        <bdi dir="auto">
+          {text === "" ? t("pluginPages.table.notAvailable") : text}
+        </bdi>
+      );
+    case "checkIcon": {
+      const on = isOn(shape.value);
+      return (
+        <StatusLabel status={on ? "ok" : "disabled"}>
+          {on ? t("pluginPages.table.on") : t("pluginPages.table.off")}
+        </StatusLabel>
+      );
+    }
+    case "progressBar":
+      return <Bar value={shape.value} name={name} text={shape.text} />;
+    case "localeDateTime":
+    case "relativeTime": {
+      const at = seconds(shape.value);
+      return at === null ? null : (
+        <time dateTime={new Date(at * 1000).toISOString()}>
+          {shape.kind === "relativeTime"
+            ? relative(at, i18n.language)
+            : new Intl.DateTimeFormat(i18n.language, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }).format(at * 1000)}
+        </time>
+      );
+    }
+    default:
+      return <bdi dir="auto">{text}</bdi>;
   }
 }

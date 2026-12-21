@@ -477,7 +477,8 @@ export type PluginIndexColumn = {
     | "copyToClipboard"
     | "progressBar"
     | "unsortedList"
-    | "template";
+    | "template"
+    | "shapeShifter";
   readonly sortable?: boolean;
   readonly hidden?: boolean;
   readonly cellConfig?: {

@@ -101,3 +101,7 @@ class FilterTest(CoverageBase):
         t = pg["config"]["store"]["transform"]["labels"]["template"][0]["out"]
         self.assertEqual((t["filter"], t["args"][0]), ("map", {"lit": "join"}))
         self.assertEqual(t["value"]["filter"], "entries")
+
+    def test_a_column_whose_value_names_its_kind_opens(self):
+        cols = {c["prop"]: c for c in self.page("resources")["config"]["columns"]}
+        self.assertEqual(cols["load"]["cell"], "shapeShifter")

@@ -53,6 +53,9 @@ FIELD_TYPES = {
 CELLS = {
     "text", "checkIcon", "chip", "binaryUnit", "relativeTime", "localeDateTime", "copyToClipboard",
     "progressBar", "unsortedList", "template",
+    # The row's value names its own kind ({type, value, text}); its `html` kind is drawn as the
+    # characters it is, never as markup (UI-2).
+    "shapeShifter",
 }
 PATTERN_TYPES = {
     "userName", "groupName", "shareName", "email", "macAddress", "ip", "ipv4", "ipv6", "ipList",

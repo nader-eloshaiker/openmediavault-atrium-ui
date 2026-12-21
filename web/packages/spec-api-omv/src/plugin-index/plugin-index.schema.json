@@ -1356,7 +1356,8 @@
             "copyToClipboard",
             "progressBar",
             "unsortedList",
-            "template"
+            "template",
+            "shapeShifter"
           ]
         },
         "sortable": {

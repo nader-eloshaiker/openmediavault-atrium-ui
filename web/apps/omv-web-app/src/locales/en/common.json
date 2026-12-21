@@ -9799,6 +9799,7 @@
       "rows_one": "{{count}} entry",
       "rows_other": "{{count}} entries",
       "on": "On",
+      "notAvailable": "Not available",
       "off": "Off",
       "open": "Open {{name}}",
       "unnamed": "Entry {{number}}",
