@@ -1,0 +1,21 @@
+[{
+	"type": "rpc",
+	"id": "rpc.delta.getlist",
+	"params": {
+		"type": "object",
+		"properties": {
+			"kind": { "type": "string", "required": true }
+		}
+	}
+}, {
+	"type": "rpc",
+	"id": "rpc.delta.describe",
+	"params": {
+		"type": "object",
+		"properties": {
+			"kind": { "type": "string", "required": true },
+			"name": { "type": "string", "required": true },
+			"namespace": { "type": "string", "required": false }
+		}
+	}
+}]

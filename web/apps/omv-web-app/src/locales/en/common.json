@@ -9799,6 +9799,7 @@
       "rows_one": "{{count}} entry",
       "rows_other": "{{count}} entries",
       "on": "On",
+      "notAvailable": "Not available",
       "off": "Off",
       "open": "Open {{name}}",
       "unnamed": "Entry {{number}}",
@@ -9819,7 +9820,23 @@
       "copied": "Copied",
       "copySelected": "Selected. Press Ctrl+C to copy.",
       "empty": "Nothing to show.",
-      "output": "{{page}} output"
+      "output": "{{page}} output",
+      "code": "{{page}}, {{language}} text",
+      "languages": {
+        "json": "JSON",
+        "python": "Python",
+        "shell": "shell script",
+        "xml": "XML",
+        "yaml": "YAML"
+      }
+    },
+    "copyText": {
+      "title": "Text to copy",
+      "text": "{{page}} gave this text. Copy it, then paste it where you need it.",
+      "empty": "The answer has no text to copy.",
+      "output": "Text from {{page}}",
+      "copy": "Copy text",
+      "close": "Close"
     },
     "confirm": {
       "deleteTitle": "Delete the {{page}} entry {{name}}?",

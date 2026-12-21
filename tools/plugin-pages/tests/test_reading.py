@@ -39,7 +39,27 @@ class TemplateTest(unittest.TestCase):
         self.assertEqual(nodes[0]["if"][0][0], {"path": ["a"]})
 
     def test_code_and_unknown_values_are_refused(self):
-        for src in ("{{ location() }}", "{% for x in y %}{% endfor %}", "{{ x | entries }}", "{{ _session.username }}"):
+        for src in ("{{ location() }}", "{% for k, v in y %}{% endfor %}", "{% for x in y %}a{% else %}b{% endfor %}", "{% for loop in y %}{% endfor %}", "{{ x | items }}", "{{ _session.username }}", "{{ x | map('name') }}", "{{ x | map('map', 'join') }}"):
+            with self.assertRaises(template.Unsupported, msg=src):
+                template.compile_template(src)
+
+    def test_entries_and_map_apply_a_filter_to_each_item(self):
+        nodes = template.compile_template('{{ labels | entries | map("join", ":") }}')
+        e = nodes[0]["out"]
+        self.assertEqual((e["filter"], e["args"]), ("map", [{"lit": "join"}, {"lit": ":"}]))
+        self.assertEqual(e["value"], {"filter": "entries", "value": {"path": ["labels"]}, "args": []})
+
+    def test_a_loop_over_a_list_compiles_to_data(self):
+        nodes = template.compile_template("{% for p in ports %}{{ p.port }}{% if not loop.last %},{% endif %}{% endfor %}")
+        self.assertEqual((nodes[0]["for"], nodes[0]["in"]), ("p", {"path": ["ports"]}))
+        self.assertEqual(nodes[0]["nodes"][0], {"out": {"path": ["p", "port"]}})
+        self.assertIn(("ports",), template.paths(nodes))
+
+    def test_the_time_now_is_a_value_with_a_fixed_format(self):
+        nodes = template.compile_template("{{ moment('H:m:ss') | split(':') | get(1) }}")
+        self.assertEqual(nodes[0]["out"]["value"]["value"], {"now": "H:m:ss"})
+        self.assertEqual(template.compile_template("{{ moment() }}"), [{"out": {"now": "HH:mm:ss"}}])
+        for src in ("{{ moment('dddd') }}", "{{ moment(fmt) }}", "{{ moment('H', 'x') }}"):
             with self.assertRaises(template.Unsupported, msg=src):
                 template.compile_template(src)
 

@@ -29,6 +29,18 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
       pattern: "^(?!page-setup$)[a-z0-9][a-z0-9-]{0,63}$",
     },
     name: { type: "string", pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$" },
+    queryName: {
+      description:
+        "The name of a value in a page's address query (`namespace`).",
+      type: "string",
+      pattern: "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+    },
+    addressValue: {
+      description:
+        "A value an address carries or a page fixes: a name, never a path (UI-4).",
+      type: "string",
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$",
+    },
     callKey: {
       type: "string",
       pattern: "^[A-Za-z0-9_]{1,64}\\.[A-Za-z0-9_]{1,64}$",
@@ -186,6 +198,21 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
           description: "The route parameter the <item> segment fills, or null.",
           anyOf: [{ type: "null" }, { $ref: "#/$defs/name" }],
         },
+        query: {
+          description:
+            "The values the address's query gives the page (`?namespace=...`): identifiers of the object it shows, each checked as the item is. The page's templates read them as _routeQueryParams.",
+          type: "array",
+          maxItems: 4,
+          items: { $ref: "#/$defs/queryName" },
+        },
+        fixed: {
+          description:
+            "Values of _routeQueryParams that every link to the page gives as the same literal (`type: pod`). The page holds them; the address never carries them.",
+          type: "object",
+          maxProperties: 8,
+          propertyNames: { $ref: "#/$defs/queryName" },
+          additionalProperties: { $ref: "#/$defs/addressValue" },
+        },
         opensHere: { type: "boolean" },
         roles: { type: "array", items: { $ref: "#/$defs/role" } },
         from: {
@@ -330,6 +357,18 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
           },
         },
         {
+          description:
+            "A loop over a list ({% for port in spec.ports %}): the nodes once for each item, with the item under its name and loop.first, loop.last, loop.index and loop.index0.",
+          type: "object",
+          additionalProperties: false,
+          required: ["for", "in", "nodes"],
+          properties: {
+            for: { type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*$" },
+            in: { $ref: "#/$defs/expr" },
+            nodes: { $ref: "#/$defs/nodes" },
+          },
+        },
+        {
           type: "object",
           additionalProperties: false,
           required: ["if", "else"],
@@ -353,6 +392,20 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
     expr: {
       anyOf: [
         {
+          description:
+            "The time now in the browser (OMV's moment(format)), as a starting value: only the date and time parts of the format.",
+          type: "object",
+          additionalProperties: false,
+          required: ["now"],
+          properties: {
+            now: {
+              type: "string",
+              maxLength: 40,
+              pattern: "^(?:YYYY|MM?|DD?|HH?|mm?|ss?|[-:/ .T])+$",
+            },
+          },
+        },
+        {
           type: "object",
           additionalProperties: false,
           required: ["lit"],
@@ -362,7 +415,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         },
         {
           description:
-            "A value the renderer provides: a field of the row or form, or _selected, _routeParams, _routeConfig, or a name set in the same template.",
+            "A value the renderer provides: a field of the row or form, or _selected, _routeParams, _routeQueryParams, _routeConfig, or a name set in the same template.",
           type: "object",
           additionalProperties: false,
           required: ["path"],
@@ -451,6 +504,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
                 "tofixed",
                 "keys",
                 "values",
+                "entries",
               ],
             },
             value: { $ref: "#/$defs/expr" },
@@ -545,13 +599,19 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
       anyOf: [
         {
           description:
-            "A page of the same plugin; item fills its route parameter. When the page does not open here, the link opens its literal classic address.",
+            "A page of the same plugin; item fills its route parameter, and query the values of its address's query that the page reads. When the page does not open here, the link opens its literal classic address.",
           type: "object",
           additionalProperties: false,
           required: ["page", "item"],
           properties: {
             page: { $ref: "#/$defs/slug" },
             item: { $ref: "#/$defs/value" },
+            query: {
+              type: "object",
+              maxProperties: 4,
+              propertyNames: { $ref: "#/$defs/queryName" },
+              additionalProperties: { $ref: "#/$defs/value" },
+            },
           },
         },
         {
@@ -591,6 +651,11 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
           description:
             "In a dialog: send only the parameters the request names that are also the dialog's fields, filled in from them (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters.",
           type: "boolean",
+        },
+        copy: {
+          description:
+            "The text of the answer that the plugin copies (successCopyToClipboard). The renderer shows it as text in a dialog, with a button that copies it; the template may read _response, the call's answer.",
+          $ref: "#/$defs/templated",
         },
       },
     },
@@ -853,6 +918,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "progressBar",
             "unsortedList",
             "template",
+            "shapeShifter",
           ],
         },
         sortable: { type: "boolean" },
@@ -1013,6 +1079,11 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         },
         reload: { type: "boolean" },
         copy: { type: "boolean" },
+        code: {
+          description:
+            "A code page of the plugin (OMV's codeEditorPage): the text is code in this language, drawn as text in code type, never run or rendered (UI-2).",
+          enum: ["json", "python", "shell", "xml", "yaml", "none"],
+        },
         buttons: { type: "array", items: { $ref: "#/$defs/button" } },
         notice: { $ref: "#/$defs/text" },
         editing: { type: "boolean" },

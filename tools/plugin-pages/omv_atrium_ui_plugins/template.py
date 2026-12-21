@@ -29,6 +29,8 @@ FILTERS = {
     "round": (0, 2),
     "tobytes": (0, 0),
     "binaryunit": (0, 1),
+    # OMV's `map` applies another filter, named by its first argument, to each item:
+    # `map("join", ":")`. The name must be one of these filters, given as a literal.
     "map": (1, 3),
     "first": (0, 0),
     "last": (0, 0),
@@ -40,6 +42,8 @@ FILTERS = {
     "tofixed": (0, 1),
     "keys": (0, 0),
     "values": (0, 0),
+    # An object's [key, value] pairs, as OMV's own `entries` filter gives them.
+    "entries": (0, 0),
 }
 
 
@@ -48,8 +52,10 @@ class Unsupported(ValueError):
 
 
 # What a template may read: the fields of the row or form (a bare name) and these few names that
-# the renderer provides. Anything else that starts with an underscore is refused.
-ROOTS = {"_selected", "_routeParams", "_routeConfig"}
+# the renderer provides. Anything else that starts with an underscore is refused. A page that reads
+# `_routeQueryParams` opens only when the links to it give each value it reads (derive.py,
+# Deriver.resolve_query).
+ROOTS = {"_selected", "_routeParams", "_routeConfig", "_routeQueryParams"}
 
 _ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", "'": "'", '"': '"'}
 
@@ -87,6 +93,27 @@ def _tokens(src):
         pos = m.end()
     out.append(("end", None))
     return out
+
+
+_NOW_TOKENS = ("YYYY", "MM", "M", "DD", "D", "HH", "H", "mm", "m", "ss", "s")
+_NOW_SEPARATORS = frozenset("-:/ .T")
+
+
+def _is_now_format(fmt):
+    """A moment() format made only of the date and time tokens the renderer knows and separators.
+    Scanned token by token, longest first, so no pattern can backtrack on a long input."""
+    if not isinstance(fmt, str) or not fmt or len(fmt) > 64:
+        return False
+    i = 0
+    while i < len(fmt):
+        if fmt[i] in _NOW_SEPARATORS:
+            i += 1
+            continue
+        token = next((t for t in _NOW_TOKENS if fmt.startswith(t, i)), None)
+        if token is None:
+            return False
+        i += len(token)
+    return True
 
 
 class _Expr:
@@ -193,8 +220,29 @@ class _Expr:
             lo, hi = FILTERS[name]
             if not lo <= len(args) <= hi:
                 raise Unsupported(f"filter {name} with {len(args)} arguments")
+            if name == "map":
+                inner = args[0].get("lit")
+                if not isinstance(inner, str) or inner not in FILTERS or inner == "map":
+                    raise Unsupported("filter map with a filter it does not know")
+                ilo, ihi = FILTERS[inner]
+                if not ilo <= len(args) - 1 <= ihi:
+                    raise Unsupported(f"filter map of {inner} with {len(args) - 1} arguments")
             e = {"filter": name, "value": e, "args": args}
         return e
+
+    def moment(self):
+        """OMV's `moment(format)`: the time now in the browser, as a starting value
+        (`{{ moment('H:m:ss') | split(':') | get(1) }}`, the minute now). Only date and time parts."""
+        self.take("op", "(")
+        fmt = "HH:mm:ss"
+        if not self.peek("op", ")"):
+            if not self.peek("str"):
+                raise Unsupported("function moment() with a format that is not text")
+            fmt = self.take()
+        self.take("op", ")")
+        if not _is_now_format(fmt):
+            raise Unsupported(f"function moment() with the format {fmt!r}")
+        return {"now": fmt}
 
     def primary(self):
         if self.peek("num") or self.peek("str"):
@@ -222,6 +270,8 @@ class _Expr:
             self.take()
             return {"op": "neg", "a": self.primary()}
         name = self.take("name")
+        if self.peek("op", "(") and name == "moment":
+            return self.moment()
         if self.peek("op", "("):
             raise Unsupported(f"function {name}()")
         if name.startswith("_") and name not in ROOTS and name not in self.local:
@@ -250,12 +300,13 @@ def expression(src, local=()):
 _BLOCK = re.compile(r"(\{\{.*?\}\}|\{%-?.*?-?%\})", re.S)
 
 
-def compile_template(src):
+def compile_template(src, roots=()):
     """Return a list of nodes: {"text"}, {"out": expr}, {"set": name, "value": expr | nodes},
-    {"if": [[cond, nodes], ...], "else": nodes}."""
+    {"if": [[cond, nodes], ...], "else": nodes}. `roots`: names besides ROOTS that this one
+    template may read (`_response`, in the text a request copies)."""
     parts = _BLOCK.split(src)
     pos = 0
-    local = set(re.findall(r"\{%-?\s*set\s+([A-Za-z_][A-Za-z0-9_]*)", src))
+    local = set(re.findall(r"\{%-?\s*set\s+([A-Za-z_][A-Za-z0-9_]*)", src)) | set(roots)
 
     def expression(s):
         return _Expr(s, local).parse()
@@ -307,6 +358,17 @@ def compile_template(src):
                         if end != "endset":
                             raise Unsupported("set without endset")
                         nodes.append({"set": rest, "nodes": sub})
+                elif word == "for":
+                    # A loop over a list of the row (`{% for port in spec.ports %}`), with
+                    # loop.first, loop.last, loop.index and loop.index0 inside. No else branch.
+                    m = re.fullmatch(r"for\s+([A-Za-z_]\w*)\s+in\s+(.+)", body, re.S)
+                    if not m or m.group(1) == "loop":
+                        raise Unsupported("statement for that cannot be read")
+                    local.update((m.group(1), "loop"))
+                    sub, end, _ = block({"endfor", "else"})
+                    if end != "endfor":
+                        raise Unsupported("for without endfor")
+                    nodes.append({"for": m.group(1), "in": expression(m.group(2)), "nodes": sub})
                 else:
                     raise Unsupported(f"statement {word}")
             elif p:
@@ -391,6 +453,9 @@ def paths(nodes):
                     expr(n["value"])
                 else:
                     walk(n["nodes"])
+            elif "for" in n:
+                expr(n["in"])
+                walk(n["nodes"])
 
     walk(nodes)
     return found

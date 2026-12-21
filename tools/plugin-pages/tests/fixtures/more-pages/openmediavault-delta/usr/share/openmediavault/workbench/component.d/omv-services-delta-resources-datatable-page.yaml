@@ -1,0 +1,63 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-resources-datatable-page
+  type: datatablePage
+  config:
+    store:
+      proxy:
+        service: Delta
+        get:
+          method: getList
+          params:
+            kind: things
+      transform:
+        labels: '{{ labels | entries | map("join", ":") }}'
+    rowId: name
+    rowEnumFmt: "{{ namespace }}/{{ name }}"
+    selectionType: single
+    columns:
+      - name: _("Namespace")
+        prop: namespace
+      - name: _("Name")
+        prop: name
+      - name: _("Labels")
+        prop: labels
+        cellTemplateName: chip
+        cellTemplateConfig:
+          separator: ','
+      - name: _("Load")
+        prop: load
+        cellTemplateName: shapeShifter
+      - name: _("Ports")
+        prop: ports
+        cellTemplateName: template
+        cellTemplateConfig: '{% for port in ports %}{{ port.port }}/{{ port.protocol }}{% if not loop.last %},{% endif %}{% endfor %}'
+    actions:
+      - type: iconButton
+        icon: "mdi:text-box-edit"
+        tooltip: _("Describe")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: url
+          url: "/services/delta/resources/describe/{{ _selected[0].name }}?namespace={{ _selected[0].namespace }}&kind=thing&unread=x"
+      - type: iconButton
+        icon: show
+        tooltip: _("View")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: url
+          url: "/services/delta/resources/view/{{ _selected[0].name }}?namespace={{ _selected[0].namespace }}&kind=thing"
+      - type: iconButton
+        icon: mdi:content-copy
+        tooltip: _("Copy map")
+        execute:
+          type: request
+          request:
+            service: Delta
+            method: exportMap
+            successCopyToClipboard: "{{ _response['text'] | safe }}"

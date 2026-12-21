@@ -137,6 +137,46 @@ export function rowNameOf(config: PluginIndexTableConfig, row: Row): string {
 export const cellValue = (column: PluginIndexColumn, row: Row): unknown =>
   readPath(row, column.prop);
 
+/** The kinds a shapeShifter cell's value may name; any other is drawn as text. */
+const SHAPES = [
+  "text",
+  "html",
+  "bold",
+  "placeholder",
+  "notAvailable",
+  "join",
+  "checkIcon",
+  "progressBar",
+  "localeDateTime",
+  "relativeTime",
+] as const;
+export type CellShape = (typeof SHAPES)[number];
+
+/**
+ * What a shapeShifter cell shows: the row's value names its own kind (`{type, value, text}`), as
+ * OMV's cell does. An unknown kind, or a value that is not such an object, is text. `html` is text
+ * too: its characters are shown as they are, never as markup (UI-2).
+ */
+export function shapeOf(value: unknown): {
+  kind: CellShape;
+  value: unknown;
+  text: string;
+} {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { kind: "text", value, text: "" };
+  }
+  const v = value as Record<string, unknown>;
+  const type = typeof v.type === "string" ? v.type : "";
+  const kind = (SHAPES as readonly string[]).includes(type)
+    ? (type as CellShape)
+    : "text";
+  return {
+    kind,
+    value: Object.hasOwn(v, "value") ? v.value : undefined,
+    text: typeof v.text === "string" ? v.text : "",
+  };
+}
+
 /** The items of a chip or list cell: a list as it is, or text split at its separator. */
 export function cellItems(column: PluginIndexColumn, row: Row): string[] {
   const v = cellValue(column, row);

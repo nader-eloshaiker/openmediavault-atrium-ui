@@ -232,10 +232,14 @@ function applyFilter(
       return toBytes(value);
     case "binaryunit":
       return binaryUnit(value, a === undefined ? 2 : toNumber(a));
-    case "map":
-      return Array.isArray(value)
-        ? value.map((x) => step(x, textOfValue(a)))
+    case "map": {
+      // OMV's `map` applies the filter its first argument names to each item, with the rest of
+      // the arguments: `map("join", ":")`. The tool lets only a known filter through.
+      const filter = textOfValue(a);
+      return Array.isArray(value) && filter !== "map"
+        ? value.map((x) => applyFilter(filter, x, args.slice(1), words))
         : [];
+    }
     case "first":
       return Array.isArray(value) ? value[0] : textOfValue(value).charAt(0);
     case "last":
@@ -262,9 +266,37 @@ function applyFilter(
       return isObject(value) ? Object.keys(value) : [];
     case "values":
       return isObject(value) ? Object.values(value) : [];
+    case "entries":
+      return isObject(value) ? Object.entries(value) : [];
     default:
       return undefined;
   }
+}
+
+const pad = (n: number, width: number) => String(n).padStart(width, "0");
+
+/**
+ * The time now as OMV's `moment(format)` writes it, for a starting value: YYYY, MM or M, DD or D, HH
+ * or H, mm or m, ss or s, and the separators the index allows. `at` is for the tests.
+ */
+export function nowText(format: string, at: Date = new Date()): string {
+  const parts: Record<string, string> = {
+    YYYY: String(at.getFullYear()),
+    MM: pad(at.getMonth() + 1, 2),
+    M: String(at.getMonth() + 1),
+    DD: pad(at.getDate(), 2),
+    D: String(at.getDate()),
+    HH: pad(at.getHours(), 2),
+    H: String(at.getHours()),
+    mm: pad(at.getMinutes(), 2),
+    m: String(at.getMinutes()),
+    ss: pad(at.getSeconds(), 2),
+    s: String(at.getSeconds()),
+  };
+  return format.replace(
+    /YYYY|MM?|DD?|HH?|mm?|ss?/g,
+    (token) => parts[token] ?? token,
+  );
 }
 
 /** One expression's value. Unknown parts give undefined, never an error. */
@@ -275,6 +307,9 @@ export function evaluate(
 ): unknown {
   if ("lit" in expr) {
     return expr.lit;
+  }
+  if ("now" in expr) {
+    return nowText(expr.now);
   }
   if ("path" in expr) {
     const [first, ...rest] = expr.path;
@@ -358,7 +393,13 @@ export function evaluate(
   }
 }
 
-/** Walk the nodes into text. `{% set %}` names are seen by the nodes after them. */
+/** The most items a template's loop walks: a row's list is short; a longer one is cut here. */
+export const LOOP_LIMIT = 500;
+
+/**
+ * Walk the nodes into text. `{% set %}` names are seen by the nodes after them. A loop walks a
+ * list only, in its own copy of the scope for each item, so nothing set inside leaks out.
+ */
 function renderNodes(
   nodes: readonly PluginIndexNode[],
   scope: Record<string, unknown>,
@@ -384,6 +425,26 @@ function renderNodes(
         scope,
         words,
       );
+    } else if ("for" in node) {
+      const list = evaluate(node.in, scope, words);
+      const items = Array.isArray(list) ? list.slice(0, LOOP_LIMIT) : [];
+      items.forEach((item: unknown, i) => {
+        out += renderNodes(
+          node.nodes,
+          {
+            ...scope,
+            [node.for]: item,
+            loop: {
+              index: i + 1,
+              index0: i,
+              first: i === 0,
+              last: i === items.length - 1,
+              length: items.length,
+            },
+          },
+          words,
+        );
+      });
     }
   }
   return out;

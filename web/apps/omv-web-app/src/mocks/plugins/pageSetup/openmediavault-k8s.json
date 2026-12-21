@@ -1,0 +1,1448 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Crictl.images",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["digest", "id", "image", "size", "tag"],
+      "usedBy": ["resources-images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Crictl.rmi",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its PHP runs a container tool's remove",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["digest", "id", "image", "size", "tag"],
+      "usedBy": ["resources-images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "K3s.createSnapshot",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "metadata.creationTimestamp",
+        "spec.snapshotName",
+        "status.compressed",
+        "status.readyToUse",
+        "status.size"
+      ],
+      "usedBy": ["snapshots"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "K3s.deleteSnapshot",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP runs unlink",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": "name",
+      "typeFields": [
+        "metadata.creationTimestamp",
+        "name",
+        "spec.snapshotName",
+        "status.compressed",
+        "status.readyToUse",
+        "status.size"
+      ],
+      "usedBy": ["snapshots"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "K3s.getSnapshotList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "metadata.creationTimestamp",
+        "spec.snapshotName",
+        "status.compressed",
+        "status.readyToUse",
+        "status.size"
+      ],
+      "usedBy": ["snapshots"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "K3s.restoreSnapshot",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its name says \"restore\"",
+        "its PHP runs rmdir",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": "name",
+      "typeFields": [
+        "metadata.creationTimestamp",
+        "name",
+        "spec.snapshotName",
+        "status.compressed",
+        "status.readyToUse",
+        "status.size"
+      ],
+      "usedBy": ["snapshots"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.delete",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "data",
+        "metadata.creationTimestamp",
+        "metadata.labels",
+        "metadata.name",
+        "metadata.namespace",
+        "spec.accessModes",
+        "spec.capacity.storage",
+        "spec.chart",
+        "spec.clusterIP",
+        "spec.externalIPs",
+        "spec.ingressClassName",
+        "spec.persistentVolumeReclaimPolicy",
+        "spec.ports",
+        "spec.repo",
+        "spec.storageClassName",
+        "spec.targetNamespace",
+        "spec.type",
+        "spec.version",
+        "spec.volumeName",
+        "status.availableReplicas",
+        "status.capacity.storage",
+        "status.hostIP",
+        "status.jobName",
+        "status.phase",
+        "status.podIP",
+        "status.readyReplicas",
+        "status.startTime",
+        "status.updatedReplicas",
+        "type"
+      ],
+      "usedBy": [
+        "resources-certificate",
+        "resources-configmap",
+        "resources-deployment",
+        "resources-helmchart",
+        "resources-ingress",
+        "resources-ingressroute",
+        "resources-namespace",
+        "resources-persistentvolume",
+        "resources-persistentvolumeclaim",
+        "resources-pod",
+        "resources-secret",
+        "resources-service",
+        "resources-statefulset"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.describe",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": [
+        "resources-certificate-describe",
+        "resources-configmap-describe",
+        "resources-deployment-describe",
+        "resources-helmchart-describe",
+        "resources-ingress-describe",
+        "resources-ingressroute-describe",
+        "resources-namespace-describe",
+        "resources-persistentvolume-describe",
+        "resources-persistentvolumeclaim-describe",
+        "resources-pod-describe",
+        "resources-secret-describe",
+        "resources-service-describe",
+        "resources-statefulset-describe"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.get",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": [
+        "resources-certificate-get",
+        "resources-configmap-get",
+        "resources-deployment-get",
+        "resources-helmchart-get",
+        "resources-ingress-get",
+        "resources-ingressroute-get",
+        "resources-namespace-get",
+        "resources-persistentvolume-get",
+        "resources-persistentvolumeclaim-get",
+        "resources-pod-get",
+        "resources-secret-get",
+        "resources-service-get",
+        "resources-statefulset-get"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.getEvents",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "count",
+        "firstUnixTimestamp",
+        "involvedObjectKN",
+        "lastUnixTimestamp",
+        "message",
+        "metadata.namespace",
+        "source.component",
+        "type"
+      ],
+      "usedBy": ["events"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.getList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "data",
+        "metadata.creationTimestamp",
+        "metadata.labels",
+        "metadata.name",
+        "metadata.namespace",
+        "spec.accessModes",
+        "spec.capacity.storage",
+        "spec.chart",
+        "spec.clusterIP",
+        "spec.externalIPs",
+        "spec.ingressClassName",
+        "spec.persistentVolumeReclaimPolicy",
+        "spec.ports",
+        "spec.repo",
+        "spec.storageClassName",
+        "spec.targetNamespace",
+        "spec.type",
+        "spec.version",
+        "spec.volumeName",
+        "status.availableReplicas",
+        "status.capacity.storage",
+        "status.hostIP",
+        "status.jobName",
+        "status.phase",
+        "status.podIP",
+        "status.readyReplicas",
+        "status.startTime",
+        "status.updatedReplicas",
+        "type"
+      ],
+      "usedBy": [
+        "resources-certificate",
+        "resources-configmap",
+        "resources-deployment",
+        "resources-helmchart",
+        "resources-ingress",
+        "resources-ingressroute",
+        "resources-namespace",
+        "resources-persistentvolume",
+        "resources-persistentvolumeclaim",
+        "resources-pod",
+        "resources-secret",
+        "resources-service",
+        "resources-statefulset"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Kubectl.logs",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["resources-pod-logs"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    {
+      "name": "Every page can be drawn",
+      "notes": [
+        "the page apply stays in the classic interface: it uses the setting onlyIf in a form request, which Atrium UI does not know",
+        "the page recipes stays in the classic interface: it links to the page apply, which does not open here",
+        "the page recipes-readme stays in the classic interface: it shows markdown, which Atrium UI draws only as plain text",
+        "the page settings stays in the classic interface: it uses the field type datatable, which Atrium UI does not draw"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-k8s",
+  "pageSetup": {
+    "calls": {
+      "Crictl.images": { "destructive": { "kind": "none" }, "readonly": false },
+      "Crictl.rmi": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "K3s.createSnapshot": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "K3s.deleteSnapshot": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered.",
+          "typeField": "name"
+        },
+        "readonly": false
+      },
+      "K3s.getSnapshotList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "K3s.restoreSnapshot": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered.",
+          "typeField": "name"
+        },
+        "readonly": false
+      },
+      "Kubectl.delete": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Kubectl.describe": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Kubectl.get": { "destructive": { "kind": "none" }, "readonly": true },
+      "Kubectl.getEvents": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Kubectl.getList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Kubectl.logs": { "destructive": { "kind": "none" }, "readonly": false }
+    },
+    "format": 1,
+    "package": "openmediavault-k8s",
+    "pages": {
+      "omv-services-k8s-apply-tabs-page": { "opensHere": false },
+      "omv-services-k8s-describe-text-page": { "opensHere": true },
+      "omv-services-k8s-events-datatable-page": {
+        "columns": {
+          "count": { "name": "Count" },
+          "firstUnixTimestamp": { "name": "First seen" },
+          "involvedObjectKN": { "name": "Object" },
+          "lastUnixTimestamp": { "name": "Last seen" },
+          "message": { "name": "Message" },
+          "metadata.namespace": { "name": "Namespace" },
+          "source.component": { "name": "Source" },
+          "type": { "name": "Type" }
+        },
+        "opensHere": true,
+        "title": "Events"
+      },
+      "omv-services-k8s-get-code-editor-page": { "opensHere": true },
+      "omv-services-k8s-logs-text-page": { "opensHere": true },
+      "omv-services-k8s-navigation-page": {
+        "opensHere": true,
+        "title": "Kubernetes"
+      },
+      "omv-services-k8s-recipes-datatable-page": { "opensHere": false },
+      "omv-services-k8s-recipes-readme-text-page": { "opensHere": false },
+      "omv-services-k8s-resources-certificate-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" }
+        },
+        "opensHere": true,
+        "title": "Certificates"
+      },
+      "omv-services-k8s-resources-configmap-datatable-page": {
+        "columns": {
+          "data": { "name": "Data" },
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" }
+        },
+        "opensHere": true,
+        "title": "Config Maps"
+      },
+      "omv-services-k8s-resources-deployment-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.labels": { "name": "Labels" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "status.availableReplicas": { "name": "Available" },
+          "status.readyReplicas": { "name": "Ready" },
+          "status.updatedReplicas": { "name": "Up-to-date" }
+        },
+        "opensHere": true,
+        "title": "Deployments"
+      },
+      "omv-services-k8s-resources-helmchart-datatable-page": {
+        "columns": {
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "spec.chart": { "name": "Chart" },
+          "spec.repo": { "name": "Repository" },
+          "spec.targetNamespace": { "name": "Target Namespace" },
+          "spec.version": { "name": "Version" },
+          "status.jobName": { "name": "Job" }
+        },
+        "opensHere": true,
+        "title": "Helm Charts"
+      },
+      "omv-services-k8s-resources-images-datatable-page": {
+        "columns": {
+          "digest": { "name": "Digest" },
+          "id": { "name": "ID" },
+          "image": { "name": "Image" },
+          "size": { "name": "Size" },
+          "tag": { "name": "Tag" }
+        },
+        "opensHere": true,
+        "title": "Images"
+      },
+      "omv-services-k8s-resources-ingress-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "spec.externalIPs": { "name": "External IP" },
+          "spec.ingressClassName": { "name": "Class" }
+        },
+        "opensHere": true,
+        "title": "Ingresses"
+      },
+      "omv-services-k8s-resources-ingressroute-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" }
+        },
+        "opensHere": true,
+        "title": "Ingress Routes"
+      },
+      "omv-services-k8s-resources-namespace-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "status.phase": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Namespaces"
+      },
+      "omv-services-k8s-resources-persistentvolume-datatable-page": {
+        "columns": {
+          "metadata.name": { "name": "Name" },
+          "spec.accessModes": { "name": "Access Modes" },
+          "spec.capacity.storage": { "name": "Capacity" },
+          "spec.persistentVolumeReclaimPolicy": { "name": "Reclaim policy" },
+          "status.phase": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Persistent Volumes"
+      },
+      "omv-services-k8s-resources-persistentvolumeclaim-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "spec.accessModes": { "name": "Access Modes" },
+          "spec.storageClassName": { "name": "Storage Class" },
+          "spec.volumeName": { "name": "Volume" },
+          "status.capacity.storage": { "name": "Capacity" },
+          "status.phase": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Persistent Volume Claims"
+      },
+      "omv-services-k8s-resources-pod-datatable-page": {
+        "columns": {
+          "metadata.labels": { "name": "Labels" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "status.hostIP": { "name": "NodePort IP" },
+          "status.phase": { "name": "Status" },
+          "status.podIP": { "name": "Cluster IP" },
+          "status.startTime": { "name": "Created" }
+        },
+        "opensHere": true,
+        "title": "Pods"
+      },
+      "omv-services-k8s-resources-secret-datatable-page": {
+        "columns": {
+          "data": { "name": "Data" },
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "type": { "name": "Type" }
+        },
+        "opensHere": true,
+        "title": "Secrets"
+      },
+      "omv-services-k8s-resources-service-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "spec.clusterIP": { "name": "Cluster IP" },
+          "spec.externalIPs": { "name": "External IP" },
+          "spec.ports": { "name": "Ports" },
+          "spec.type": { "name": "Type" }
+        },
+        "opensHere": true,
+        "title": "Services"
+      },
+      "omv-services-k8s-resources-statefulset-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "metadata.labels": { "name": "Labels" },
+          "metadata.name": { "name": "Name" },
+          "metadata.namespace": { "name": "Namespace" },
+          "status.availableReplicas": { "name": "Available" },
+          "status.readyReplicas": { "name": "Ready" },
+          "status.updatedReplicas": { "name": "Up-to-date" }
+        },
+        "opensHere": true,
+        "title": "Stateful Sets"
+      },
+      "omv-services-k8s-settings-form-page": { "opensHere": false },
+      "omv-services-k8s-snapshots-datatable-page": {
+        "columns": {
+          "metadata.creationTimestamp": { "name": "Created" },
+          "spec.snapshotName": { "name": "Name" },
+          "status.compressed": { "name": "Compressed" },
+          "status.readyToUse": { "name": "Ready" },
+          "status.size": { "name": "Size" }
+        },
+        "opensHere": true,
+        "title": "Snapshots"
+      }
+    },
+    "pluginVersion": "8.2.9-1"
+  },
+  "pages": [
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-k8s-apply-tabs-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "tabs",
+      "opensHere": false,
+      "slugs": ["apply"],
+      "title": "Manifest",
+      "why": [
+        "it uses the setting onlyIf in a form request, which Atrium UI does not know"
+      ]
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Count", "prop": "count" },
+        {
+          "from": { "name": "reading" },
+          "name": "First seen",
+          "prop": "firstUnixTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Object",
+          "prop": "involvedObjectKN"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Last seen",
+          "prop": "lastUnixTimestamp"
+        },
+        { "from": { "name": "reading" }, "name": "Message", "prop": "message" },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Source",
+          "prop": "source.component"
+        },
+        { "from": { "name": "reading" }, "name": "Type", "prop": "type" }
+      ],
+      "component": "omv-services-k8s-events-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["events"],
+      "title": "Events",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-k8s-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home", "resources"],
+      "title": "Kubernetes",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-k8s-recipes-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["recipes"],
+      "title": "Recipes",
+      "why": ["it links to the page apply, which does not open here"]
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-k8s-recipes-readme-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "text",
+      "opensHere": false,
+      "slugs": ["recipes-readme"],
+      "title": "README",
+      "why": ["it shows markdown, which Atrium UI draws only as plain text"]
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        }
+      ],
+      "component": "omv-services-k8s-resources-certificate-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-certificate"],
+      "title": "Certificates",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-k8s-describe-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": [
+        "resources-certificate-describe",
+        "resources-configmap-describe",
+        "resources-deployment-describe",
+        "resources-helmchart-describe",
+        "resources-ingress-describe",
+        "resources-ingressroute-describe",
+        "resources-namespace-describe",
+        "resources-persistentvolume-describe",
+        "resources-persistentvolumeclaim-describe",
+        "resources-pod-describe",
+        "resources-secret-describe",
+        "resources-service-describe",
+        "resources-statefulset-describe"
+      ],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-k8s-get-code-editor-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": [
+        "resources-certificate-get",
+        "resources-configmap-get",
+        "resources-deployment-get",
+        "resources-helmchart-get",
+        "resources-ingress-get",
+        "resources-ingressroute-get",
+        "resources-namespace-get",
+        "resources-persistentvolume-get",
+        "resources-persistentvolumeclaim-get",
+        "resources-pod-get",
+        "resources-secret-get",
+        "resources-service-get",
+        "resources-statefulset-get"
+      ],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Data", "prop": "data" },
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        }
+      ],
+      "component": "omv-services-k8s-resources-configmap-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-configmap"],
+      "title": "Config Maps",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Labels",
+          "prop": "metadata.labels"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Available",
+          "prop": "status.availableReplicas"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Ready",
+          "prop": "status.readyReplicas"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Up-to-date",
+          "prop": "status.updatedReplicas"
+        }
+      ],
+      "component": "omv-services-k8s-resources-deployment-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-deployment"],
+      "title": "Deployments",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Chart",
+          "prop": "spec.chart"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Repository",
+          "prop": "spec.repo"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Target Namespace",
+          "prop": "spec.targetNamespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Version",
+          "prop": "spec.version"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Job",
+          "prop": "status.jobName"
+        }
+      ],
+      "component": "omv-services-k8s-resources-helmchart-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-helmchart"],
+      "title": "Helm Charts",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Digest", "prop": "digest" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        { "from": { "name": "reading" }, "name": "Image", "prop": "image" },
+        { "from": { "name": "reading" }, "name": "Size", "prop": "size" },
+        { "from": { "name": "reading" }, "name": "Tag", "prop": "tag" }
+      ],
+      "component": "omv-services-k8s-resources-images-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-images"],
+      "title": "Images",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "External IP",
+          "prop": "spec.externalIPs"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Class",
+          "prop": "spec.ingressClassName"
+        }
+      ],
+      "component": "omv-services-k8s-resources-ingress-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-ingress"],
+      "title": "Ingresses",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        }
+      ],
+      "component": "omv-services-k8s-resources-ingressroute-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-ingressroute"],
+      "title": "Ingress Routes",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Status",
+          "prop": "status.phase"
+        }
+      ],
+      "component": "omv-services-k8s-resources-namespace-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-namespace"],
+      "title": "Namespaces",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Access Modes",
+          "prop": "spec.accessModes"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Capacity",
+          "prop": "spec.capacity.storage"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Reclaim policy",
+          "prop": "spec.persistentVolumeReclaimPolicy"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Status",
+          "prop": "status.phase"
+        }
+      ],
+      "component": "omv-services-k8s-resources-persistentvolume-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-persistentvolume"],
+      "title": "Persistent Volumes",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Access Modes",
+          "prop": "spec.accessModes"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Storage Class",
+          "prop": "spec.storageClassName"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Volume",
+          "prop": "spec.volumeName"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Capacity",
+          "prop": "status.capacity.storage"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Status",
+          "prop": "status.phase"
+        }
+      ],
+      "component": "omv-services-k8s-resources-persistentvolumeclaim-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-persistentvolumeclaim"],
+      "title": "Persistent Volume Claims",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Labels",
+          "prop": "metadata.labels"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "NodePort IP",
+          "prop": "status.hostIP"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Status",
+          "prop": "status.phase"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Cluster IP",
+          "prop": "status.podIP"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "status.startTime"
+        }
+      ],
+      "component": "omv-services-k8s-resources-pod-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-pod"],
+      "title": "Pods",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-k8s-logs-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["resources-pod-logs"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Data", "prop": "data" },
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        { "from": { "name": "reading" }, "name": "Type", "prop": "type" }
+      ],
+      "component": "omv-services-k8s-resources-secret-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-secret"],
+      "title": "Secrets",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Cluster IP",
+          "prop": "spec.clusterIP"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "External IP",
+          "prop": "spec.externalIPs"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Ports",
+          "prop": "spec.ports"
+        },
+        { "from": { "name": "reading" }, "name": "Type", "prop": "spec.type" }
+      ],
+      "component": "omv-services-k8s-resources-service-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-service"],
+      "title": "Services",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Labels",
+          "prop": "metadata.labels"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "metadata.name"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Namespace",
+          "prop": "metadata.namespace"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Available",
+          "prop": "status.availableReplicas"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Ready",
+          "prop": "status.readyReplicas"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Up-to-date",
+          "prop": "status.updatedReplicas"
+        }
+      ],
+      "component": "omv-services-k8s-resources-statefulset-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["resources-statefulset"],
+      "title": "Stateful Sets",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-k8s-settings-form-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "form",
+      "opensHere": false,
+      "slugs": ["settings"],
+      "title": "Settings",
+      "why": ["it uses the field type datatable, which Atrium UI does not draw"]
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "metadata.creationTimestamp"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Name",
+          "prop": "spec.snapshotName"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Compressed",
+          "prop": "status.compressed"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Ready",
+          "prop": "status.readyToUse"
+        },
+        { "from": { "name": "reading" }, "name": "Size", "prop": "status.size" }
+      ],
+      "component": "omv-services-k8s-snapshots-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["snapshots"],
+      "title": "Snapshots",
+      "why": []
+    }
+  ],
+  "plugin": "k8s",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.2.9-1"
+}

@@ -1,0 +1,23 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-elsewhere-datatable-page
+  type: datatablePage
+  config:
+    store:
+      proxy:
+        service: Delta
+        get:
+          method: getList
+          params:
+            kind: others
+    columns:
+      - name: _("Name")
+        prop: name
+    actions:
+      - type: iconButton
+        icon: "mdi:magnify"
+        tooltip: _("Everything")
+        execute:
+          type: url
+          url: "/services/delta/whole?a=b"

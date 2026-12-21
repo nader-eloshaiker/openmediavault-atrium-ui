@@ -46,7 +46,9 @@
   },
   "openmediavault-clamav": {
     "destructive": {
-      "ClamAV.deleteOnAccessPath": "access"
+      "ClamAV.deleteJob": "access",
+      "ClamAV.deleteOnAccessPath": "access",
+      "ClamAV.executeJob": "data"
     },
     "opens": [
       "diagnostics-services-clamav",
@@ -54,6 +56,9 @@
       "onaccess-scans",
       "onaccess-scans-create",
       "onaccess-scans-edit",
+      "scans",
+      "scans-create",
+      "scans-edit",
       "settings"
     ],
     "published": true
@@ -103,13 +108,54 @@
     "destructive": {
       "Crictl.rmi": "data",
       "K3s.deleteSnapshot": "data",
-      "K3s.restoreSnapshot": "data"
+      "K3s.restoreSnapshot": "data",
+      "Kubectl.delete": "data"
     },
     "opens": [
       "events",
       "home",
       "resources",
+      "resources-certificate",
+      "resources-certificate-describe",
+      "resources-certificate-get",
+      "resources-configmap",
+      "resources-configmap-describe",
+      "resources-configmap-get",
+      "resources-deployment",
+      "resources-deployment-describe",
+      "resources-deployment-get",
+      "resources-helmchart",
+      "resources-helmchart-describe",
+      "resources-helmchart-get",
       "resources-images",
+      "resources-ingress",
+      "resources-ingress-describe",
+      "resources-ingress-get",
+      "resources-ingressroute",
+      "resources-ingressroute-describe",
+      "resources-ingressroute-get",
+      "resources-namespace",
+      "resources-namespace-describe",
+      "resources-namespace-get",
+      "resources-persistentvolume",
+      "resources-persistentvolume-describe",
+      "resources-persistentvolume-get",
+      "resources-persistentvolumeclaim",
+      "resources-persistentvolumeclaim-describe",
+      "resources-persistentvolumeclaim-get",
+      "resources-pod",
+      "resources-pod-describe",
+      "resources-pod-get",
+      "resources-pod-logs",
+      "resources-secret",
+      "resources-secret-describe",
+      "resources-secret-get",
+      "resources-service",
+      "resources-service-describe",
+      "resources-service-get",
+      "resources-statefulset",
+      "resources-statefulset-describe",
+      "resources-statefulset-get",
       "snapshots"
     ],
     "published": true

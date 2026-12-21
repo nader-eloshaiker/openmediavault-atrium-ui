@@ -2,6 +2,22 @@
   "calls": [
     {
       "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.deleteJob",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "sharedfoldername"],
+      "usedBy": ["scans"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
       "key": "ClamAV.deleteOnAccessPath",
       "kind": "access",
       "lost": "Only its settings are removed.",
@@ -15,6 +31,45 @@
       "typeField": null,
       "typeFields": ["enable", "sharedfoldername"],
       "usedBy": ["onaccess-scans"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.executeJob",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": "sharedfoldername",
+      "typeFields": ["comment", "enable", "sharedfoldername"],
+      "usedBy": ["scans"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["scans-create", "scans-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getJobList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "sharedfoldername"],
+      "usedBy": ["scans"]
     },
     {
       "from": { "kind": "reading", "readonly": "reading" },
@@ -66,6 +121,18 @@
     },
     {
       "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.setJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["scans-create", "scans-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
       "key": "ClamAV.setOnAccessPath",
       "kind": "none",
       "lost": null,
@@ -99,15 +166,7 @@
       "passed": true
     },
     { "name": "Own calls only", "notes": [], "passed": true },
-    {
-      "name": "Every page can be drawn",
-      "notes": [
-        "the page scans stays in the classic interface: it links to the page scans-edit, which does not open here",
-        "the page scans-create stays in the classic interface: it uses a template Atrium UI does not read (function moment())",
-        "the page scans-edit stays in the classic interface: it uses a template Atrium UI does not read (function moment())"
-      ],
-      "passed": true
-    },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
     {
       "name": "Every destructive call has its kind",
       "notes": [],
@@ -125,12 +184,32 @@
   "package": "openmediavault-clamav",
   "pageSetup": {
     "calls": {
+      "ClamAV.deleteJob": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
       "ClamAV.deleteOnAccessPath": {
         "destructive": {
           "kind": "access",
           "lost": "Only its settings are removed."
         },
         "readonly": false
+      },
+      "ClamAV.executeJob": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered.",
+          "typeField": "sharedfoldername"
+        },
+        "readonly": false
+      },
+      "ClamAV.getJob": { "destructive": { "kind": "none" }, "readonly": true },
+      "ClamAV.getJobList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
       },
       "ClamAV.getOnAccessPath": {
         "destructive": { "kind": "none" },
@@ -148,6 +227,7 @@
         "destructive": { "kind": "none" },
         "readonly": true
       },
+      "ClamAV.setJob": { "destructive": { "kind": "none" }, "readonly": false },
       "ClamAV.setOnAccessPath": {
         "destructive": { "kind": "none" },
         "readonly": false
@@ -187,8 +267,49 @@
         "opensHere": true,
         "title": "Create"
       },
-      "omv-services-clamav-scan-datatable-page": { "opensHere": false },
-      "omv-services-clamav-scan-form-page": { "opensHere": false },
+      "omv-services-clamav-scan-datatable-page": {
+        "columns": {
+          "comment": { "name": "Tags" },
+          "enable": { "name": "Enabled" },
+          "sharedfoldername": { "name": "Shared folder" }
+        },
+        "opensHere": true,
+        "title": "Scheduled Scans"
+      },
+      "omv-services-clamav-scan-form-page": {
+        "fields": {
+          "comment": { "label": "Tags" },
+          "cronexprdesc": { "label": "Time of execution" },
+          "dayofmonth": { "label": "Day of month" },
+          "dayofweek": { "label": "Day of week" },
+          "enable": { "label": "Enabled" },
+          "everyndayofmonth": { "label": "Every N day of month" },
+          "everynhour": { "label": "Every N hour" },
+          "everynminute": { "label": "Every N minute" },
+          "hour": { "label": "Hour" },
+          "minute": { "label": "Minute" },
+          "month": { "label": "Month" },
+          "multiscan": {
+            "hint": "Scan the directory contents in parallel using available threads.",
+            "label": "Multiscan"
+          },
+          "sendemail": {
+            "hint": "An email message with the command output (if any produced) is sent to the administrator.",
+            "label": "Send email"
+          },
+          "sharedfolderref": {
+            "hint": "The location of the files to scan.",
+            "label": "Shared folder"
+          },
+          "verbose": { "hint": "Be verbose.", "label": "Verbose" },
+          "virusaction": {
+            "hint": "The option, how to handle infected files.",
+            "label": "Infected files"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
       "omv-services-clamav-settings-form-page": {
         "fields": {
           "alertbrokenmedia": {
@@ -353,30 +474,144 @@
       "why": []
     },
     {
-      "canOpen": false,
-      "columns": [],
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Scheduling", "prop": "" },
+        { "from": { "name": "reading" }, "name": "Tags", "prop": "comment" },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        {
+          "from": { "name": "reading" },
+          "name": "Shared folder",
+          "prop": "sharedfoldername"
+        }
+      ],
       "component": "omv-services-clamav-scan-datatable-page",
       "emptyText": null,
       "fields": [],
-      "from": { "opensHere": "reading", "title": "reading" },
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
       "kind": "table",
-      "opensHere": false,
+      "opensHere": true,
       "slugs": ["scans"],
       "title": "Scheduled Scans",
-      "why": ["it links to the page scans-edit, which does not open here"]
+      "why": []
     },
     {
-      "canOpen": false,
+      "canOpen": true,
       "columns": [],
       "component": "omv-services-clamav-scan-form-page",
       "emptyText": null,
-      "fields": [],
-      "from": { "opensHere": "reading", "title": "reading" },
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Tags",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Time of execution",
+          "name": "cronexprdesc"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of month",
+          "name": "dayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of week",
+          "name": "dayofweek"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N day of month",
+          "name": "everyndayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N hour",
+          "name": "everynhour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N minute",
+          "name": "everynminute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Hour",
+          "name": "hour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Minute",
+          "name": "minute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Month",
+          "name": "month"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Scan the directory contents in parallel using available threads.",
+          "label": "Multiscan",
+          "name": "multiscan"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "An email message with the command output (if any produced) is sent to the administrator.",
+          "label": "Send email",
+          "name": "sendemail"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The location of the files to scan.",
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Be verbose.",
+          "label": "Verbose",
+          "name": "verbose"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The option, how to handle infected files.",
+          "label": "Infected files",
+          "name": "virusaction"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
       "kind": "form",
-      "opensHere": false,
+      "opensHere": true,
       "slugs": ["scans-create", "scans-edit"],
       "title": "Create",
-      "why": ["it uses a template Atrium UI does not read (function moment())"]
+      "why": []
     },
     {
       "canOpen": true,

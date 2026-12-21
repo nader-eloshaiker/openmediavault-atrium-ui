@@ -1831,3 +1831,46 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
   confirmation.
 - **A text field's `suggestions` are offered as the reader types** (a list the browser shows), and
   a read-only text field reads as text, not as a box.
+
+## 2026-12-21 — Plugin pages coverage, slice 6 (implementer's decisions)
+
+- **Measured first.** At the pinned `OMV_REF` and `OMV_ZFS_REF`, 103 of 175 pages opened. The
+  reasons, with the count each blocked, are in `docs/design/plugin-contracts.md` section 3.3. After
+  this slice 146 open; 39 destructive calls (was 36: ClamAV's scan delete, `access`, its scan run
+  and Kubernetes' resource delete, `data`).
+- **A page may read named values of its address query (UI-4).** The route stays static and the
+  values are not targets: they are identifiers (letters, digits, `_ . : @ -`, at most 128, no `/`),
+  only the names the index lists for the page (at most four), and the address must hold exactly
+  those names, else the page is "not a page". A value is read only when every link to the page is
+  a link of the same plugin that gives it, and no menu entry opens the page. A value every link
+  gives as the same literal (Kubernetes' `type=deployment`) is fixed in the index and never read
+  from the address. A page that reads the whole query stays classic.
+- **`codeEditorPage` is a text page** with its language (JSON, Python, shell, XML, YAML or none):
+  read-only, drawn as text, never highlighted or run (UI-2). Any other language keeps it classic.
+- **`map` applies a named filter, as OMV's `map` does** (`map('join', ':')` on `entries`). Its
+  first argument must be a literal name of one of the fixed filters, not `map`, with that filter's
+  number of arguments. `entries` is added to the fixed filters.
+- **A `shapeShifter` column draws each value by the kind it names**; its `html` kind is drawn as
+  text, never as markup (UI-2).
+- **A request's `successCopyToClipboard` shows the text in a dialog first,** with a Copy button,
+  so the reader sees what goes to the clipboard before it goes; nothing is copied without a click.
+  Not in tasks or task dialogs.
+- **`{% for %}` loops** walk a list only, at most 500 items, each in its own scope; a loop over an
+  object's pairs, an `else` branch or a variable named `loop` keeps the page classic.
+- **`moment(format)` is the time now in the browser,** for a starting value, with a literal format
+  of date and time parts only. Any other function call stays classic.
+- **A `value` modifier with `deps` is applied at the start and on each change of its deps,** as
+  OMV's form does; before, it was applied only when a condition turned on, which left ClamAV's
+  schedule description empty.
+- **Kept classic for a rule, for the owner:** graphs (`rrdPage`, UI-10 and the 2026-11-24 entry),
+  links out of the plugin and `/externalRedirect` (UI-3, UI-7), another package's service
+  (`FileSystemMgmt`, `EnvVars`, `Apt`; UI-4 and check 3), an image from data and markdown (UI-2,
+  UI-3), `fileInput`, and Kubernetes' settings and apply (a `datatable` field with dialogs, a
+  download address, UI-10). Plain-text markdown was not built: it would change what the page says.
+- **A read-only guess from how pages use a call was tried and dropped.** Marking every call the
+  pages only read as read-only would have marked a call that sends an e-mail
+  (`TFAEmailOtp.sendOtpByContext`). The guess stays the method name.
+- **Kubernetes is the mock's example** of query pages, code pages, `entries`, loops and the new
+  action marks (from OMV's own repository at the pinned ref); ClamAV's scans show `moment()` and
+  the schedule description. QNAP and NVIDIA management are not pinned, so `shapeShifter` and the
+  copy dialog are shown by component tests and the tool's fixture only.

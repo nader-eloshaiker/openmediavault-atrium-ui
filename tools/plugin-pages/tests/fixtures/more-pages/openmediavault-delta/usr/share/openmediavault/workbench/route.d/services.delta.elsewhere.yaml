@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/elsewhere"
+  title: _("Elsewhere")
+  component: omv-services-delta-elsewhere-datatable-page

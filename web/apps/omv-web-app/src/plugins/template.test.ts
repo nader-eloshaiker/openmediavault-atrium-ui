@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   binaryUnit,
   evaluate,
+  nowText,
   readPath,
   renderTemplate,
   textOf,
@@ -36,6 +37,97 @@ describe("the template interpreter", () => {
     expect(textOf({ template: [out("name")] }, { name: "<b>x</b>" })).toBe(
       "<b>x</b>",
     );
+  });
+
+  it("gives an object's pairs and applies a named filter to each, as OMV does", () => {
+    // `{{ metadata.labels | entries | map("join", ":") }}`
+    const labels = {
+      filter: "map",
+      value: {
+        filter: "entries",
+        value: { path: ["metadata", "labels"] },
+        args: [],
+      },
+      args: [{ lit: "join" }, { lit: ":" }],
+    } as const;
+    expect(
+      evaluate(labels, { metadata: { labels: { app: "web", tier: "front" } } }),
+    ).toEqual(["app:web", "tier:front"]);
+    expect(evaluate(labels, { metadata: { labels: "x" } })).toEqual([]);
+    expect(
+      evaluate(
+        {
+          filter: "map",
+          value: { lit: null },
+          args: [{ lit: "upper" }],
+        },
+        {},
+      ),
+    ).toEqual([]);
+  });
+
+  it("walks a loop over a list of the row, with loop.last", () => {
+    // `{% for port in spec.ports %}{{ port.port }}{% if port.nodePort %}:{{ port.nodePort }}
+    // {% endif %}/{{ port.protocol }}{% if not loop.last %},{% endif %}{% endfor %}`
+    const nodes: PluginIndexNode[] = [
+      {
+        for: "port",
+        in: { path: ["spec", "ports"] },
+        nodes: [
+          out("port", "port"),
+          {
+            if: [
+              [
+                { path: ["port", "nodePort"] },
+                [{ text: ":" }, out("port", "nodePort")],
+              ],
+            ],
+            else: [],
+          },
+          { text: "/" },
+          out("port", "protocol"),
+          {
+            if: [
+              [{ op: "not", a: { path: ["loop", "last"] } }, [{ text: "," }]],
+            ],
+            else: [],
+          },
+        ],
+      },
+    ];
+    expect(
+      renderTemplate(nodes, {
+        spec: {
+          ports: [
+            { port: 80, protocol: "TCP" },
+            { port: 443, nodePort: 30443, protocol: "TCP" },
+          ],
+        },
+      }),
+    ).toBe("80/TCP,443:30443/TCP");
+    expect(renderTemplate(nodes, { spec: { ports: "80" } })).toBe("");
+    expect(renderTemplate(nodes, {})).toBe("");
+  });
+
+  it("writes the time now as OMV's moment() does, for a starting value", () => {
+    const at = new Date(2026, 11, 21, 9, 5, 7);
+    expect(nowText("H:m:ss", at)).toBe("9:5:07");
+    expect(nowText("YYYY-MM-DD HH:mm", at)).toBe("2026-12-21 09:05");
+    // `{{ moment('H:m:ss') | split(':') | get(1) }}`: the minute now.
+    const before = String(new Date().getMinutes());
+    const minute = evaluate(
+      {
+        filter: "get",
+        value: {
+          filter: "split",
+          value: { now: "H:m:ss" },
+          args: [{ lit: ":" }],
+        },
+        args: [{ lit: 1 }],
+      },
+      {},
+    );
+    expect([before, String(new Date().getMinutes())]).toContain(minute);
   });
 
   it("reads nothing a row does not own", () => {

@@ -113,9 +113,9 @@ export class RpcMock {
   /** Configuration changes are saved and not applied; a finished apply or undo clears them. */
   private dirty = false;
   /**
-   * The FTP, USB backup, ClamAV and Podman plugins' backend (src/mocks/pluginScenarios.ts), one per
-   * page, so every page has the mock's plugin index and its plugin pages; a plugin write leaves
-   * changes pending.
+   * The FTP, USB backup, ClamAV, Podman and Kubernetes plugins' backend
+   * (src/mocks/pluginScenarios.ts), one per page, so every page has the mock's plugin index and its
+   * plugin pages; a plugin write leaves changes pending.
    */
   private readonly plugins = newPluginMockState();
 

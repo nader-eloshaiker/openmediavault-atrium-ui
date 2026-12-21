@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/resources/view/:name"
+  title: "{{ 'View' | translate }} @ {{ _routeQueryParams.namespace }}/{{ _routeParams.name }}"
+  component: omv-services-delta-view-code-editor-page

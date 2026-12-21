@@ -87,6 +87,13 @@ kind for a call, pages that should stay in the classic interface, or better word
 3. Install it in your package as
    `/usr/share/openmediavault-atrium-ui/plugins.d/<package>.json`.
 
+What the tool reads, and what keeps a page in the classic interface, is in plugin contracts
+section 3; section 3.3 counts it over OMV's own plugins. A page that reads values of its address
+query (`_routeQueryParams.namespace`) opens when every link to it in your plugin gives them; a
+`codeEditorPage` opens as read-only text; `{% for %}` loops over a list, `moment()` as a starting
+value, `shapeShifter` columns and `successCopyToClipboard` (shown in a dialog before it is copied)
+are read as well.
+
 A table action's form dialog (`formDialog`) is part of its page: a page setup corrects its fields'
 words and its button's call as it corrects a page's. A form's button that opens a dialog keeps its
 page classic, because openmediavault opens dialogs only from a table's actions.
@@ -102,8 +109,9 @@ cd tools/plugin-pages
 python3 -m unittest discover -s tests -t .
 ```
 
-The unit tests use the small synthetic plugins in `tests/fixtures/tree`, and the form dialogs of
-`tests/fixtures/dialogs`. The golden test runs when
+The unit tests use the small synthetic plugins in `tests/fixtures/tree`, the form dialogs of
+`tests/fixtures/dialogs`, and the slice-6 kinds (query values, code pages, loops, copy text) of
+`tests/fixtures/more-pages`. The golden test runs when
 `OMV_SOURCE_DIR` names an openmediavault checkout at the pinned `OMV_REF` (and reads the ZFS plugin
 when `OMV_ZFS_SOURCE_DIR` names its checkout at `OMV_ZFS_REF`). It compares every plugin with
 `tests/golden-omv.json` and fails when a page that opened no longer does, or a destructive reading

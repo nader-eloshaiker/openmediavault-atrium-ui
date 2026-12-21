@@ -38,13 +38,17 @@ import { Link } from "@tanstack/react-router";
 import {
   ChartLine,
   ClipboardPaste,
+  Copy,
   Download,
   Ellipsis,
+  Eye,
   FileText,
+  Info,
   Pencil,
   Play,
   Plus,
   RotateCcw,
+  ScrollText,
   Search,
   Square,
   SquarePen,
@@ -70,6 +74,7 @@ import {
   isStateColumn,
   rowIdOf,
   rowNameOf,
+  shapeOf,
   shownColumns,
   sortRows,
   storeParams,
@@ -94,7 +99,13 @@ const ACTION_ICONS: Readonly<Record<string, LucideIcon>> = {
   edit: Pencil,
   pencil: Pencil,
   delete: Trash2,
+  "delete-outline": Trash2,
   download: Download,
+  show: Eye,
+  details: Info,
+  "information-outline": Info,
+  "text-box-edit": ScrollText,
+  "content-copy": Copy,
   search: Search,
   restart: RotateCcw,
   restore: RotateCcw,
@@ -405,6 +416,7 @@ export function PluginTable({
                             page: target.page,
                             item: target.item,
                           }}
+                          search={target.query}
                         />
                       }
                     >
@@ -508,6 +520,10 @@ function cellText(column: PluginIndexColumn, row: Row): string {
       column.cellConfig?.template ?? column.cellConfig?.text,
       row,
     ).trim();
+  }
+  if (column.cell === "shapeShifter") {
+    const shape = shapeOf(cellValue(column, row));
+    return (shape.text || textOfValue(shape.value)).trim();
   }
   return textOfValue(cellValue(column, row)).trim();
 }

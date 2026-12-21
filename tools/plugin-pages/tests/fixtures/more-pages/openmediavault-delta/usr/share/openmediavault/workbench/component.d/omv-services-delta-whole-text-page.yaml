@@ -1,0 +1,13 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-whole-text-page
+  type: textPage
+  config:
+    request:
+      service: Delta
+      get:
+        method: describe
+        params:
+          kind: "{{ _routeQueryParams | keys | first }}"
+          name: whole

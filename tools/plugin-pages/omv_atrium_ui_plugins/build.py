@@ -326,6 +326,10 @@ def entry(res):
             "from": dict(p.from_),
         }
         if p.opens:
+            if p.query:
+                e["query"] = list(p.query)
+            if p.fixed:
+                e["fixed"] = dict(p.fixed)
             e["config"] = p.config
         else:
             e["why"] = list(p.problems)

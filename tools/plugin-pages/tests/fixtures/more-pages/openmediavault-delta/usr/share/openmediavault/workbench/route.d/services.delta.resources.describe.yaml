@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/resources/describe/:name"
+  title: "{{ 'Describe' | translate }} @ {{ _routeQueryParams.namespace }}/{{ _routeParams.name }}"
+  component: omv-services-delta-describe-text-page

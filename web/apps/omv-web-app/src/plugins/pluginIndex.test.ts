@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import type {
+  PluginIndexPage,
+  PluginIndexPlugin,
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { PLUGIN_INDEX as index } from "../mocks/pluginScenarios.ts";
 import { confirmationOf } from "./confirmModel.ts";
@@ -9,8 +13,12 @@ import {
   findPage,
   findPlugin,
   itemFits,
+  linkTarget,
+  placeOf,
   pluginGroupOf,
   pluginNav,
+  queryFits,
+  readPageQuery,
   topEntries,
 } from "./pluginIndex.ts";
 import { rowNameOf, sortRows, storeParams } from "./tableModel.ts";
@@ -22,7 +30,7 @@ describe("the plugin routes", () => {
   it("select only pages of the index that open here", () => {
     expect(findPage(ftp, "shares")?.kind).toBe("table");
     expect(findPage(ftp, "nope")).toBeUndefined();
-    expect(findPage(findPlugin(index, "clamav"), "scans")).toBeUndefined();
+    expect(findPage(findPlugin(index, "k8s"), "settings")).toBeUndefined();
     expect(findPlugin(index, "unknown")).toBeUndefined();
   });
 
@@ -49,6 +57,94 @@ describe("the plugin routes", () => {
     expect(classicHref("https://elsewhere.example")).toBeNull();
     expect(classicHref("/a?b=1")).toBeNull();
     expect(classicHref(null)).toBeNull();
+  });
+});
+
+describe("the values of a page's address query", () => {
+  // A page that shows one object of a namespace: the address carries the namespace, and the page
+  // holds the kind, which every link to it gives as the same literal.
+  const describePage: PluginIndexPage = {
+    slug: "resources-describe",
+    component: "omv-services-delta-describe-text-page",
+    classicUrl: null,
+    title: "Describe",
+    kind: "text",
+    param: "name",
+    query: ["namespace"],
+    fixed: { kind: "thing" },
+    opensHere: true,
+    roles: ["admin"],
+    from: {},
+    config: { get: { call: "Delta.describe", params: {} } },
+  };
+  const delta: PluginIndexPlugin = {
+    ...(ftp as PluginIndexPlugin),
+    id: "delta",
+    pages: [describePage],
+    menu: [],
+  };
+  const path = (...p: (string | number)[]) => ({
+    template: [{ out: { path: p } }],
+  });
+
+  it("keeps only names with a name or a number as their value", () => {
+    expect(
+      readPageQuery({
+        namespace: "default",
+        n: 1,
+        "bad name": "x",
+        obj: { a: 1 },
+        list: ["a"],
+      }),
+    ).toEqual({ namespace: "default", n: "1" });
+  });
+
+  it("fits a page only with exactly the values the index names, each a name", () => {
+    expect(queryFits(describePage, { namespace: "default" })).toBe(true);
+    expect(queryFits(describePage, {})).toBe(false);
+    expect(queryFits(describePage, { namespace: "../x" })).toBe(false);
+    expect(queryFits(describePage, { namespace: "a/b" })).toBe(false);
+    expect(
+      queryFits(describePage, { namespace: "default", kind: "secret" }),
+    ).toBe(false);
+    const list = findPage(ftp, "shares");
+    expect(list && queryFits(list, {})).toBe(true);
+    expect(list && queryFits(list, { a: "b" })).toBe(false);
+  });
+
+  it("gives the templates the address's values, and the page's own that no address changes", () => {
+    const place = placeOf(delta, describePage, "web", { namespace: "default" });
+    expect(place.scope._routeQueryParams).toEqual({
+      namespace: "default",
+      kind: "thing",
+    });
+    expect(place.scope._routeParams).toEqual({ name: "web" });
+  });
+
+  it("follows a link with the row's values, and nowhere when one does not fit", () => {
+    const link = {
+      page: "resources-describe",
+      item: path("_selected", 0, "name"),
+      query: { namespace: path("_selected", 0, "namespace") },
+    };
+    expect(
+      linkTarget(delta, link, {
+        _selected: [{ name: "web", namespace: "default" }],
+      }),
+    ).toEqual({
+      kind: "page",
+      page: "resources-describe",
+      item: "web",
+      query: { namespace: "default" },
+    });
+    expect(
+      linkTarget(delta, link, { _selected: [{ name: "web", namespace: "" }] }),
+    ).toBeNull();
+    expect(
+      linkTarget(delta, link, {
+        _selected: [{ name: "web", namespace: "a/b" }],
+      }),
+    ).toBeNull();
   });
 });
 
