@@ -157,6 +157,43 @@ describe("the plugin form model", () => {
     expect(afterEdit(fields, mirror, "mode", "copy").delete).toBe(true);
   });
 
+  it("fills a value that follows other fields at the start and on each change of them", () => {
+    // ClamAV's scan form: the schedule in words, from the minute and the hour.
+    const fields: PluginIndexField[] = [
+      { label: "Minute", name: "minute", type: "textInput", value: "30" },
+      { label: "Hour", name: "hour", type: "textInput", value: "2" },
+      { label: "Tags", name: "comment", type: "textInput", value: "" },
+      {
+        label: "Time of execution",
+        name: "cronexprdesc",
+        type: "textInput",
+        disabled: true,
+        submitValue: false,
+        value: "",
+        modifiers: [
+          {
+            type: "value",
+            deps: ["minute", "hour"],
+            typeConfig: {
+              template: [
+                { out: { path: ["minute"] } },
+                { text: " " },
+                { out: { path: ["hour"] } },
+              ],
+            },
+          },
+        ],
+      },
+    ];
+    const start = initialValues(fields, undefined);
+    expect(start.cronexprdesc).toBe("30 2");
+    const later = afterEdit(fields, start, "hour", "4");
+    expect(later.cronexprdesc).toBe("30 4");
+    // A field it does not follow leaves it alone.
+    const edited = { ...later, cronexprdesc: "kept" };
+    expect(afterEdit(fields, edited, "comment", "x").cronexprdesc).toBe("kept");
+  });
+
   it("sends every field, numbers as numbers, and leaves out what asks not to be sent", () => {
     const fields: PluginIndexField[] = [
       { name: "port", type: "numberInput" },

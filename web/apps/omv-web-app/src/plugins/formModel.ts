@@ -96,6 +96,34 @@ export function initialValues(
     }
     out[f.name] = v;
   }
+  return withDepsValues(fields, null, out);
+}
+
+/**
+ * The `value` modifiers that follow other fields (`deps`, no condition), as the classic form
+ * applies them: once at the start, and again whenever one of the fields they follow changes. A
+ * schedule's description is such a field.
+ */
+function withDepsValues(
+  fields: readonly PluginIndexField[],
+  before: FormValues | null,
+  after: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = after;
+  for (const f of valueFields(fields)) {
+    for (const m of f.modifiers ?? []) {
+      if (m.type !== "value" || m.constraint !== undefined) {
+        continue;
+      }
+      const deps = (m.deps ?? []).filter((d) => d !== f.name);
+      if (
+        before === null ||
+        deps.some((d) => !Object.is(before[d], after[d]))
+      ) {
+        out[f.name] = valueOf(m.typeConfig, out);
+      }
+    }
+  }
   return out;
 }
 
@@ -176,6 +204,9 @@ export function withValueModifiers(
       ) {
         continue;
       }
+      if (m.type === "value" && m.constraint === undefined) {
+        continue; // follows its deps, below
+      }
       const now =
         m.constraint === undefined ? true : holds(m.constraint, after);
       const was =
@@ -196,7 +227,7 @@ export function withValueModifiers(
       }
     }
   }
-  return out;
+  return before === null ? out : withDepsValues(fields, before, out);
 }
 
 /** Why a field's value is refused. The page puts each into words. */
