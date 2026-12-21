@@ -392,6 +392,20 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
     expr: {
       anyOf: [
         {
+          description:
+            "The time now in the browser (OMV's moment(format)), as a starting value: only the date and time parts of the format.",
+          type: "object",
+          additionalProperties: false,
+          required: ["now"],
+          properties: {
+            now: {
+              type: "string",
+              maxLength: 40,
+              pattern: "^(?:YYYY|MM?|DD?|HH?|mm?|ss?|[-:/ .T])+$",
+            },
+          },
+        },
+        {
           type: "object",
           additionalProperties: false,
           required: ["lit"],

@@ -55,6 +55,14 @@ class TemplateTest(unittest.TestCase):
         self.assertEqual(nodes[0]["nodes"][0], {"out": {"path": ["p", "port"]}})
         self.assertIn(("ports",), template.paths(nodes))
 
+    def test_the_time_now_is_a_value_with_a_fixed_format(self):
+        nodes = template.compile_template("{{ moment('H:m:ss') | split(':') | get(1) }}")
+        self.assertEqual(nodes[0]["out"]["value"]["value"], {"now": "H:m:ss"})
+        self.assertEqual(template.compile_template("{{ moment() }}"), [{"out": {"now": "HH:mm:ss"}}])
+        for src in ("{{ moment('dddd') }}", "{{ moment(fmt) }}", "{{ moment('H', 'x') }}"):
+            with self.assertRaises(template.Unsupported, msg=src):
+                template.compile_template(src)
+
     def test_a_name_set_in_the_template_may_be_read(self):
         nodes = template.compile_template("{% set _minute = minute %}{{ _minute }}")
         self.assertEqual(nodes[1], {"out": {"path": ["_minute"]}})

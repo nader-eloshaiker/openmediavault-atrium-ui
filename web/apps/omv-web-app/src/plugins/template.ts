@@ -273,6 +273,32 @@ function applyFilter(
   }
 }
 
+const pad = (n: number, width: number) => String(n).padStart(width, "0");
+
+/**
+ * The time now as OMV's `moment(format)` writes it, for a starting value: YYYY, MM or M, DD or D, HH
+ * or H, mm or m, ss or s, and the separators the index allows. `at` is for the tests.
+ */
+export function nowText(format: string, at: Date = new Date()): string {
+  const parts: Record<string, string> = {
+    YYYY: String(at.getFullYear()),
+    MM: pad(at.getMonth() + 1, 2),
+    M: String(at.getMonth() + 1),
+    DD: pad(at.getDate(), 2),
+    D: String(at.getDate()),
+    HH: pad(at.getHours(), 2),
+    H: String(at.getHours()),
+    mm: pad(at.getMinutes(), 2),
+    m: String(at.getMinutes()),
+    ss: pad(at.getSeconds(), 2),
+    s: String(at.getSeconds()),
+  };
+  return format.replace(
+    /YYYY|MM?|DD?|HH?|mm?|ss?/g,
+    (token) => parts[token] ?? token,
+  );
+}
+
 /** One expression's value. Unknown parts give undefined, never an error. */
 export function evaluate(
   expr: PluginIndexExpr,
@@ -281,6 +307,9 @@ export function evaluate(
 ): unknown {
   if ("lit" in expr) {
     return expr.lit;
+  }
+  if ("now" in expr) {
+    return nowText(expr.now);
   }
   if ("path" in expr) {
     const [first, ...rest] = expr.path;

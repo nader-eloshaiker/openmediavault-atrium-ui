@@ -169,6 +169,9 @@ export type PluginIndexNode =
 
 export type PluginIndexExpr =
   | {
+      readonly now: string;
+    }
+  | {
       readonly lit: string | number | boolean | null;
     }
   | {

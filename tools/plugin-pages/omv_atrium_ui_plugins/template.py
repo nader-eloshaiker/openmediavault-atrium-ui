@@ -95,6 +95,9 @@ def _tokens(src):
     return out
 
 
+_NOW_FORMAT = re.compile(r"^(?:YYYY|MM?|DD?|HH?|mm?|ss?|[-:/ .T])+$")
+
+
 class _Expr:
     """Recursive descent over: or > and > not > comparison > additive > multiplicative > filter >
     primary."""
@@ -209,6 +212,20 @@ class _Expr:
             e = {"filter": name, "value": e, "args": args}
         return e
 
+    def moment(self):
+        """OMV's `moment(format)`: the time now in the browser, as a starting value
+        (`{{ moment('H:m:ss') | split(':') | get(1) }}`, the minute now). Only date and time parts."""
+        self.take("op", "(")
+        fmt = "HH:mm:ss"
+        if not self.peek("op", ")"):
+            if not self.peek("str"):
+                raise Unsupported("function moment() with a format that is not text")
+            fmt = self.take()
+        self.take("op", ")")
+        if not _NOW_FORMAT.match(fmt):
+            raise Unsupported(f"function moment() with the format {fmt!r}")
+        return {"now": fmt}
+
     def primary(self):
         if self.peek("num") or self.peek("str"):
             return {"lit": self.take()}
@@ -235,6 +252,8 @@ class _Expr:
             self.take()
             return {"op": "neg", "a": self.primary()}
         name = self.take("name")
+        if self.peek("op", "(") and name == "moment":
+            return self.moment()
         if self.peek("op", "("):
             raise Unsupported(f"function {name}()")
         if name.startswith("_") and name not in ROOTS and name not in self.local:

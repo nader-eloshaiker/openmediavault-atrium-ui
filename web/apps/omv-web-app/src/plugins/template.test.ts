@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   binaryUnit,
   evaluate,
+  nowText,
   readPath,
   renderTemplate,
   textOf,
@@ -106,6 +107,27 @@ describe("the template interpreter", () => {
     ).toBe("80/TCP,443:30443/TCP");
     expect(renderTemplate(nodes, { spec: { ports: "80" } })).toBe("");
     expect(renderTemplate(nodes, {})).toBe("");
+  });
+
+  it("writes the time now as OMV's moment() does, for a starting value", () => {
+    const at = new Date(2026, 11, 21, 9, 5, 7);
+    expect(nowText("H:m:ss", at)).toBe("9:5:07");
+    expect(nowText("YYYY-MM-DD HH:mm", at)).toBe("2026-12-21 09:05");
+    // `{{ moment('H:m:ss') | split(':') | get(1) }}`: the minute now.
+    const before = String(new Date().getMinutes());
+    const minute = evaluate(
+      {
+        filter: "get",
+        value: {
+          filter: "split",
+          value: { now: "H:m:ss" },
+          args: [{ lit: ":" }],
+        },
+        args: [{ lit: 1 }],
+      },
+      {},
+    );
+    expect([before, String(new Date().getMinutes())]).toContain(minute);
   });
 
   it("reads nothing a row does not own", () => {

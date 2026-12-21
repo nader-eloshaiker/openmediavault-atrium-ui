@@ -46,7 +46,9 @@
   },
   "openmediavault-clamav": {
     "destructive": {
-      "ClamAV.deleteOnAccessPath": "access"
+      "ClamAV.deleteJob": "access",
+      "ClamAV.deleteOnAccessPath": "access",
+      "ClamAV.executeJob": "data"
     },
     "opens": [
       "diagnostics-services-clamav",
@@ -54,6 +56,9 @@
       "onaccess-scans",
       "onaccess-scans-create",
       "onaccess-scans-edit",
+      "scans",
+      "scans-create",
+      "scans-edit",
       "settings"
     ],
     "published": true
