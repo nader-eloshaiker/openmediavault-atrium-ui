@@ -1,0 +1,107 @@
+[{
+	"type": "rpc",
+	"id": "rpc.atriumui.getpagesetup",
+	"params": {
+		"type": "object",
+		"properties": {
+			"package": {
+				"type": "string",
+				"pattern": "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+				"maxLength": 100,
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.atriumui.setpagesetupcorrections",
+	"params": {
+		"type": "object",
+		"properties": {
+			"package": {
+				"type": "string",
+				"pattern": "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+				"maxLength": 100,
+				"required": true
+			},
+			"corrections": {
+				"type": "object",
+				"properties": {
+					"format": {
+						"type": "integer",
+						"enum": [ 1 ],
+						"required": true
+					},
+					"package": {
+						"type": "string",
+						"pattern": "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+						"maxLength": 100,
+						"required": true
+					},
+					"pluginVersion": {
+						"type": "string"
+					},
+					"atriumUi": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "string"
+							}
+						}
+					},
+					"omv": {
+						"type": "object",
+						"properties": {
+							"min": {
+								"type": "string"
+							},
+							"below": {
+								"type": "string"
+							}
+						}
+					},
+					"pages": {
+						"type": "object"
+					},
+					"calls": {
+						"type": "object"
+					},
+					"serviceStatus": {
+						"type": "object",
+						"properties": {
+							"call": {
+								"type": "string",
+								"required": true
+							},
+							"title": {
+								"type": "string",
+								"required": true
+							},
+							"enabledField": {
+								"type": "string"
+							},
+							"runningField": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"required": true
+			}
+		}
+	}
+},{
+	"type": "rpc",
+	"id": "rpc.atriumui.resetpagesetupcorrections",
+	"params": {
+		"type": "object",
+		"properties": {
+			"package": {
+				"type": "string",
+				"pattern": "^openmediavault-[a-z0-9][a-z0-9+.-]*$",
+				"maxLength": 100,
+				"required": true
+			}
+		}
+	}
+}]

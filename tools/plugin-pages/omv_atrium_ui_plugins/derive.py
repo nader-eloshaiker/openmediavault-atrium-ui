@@ -80,6 +80,10 @@ CORE_PAGES = {"/dashboard": "dashboard", **{f"/{g}": g for g in GROUPS}}
 # Settings that only change looks or the classic interface's own state: dropped.
 LOOKS = {"flexGrow", "flex", "class", "stateId", "autofocus", "autocomplete", "icon", "monospace", "hasClearButton", "width", "height", "align", "buttonAlign", "id"}
 
+# Page slugs the interface keeps for its own pages of a plugin: /add-ons/<plugin>/page-setup is the
+# plugin's Page setup page (plugin contracts, section 8.1). No plugin page takes one.
+RESERVED_SLUGS = frozenset({"page-setup"})
+
 _NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 _ICON = re.compile(r"^(?:mdi:)?[a-z0-9]+(?:-[a-z0-9]+)*$")
 _PARAM = re.compile(r"^:([A-Za-z_][A-Za-z0-9_]*)$")
@@ -176,7 +180,7 @@ class Deriver:
     # --- pages -------------------------------------------------------------------------------
 
     def run(self):
-        taken = set()
+        taken = set(RESERVED_SLUGS)
         for route in self.wb.routes:
             if route["kind"] != "workbench":
                 continue

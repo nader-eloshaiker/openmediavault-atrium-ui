@@ -81,6 +81,32 @@ describe("placeThumb", () => {
     expect(fill.style.height).toBe("80%");
   });
 
+  it("adds the offset of a positioned group between the item and the track (the rail's foot)", () => {
+    const track = document.createElement("div");
+    const layer = document.createElement("span");
+    const fill = document.createElement("span");
+    const group = withBox(document.createElement("ul"), {
+      left: 0,
+      top: 600,
+      width: 72,
+      height: 70,
+    });
+    const item = withBox(document.createElement("a"), {
+      left: 0,
+      top: 16,
+      width: 72,
+      height: 60,
+    });
+    layer.append(fill);
+    group.append(item);
+    track.append(layer, group);
+    Object.defineProperty(layer, "offsetParent", { get: () => track });
+    Object.defineProperty(item, "offsetParent", { get: () => group });
+    Object.defineProperty(group, "offsetParent", { get: () => track });
+    placeThumb(fill, item);
+    expect(fill.style.top).toBe("616px");
+  });
+
   it("hides when nothing is chosen", () => {
     const fill = document.createElement("span");
     placeThumb(fill, null);

@@ -9,6 +9,7 @@ export type PluginIndex = {
   readonly plugins: readonly PluginIndexPlugin[];
 };
 
+/** A page's segment in /add-ons/<plugin>/<slug>. page-setup is kept for the plugin's Page setup page. */
 export type PluginIndexSlug = string;
 
 export type PluginIndexName = string;

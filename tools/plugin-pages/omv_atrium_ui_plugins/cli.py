@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 
-from . import VERSION, build, fragment, index, packages, text
+from . import VERSION, build, fragment, index, packages, pagesetup, text
 from .state import INDEX_FILE, STATE_DIR, State
 
 
@@ -83,9 +83,16 @@ def print_result(r, out, verbose=True):
     out.write("\n")
 
 
+def _json(obj, out):
+    out.write(json.dumps(obj, ensure_ascii=False, sort_keys=True) + "\n")
+
+
 def cmd_status(args, out):
     ctx = build.Context(_source(args), State(args.state))
     results = index.build_all(ctx, set(args.package) if args.package else None)
+    if args.json:
+        _json(pagesetup.status(results), out)
+        return 0
     for r in results:
         print_result(r, out, verbose=not args.short)
     if not results:
@@ -143,6 +150,51 @@ def cmd_check(args, out):
     return 1
 
 
+def cmd_page_setup(args, out):
+    ctx = build.Context(_source(args), State(args.state))
+    r = pagesetup.build_one(ctx, args.package)
+    if args.json:
+        _json(pagesetup.view(r), out)
+    else:
+        print_result(r, out)
+    return 0
+
+
+def cmd_set_corrections(args, out):
+    ctx = build.Context(_source(args), State(args.state))
+    try:
+        with open(args.file, "rb") as fh:
+            raw = fh.read(fragment.SIZE_LIMIT + 1)
+    except OSError as e:
+        out.write(f"{args.file} cannot be read: {e}\n")
+        return 1
+    answer = pagesetup.set_corrections(ctx, args.package, raw, args.out)
+    if args.json:
+        _json(answer, out)
+        return 0
+    if answer["saved"]:
+        out.write(f"{args.package}: the corrections are saved, and the index is written again.\n")
+        for n in answer["pageSetup"]["setAside"]:
+            out.write(f"  Set aside (the plugin no longer has it): {n}\n")
+        return 0
+    out.write(f"{args.package}: the corrections are refused, and nothing changed:\n")
+    for n in answer["refused"]:
+        out.write(f"  - {n}\n")
+    return 1
+
+
+def cmd_reset_corrections(args, out):
+    ctx = build.Context(_source(args), State(args.state))
+    answer = pagesetup.reset_corrections(ctx, args.package, args.out)
+    if args.json:
+        _json(answer, out)
+    elif answer["reset"]:
+        out.write(f"{args.package}: the corrections are removed, and the index is written again.\n")
+    else:
+        out.write(f"{args.package} has no corrections.\n")
+    return 0
+
+
 def cmd_summary(args, out):
     ctx = build.Context(_source(args), None)
     results = index.build_all(ctx)
@@ -170,6 +222,21 @@ def parser():
     s = sub.add_parser("status", parents=[common], help="each plugin: its page setup, its checks and its destructive calls")
     s.add_argument("package", nargs="*")
     s.add_argument("--short", action="store_true", help="only the checks")
+    s.add_argument("--json", action="store_true", help="as JSON, for Atrium UI's Page setup page")
+    ps = sub.add_parser("page-setup", parents=[common], help="one plugin's page setup in effect, with where each value comes from")
+    ps.add_argument("package")
+    ps.add_argument("--json", action="store_true", help="as JSON, with the full page setup to export")
+    sc = sub.add_parser(
+        "set-corrections",
+        parents=[common],
+        help="check a page setup file as the plugin's corrections, keep it, and publish the plugin again",
+    )
+    sc.add_argument("package")
+    sc.add_argument("file")
+    sc.add_argument("--json", action="store_true", help="the answer as JSON")
+    rc = sub.add_parser("reset-corrections", parents=[common], help="remove the plugin's corrections, and publish it again")
+    rc.add_argument("package")
+    rc.add_argument("--json", action="store_true", help="the answer as JSON")
     sub.add_parser("rebuild", parents=[common], help="build every plugin's page setup again and publish the index")
     e = sub.add_parser("enable", parents=[common], help="put a plugin's pages back in Atrium UI")
     e.add_argument("package")
@@ -197,6 +264,12 @@ def main(argv=None, out=None):
             return cmd_check(args, out)
         if args.command == "summary":
             return cmd_summary(args, out)
+        if args.command == "page-setup":
+            return cmd_page_setup(args, out)
+        if args.command == "set-corrections":
+            return cmd_set_corrections(args, out)
+        if args.command == "reset-corrections":
+            return cmd_reset_corrections(args, out)
     except (OSError, ValueError, LookupError) as e:
         sys.stderr.write(f"omv-atrium-ui-plugins: {text.plain(str(e))}\n")
         return 2

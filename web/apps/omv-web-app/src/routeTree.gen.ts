@@ -37,6 +37,7 @@ import { Route as SignedInSystemPowermgmtRouteImport } from './routes/_signedIn/
 import { Route as SignedInSystemUpdatemgmtRouteImport } from './routes/_signedIn/system/updatemgmt'
 import { Route as SignedInSystemWorkbenchRouteImport } from './routes/_signedIn/system/workbench'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
+import { Route as SignedInAddOnsPluginPageSetupRouteImport } from './routes/_signedIn/add-ons/$plugin/page-setup'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
 import { Route as SignedInDiagnosticsServicesNfsRouteImport } from './routes/_signedIn/diagnostics/services/nfs'
 import { Route as SignedInDiagnosticsServicesSmbRouteImport } from './routes/_signedIn/diagnostics/services/smb'
@@ -234,6 +235,12 @@ const SignedInUsermgmtSettingsRoute =
   SignedInUsermgmtSettingsRouteImport.update({
     id: '/usermgmt/settings',
     path: '/usermgmt/settings',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInAddOnsPluginPageSetupRoute =
+  SignedInAddOnsPluginPageSetupRouteImport.update({
+    id: '/add-ons/$plugin/page-setup',
+    path: '/add-ons/$plugin/page-setup',
     getParentRoute: () => SignedInRoute,
   } as any)
 const SignedInDiagnosticsServicesIndexRoute =
@@ -559,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons/': typeof SignedInAddOnsIndexRoute
+  '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -638,6 +646,7 @@ export interface FileRoutesByTo {
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons': typeof SignedInAddOnsIndexRoute
+  '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -719,6 +728,7 @@ export interface FileRoutesById {
   '/_signedIn/system/workbench': typeof SignedInSystemWorkbenchRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/add-ons/': typeof SignedInAddOnsIndexRoute
+  '/_signedIn/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/_signedIn/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/_signedIn/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -800,6 +810,7 @@ export interface FileRouteTypes {
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/add-ons/'
+    | '/add-ons/$plugin/page-setup'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -879,6 +890,7 @@ export interface FileRouteTypes {
     | '/system/workbench'
     | '/usermgmt/settings'
     | '/add-ons'
+    | '/add-ons/$plugin/page-setup'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -959,6 +971,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/workbench'
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/add-ons/'
+    | '/_signedIn/add-ons/$plugin/page-setup'
     | '/_signedIn/diagnostics/services/nfs'
     | '/_signedIn/diagnostics/services/smb'
     | '/_signedIn/diagnostics/services/ssh'
@@ -1212,6 +1225,13 @@ declare module '@tanstack/react-router' {
       path: '/usermgmt/settings'
       fullPath: '/usermgmt/settings'
       preLoaderRoute: typeof SignedInUsermgmtSettingsRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/add-ons/$plugin/page-setup': {
+      id: '/_signedIn/add-ons/$plugin/page-setup'
+      path: '/add-ons/$plugin/page-setup'
+      fullPath: '/add-ons/$plugin/page-setup'
+      preLoaderRoute: typeof SignedInAddOnsPluginPageSetupRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/diagnostics/services/': {
@@ -1594,6 +1614,7 @@ interface SignedInRouteChildren {
   SignedInSystemWorkbenchRoute: typeof SignedInSystemWorkbenchRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInAddOnsIndexRoute: typeof SignedInAddOnsIndexRoute
+  SignedInAddOnsPluginPageSetupRoute: typeof SignedInAddOnsPluginPageSetupRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
   SignedInDiagnosticsServicesSmbRoute: typeof SignedInDiagnosticsServicesSmbRoute
   SignedInDiagnosticsServicesSshRoute: typeof SignedInDiagnosticsServicesSshRoute
@@ -1674,6 +1695,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemWorkbenchRoute: SignedInSystemWorkbenchRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInAddOnsIndexRoute: SignedInAddOnsIndexRoute,
+  SignedInAddOnsPluginPageSetupRoute: SignedInAddOnsPluginPageSetupRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,
   SignedInDiagnosticsServicesSmbRoute: SignedInDiagnosticsServicesSmbRoute,
   SignedInDiagnosticsServicesSshRoute: SignedInDiagnosticsServicesSshRoute,

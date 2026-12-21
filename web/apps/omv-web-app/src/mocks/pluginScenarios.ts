@@ -24,6 +24,13 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { PluginIndex } from "@atrium-ui/react-api-omv/generated";
 import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { http, HttpResponse } from "msw";
+import {
+  indexWithCorrections,
+  pageSetupOf,
+  setCorrections,
+  statusOf,
+  type PageSetupCorrections,
+} from "./pageSetupScenarios.ts";
 import index from "./plugins/pluginIndex.json" with { type: "json" };
 
 /** The index the mock serves at /ui/plugins/index.json. */
@@ -67,6 +74,8 @@ export interface PluginMockState {
   dirty: Record<string, string>;
   /** Polls of the backup task so far: the first one carries output, the second ends it. */
   task: { polls: number; running: boolean } | null;
+  /** The administrator's page setup corrections, by package (AtriumUi, pageSetupScenarios.ts). */
+  pageSetup: PageSetupCorrections;
 }
 
 // The shared folders the contract's examples know, by uuid: the rows carry their names, as OMV's
@@ -299,8 +308,13 @@ export function newPluginMockState(): PluginMockState {
     },
     dirty: {},
     task: null,
+    pageSetup: new Map(),
   };
 }
+
+/** The plugin index the mock serves: the tool's, written again with the session's corrections. */
+export const pluginIndexOf = (state: PluginMockState): PluginIndex =>
+  indexWithCorrections(PLUGIN_INDEX, state.pageSetup);
 
 /** What a plugin call answers: OMV's reply, and the modules a write left pending. */
 export type PluginAnswer =
@@ -589,6 +603,50 @@ export function pluginAnswer(
       return clamavAnswer(state, method, params) ?? unknownMethod();
     case "Exec":
       return execAnswer(state, method, params);
+    case "AtriumUi":
+      return atriumUiAnswer(state, method, params) ?? unknownMethod();
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Atrium UI's own service: the page setup of the three plugins, with corrections kept for the
+ * session. The service refuses a package that is not installed, as OMV refuses with its message.
+ */
+function atriumUiAnswer(
+  state: PluginMockState,
+  method: string,
+  params: unknown,
+): PluginAnswer | undefined {
+  const p = paramsOf(params);
+  const pkg = typeof p.package === "string" ? p.package : "";
+  const notInstalled: PluginAnswer = {
+    status: 500,
+    message: `The plugin '${pkg}' is not installed.`,
+  };
+  switch (method) {
+    case "getPageSetupStatus":
+      return ok(statusOf(state.pageSetup));
+    case "getPageSetup": {
+      const view = pageSetupOf(pkg, state.pageSetup);
+      return view === undefined ? notInstalled : ok(view);
+    }
+    case "setPageSetupCorrections":
+      return pageSetupOf(pkg, state.pageSetup) === undefined
+        ? notInstalled
+        : ok(setCorrections(state.pageSetup, pkg, p.corrections));
+    case "resetPageSetupCorrections": {
+      if (pageSetupOf(pkg, state.pageSetup) === undefined) {
+        return notInstalled;
+      }
+      const reset = state.pageSetup.delete(pkg);
+      return ok({
+        package: pkg,
+        reset,
+        pageSetup: pageSetupOf(pkg, state.pageSetup),
+      });
+    }
     default:
       return undefined;
   }
@@ -609,9 +667,13 @@ export const fixedAnswerOf = (answer: PluginAnswer): FixedAnswer =>
         code: 0,
       };
 
-/** Whether the mock's plugins answer this call: one of the three plugins', or Exec for the backup task. */
+/**
+ * Whether the mock's plugins answer this call: one of the three plugins', Atrium UI's own service, or
+ * Exec for the backup task.
+ */
 export const isPluginCall = (service: string, params: unknown): boolean =>
   Object.hasOwn(PLUGIN_MODULES, service) ||
+  service === "AtriumUi" ||
   (service === "Exec" && paramsOf(params).filename === USB_BACKUP_HANDLE);
 
 export interface PluginHandlerOptions {
@@ -630,7 +692,9 @@ export function pluginHandlers(
   options: PluginHandlerOptions = {},
 ) {
   return [
-    http.get("*/ui/plugins/index.json", () => HttpResponse.json(PLUGIN_INDEX)),
+    http.get("*/ui/plugins/index.json", () =>
+      HttpResponse.json(pluginIndexOf(state)),
+    ),
     http.post("*/rpc.php", async ({ request }) => {
       let body: { service?: unknown; method?: unknown; params?: unknown };
       try {

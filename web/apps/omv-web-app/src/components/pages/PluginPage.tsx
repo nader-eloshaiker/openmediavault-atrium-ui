@@ -12,6 +12,7 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
+  buttonClass,
   EmptyState,
   ExternalLink,
   Page,
@@ -20,6 +21,7 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
+import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   classicHref,
@@ -76,12 +78,35 @@ export function PluginRoutePage({
   if (!shown.roles.includes(session.role)) {
     return <AdminOnlyPage title={placeOf(found, shown, item).pageName} />;
   }
-  return <PluginPageView place={placeOf(found, shown, item)} />;
+  return (
+    <PluginPageView
+      place={placeOf(found, shown, item)}
+      admin={session.role === "admin"}
+    />
+  );
 }
 
-function PluginPageView({ place }: { place: PluginPlace }) {
+function PluginPageView({
+  place,
+  admin,
+}: {
+  place: PluginPlace;
+  admin: boolean;
+}) {
   const { t } = useTranslation();
   const { page } = place;
+  // The plugin's home page leads administrators to its Page setup.
+  const setup =
+    admin && place.home?.page === page.slug ? (
+      <Link
+        to="/add-ons/$plugin/page-setup"
+        params={{ plugin: place.plugin.id }}
+        className={buttonClass({ variant: "neutral" })}
+      >
+        <SlidersHorizontal aria-hidden="true" />
+        {t("pluginPages.pageSetupLink")}
+      </Link>
+    ) : undefined;
   const classic = classicHref(page.classicUrl);
   let body;
   switch (page.kind) {
@@ -122,7 +147,7 @@ function PluginPageView({ place }: { place: PluginPlace }) {
   }
   return (
     <Page>
-      <PluginPageHeader place={place} />
+      <PluginPageHeader place={place} aside={setup} />
       <PageSection>{body}</PageSection>
       {classic === null ? null : (
         <footer className="text-sm text-muted-foreground">
@@ -136,7 +161,7 @@ function PluginPageView({ place }: { place: PluginPlace }) {
 }
 
 /** No such plugin page: the address names no page of the index that opens here. */
-function PluginNotFound() {
+export function PluginNotFound() {
   const { t } = useTranslation();
   return (
     <Page>

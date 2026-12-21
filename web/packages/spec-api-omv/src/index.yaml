@@ -44,6 +44,8 @@ tags:
   - name: Notification
   - name: Apt
   - name: Plugin
+  - name: AtriumUi
+    description: Atrium UI's own RPC service, installed by this plugin (plugin contracts, section 8.1).
 paths:
   /rpc/Session/login:
     $ref: ./operations/Session/login.yaml
@@ -459,6 +461,14 @@ paths:
     $ref: ./operations/Plugin/install.yaml
   /rpc/Plugin/remove:
     $ref: ./operations/Plugin/remove.yaml
+  /rpc/AtriumUi/getPageSetup:
+    $ref: ./operations/AtriumUi/getPageSetup.yaml
+  /rpc/AtriumUi/setPageSetupCorrections:
+    $ref: ./operations/AtriumUi/setPageSetupCorrections.yaml
+  /rpc/AtriumUi/resetPageSetupCorrections:
+    $ref: ./operations/AtriumUi/resetPageSetupCorrections.yaml
+  /rpc/AtriumUi/getPageSetupStatus:
+    $ref: ./operations/AtriumUi/getPageSetupStatus.yaml
 components:
   schemas:
     # Named here because x-omv-task refers to it by name.

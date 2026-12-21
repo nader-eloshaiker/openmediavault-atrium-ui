@@ -10,7 +10,11 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { taskRegistry, type TaskRegistry } from "../tasks/registry.ts";
-import { loadPluginIndex, pluginCall } from "../transport/plugins.ts";
+import {
+  forgetPluginIndex,
+  loadPluginIndex,
+  pluginCall,
+} from "../transport/plugins.ts";
 
 export {
   PLUGIN_INDEX_PATH,
@@ -34,6 +38,16 @@ export const pluginIndexQuery = queryOptions({
 /** The plugin index, as the transport read it once; `data` is null when there are no plugin pages. */
 export function usePluginIndex(enabled = true) {
   return useQuery({ ...pluginIndexQuery, enabled });
+}
+
+/**
+ * Read the plugin index again, after the tool wrote it again (a page setup saved or reset on the
+ * Page setup page): the transport forgets its one read, and every page that shows plugin pages or
+ * their menu entries reads the new index at once.
+ */
+export async function reloadPluginIndex(queryClient: QueryClient) {
+  forgetPluginIndex();
+  await queryClient.invalidateQueries({ queryKey: pluginIndexQuery.queryKey });
 }
 
 /** The key of one plugin read; every read of a plugin is under [ROOT, "call", plugin]. */

@@ -1,0 +1,57 @@
+type: object
+description: One call that the plugin's pages make, with its confirmation and where each value comes from.
+required:
+  - key
+  - kind
+  - reasons
+  - lost
+  - typeField
+  - typeFields
+  - readonly
+  - task
+  - usedBy
+  - from
+properties:
+  key:
+    type: string
+    description: Service.method.
+  kind:
+    $ref: ./PageSetupKind.yaml
+  reasons:
+    type: array
+    description: Why the call has its kind, in words (display text).
+    items:
+      type: string
+  lost:
+    type: string
+    nullable: true
+    description: What the confirmation says is lost; null when the call is not destructive.
+  typeField:
+    type: string
+    nullable: true
+    description: For data, the row field whose value the user types; null for the row's name.
+  typeFields:
+    type: array
+    description: The row fields a typed confirmation can ask for.
+    items:
+      type: string
+  readonly:
+    type: boolean
+  task:
+    type: boolean
+    description: The call starts a background task.
+  usedBy:
+    type: array
+    description: The slugs of the pages that make it.
+    items:
+      type: string
+  from:
+    type: object
+    required:
+      - kind
+      - readonly
+    properties:
+      kind:
+        $ref: ./PageSetupSource.yaml
+      readonly:
+        $ref: ./PageSetupSource.yaml

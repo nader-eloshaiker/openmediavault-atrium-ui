@@ -144,6 +144,11 @@ jobs:
       - name: Tool tests
         run: node --test 'tools/**/*.test.mjs'
 
+      # Atrium UI's own RPC service (plugin contracts, section 8.1): the runner's PHP checks its
+      # syntax. It runs only on the NAS, inside openmediavault's engine.
+      - name: PHP syntax of the AtriumUi RPC service
+        run: php -l usr/share/openmediavault/engined/rpc/atriumui.inc
+
       - name: Contract drift against openmediavault
         run: node tools/contract-drift/drift.mjs --omv omv-source --zfs omv-zfs-source
 

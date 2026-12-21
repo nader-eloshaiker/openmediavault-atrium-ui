@@ -56,6 +56,7 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
     path: "/ui/add-ons/ftp/shares-edit/6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61",
   },
   "add-ons/$plugin/$page/index": { path: "/ui/add-ons/ftp/shares" },
+  "add-ons/$plugin/page-setup": { path: "/ui/add-ons/ftp/page-setup" },
   "add-ons/index": { path: "/ui/add-ons" },
   "diagnostics/processes": { path: "/ui/diagnostics/processes" },
   "diagnostics/report": { path: "/ui/diagnostics/report" },

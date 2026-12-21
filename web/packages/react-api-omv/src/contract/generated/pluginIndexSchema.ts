@@ -22,7 +22,12 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
     },
   },
   $defs: {
-    slug: { type: "string", pattern: "^[a-z0-9][a-z0-9-]{0,63}$" },
+    slug: {
+      description:
+        "A page's segment in /add-ons/<plugin>/<slug>. page-setup is kept for the plugin's Page setup page.",
+      type: "string",
+      pattern: "^(?!page-setup$)[a-z0-9][a-z0-9-]{0,63}$",
+    },
     name: { type: "string", pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$" },
     callKey: {
       type: "string",

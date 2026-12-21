@@ -1,0 +1,9 @@
+type: string
+description: >-
+  How a call's confirmation asks (UI-8): none, a plain one that names the object (access,
+  service), or one where the user types the name (data).
+enum:
+  - none
+  - access
+  - service
+  - data

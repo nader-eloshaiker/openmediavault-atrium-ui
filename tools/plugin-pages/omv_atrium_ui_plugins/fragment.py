@@ -45,18 +45,26 @@ def parse(raw, what="the page setup"):
         raise Refused([f"{what} does not match the page setup format: {e}" for e in errs])
     problems = []
     for at, s in _texts(frag):
-        if text.has_markup(s):
-            problems.append(f"{at} holds HTML; a page setup holds plain text only")
-        if text.has_address(s):
-            problems.append(f"{at} holds an address; a page setup holds no addresses")
-        if "{%" in s or "%}" in s:
-            problems.append(f"{at} holds a template; only {{{{name}}}} placeholders are allowed")
-        rest = _PLACEHOLDER.sub("", s)
-        if "{{" in rest or "}}" in rest:
-            problems.append(f"{at} holds a placeholder that is not {{{{name}}}}")
+        problems.extend(text_problems(at, s))
     if problems:
         raise Refused(problems)
     return frag
+
+
+def text_problems(at, s):
+    """What keeps one text out of a page setup: markup, an address, a template that is not a
+    {{name}} placeholder."""
+    problems = []
+    if text.has_markup(s):
+        problems.append(f"{at} holds HTML; a page setup holds plain text only")
+    if text.has_address(s):
+        problems.append(f"{at} holds an address; a page setup holds no addresses")
+    if "{%" in s or "%}" in s:
+        problems.append(f"{at} holds a template; only {{{{name}}}} placeholders are allowed")
+    rest = _PLACEHOLDER.sub("", s)
+    if "{{" in rest or "}}" in rest:
+        problems.append(f"{at} holds a placeholder that is not {{{{name}}}}")
+    return problems
 
 
 def _texts(frag):

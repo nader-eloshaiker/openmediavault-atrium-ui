@@ -9729,7 +9729,8 @@
       "link": "Install plugins on the Plugins page"
     },
     "partial": "Only the plugins with a page here are shown, because the list of installed plugins cannot be read.",
-    "pluginsLink": "Install or remove plugins on the Plugins page"
+    "pluginsLink": "Install or remove plugins on the Plugins page",
+    "pageSetup": "Page setup"
   },
   "pluginPages": {
     "builtFrom": "Built from this plugin's own settings pages.",
@@ -9832,6 +9833,144 @@
       "started": "{{title}} started. Its output is in the task list."
     },
     "done": "Done.",
-    "deleted": "Deleted {{name}}. Apply the changes to use them."
+    "deleted": "Deleted {{name}}. Apply the changes to use them.",
+    "pageSetupLink": "Page setup"
+  },
+  "pageSetup": {
+    "title": "Page setup",
+    "lead": "How Atrium UI shows the pages of {{plugin}} and how it asks before a change. Your corrections take precedence over the plugin's own setup and stay until you reset them.",
+    "loading": "Reading the page setup…",
+    "loadFailed": "Cannot read the page setup of this plugin.",
+    "notInstalled": "This plugin is not installed, so it has no page setup.",
+    "built": {
+      "reading": "Built from the plugin's own pages",
+      "packaged": "Set up by the plugin's owner",
+      "corrected": "with your corrections",
+      "version": "Version {{version}}"
+    },
+    "source": {
+      "reading": "From the plugin's own pages",
+      "packaged": "Packaged by the plugin's owner",
+      "correction": "Your correction"
+    },
+    "refused": {
+      "title": "Your corrections are not in use",
+      "text": "The plugin's own setup applies until the corrections are fixed or reset."
+    },
+    "setAside": {
+      "title": "Some corrections are set aside",
+      "text": "They name pages, calls or fields that this version of the plugin no longer has."
+    },
+    "unpublished": "The pages of this plugin are not in Atrium UI. All of them open in the classic interface.",
+    "calls": {
+      "title": "Confirmations",
+      "lead": "What Atrium UI asks before each change of this plugin runs. Select a change to set how it asks.",
+      "list": "Changes",
+      "reads": "Calls that only read ({{count}})",
+      "readsLead": "These calls run when a page opens and never ask first.",
+      "on": "On {{pages}}",
+      "task": "Runs as a background task"
+    },
+    "kind": {
+      "none": "Not destructive",
+      "access": "Removes access",
+      "service": "Interrupts a service",
+      "data": "Can erase data"
+    },
+    "kindHint": {
+      "none": "Runs at once, without a confirmation.",
+      "access": "Asks to confirm. Use it for a change that removes settings or access, and no data.",
+      "service": "Asks to confirm. Use it for a change that stops or restarts a service for a moment.",
+      "data": "Asks to type the name first. Use it for a change that can erase data."
+    },
+    "asks": {
+      "none": "Runs without asking",
+      "confirm": "Asks to confirm",
+      "type": "Asks to type the name",
+      "typeField": "Asks to type the {{field}}"
+    },
+    "pages": {
+      "title": "Pages",
+      "lead": "Where each page of the plugin opens. A page that Atrium UI cannot draw opens in the classic interface.",
+      "list": "Pages",
+      "here": "Opens here",
+      "classic": "Opens in the classic interface",
+      "kind": {
+        "form": "Form",
+        "table": "List",
+        "text": "Text",
+        "navigation": "Menu",
+        "tabs": "Tabs",
+        "unknown": "Unknown"
+      }
+    },
+    "callDialog": {
+      "lead": "{{key}} · on {{pages}}",
+      "kind": "Kind",
+      "lost": "What the confirmation says is lost",
+      "lostHint": "Leave it empty to say: {{default}}",
+      "typeField": "What the user types",
+      "typeName": "The row's name",
+      "readonly": "Only reads",
+      "readonlyHint": "A call that only reads runs when a page opens. Turn this off for a call that changes something.",
+      "reasons": "Why it has this kind",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "lower": {
+      "title": "Ask less before this change?",
+      "typed": "{{doing}} will no longer ask you to type its name.",
+      "first": "{{doing}} will no longer ask you first.",
+      "back": "Go back",
+      "confirm": "Ask less",
+      "importTitle": "Import a page setup that asks less?",
+      "importConfirm": "Import"
+    },
+    "pageDialog": {
+      "opensHere": "Open this page here",
+      "opensHereHint": "When this is off, the page and its menu entry open in the classic interface.",
+      "cannotOpen": "Atrium UI cannot draw this page:",
+      "title": "Title",
+      "emptyText": "Text of an empty list",
+      "words": "Words",
+      "wordsLead": "Leave a word empty to use the plugin's own. Plain text only, without addresses.",
+      "fields": "Fields",
+      "label": "Label",
+      "hint": "Hint",
+      "columns": "Columns",
+      "tooLong": "Shorten this to {{count}} characters or less.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "save": {
+      "refused": "The page setup was not saved",
+      "failed": "The page setup was not saved.",
+      "saved": "The page setup of {{plugin}} is saved."
+    },
+    "file": {
+      "title": "Page setup file",
+      "lead": "Export the page setup in effect as a file, to import it on another NAS or to send it to the plugin's owner. Importing a file replaces your corrections.",
+      "export": "Export",
+      "import": "Import",
+      "importRefused": "The file was not imported",
+      "tooLarge": "The file is larger than 256 KiB. A page setup is a small JSON file.",
+      "notJson": "The file is not JSON. Choose a file that ends in .page-setup.json.",
+      "notPageSetup": "The file is not a page setup.",
+      "otherPlugin": "The file is the page setup of {{other}}, not of {{package}}.",
+      "readFailed": "The file cannot be read.",
+      "imported": "The page setup of {{plugin}} is imported."
+    },
+    "reset": {
+      "title": "Reset",
+      "lead": "Remove your corrections. The pages and confirmations go back to the plugin's own setup.",
+      "none": "There are no corrections to reset.",
+      "button": "Reset to the plugin's setup",
+      "confirmTitle": "Reset the page setup of {{plugin}}?",
+      "confirmText": "Your corrections are removed. The pages and confirmations go back to the plugin's own setup.",
+      "confirm": "Reset",
+      "cancel": "Cancel",
+      "done": "The page setup of {{plugin}} is back to the plugin's own.",
+      "failed": "The page setup was not reset."
+    }
   }
 }

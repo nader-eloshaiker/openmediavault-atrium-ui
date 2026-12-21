@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: atriumUiGetPageSetup
+  tags:
+    - AtriumUi
+  summary: A plugin's page setup
+  description: >-
+    Atrium UI's own service (plugin contracts, section 8.1), not openmediavault's. The plugin's page
+    setup in effect, as the plugin pages tool builds it offline: each call its pages make with its
+    confirmation and the reasons in words, each page with whether it opens here, and where each
+    value comes from (the plugin's own pages, its packaged page setup or the administrator's
+    correction). It also holds the full page setup that the page exports. The service refuses a
+    package that is not installed. Changes nothing.
+  x-omv-rpc:
+    service: AtriumUi
+    method: getPageSetup
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.atriumui.getpagesetup
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/AtriumUiPackageRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PageSetup.yaml
+          examples:
+            usbBackup:
+              $ref: ../../examples/atriumUiGetPageSetup.usbBackup.yaml

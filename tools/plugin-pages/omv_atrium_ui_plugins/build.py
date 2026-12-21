@@ -39,6 +39,8 @@ class Context:
         self.omv_version = None
         # package -> raw page setup to check in place of the packaged one (the `check` command).
         self.override = {}
+        # package -> raw corrections to check in place of the stored ones (`set-corrections`).
+        self.correction_override = {}
         if self.core is not None:
             self.omv_version = self.core.version
             changed = sorted(f for f in self.core.changed if _relevant(f, None))
@@ -141,9 +143,11 @@ def build(ctx, package, version, use_corrections=True):
     res.checks[1][1] = True
 
     correction, strict = None, True
-    if use_corrections and ctx.state is not None:
+    if use_corrections and (ctx.state is not None or package in ctx.correction_override):
         try:
-            raw = ctx.state.correction(package, fragment.SIZE_LIMIT)
+            raw = ctx.correction_override.get(package)
+            if raw is None:
+                raw = ctx.state.correction(package, fragment.SIZE_LIMIT)
             if raw is not None:
                 correction = fragment.parse(raw, "the correction")
                 hp = fragment.header_problems(correction, package, res.version, ctx.omv_version)

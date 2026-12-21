@@ -119,15 +119,35 @@ interface ThumbBox {
   height: number;
 }
 
-/** The chosen item's box, measured from the track's starting edge (the right one in RTL). */
-export function thumbBoxOf(item: HTMLElement): ThumbBox {
+/**
+ * The chosen item's box, measured from the track's starting edge (the right one in RTL). `track` is
+ * the element the thumb's layer is placed in; an item inside a positioned group of its own (the
+ * rail's foot) adds that group's offset, so the thumb lands on the item and not at the group's top.
+ */
+export function thumbBoxOf(
+  item: HTMLElement,
+  track?: Element | null,
+): ThumbBox {
+  let left = item.offsetLeft;
+  let top = item.offsetTop;
+  let parent = item.offsetParent;
+  while (
+    track &&
+    parent instanceof HTMLElement &&
+    parent !== track &&
+    track.contains(parent)
+  ) {
+    left += parent.offsetLeft;
+    top += parent.offsetTop;
+    parent = parent.offsetParent;
+  }
   const rtl = getComputedStyle(item).direction === "rtl";
   const start = rtl
-    ? (item.offsetParent?.clientWidth ?? 0) - item.offsetLeft - item.offsetWidth
-    : item.offsetLeft;
+    ? (parent?.clientWidth ?? 0) - left - item.offsetWidth
+    : left;
   return {
     start,
-    top: item.offsetTop,
+    top,
     width: item.offsetWidth,
     height: item.offsetHeight,
   };
@@ -200,7 +220,10 @@ export function placeThumb(
     fill.dataset.moved = "false";
     return;
   }
-  const box = reachTrackEdge(fill, thumbBoxOf(item));
+  const box = reachTrackEdge(
+    fill,
+    thumbBoxOf(item, fill.parentElement?.offsetParent),
+  );
   // The corners of the item it stands on (markSegmentCorners): rounded where the item touches a
   // corner of the track, square elsewhere, so the fill follows the border with no clip.
   const corners =

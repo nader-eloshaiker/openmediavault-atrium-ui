@@ -2,6 +2,8 @@
 """What the administrator chose, kept in /var/lib/openmediavault-atrium-ui/: the plugins taken out
 of Atrium UI (`disabled.json`) and each plugin's corrections (`corrections/<package>.json`)."""
 
+import contextlib
+import fcntl
 import json
 import os
 import tempfile
@@ -68,3 +70,15 @@ class State:
             return None
         with open(path, "rb") as fh:
             return fh.read(limit + 1)
+
+    @contextlib.contextmanager
+    def lock(self):
+        """One writer at a time: two administrators who save at once, or a save during the
+        package trigger's rebuild, take turns."""
+        os.makedirs(self.root, mode=0o755, exist_ok=True)
+        with open(os.path.join(self.root, ".lock"), "a", encoding="utf-8") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: atriumUiResetPageSetupCorrections
+  tags:
+    - AtriumUi
+  summary: Remove the corrections of a plugin's page setup
+  description: >-
+    Atrium UI's own service (plugin contracts, section 8.1). Removes the administrator's
+    corrections of the plugin's page setup and writes the plugin index again: the plugin's pages go
+    back to its packaged page setup and the tool's reading, for every user. The plugin's own
+    settings are not touched. Leaves nothing pending in openmediavault.
+  x-omv-rpc:
+    service: AtriumUi
+    method: resetPageSetupCorrections
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: service
+  x-omv-source:
+    datamodel: rpc.atriumui.resetpagesetupcorrections
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/AtriumUiPackageRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/PageSetupResetResult.yaml
+          examples:
+            reset:
+              $ref: ../../examples/atriumUiResetPageSetupCorrections.reset.yaml

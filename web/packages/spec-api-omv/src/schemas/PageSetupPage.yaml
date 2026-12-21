@@ -1,0 +1,99 @@
+type: object
+description: One page of the plugin (one workbench component), whether it opens here, and its words.
+required:
+  - component
+  - slugs
+  - title
+  - kind
+  - opensHere
+  - canOpen
+  - why
+  - emptyText
+  - fields
+  - columns
+  - from
+properties:
+  component:
+    type: string
+  slugs:
+    type: array
+    items:
+      type: string
+  title:
+    type: string
+  kind:
+    type: string
+    description: form, table, text, tabs, navigation or unknown.
+  opensHere:
+    type: boolean
+  canOpen:
+    type: boolean
+    description: Whether Atrium UI can draw it, so that it may open here.
+  why:
+    type: array
+    description: Why it stays in the classic interface when it cannot open, in words.
+    items:
+      type: string
+  emptyText:
+    type: string
+    nullable: true
+  fields:
+    type: array
+    items:
+      type: object
+      required:
+        - name
+        - label
+        - hint
+        - from
+      properties:
+        name:
+          type: string
+        label:
+          type: string
+          nullable: true
+        hint:
+          type: string
+          nullable: true
+        from:
+          type: object
+          required:
+            - label
+            - hint
+          properties:
+            label:
+              $ref: ./PageSetupSource.yaml
+            hint:
+              $ref: ./PageSetupSource.yaml
+  columns:
+    type: array
+    items:
+      type: object
+      required:
+        - prop
+        - name
+        - from
+      properties:
+        prop:
+          type: string
+        name:
+          type: string
+        from:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              $ref: ./PageSetupSource.yaml
+  from:
+    type: object
+    required:
+      - opensHere
+      - title
+    properties:
+      opensHere:
+        $ref: ./PageSetupSource.yaml
+      title:
+        $ref: ./PageSetupSource.yaml
+      emptyText:
+        $ref: ./PageSetupSource.yaml

@@ -48,7 +48,12 @@ function main() {
       "The contract has Zfs operations: name the openmediavault-zfs tree with --zfs <dir> or $OMV_ZFS_SOURCE_DIR",
     );
   }
-  const { datamodels, services } = readTrees(root, zfs ? [zfs] : []);
+  // This repository's own AtriumUi service and its datamodel are merged in as a plugin's are: the
+  // package installs them beside OMV's (plugin contracts, section 8.1).
+  const { datamodels, services } = readTrees(root, [
+    ROOT,
+    ...(zfs ? [zfs] : []),
+  ]);
   const all = checkContract(contract, datamodels, services);
   // Divergences accepted with a reason. The list only shrinks: an entry that no longer occurs is
   // itself a finding, so the change that removes a divergence also removes its entry.

@@ -5,7 +5,8 @@
 // the plugin's own values. The save sends every field, as OMV's own form does, and leaves the
 // change pending (the banner follows centrally); a failure shows the backend's message only (UI-9).
 // A secret field opens empty and is never kept: left empty, the save sends the stored value read
-// just before it (UI-6). Leaving with changes asks first.
+// just before it (UI-6). Leaving with changes asks first. From 1280px a form of more than one
+// section lays its sections out in two columns, each section whole.
 import type {
   PluginIndexButton,
   PluginIndexField,
@@ -369,13 +370,16 @@ function FormBody({
         });
   const busy = save.running;
   const groups = groupsOf(fields, values);
+  // A form of more than one section stands in two columns on a wide screen, each section whole, so
+  // a long form does not leave half the page empty. Below 1280px it is one column, as before.
+  const twoColumns = groups.length > 1;
 
   return (
     <div className="flex flex-col gap-section">
       <form
         noValidate
         aria-label={t("pluginPages.form.label", { page: place.pageName })}
-        className="flex max-w-4xl flex-col gap-section"
+        className={`flex flex-col gap-section ${twoColumns ? "max-w-4xl xl:max-w-none" : "max-w-4xl"}`}
         onSubmit={(event) => {
           event.preventDefault();
           onSave();
@@ -400,61 +404,73 @@ function FormBody({
             {textOf(hint.text, scope)}
           </InlineAlert>
         ))}
-        {groups.map((group, gi) => (
-          <section
-            key={gi}
-            aria-label={group.title || undefined}
-            className="flex flex-col gap-group"
-          >
-            {group.title === "" ? null : (
-              <h2 className="text-section text-foreground">
-                <bdi dir="auto">{group.title}</bdi>
-              </h2>
-            )}
-            <div className={SETTING_FORM}>
-              {group.fields.map((field, fi) => {
-                if (field.type === "hint" || field.type === "paragraph") {
-                  const text = textOf(field.text ?? field.label, scope);
-                  return text === "" ? null : (
-                    <p
-                      key={`note-${fi}`}
-                      className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
-                    >
-                      {text}
-                    </p>
+        <div
+          className={
+            twoColumns
+              ? "flex flex-col gap-section xl:block xl:columns-2 xl:gap-x-12"
+              : "flex flex-col gap-section"
+          }
+        >
+          {groups.map((group, gi) => (
+            <section
+              key={gi}
+              aria-label={group.title || undefined}
+              className={
+                twoColumns
+                  ? "flex break-inside-avoid flex-col gap-group xl:mb-section xl:last:mb-0"
+                  : "flex flex-col gap-group"
+              }
+            >
+              {group.title === "" ? null : (
+                <h2 className="text-section text-foreground">
+                  <bdi dir="auto">{group.title}</bdi>
+                </h2>
+              )}
+              <div className={SETTING_FORM}>
+                {group.fields.map((field, fi) => {
+                  if (field.type === "hint" || field.type === "paragraph") {
+                    const text = textOf(field.text ?? field.label, scope);
+                    return text === "" ? null : (
+                      <p
+                        key={`note-${fi}`}
+                        className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
+                      >
+                        {text}
+                      </p>
+                    );
+                  }
+                  if (field.name === undefined) {
+                    return null;
+                  }
+                  const state = fieldState(field, values);
+                  if (state.hidden) {
+                    return null;
+                  }
+                  const problem = problems.get(field.name);
+                  return (
+                    <PluginField
+                      key={field.name}
+                      id={idOf(field.name)}
+                      plugin={plugin.id}
+                      field={field as PluginIndexField & { name: string }}
+                      value={values[field.name]}
+                      values={values}
+                      onChange={(value) => edit(field.name as string, value)}
+                      error={
+                        checked && problem !== undefined
+                          ? problemWords(field, problem)
+                          : undefined
+                      }
+                      disabled={state.disabled}
+                      busy={busy}
+                      editing={!creating}
+                    />
                   );
-                }
-                if (field.name === undefined) {
-                  return null;
-                }
-                const state = fieldState(field, values);
-                if (state.hidden) {
-                  return null;
-                }
-                const problem = problems.get(field.name);
-                return (
-                  <PluginField
-                    key={field.name}
-                    id={idOf(field.name)}
-                    plugin={plugin.id}
-                    field={field as PluginIndexField & { name: string }}
-                    value={values[field.name]}
-                    values={values}
-                    onChange={(value) => edit(field.name as string, value)}
-                    error={
-                      checked && problem !== undefined
-                        ? problemWords(field, problem)
-                        : undefined
-                    }
-                    disabled={state.disabled}
-                    busy={busy}
-                    editing={!creating}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        ))}
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
         {config.post === undefined ? null : (
           <ServiceSaveBar
             count={count}
