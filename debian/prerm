@@ -1,0 +1,42 @@
+#!/bin/sh
+#
+# This file is part of openmediavault-atrium-ui.
+#
+# openmediavault-atrium-ui is free software: you can redistribute it and/or modify it under the terms of
+# the GNU General Public License as published by the Free Software Foundation, either version 3 of
+# the License, or any later version.
+#
+# openmediavault-atrium-ui is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# openmediavault-atrium-ui. If not, see <http://www.gnu.org/licenses/>.
+
+set -e
+
+PLUGINS=/var/www/openmediavault-atrium-ui/plugins
+
+case "$1" in
+    remove)
+        # The plugin index is generated, not shipped: take it away (with the temporary file of an
+        # interrupted write, if any), so that dpkg removes the web root whole. The administrator's
+        # corrections in /var/lib/openmediavault-atrium-ui stay until purge.
+        if [ -d "${PLUGINS}" ]; then
+            find "${PLUGINS}" -mindepth 1 -maxdepth 1 -type f \( -name index.json -o -name '.tmp-*' \) \
+                -exec rm -f {} + || :
+        fi
+    ;;
+
+    upgrade|deconfigure|failed-upgrade)
+    ;;
+
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+    ;;
+esac
+
+#DEBHELPER#
+
+exit 0

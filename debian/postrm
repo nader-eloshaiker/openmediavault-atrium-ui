@@ -28,6 +28,17 @@ case "$1" in
         if command -v omv-mkworkbench >/dev/null 2>&1; then
             dpkg-trigger update-workbench || :
         fi
+        # openmediavault's engine is restarted without the AtriumUi service (debian/triggers).
+
+        # The generated plugin index, if prerm could not take it away. The web root goes with it.
+        rm -f /var/www/openmediavault-atrium-ui/plugins/index.json
+        rm -f /var/www/openmediavault-atrium-ui/plugins/.tmp-*
+        rmdir /var/www/openmediavault-atrium-ui/plugins /var/www/openmediavault-atrium-ui 2>/dev/null || :
+
+        # The administrator's page setup corrections and choices stay on remove, for a reinstall.
+        if [ "$1" = purge ]; then
+            rm -rf /var/lib/openmediavault-atrium-ui
+        fi
     ;;
 
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)

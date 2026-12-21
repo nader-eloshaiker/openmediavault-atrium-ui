@@ -1,3 +1,9 @@
 web/apps/omv-web-app/dist/* var/www/openmediavault-atrium-ui
 etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf usr/share/openmediavault-atrium-ui/nginx
 usr/share/openmediavault/workbench/navigation.d/atrium-ui.yaml usr/share/openmediavault/workbench/navigation.d
+usr/share/openmediavault/engined/rpc/atriumui.inc usr/share/openmediavault/engined/rpc
+usr/share/openmediavault/datamodels/rpc.atriumui.json usr/share/openmediavault/datamodels
+tools/plugin-pages/omv-atrium-ui-plugins usr/share/openmediavault-atrium-ui/plugin-pages
+tools/plugin-pages/omv_atrium_ui_plugins/*.py usr/share/openmediavault-atrium-ui/plugin-pages/omv_atrium_ui_plugins
+web/packages/spec-api-omv/src/plugin-index/plugin-index.schema.json usr/share/openmediavault-atrium-ui/plugin-index
+web/packages/spec-api-omv/src/plugin-index/page-setup.schema.json usr/share/openmediavault-atrium-ui/plugin-index

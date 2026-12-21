@@ -1,0 +1,74 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH OMV-ATRIUM-UI-PLUGINS 8 "2026-12-21" "openmediavault-atrium-ui" "System administration"
+.SH NAME
+omv-atrium-ui-plugins \- build the plugin pages of Atrium UI
+.SH SYNOPSIS
+.B omv-atrium-ui-plugins
+.I command
+.RI [ options ]
+.SH DESCRIPTION
+.B omv-atrium-ui-plugins
+reads each installed openmediavault plugin's own files (its settings pages, its datamodels, its RPC
+services and an optional packaged page setup), checks them, and writes the plugin index that
+Atrium UI reads:
+.IR /var/www/openmediavault-atrium-ui/plugins/index.json .
+A plugin that fails a check opens in the stock interface.
+The tool never reaches the network.
+.PP
+A package trigger runs
+.B rebuild
+whenever a plugin, or openmediavault itself, is installed, upgraded or removed.
+Run it as root.
+.SH COMMANDS
+.TP
+.BR status " [\fIpackage\fR ...] [\fB\-\-short\fR] [\fB\-\-json\fR]"
+Each plugin: its page setup, the result of each check with its reasons, its pages and each
+destructive call with its kind.
+.TP
+.B rebuild
+Build every plugin's page setup again and write the index.
+.TP
+.BI disable " package" "\fR, \fPenable" " package"
+Take a plugin's pages out of Atrium UI, or put them back, then rebuild.
+.TP
+.BI check " file"
+Check a page setup file against its plugin. Publishes nothing.
+.TP
+.B summary
+Per plugin, the pages that open and the destructive calls, as JSON.
+.TP
+.BI page\-setup " package" " \fR[\fB\-\-json\fR]"
+One plugin's page setup in effect, with where each value comes from.
+.TP
+.BI set\-corrections " package file" " \fR[\fB\-\-json\fR]"
+Check a page setup file and keep it as the plugin's corrections, then publish the plugin again.
+.TP
+.BI reset\-corrections " package" " \fR[\fB\-\-json\fR]"
+Remove the plugin's corrections, then publish the plugin again.
+.SH OPTIONS
+.TP
+.BI \-\-tree " dir"
+Read plugins from a source tree instead of the installed packages. Give it more than once to
+read more trees.
+.TP
+.BI \-\-state " dir"
+Where the administrator's choices are kept (default
+.IR /var/lib/openmediavault-atrium-ui ).
+.TP
+.BI \-\-out " file"
+Where the index goes.
+.SH FILES
+.TP
+.I /var/www/openmediavault-atrium-ui/plugins/index.json
+The plugin index, written whole or not at all.
+.TP
+.I /usr/share/openmediavault-atrium-ui/plugins.d/
+Page setups that plugins package, one
+.IB package .json
+file each.
+.TP
+.I /var/lib/openmediavault-atrium-ui/
+The administrator's corrections and choices. Kept when the package is removed, deleted when it is
+purged.
+.SH SEE ALSO
+.BR dpkg-trigger (1)

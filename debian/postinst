@@ -17,6 +17,22 @@ set -e
 
 SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf
 SOURCE=/usr/share/openmediavault-atrium-ui/nginx/openmediavault-atrium-ui.conf
+TOOL=/usr/sbin/omv-atrium-ui-plugins
+STATE=/var/lib/openmediavault-atrium-ui
+
+# Other plugins' pages (docs/design/plugin-contracts.md, section 7): build the plugin index again. A
+# failure of the tool must never fail this dpkg run or touch openmediavault's own interface. The tool
+# writes the index whole or not at all, so the previous index stays; say so on stderr and in the
+# system log, and go on. A tool that hangs is stopped after ten minutes rather than holding dpkg.
+rebuild_plugin_pages() {
+    [ -x "${TOOL}" ] || return 0
+    timeout 600 "${TOOL}" rebuild && return 0
+    status=$?
+    message="the plugin pages could not be built again (the tool ended with status ${status}). The previous plugin index is kept. Fix the cause shown above, then run: omv-atrium-ui-plugins rebuild"
+    echo "openmediavault-atrium-ui: ${message}" >&2
+    logger -t openmediavault-atrium-ui -p user.warning -- "${message}" 2>/dev/null || :
+    return 0
+}
 
 reload_nginx() {
     if [ -d /run/systemd/system ] && systemctl is-active --quiet nginx.service; then
@@ -29,6 +45,11 @@ case "$1" in
     configure)
         # The stock interface rebuilds its menu, which now has "New web interface".
         dpkg-trigger update-workbench
+
+        # The administrator's page setup corrections and choices, root only. Kept on remove, so a
+        # reinstall finds them; deleted on purge.
+        install -d -m 0700 "${STATE}" "${STATE}/corrections"
+        rebuild_plugin_pages
 
         # A broken snippet must never take openmediavault's own interface down, and would make every
         # later apply that touches nginx fail. Test the whole configuration; reload only if it passes.
@@ -54,7 +75,17 @@ case "$1" in
         fi
     ;;
 
-    abort-upgrade|abort-remove|abort-deconfigure)
+    triggered)
+        # A plugin, or openmediavault itself, was installed, upgraded or removed (debian/triggers).
+        rebuild_plugin_pages
+    ;;
+
+    abort-remove)
+        # prerm took the generated index away; the package stays, so build it again.
+        rebuild_plugin_pages
+    ;;
+
+    abort-upgrade|abort-deconfigure)
     ;;
 
     *)
