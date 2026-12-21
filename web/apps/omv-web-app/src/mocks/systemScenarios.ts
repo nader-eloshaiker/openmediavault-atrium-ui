@@ -1017,12 +1017,13 @@ export interface PluginsMockState {
 const MOCK_PLUGINS_INSTALLED: ReadonlySet<string> = new Set([
   "openmediavault-clamav",
   "openmediavault-ftp",
+  "openmediavault-podman",
   "openmediavault-usbbackup",
 ]);
 
 /**
  * The Plugins answers' first state: the fuller example index, with openmediavault-md installed as the
- * menu's RAID probe answers (`raidPlugin`), and the three plugins of the mock's plugin index
+ * menu's RAID probe answers (`raidPlugin`), and the four plugins of the mock's plugin index
  * installed. `notChecked`: the NAS never refreshed its package lists.
  */
 export function newPluginsMockState(
