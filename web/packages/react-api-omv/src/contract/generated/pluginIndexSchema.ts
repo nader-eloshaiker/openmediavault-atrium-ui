@@ -587,6 +587,11 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         successNotification: { $ref: "#/$defs/text" },
         then: { $ref: "#/$defs/link" },
         reload: { type: "boolean" },
+        intersect: {
+          description:
+            "In a dialog: send only the parameters the request names, filled in from the dialog's fields (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters.",
+          type: "boolean",
+        },
       },
     },
     execute: {
@@ -620,6 +625,34 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
           },
         },
       ],
+    },
+    dialog: {
+      description:
+        "A table action's form in a dialog (OMV's formDialog), opened with the selected row as `_selected`. Its button runs one call: a request sends the fields' values with its own parameters, a task only its own parameters, filled in from the fields.",
+      type: "object",
+      additionalProperties: false,
+      required: ["type", "title", "fields", "submit"],
+      properties: {
+        type: { const: "dialog" },
+        title: { $ref: "#/$defs/text" },
+        subtitle: { $ref: "#/$defs/text" },
+        fields: {
+          type: "array",
+          minItems: 1,
+          maxItems: 200,
+          items: { $ref: "#/$defs/field" },
+        },
+        submit: {
+          type: "object",
+          additionalProperties: false,
+          required: ["execute"],
+          properties: {
+            label: { $ref: "#/$defs/text" },
+            execute: { $ref: "#/$defs/execute" },
+          },
+        },
+        cancelLabel: { $ref: "#/$defs/text" },
+      },
     },
     confirm: {
       type: "object",
@@ -878,7 +911,9 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         },
         confirm: { $ref: "#/$defs/confirm" },
         actions: { type: "array", items: { $ref: "#/$defs/action" } },
-        execute: { $ref: "#/$defs/execute" },
+        execute: {
+          anyOf: [{ $ref: "#/$defs/execute" }, { $ref: "#/$defs/dialog" }],
+        },
       },
     },
     button: {

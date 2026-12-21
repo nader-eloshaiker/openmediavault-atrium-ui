@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/gamma/editor"
+  title: _("Editor")
+  component: omv-services-gamma-editor-datatable-page

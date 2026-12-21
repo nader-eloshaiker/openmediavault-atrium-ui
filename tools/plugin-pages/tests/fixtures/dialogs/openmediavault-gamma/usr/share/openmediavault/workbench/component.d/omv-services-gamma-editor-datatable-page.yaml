@@ -1,0 +1,34 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-gamma-editor-datatable-page
+  type: datatablePage
+  config:
+    stateId: 00000000-0000-4000-8000-000000000032
+    store:
+      proxy:
+        service: Gamma
+        get:
+          method: getItemList
+    columns:
+      - name: _("Name")
+        prop: name
+    actions:
+      - type: iconButton
+        icon: mdi:pencil
+        tooltip: _("Edit as text")
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Edit as text")
+            fields:
+              - type: codeEditor
+                name: text
+                label: _("Items")
+            buttons:
+              submit:
+                execute:
+                  type: request
+                  request:
+                    service: Gamma
+                    method: importItems

@@ -407,16 +407,25 @@ class Deriver:
 
     # --- calls and actions --------------------------------------------------------------------
 
-    def _request(self, req, where, use="run", row_name=None):
-        """execute.request or taskDialog.config.request -> {"call", "params", ...}."""
-        self._only(
-            req,
-            {"service", "method", "params", "task", "progressMessage", "successNotification", "successUrl", "reloadDataOnSuccess"},
-            "request",
-        )
+    def _request(self, req, where, use="run", row_name=None, sends=None):
+        """execute.request or taskDialog.config.request -> {"call", "params", ...}. `sends`: in a
+        dialog, the names of the dialog's fields that a request sends with its own parameters."""
+        known = {"service", "method", "params", "task", "progressMessage", "successNotification", "successUrl", "reloadDataOnSuccess"}
+        if sends is not None:
+            known = known | {"intersectParams"}
+        self._only(req, known, "request")
         u = self._call(req.get("service"), req.get("method"), use, where)
         u.row_name = row_name
         out = {"call": u.key, "params": self._params(req.get("params"), u)}
+        if sends is not None:
+            # OMV's dialog sends its fields' values with the request's own parameters, or, with
+            # intersectParams, only the parameters the request names.
+            if req.get("intersectParams") is True:
+                out["intersect"] = True
+            elif "intersectParams" in req and req["intersectParams"] is not False:
+                raise Unsupported("an intersectParams setting that is not true or false")
+            else:
+                u.params |= sends
         if req.get("task") is True:
             u.task = True
             out["task"] = True
@@ -430,16 +439,23 @@ class Deriver:
             out["reload"] = self._bool(req["reloadDataOnSuccess"], "a reload setting")
         return out, u
 
-    def _execute(self, ex, where, row_name=None, delete=False, confirmed=False):
+    def _execute(self, ex, where, row_name=None, delete=False, confirmed=False, dialog=False, sends=None):
+        """`dialog`: a table's action, which may open a formDialog. `sends`: the button of a
+        dialog, with the names of the fields its request sends."""
         if not isinstance(ex, dict):
             raise Unsupported("an action without a way to run")
         t = ex.get("type")
         if t == "url":
             self._only(ex, {"type", "url"}, "link action")
             return {"type": "link", "to": self._link(ex.get("url"))}
+        if t == "formDialog":
+            if not dialog:
+                raise Unsupported("a button opens a dialog, which openmediavault does only from a table's actions")
+            self._only(ex, {"type", "formDialog"}, "dialog action")
+            return self._dialog(ex.get("formDialog"), where, row_name, delete, confirmed)
         if t == "request":
             self._only(ex, {"type", "request"}, "request action")
-            out, u = self._request(ex.get("request") or {}, where, row_name=row_name)
+            out, u = self._request(ex.get("request") or {}, where, row_name=row_name, sends=sends)
             u.delete, u.confirmed = delete, confirmed
             return {"type": "request", "request": out}
         if t == "taskDialog":
@@ -461,6 +477,42 @@ class Deriver:
             res["canStop"] = stop.get("hidden") is not True
             return res
         raise Unsupported(f"it uses a {t} action, which Atrium UI does not draw")
+
+    def _dialog(self, fd, where, row_name, delete, confirmed):
+        """A table action's formDialog: a form in a dialog, opened with the selected row, whose
+        button runs one call (or goes to a page). Its fields are the form fields of a form page."""
+        self._only(fd, {"id", "title", "subTitle", "icon", "width", "fields", "buttons"}, "dialog")
+        out = {"type": "dialog", "title": self._tpl(fd.get("title", ""), "title")}
+        if "subTitle" in fd:
+            out["subtitle"] = self._tpl(fd["subTitle"], "message")
+        out["fields"] = self._fields(fd.get("fields"))
+        if not out["fields"]:
+            raise Unsupported("a dialog without fields")
+        buttons = fd.get("buttons") or {}
+        self._only(buttons, {"submit", "cancel"}, "dialog buttons")
+        submit = buttons.get("submit") or {}
+        self._only(submit, {"text", "hidden", "dialogResult", "execute"}, "dialog button")
+        ex = submit.get("execute")
+        if submit.get("hidden") is True or not isinstance(ex, dict):
+            raise Unsupported("a dialog whose button runs nothing")
+        if ex.get("type") not in ("request", "taskDialog", "url"):
+            raise Unsupported(f"a dialog button of the kind {ex.get('type')}, which Atrium UI does not draw")
+        sends = {
+            f["name"]
+            for f in _flat(out["fields"])
+            if f.get("name") and f.get("submitValue", True) and f["type"] not in ("container", "divider", "hint", "paragraph")
+        }
+        label = text.plain(submit.get("text") or "")
+        run = self._execute(ex, f"{where}, its dialog's button \"{label}\"", row_name=row_name, delete=delete, confirmed=confirmed, sends=sends)
+        out["submit"] = {"execute": run}
+        if "text" in submit:
+            out["submit"]["label"] = self._tpl(submit["text"], "label")
+        cancel = buttons.get("cancel") or {}
+        # A hidden Cancel only changes looks: the dialog always closes with Escape and Cancel here.
+        self._only(cancel, {"text", "hidden", "dialogResult"}, "dialog button")
+        if "text" in cancel:
+            out["cancelLabel"] = self._tpl(cancel["text"], "label")
+        return out
 
     def _enabled(self, ec):
         if ec is None:
@@ -521,7 +573,9 @@ class Deriver:
         where = {"create": "the add action", "edit": "the edit action", "delete": "the delete action"}.get(
             kind, f"the action \"{text.plain(a.get('tooltip') or a.get('text') or '')}\""
         )
-        out["execute"] = self._execute(a["execute"], where, row_name=row_name, delete=kind == "delete", confirmed=confirm is not None)
+        out["execute"] = self._execute(
+            a["execute"], where, row_name=row_name, delete=kind == "delete", confirmed=confirm is not None, dialog=True
+        )
         return out
 
     def _button(self, b):

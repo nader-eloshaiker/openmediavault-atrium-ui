@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/gamma/silent"
+  title: _("Silent")
+  component: omv-services-gamma-silent-datatable-page

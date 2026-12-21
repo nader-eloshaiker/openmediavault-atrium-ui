@@ -292,6 +292,8 @@ export type PluginIndexRequest = {
   readonly successNotification?: PluginIndexText;
   readonly then?: PluginIndexLink;
   readonly reload?: boolean;
+  /** In a dialog: send only the parameters the request names, filled in from the dialog's fields (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters. */
+  readonly intersect?: boolean;
 };
 
 export type PluginIndexExecute =
@@ -311,6 +313,19 @@ export type PluginIndexExecute =
       readonly showCompletion?: boolean;
       readonly canStop: boolean;
     };
+
+/** A table action's form in a dialog (OMV's formDialog), opened with the selected row as `_selected`. Its button runs one call: a request sends the fields' values with its own parameters, a task only its own parameters, filled in from the fields. */
+export type PluginIndexDialog = {
+  readonly type: "dialog";
+  readonly title: PluginIndexText;
+  readonly subtitle?: PluginIndexText;
+  readonly fields: readonly PluginIndexField[];
+  readonly submit: {
+    readonly label?: PluginIndexText;
+    readonly execute: PluginIndexExecute;
+  };
+  readonly cancelLabel?: PluginIndexText;
+};
 
 export type PluginIndexConfirm = {
   readonly danger: boolean;
@@ -476,7 +491,7 @@ export type PluginIndexAction = {
   };
   readonly confirm?: PluginIndexConfirm;
   readonly actions?: readonly PluginIndexAction[];
-  readonly execute?: PluginIndexExecute;
+  readonly execute?: PluginIndexExecute | PluginIndexDialog;
 };
 
 export type PluginIndexButton = {
