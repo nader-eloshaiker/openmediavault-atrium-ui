@@ -65,6 +65,49 @@ describe("the template interpreter", () => {
     ).toEqual([]);
   });
 
+  it("walks a loop over a list of the row, with loop.last", () => {
+    // `{% for port in spec.ports %}{{ port.port }}{% if port.nodePort %}:{{ port.nodePort }}
+    // {% endif %}/{{ port.protocol }}{% if not loop.last %},{% endif %}{% endfor %}`
+    const nodes: PluginIndexNode[] = [
+      {
+        for: "port",
+        in: { path: ["spec", "ports"] },
+        nodes: [
+          out("port", "port"),
+          {
+            if: [
+              [
+                { path: ["port", "nodePort"] },
+                [{ text: ":" }, out("port", "nodePort")],
+              ],
+            ],
+            else: [],
+          },
+          { text: "/" },
+          out("port", "protocol"),
+          {
+            if: [
+              [{ op: "not", a: { path: ["loop", "last"] } }, [{ text: "," }]],
+            ],
+            else: [],
+          },
+        ],
+      },
+    ];
+    expect(
+      renderTemplate(nodes, {
+        spec: {
+          ports: [
+            { port: 80, protocol: "TCP" },
+            { port: 443, nodePort: 30443, protocol: "TCP" },
+          ],
+        },
+      }),
+    ).toBe("80/TCP,443:30443/TCP");
+    expect(renderTemplate(nodes, { spec: { ports: "80" } })).toBe("");
+    expect(renderTemplate(nodes, {})).toBe("");
+  });
+
   it("reads nothing a row does not own", () => {
     expect(renderTemplate([out("toString")], {})).toBe("");
     expect(renderTemplate([out("name", "constructor")], { name: "x" })).toBe(

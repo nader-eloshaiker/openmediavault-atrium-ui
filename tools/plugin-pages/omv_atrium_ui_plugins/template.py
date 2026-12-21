@@ -321,6 +321,17 @@ def compile_template(src, roots=()):
                         if end != "endset":
                             raise Unsupported("set without endset")
                         nodes.append({"set": rest, "nodes": sub})
+                elif word == "for":
+                    # A loop over a list of the row (`{% for port in spec.ports %}`), with
+                    # loop.first, loop.last, loop.index and loop.index0 inside. No else branch.
+                    m = re.fullmatch(r"for\s+([A-Za-z_]\w*)\s+in\s+(.+)", body, re.S)
+                    if not m or m.group(1) == "loop":
+                        raise Unsupported("statement for that cannot be read")
+                    local.update((m.group(1), "loop"))
+                    sub, end, _ = block({"endfor", "else"})
+                    if end != "endfor":
+                        raise Unsupported("for without endfor")
+                    nodes.append({"for": m.group(1), "in": expression(m.group(2)), "nodes": sub})
                 else:
                     raise Unsupported(f"statement {word}")
             elif p:
@@ -405,6 +416,9 @@ def paths(nodes):
                     expr(n["value"])
                 else:
                     walk(n["nodes"])
+            elif "for" in n:
+                expr(n["in"])
+                walk(n["nodes"])
 
     walk(nodes)
     return found

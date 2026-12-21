@@ -364,7 +364,13 @@ export function evaluate(
   }
 }
 
-/** Walk the nodes into text. `{% set %}` names are seen by the nodes after them. */
+/** The most items a template's loop walks: a row's list is short; a longer one is cut here. */
+export const LOOP_LIMIT = 500;
+
+/**
+ * Walk the nodes into text. `{% set %}` names are seen by the nodes after them. A loop walks a
+ * list only, in its own copy of the scope for each item, so nothing set inside leaks out.
+ */
 function renderNodes(
   nodes: readonly PluginIndexNode[],
   scope: Record<string, unknown>,
@@ -390,6 +396,26 @@ function renderNodes(
         scope,
         words,
       );
+    } else if ("for" in node) {
+      const list = evaluate(node.in, scope, words);
+      const items = Array.isArray(list) ? list.slice(0, LOOP_LIMIT) : [];
+      items.forEach((item: unknown, i) => {
+        out += renderNodes(
+          node.nodes,
+          {
+            ...scope,
+            [node.for]: item,
+            loop: {
+              index: i + 1,
+              index0: i,
+              first: i === 0,
+              last: i === items.length - 1,
+              length: items.length,
+            },
+          },
+          words,
+        );
+      });
     }
   }
   return out;

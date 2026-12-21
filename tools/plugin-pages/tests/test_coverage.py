@@ -122,3 +122,10 @@ class CopyTest(CoverageBase):
 
         with self.assertRaises(template.Unsupported):
             template.compile_template("{{ _response.text }}")
+
+
+class LoopTest(CoverageBase):
+    def test_a_column_with_a_loop_opens(self):
+        cols = {c["prop"]: c for c in self.page("resources")["config"]["columns"]}
+        nodes = cols["ports"]["cellConfig"]["template"]["template"]
+        self.assertEqual((nodes[0]["for"], nodes[0]["in"]), ("port", {"path": ["ports"]}))

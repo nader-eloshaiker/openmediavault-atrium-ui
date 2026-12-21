@@ -552,6 +552,24 @@
           }
         },
         {
+          "description": "A loop over a list ({% for port in spec.ports %}): the nodes once for each item, with the item under its name and loop.first, loop.last, loop.index and loop.index0.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["for", "in", "nodes"],
+          "properties": {
+            "for": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "in": {
+              "$ref": "#/$defs/expr"
+            },
+            "nodes": {
+              "$ref": "#/$defs/nodes"
+            }
+          }
+        },
+        {
           "type": "object",
           "additionalProperties": false,
           "required": ["if", "else"],

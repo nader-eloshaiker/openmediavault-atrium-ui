@@ -158,6 +158,11 @@ export type PluginIndexNode =
       readonly nodes?: PluginIndexNodes;
     }
   | {
+      readonly for: string;
+      readonly in: PluginIndexExpr;
+      readonly nodes: PluginIndexNodes;
+    }
+  | {
       readonly if: readonly (readonly (PluginIndexExpr | PluginIndexNodes)[])[];
       readonly else: PluginIndexNodes;
     };
