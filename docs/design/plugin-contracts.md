@@ -70,8 +70,9 @@ page config from an allow-list. Each setting is converted, dropped because it on
   `minValue`) is dropped.
 - **Column kinds:** all but `shapeShifter`, `html`, `image` and `buttonToggle`.
 - **Actions:** `create`, `edit`, `delete`, `iconButton`, `menu` and `divider`, run as `url`,
-  `request`, `taskDialog` or `formDialog`. An action that needs a row (an edit, a delete, or at
-  least one selected row) stands on each row, and that row is its selection; one that needs none
+  `request`, `taskDialog` or `formDialog`. An action that needs a row (an edit, a delete, a rule
+  of at least one selected row or on the row's values, or a call that reads `_selected`) stands on
+  each row, and that row is its selection; one that needs none
   stands above the rows, beside Add. A `formDialog` opens a dialog with its row as `_selected`: its
   fields pass the same checks as a form's, and its button runs a `request`, a `taskDialog` or a
   `url`, sending what OMV's dialog sends (a request sends the fields' values with its own

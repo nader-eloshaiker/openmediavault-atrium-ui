@@ -69,6 +69,29 @@ describe("where a table's actions stand", () => {
     expect(needsRow({ kind: "delete" })).toBe(true);
     expect(needsRow(button("run", { enabled: { minSelected: 1 } }))).toBe(true);
     expect(needsRow(button("import"))).toBe(false);
+    // No rule, but its call reads the row: OMV would send an empty value without one.
+    expect(
+      needsRow(
+        button("restart", {
+          execute: {
+            type: "request",
+            request: {
+              call: "Example.restart",
+              params: { id: { template: [out("_selected", 0, "id")] } },
+            },
+          },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      needsRow(
+        button("start", {
+          enabled: {
+            constraint: [{ op: "falsy", args: [{ prop: "running" }] }],
+          },
+        }),
+      ),
+    ).toBe(true);
     expect(needsRow(button("clear", { enabled: { minSelected: 0 } }))).toBe(
       false,
     );

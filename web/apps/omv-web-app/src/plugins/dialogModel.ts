@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A table's form dialogs (OMV's formDialog actions; plugin contracts, section 3) and where a
-// table's actions stand. An action that needs a row (an edit, a delete, or a rule of at least one
-// selected row) stands on each row, and a row is its selection. An action that needs none stands
+// table's actions stand. An action that needs a row (an edit, a delete, a rule of at least one
+// selected row, or one that reads the selection) stands on each row, and a row is its selection.
+// An action that needs none stands
 // once above the rows, beside Add. A menu with both kinds is split, each item where it belongs. A
 // dialog opens with its row as `_selected`; its button sends what OMV's dialog sends. Pure.
 import type {
@@ -11,12 +12,29 @@ import type {
 import { requestOf, valueFields, type FormValues } from "./formModel.ts";
 import { paramsOf, type TemplateScope } from "./template.ts";
 
-/** Whether the action works on one row: it stands on each row, else above the rows. */
+/** Whether a template anywhere in the value reads the selection (`_selected`). */
+const readsSelection = (value: unknown): boolean =>
+  Array.isArray(value)
+    ? value[0] === "_selected" || value.some(readsSelection)
+    : typeof value === "object" && value !== null
+      ? Object.values(value).some(readsSelection)
+      : false;
+
+/**
+ * Whether the action works on one row: it stands on each row, else above the rows. An edit, a
+ * delete, a rule of at least one selected row, a rule on the row's values, or a call or dialog that
+ * reads the selection all need one.
+ */
 export function needsRow(action: PluginIndexAction): boolean {
   if (action.kind === "edit" || action.kind === "delete") {
     return true;
   }
-  return (action.enabled?.minSelected ?? 0) >= 1;
+  if ((action.enabled?.minSelected ?? 0) >= 1) {
+    return true;
+  }
+  return (
+    action.enabled?.constraint !== undefined || readsSelection(action.execute)
+  );
 }
 
 /**

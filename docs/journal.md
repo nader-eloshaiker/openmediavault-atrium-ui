@@ -1806,9 +1806,10 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
 - **`intersectParams` sends the request's parameters that are also fields**, as OMV's dialog does;
   the index holds only those.
 - **Where actions stand.** The renderer has no selection; a row is its own selection. An action
-  that needs a row (an edit, a delete, `minSelected` of 1 or more) stands on each row; one that
-  needs none stands once above the rows, beside Add, and a menu is split between the two. Only
-  bcache's "Clear total statistics" needs no row in OMV's repository today.
+  that needs a row (an edit, a delete, `minSelected` of 1 or more, an `enabledConstraints` rule, or
+  a call or dialog that reads `_selected`) stands on each row; one that needs none stands once
+  above the rows, beside Add, and a menu is split between the two. In OMV's repository only
+  bcache's "Clear total statistics" needs no row today.
 - **The destructive confirmation is asked when the dialog's button is pressed,** over the dialog,
   with the same typed or plain confirmation as a table action. A refusal shows in the dialog, which
   keeps what was typed.
