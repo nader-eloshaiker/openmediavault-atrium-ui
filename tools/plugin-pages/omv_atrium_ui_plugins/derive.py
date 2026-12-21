@@ -87,6 +87,11 @@ RESERVED_SLUGS = frozenset({"page-setup"})
 _NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 _ICON = re.compile(r"^(?:mdi:)?[a-z0-9]+(?:-[a-z0-9]+)*$")
 _PARAM = re.compile(r"^:([A-Za-z_][A-Za-z0-9_]*)$")
+_QUERY_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+# A value an address may carry, as the renderer checks its item: a name, never a path (UI-4).
+_ITEM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$")
+# The most values an address's query may give a page.
+QUERY_MAX = 4
 
 
 def short_id(package):
@@ -126,9 +131,13 @@ class Page:
         self.kind = kind
         self.title = title
         self.param = None
+        self.query = []  # the names of the values the address's query gives (UI-4)
+        self.fixed = {}  # query values every link to the page gives as the same literal
         self.config = None
         self.problems = []
         self.links = set()
+        self.value_links = set()  # pages this page links to with values in a query
+        self.link_outs = []  # (target slug, the link's index entry), for resolve_query
         self.usages = []
         self.roles = None
         self.closed_by = None  # "packaged" or "correction" when a page setup keeps it classic
@@ -143,6 +152,52 @@ def _url_segments(url):
     if "?" in url or "#" in url:
         raise Unsupported("a link with a query")
     return [s for s in url.split("/") if s != ""]
+
+
+def _split_outside_templates(s, sep):
+    """Split at `sep`, but never inside a {{ }} or {% %} block."""
+    parts, cur, i = [], "", 0
+    while i < len(s):
+        if s.startswith("{{", i) or s.startswith("{%", i):
+            end = s.find("}}" if s.startswith("{{", i) else "%}", i + 2)
+            if end < 0:
+                raise Unsupported("a link that cannot be read")
+            cur += s[i:end + 2]
+            i = end + 2
+        elif s.startswith(sep, i):
+            parts.append(cur)
+            cur = ""
+            i += len(sep)
+        else:
+            cur += s[i]
+            i += 1
+    parts.append(cur)
+    return parts
+
+
+def _query_reads(obj):
+    """The names a page's templates read from `_routeQueryParams`; None when one reads the whole
+    query (`_routeQueryParams | keys`)."""
+    found = set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            path = x.get("path")
+            if isinstance(path, list) and path and path[0] == "_routeQueryParams":
+                if len(path) < 2 or not isinstance(path[1], str):
+                    raise LookupError
+                found.add(path[1])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+
+    try:
+        walk(obj)
+    except LookupError:
+        return None
+    return found
 
 
 def slug_for(url, plugin, taken):
@@ -193,6 +248,7 @@ class Deriver:
             self.by_url[route["url"]] = page
         for page in self.pages:
             self._page(page)
+        self.resolve_query()
         self.close_links()
         return self
 
@@ -238,6 +294,8 @@ class Deriver:
             page.config = None
             page.usages = []
             page.links = set()
+            page.value_links = set()
+            page.link_outs = []
 
     def _kind_config(self, kind, cfg, page):
         if kind == "form":
@@ -333,10 +391,11 @@ class Deriver:
             raise Unsupported("a link that is not text")
         if url.rstrip("/") in CORE_PAGES:
             return {"core": CORE_PAGES[url.rstrip("/")]}
-        try:
-            segs = _url_segments(url)
-        except Unsupported:
-            raise Unsupported("it links to an address with a query") from None
+        if "#" in url:
+            raise Unsupported("it links to an address with a fragment")
+        path, _, raw_query = url.partition("?")
+        query = self._link_query(raw_query) if raw_query else {}
+        segs = _url_segments(path)
         for route_url, target in self.by_url.items():
             rsegs = [s for s in route_url.split("/") if s]
             if len(rsegs) != len(segs):
@@ -350,8 +409,77 @@ class Deriver:
                     break
             if ok:
                 self.cur.links.add(target.slug)
-                return {"page": target.slug, "item": item}
+                out = {"page": target.slug, "item": item}
+                if query:
+                    out["query"] = query
+                    self.cur.value_links.add(target.slug)
+                self.cur.link_outs.append((target.slug, out))
+                return out
         raise Unsupported("it links to a page outside this plugin")
+
+    def _link_query(self, raw):
+        """A link's query (`?namespace={{ ns }}&type=pod`): each name and its value. The page it
+        leads to takes from it only the values that it reads (resolve_query)."""
+        out = {}
+        for pair in _split_outside_templates(raw, "&"):
+            if pair == "":
+                continue
+            name, eq, value = pair.partition("=")
+            if not eq or not _QUERY_NAME.match(name) or name in out:
+                raise Unsupported("it links to an address with a query that cannot be read")
+            if not template.has_template(value) and not _ITEM.match(value):
+                raise Unsupported("it links to an address with a query value that is not a name")
+            out[name] = self._value(value)
+        if len(out) > QUERY_MAX:
+            raise Unsupported("it links to an address with a query of more than four values")
+        return out
+
+    def resolve_query(self):
+        """A page that reads values of its address's query (`_routeQueryParams.namespace`) opens
+        only when every link of this plugin to it gives each of them, and no menu entry opens it
+        without them. A value that every link gives as the same literal (`type=pod`) becomes the
+        page's own (`fixed`): the address never carries it. The others are the identifiers of the
+        object the page shows (`query`), which the address carries and the renderer checks as it
+        checks an item (UI-4). Each link then keeps only the values its page takes."""
+        by_slug = {p.slug: p for p in self.pages}
+        incoming = {}
+        for p in self.pages:
+            for target, out in p.link_outs:
+                incoming.setdefault(target, []).append(out)
+        menu_urls = {n["url"] for n in self.wb.navigation}
+        for page in self.pages:
+            page.query, page.fixed = [], {}
+            if page.config is None or page.problems:
+                continue
+            reads = _query_reads([page.title, page.config])
+            if reads is None:
+                page.problems.append("it reads the whole query of its address")
+                continue
+            if not reads:
+                continue
+            links = incoming.get(page.slug, [])
+            if not links or page.route["url"] in menu_urls:
+                page.problems.append("it reads a value of its address that no link of this plugin gives")
+                continue
+            for name in sorted(reads):
+                values = [out.get("query", {}).get(name) for out in links]
+                if any(v is None for v in values):
+                    page.problems.append(f"a link to it does not give the value {name} of its address")
+                    break
+                if all(isinstance(v, str) for v in values) and len(set(values)) == 1:
+                    page.fixed[name] = values[0]
+                else:
+                    page.query.append(name)
+            if len(page.query) > QUERY_MAX:
+                page.problems.append("its address holds more than four values")
+        for p in self.pages:
+            for target, out in p.link_outs:
+                t = by_slug.get(target)
+                q = {k: v for k, v in out.get("query", {}).items() if t is not None and k in t.query}
+                if q:
+                    out["query"] = q
+                else:
+                    out.pop("query", None)
 
     def _constraint(self, c):
         if isinstance(c, dict) and "operator" in c:
@@ -991,7 +1119,8 @@ class Deriver:
                     continue
                 for target in sorted(p.links):
                     t = by_slug.get(target)
-                    if t is not None and t is not p and not t.opens and (t.param or not _classic(t.route["url"])):
+                    needs_values = t is not None and (t.param or target in p.value_links)
+                    if t is not None and t is not p and not t.opens and (needs_values or not _classic(t.route["url"])):
                         p.problems.append(f"it links to the page {target}, which does not open here")
                         changed = True
                         break

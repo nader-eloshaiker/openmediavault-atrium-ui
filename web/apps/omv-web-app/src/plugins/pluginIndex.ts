@@ -3,7 +3,8 @@
 // segments, the menu entries per group, the area a plugin page is in, and the classic address of a
 // page. The routes are static (`/add-ons/$plugin/$page[/$item]`): their segments only select an
 // entry of the index, and anything else is "not found"; `$item` is only the validated value of the
-// page's one route parameter (UI-4). Pure.
+// page's one route parameter, and the query only the validated values the index names for the page
+// (`?namespace=...`), each an identifier of the object it shows (UI-4). Pure.
 import type {
   PluginIndex,
   PluginIndexGroup,
@@ -30,6 +31,32 @@ export function findPlugin(
     return undefined;
   }
   return index.plugins.find((p) => p.id === plugin);
+}
+
+/** The values of an address's query, as the route read them: names to text. */
+export type PageQuery = Readonly<Record<string, string>>;
+
+const QUERY_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+
+/**
+ * The query of a plugin page's address, as the route keeps it: each value that is a name or a number
+ * (the router reads `?a=1` as a number), as text. Anything else is dropped here, and the page then
+ * finds a value missing, so it is "not found" (queryFits).
+ */
+export function readPageQuery(search: Record<string, unknown>): PageQuery {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(search)) {
+    const text =
+      typeof value === "string"
+        ? value
+        : typeof value === "number" && Number.isFinite(value)
+          ? String(value)
+          : undefined;
+    if (QUERY_NAME.test(key) && text !== undefined) {
+      out[key] = text;
+    }
+  }
+  return out;
 }
 
 /** The page a `$page` segment selects in a plugin, when it opens here; or undefined. */
@@ -64,6 +91,40 @@ export function itemFits(
     ? UUID.test(item)
     : ITEM.test(item);
 }
+
+/**
+ * Whether the address's query fits the page: exactly the values the index names for it, each a name
+ * as an item is. A page that takes none takes no query.
+ */
+export function queryFits(page: PluginIndexPage, query: PageQuery): boolean {
+  const names = page.query ?? [];
+  const keys = Object.keys(query);
+  return (
+    keys.length === names.length &&
+    names.every((name) => {
+      const value = query[name];
+      return value !== undefined && ITEM.test(value);
+    })
+  );
+}
+
+/**
+ * What a page's templates read as `_routeQueryParams`: the values its address carries, and the ones
+ * the page holds itself (`fixed`), which no address can change.
+ */
+export const routeQueryOf = (
+  page: PluginIndexPage,
+  query: PageQuery,
+): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const name of page.query ?? []) {
+    const value = query[name];
+    if (value !== undefined) {
+      out[name] = value;
+    }
+  }
+  return { ...out, ...page.fixed };
+};
 
 /** The route parameters a page's templates read (`_routeParams`): its one parameter, or none. */
 export const routeParamsOf = (
@@ -258,7 +319,7 @@ export function pluginTitle(plugin: PluginIndexPlugin): string {
 
 /** Where a link of a plugin's page goes: one of its pages here, the dashboard, or nowhere. */
 export type LinkTarget =
-  | { kind: "page"; page: string; item: string | undefined }
+  | { kind: "page"; page: string; item: string | undefined; query: PageQuery }
   | { kind: "dashboard" };
 
 /**
@@ -284,8 +345,16 @@ export function linkTarget(
   const raw = link.item === null ? undefined : valueOf(link.item, scope);
   const item = raw === undefined || raw === null ? "" : textOfValue(raw);
   const value = item === "" ? undefined : item;
-  return itemFits(page, value)
-    ? { kind: "page", page: page.slug, item: value }
+  const query: Record<string, string> = {};
+  for (const name of page.query ?? []) {
+    const v = valueOf(link.query?.[name], scope);
+    const text = v === undefined || v === null ? "" : textOfValue(v);
+    if (text !== "") {
+      query[name] = text;
+    }
+  }
+  return itemFits(page, value) && queryFits(page, query)
+    ? { kind: "page", page: page.slug, item: value, query }
     : null;
 }
 
@@ -294,6 +363,8 @@ export interface PluginPlace {
   plugin: PluginIndexPlugin;
   page: PluginIndexPage;
   item: string | undefined;
+  /** The values of the page's address query that the index names for it. */
+  query: PageQuery;
   /** The plugin's name: "FTP". */
   pluginName: string;
   /** The page's own name in the menu ("Shares"), else its title. */
@@ -308,15 +379,21 @@ export function placeOf(
   plugin: PluginIndexPlugin,
   page: PluginIndexPage,
   item: string | undefined,
+  query: PageQuery = {},
 ): PluginPlace {
   return {
     plugin,
     page,
     item,
+    query,
     pluginName: pluginTitle(plugin),
     pageName: pageTitleOf(plugin, page),
     home: homeEntryOf(plugin, page.slug),
-    scope: { _routeParams: routeParamsOf(page, item), _routeConfig: {} },
+    scope: {
+      _routeParams: routeParamsOf(page, item),
+      _routeQueryParams: routeQueryOf(page, query),
+      _routeConfig: {},
+    },
   };
 }
 

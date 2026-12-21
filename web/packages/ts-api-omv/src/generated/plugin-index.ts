@@ -14,6 +14,12 @@ export type PluginIndexSlug = string;
 
 export type PluginIndexName = string;
 
+/** The name of a value in a page's address query (`namespace`). */
+export type PluginIndexQueryName = string;
+
+/** A value an address carries or a page fixes: a name, never a path (UI-4). */
+export type PluginIndexAddressValue = string;
+
 export type PluginIndexCallKey = string;
 
 export type PluginIndexRole = "admin" | "user";
@@ -75,6 +81,12 @@ export type PluginIndexPage = {
   readonly kind: "form" | "table" | "text" | "navigation" | "tabs" | "unknown";
   /** The route parameter the <item> segment fills, or null. */
   readonly param: null | PluginIndexName;
+  /** The values the address's query gives the page (`?namespace=...`): identifiers of the object it shows, each checked as the item is. The page's templates read them as _routeQueryParams. */
+  readonly query?: readonly PluginIndexQueryName[];
+  /** Values of _routeQueryParams that every link to the page gives as the same literal (`type: pod`). The page holds them; the address never carries them. */
+  readonly fixed?: {
+    readonly [key: string]: PluginIndexAddressValue;
+  };
   readonly opensHere: boolean;
   readonly roles: readonly PluginIndexRole[];
   /** Where a value comes from when it is not the tool's reading: opensHere, title, emptyText, fields.<name>.label and the like. */
@@ -272,6 +284,9 @@ export type PluginIndexLink =
   | {
       readonly page: PluginIndexSlug;
       readonly item: PluginIndexValue;
+      readonly query?: {
+        readonly [key: string]: PluginIndexValue;
+      };
     }
   | {
       readonly core:

@@ -48,8 +48,10 @@ class Unsupported(ValueError):
 
 
 # What a template may read: the fields of the row or form (a bare name) and these few names that
-# the renderer provides. Anything else that starts with an underscore is refused.
-ROOTS = {"_selected", "_routeParams", "_routeConfig"}
+# the renderer provides. Anything else that starts with an underscore is refused. A page that reads
+# `_routeQueryParams` opens only when the links to it give each value it reads (derive.py,
+# Deriver.resolve_query).
+ROOTS = {"_selected", "_routeParams", "_routeConfig", "_routeQueryParams"}
 
 _ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", "'": "'", '"': '"'}
 

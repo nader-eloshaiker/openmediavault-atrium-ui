@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The parts that slice 6 opens (plugin contracts, section 3), on the synthetic plugin delta:
+values in a link's query, and what keeps a page classic all the same."""
+
+import os
+import shutil
+import tempfile
+import unittest
+
+from tests import HERE, TREE
+
+from omv_atrium_ui_plugins import build, index, packages
+from omv_atrium_ui_plugins.state import State
+
+CORE = os.path.join(TREE, "openmediavault")
+DELTA = os.path.join(HERE, "fixtures", "coverage", "openmediavault-delta")
+PACKAGE = "openmediavault-delta"
+
+
+class CoverageBase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="atrium-ui-coverage-")
+        self.ctx = build.Context(packages.SourceTree.scan(CORE, DELTA), State(os.path.join(self.tmp, "state")))
+        self.r = build.build(self.ctx, PACKAGE, "4.0.0-1")
+        self.entry = self.r.entry or {}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def page(self, slug):
+        return next(p for p in self.entry["pages"] if p["slug"] == slug)
+
+    def action(self, slug, words):
+        return next(a for a in self.page(slug)["config"]["actions"] if a.get("tooltip") == words)
+
+
+class QueryTest(CoverageBase):
+    def test_the_entry_matches_the_index_format(self):
+        self.assertTrue(self.r.published)
+        doc = index.make(self.ctx, [self.r])
+        self.assertEqual([p["id"] for p in doc["plugins"]], ["delta"])
+
+    def test_a_page_that_reads_its_query_opens_with_its_values(self):
+        pg = self.page("resources-describe")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertEqual(pg["param"], "name")
+        # The namespace differs from row to row: the address carries it. The kind is the same
+        # literal in every link: the page holds it, and the address never carries it.
+        self.assertEqual(pg["query"], ["namespace"])
+        self.assertEqual(pg["fixed"], {"kind": "thing"})
+        self.assertEqual(
+            pg["config"]["get"]["params"]["namespace"],
+            {"template": [{"out": {"path": ["_routeQueryParams", "namespace"]}}]},
+        )
+
+    def test_a_link_keeps_only_the_values_its_page_takes_from_the_address(self):
+        to = self.action("resources", "Describe")["execute"]["to"]
+        self.assertEqual(to["page"], "resources-describe")
+        self.assertEqual(to["item"], {"template": [{"out": {"path": ["_selected", 0, "name"]}}]})
+        self.assertEqual(to["query"], {"namespace": {"template": [{"out": {"path": ["_selected", 0, "namespace"]}}]}})
+
+    def test_a_page_that_no_link_gives_its_values_stays_classic(self):
+        pg = self.page("orphan")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("it reads a value of its address that no link of this plugin gives", pg["why"])
+
+    def test_a_page_that_reads_the_whole_query_stays_classic(self):
+        pg = self.page("whole")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("it reads the whole query of its address", pg["why"])
+
+    def test_a_link_with_values_to_a_classic_page_keeps_its_page_classic(self):
+        # "elsewhere" links to "whole" with a query, and "whole" stays classic: its classic
+        # address cannot carry the values, so "elsewhere" stays classic too, as for an item.
+        pg = self.page("elsewhere")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("it links to the page whole, which does not open here", pg["why"])

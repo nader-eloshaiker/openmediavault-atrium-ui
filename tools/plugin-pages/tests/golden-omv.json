@@ -109,7 +109,16 @@
       "events",
       "home",
       "resources",
+      "resources-certificate-describe",
+      "resources-configmap-describe",
+      "resources-helmchart-describe",
       "resources-images",
+      "resources-ingress-describe",
+      "resources-ingressroute-describe",
+      "resources-namespace-describe",
+      "resources-persistentvolume-describe",
+      "resources-persistentvolumeclaim-describe",
+      "resources-secret-describe",
       "snapshots"
     ],
     "published": true

@@ -29,6 +29,18 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
       pattern: "^(?!page-setup$)[a-z0-9][a-z0-9-]{0,63}$",
     },
     name: { type: "string", pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$" },
+    queryName: {
+      description:
+        "The name of a value in a page's address query (`namespace`).",
+      type: "string",
+      pattern: "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+    },
+    addressValue: {
+      description:
+        "A value an address carries or a page fixes: a name, never a path (UI-4).",
+      type: "string",
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$",
+    },
     callKey: {
       type: "string",
       pattern: "^[A-Za-z0-9_]{1,64}\\.[A-Za-z0-9_]{1,64}$",
@@ -185,6 +197,21 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         param: {
           description: "The route parameter the <item> segment fills, or null.",
           anyOf: [{ type: "null" }, { $ref: "#/$defs/name" }],
+        },
+        query: {
+          description:
+            "The values the address's query gives the page (`?namespace=...`): identifiers of the object it shows, each checked as the item is. The page's templates read them as _routeQueryParams.",
+          type: "array",
+          maxItems: 4,
+          items: { $ref: "#/$defs/queryName" },
+        },
+        fixed: {
+          description:
+            "Values of _routeQueryParams that every link to the page gives as the same literal (`type: pod`). The page holds them; the address never carries them.",
+          type: "object",
+          maxProperties: 8,
+          propertyNames: { $ref: "#/$defs/queryName" },
+          additionalProperties: { $ref: "#/$defs/addressValue" },
         },
         opensHere: { type: "boolean" },
         roles: { type: "array", items: { $ref: "#/$defs/role" } },
@@ -362,7 +389,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         },
         {
           description:
-            "A value the renderer provides: a field of the row or form, or _selected, _routeParams, _routeConfig, or a name set in the same template.",
+            "A value the renderer provides: a field of the row or form, or _selected, _routeParams, _routeQueryParams, _routeConfig, or a name set in the same template.",
           type: "object",
           additionalProperties: false,
           required: ["path"],
@@ -545,13 +572,19 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
       anyOf: [
         {
           description:
-            "A page of the same plugin; item fills its route parameter. When the page does not open here, the link opens its literal classic address.",
+            "A page of the same plugin; item fills its route parameter, and query the values of its address's query that the page reads. When the page does not open here, the link opens its literal classic address.",
           type: "object",
           additionalProperties: false,
           required: ["page", "item"],
           properties: {
             page: { $ref: "#/$defs/slug" },
             item: { $ref: "#/$defs/value" },
+            query: {
+              type: "object",
+              maxProperties: 4,
+              propertyNames: { $ref: "#/$defs/queryName" },
+              additionalProperties: { $ref: "#/$defs/value" },
+            },
           },
         },
         {

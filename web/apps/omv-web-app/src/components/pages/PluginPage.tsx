@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A plugin's page here (plugin contracts, section 8; decision D14). The route's segments only select a
 // plugin and one of its pages in the index the transport read and checked; the item only fills the
-// page's one route parameter, after its check (UI-4). Anything else is "not found", before any call.
+// page's one route parameter, and the query only the values the index names for the page, after
+// their check (UI-4). Anything else is "not found", before any call.
 // One renderer draws every kind of page: form, table, text, navigation and tabs. The plugin's words
 // are shown as they are, as text (UI-2), and each page says where it came from.
 import type {
@@ -29,6 +30,8 @@ import {
   findPlugin,
   itemFits,
   placeOf,
+  queryFits,
+  type PageQuery,
   type PluginPlace,
 } from "../../plugins/pluginIndex.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -45,10 +48,12 @@ export function PluginRoutePage({
   plugin,
   page,
   item,
+  query = {},
 }: {
   plugin: string;
   page: string;
   item?: string;
+  query?: PageQuery;
 }) {
   const { t } = useTranslation();
   const session = useSession();
@@ -72,15 +77,22 @@ export function PluginRoutePage({
   }
   const found = findPlugin(index.data, plugin);
   const shown = findPage(found, page);
-  if (found === undefined || shown === undefined || !itemFits(shown, item)) {
+  if (
+    found === undefined ||
+    shown === undefined ||
+    !itemFits(shown, item) ||
+    !queryFits(shown, query)
+  ) {
     return <PluginNotFound />;
   }
   if (!shown.roles.includes(session.role)) {
-    return <AdminOnlyPage title={placeOf(found, shown, item).pageName} />;
+    return (
+      <AdminOnlyPage title={placeOf(found, shown, item, query).pageName} />
+    );
   }
   return (
     <PluginPageView
-      place={placeOf(found, shown, item)}
+      place={placeOf(found, shown, item, query)}
       admin={session.role === "admin"}
     />
   );

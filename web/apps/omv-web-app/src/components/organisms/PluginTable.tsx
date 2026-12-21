@@ -405,6 +405,7 @@ export function PluginTable({
                             page: target.page,
                             item: target.item,
                           }}
+                          search={target.query}
                         />
                       }
                     >

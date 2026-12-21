@@ -37,11 +37,13 @@ export function usePluginActions(place: PluginPlace) {
       void navigate({
         to: "/add-ons/$plugin/$page",
         params: { plugin, page: target.page },
+        search: target.query,
       });
     } else {
       void navigate({
         to: "/add-ons/$plugin/$page/$item",
         params: { plugin, page: target.page, item: target.item },
+        search: target.query,
       });
     }
     return true;
