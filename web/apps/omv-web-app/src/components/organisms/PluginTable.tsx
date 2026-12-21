@@ -65,6 +65,7 @@ import {
   isDialog,
   placeActions,
 } from "../../plugins/dialogModel.ts";
+import { keyed } from "../../plugins/keyed.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
 import { linkTarget, type PluginPlace } from "../../plugins/pluginIndex.ts";
 import {
@@ -318,9 +319,12 @@ export function PluginTable({
               {createTarget?.kind === "page" ? (
                 <AddLink place={place} page={createTarget.page} />
               ) : null}
-              {pageActions.map((action, i) => (
+              {keyed(
+                pageActions,
+                (action) => `${action.kind}:${actionWords(action, null)}`,
+              ).map(({ item: action, key }) => (
                 <PageAction
-                  key={`${action.kind}-${i}`}
+                  key={key}
                   action={action}
                   words={actionWords(action, null)}
                   enabled={enabledFor(action, null)}
@@ -349,9 +353,12 @@ export function PluginTable({
               {createTarget?.kind === "page" ? (
                 <AddLink place={place} page={createTarget.page} />
               ) : null}
-              {pageActions.map((action, i) => (
+              {keyed(
+                pageActions,
+                (action) => `${action.kind}:${actionWords(action, null)}`,
+              ).map(({ item: action, key }) => (
                 <PageAction
-                  key={`${action.kind}-${i}`}
+                  key={key}
                   action={action}
                   words={actionWords(action, null)}
                   enabled={enabledFor(action, null)}
@@ -452,9 +459,13 @@ export function PluginTable({
                     ))}
                     {rowActions.length === 0 ? null : (
                       <RowControl className="flex items-center gap-1">
-                        {rowActions.map((action, i) => (
+                        {keyed(
+                          rowActions,
+                          (action) =>
+                            `${action.kind}:${actionWords(action, row)}`,
+                        ).map(({ item: action, key }) => (
                           <RowAction
-                            key={`${action.kind}-${i}`}
+                            key={key}
                             action={action}
                             name={name}
                             words={actionWords(action, row)}
@@ -586,8 +597,8 @@ function RowAction({
           }
         />
         <MenuContent align="end">
-          {items.map((item, i) => (
-            <MenuItem key={i} onClick={() => onPress(item)}>
+          {keyed(items, wordsOf).map(({ item, key }) => (
+            <MenuItem key={key} onClick={() => onPress(item)}>
               {wordsOf(item)}
             </MenuItem>
           ))}
@@ -644,8 +655,8 @@ function PageAction({
           }
         />
         <MenuContent align="start">
-          {items.map((item, i) => (
-            <MenuItem key={i} onClick={() => onPress(item)}>
+          {keyed(items, wordsOf).map(({ item, key }) => (
+            <MenuItem key={key} onClick={() => onPress(item)}>
               {wordsOf(item)}
             </MenuItem>
           ))}

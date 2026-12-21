@@ -11,6 +11,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { isOn } from "../../plugins/constraint.ts";
+import { keyed } from "../../plugins/keyed.ts";
 import {
   cellItems,
   cellValue,
@@ -78,9 +79,9 @@ export function PluginCell({
       const items = cellItems(column, row);
       return items.length === 0 ? null : (
         <span className="inline-flex flex-wrap gap-1 align-baseline">
-          {items.map((item, i) => (
+          {keyed(items, (item) => item).map(({ item, key }) => (
             <span
-              key={`${item}-${i}`}
+              key={key}
               className="rounded-sm border border-border px-1.5 text-sm text-foreground"
             >
               <bdi dir="auto">{item}</bdi>
@@ -93,8 +94,8 @@ export function PluginCell({
       const items = cellItems(column, row);
       return items.length === 0 ? null : (
         <ul className="m-0 flex list-none flex-col p-0">
-          {items.map((item, i) => (
-            <li key={`${item}-${i}`}>
+          {keyed(items, (item) => item).map(({ item, key }) => (
+            <li key={key}>
               <bdi dir="auto">{item}</bdi>
             </li>
           ))}

@@ -7,9 +7,11 @@
 // its label; the page's words say everything it shows. The motion follows visual foundation 7.2: the
 // cable this page uses carries packets for as long as the page is open (a state that holds), nothing
 // else moves. Development only (UI-11).
+// A picture's lines are a fixed layout, so a line's place is its key.
 import { Icon } from "@atrium-ui/react-ui-components";
 import { Globe, Laptop, Monitor, Server, ShieldCheck } from "lucide-react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { keyed } from "../../plugins/keyed.ts";
 import type { Iface } from "./data.ts";
 
 // ---- Small drawings --------------------------------------------------------------------------------
@@ -332,8 +334,9 @@ export function PortsPicture({
             style={place(s.col, s.span)}
             aria-hidden="true"
           >
-            {s.lines.map((line, n) => (
-              <span key={n} className="np-span-line">
+            {/* A picture's lines are a fixed layout: a line's place is its key. */}
+            {keyed(s.lines, () => "line").map(({ item: line, key }) => (
+              <span key={key} className="np-span-line">
                 {line}
               </span>
             ))}
@@ -348,8 +351,8 @@ export function PortsPicture({
           >
             <Icon name="net-vlan" size={16} motion="none" />
             <span className="np-tag-words">
-              {t.lines.map((line, n) => (
-                <span key={n} className="np-span-line">
+              {keyed(t.lines, () => "line").map(({ item: line, key }) => (
+                <span key={key} className="np-span-line">
                   {line}
                 </span>
               ))}

@@ -39,6 +39,7 @@ import {
   problemsOf,
   type FormValues,
 } from "../../plugins/formModel.ts";
+import { keyed } from "../../plugins/keyed.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import type { Row } from "../../plugins/tableModel.ts";
 import { textOf } from "../../plugins/template.ts";
@@ -234,9 +235,9 @@ function DialogForm({
             <DialogDescription>{subtitle}</DialogDescription>
           )}
         </DialogHeader>
-        {groups.map((group, gi) => (
+        {keyed(groups, (group) => group.title).map(({ item: group, key }) => (
           <section
-            key={gi}
+            key={key}
             aria-label={group.title || undefined}
             className="flex flex-col gap-3"
           >
@@ -246,12 +247,17 @@ function DialogForm({
               </h3>
             )}
             <div className={`${SETTING_FORM} *:last:pb-0`}>
-              {group.fields.map((field, fi) => {
+              {keyed(
+                group.fields,
+                (field) =>
+                  field.name ??
+                  `note:${textOf(field.text ?? field.label, full)}`,
+              ).map(({ item: field, key }) => {
                 if (field.type === "hint" || field.type === "paragraph") {
                   const text = textOf(field.text ?? field.label, full);
                   return text === "" ? null : (
                     <p
-                      key={`note-${fi}`}
+                      key={key}
                       className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
                     >
                       {text}
@@ -269,7 +275,7 @@ function DialogForm({
                 const problem = problems.get(name);
                 return (
                   <PluginField
-                    key={name}
+                    key={key}
                     id={idOf(name)}
                     plugin={place.plugin.id}
                     field={field as PluginIndexField & { name: string }}

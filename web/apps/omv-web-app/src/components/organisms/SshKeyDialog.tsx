@@ -221,7 +221,7 @@ function CreateForm({
   // The key types of the server this talks to (OMV 8.8.4 changed them).
   const information = useSystemInformation();
   const types = sshKeyTypes(omvVersion(information.data?.version));
-  const [chosen, setDraft] = useState<SshCreateDraft>({
+  const [chosen, setChosen] = useState<SshCreateDraft>({
     type: types[0] ?? "rsa-3072",
     comment: "",
   });
@@ -280,7 +280,7 @@ function CreateForm({
           disabled={form.running}
           onValueChange={(type) => {
             form.clearFailure();
-            setDraft({ ...draft, type });
+            setChosen({ ...draft, type });
           }}
         />
       </div>
@@ -291,7 +291,7 @@ function CreateForm({
         readOnly={form.running}
         onChange={(comment) => {
           form.clearFailure();
-          setDraft({ ...draft, comment });
+          setChosen({ ...draft, comment });
         }}
       />
       <Footer
