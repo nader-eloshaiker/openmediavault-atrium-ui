@@ -218,7 +218,7 @@ test("lowers the USB backup delete in Page setup, then deletes without typing; e
   expect(rpc.calls).toContain("AtriumUi.resetPageSetupCorrections");
 });
 
-test("pulls an image through Podman's form dialog, behind its typed name", async ({
+test("pulls an image through Podman's form dialog, with a tag from its suggestions", async ({
   page,
   rpc,
 }) => {
@@ -249,13 +249,14 @@ test("pulls an image through Podman's form dialog, behind its typed name", async
   ).toBeVisible();
   expect(rpc.calls).not.toContain("Podman.imagePullBg");
 
-  await tag.fill("1.27-alpine");
+  // The registry's tags are offered in the interface's own list.
+  await tag.fill("1.27");
+  await page.getByRole("option", { name: "1.27-alpine" }).click();
+  await expect(tag).toHaveValue("1.27-alpine");
+
+  // A pull adds an image: it starts without a confirmation.
   await dialog.getByRole("button", { name: "Pull", exact: true }).click();
-  const confirm = page.getByRole("alertdialog");
-  const go = confirm.getByRole("button", { name: "Pull", exact: true });
-  await expect(go).toHaveAttribute("aria-disabled", "true");
-  await confirm.getByRole("textbox").fill(nginx);
-  await go.click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: /Pull image/u })).toContainText(
     "Writing manifest to image destination",
     { timeout: 15000 },

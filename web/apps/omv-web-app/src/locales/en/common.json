@@ -9790,7 +9790,8 @@
           "domainName": "domain name",
           "wordChars": "word (letters, digits and _ only)"
         }
-      }
+      },
+      "suggestions": "Show the suggestions"
     },
     "table": {
       "add": "Add",

@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   selectWidthFor,
   Skeleton,
+  SuggestField,
   Switch,
   TextareaField,
   type FieldWidth,
@@ -202,10 +203,28 @@ function Control({
       const suggest =
         field.type === "textInput" &&
         field.suggestions === true &&
-        !readOnly &&
+        field.readonly !== true &&
         (field.options?.call !== undefined ||
           field.options?.data !== undefined);
-      const listId = `${id}-suggestions`;
+      if (suggest) {
+        return (
+          <Field invalid={error === undefined ? undefined : true}>
+            <FieldLabel className="sr-only">{label}</FieldLabel>
+            <SuggestedText
+              id={id}
+              plugin={plugin}
+              field={field}
+              values={values}
+              value={text}
+              onChange={onChange}
+              disabled={disabled}
+              readOnly={readOnly}
+              placeholder={placeholder}
+            />
+            {error === undefined ? null : <FieldError>{error}</FieldError>}
+          </Field>
+        );
+      }
       return (
         <Field invalid={error === undefined ? undefined : true}>
           <FieldLabel className="sr-only">{label}</FieldLabel>
@@ -221,7 +240,6 @@ function Control({
               disabled={disabled}
               readOnly={readOnly}
               placeholder={placeholder}
-              list={suggest ? listId : undefined}
               className={cn(
                 numeric && "tabular-nums",
                 // A value the plugin only shows: read as text on the label's line, not as a box
@@ -231,14 +249,6 @@ function Control({
               )}
               onChange={(event) => onChange(event.target.value)}
             />
-            {suggest ? (
-              <Suggestions
-                id={listId}
-                plugin={plugin}
-                field={field}
-                values={values}
-              />
-            ) : null}
             {unit === null ? null : (
               <span className="text-muted-foreground">{unit}</span>
             )}
@@ -258,20 +268,32 @@ function Control({
 }
 
 /**
- * A text field's suggestions (OMV's `suggestions`): the values the plugin lists, offered as the
- * reader types, while any other value may still be typed. A failed read offers none.
+ * A text field with suggestions (OMV's `suggestions`): the values the plugin lists, offered as the
+ * reader types, in the interface's own list, while any other value may still be typed. A failed
+ * read offers none. As wide as the longest of them.
  */
-function Suggestions({
+function SuggestedText({
   id,
   plugin,
   field,
   values,
+  value,
+  onChange,
+  disabled,
+  readOnly,
+  placeholder,
 }: {
   id: string;
   plugin: string;
-  field: PluginIndexField;
+  field: PluginIndexField & { name: string };
   values: Readonly<Record<string, unknown>>;
+  value: string;
+  onChange: (value: unknown) => void;
+  disabled: boolean;
+  readOnly: boolean;
+  placeholder: string | undefined;
 }) {
+  const { t } = useTranslation();
   const call = field.options?.call;
   const read = usePluginRead(
     plugin,
@@ -285,14 +307,22 @@ function Suggestions({
       : Array.isArray(read.data)
         ? (read.data as readonly unknown[])
         : rowsOf(read.data);
+  const suggestions = choicesOf(items, field.valueField, field.textField).map(
+    (choice) => choice.value,
+  );
   return (
-    <datalist id={id}>
-      {choicesOf(items, field.valueField, field.textField).map((choice) => (
-        <option key={choice.value} value={choice.value}>
-          {choice.label === choice.value ? undefined : choice.label}
-        </option>
-      ))}
-    </datalist>
+    <SuggestField
+      id={id}
+      name={field.name}
+      value={value}
+      onValueChange={onChange}
+      suggestions={suggestions}
+      width={selectWidthFor([value, placeholder ?? "", ...suggestions])}
+      placeholder={placeholder}
+      disabled={disabled}
+      readOnly={readOnly}
+      openLabel={t("pluginPages.form.suggestions")}
+    />
   );
 }
 

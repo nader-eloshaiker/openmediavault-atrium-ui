@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A plugin table's form dialog (OMV's formDialog; plugin contracts, section 3) through the whole app
 // on the mock: Podman's Images page and its Pull image dialog (podmanAnswers.ts). The dialog opens
-// with its row, refuses an empty field in words, asks for the typed name before a call that may
-// erase data, sends what OMV's dialog sends, shows the backend's refusal inside itself, and the list
-// is read again once the pull ends. An action that needs no row stands above the rows.
+// with its row, offers the tags in the interface's own list, refuses an empty field in words, sends
+// what OMV's dialog sends (a pull adds, so nothing asks first), shows the backend's refusal inside
+// itself, and the list is read again once the pull ends. A call read as one that may erase data
+// asks for the typed name first. An action that needs no row stands above the rows.
 import type {
   PluginIndex,
   PluginIndexAction,
@@ -50,6 +51,16 @@ async function openPull(user: Awaited<ReturnType<typeof open>>["user"]) {
   return screen.findByRole("dialog", { name: "Pull image" });
 }
 
+/** Type into the Tag field, then close its suggestions, as a reader moving on does. */
+async function typeTag(
+  user: Awaited<ReturnType<typeof open>>["user"],
+  dialog: HTMLElement,
+  text: string,
+) {
+  await user.type(within(dialog).getByRole("combobox", { name: "Tag" }), text);
+  await user.keyboard("{Escape}");
+}
+
 describe("a plugin's form dialog", () => {
   it("opens with the row it was pressed on, focus in the first field it takes", async () => {
     const { user } = await open();
@@ -61,15 +72,15 @@ describe("a plugin's form dialog", () => {
     expect(repository).toHaveAttribute("readonly");
     const tag = within(dialog).getByRole("combobox", { name: "Tag" });
     await waitFor(() => expect(tag).toHaveFocus());
-    // The tags the registry lists are offered as the reader types.
-    await waitFor(() =>
-      expect(
-        dialog.querySelector('datalist option[value="1.27-alpine"]'),
-      ).not.toBeNull(),
-    );
     expect(lastParams("Podman.imageTags")).toEqual({
       name: "docker.io/library/nginx",
     });
+    // The tags the registry lists are offered in the interface's own list as the reader types.
+    await user.type(tag, "1.27");
+    const offered = await screen.findAllByRole("option", {}, LONG);
+    expect(offered.map((o) => o.textContent)).toEqual(["1.27", "1.27-alpine"]);
+    await user.click(screen.getByRole("option", { name: "1.27-alpine" }));
+    expect(tag).toHaveValue("1.27-alpine");
     expect(pulls()).toEqual([]);
   });
 
@@ -79,46 +90,17 @@ describe("a plugin's form dialog", () => {
     await user.click(within(dialog).getByRole("button", { name: "Pull" }));
     expect(await within(dialog).findByText("Enter a value.")).toBeVisible();
     expect(within(dialog).getByRole("combobox", { name: "Tag" })).toHaveFocus();
-    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(pulls()).toEqual([]);
   });
 
-  it("asks for the typed name first; Cancel goes back to the dialog with what was typed", async () => {
-    const { user } = await open();
-    const dialog = await openPull(user);
-    await user.type(
-      within(dialog).getByRole("combobox", { name: "Tag" }),
-      "1.27-alpine",
-    );
-    await user.click(within(dialog).getByRole("button", { name: "Pull" }));
-    const confirm = await screen.findByRole("alertdialog");
-    expect(confirm).toHaveTextContent(`Pull the Images entry ${NGINX}?`);
-    expect(confirm).toHaveTextContent(
-      "This may erase data that cannot be recovered.",
-    );
-    expect(
-      within(confirm).getByRole("button", { name: "Pull" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(screen.getByRole("combobox", { name: "Tag" })).toHaveValue(
-      "1.27-alpine",
-    );
-    expect(pulls()).toEqual([]);
-  });
-
-  it("sends what OMV's dialog sends, follows the pull, and reads the list again once it ends", async () => {
+  it("sends what OMV's dialog sends without asking, follows the pull, and reads the list again once it ends", async () => {
     const { user, state } = await open();
     const dialog = await openPull(user);
-    await user.type(
-      within(dialog).getByRole("combobox", { name: "Tag" }),
-      "1.27-alpine",
-    );
+    await typeTag(user, dialog, "1.27-alpine");
     await user.click(within(dialog).getByRole("button", { name: "Pull" }));
-    const confirm = await screen.findByRole("alertdialog");
-    await user.type(within(confirm).getByRole("textbox"), NGINX);
-    await user.click(within(confirm).getByRole("button", { name: "Pull" }));
+    // A pull adds an image: nothing asks first.
     await waitFor(() => expect(pulls()).toHaveLength(1));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     // A task sends only its own parameters, filled in from the fields.
     expect(lastParams("Podman.imagePullBg")).toEqual({
       source: "docker.io/library/nginx:1.27-alpine",
@@ -169,30 +151,87 @@ describe("a plugin's form dialog", () => {
       }),
     );
     const dialog = await openPull(user);
-    await user.type(
-      within(dialog).getByRole("combobox", { name: "Tag" }),
-      "1.27-alpine",
-    );
+    await typeTag(user, dialog, "1.27-alpine");
     await user.click(within(dialog).getByRole("button", { name: "Pull" }));
-    const confirm = await screen.findByRole("alertdialog");
-    await user.type(within(confirm).getByRole("textbox"), NGINX);
-    await user.click(within(confirm).getByRole("button", { name: "Pull" }));
-    // The confirmation says it was not done; closing it leaves the words in the dialog.
     expect(
-      await within(confirm).findByText(
+      await within(dialog).findByText(
         "Failed to start the background process.",
         {},
         LONG,
       ),
     ).toBeVisible();
-    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
-    const form = await screen.findByRole("dialog", { name: "Pull image" });
-    expect(
-      within(form).getByText("Failed to start the background process."),
-    ).toBeVisible();
-    expect(within(form).getByRole("combobox", { name: "Tag" })).toHaveValue(
+    expect(within(dialog).getByText("Not done.")).toBeVisible();
+    expect(within(dialog).getByRole("combobox", { name: "Tag" })).toHaveValue(
       "1.27-alpine",
     );
+  });
+});
+
+/** The mock's index with Podman's pull read as one that may erase data, as a correction can say. */
+function indexWithErasingPull(): PluginIndex {
+  const index = structuredClone(PLUGIN_INDEX) as unknown as {
+    plugins: { id: string; calls: Record<string, { destructive: unknown }> }[];
+  };
+  const podman = index.plugins.find((p) => p.id === "podman");
+  const call = podman?.calls["Podman.imagePullBg"];
+  if (call === undefined) {
+    throw new Error("the mock's Podman calls changed");
+  }
+  call.destructive = {
+    kind: "data",
+    reasons: ["a correction says so"],
+    lost: "This may erase data that cannot be recovered.",
+    typeField: null,
+    typeName: {
+      template: [
+        { out: { path: ["Repository"] } },
+        { text: ":" },
+        { out: { path: ["Tag"] } },
+      ],
+    },
+  };
+  return index as unknown as PluginIndex;
+}
+
+function serveIndex(index: PluginIndex) {
+  answerPlugins();
+  forgetPluginIndex();
+  pluginLayer.unshift(
+    http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
+  );
+}
+
+describe("a dialog whose call may erase data", () => {
+  it("asks for the typed name first; Cancel goes back to the dialog with what was typed", async () => {
+    serveIndex(indexWithErasingPull());
+    const { user } = await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: IMAGES,
+    });
+    await screen.findByRole("list", { name: "Images" }, LONG);
+    const dialog = await openPull(user);
+    await typeTag(user, dialog, "1.27-alpine");
+    await user.click(within(dialog).getByRole("button", { name: "Pull" }));
+    const confirm = await screen.findByRole("alertdialog");
+    expect(confirm).toHaveTextContent(`Pull the Images entry ${NGINX}?`);
+    expect(confirm).toHaveTextContent(
+      "This may erase data that cannot be recovered.",
+    );
+    expect(
+      within(confirm).getByRole("button", { name: "Pull" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(screen.getByRole("combobox", { name: "Tag" })).toHaveValue(
+      "1.27-alpine",
+    );
+    expect(pulls()).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Pull" }));
+    const again = await screen.findByRole("alertdialog");
+    await user.type(within(again).getByRole("textbox"), NGINX);
+    await user.click(within(again).getByRole("button", { name: "Pull" }));
+    await waitFor(() => expect(pulls()).toHaveLength(1));
   });
 });
 
