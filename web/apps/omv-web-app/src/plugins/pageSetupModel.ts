@@ -316,7 +316,14 @@ export function doingOf(key: string, pageName: string): string {
   return `${gerund} ${article} ${object}`;
 }
 
-const PAGE_KINDS = ["form", "table", "text", "navigation", "tabs"] as const;
+const PAGE_KINDS = [
+  "form",
+  "table",
+  "text",
+  "navigation",
+  "tabs",
+  "graph",
+] as const;
 export type PageKind = (typeof PAGE_KINDS)[number] | "unknown";
 
 /** A page's kind as the page names it; one the tool may add later reads as unknown. */

@@ -3,10 +3,11 @@
 // plugin and one of its pages in the index the transport read and checked; the item only fills the
 // page's one route parameter, and the query only the values the index names for the page, after
 // their check (UI-4). Anything else is "not found", before any call.
-// One renderer draws every kind of page: form, table, text, navigation and tabs. The plugin's words
+// One renderer draws every kind of page: form, table, text, graph, navigation and tabs. The plugin's words
 // are shown as they are, as text (UI-2), and each page says where it came from.
 import type {
   PluginIndexFormConfig,
+  PluginIndexGraphConfig,
   PluginIndexTableConfig,
   PluginIndexTabsConfig,
   PluginIndexTextConfig,
@@ -38,6 +39,7 @@ import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PluginCopyTextProvider } from "../organisms/PluginCopyDialog.tsx";
 import { PluginForm } from "../organisms/PluginForm.tsx";
+import { PluginGraph } from "../organisms/PluginGraph.tsx";
 import { PluginNavigation } from "../organisms/PluginNavigation.tsx";
 import { PluginPageHeader } from "../organisms/PluginPageHeader.tsx";
 import { PluginTable } from "../organisms/PluginTable.tsx";
@@ -144,6 +146,14 @@ function PluginPageView({
         <PluginText
           place={place}
           config={page.config as PluginIndexTextConfig}
+        />
+      );
+      break;
+    case "graph":
+      body = (
+        <PluginGraph
+          place={place}
+          config={page.config as PluginIndexGraphConfig}
         />
       );
       break;

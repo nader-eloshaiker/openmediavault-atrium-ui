@@ -67,7 +67,7 @@ import {
 } from "../../plugins/dialogModel.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
-import { linkTarget, type PluginPlace } from "../../plugins/pluginIndex.ts";
+import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import {
   cellItems,
   cellValue,
@@ -164,15 +164,28 @@ export function PluginTable({
   const [running, setRunning] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
-  const create = config.actions.find((a) => a.kind === "create");
-  const edit = config.actions.find((a) => a.kind === "edit");
-  const placed = placeActions(config.actions);
+  // An action that links to one of the interface's own pages stands only when the route tree knows
+  // that page (UI-3); otherwise it is dropped, never followed.
+  const standing = config.actions.filter(
+    (a) => a.execute?.type !== "link" || actions.stands(a.execute.to),
+  );
+  const create = standing.find((a) => a.kind === "create");
+  const edit = standing.find((a) => a.kind === "edit");
+  const placed = placeActions(standing);
   const rowActions = placed.row.filter((a) => a.kind !== "edit");
   const pageActions = placed.page;
   const createTarget =
     create?.execute?.type === "link"
-      ? linkTarget(plugin, create.execute.to, place.scope)
+      ? actions.target(create.execute.to, {})
       : null;
+  const createLink =
+    create?.execute?.type === "link" ? create.execute.to : undefined;
+  const addControl =
+    createTarget?.kind === "page" ? (
+      <AddLink place={place} page={createTarget.page} />
+    ) : createTarget?.kind === "core" ? (
+      <AddButton onPress={() => actions.follow(createLink, {})} />
+    ) : null;
 
   const staticRows =
     call === undefined
@@ -314,11 +327,9 @@ export function PluginTable({
           textOf(config.emptyText, place.scope) || t("pluginPages.table.empty")
         }
         action={
-          createTarget?.kind === "page" || pageActions.length > 0 ? (
+          addControl !== null || pageActions.length > 0 ? (
             <span className="flex flex-wrap items-center justify-center gap-2">
-              {createTarget?.kind === "page" ? (
-                <AddLink place={place} page={createTarget.page} />
-              ) : null}
+              {addControl}
               {keyed(
                 pageActions,
                 (action) => `${action.kind}:${actionWords(action, null)}`,
@@ -348,11 +359,9 @@ export function PluginTable({
     body = (
       <div className="flex max-w-4xl flex-col gap-group">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {createTarget?.kind === "page" || pageActions.length > 0 ? (
+          {addControl !== null || pageActions.length > 0 ? (
             <span className="flex flex-wrap items-center gap-2">
-              {createTarget?.kind === "page" ? (
-                <AddLink place={place} page={createTarget.page} />
-              ) : null}
+              {addControl}
               {keyed(
                 pageActions,
                 (action) => `${action.kind}:${actionWords(action, null)}`,
@@ -380,10 +389,12 @@ export function PluginTable({
             const name =
               rowNameOf(config, row) ||
               t("pluginPages.table.unnamed", { number: index + 1 });
+            const editLink =
+              edit?.execute?.type === "link" ? edit.execute.to : undefined;
             const target =
-              edit?.execute?.type === "link"
-                ? linkTarget(plugin, edit.execute.to, scopeOf(row))
-                : null;
+              editLink === undefined
+                ? null
+                : actions.target(editLink, scopeOf(row));
             // The other columns as facts, leaving out what the name already says and what is empty.
             const facts = columns.filter((c) => {
               if (c === nameColumn || isStateColumn(c)) {
@@ -426,6 +437,18 @@ export function PluginTable({
                           search={target.query}
                         />
                       }
+                    >
+                      <bdi dir="auto">{name}</bdi>
+                    </RowLink>
+                  ) : target?.kind === "core" ? (
+                    <RowLink
+                      render={
+                        <button
+                          type="button"
+                          onClick={() => actions.follow(editLink, scopeOf(row))}
+                        />
+                      }
+                      className="text-start"
                     >
                       <bdi dir="auto">{name}</bdi>
                     </RowLink>
@@ -560,6 +583,17 @@ function AddLink({ place, page }: { place: PluginPlace; page: string }) {
       <Plus aria-hidden="true" className="size-4" />
       {t("pluginPages.table.add")}
     </Link>
+  );
+}
+
+/** Add, when it opens one of the interface's own pages: a button, as its address is checked first. */
+function AddButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button variant="primary" onClick={onPress}>
+      <Plus aria-hidden="true" className="size-4" />
+      {t("pluginPages.table.add")}
+    </Button>
   );
 }
 

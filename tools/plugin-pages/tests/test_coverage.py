@@ -129,3 +129,60 @@ class LoopTest(CoverageBase):
         cols = {c["prop"]: c for c in self.page("resources")["config"]["columns"]}
         nodes = cols["ports"]["cellConfig"]["template"]["template"]
         self.assertEqual((nodes[0]["for"], nodes[0]["in"]), ("port", {"path": ["ports"]}))
+
+
+class GraphTest(CoverageBase):
+    """Graph pages (OMV's rrdPage; UI-10, owner 2026-12-21)."""
+
+    def test_a_graph_page_with_fixed_names_opens(self):
+        pg = self.page("graphs")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertEqual(pg["kind"], "graph")
+        self.assertEqual(
+            pg["config"]["graphs"],
+            [{"name": "delta-load", "label": "Load"}, {"name": "delta_rate", "label": "Rate"}],
+        )
+        # A graph page makes no call of the plugin: the image is the core Rrd.getGraph.
+        self.assertNotIn("Rrd.getGraph", self.r.calls)
+
+    def test_a_graph_name_with_other_characters_keeps_the_page_classic(self):
+        pg = self.page("badgraph")
+        self.assertFalse(pg["opensHere"])
+        self.assertEqual(pg["why"], ["a graph whose name is not only letters, digits, - and _ (UI-10)"])
+
+    def test_graphs_named_from_a_call_keep_the_page_classic(self):
+        pg = self.page("diskgraphs")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("a graph's name must be fixed in the plugin (UI-10)", pg["why"][0])
+
+
+class CoreLinkTest(CoverageBase):
+    """Links to the interface's own pages (UI-3, owner 2026-12-21)."""
+
+    def test_a_link_to_a_core_page_opens_its_route(self):
+        buttons = self.page("account")["config"]["buttons"]
+        self.assertEqual(buttons[0]["execute"], {"type": "link", "to": {"core": "/usermgmt/users"}})
+
+    def test_a_cancel_to_a_core_page_the_interface_does_not_have_is_left_out(self):
+        pg = self.page("account")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertEqual([b["kind"] for b in pg["config"]["buttons"]], ["button"])
+        notes = [n for c in self.r.checks for n in c[2]]
+        self.assertIn(
+            "the page account opens here, but its button Cancel is left out: it leads to /account, which Atrium UI does not have",
+            notes,
+        )
+
+    def test_an_item_link_to_a_core_page_takes_the_same_item(self):
+        acts = self.page("people")["config"]["actions"]
+        self.assertEqual(
+            acts[0]["execute"]["to"],
+            {"core": "/usermgmt/users/$name", "item": {"template": [{"out": {"path": ["_selected", 0, "name"]}}]}},
+        )
+        # A trailing slash names the same page.
+        self.assertEqual(acts[1]["execute"]["to"], {"core": "/usermgmt/groups"})
+
+    def test_an_action_to_a_core_page_the_interface_does_not_have_keeps_the_page_classic(self):
+        pg = self.page("away")
+        self.assertFalse(pg["opensHere"])
+        self.assertEqual(pg["why"], ["it links to a page outside this plugin"])

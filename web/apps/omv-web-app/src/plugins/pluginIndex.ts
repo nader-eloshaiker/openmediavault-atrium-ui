@@ -12,6 +12,7 @@ import type {
   PluginIndexMenuEntry,
   PluginIndexPage,
   PluginIndexPlugin,
+  PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
 import {
   textOf,
@@ -202,6 +203,8 @@ export interface PluginNavItem {
   text: string;
   icon: string | null;
   group: PluginIndexGroup;
+  /** The page shows graphs: the menu names it so, beside the plugin's other page of the same name. */
+  graphs: boolean;
 }
 
 /**
@@ -227,6 +230,7 @@ export function pluginNav(
           text: entry.text,
           icon: entry.icon,
           group: entry.group,
+          graphs: findPage(plugin, entry.page)?.kind === "graph",
         });
       }
     }
@@ -288,6 +292,7 @@ export function pluginNavOf(
         text: top.text,
         icon: top.icon,
         group: top.group,
+        graphs: findPage(plugin, top.page)?.kind === "graph",
       };
 }
 
@@ -322,26 +327,69 @@ export function pluginTitle(plugin: PluginIndexPlugin): string {
   return primaryEntry(plugin)?.text ?? plugin.package;
 }
 
-/** Where a link of a plugin's page goes: one of its pages here, the dashboard, or nowhere. */
+/** Where a link of a plugin's page goes: one of its pages here, one of the interface's own, or nowhere. */
 export type LinkTarget =
   | { kind: "page"; page: string; item: string | undefined; query: PageQuery }
-  | { kind: "dashboard" };
+  | { kind: "core"; href: string };
+
+/** Whether an address is one of the interface's own pages (session/ownPage.ts, against the router). */
+export type OwnPageCheck = (href: string) => boolean;
+
+/** A core link's route: a path of the interface, its one `$name` segment, if any, for the item. */
+const CORE_PATH = /^(?:\/|(?:\/(?:[a-z0-9][a-z0-9-]*|\$[a-z][A-Za-z]*))+)$/;
+
+/**
+ * The address of a link to one of the interface's own pages (UI-3, owner 2026-12-21): its route from
+ * the index, with the item, checked as a route parameter is, in its one `$name` segment. Null when
+ * the route has no such segment and the link gives an item, or the other way round, or when the
+ * route tree does not know the address (`isOwnPage`): such a link is dropped, never followed.
+ */
+export function coreHref(
+  link: { readonly core: string; readonly item?: PluginIndexValue },
+  scope: TemplateScope,
+  isOwnPage: OwnPageCheck,
+): string | null {
+  if (!CORE_PATH.test(link.core)) {
+    return null;
+  }
+  const segments = link.core.split("/");
+  const slots = segments.filter((s) => s.startsWith("$"));
+  let href = link.core;
+  if (slots.length > 1) {
+    return null;
+  }
+  if (slots.length === 1) {
+    const raw = link.item === undefined ? undefined : valueOf(link.item, scope);
+    const item = raw === undefined || raw === null ? "" : textOfValue(raw);
+    if (!ITEM.test(item) && !UUID.test(item)) {
+      return null;
+    }
+    href = segments
+      .map((s) => (s.startsWith("$") ? encodeURIComponent(item) : s))
+      .join("/");
+  } else if (link.item !== undefined && link.item !== null) {
+    return null;
+  }
+  return isOwnPage(href) ? href : null;
+}
 
 /**
  * A link's target, checked as a route's segments are: a page of this plugin that opens here, with an
- * item that fits its parameter. A link to a page of the interface's own goes to the dashboard. Null
+ * item that fits its parameter, or one of the interface's own pages that the route tree knows. Null
  * when the link leads nowhere here; the action then does nothing rather than guess.
  */
 export function linkTarget(
   plugin: PluginIndexPlugin,
   link: PluginIndexLink | undefined,
   scope: TemplateScope,
+  isOwnPage: OwnPageCheck,
 ): LinkTarget | null {
   if (link === undefined) {
     return null;
   }
   if ("core" in link) {
-    return { kind: "dashboard" };
+    const href = coreHref(link, scope, isOwnPage);
+    return href === null ? null : { kind: "core", href };
   }
   const page = findPage(plugin, link.page);
   if (page === undefined) {
@@ -361,6 +409,26 @@ export function linkTarget(
   return itemFits(page, value) && queryFits(page, query)
     ? { kind: "page", page: page.slug, item: value, query }
     : null;
+}
+
+/**
+ * Whether a link may stand on the page at all: a link to one of the interface's own pages only when
+ * the route tree knows its route (an item stands in for the row's own value); any other link always.
+ */
+export function linkStands(
+  link: PluginIndexLink | undefined,
+  isOwnPage: OwnPageCheck,
+): boolean {
+  if (link === undefined || !("core" in link)) {
+    return true;
+  }
+  return (
+    coreHref(
+      link.core.includes("$") ? { core: link.core, item: "item" } : link,
+      {},
+      isOwnPage,
+    ) !== null
+  );
 }
 
 /** What a plugin's page knows of where it is. */

@@ -9,6 +9,12 @@ export const TRANSPORT_FILES = [
   "packages/react-api-omv/src/transport/**/*.{ts,tsx}",
 ];
 export const STORE_FILES = ["apps/omv-web-app/src/stores/**/*.{ts,tsx}"];
+// The code that ships: every package's and app's source. The backend's endpoints are named only in
+// the transport (UI-3, UI-10); mocks and tests answer them.
+export const SOURCE_FILES = [
+  "apps/*/src/**/*.{ts,tsx}",
+  "packages/*/src/**/*.{ts,tsx}",
+];
 export const MOCK_FILES = [
   "**/src/mocks/**/*.{ts,tsx}",
   "**/src/test/**/*.{ts,tsx}",
@@ -143,6 +149,22 @@ const restrictedSyntax = [
   },
 ];
 
+// UI-3 and UI-10: only the transport names /rpc.php and /download.php. A page never builds an
+// address of either, not even an <img> source: a plugin graph's picture address comes from the
+// transport (graphImageAddress).
+const endpointSyntax = [
+  {
+    selector: "Literal[value=/(?:rpc|download)\\.php/]",
+    message:
+      "UI-3, UI-10: only the transport module names rpc.php and download.php.",
+  },
+  {
+    selector: "TemplateElement[value.raw=/(?:rpc|download)\\.php/]",
+    message:
+      "UI-3, UI-10: only the transport module names rpc.php and download.php.",
+  },
+];
+
 // UI-2: no client-side template or Markdown rendering of data. UI-11: no mock code in the product.
 const markupImports = [
   "marked",
@@ -168,8 +190,9 @@ const mockImports = ["msw", "msw/browser", "msw/node"].map((name) => ({
 }));
 
 /**
- * The UI-* lint rules for a set of files, with the given exemptions.
- * @param {{network?: boolean, storage?: boolean, mocks?: boolean}} allow
+ * The UI-* lint rules for a set of files, with the given exemptions. `source`: the files ship
+ * (SOURCE_FILES), so they may not name the backend's endpoints either.
+ * @param {{network?: boolean, storage?: boolean, mocks?: boolean, source?: boolean}} allow
  */
 export function securityRules(allow = {}) {
   return {
@@ -195,7 +218,11 @@ export function securityRules(allow = {}) {
         ? storageProperties.filter((p) => p.object === "document")
         : storageProperties),
     ],
-    "no-restricted-syntax": ["error", ...restrictedSyntax],
+    "no-restricted-syntax": [
+      "error",
+      ...restrictedSyntax,
+      ...(allow.source ? endpointSyntax : []),
+    ],
     "no-restricted-imports": [
       "error",
       { paths: [...markupImports, ...(allow.mocks ? [] : mockImports)] },

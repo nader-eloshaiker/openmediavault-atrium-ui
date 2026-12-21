@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 import {
   MOCK_FILES,
+  SOURCE_FILES,
   STORE_FILES,
   TRANSPORT_FILES,
   securityRules,
@@ -79,12 +80,16 @@ export default defineConfig([
     },
   },
   {
+    files: SOURCE_FILES,
+    rules: securityRules({ source: true }),
+  },
+  {
     files: TRANSPORT_FILES,
     rules: securityRules({ network: true }),
   },
   {
     files: STORE_FILES,
-    rules: securityRules({ storage: true }),
+    rules: securityRules({ storage: true, source: true }),
   },
   {
     files: MOCK_FILES,

@@ -78,7 +78,8 @@ export type PluginIndexPage = {
   readonly component: string;
   readonly classicUrl: PluginIndexClassicUrl;
   readonly title: PluginIndexText;
-  readonly kind: "form" | "table" | "text" | "navigation" | "tabs" | "unknown";
+  readonly kind:
+    "form" | "table" | "text" | "navigation" | "tabs" | "graph" | "unknown";
   /** The route parameter the <item> segment fills, or null. */
   readonly param: null | PluginIndexName;
   /** The values the address's query gives the page (`?namespace=...`): identifiers of the object it shows, each checked as the item is. The page's templates read them as _routeQueryParams. */
@@ -100,6 +101,7 @@ export type PluginIndexPage = {
     | PluginIndexTableConfig
     | PluginIndexTextConfig
     | PluginIndexTabsConfig
+    | PluginIndexGraphConfig
     | PluginIndexNavigationConfig;
 };
 
@@ -298,14 +300,8 @@ export type PluginIndexLink =
       };
     }
   | {
-      readonly core:
-        | "dashboard"
-        | "storage"
-        | "services"
-        | "system"
-        | "network"
-        | "usermgmt"
-        | "diagnostics";
+      readonly core: PluginIndexCorePath;
+      readonly item?: PluginIndexValue;
     };
 
 export type PluginIndexRequest = {
@@ -601,6 +597,23 @@ export type PluginIndexTabsConfig = {
     readonly kind: "form" | "table" | "text";
     readonly config:
       PluginIndexFormConfig | PluginIndexTableConfig | PluginIndexTextConfig;
+  }[];
+  readonly notice?: PluginIndexText;
+  readonly editing?: boolean;
+  readonly emptyText?: PluginIndexText;
+};
+
+/** A route of the interface: a path with no scheme, host, query or fragment; a segment $name takes the link's item. */
+export type PluginIndexCorePath = string;
+
+/** A graph of openmediavault's Rrd.getGraph (UI-10): letters, digits, - and _ only. */
+export type PluginIndexGraphName = string;
+
+/** A graph page (OMV's rrdPage): openmediavault's own graph images, read-only. The transport alone builds each image's address, from the name and a period of its fixed list (UI-10). */
+export type PluginIndexGraphConfig = {
+  readonly graphs: readonly {
+    readonly name: PluginIndexGraphName;
+    readonly label?: PluginIndexText;
   }[];
   readonly notice?: PluginIndexText;
   readonly editing?: boolean;

@@ -1,0 +1,19 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-account-form-page
+  type: formPage
+  config:
+    fields:
+      - type: hint
+        hintType: info
+        text: _("Delta keeps its own settings for each account.")
+    buttons:
+      - text: _("Users")
+        execute:
+          type: url
+          url: "/usermgmt/users"
+      - template: cancel
+        execute:
+          type: url
+          url: "/account"

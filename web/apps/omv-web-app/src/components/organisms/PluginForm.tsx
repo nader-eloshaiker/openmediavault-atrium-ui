@@ -48,7 +48,7 @@ import {
   type FormValues,
 } from "../../plugins/formModel.ts";
 import { keyed } from "../../plugins/keyed.ts";
-import { linkTarget, type PluginPlace } from "../../plugins/pluginIndex.ts";
+import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import { paramsOf, textOf } from "../../plugins/template.ts";
 import { isObject } from "../../plugins/values.ts";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
@@ -189,12 +189,17 @@ function FormBody({
 
   const submit = config.buttons?.find((b) => b.kind === "submit");
   const cancel = config.buttons?.find((b) => b.kind === "cancel");
+  // A button that links to one of the interface's own pages stands only when the route tree knows
+  // that page (UI-3); otherwise it is dropped, never followed.
   const extraButtons = (config.buttons ?? []).filter(
-    (b) => b.kind === "button" && b.execute !== undefined,
+    (b) =>
+      b.kind === "button" &&
+      b.execute !== undefined &&
+      (b.execute.type !== "link" || actions.stands(b.execute.to)),
   );
   const cancelTarget =
     cancel?.execute?.type === "link"
-      ? linkTarget(plugin, cancel.execute.to, scope)
+      ? actions.target(cancel.execute.to, scope)
       : null;
 
   const onSave = () => {

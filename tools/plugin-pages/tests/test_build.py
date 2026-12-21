@@ -81,7 +81,8 @@ class AlphaTest(Base):
         self.assertFalse(self.r.calls["Alpha.setSettings"]["readonly"])
 
     def test_unsupported_pages_stay_classic(self):
-        self.assertIn("rrdPage", page(self.r, "graphs").problems[0])
+        # Its one graph has no name (`id` only changes looks): no image to show.
+        self.assertEqual(page(self.r, "graphs").problems, ["a graph without a name"])
         self.assertIn("field type datatable", page(self.r, "peers").problems[0])
         self.assertTrue(page(self.r, "jobs").opens)
 
@@ -110,8 +111,9 @@ class AlphaTest(Base):
         self.assertIsNone(menu["services.alpha.jobs"]["icon"])  # "<script>" is not an icon name
 
     def test_a_back_link_to_a_menu_group(self):
+        # The interface has no page for a menu group: it opens the dashboard.
         buttons = page(self.r, "settings").config["buttons"]
-        self.assertEqual(buttons[1]["execute"], {"type": "link", "to": {"core": "services"}})
+        self.assertEqual(buttons[1]["execute"], {"type": "link", "to": {"core": "/"}})
 
 
 class BetaTest(Base):

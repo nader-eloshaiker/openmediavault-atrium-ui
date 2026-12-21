@@ -13,7 +13,7 @@ export interface PageSetupPage {
   component: string;
   slugs: string[];
   title: string;
-  /** form, table, text, tabs, navigation or unknown. */
+  /** form, table, text, tabs, graph, navigation or unknown. */
   kind: string;
   opensHere: boolean;
   /** Whether Atrium UI can draw it, so that it may open here. */

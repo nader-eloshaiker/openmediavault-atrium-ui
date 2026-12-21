@@ -1,0 +1,119 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "WbPrefs.setWallpaper",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": ["its PHP runs unlink", "its PHP erases"],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["workbench-wallpaper"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-wbprefs",
+  "pageSetup": {
+    "calls": {
+      "WbPrefs.setWallpaper": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-wbprefs",
+    "pages": {
+      "omv-system-workbench-wallpaper-form-page": {
+        "fields": {
+          "page": {
+            "hint": "The page for which the wallpaper is to be set.",
+            "label": "Page"
+          },
+          "reset": {
+            "hint": "Reset the wallpaper to the default image.",
+            "label": "Reset"
+          },
+          "url": {
+            "hint": "The URL from which the image is to be fetched.",
+            "label": "URL"
+          }
+        },
+        "opensHere": true,
+        "title": "Wallpaper"
+      }
+    },
+    "pluginVersion": "8.0.5-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-system-workbench-wallpaper-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The page for which the wallpaper is to be set.",
+          "label": "Page",
+          "name": "page"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Reset the wallpaper to the default image.",
+          "label": "Reset",
+          "name": "reset"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The URL from which the image is to be fetched.",
+          "label": "URL",
+          "name": "url"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["workbench-wallpaper"],
+      "title": "Wallpaper",
+      "why": []
+    }
+  ],
+  "plugin": "wbprefs",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.5-1"
+}

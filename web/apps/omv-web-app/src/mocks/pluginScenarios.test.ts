@@ -34,9 +34,49 @@ describe("the plugin mock", () => {
       "clamav",
       "ftp",
       "k8s",
+      "nut",
       "podman",
       "usbbackup",
+      "wbprefs",
     ]);
+  });
+
+  it("opens the UPS graphs, and the wallpaper page with its link back to the web interface page", () => {
+    const nut = PLUGIN_INDEX.plugins.find((p) => p.id === "nut");
+    expect(
+      nut?.pages.find(
+        (p) => p.slug === "diagnostics-performance-statistics-nut",
+      ),
+    ).toMatchObject({
+      opensHere: true,
+      kind: "graph",
+      config: {
+        graphs: [
+          { name: "nut-charge", label: "Charge" },
+          { name: "nut-load", label: "Load" },
+          { name: "nut-temperature", label: "Temperature" },
+          { name: "nut-voltage", label: "Voltage" },
+        ],
+      },
+    });
+    const wbprefs = PLUGIN_INDEX.plugins.find((p) => p.id === "wbprefs");
+    const page = wbprefs?.pages.find((p) => p.slug === "workbench-wallpaper");
+    expect(page?.opensHere).toBe(true);
+    expect(JSON.stringify(page?.config)).toContain(
+      '"to":{"core":"/system/workbench"}',
+    );
+  });
+
+  it("keeps the UPS settings it is given, and leaves the UPS pending", () => {
+    const state = newPluginMockState();
+    const answer = pluginAnswer(state, "Nut", "set", {
+      ...(valueOf(pluginAnswer(state, "Nut", "get", {})) as object),
+      comment: "Rack UPS",
+    });
+    expect(answer).toMatchObject({ status: 200, dirty: { nut: "UPS." } });
+    expect(valueOf(pluginAnswer(state, "Nut", "get", {}))).toMatchObject({
+      comment: "Rack UPS",
+    });
   });
 
   it("opens the Kubernetes pages that read a namespace of their address, and its code pages", () => {

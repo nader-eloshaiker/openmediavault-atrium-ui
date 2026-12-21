@@ -41,6 +41,8 @@ PAGE_KINDS = {
     # OMV's code editor page only shows what a call answers (it has no save): drawn as a text page,
     # in code type, never as markup or code that runs (UI-2).
     "codeEditorPage": "text",
+    # OMV's graph page: its graph images, read-only, from Rrd.getGraph (UI-10, owner 2026-12-21).
+    "rrdPage": "graph",
 }
 CODE_LANGUAGES = {"json", "python", "shell", "xml", "yaml", "none"}
 TAB_KINDS = {"form": "form", "datatable": "table", "text": "text"}
@@ -80,9 +82,96 @@ CONFIRM_TEMPLATES = {"confirmation", "confirmation-danger", "confirmation-critic
 # Atrium UI.
 OMV_VALIDATORS = {"required", "requiredIf", "min", "max", "minLength", "maxLength", "pattern", "patternType", "custom"}
 
-# The core pages a plugin's buttons go back to: each opens the interface's own page for that menu
-# group, never an address.
-CORE_PAGES = {"/dashboard": "dashboard", **{f"/{g}": g for g in GROUPS}}
+# The core pages a plugin's links may lead to (UI-3, owner 2026-12-21): each of openmediavault's
+# classic core addresses that Atrium UI has a page for, and that page's route. One entry per route
+# that exists (tests/test_reading.py checks each against the app's route tree); the interface checks
+# the route again before it opens it. A menu group's page and the dashboard open the dashboard: the
+# interface has no page for a menu group. An address with a value (`:name`) maps only to a route
+# that takes the same value, in the same form. Any other address of openmediavault has no page
+# here: a link to it is dropped (a Cancel or Back button) or keeps its page classic.
+CORE_LINKS = {
+    "/dashboard": "/",
+    **{f"/{g}": "/" for g in GROUPS},
+    "/account/password": "/account/password",
+    "/account/settings": "/account/settings",
+    "/diagnostics/processes": "/diagnostics/processes",
+    "/diagnostics/report": "/diagnostics/report",
+    "/diagnostics/services": "/diagnostics/services",
+    "/diagnostics/services/nfs": "/diagnostics/services/nfs",
+    "/diagnostics/services/smb": "/diagnostics/services/smb",
+    "/diagnostics/services/ssh": "/diagnostics/services/ssh",
+    "/diagnostics/system-information": "/diagnostics/system-information",
+    "/diagnostics/system-logs": "/diagnostics/system-logs",
+    "/diagnostics/system-logs/logs": "/diagnostics/system-logs",
+    "/network/firewall": "/network/firewall",
+    "/network/firewall/rules": "/network/firewall",
+    "/network/firewall/rules/inet": "/network/firewall",
+    "/network/firewall/rules/inet6": "/network/firewall",
+    "/network/general": "/network/general",
+    "/network/interfaces": "/network/interfaces",
+    "/network/interfaces/details/:devicename": "/network/interfaces/$iface",
+    "/network/proxy": "/network/proxy",
+    "/services/nfs": "/services/nfs",
+    "/services/nfs/settings": "/services/nfs",
+    "/services/nfs/shares": "/services/nfs",
+    "/services/rsync": "/services/rsync",
+    "/services/rsync/tasks": "/services/rsync",
+    "/services/rsync/tasks/create": "/services/rsync/jobs/add",
+    "/services/rsync/tasks/edit/:uuid": "/services/rsync/jobs/$job",
+    "/services/rsync/server": "/services/rsync/server",
+    "/services/rsync/server/modules": "/services/rsync/server",
+    "/services/rsync/server/settings": "/services/rsync/server",
+    "/services/smb": "/services/smb",
+    "/services/smb/settings": "/services/smb",
+    "/services/smb/shares": "/services/smb",
+    "/services/ssh": "/services/ssh",
+    "/storage/disks": "/storage/disks",
+    "/storage/filesystems": "/storage/filesystems",
+    "/storage/shared-folders": "/storage/shared-folders",
+    "/storage/shared-folders/create": "/storage/shared-folders/add",
+    "/storage/shared-folders/edit/:uuid": "/storage/shared-folders/$folder",
+    "/storage/smart": "/storage/smart/overview",
+    "/storage/smart/devices": "/storage/smart/overview",
+    "/storage/smart/settings": "/storage/smart/settings",
+    "/storage/smart/tasks": "/storage/smart/self-tests",
+    "/system/certificate": "/system/certificate",
+    "/system/certificate/ssh": "/system/certificate",
+    "/system/certificate/ssl": "/system/certificate",
+    "/system/cron": "/system/cron",
+    "/system/cron/create": "/system/cron/add",
+    "/system/cron/edit/:uuid": "/system/cron/$uuid",
+    "/system/date-time": "/system/date-time",
+    "/system/monitoring": "/system/monitoring",
+    "/system/notification": "/system/notification",
+    "/system/notification/events": "/system/notification",
+    "/system/notification/settings": "/system/notification",
+    "/system/plugins": "/system/plugins",
+    "/system/powermgmt": "/system/powermgmt",
+    "/system/powermgmt/settings": "/system/powermgmt",
+    "/system/powermgmt/tasks": "/system/powermgmt",
+    "/system/updatemgmt": "/system/updatemgmt",
+    "/system/updatemgmt/settings": "/system/updatemgmt",
+    "/system/updatemgmt/updates": "/system/updatemgmt",
+    "/system/workbench": "/system/workbench",
+    "/system/workbench/settings": "/system/workbench",
+    "/usermgmt/groups": "/usermgmt/groups",
+    "/usermgmt/groups/create": "/usermgmt/groups/add",
+    "/usermgmt/groups/edit/:name": "/usermgmt/groups/$group",
+    "/usermgmt/settings": "/usermgmt/settings",
+    "/usermgmt/users": "/usermgmt/users",
+    "/usermgmt/users/create": "/usermgmt/users/add",
+    "/usermgmt/users/edit/:name": "/usermgmt/users/$name",
+}
+# The buttons that only leave the page: one whose link leads to a core page that Atrium UI does
+# not have is left out, and the page opens without it.
+LEAVE_BUTTONS = ("cancel", "back")
+# The page that sends to another site (`/externalRedirect/<address>`): never a core page (UI-7).
+EXTERNAL_REDIRECT = "/externalRedirect"
+
+# A graph name, as the transport checks it again (UI-10): letters, digits, `-` and `_` only.
+_GRAPH = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# The most graphs a graph page shows.
+GRAPHS_MAX = 16
 
 # Settings that only change looks or the classic interface's own state: dropped.
 LOOKS = {"flexGrow", "flex", "class", "stateId", "autofocus", "autocomplete", "icon", "monospace", "hasClearButton", "width", "height", "align", "buttonAlign", "id"}
@@ -149,6 +238,7 @@ class Page:
         self.roles = None
         self.closed_by = None  # "packaged" or "correction" when a page setup keeps it classic
         self.from_ = {}  # value -> "packaged" or "correction"
+        self.left_out = []  # buttons the page opens without, in words
 
     @property
     def opens(self):
@@ -223,6 +313,15 @@ def slug_for(url, plugin, taken):
     while f"{s}-{n}" in taken:
         n += 1
     return f"{s}-{n}"
+
+
+class NoCorePage(Unsupported):
+    """A link to a literal address outside the plugin that Atrium UI has no page for: one of
+    openmediavault's own pages the interface does not have, or another plugin's page."""
+
+    def __init__(self, url):
+        super().__init__("it links to a page outside this plugin")
+        self.url = url
 
 
 class Deriver:
@@ -303,6 +402,7 @@ class Deriver:
             page.links = set()
             page.value_links = set()
             page.link_outs = []
+            page.left_out = []
 
     def _kind_config(self, kind, cfg, page):
         if kind == "form":
@@ -317,6 +417,8 @@ class Deriver:
         if kind == "navigation":
             self._only(cfg, set(), "navigation page")
             return {}
+        if kind == "graph":
+            return self._graph(cfg)
         raise Unsupported(f"the page kind {kind}")
 
     # --- helpers ------------------------------------------------------------------------------
@@ -394,16 +496,49 @@ class Deriver:
         self.cur.usages.append(u)
 
     def _link(self, url):
-        """A url action: must go to a route of this plugin. Returns {"page", "item"}."""
+        """A url action: a route of this plugin ({"page", "item"}), else one of the interface's own
+        pages (CORE_LINKS: {"core"}, with "item" when its route takes a value)."""
         if not isinstance(url, str):
             raise Unsupported("a link that is not text")
-        if url.rstrip("/") in CORE_PAGES:
-            return {"core": CORE_PAGES[url.rstrip("/")]}
+        if url == EXTERNAL_REDIRECT or url.startswith(EXTERNAL_REDIRECT + "/"):
+            raise Unsupported("it links to another site, which a plugin page never does (UI-3, UI-7)")
         if "#" in url:
             raise Unsupported("it links to an address with a fragment")
         path, _, raw_query = url.partition("?")
         query = self._link_query(raw_query) if raw_query else {}
         segs = _url_segments(path)
+        own = self._own_link(segs, query)
+        if own is not None:
+            return own
+        if query:
+            raise Unsupported("it links to a page outside this plugin")
+        return self._core_link(url, segs)
+
+    def _core_link(self, url, segs):
+        """A link to one of openmediavault's own pages, by the fixed table: its route here, and the
+        value its route takes. A literal address that the table does not hold is a core page that
+        Atrium UI does not have (NoCorePage); anything else leads outside the plugin."""
+        for classic, route in CORE_LINKS.items():
+            csegs = [s for s in classic.split("/") if s]
+            if len(csegs) != len(segs):
+                continue
+            item, ok = None, True
+            for a, c in zip(segs, csegs):
+                if c.startswith(":"):
+                    if not template.has_template(a) and not _ITEM.match(a):
+                        ok = False
+                        break
+                    item = self._value(a)
+                elif a != c:
+                    ok = False
+                    break
+            if ok:
+                return {"core": route} if item is None else {"core": route, "item": item}
+        if _classic(url.rstrip("/") or "/") and url != "/":
+            raise NoCorePage(url.rstrip("/"))
+        raise Unsupported("it links to a page outside this plugin")
+
+    def _own_link(self, segs, query):
         for route_url, target in self.by_url.items():
             rsegs = [s for s in route_url.split("/") if s]
             if len(rsegs) != len(segs):
@@ -423,7 +558,7 @@ class Deriver:
                     self.cur.value_links.add(target.slug)
                 self.cur.link_outs.append((target.slug, out))
                 return out
-        raise Unsupported("it links to a page outside this plugin")
+        return None
 
     def _link_query(self, raw):
         """A link's query (`?namespace={{ ns }}&type=pod`): each name and its value. The page it
@@ -752,14 +887,29 @@ class Deriver:
         confirm = self._confirm(b.get("confirmationDialogConfig"))
         if confirm:
             out["confirm"] = confirm
-        if "url" in b:
-            out["execute"] = {"type": "link", "to": self._link(b["url"])}
-        elif "execute" in b:
-            where = f"the button \"{text.plain(b.get('text') or tpl or '')}\""
-            out["execute"] = self._execute(b["execute"], where, confirmed=confirm is not None)
-        elif tpl is None:
-            raise Unsupported("a button without a way to run")
+        leaves = "url" in b or (isinstance(b.get("execute"), dict) and b["execute"].get("type") == "url")
+        try:
+            if "url" in b:
+                out["execute"] = {"type": "link", "to": self._link(b["url"])}
+            elif "execute" in b:
+                where = f"the button \"{text.plain(b.get('text') or tpl or '')}\""
+                out["execute"] = self._execute(b["execute"], where, confirmed=confirm is not None)
+            elif tpl is None:
+                raise Unsupported("a button without a way to run")
+        except NoCorePage as e:
+            # A Cancel or Back button only leaves the page: without it the page still says and does
+            # all it did. Any other button keeps its page classic.
+            if tpl not in LEAVE_BUTTONS or not leaves or confirm:
+                raise Unsupported(str(e)) from None
+            label = text.plain(b.get("text") or "") or tpl.capitalize()
+            self.cur.left_out.append(f"its button {label} is left out: it leads to {e.url}, which Atrium UI does not have")
+            return None
         return out
+
+    def _buttons(self, buttons):
+        if not isinstance(buttons, list):
+            raise Unsupported("buttons that are not a list")
+        return [x for x in (self._button(b) for b in buttons) if x is not None]
 
     # --- fields -------------------------------------------------------------------------------
 
@@ -1046,9 +1196,7 @@ class Deriver:
                 if u.key == post["call"] and u.use == "save":
                     u.params |= names
         if "buttons" in cfg:
-            if not isinstance(cfg["buttons"], list):
-                raise Unsupported("buttons that are not a list")
-            out["buttons"] = [self._button(b) for b in cfg["buttons"]]
+            out["buttons"] = self._buttons(cfg["buttons"])
         hints = self._hints(cfg.get("hints"))
         if hints:
             out["hints"] = hints
@@ -1123,12 +1271,47 @@ class Deriver:
             if k in cfg:
                 out[kk] = self._bool(cfg[k], f"the setting {k}")
         if "buttons" in cfg:
-            out["buttons"] = [self._button(b) for b in cfg["buttons"]]
+            out["buttons"] = self._buttons(cfg["buttons"])
         if "autoReload" in cfg:
             out["autoReload"] = _reload(cfg["autoReload"])
         if code:
             out["code"] = cfg.get("language", "none")
         return out
+
+    def _graph(self, cfg):
+        """A graph page (OMV's rrdPage): openmediavault's own graph images, read-only. Each graph's
+        name is fixed in the plugin and checked here (letters, digits, `-` and `_`); the transport
+        checks it again and builds the image's address (UI-10). A page whose graphs are named from
+        what a call answers (a graph per disk, from `store`) stays classic: its names would come from
+        the backend, not from the checked index."""
+        if isinstance(cfg, dict) and ("store" in cfg or "label" in cfg):
+            raise Unsupported(
+                "its graphs are named from what a call answers, and a graph's name must be fixed in the plugin (UI-10)"
+            )
+        self._only(cfg, {"graphs"}, "graph page")
+        graphs = cfg.get("graphs")
+        if not isinstance(graphs, list) or not graphs:
+            raise Unsupported("a graph page without graphs")
+        if len(graphs) > GRAPHS_MAX:
+            raise Unsupported(f"a graph page with more than {GRAPHS_MAX} graphs")
+        out, names = [], set()
+        for g in graphs:
+            self._only(g, {"name", "label"}, "graph")
+            name = g.get("name")
+            if name is None:
+                raise Unsupported("a graph without a name")
+            if not isinstance(name, str) or not _GRAPH.match(name):
+                raise Unsupported("a graph whose name is not only letters, digits, - and _ (UI-10)")
+            if name in names:
+                raise Unsupported(f"the graph {name} twice")
+            names.add(name)
+            item = {"name": name}
+            if "label" in g:
+                item["label"] = self._tpl(g["label"], "label")
+            elif len(graphs) > 1:
+                raise Unsupported("a graph without a label on a page of several graphs")
+            out.append(item)
+        return {"graphs": out}
 
     def _tabs(self, cfg):
         self._only(cfg, {"tabs"}, "tabs page")

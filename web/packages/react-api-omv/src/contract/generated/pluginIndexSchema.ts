@@ -192,7 +192,15 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         classicUrl: { $ref: "#/$defs/classicUrl" },
         title: { $ref: "#/$defs/text" },
         kind: {
-          enum: ["form", "table", "text", "navigation", "tabs", "unknown"],
+          enum: [
+            "form",
+            "table",
+            "text",
+            "navigation",
+            "tabs",
+            "graph",
+            "unknown",
+          ],
         },
         param: {
           description: "The route parameter the <item> segment fills, or null.",
@@ -232,6 +240,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             { $ref: "#/$defs/tableConfig" },
             { $ref: "#/$defs/textConfig" },
             { $ref: "#/$defs/tabsConfig" },
+            { $ref: "#/$defs/graphConfig" },
             { $ref: "#/$defs/navigationConfig" },
           ],
         },
@@ -615,22 +624,14 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
           },
         },
         {
-          description: "The interface's own page for a menu group.",
+          description:
+            "One of the interface's own pages (UI-3, owner 2026-12-21): its route, from the tool's fixed table of openmediavault's core pages. A route with a value ($name) takes item. The interface opens it only when its route tree knows it; else the link is dropped.",
           type: "object",
           additionalProperties: false,
           required: ["core"],
           properties: {
-            core: {
-              enum: [
-                "dashboard",
-                "storage",
-                "services",
-                "system",
-                "network",
-                "usermgmt",
-                "diagnostics",
-              ],
-            },
+            core: { $ref: "#/$defs/corePath" },
+            item: { $ref: "#/$defs/value" },
           },
         },
       ],
@@ -1113,6 +1114,45 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
                   { $ref: "#/$defs/textConfig" },
                 ],
               },
+            },
+          },
+        },
+        notice: { $ref: "#/$defs/text" },
+        editing: { type: "boolean" },
+        emptyText: { $ref: "#/$defs/text" },
+      },
+    },
+    corePath: {
+      description:
+        "A route of the interface: a path with no scheme, host, query or fragment; a segment $name takes the link's item.",
+      type: "string",
+      maxLength: 128,
+      pattern: "^(?:/|(?:/(?:[a-z0-9][a-z0-9-]*|\\$[a-z][A-Za-z]*))+)$",
+    },
+    graphName: {
+      description:
+        "A graph of openmediavault's Rrd.getGraph (UI-10): letters, digits, - and _ only.",
+      type: "string",
+      pattern: "^[A-Za-z0-9_-]{1,64}$",
+    },
+    graphConfig: {
+      description:
+        "A graph page (OMV's rrdPage): openmediavault's own graph images, read-only. The transport alone builds each image's address, from the name and a period of its fixed list (UI-10).",
+      type: "object",
+      additionalProperties: false,
+      required: ["graphs"],
+      properties: {
+        graphs: {
+          type: "array",
+          minItems: 1,
+          maxItems: 16,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["name"],
+            properties: {
+              name: { $ref: "#/$defs/graphName" },
+              label: { $ref: "#/$defs/text" },
             },
           },
         },

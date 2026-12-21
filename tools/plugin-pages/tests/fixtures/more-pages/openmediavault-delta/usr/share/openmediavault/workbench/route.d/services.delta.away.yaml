@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/away"
+  title: _("Away")
+  component: omv-services-delta-away-datatable-page

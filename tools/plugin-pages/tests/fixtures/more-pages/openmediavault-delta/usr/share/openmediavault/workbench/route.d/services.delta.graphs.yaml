@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/graphs"
+  title: _("Graphs")
+  component: omv-services-delta-graphs-rrd-page

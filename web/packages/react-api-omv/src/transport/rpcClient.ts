@@ -12,7 +12,7 @@ import { normalise, validate } from "./schema.ts";
 
 // Constants, never configurable at run time (UI-3).
 const RPC_ENDPOINT = "/rpc.php";
-const DOWNLOAD_ENDPOINT = "/download.php";
+export const DOWNLOAD_ENDPOINT = "/download.php";
 
 export interface RpcRequestConfig {
   url: string;

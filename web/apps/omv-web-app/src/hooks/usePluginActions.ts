@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What a plugin's action does (plugin contracts, section 3, "Actions"): go to another of its pages,
-// send one of its calls, or start one of its background tasks and show the task's output. Every call
+// What a plugin's action does (plugin contracts, section 3, "Actions"): go to another of its pages
+// or to one of the interface's own (only when the route tree knows it, UI-3), send one of its calls, or start one of its background tasks and show the task's output. Every call
 // goes by the plugin's id and the index's call key; the transport checks it against the index before
 // anything is sent. Only an explicit press runs one (UI-4); a write leaves its changes pending, and
 // the banner follows centrally. A request that gives a text to copy (successCopyToClipboard) shows
@@ -13,10 +13,15 @@ import {
   usePluginWrite,
   useStartPluginTask,
 } from "@atrium-ui/react-api-omv/plugins";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { use } from "react";
-import { linkTarget, type PluginPlace } from "../plugins/pluginIndex.ts";
+import {
+  linkStands,
+  linkTarget,
+  type PluginPlace,
+} from "../plugins/pluginIndex.ts";
 import { paramsOf, textOf, type TemplateScope } from "../plugins/template.ts";
+import { isOwnPage } from "../session/ownPage.ts";
 import { ShowTaskContext } from "../shell/taskDialog.ts";
 import { useShowCopyText } from "./pluginCopyText.ts";
 
@@ -26,27 +31,39 @@ export function usePluginActions(place: PluginPlace) {
   const startTask = useStartPluginTask();
   const showTask = use(ShowTaskContext);
   const showCopyText = useShowCopyText();
+  const router = useRouter();
   const plugin = place.plugin.id;
+  /** The route tree's check of an address of the interface's own (UI-3). */
+  const ownPage = (href: string) => isOwnPage(router, href);
+
+  /** Where the link leads here, or null: a link that cannot be matched is never followed. */
+  const target = (link: PluginIndexLink | undefined, scope: TemplateScope) =>
+    linkTarget(place.plugin, link, { ...place.scope, ...scope }, ownPage);
+
+  /** Whether a link may stand on the page: one to a core page the route tree does not know is dropped. */
+  const stands = (link: PluginIndexLink | undefined) =>
+    linkStands(link, ownPage);
 
   /** Go where the link leads, when it leads to a page here; otherwise stay. */
   const follow = (link: PluginIndexLink | undefined, scope: TemplateScope) => {
-    const target = linkTarget(place.plugin, link, { ...place.scope, ...scope });
-    if (target === null) {
+    const to = target(link, scope);
+    if (to === null) {
       return false;
     }
-    if (target.kind === "dashboard") {
-      void navigate({ to: "/" });
-    } else if (target.item === undefined) {
+    if (to.kind === "core") {
+      // Checked against the route tree just now (isOwnPage): one of the interface's own pages.
+      void navigate({ href: to.href });
+    } else if (to.item === undefined) {
       void navigate({
         to: "/add-ons/$plugin/$page",
-        params: { plugin, page: target.page },
-        search: target.query,
+        params: { plugin, page: to.page },
+        search: to.query,
       });
     } else {
       void navigate({
         to: "/add-ons/$plugin/$page/$item",
-        params: { plugin, page: target.page, item: target.item },
-        search: target.query,
+        params: { plugin, page: to.page, item: to.item },
+        search: to.query,
       });
     }
     return true;
@@ -95,5 +112,5 @@ export function usePluginActions(place: PluginPlace) {
     }
   };
 
-  return { run, follow, pending: write.isPending };
+  return { run, follow, target, stands, pending: write.isPending };
 }

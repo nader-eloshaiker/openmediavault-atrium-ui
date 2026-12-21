@@ -212,6 +212,9 @@ def build(ctx, package, version, use_corrections=True):
     for p in d.pages:
         if not p.opens and p not in foreign:
             res.note(4, f"the page {p.slug} stays in the classic interface: {p.problems[0]}")
+        elif p.opens:
+            for words in p.left_out:
+                res.note(4, f"the page {p.slug} opens here, but {words}")
     res.checks[3][1] = True
 
     # 5.

@@ -8620,6 +8620,422 @@
     },
     {
       "calls": {
+        "Nut.get": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "get",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Nut",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "Nut.getStats": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getStats",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Nut",
+          "task": false,
+          "usedBy": ["diagnostics-services-nut"]
+        },
+        "Nut.set": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "set",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "comment": { "type": "string" },
+              "driverconf": { "type": "string" },
+              "enable": { "type": "boolean" },
+              "mode": { "enum": ["netclient", "standalone"], "type": "string" },
+              "netclienthostname": { "type": "string" },
+              "netclientpassword": { "type": "string" },
+              "netclientusername": { "type": "string" },
+              "powervalue": { "minimum": 0, "type": "integer" },
+              "remotemonitor": { "type": "boolean" },
+              "remotepassword": { "type": "string" },
+              "remoteuser": { "type": "string" },
+              "shutdownmode": { "enum": ["fsd", "onbatt"], "type": "string" },
+              "shutdowntimer": { "minimum": 1, "type": "integer" },
+              "upsname": {
+                "pattern": "^(?!default$)[a-zA-Z0-9_-]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "enable",
+              "mode",
+              "upsname",
+              "comment",
+              "netclienthostname",
+              "netclientusername",
+              "netclientpassword",
+              "powervalue",
+              "driverconf",
+              "shutdownmode",
+              "shutdowntimer",
+              "remotemonitor",
+              "remoteuser",
+              "remotepassword"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.nut.set"
+          },
+          "role": "admin",
+          "service": "Nut",
+          "task": false,
+          "usedBy": ["home"]
+        }
+      },
+      "corrected": false,
+      "id": "nut",
+      "menu": [
+        {
+          "classicUrl": "/diagnostics/performance-statistics/nut",
+          "group": "diagnostics",
+          "icon": "mdi:car-battery",
+          "page": "diagnostics-performance-statistics-nut",
+          "path": "diagnostics.performance-statistics.nut",
+          "position": null,
+          "roles": ["admin"],
+          "text": "UPS"
+        },
+        {
+          "classicUrl": "/diagnostics/services/nut",
+          "group": "diagnostics",
+          "icon": "mdi:car-battery",
+          "page": "diagnostics-services-nut",
+          "path": "diagnostics.services.nut",
+          "position": null,
+          "roles": ["admin"],
+          "text": "UPS"
+        },
+        {
+          "classicUrl": "/services/nut",
+          "group": "services",
+          "icon": "mdi:car-battery",
+          "page": "home",
+          "path": "services.nut",
+          "position": null,
+          "roles": ["admin"],
+          "text": "UPS"
+        }
+      ],
+      "package": "openmediavault-nut",
+      "pages": [
+        {
+          "classicUrl": "/diagnostics/performance-statistics/nut",
+          "component": "omv-diagnostics-performance-statistics-nut-rrd-page",
+          "config": {
+            "editing": false,
+            "graphs": [
+              { "label": "Charge", "name": "nut-charge" },
+              { "label": "Load", "name": "nut-load" },
+              { "label": "Temperature", "name": "nut-temperature" },
+              { "label": "Voltage", "name": "nut-voltage" }
+            ]
+          },
+          "from": {},
+          "kind": "graph",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "diagnostics-performance-statistics-nut",
+          "title": "UPS"
+        },
+        {
+          "classicUrl": "/diagnostics/services/nut",
+          "component": "omv-diagnostics-services-nut-text-page",
+          "config": {
+            "editing": false,
+            "get": { "call": "Nut.getStats", "params": {} },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "diagnostics-services-nut",
+          "title": "UPS"
+        },
+        {
+          "classicUrl": "/services/nut",
+          "component": "omv-services-nut-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": { "to": { "core": "/" }, "type": "link" },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "'Standalone' for local UPS, 'Netclient' for remote UPS on a NUT server.",
+                "label": "Mode",
+                "name": "mode",
+                "options": {
+                  "data": [
+                    ["netclient", "Netclient"],
+                    ["standalone", "Standalone"]
+                  ]
+                },
+                "type": "select",
+                "value": "standalone"
+              },
+              {
+                "hint": "The name used to uniquely identify your UPS on local or remote system.",
+                "label": "Identifier",
+                "name": "upsname",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "Invalid identifier",
+                    "pattern": "^(?!default$)[a-zA-Z0-9_-]+$"
+                  },
+                  "required": true
+                },
+                "value": ""
+              },
+              {
+                "label": "Comment",
+                "name": "comment",
+                "type": "textInput",
+                "value": ""
+              },
+              {
+                "label": "Netclient hostname",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "netclienthostname",
+                "type": "textInput",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                    "op": "eq"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "label": "Netclient user name",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "netclientusername",
+                "type": "textInput",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                    "op": "eq"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "label": "Netclient password",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "netclientpassword",
+                "secret": true,
+                "type": "passwordInput",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                    "op": "eq"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "The number of power supplies that the UPS feeds on this system (usually 1), refer to upsmon.conf(5) for more information.",
+                "label": "Powervalue",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "powervalue",
+                "type": "numberInput",
+                "validators": {
+                  "min": 0,
+                  "requiredIf": {
+                    "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                    "op": "eq"
+                  }
+                },
+                "value": 1
+              },
+              {
+                "hint": "To get more information how to configure your UPS please check the Network UPS Tools documentation.",
+                "label": "Driver configuration directives",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "standalone" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "driverconf",
+                "rows": 5,
+                "type": "textarea",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "mode" }, { "value": "standalone" }],
+                    "op": "eq"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "Defines when the shutdown is initiated.",
+                "label": "Shutdown mode",
+                "name": "shutdownmode",
+                "options": {
+                  "data": [
+                    ["fsd", "UPS reaches low battery"],
+                    ["onbatt", "UPS goes on battery"]
+                  ]
+                },
+                "type": "select",
+                "value": "onbatt"
+              },
+              {
+                "hint": "The time in seconds until shutdown is initiated. If the UPS happens to come back before the time is up the shutdown is canceled.",
+                "label": "Shutdown timer",
+                "name": "shutdowntimer",
+                "type": "numberInput",
+                "validators": { "required": true },
+                "value": 30
+              },
+              { "title": "Remote monitoring", "type": "divider" },
+              {
+                "hint": "Enable remote monitoring of the local connected UPS.",
+                "label": "Enabled",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "standalone" }],
+                      "op": "eq"
+                    },
+                    "type": "enabled"
+                  },
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "netclient" }],
+                      "op": "eq"
+                    },
+                    "type": "unchecked"
+                  }
+                ],
+                "name": "remotemonitor",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Used for remote authentication.",
+                "label": "User name",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "standalone" }],
+                      "op": "eq"
+                    },
+                    "type": "enabled"
+                  }
+                ],
+                "name": "remoteuser",
+                "secret": true,
+                "type": "passwordInput"
+              },
+              {
+                "hint": "Used for remote authentication.",
+                "label": "Password",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "mode" }, { "value": "standalone" }],
+                      "op": "eq"
+                    },
+                    "type": "enabled"
+                  }
+                ],
+                "name": "remotepassword",
+                "secret": true,
+                "type": "passwordInput"
+              }
+            ],
+            "get": { "call": "Nut.get", "params": {} },
+            "notice": "Updated UPS settings.",
+            "post": { "call": "Nut.set", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "UPS"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.9-1"
+    },
+    {
+      "calls": {
         "Podman.containerInspect": {
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
@@ -11084,6 +11500,151 @@
       "serviceStatus": null,
       "source": "generated",
       "version": "8.0.2-1"
+    },
+    {
+      "calls": {
+        "WbPrefs.setWallpaper": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": ["its PHP runs unlink", "its PHP erases"],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setWallpaper",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "page": {
+                "enum": ["login", "authentication", "shutdown", "standby"],
+                "type": "string"
+              },
+              "url": {
+                "pattern": "^((https?|file):\\/\\/.+)?$",
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "x-omv-datamodel": "rpc.wbprefs.setwallpaper"
+          },
+          "role": "admin",
+          "service": "WbPrefs",
+          "task": false,
+          "usedBy": ["workbench-wallpaper"]
+        }
+      },
+      "corrected": false,
+      "id": "wbprefs",
+      "menu": [
+        {
+          "classicUrl": "/system/workbench/wallpaper",
+          "group": "system",
+          "icon": "mdi:wallpaper",
+          "page": "workbench-wallpaper",
+          "path": "system.workbench.wallpaper",
+          "position": 20,
+          "roles": ["admin"],
+          "text": "Wallpaper"
+        }
+      ],
+      "package": "openmediavault-wbprefs",
+      "pages": [
+        {
+          "classicUrl": "/system/workbench/wallpaper",
+          "component": "omv-system-workbench-wallpaper-form-page",
+          "config": {
+            "buttons": [
+              {
+                "execute": {
+                  "to": { "core": "/system/workbench" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              },
+              { "kind": "submit", "label": "Apply" }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "hint": "The page for which the wallpaper is to be set.",
+                "label": "Page",
+                "name": "page",
+                "options": {
+                  "data": [
+                    ["login", "Login"],
+                    ["authentication", "Authentication"],
+                    ["shutdown", "Shutdown"],
+                    ["standby", "Standby"]
+                  ]
+                },
+                "type": "select",
+                "validators": { "required": true },
+                "value": "login"
+              },
+              {
+                "hint": "The URL from which the image is to be fetched.",
+                "label": "URL",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "reset" }],
+                      "op": "truthy"
+                    },
+                    "type": "disabled"
+                  },
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "reset" }],
+                      "op": "truthy"
+                    },
+                    "type": "value",
+                    "typeConfig": ""
+                  }
+                ],
+                "name": "url",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "The URL must start with or",
+                    "pattern": "^(https?|file)://.*$"
+                  },
+                  "requiredIf": { "args": [{ "prop": "reset" }], "op": "falsy" }
+                },
+                "value": ""
+              },
+              {
+                "hint": "Reset the wallpaper to the default image.",
+                "label": "Reset",
+                "name": "reset",
+                "submitValue": false,
+                "type": "checkbox",
+                "value": false
+              }
+            ],
+            "hints": [
+              {
+                "dismissible": true,
+                "text": "You may need to clear your browser's cache to see your changes.",
+                "type": "info"
+              }
+            ],
+            "notice": "The wallpaper has been updated.",
+            "post": { "call": "WbPrefs.setWallpaper", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "workbench-wallpaper",
+          "title": "Wallpaper"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.5-1"
     }
   ]
 }

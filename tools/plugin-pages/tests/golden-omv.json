@@ -6,6 +6,7 @@
     "opens": [
       "account-disable-tfaemailotp",
       "account-enable-tfaemailotp",
+      "account-tfaemailotp",
       "tfaemailotp",
       "tfaemailotp-edit"
     ],
@@ -17,6 +18,7 @@
     },
     "opens": [
       "account-disable-tfatotp",
+      "account-tfatotp",
       "tfatotp",
       "tfatotp-edit"
     ],
@@ -204,6 +206,7 @@
   "openmediavault-nut": {
     "destructive": {},
     "opens": [
+      "diagnostics-performance-statistics-nut",
       "diagnostics-services-nut",
       "home"
     ],
@@ -284,9 +287,13 @@
     "published": true
   },
   "openmediavault-wbprefs": {
-    "destructive": {},
-    "opens": [],
-    "published": false
+    "destructive": {
+      "WbPrefs.setWallpaper": "data"
+    },
+    "opens": [
+      "workbench-wallpaper"
+    ],
+    "published": true
   },
   "openmediavault-wetty": {
     "destructive": {},

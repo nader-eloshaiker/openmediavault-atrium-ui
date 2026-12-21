@@ -63,7 +63,7 @@ class PageSetupTest(Base):
         v = self.view()
         rrd = self.page(v, "omv-services-alpha-rrd-page")
         self.assertEqual((rrd["opensHere"], rrd["canOpen"]), (False, False))
-        self.assertIn("rrdPage", rrd["why"][0])
+        self.assertEqual(rrd["why"], ["a graph without a name"])
         jobs = self.page(v, "omv-services-alpha-job-datatable-page")
         self.assertEqual((jobs["opensHere"], jobs["slugs"]), (True, ["jobs"]))
         self.assertEqual([c["prop"] for c in jobs["columns"]], ["enable", "name"])

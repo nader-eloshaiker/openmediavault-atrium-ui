@@ -609,6 +609,7 @@
     }
   },
   "nav": {
+    "pluginGraphs": "{{name}} graphs",
     "dashboard": "Dashboard",
     "classic": "Classic",
     "addOns": "Add-ons",
@@ -9856,6 +9857,48 @@
     "pageSetupLink": "Page setup",
     "dialog": {
       "save": "Save"
+    },
+    "graph": {
+      "graphChoice": "{{page}} graph",
+      "periodChoice": "Period",
+      "periods": {
+        "hour": "Hour",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      },
+      "over": {
+        "hour": "the last hour",
+        "day": "the last day",
+        "week": "the last week",
+        "month": "the last month",
+        "year": "the last year"
+      },
+      "last": {
+        "hour": "Last hour",
+        "day": "Last day",
+        "week": "Last week",
+        "month": "Last month",
+        "year": "Last year"
+      },
+      "alt": "Graph of {{graph}} over {{period}}, drawn by openmediavault.",
+      "facts": {
+        "graph": "Graph",
+        "period": "Period",
+        "read": "Read at"
+      },
+      "about": "openmediavault draws these graphs from the statistics it collects every few minutes. Read again to get the latest picture.",
+      "reload": "Read again",
+      "none": {
+        "title": "No graph yet",
+        "text": "openmediavault has no picture of this graph yet. It draws one after it collects statistics for some minutes."
+      },
+      "off": {
+        "title": "Performance statistics are off",
+        "text": "openmediavault draws these graphs only while it collects performance statistics.",
+        "link": "Turn them on in Monitoring"
+      }
     }
   },
   "pageSetup": {
@@ -9923,6 +9966,7 @@
         "text": "Text",
         "navigation": "Menu",
         "tabs": "Tabs",
+        "graph": "Graphs",
         "unknown": "Unknown"
       }
     },

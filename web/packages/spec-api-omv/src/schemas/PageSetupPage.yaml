@@ -23,7 +23,7 @@ properties:
     type: string
   kind:
     type: string
-    description: form, table, text, tabs, navigation or unknown.
+    description: form, table, text, tabs, graph, navigation or unknown.
   opensHere:
     type: boolean
   canOpen:

@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/people"
+  title: _("People")
+  component: omv-services-delta-people-datatable-page

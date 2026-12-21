@@ -64,8 +64,13 @@ page config from an allow-list. Each setting is converted, dropped because it on
 
 - **Page kinds:** `formPage`, `datatablePage`, `textPage`, `navigationPage` and `tabsPage` (with
   form, table and text tabs), and `codeEditorPage` as read-only text in its language (JSON,
-  Python, shell, XML, YAML or none): drawn as text, never run or highlighted from data (UI-2). Not
-  `rrdPage`, `blankPage` or `selectionListPage`.
+  Python, shell, XML, YAML or none): drawn as text, never run or highlighted from data (UI-2).
+  `rrdPage` opens as a graph page when each graph's name is fixed in the plugin and is only
+  letters, digits, `-` and `_` (at most 16 graphs; with more than one, each has a label). The
+  picture is OMV's own, from `download.php` with `Rrd.getGraph` (admin only), as an `<img>`; one
+  function of the transport module builds its address, checks the name again and takes the period
+  from the fixed list hour, day, week, month and year (UI-10). Graph names read from a call's
+  answer (diskstats' `store`) keep the page classic. Not `blankPage` or `selectionListPage`.
 - **Field types:** all but `datatable`, `fileInput`, `button`, `image`, `folderBrowser`,
   `codeEditor`, `datePicker` and `iconButton`. A check that OMV's own form ignores (such as
   `minValue`) is dropped.
@@ -85,11 +90,17 @@ page config from an allow-list. Each setting is converted, dropped because it on
   button: the reader sees what goes to the clipboard before it goes. A
   dialog without fields, or whose button runs nothing, keeps its page classic. OMV opens a dialog
   only from a table's action, so a form's button that names one keeps its page classic.
-- **Links:** a `url` action must go to a route of the same plugin. It goes to a page that does not
-  open here only without an item, and then opens that page's literal classic address. A link with
-  an item to such a page keeps the linking page classic too. A link to a core menu group's page
-  (`/services`, `/storage`, `/dashboard` and the like) opens the interface's own page for it. Any
-  other link, `/externalRedirect` included, keeps the page classic.
+- **Links:** a `url` action goes to a route of the same plugin first. It goes to a page that does
+  not open here only without an item, and then opens that page's literal classic address. A link
+  with an item to such a page keeps the linking page classic too. A link to one of OMV's own pages
+  opens the interface's own page for it, from a fixed table in the tool (`CORE_LINKS`, one entry
+  per real route of the interface; a test fails when a target is not in the route tree). A link
+  with an item (`/usermgmt/users/edit/{{ name }}`) maps only to a route that takes the same item.
+  The app opens such a link with its router only when its route tree knows the address, and drops
+  it otherwise; it never follows it as a plain address (UI-3). A Cancel or Back button without a
+  confirmation that goes to an OMV page the interface does not have (`/account`) is left out, with
+  a note; any other link to such a page, `/externalRedirect` and another site or port keep the
+  page classic (UI-3, UI-7).
 - **Addresses:** a route with one parameter (`/edit/:uuid`) fills it from the third segment of
   `/add-ons/<plugin>/<slug>/<item>`. A route with two parameters stays classic. A page may read up
   to four named values of its query (`_routeQueryParams.namespace`) when every link to it is a
@@ -181,9 +192,9 @@ plugin's run is caught by the task rule: its `rsync --delete` is in a script tha
 starts, where no reading of the PHP can see it.
 
 **Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
-repository and the ZFS plugin, 17 are published, with 146 of their 175 pages (103 before slice 6,
-section 3.3). Their pages make 39 destructive calls: 7 `access` (FTP's share and ban rule deletes,
-ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 32 `data`. The golden
+repository and the ZFS plugin, 18 are published, with 150 of their 175 pages (146 before slice 7,
+103 before slice 6; sections 3.3 and 3.4). Their pages make 40 destructive calls: 7 `access` (FTP's share and ban rule deletes,
+ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 33 `data`. The golden
 test (section 6) holds the full list. The ZFS pools, datasets and snapshots pages stay classic for
 other parts (a link outside the plugin, two values in the address, `errorData` in a condition), and
 the Kubernetes plugin's settings dialogs are in a `datatable` field, which stays classic.
@@ -243,13 +254,37 @@ clipboard opened its fan sensors; its performance graphs are an `rrdPage`), nvid
 (was 5: `shapeShifter` columns opened its details and programs; its driver page has a `datatable` field and an
 `/externalRedirect` button), spindown 2 of 2 and standbysystemdisk 5 of 5.
 
+### 3.4 Slice 7: graphs and links to the interface's own pages
+
+The owner's rule change of 2026-12-21 (UI-3, UI-10; journal "Plugin graphs and links to core
+pages") opened graph pages and links to the interface's own pages. Measured the same day at the
+same pinned refs: 150 of 175 pages open (146 before), and 18 of the 26 plugins are published (17
+before).
+
+| Page                                         | Before                             | Now                                                                     |
+| -------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
+| nut `diagnostics-performance-statistics-nut` | Classic: `rrdPage`                 | Opens: four graphs (charge, load, temperature, voltage)                 |
+| 2fa-emailotp `account-tfaemailotp`           | Classic: a link outside the plugin | Opens: its Cancel to `/account` is left out (no such page here)         |
+| 2fa-totp `account-tfatotp`                   | Classic: a link outside the plugin | Opens: its Cancel to `/account` is left out                             |
+| wbprefs `workbench-wallpaper`                | Classic: a link outside the plugin | Opens: its Cancel goes to the interface's Web interface page            |
+| diskstats `diagnostics-performance-…-diskio` | Classic: `rrdPage`                 | Classic: its graph names come from `CollectdDisk.enumerate` (UI-10)     |
+| bcache `cache`                               | Classic: a link outside the plugin | Classic: `/externalRedirect` to the kernel's documentation (UI-3, UI-7) |
+| filebrowser, owntone, photoprism, wetty home | Classic: a link outside the plugin | Classic: `/externalRedirect` to the service's own web page (UI-3, UI-7) |
+| zfs `pools`                                  | Classic: a link outside the plugin | Classic: `/externalRedirect` to the plugin's wiki (UI-3, UI-7)          |
+
+The other six plugins whose Cancel goes to a core page (hosts, nut, onedrive, shairport, snmp,
+tftp, all to `/` from a group page) opened before and keep their link, now as `{"core": "/"}`. In
+OMV's repository no plugin page has a visible button to a core page other than Cancel; a settings
+form here shows Discard, not Cancel, so these links show only on an add form, and none of these
+pages is one. Of the 9
+pages that linked outside their plugin, 3 open now and 6 stay classic for `/externalRedirect`.
+
 What stays classic for a rule, and what the owner would have to decide:
 
-- **Graphs (`rrdPage`).** The images come from `rrd.php`, which the Content Security Policy and
-  UI-10 do not allow (journal 2026-11-24). Opening them needs a decision on that path.
-- **Links out of the plugin, `/externalRedirect`.** UI-3 and UI-7: a link's target is fixed in
-  code. Opening them needs a list of allowed targets, or the owner's reading that a core page of
-  the interface is such a target.
+- **Graphs named from data (diskstats).** UI-10: the image address takes only names fixed in the
+  plugin. Opening it needs the names checked against the answer of a call, which no rule allows.
+- **Links to another site, `/externalRedirect`.** UI-3 and UI-7 stay as they are: a plugin page
+  never opens another site or port.
 - **Another package's service** (`FileSystemMgmt`, `EnvVars`, `Apt`). UI-4 and check 3 of 7.2: a
   plugin calls only its own services. Opening them needs a rule that names which core calls a
   plugin page may make.
