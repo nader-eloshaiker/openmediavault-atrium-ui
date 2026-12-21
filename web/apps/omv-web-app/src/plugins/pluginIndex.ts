@@ -203,8 +203,6 @@ export interface PluginNavItem {
   text: string;
   icon: string | null;
   group: PluginIndexGroup;
-  /** The page shows graphs: the menu names it so, beside the plugin's other page of the same name. */
-  graphs: boolean;
 }
 
 /**
@@ -230,7 +228,6 @@ export function pluginNav(
           text: entry.text,
           icon: entry.icon,
           group: entry.group,
-          graphs: findPage(plugin, entry.page)?.kind === "graph",
         });
       }
     }
@@ -292,7 +289,6 @@ export function pluginNavOf(
         text: top.text,
         icon: top.icon,
         group: top.group,
-        graphs: findPage(plugin, top.page)?.kind === "graph",
       };
 }
 

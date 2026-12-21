@@ -1349,16 +1349,24 @@ class Deriver:
 
     def menu_entries(self):
         self.menu = []
+        # A graph page goes by "<name> graphs", in its title and its menu entry alike, so it differs
+        # from the plugin's other page of the same name (nut's "UPS").
+        for p in self.pages:
+            if p.opens and p.kind == "graph" and isinstance(p.title, str):
+                p.title = graphs_name(p.title)
         by_url = {r["url"]: p for p in self.pages for r in [p.route]}
         for n in self.wb.navigation:
             if n["hidden"]:
                 continue
             group = n["path"].split(".", 1)[0]
             target = by_url.get(n["url"])
+            words = text.plain(n["text"], text.LIMITS["title"])
+            if target is not None and target.opens and target.kind == "graph":
+                words = graphs_name(words)
             entry = {
                 "path": n["path"],
                 "group": group if group in GROUPS else None,
-                "text": text.plain(n["text"], text.LIMITS["title"]),
+                "text": words,
                 "icon": n["icon"] if n["icon"] and _ICON.match(n["icon"]) else None,
                 "position": n["position"],
                 "page": target.slug if target is not None and target.opens else None,
@@ -1369,6 +1377,13 @@ class Deriver:
                 target.roles = _roles(n["roles"])
             self.menu.append(entry)
         return self.menu
+
+
+def graphs_name(name):
+    """A graph page's name: "UPS" gives "UPS graphs"; a name that already says graph stays."""
+    if not name or "graph" in name.lower():
+        return name
+    return text.plain(f"{name} graphs", text.LIMITS["title"])
 
 
 def _flat(fields):

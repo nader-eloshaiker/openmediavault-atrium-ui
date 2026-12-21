@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "diagnostics.performance-statistics.delta"
+  position: 30
+  text: _("Delta")
+  icon: "mdi:delta"
+  url: "/services/delta/graphs"

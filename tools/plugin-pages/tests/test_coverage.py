@@ -145,6 +145,14 @@ class GraphTest(CoverageBase):
         # A graph page makes no call of the plugin: the image is the core Rrd.getGraph.
         self.assertNotIn("Rrd.getGraph", self.r.calls)
 
+    def test_a_graph_page_and_its_menu_entry_go_by_the_same_graphs_name(self):
+        # Beside the plugin's other pages named "Delta", the title and the menu say "Delta graphs".
+        self.assertEqual(self.page("graphs")["title"], "Delta graphs")
+        entry = next(m for m in self.entry["menu"] if m["page"] == "graphs")
+        self.assertEqual(entry["text"], "Delta graphs")
+        # A classic graph page keeps its own name.
+        self.assertEqual(self.page("badgraph")["title"], "Bad graph")
+
     def test_a_graph_name_with_other_characters_keeps_the_page_classic(self):
         pg = self.page("badgraph")
         self.assertFalse(pg["opensHere"])

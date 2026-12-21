@@ -8716,7 +8716,7 @@
           "path": "diagnostics.performance-statistics.nut",
           "position": null,
           "roles": ["admin"],
-          "text": "UPS"
+          "text": "UPS graphs"
         },
         {
           "classicUrl": "/diagnostics/services/nut",
@@ -8759,7 +8759,7 @@
           "param": null,
           "roles": ["admin"],
           "slug": "diagnostics-performance-statistics-nut",
-          "title": "UPS"
+          "title": "UPS graphs"
         },
         {
           "classicUrl": "/diagnostics/services/nut",
@@ -11504,13 +11504,7 @@
     {
       "calls": {
         "WbPrefs.setWallpaper": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": ["its PHP runs unlink", "its PHP erases"],
-            "typeField": null,
-            "typeName": null
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "setWallpaper",
           "picker": null,

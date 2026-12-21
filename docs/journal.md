@@ -1900,8 +1900,13 @@ plugin pages show OMV's graph images, read-only, and link to Atrium UI's own pag
 - **Measured.** At the pinned `OMV_REF` and `OMV_ZFS_REF`, 150 of 175 pages open (146 before); 18
   of 26 plugins are published (wbprefs is new). The UPS graphs, the two 2FA account pages and the
   wallpaper page open; diskstats' graphs and the 6 pages with `/externalRedirect` stay classic.
-  `docs/design/plugin-contracts.md` section 3.4 has the table. 40 destructive calls: the wallpaper
-  plugin's `WbPrefs.setWallpaper` is `data`, because its PHP deletes the old picture file.
+  `docs/design/plugin-contracts.md` section 3.4 has the table. 39 destructive calls, as before.
+- **The wallpaper is not destructive.** `WbPrefs.setWallpaper` unlinks the picture only when a
+  `.orig` divert exists, then runs `dpkg-divert --local --rename --remove` on the same path, which
+  puts the package's own picture back. Nothing is lost: it replaces or restores the sign-in
+  wallpaper. The classifier now reads exactly this case, an `unlink($path)` that the same method
+  then undoes with `dpkg-divert ... --rename --remove $path`, as no erase. Every other unlink is
+  read as before.
 - **A graph's name is fixed in the plugin.** The tool takes `rrdPage`'s `graphs` (name and label)
   only when each name is letters, digits, `-` and `_`, at most 64, unique, and at most 16 graphs;
   a page with more than one graph needs a label for each. A `store` or a label template that names
@@ -1916,8 +1921,10 @@ plugin pages show OMV's graph images, read-only, and link to Atrium UI's own pag
   with a choice of graph, a choice of period, and "Read again", which only takes a new time. The
   classic Reload button also calls `Rrd.generate`; that is a write, so it is not built. When
   `PerfStats.get` says statistics are off, the page says so and links to Monitoring, as the classic
-  page warns. A picture that does not load shows "No graph yet". In the menu a graph page is named
-  "UPS graphs", so it differs from the plugin's other Diagnostics page of the same name.
+  page warns. A picture that does not load shows "No graph yet".
+- **A graph page goes by "<name> graphs"** ("UPS graphs"), so it differs from the plugin's other
+  pages of the same name. The tool sets it in the page's title and its menu entry together, so the
+  title and the menu always agree; a name that already says "graph" stays.
 - **Links to core pages are a fixed table** (`CORE_LINKS` in the tool): OMV's address of each page
   that the interface has, mapped to the interface's route. A test reads `routeTree.gen.ts` and fails
   when a target is not a route, or when an item link and its route do not take one item each. Group

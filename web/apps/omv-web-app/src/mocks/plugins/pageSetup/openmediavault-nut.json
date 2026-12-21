@@ -74,7 +74,7 @@
     "pages": {
       "omv-diagnostics-performance-statistics-nut-rrd-page": {
         "opensHere": true,
-        "title": "UPS"
+        "title": "UPS graphs"
       },
       "omv-diagnostics-services-nut-text-page": {
         "opensHere": true,
@@ -145,7 +145,7 @@
       "kind": "graph",
       "opensHere": true,
       "slugs": ["diagnostics-performance-statistics-nut"],
-      "title": "UPS",
+      "title": "UPS graphs",
       "why": []
     },
     {

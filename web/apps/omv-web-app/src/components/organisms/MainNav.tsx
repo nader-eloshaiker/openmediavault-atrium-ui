@@ -255,11 +255,7 @@ export function MainNav({
                 />
               }
             >
-              {item.graphs ? (
-                t("nav.pluginGraphs", { name: item.text })
-              ) : (
-                <bdi dir="auto">{item.text}</bdi>
-              )}
+              <bdi dir="auto">{item.text}</bdi>
             </NavIndexItem>
           ))}
         </NavIndex>

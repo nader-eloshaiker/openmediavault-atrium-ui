@@ -158,7 +158,9 @@ of three results.
   rollback, prune or erase, at the start or the end of the name (`deleteShare`, `imageDelete`).
 - Its PHP method (in the plugin's `engined/rpc/*.inc`) runs a command or function that erases:
   `rm`, `unlink`, `rmdir`, `wipefs`, `mkfs`, `dd`, `sgdisk`, `blkdiscard`, `lvremove`, `vgremove`,
-  `zfs destroy` or a container tool's remove.
+  `zfs destroy` or a container tool's remove. An `unlink($path)` that the same method then
+  undoes with `dpkg-divert --rename --remove $path` is not an erase: that puts the package's own
+  file back (the wallpaper plugin's reset).
 - A page runs it as a background task (`taskDialog`, or a request with `task: true`). A job run
   can delete at its destination through a script that the PHP only starts, as Atrium UI's own
   Rsync jobs can (the run of a copy job asks for a typed name). The same holds when its PHP
@@ -193,8 +195,8 @@ starts, where no reading of the PHP can see it.
 
 **Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
 repository and the ZFS plugin, 18 are published, with 150 of their 175 pages (146 before slice 7,
-103 before slice 6; sections 3.3 and 3.4). Their pages make 40 destructive calls: 7 `access` (FTP's share and ban rule deletes,
-ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 33 `data`. The golden
+103 before slice 6; sections 3.3 and 3.4). Their pages make 39 destructive calls: 7 `access` (FTP's share and ban rule deletes,
+ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 32 `data`. The golden
 test (section 6) holds the full list. The ZFS pools, datasets and snapshots pages stay classic for
 other parts (a link outside the plugin, two values in the address, `errorData` in a condition), and
 the Kubernetes plugin's settings dialogs are in a `datatable` field, which stays classic.
@@ -263,10 +265,10 @@ before).
 
 | Page                                         | Before                             | Now                                                                     |
 | -------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- |
-| nut `diagnostics-performance-statistics-nut` | Classic: `rrdPage`                 | Opens: four graphs (charge, load, temperature, voltage)                 |
+| nut `diagnostics-performance-statistics-nut` | Classic: `rrdPage`                 | Opens as "UPS graphs": charge, load, temperature, voltage               |
 | 2fa-emailotp `account-tfaemailotp`           | Classic: a link outside the plugin | Opens: its Cancel to `/account` is left out (no such page here)         |
 | 2fa-totp `account-tfatotp`                   | Classic: a link outside the plugin | Opens: its Cancel to `/account` is left out                             |
-| wbprefs `workbench-wallpaper`                | Classic: a link outside the plugin | Opens: its Cancel goes to the interface's Web interface page            |
+| wbprefs `workbench-wallpaper`                | Classic: a link outside the plugin | Opens: Cancel goes to Web interface; Save is not destructive            |
 | diskstats `diagnostics-performance-…-diskio` | Classic: `rrdPage`                 | Classic: its graph names come from `CollectdDisk.enumerate` (UI-10)     |
 | bcache `cache`                               | Classic: a link outside the plugin | Classic: `/externalRedirect` to the kernel's documentation (UI-3, UI-7) |
 | filebrowser, owntone, photoprism, wetty home | Classic: a link outside the plugin | Classic: `/externalRedirect` to the service's own web page (UI-3, UI-7) |

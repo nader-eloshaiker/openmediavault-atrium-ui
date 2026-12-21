@@ -81,6 +81,31 @@ class OMVRpcServiceDemo extends \\OMV\\Rpc\\ServiceAbstract {
         $this->registerMethod("wipeDisk");
         $this->registerMethod("getList", "listAll");
         $this->registerMethod("getInfo");
+        $this->registerMethod("resetPicture");
+        $this->registerMethod("dropPicture");
+    }
+    public function resetPicture($params, $context) {
+        $imgPath = "/var/www/demo/picture.jpg";
+        if (file_exists(sprintf("%s.orig", $imgPath))) {
+            unlink($imgPath);
+        }
+        $cmd = new \\OMV\\System\\Process('dpkg-divert', [
+            '--local', '--rename', '--remove', $imgPath
+        ]);
+        $cmd->execute();
+    }
+    public function dropPicture($params, $context) {
+        $imgPath = "/var/www/demo/picture.jpg";
+        $other = "/var/www/demo/other.jpg";
+        unlink($imgPath);
+        $cmd = new \\OMV\\System\\Process('dpkg-divert', [
+            '--local', '--rename', '--remove', $other
+        ]);
+        $cmd->execute();
+        $cmd = new \\OMV\\System\\Process('dpkg-divert', [
+            '--add', '--local', '--rename', $imgPath
+        ]);
+        $cmd->execute();
     }
     public function deleteRule($params, $context) {
         $this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
@@ -115,7 +140,9 @@ class PhpTest(unittest.TestCase):
 
     def test_service_and_methods(self):
         self.assertEqual(self.svc.name, "Demo")
-        self.assertEqual(sorted(self.svc.methods), ["deleteRule", "getInfo", "getList", "wipeDisk"])
+        self.assertEqual(
+            sorted(self.svc.methods), ["deleteRule", "dropPicture", "getInfo", "getList", "resetPicture", "wipeDisk"]
+        )
 
     def test_roles_and_params(self):
         m = self.svc.methods
@@ -131,6 +158,12 @@ class PhpTest(unittest.TestCase):
         self.assertEqual(m["deleteRule"].erases, [])
         self.assertEqual(m["wipeDisk"].erases, ["wipefs"])
         self.assertFalse(m["wipeDisk"].settings_only)
+
+    def test_an_unlink_that_dpkg_divert_restores_is_not_an_erase(self):
+        # The wallpaper plugin's reset: the package's own file comes back with --rename --remove.
+        self.assertEqual(self.svc.methods["resetPicture"].erases, [])
+        # Another path restored, or the same path diverted with --add, leaves the unlink an erase.
+        self.assertEqual(self.svc.methods["dropPicture"].erases, ["unlink"])
 
     def test_comments_do_not_count(self):
         self.assertEqual(self.svc.methods["getList"].erases, [])

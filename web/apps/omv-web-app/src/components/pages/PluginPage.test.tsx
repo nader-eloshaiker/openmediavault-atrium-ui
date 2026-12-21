@@ -466,6 +466,13 @@ describe("a plugin's graph page (UI-10)", () => {
       { name: "Graph of Charge over the last day, drawn by openmediavault." },
       LONG,
     );
+    // The title and the menu go by the same name, which differs from the plugin's other "UPS" pages.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "UPS graphs" }),
+    ).toBeVisible();
+    expect(
+      screen.getAllByRole("link", { name: "UPS graphs" }).length,
+    ).toBeGreaterThan(0);
     expect(picture(img.getAttribute("src"))).toMatchObject({
       path: "/download.php",
       service: "Rrd",

@@ -178,13 +178,12 @@ function FormBody({
   const problemWords = (field: PluginIndexField, problem: FieldProblem) =>
     wordsOf(field, problem, scope);
 
+  // The parent learns of the change in the event, never while a state updater runs.
   const edit = (name: string, value: unknown) => {
     save.reset();
-    setValues((now) => {
-      const next = afterEdit(fields, now, name, value);
-      onDirtyChange(changedFields(fields, initial, next).length > 0);
-      return next;
-    });
+    const next = afterEdit(fields, values, name, value);
+    setValues(next);
+    onDirtyChange(changedFields(fields, initial, next).length > 0);
   };
 
   const submit = config.buttons?.find((b) => b.kind === "submit");

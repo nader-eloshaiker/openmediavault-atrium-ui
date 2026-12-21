@@ -287,9 +287,7 @@
     "published": true
   },
   "openmediavault-wbprefs": {
-    "destructive": {
-      "WbPrefs.setWallpaper": "data"
-    },
+    "destructive": {},
     "opens": [
       "workbench-wallpaper"
     ],

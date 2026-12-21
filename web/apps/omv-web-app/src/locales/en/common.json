@@ -609,7 +609,6 @@
     }
   },
   "nav": {
-    "pluginGraphs": "{{name}} graphs",
     "dashboard": "Dashboard",
     "classic": "Classic",
     "addOns": "Add-ons",

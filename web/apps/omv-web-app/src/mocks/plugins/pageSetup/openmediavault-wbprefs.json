@@ -3,10 +3,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "WbPrefs.setWallpaper",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": ["its PHP runs unlink", "its PHP erases"],
+      "reasons": [],
       "task": false,
       "typeField": null,
       "typeFields": [],
@@ -42,10 +42,7 @@
   "pageSetup": {
     "calls": {
       "WbPrefs.setWallpaper": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
+        "destructive": { "kind": "none" },
         "readonly": false
       }
     },

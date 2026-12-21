@@ -47,6 +47,41 @@ ERASING = [
     (re.compile(r"\bshred\b"), "shred"),
 ]
 
+_UNLINK = re.compile(r"(?<![>:$\w])unlink\s*\(\s*(\$\w+)\s*\)")
+# dpkg-divert's arguments, up to the end of the array or call that holds them.
+_DIVERT = re.compile(r"[\"']dpkg-divert[\"']\s*,\s*(?:\[([^\]]*)\]|([^)]*)\))")
+
+
+def _restored(body, var):
+    """Whether the method gives `var`'s path back to its package after it unlinks it: a later
+    `dpkg-divert --rename --remove` of the same variable moves the package's own file back, so
+    nothing is lost (the wallpaper plugin's reset)."""
+    for m in _DIVERT.finditer(body):
+        args = m.group(1) if m.group(1) is not None else m.group(2)
+        words = set(re.findall(r"[\"'](--[a-z-]+)[\"']", args))
+        if {"--remove", "--rename"} <= words and re.search(rf"{re.escape(var)}(?!\w)", args):
+            return True
+    return False
+
+
+def _erases(body):
+    """The erasing words of a method's text. An `unlink($path)` that the method then undoes with
+    `dpkg-divert --rename --remove $path` restores the package's file and is not an erase; every
+    other unlink is."""
+    found = set()
+    for rx, word in ERASING:
+        if word != "unlink":
+            if rx.search(body):
+                found.add(word)
+            continue
+        for m in rx.finditer(body):
+            arg = _UNLINK.match(body, m.start())
+            if arg is None or not _restored(body[m.end():], arg.group(1)):
+                found.add(word)
+                break
+    return sorted(found)
+
+
 # Calls that only check, read and remove configuration objects, and notify. A method whose calls
 # are all in this set, and that deletes, removes only settings.
 SETTINGS_ONLY = {
@@ -94,7 +129,7 @@ class Method:
         self.params = sorted(set(_PARAMS.findall(body)))
         self.params_unreadable = len(_PARAMS_CALL.findall(body)) > len(_PARAMS.findall(body))
         self.task = bool(_BG.search(body))
-        self.erases = sorted({word for rx, word in ERASING if rx.search(body)})
+        self.erases = _erases(body)
         calls = {c for c in _CALLS.findall(body) if c not in _KEYWORDS and c != name}
         self.calls = calls
         removes = bool(calls & {"delete", "deleteByFilter"})
