@@ -695,7 +695,8 @@
                 "toboolean",
                 "tofixed",
                 "keys",
-                "values"
+                "values",
+                "entries"
               ]
             },
             "value": {

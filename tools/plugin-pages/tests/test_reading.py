@@ -39,9 +39,15 @@ class TemplateTest(unittest.TestCase):
         self.assertEqual(nodes[0]["if"][0][0], {"path": ["a"]})
 
     def test_code_and_unknown_values_are_refused(self):
-        for src in ("{{ location() }}", "{% for x in y %}{% endfor %}", "{{ x | entries }}", "{{ _session.username }}"):
+        for src in ("{{ location() }}", "{% for x in y %}{% endfor %}", "{{ x | items }}", "{{ _session.username }}", "{{ x | map('name') }}", "{{ x | map('map', 'join') }}"):
             with self.assertRaises(template.Unsupported, msg=src):
                 template.compile_template(src)
+
+    def test_entries_and_map_apply_a_filter_to_each_item(self):
+        nodes = template.compile_template('{{ labels | entries | map("join", ":") }}')
+        e = nodes[0]["out"]
+        self.assertEqual((e["filter"], e["args"]), ("map", [{"lit": "join"}, {"lit": ":"}]))
+        self.assertEqual(e["value"], {"filter": "entries", "value": {"path": ["labels"]}, "args": []})
 
     def test_a_name_set_in_the_template_may_be_read(self):
         nodes = template.compile_template("{% set _minute = minute %}{{ _minute }}")

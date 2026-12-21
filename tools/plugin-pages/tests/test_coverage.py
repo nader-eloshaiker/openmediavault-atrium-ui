@@ -92,3 +92,12 @@ class CodePageTest(CoverageBase):
         pg = self.page("script")
         self.assertFalse(pg["opensHere"])
         self.assertIn("it shows code in the language brainfuck, which Atrium UI does not know", pg["why"])
+
+
+class FilterTest(CoverageBase):
+    def test_a_list_that_joins_its_labels_opens(self):
+        pg = self.page("resources")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        t = pg["config"]["store"]["transform"]["labels"]["template"][0]["out"]
+        self.assertEqual((t["filter"], t["args"][0]), ("map", {"lit": "join"}))
+        self.assertEqual(t["value"]["filter"], "entries")

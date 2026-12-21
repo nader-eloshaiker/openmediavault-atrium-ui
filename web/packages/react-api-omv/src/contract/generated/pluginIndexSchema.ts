@@ -478,6 +478,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
                 "tofixed",
                 "keys",
                 "values",
+                "entries",
               ],
             },
             value: { $ref: "#/$defs/expr" },

@@ -29,6 +29,8 @@ FILTERS = {
     "round": (0, 2),
     "tobytes": (0, 0),
     "binaryunit": (0, 1),
+    # OMV's `map` applies another filter, named by its first argument, to each item:
+    # `map("join", ":")`. The name must be one of these filters, given as a literal.
     "map": (1, 3),
     "first": (0, 0),
     "last": (0, 0),
@@ -40,6 +42,8 @@ FILTERS = {
     "tofixed": (0, 1),
     "keys": (0, 0),
     "values": (0, 0),
+    # An object's [key, value] pairs, as OMV's own `entries` filter gives them.
+    "entries": (0, 0),
 }
 
 
@@ -195,6 +199,13 @@ class _Expr:
             lo, hi = FILTERS[name]
             if not lo <= len(args) <= hi:
                 raise Unsupported(f"filter {name} with {len(args)} arguments")
+            if name == "map":
+                inner = args[0].get("lit")
+                if not isinstance(inner, str) or inner not in FILTERS or inner == "map":
+                    raise Unsupported("filter map with a filter it does not know")
+                ilo, ihi = FILTERS[inner]
+                if not ilo <= len(args) - 1 <= ihi:
+                    raise Unsupported(f"filter map of {inner} with {len(args) - 1} arguments")
             e = {"filter": name, "value": e, "args": args}
         return e
 

@@ -38,6 +38,33 @@ describe("the template interpreter", () => {
     );
   });
 
+  it("gives an object's pairs and applies a named filter to each, as OMV does", () => {
+    // `{{ metadata.labels | entries | map("join", ":") }}`
+    const labels = {
+      filter: "map",
+      value: {
+        filter: "entries",
+        value: { path: ["metadata", "labels"] },
+        args: [],
+      },
+      args: [{ lit: "join" }, { lit: ":" }],
+    } as const;
+    expect(
+      evaluate(labels, { metadata: { labels: { app: "web", tier: "front" } } }),
+    ).toEqual(["app:web", "tier:front"]);
+    expect(evaluate(labels, { metadata: { labels: "x" } })).toEqual([]);
+    expect(
+      evaluate(
+        {
+          filter: "map",
+          value: { lit: null },
+          args: [{ lit: "upper" }],
+        },
+        {},
+      ),
+    ).toEqual([]);
+  });
+
   it("reads nothing a row does not own", () => {
     expect(renderTemplate([out("toString")], {})).toBe("");
     expect(renderTemplate([out("name", "constructor")], { name: "x" })).toBe(

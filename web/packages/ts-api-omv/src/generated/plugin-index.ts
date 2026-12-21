@@ -226,7 +226,8 @@ export type PluginIndexExpr =
         | "toboolean"
         | "tofixed"
         | "keys"
-        | "values";
+        | "values"
+        | "entries";
       readonly value: PluginIndexExpr;
       readonly args: readonly PluginIndexExpr[];
     };

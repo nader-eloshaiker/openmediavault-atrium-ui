@@ -232,10 +232,14 @@ function applyFilter(
       return toBytes(value);
     case "binaryunit":
       return binaryUnit(value, a === undefined ? 2 : toNumber(a));
-    case "map":
-      return Array.isArray(value)
-        ? value.map((x) => step(x, textOfValue(a)))
+    case "map": {
+      // OMV's `map` applies the filter its first argument names to each item, with the rest of
+      // the arguments: `map("join", ":")`. The tool lets only a known filter through.
+      const filter = textOfValue(a);
+      return Array.isArray(value) && filter !== "map"
+        ? value.map((x) => applyFilter(filter, x, args.slice(1), words))
         : [];
+    }
     case "first":
       return Array.isArray(value) ? value[0] : textOfValue(value).charAt(0);
     case "last":
@@ -262,6 +266,8 @@ function applyFilter(
       return isObject(value) ? Object.keys(value) : [];
     case "values":
       return isObject(value) ? Object.values(value) : [];
+    case "entries":
+      return isObject(value) ? Object.entries(value) : [];
     default:
       return undefined;
   }
