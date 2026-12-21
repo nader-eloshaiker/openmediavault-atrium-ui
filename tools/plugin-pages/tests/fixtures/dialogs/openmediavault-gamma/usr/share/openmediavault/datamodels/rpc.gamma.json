@@ -1,0 +1,12 @@
+[{
+	"type": "rpc",
+	"id": "rpc.gamma.setitem",
+	"params": {
+		"type": "object",
+		"properties": {
+			"uuid": { "type": "string", "format": "uuidv4", "required": true },
+			"choice": { "type": "string", "required": true },
+			"offset": { "type": "integer", "minimum": 0, "maximum": 30, "required": true }
+		}
+	}
+}]

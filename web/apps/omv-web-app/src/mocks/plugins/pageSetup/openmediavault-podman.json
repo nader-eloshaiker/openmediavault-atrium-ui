@@ -1,0 +1,933 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.containerInspect",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["containers-inspect"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.containerListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "Command",
+        "Created",
+        "Id",
+        "Image",
+        "Mounts",
+        "Names",
+        "Networks",
+        "Ports",
+        "StartedAt",
+        "State",
+        "Status"
+      ],
+      "usedBy": ["containers"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.containerLogs",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["containers-logs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.containerRestart",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+      ],
+      "task": false,
+      "typeField": "Image",
+      "typeFields": [
+        "Command",
+        "Created",
+        "Id",
+        "Image",
+        "Mounts",
+        "Names",
+        "Networks",
+        "Ports",
+        "StartedAt",
+        "State",
+        "Status"
+      ],
+      "usedBy": ["containers"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.containerStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "block_io",
+        "cpu_percent",
+        "id",
+        "mem_percent",
+        "mem_usage",
+        "name",
+        "net_io",
+        "pids"
+      ],
+      "usedBy": ["containers-stats", "stats"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.imageDelete",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP runs rm",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "CreatedTs",
+        "Digest",
+        "Id",
+        "Repository",
+        "Tag",
+        "VirtualSize",
+        "_used"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.imageInspect",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["images-inspect"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.imageListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "CreatedTs",
+        "Digest",
+        "Id",
+        "Repository",
+        "Tag",
+        "VirtualSize",
+        "_used"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.imagePullBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "CreatedTs",
+        "Digest",
+        "Id",
+        "Repository",
+        "Tag",
+        "VirtualSize",
+        "_used"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.imageTags",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "CreatedTs",
+        "Digest",
+        "Id",
+        "Repository",
+        "Tag",
+        "VirtualSize",
+        "_used"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.podInspect",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pods-inspect"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.podListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "Containers",
+        "Created",
+        "Id",
+        "InfraId",
+        "Name",
+        "Status"
+      ],
+      "usedBy": ["pods"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.podLogs",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pods-logs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.podRestart",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+      ],
+      "task": false,
+      "typeField": "Name",
+      "typeFields": [
+        "Containers",
+        "Created",
+        "Id",
+        "InfraId",
+        "Name",
+        "Status"
+      ],
+      "usedBy": ["pods"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.podStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "BlockIO",
+        "CID",
+        "CPU",
+        "Mem",
+        "MemUsage",
+        "Name",
+        "NetIO",
+        "PIDS",
+        "Pod"
+      ],
+      "usedBy": ["pods-stats"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.volumeInspect",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["volumes-inspect"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Podman.volumeListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["CreatedAt", "Mountpoint", "Name"],
+      "usedBy": ["volumes"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-podman",
+  "pageSetup": {
+    "calls": {
+      "Podman.containerInspect": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.containerListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.containerLogs": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.containerRestart": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered.",
+          "typeField": "Image"
+        },
+        "readonly": false
+      },
+      "Podman.containerStats": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.imageDelete": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Podman.imageInspect": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.imageListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.imagePullBg": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.imageTags": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.podInspect": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.podListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.podLogs": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.podRestart": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered.",
+          "typeField": "Name"
+        },
+        "readonly": false
+      },
+      "Podman.podStats": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.volumeInspect": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Podman.volumeListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-podman",
+    "pages": {
+      "omv-services-podman-containers-datatable-page": {
+        "columns": {
+          "Command": { "name": "Command" },
+          "Created": { "name": "Created" },
+          "Id": { "name": "ID" },
+          "Image": { "name": "Image" },
+          "Mounts": { "name": "Mounts" },
+          "Names": { "name": "Names" },
+          "Networks": { "name": "Networks" },
+          "Ports": { "name": "Ports" },
+          "StartedAt": { "name": "Started" },
+          "State": { "name": "State" },
+          "Status": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Containers"
+      },
+      "omv-services-podman-containers-inspect-text-page": { "opensHere": true },
+      "omv-services-podman-containers-logs-text-page": { "opensHere": true },
+      "omv-services-podman-containers-stats-datatable-page": {
+        "columns": {
+          "block_io": { "name": "Block I/O" },
+          "cpu_percent": { "name": "CPU %" },
+          "id": { "name": "ID" },
+          "mem_percent": { "name": "Mem %" },
+          "mem_usage": { "name": "Mem Usage / Limit" },
+          "name": { "name": "Name" },
+          "net_io": { "name": "Network I/O" },
+          "pids": { "name": "PIDs" }
+        },
+        "opensHere": true
+      },
+      "omv-services-podman-images-datatable-page": {
+        "columns": {
+          "CreatedTs": { "name": "Created" },
+          "Digest": { "name": "Digest" },
+          "Id": { "name": "ID" },
+          "Repository": { "name": "Repository" },
+          "Tag": { "name": "Tag" },
+          "VirtualSize": { "name": "Size" },
+          "_used": { "name": "Used" }
+        },
+        "fields": {
+          "repository": { "label": "Repository" },
+          "tag": { "hint": "The tag of the image to pull.", "label": "Tag" }
+        },
+        "opensHere": true,
+        "title": "Images"
+      },
+      "omv-services-podman-images-inspect-text-page": { "opensHere": true },
+      "omv-services-podman-navigation-page": {
+        "opensHere": true,
+        "title": "Podman"
+      },
+      "omv-services-podman-pods-datatable-page": {
+        "columns": {
+          "Containers": { "name": "Containers" },
+          "Created": { "name": "Created" },
+          "Id": { "name": "ID" },
+          "InfraId": { "name": "Infra ID" },
+          "Name": { "name": "Name" },
+          "Status": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Pods"
+      },
+      "omv-services-podman-pods-inspect-text-page": { "opensHere": true },
+      "omv-services-podman-pods-logs-text-page": { "opensHere": true },
+      "omv-services-podman-pods-stats-datatable-page": {
+        "columns": {
+          "BlockIO": { "name": "Block I/O" },
+          "CID": { "name": "CID" },
+          "CPU": { "name": "CPU %" },
+          "Mem": { "name": "Mem %" },
+          "MemUsage": { "name": "Mem Usage / Limit" },
+          "Name": { "name": "Name" },
+          "NetIO": { "name": "Network I/O" },
+          "PIDS": { "name": "PIDs" },
+          "Pod": { "name": "Pod" }
+        },
+        "opensHere": true
+      },
+      "omv-services-podman-stats-datatable-page": {
+        "columns": {
+          "block_io": { "name": "Block I/O" },
+          "cpu_percent": { "name": "CPU %" },
+          "id": { "name": "ID" },
+          "mem_percent": { "name": "Mem %" },
+          "mem_usage": { "name": "Mem Usage / Limit" },
+          "name": { "name": "Name" },
+          "net_io": { "name": "Network I/O" },
+          "pids": { "name": "PIDs" }
+        },
+        "opensHere": true,
+        "title": "Statistics"
+      },
+      "omv-services-podman-volumes-datatable-page": {
+        "columns": {
+          "CreatedAt": { "name": "Created" },
+          "Mountpoint": { "name": "Mount Point" },
+          "Name": { "name": "Driver" }
+        },
+        "opensHere": true,
+        "title": "Volumes"
+      },
+      "omv-services-podman-volumes-inspect-text-page": { "opensHere": true }
+    },
+    "pluginVersion": "8.0.1-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Command", "prop": "Command" },
+        { "from": { "name": "reading" }, "name": "Created", "prop": "Created" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "Id" },
+        { "from": { "name": "reading" }, "name": "Image", "prop": "Image" },
+        { "from": { "name": "reading" }, "name": "Mounts", "prop": "Mounts" },
+        { "from": { "name": "reading" }, "name": "Names", "prop": "Names" },
+        {
+          "from": { "name": "reading" },
+          "name": "Networks",
+          "prop": "Networks"
+        },
+        { "from": { "name": "reading" }, "name": "Ports", "prop": "Ports" },
+        {
+          "from": { "name": "reading" },
+          "name": "Started",
+          "prop": "StartedAt"
+        },
+        { "from": { "name": "reading" }, "name": "State", "prop": "State" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "Status" }
+      ],
+      "component": "omv-services-podman-containers-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["containers"],
+      "title": "Containers",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-containers-inspect-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["containers-inspect"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-containers-logs-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["containers-logs"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Block I/O",
+          "prop": "block_io"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "CPU %",
+          "prop": "cpu_percent"
+        },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem %",
+          "prop": "mem_percent"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem Usage / Limit",
+          "prop": "mem_usage"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        {
+          "from": { "name": "reading" },
+          "name": "Network I/O",
+          "prop": "net_io"
+        },
+        { "from": { "name": "reading" }, "name": "PIDs", "prop": "pids" }
+      ],
+      "component": "omv-services-podman-containers-stats-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["containers-stats"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "Podman",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "CreatedTs"
+        },
+        { "from": { "name": "reading" }, "name": "Digest", "prop": "Digest" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "Id" },
+        {
+          "from": { "name": "reading" },
+          "name": "Repository",
+          "prop": "Repository"
+        },
+        { "from": { "name": "reading" }, "name": "Tag", "prop": "Tag" },
+        {
+          "from": { "name": "reading" },
+          "name": "Size",
+          "prop": "VirtualSize"
+        },
+        { "from": { "name": "reading" }, "name": "Used", "prop": "_used" }
+      ],
+      "component": "omv-services-podman-images-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Repository",
+          "name": "repository"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The tag of the image to pull.",
+          "label": "Tag",
+          "name": "tag"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["images"],
+      "title": "Images",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-images-inspect-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["images-inspect"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Containers",
+          "prop": "Containers"
+        },
+        { "from": { "name": "reading" }, "name": "Created", "prop": "Created" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "Id" },
+        {
+          "from": { "name": "reading" },
+          "name": "Infra ID",
+          "prop": "InfraId"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "Name" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "Status" }
+      ],
+      "component": "omv-services-podman-pods-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["pods"],
+      "title": "Pods",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-pods-inspect-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["pods-inspect"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-pods-logs-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["pods-logs"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Block I/O",
+          "prop": "BlockIO"
+        },
+        { "from": { "name": "reading" }, "name": "CID", "prop": "CID" },
+        { "from": { "name": "reading" }, "name": "CPU %", "prop": "CPU" },
+        { "from": { "name": "reading" }, "name": "Mem %", "prop": "Mem" },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem Usage / Limit",
+          "prop": "MemUsage"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "Name" },
+        {
+          "from": { "name": "reading" },
+          "name": "Network I/O",
+          "prop": "NetIO"
+        },
+        { "from": { "name": "reading" }, "name": "PIDs", "prop": "PIDS" },
+        { "from": { "name": "reading" }, "name": "Pod", "prop": "Pod" }
+      ],
+      "component": "omv-services-podman-pods-stats-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["pods-stats"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Block I/O",
+          "prop": "block_io"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "CPU %",
+          "prop": "cpu_percent"
+        },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem %",
+          "prop": "mem_percent"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem Usage / Limit",
+          "prop": "mem_usage"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        {
+          "from": { "name": "reading" },
+          "name": "Network I/O",
+          "prop": "net_io"
+        },
+        { "from": { "name": "reading" }, "name": "PIDs", "prop": "pids" }
+      ],
+      "component": "omv-services-podman-stats-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["stats"],
+      "title": "Statistics",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "CreatedAt"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Mount Point",
+          "prop": "Mountpoint"
+        },
+        { "from": { "name": "reading" }, "name": "Driver", "prop": "Name" }
+      ],
+      "component": "omv-services-podman-volumes-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["volumes"],
+      "title": "Volumes",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-podman-volumes-inspect-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["volumes-inspect"],
+      "title": "",
+      "why": []
+    }
+  ],
+  "plugin": "podman",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.1-1"
+}

@@ -183,6 +183,7 @@
   "openmediavault-podman": {
     "destructive": {
       "Podman.containerRestart": "data",
+      "Podman.imageDelete": "data",
       "Podman.podRestart": "data"
     },
     "opens": [
@@ -191,6 +192,7 @@
       "containers-logs",
       "containers-stats",
       "home",
+      "images",
       "images-inspect",
       "pods",
       "pods-inspect",

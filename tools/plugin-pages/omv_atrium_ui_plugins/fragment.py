@@ -116,7 +116,8 @@ def words(s):
 
 
 def _fields_of(config):
-    """name -> list of field dicts, over a page config (containers and tabs too)."""
+    """name -> list of field dicts, over a page config (containers, tabs and the dialogs of a
+    table's actions too)."""
     found = {}
 
     def fields(fs):
@@ -125,10 +126,18 @@ def _fields_of(config):
                 found.setdefault(f["name"], []).append(f)
             fields(f.get("fields"))
 
+    def actions(acts):
+        for a in acts or []:
+            ex = a.get("execute") or {}
+            if ex.get("type") == "dialog":
+                fields(ex.get("fields"))
+            actions(a.get("actions"))
+
     def walk(cfg):
         if not cfg:
             return
         fields(cfg.get("fields"))
+        actions(cfg.get("actions"))
         for t in cfg.get("tabs") or []:
             walk(t.get("config"))
 

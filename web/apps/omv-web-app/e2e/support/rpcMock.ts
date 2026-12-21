@@ -113,8 +113,9 @@ export class RpcMock {
   /** Configuration changes are saved and not applied; a finished apply or undo clears them. */
   private dirty = false;
   /**
-   * The FTP, USB backup and ClamAV plugins' backend (src/mocks/pluginScenarios.ts), one per page, so
-   * every page has the mock's plugin index and its plugin pages; a plugin write leaves changes pending.
+   * The FTP, USB backup, ClamAV and Podman plugins' backend (src/mocks/pluginScenarios.ts), one per
+   * page, so every page has the mock's plugin index and its plugin pages; a plugin write leaves
+   * changes pending.
    */
   private readonly plugins = newPluginMockState();
 
@@ -176,7 +177,7 @@ export class RpcMock {
       params: (body as { params?: unknown }).params,
     });
     const params = (body as { params?: unknown }).params;
-    if (isPluginCall(service, params)) {
+    if (isPluginCall(service, params, this.plugins)) {
       this.pending = false;
       if (!this.signedIn) {
         return errorReply(401, NOT_SIGNED_IN);

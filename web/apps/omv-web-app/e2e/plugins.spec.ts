@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Plugin pages (decision D14, docs/design/plugin-contracts.md) in the production build under the
-// snippet's headers, on the mock's plugin index and its FTP, USB backup and ClamAV backend
+// snippet's headers, on the mock's plugin index and its FTP, USB backup, ClamAV and Podman backend
 // (src/mocks/pluginScenarios.ts): FTP opened from the Add-ons page, a share added through the
-// plugin's own form, a ban rule deleted through the plain confirmation, and a USB backup job deleted
-// behind its typed name. Only calls the index lists are sent. Every page loads without a page error,
-// console error or CSP violation (support/fixtures.ts fails the test on any). No real system is
-// involved.
+// plugin's own form, a ban rule deleted through the plain confirmation, a USB backup job deleted
+// behind its typed name, and an image pulled through Podman's form dialog. Only calls the index
+// lists are sent. Every page loads without a page error, console error or CSP violation
+// (support/fixtures.ts fails the test on any). No real system is involved.
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import copy from "../src/locales/en/common.json" with { type: "json" };
@@ -35,7 +35,7 @@ async function signIn(page: Page) {
 }
 
 const pluginCalls = (calls: string[]) =>
-  calls.filter((c) => /^(FTP|UsbBackup|ClamAV)\./u.test(c));
+  calls.filter((c) => /^(FTP|UsbBackup|ClamAV|Podman)\./u.test(c));
 
 test("opens FTP from the Add-ons page and adds a share", async ({
   page,
@@ -216,4 +216,57 @@ test("lowers the USB backup delete in Page setup, then deletes without typing; e
       ),
   ).toHaveCount(2);
   expect(rpc.calls).toContain("AtriumUi.resetPageSetupCorrections");
+});
+
+test("pulls an image through Podman's form dialog, with a tag from its suggestions", async ({
+  page,
+  rpc,
+}) => {
+  await signIn(page);
+  await page.goto("/ui/add-ons/podman/images");
+  const images = page.getByRole("list", { name: "Images" });
+  await expect(images.getByRole("listitem")).toHaveCount(4);
+  const nginx = "docker.io/library/nginx:1.27";
+  await images
+    .getByRole("button", {
+      name: fill(copy.pluginPages.table.action, {
+        action: "Pull",
+        name: nginx,
+      }),
+    })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Pull image" });
+  await expect(dialog.getByRole("textbox", { name: "Repository" })).toHaveValue(
+    "docker.io/library/nginx",
+  );
+  const tag = dialog.getByRole("combobox", { name: "Tag" });
+  await expect(tag).toBeFocused();
+
+  // An empty tag is refused in words, and nothing is sent.
+  await dialog.getByRole("button", { name: "Pull", exact: true }).click();
+  await expect(
+    dialog.getByText(copy.pluginPages.form.problem.required),
+  ).toBeVisible();
+  expect(rpc.calls).not.toContain("Podman.imagePullBg");
+
+  // The registry's tags are offered in the interface's own list.
+  await tag.fill("1.27");
+  await page.getByRole("option", { name: "1.27-alpine" }).click();
+  await expect(tag).toHaveValue("1.27-alpine");
+
+  // A pull adds an image: it starts without a confirmation.
+  await dialog.getByRole("button", { name: "Pull", exact: true }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: /Pull image/u })).toContainText(
+    "Writing manifest to image destination",
+    { timeout: 15000 },
+  );
+  const sent = rpc.requests.filter((r) => r.call === "Podman.imagePullBg");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.params).toEqual({
+    source: "docker.io/library/nginx:1.27-alpine",
+  });
+  await page.keyboard.press("Escape");
+  await expect(images.getByRole("listitem")).toHaveCount(5, { timeout: 15000 });
+  await expect(images).toContainText("docker.io/library/nginx:1.27-alpine");
 });

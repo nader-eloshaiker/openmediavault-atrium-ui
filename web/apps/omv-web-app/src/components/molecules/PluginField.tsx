@@ -11,6 +11,7 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import {
+  cn,
   Field,
   FieldControl,
   FieldError,
@@ -23,6 +24,7 @@ import {
   SelectTrigger,
   selectWidthFor,
   Skeleton,
+  SuggestField,
   Switch,
   TextareaField,
   type FieldWidth,
@@ -198,6 +200,31 @@ function Control({
         field.type === "binaryUnitInput" && field.defaultUnit !== undefined
           ? field.defaultUnit
           : null;
+      const suggest =
+        field.type === "textInput" &&
+        field.suggestions === true &&
+        field.readonly !== true &&
+        (field.options?.call !== undefined ||
+          field.options?.data !== undefined);
+      if (suggest) {
+        return (
+          <Field invalid={error === undefined ? undefined : true}>
+            <FieldLabel className="sr-only">{label}</FieldLabel>
+            <SuggestedText
+              id={id}
+              plugin={plugin}
+              field={field}
+              values={values}
+              value={text}
+              onChange={onChange}
+              disabled={disabled}
+              readOnly={readOnly}
+              placeholder={placeholder}
+            />
+            {error === undefined ? null : <FieldError>{error}</FieldError>}
+          </Field>
+        );
+      }
       return (
         <Field invalid={error === undefined ? undefined : true}>
           <FieldLabel className="sr-only">{label}</FieldLabel>
@@ -213,7 +240,13 @@ function Control({
               disabled={disabled}
               readOnly={readOnly}
               placeholder={placeholder}
-              className={numeric ? "tabular-nums" : undefined}
+              className={cn(
+                numeric && "tabular-nums",
+                // A value the plugin only shows: read as text on the label's line, not as a box
+                // that looks as if it takes typing.
+                field.readonly === true &&
+                  "border-transparent bg-transparent px-0 hover:not-data-disabled:border-transparent",
+              )}
               onChange={(event) => onChange(event.target.value)}
             />
             {unit === null ? null : (
@@ -232,6 +265,65 @@ function Control({
     default:
       return null;
   }
+}
+
+/**
+ * A text field with suggestions (OMV's `suggestions`): the values the plugin lists, offered as the
+ * reader types, in the interface's own list, while any other value may still be typed. A failed
+ * read offers none. As wide as the longest of them.
+ */
+function SuggestedText({
+  id,
+  plugin,
+  field,
+  values,
+  value,
+  onChange,
+  disabled,
+  readOnly,
+  placeholder,
+}: {
+  id: string;
+  plugin: string;
+  field: PluginIndexField & { name: string };
+  values: Readonly<Record<string, unknown>>;
+  value: string;
+  onChange: (value: unknown) => void;
+  disabled: boolean;
+  readOnly: boolean;
+  placeholder: string | undefined;
+}) {
+  const { t } = useTranslation();
+  const call = field.options?.call;
+  const read = usePluginRead(
+    plugin,
+    call,
+    paramsOf(field.options?.params, values),
+    { focus: false },
+  );
+  const items =
+    call === undefined
+      ? (field.options?.data as readonly unknown[] | undefined)
+      : Array.isArray(read.data)
+        ? (read.data as readonly unknown[])
+        : rowsOf(read.data);
+  const suggestions = choicesOf(items, field.valueField, field.textField).map(
+    (choice) => choice.value,
+  );
+  return (
+    <SuggestField
+      id={id}
+      name={field.name}
+      value={value}
+      onValueChange={onChange}
+      suggestions={suggestions}
+      width={selectWidthFor([value, placeholder ?? "", ...suggestions])}
+      placeholder={placeholder}
+      disabled={disabled}
+      readOnly={readOnly}
+      openLabel={t("pluginPages.form.suggestions")}
+    />
+  );
 }
 
 interface ChoiceProps {

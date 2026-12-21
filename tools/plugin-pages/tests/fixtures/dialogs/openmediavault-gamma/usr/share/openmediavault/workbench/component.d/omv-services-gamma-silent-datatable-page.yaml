@@ -1,0 +1,27 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-gamma-silent-datatable-page
+  type: datatablePage
+  config:
+    stateId: 00000000-0000-4000-8000-000000000033
+    store:
+      proxy:
+        service: Gamma
+        get:
+          method: getItemList
+    columns:
+      - name: _("Name")
+        prop: name
+    actions:
+      - type: iconButton
+        icon: mdi:eye
+        tooltip: _("Show")
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Show")
+            fields:
+              - type: textInput
+                name: name
+                label: _("Name")

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The mock backend of the plugin pages (pluginScenarios.ts): the committed index passes the
 // transport's check, and the answers remember what is written, page and sort lists as OMV's
-// rpc.common.getlist does, answer Exec only for the backup task's handle, and leave a write's module
-// pending.
+// rpc.common.getlist does, answer Exec only for the backup task's handle and Podman's, and leave a
+// write's module pending. Podman reads its lists as background tasks and pulls an image as one.
 import { checkPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,6 +32,7 @@ describe("the plugin mock", () => {
     expect(PLUGIN_INDEX.plugins.map((p) => p.id).sort()).toEqual([
       "clamav",
       "ftp",
+      "podman",
       "usbbackup",
     ]);
   });
@@ -202,5 +203,71 @@ describe("the plugin mock", () => {
     ).toMatchObject({
       checks: 12,
     });
+  });
+
+  it("reads Podman's lists as background tasks whose output is the list", () => {
+    const state = newPluginMockState();
+    const handle = valueOf(pluginAnswer(state, "Podman", "imageListBg", {}));
+    expect(handle).toMatch(/^\/tmp\/bgstatus-podman-/u);
+    const poll = valueOf(
+      pluginAnswer(state, "Exec", "getOutput", { filename: handle, pos: 0 }),
+    ) as { output: string; running: boolean };
+    expect(poll.running).toBe(false);
+    const list = JSON.parse(poll.output) as { total: number; data: unknown[] };
+    expect(list.total).toBe(state.podman.images.length);
+    expect(
+      pluginAnswer(state, "Exec", "getOutput", {
+        filename: "/tmp/other",
+        pos: 0,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("pulls an image the registry has, and ends a pull of a tag it does not have with podman's error", () => {
+    const state = newPluginMockState();
+    const before = state.podman.images.length;
+    const poll = (filename: unknown) =>
+      pluginAnswer(state, "Exec", "getOutput", { filename, pos: 0 });
+    const good = valueOf(
+      pluginAnswer(state, "Podman", "imagePullBg", {
+        source: "docker.io/library/nginx:1.27-alpine",
+      }),
+    );
+    let last = valueOf(poll(good)) as { running: boolean; output: string };
+    while (last.running) {
+      last = valueOf(poll(good)) as typeof last;
+    }
+    expect(last.output).toContain("Writing manifest to image destination");
+    expect(state.podman.images).toHaveLength(before + 1);
+    expect(state.podman.images.at(-1)).toMatchObject({
+      Repository: "docker.io/library/nginx",
+      Tag: "1.27-alpine",
+      _used: false,
+    });
+    const bad = valueOf(
+      pluginAnswer(state, "Podman", "imagePullBg", {
+        source: "docker.io/library/nginx:9.99",
+      }),
+    );
+    let answer = poll(bad);
+    while (
+      answer !== undefined &&
+      "value" in answer &&
+      (answer.value as { running: boolean }).running
+    ) {
+      answer = poll(bad);
+    }
+    expect(answer).toMatchObject({
+      status: 500,
+      message: expect.stringContaining("manifest unknown") as unknown,
+    });
+    expect(state.podman.images).toHaveLength(before + 1);
+    expect(
+      valueOf(
+        pluginAnswer(state, "Podman", "imageTags", {
+          name: "docker.io/library/nginx",
+        }),
+      ),
+    ).toContain("1.27-alpine");
   });
 });

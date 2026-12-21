@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Atrium UI's own AtriumUi service on the mock (plugin contracts, section 8.1): the Page setup of
-// FTP, USB backup and ClamAV, with corrections kept for the session, and the plugin index served with
-// them applied, as the tool on the NAS writes it again after a save. Development and test code only
-// (UI-11).
+// FTP, USB backup, ClamAV and Podman, with corrections kept for the session, and the plugin index
+// served with them applied, as the tool on the NAS writes it again after a save. Development and
+// test code only (UI-11).
 //
 // plugins/pageSetup/<package>.json is what the tool (tools/plugin-pages) answers for each plugin,
 // without corrections, at the pinned OMV_REF; it is never edited by hand. To write it again, with the
 // tree of pluginScenarios.ts:
 //
-//   for p in ftp usbbackup clamav; do
+//   for p in ftp usbbackup clamav podman; do
 //     python3 -I tools/plugin-pages/omv-atrium-ui-plugins page-setup openmediavault-$p --json \
 //         --tree "$tree/deb" --state "$(mktemp -d)" \
 //         > web/apps/omv-web-app/src/mocks/plugins/pageSetup/openmediavault-$p.json
@@ -33,12 +33,14 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import clamav from "./plugins/pageSetup/openmediavault-clamav.json" with { type: "json" };
 import ftp from "./plugins/pageSetup/openmediavault-ftp.json" with { type: "json" };
+import podman from "./plugins/pageSetup/openmediavault-podman.json" with { type: "json" };
 import usbbackup from "./plugins/pageSetup/openmediavault-usbbackup.json" with { type: "json" };
 
 /** The tool's answers without corrections, by package. A JSON import widens the enums to string. */
 export const BASE_PAGE_SETUPS: Readonly<Record<string, PageSetup>> = {
   "openmediavault-clamav": clamav as unknown as PageSetup,
   "openmediavault-ftp": ftp as unknown as PageSetup,
+  "openmediavault-podman": podman as unknown as PageSetup,
   "openmediavault-usbbackup": usbbackup as unknown as PageSetup,
 };
 

@@ -1,0 +1,34 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-gamma-settings-form-page
+  type: formPage
+  config:
+    request:
+      service: Gamma
+      get:
+        method: getSettings
+      post:
+        method: setSettings
+    fields:
+      - type: checkbox
+        name: enable
+        label: _("Enabled")
+    buttons:
+      - template: submit
+      - text: _("Import")
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Import")
+            fields:
+              - type: textarea
+                name: text
+                label: _("Items")
+            buttons:
+              submit:
+                execute:
+                  type: request
+                  request:
+                    service: Gamma
+                    method: importItems

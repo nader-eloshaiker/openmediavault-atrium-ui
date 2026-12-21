@@ -2183,6 +2183,1628 @@
     },
     {
       "calls": {
+        "Podman.containerInspect": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "containerInspect",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["containers-inspect"]
+        },
+        "Podman.containerListBg": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "containerListBg",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": true,
+          "usedBy": ["containers"]
+        },
+        "Podman.containerLogs": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "containerLogs",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["containers-logs"]
+        },
+        "Podman.containerRestart": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page asks for confirmation before it runs",
+              "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+            ],
+            "typeField": "Image",
+            "typeName": { "template": [{ "out": { "path": ["Image"] } }] }
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "containerRestart",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["containers"]
+        },
+        "Podman.containerStats": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "containerStats",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.containerStats"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["containers-stats", "stats"]
+        },
+        "Podman.imageDelete": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page deletes with it",
+              "its name says \"delete\"",
+              "its PHP runs rm",
+              "its PHP erases"
+            ],
+            "typeField": null,
+            "typeName": {
+              "template": [
+                {
+                  "out": {
+                    "args": [],
+                    "filter": "safe",
+                    "value": { "path": ["Repository"] }
+                  }
+                },
+                { "text": ":" },
+                {
+                  "out": {
+                    "args": [],
+                    "filter": "safe",
+                    "value": { "path": ["Tag"] }
+                  }
+                }
+              ]
+            }
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "imageDelete",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["images"]
+        },
+        "Podman.imageInspect": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "imageInspect",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["images-inspect"]
+        },
+        "Podman.imageListBg": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "imageListBg",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": true,
+          "usedBy": ["images"]
+        },
+        "Podman.imagePullBg": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "imagePullBg",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "source": { "type": "string" } },
+            "required": ["source"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.source"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": true,
+          "usedBy": ["images"]
+        },
+        "Podman.imageTags": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "imageTags",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "name": { "type": "string" } },
+            "required": ["name"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.name"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["images"]
+        },
+        "Podman.podInspect": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "podInspect",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["pods-inspect"]
+        },
+        "Podman.podListBg": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "podListBg",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": true,
+          "usedBy": ["pods"]
+        },
+        "Podman.podLogs": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "podLogs",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["pods-logs"]
+        },
+        "Podman.podRestart": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page asks for confirmation before it runs",
+              "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+            ],
+            "typeField": "Name",
+            "typeName": { "template": [{ "out": { "path": ["Name"] } }] }
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "podRestart",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["pods"]
+        },
+        "Podman.podStats": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "podStats",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.id"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["pods-stats"]
+        },
+        "Podman.volumeInspect": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "volumeInspect",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": { "volume": { "type": "string" } },
+            "required": ["volume"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.podman.volume"
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": false,
+          "usedBy": ["volumes-inspect"]
+        },
+        "Podman.volumeListBg": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "volumeListBg",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Podman",
+          "task": true,
+          "usedBy": ["volumes"]
+        }
+      },
+      "corrected": false,
+      "id": "podman",
+      "menu": [
+        {
+          "classicUrl": "/services/podman",
+          "group": "services",
+          "icon": "mdi:train-car-container",
+          "page": "home",
+          "path": "services.podman",
+          "position": null,
+          "roles": ["admin"],
+          "text": "Podman"
+        },
+        {
+          "classicUrl": "/services/podman/containers",
+          "group": "services",
+          "icon": "mdi:train-car-container",
+          "page": "containers",
+          "path": "services.podman.containers",
+          "position": 30,
+          "roles": ["admin"],
+          "text": "Containers"
+        },
+        {
+          "classicUrl": "/services/podman/images",
+          "group": "services",
+          "icon": "mdi:image-multiple",
+          "page": "images",
+          "path": "services.podman.images",
+          "position": 10,
+          "roles": ["admin"],
+          "text": "Images"
+        },
+        {
+          "classicUrl": "/services/podman/pods",
+          "group": "services",
+          "icon": "mdi:card-multiple",
+          "page": "pods",
+          "path": "services.podman.pods",
+          "position": 40,
+          "roles": ["admin"],
+          "text": "Pods"
+        },
+        {
+          "classicUrl": "/services/podman/stats",
+          "group": "services",
+          "icon": "mdi:chart-line",
+          "page": "stats",
+          "path": "services.podman.stats",
+          "position": 50,
+          "roles": ["admin"],
+          "text": "Statistics"
+        },
+        {
+          "classicUrl": "/services/podman/volumes",
+          "group": "services",
+          "icon": "mdi:database",
+          "page": "volumes",
+          "path": "services.podman.volumes",
+          "position": 20,
+          "roles": ["admin"],
+          "text": "Volumes"
+        }
+      ],
+      "package": "openmediavault-podman",
+      "pages": [
+        {
+          "classicUrl": "/services/podman",
+          "component": "omv-services-podman-navigation-page",
+          "config": { "editing": true, "notice": "Updated Podman settings." },
+          "from": {},
+          "kind": "navigation",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "Podman"
+        },
+        {
+          "classicUrl": "/services/podman/containers",
+          "component": "omv-services-podman-containers-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "containers-inspect"
+                  },
+                  "type": "link"
+                },
+                "icon": "search",
+                "kind": "button",
+                "tooltip": "Inspect"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "containers-stats"
+                  },
+                  "type": "link"
+                },
+                "icon": "mdi:chart-line",
+                "kind": "button",
+                "tooltip": "Statistics"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "containers-logs"
+                  },
+                  "type": "link"
+                },
+                "icon": "mdi:file-document-edit",
+                "kind": "button",
+                "tooltip": "Logs"
+              },
+              {
+                "confirm": {
+                  "danger": false,
+                  "message": "Do you really want to restart this container?"
+                },
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "request": {
+                    "call": "Podman.containerRestart",
+                    "params": {
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "Id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:restart",
+                "kind": "button",
+                "tooltip": "Restart"
+              }
+            ],
+            "autoReload": 10000,
+            "columns": [
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [{ "lit": 0 }, { "lit": 12 }],
+                          "filter": "substr",
+                          "value": { "path": ["Id"] }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "name": "ID",
+                "prop": "Id",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Image",
+                "prop": "Image",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Names",
+                "prop": "Names",
+                "sortable": true
+              },
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [{ "lit": " " }],
+                          "filter": "join",
+                          "value": {
+                            "args": [{ "list": [] }, { "lit": true }],
+                            "filter": "default",
+                            "value": { "path": ["Command"] }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "name": "Command",
+                "prop": "Command",
+                "sortable": true
+              },
+              {
+                "cell": "relativeTime",
+                "name": "Created",
+                "prop": "Created",
+                "sortable": true
+              },
+              {
+                "cell": "relativeTime",
+                "hidden": true,
+                "name": "Started",
+                "prop": "StartedAt",
+                "sortable": true
+              },
+              {
+                "cell": "chip",
+                "cellConfig": { "map": { "Running": {} } },
+                "name": "State",
+                "prop": "State",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Status",
+                "prop": "Status",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Ports",
+                "prop": "Ports",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Mounts",
+                "prop": "Mounts",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Networks",
+                "prop": "Networks",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "Id",
+            "rowName": { "template": [{ "out": { "path": ["Image"] } }] },
+            "selection": "single",
+            "sorters": [{ "dir": "asc", "prop": "Image" }],
+            "store": {
+              "call": "Podman.containerListBg",
+              "params": {},
+              "task": true,
+              "transform": {
+                "State": {
+                  "template": [
+                    {
+                      "out": {
+                        "args": [],
+                        "filter": "title",
+                        "value": { "path": ["State"] }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "containers",
+          "title": "Containers"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-containers-inspect-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.containerInspect",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "containers-inspect",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Inspect" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-containers-logs-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.containerLogs",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "containers-logs",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Logs" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-containers-stats-datatable-page",
+          "config": {
+            "actions": [],
+            "autoReload": 5000,
+            "columns": [
+              { "cell": "text", "name": "ID", "prop": "id", "sortable": true },
+              {
+                "cell": "text",
+                "name": "Name",
+                "prop": "name",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "CPU %",
+                "prop": "cpu_percent",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Mem Usage / Limit",
+                "prop": "mem_usage",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Mem %",
+                "prop": "mem_percent",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Network I/O",
+                "prop": "net_io",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Block I/O",
+                "prop": "block_io",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "PIDs",
+                "prop": "pids",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "id",
+            "rowName": { "template": [{ "out": { "path": ["name"] } }] },
+            "selection": "none",
+            "sorters": [{ "dir": "asc", "prop": "name" }],
+            "store": {
+              "call": "Podman.containerStats",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "containers-stats",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Statistics" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": "/services/podman/images",
+          "component": "omv-services-podman-images-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "images-inspect"
+                  },
+                  "type": "link"
+                },
+                "icon": "search",
+                "kind": "button",
+                "tooltip": "Inspect"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "fields": [
+                    {
+                      "label": "Repository",
+                      "name": "repository",
+                      "readonly": true,
+                      "type": "textInput",
+                      "value": {
+                        "template": [
+                          {
+                            "out": {
+                              "args": [],
+                              "filter": "safe",
+                              "value": {
+                                "path": ["_selected", 0, "Repository"]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "hint": "The tag of the image to pull.",
+                      "label": "Tag",
+                      "name": "tag",
+                      "options": {
+                        "call": "Podman.imageTags",
+                        "params": {
+                          "name": {
+                            "template": [
+                              {
+                                "out": {
+                                  "path": ["_selected", 0, "Repository"]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "sorters": [{ "dir": "asc", "prop": "value" }]
+                      },
+                      "suggestions": true,
+                      "type": "textInput",
+                      "validators": { "required": true },
+                      "value": ""
+                    }
+                  ],
+                  "submit": {
+                    "execute": {
+                      "canStop": true,
+                      "request": {
+                        "call": "Podman.imagePullBg",
+                        "params": {
+                          "source": {
+                            "template": [
+                              { "out": { "path": ["repository"] } },
+                              { "text": ":" },
+                              { "out": { "path": ["tag"] } }
+                            ]
+                          }
+                        }
+                      },
+                      "startOnInit": true,
+                      "title": "Pull image",
+                      "type": "task"
+                    },
+                    "label": "Pull"
+                  },
+                  "title": "Pull image",
+                  "type": "dialog"
+                },
+                "icon": "mdi:download",
+                "kind": "button",
+                "tooltip": "Pull"
+              },
+              {
+                "enabled": {
+                  "constraint": [
+                    { "args": [{ "prop": "_used" }], "op": "falsy" }
+                  ]
+                },
+                "execute": {
+                  "request": {
+                    "call": "Podman.imageDelete",
+                    "params": {
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "Id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "kind": "delete"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [{ "lit": 0 }, { "lit": 12 }],
+                          "filter": "substr",
+                          "value": { "path": ["Id"] }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "name": "ID",
+                "prop": "Id",
+                "sortable": true
+              },
+              {
+                "cell": "copyToClipboard",
+                "name": "Repository",
+                "prop": "Repository",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Tag",
+                "prop": "Tag",
+                "sortable": true
+              },
+              {
+                "cell": "copyToClipboard",
+                "hidden": true,
+                "name": "Digest",
+                "prop": "Digest",
+                "sortable": true
+              },
+              {
+                "cell": "relativeTime",
+                "name": "Created",
+                "prop": "CreatedTs",
+                "sortable": true
+              },
+              {
+                "cell": "binaryUnit",
+                "name": "Size",
+                "prop": "VirtualSize",
+                "sortable": true
+              },
+              {
+                "cell": "checkIcon",
+                "name": "Used",
+                "prop": "_used",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "Id",
+            "rowName": {
+              "template": [
+                {
+                  "out": {
+                    "args": [],
+                    "filter": "safe",
+                    "value": { "path": ["Repository"] }
+                  }
+                },
+                { "text": ":" },
+                {
+                  "out": {
+                    "args": [],
+                    "filter": "safe",
+                    "value": { "path": ["Tag"] }
+                  }
+                }
+              ]
+            },
+            "selection": "single",
+            "sorters": [{ "dir": "asc", "prop": "Repository" }],
+            "store": {
+              "call": "Podman.imageListBg",
+              "params": {},
+              "task": true
+            }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "images",
+          "title": "Images"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-images-inspect-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.imageInspect",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "images-inspect",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Inspect" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": "/services/podman/pods",
+          "component": "omv-services-podman-pods-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "pods-inspect"
+                  },
+                  "type": "link"
+                },
+                "icon": "search",
+                "kind": "button",
+                "tooltip": "Inspect"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Id"] } }
+                      ]
+                    },
+                    "page": "pods-stats"
+                  },
+                  "type": "link"
+                },
+                "icon": "mdi:chart-line",
+                "kind": "button",
+                "tooltip": "Statistics"
+              },
+              {
+                "confirm": {
+                  "danger": false,
+                  "message": "Do you really want to restart this pod?"
+                },
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "request": {
+                    "call": "Podman.podRestart",
+                    "params": {
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "Id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:restart",
+                "kind": "button",
+                "tooltip": "Restart"
+              }
+            ],
+            "autoReload": 10000,
+            "columns": [
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [{ "lit": 0 }, { "lit": 12 }],
+                          "filter": "substr",
+                          "value": { "path": ["Id"] }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "name": "ID",
+                "prop": "Id",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Name",
+                "prop": "Name",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Created",
+                "prop": "Created",
+                "sortable": true
+              },
+              {
+                "cell": "chip",
+                "cellConfig": { "map": { "Running": {} } },
+                "name": "Status",
+                "prop": "Status",
+                "sortable": true
+              },
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [{ "lit": 0 }, { "lit": 12 }],
+                          "filter": "substr",
+                          "value": { "path": ["InfraId"] }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "hidden": true,
+                "name": "Infra ID",
+                "prop": "InfraId",
+                "sortable": true
+              },
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "out": {
+                          "args": [],
+                          "filter": "length",
+                          "value": { "path": ["Containers"] }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "name": "Containers",
+                "prop": "Containers",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "Id",
+            "rowName": { "template": [{ "out": { "path": ["Name"] } }] },
+            "selection": "single",
+            "sorters": [{ "dir": "asc", "prop": "Name" }],
+            "store": { "call": "Podman.podListBg", "params": {}, "task": true }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "pods",
+          "title": "Pods"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-pods-inspect-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.podInspect",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "pods-inspect",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Inspect" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-pods-logs-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.podLogs",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "pods-logs",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Logs" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-pods-stats-datatable-page",
+          "config": {
+            "actions": [],
+            "autoReload": 5000,
+            "columns": [
+              {
+                "cell": "text",
+                "name": "Pod",
+                "prop": "Pod",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "CID",
+                "prop": "CID",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Name",
+                "prop": "Name",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "CPU %",
+                "prop": "CPU",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Mem Usage / Limit",
+                "prop": "MemUsage",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Mem %",
+                "prop": "Mem",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Network I/O",
+                "prop": "NetIO",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Block I/O",
+                "prop": "BlockIO",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "PIDs",
+                "prop": "PIDS",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowName": { "template": [{ "out": { "path": ["Name"] } }] },
+            "selection": "single",
+            "sorters": [{ "dir": "asc", "prop": "Name" }],
+            "store": {
+              "call": "Podman.podStats",
+              "params": {
+                "id": {
+                  "template": [{ "out": { "path": ["_routeParams", "id"] } }]
+                }
+              }
+            }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": "id",
+          "roles": ["admin"],
+          "slug": "pods-stats",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Statistics" }
+                }
+              },
+              { "text": " @ " },
+              {
+                "out": {
+                  "args": [{ "lit": 0 }, { "lit": 12 }],
+                  "filter": "substr",
+                  "value": { "path": ["_routeParams", "id"] }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "classicUrl": "/services/podman/stats",
+          "component": "omv-services-podman-stats-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "id"] } }
+                      ]
+                    },
+                    "page": "containers-inspect"
+                  },
+                  "type": "link"
+                },
+                "icon": "search",
+                "kind": "button",
+                "tooltip": "Inspect"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "id"] } }
+                      ]
+                    },
+                    "page": "containers-logs"
+                  },
+                  "type": "link"
+                },
+                "icon": "mdi:file-document-edit",
+                "kind": "button",
+                "tooltip": "Logs"
+              }
+            ],
+            "autoReload": 5000,
+            "columns": [
+              { "cell": "text", "name": "ID", "prop": "id", "sortable": true },
+              {
+                "cell": "text",
+                "name": "Name",
+                "prop": "name",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "CPU %",
+                "prop": "cpu_percent",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Mem Usage / Limit",
+                "prop": "mem_usage",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Mem %",
+                "prop": "mem_percent",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Network I/O",
+                "prop": "net_io",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Block I/O",
+                "prop": "block_io",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "PIDs",
+                "prop": "pids",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "id",
+            "rowName": { "template": [{ "out": { "path": ["name"] } }] },
+            "selection": "single",
+            "sorters": [{ "dir": "asc", "prop": "name" }],
+            "store": { "call": "Podman.containerStats", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "stats",
+          "title": "Statistics"
+        },
+        {
+          "classicUrl": "/services/podman/volumes",
+          "component": "omv-services-podman-volumes-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "to": {
+                    "item": {
+                      "template": [
+                        { "out": { "path": ["_selected", 0, "Name"] } }
+                      ]
+                    },
+                    "page": "volumes-inspect"
+                  },
+                  "type": "link"
+                },
+                "icon": "search",
+                "kind": "button",
+                "tooltip": "Inspect"
+              }
+            ],
+            "autoReload": false,
+            "columns": [
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Driver",
+                "prop": "Name",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "name": "Name",
+                "prop": "Name",
+                "sortable": true
+              },
+              {
+                "cell": "copyToClipboard",
+                "name": "Mount Point",
+                "prop": "Mountpoint",
+                "sortable": true
+              },
+              {
+                "cell": "text",
+                "hidden": true,
+                "name": "Created",
+                "prop": "CreatedAt",
+                "sortable": true
+              }
+            ],
+            "editing": false,
+            "rowId": "Name",
+            "rowName": { "template": [{ "out": { "path": ["Name"] } }] },
+            "selection": "multi",
+            "sorters": [{ "dir": "asc", "prop": "Image" }],
+            "store": {
+              "call": "Podman.volumeListBg",
+              "params": {},
+              "task": true
+            }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "volumes",
+          "title": "Volumes"
+        },
+        {
+          "classicUrl": null,
+          "component": "omv-services-podman-volumes-inspect-text-page",
+          "config": {
+            "copy": true,
+            "editing": false,
+            "get": {
+              "call": "Podman.volumeInspect",
+              "params": {
+                "volume": {
+                  "template": [{ "out": { "path": ["_routeParams", "name"] } }]
+                }
+              }
+            },
+            "reload": true
+          },
+          "from": {},
+          "kind": "text",
+          "opensHere": true,
+          "param": "name",
+          "roles": ["admin"],
+          "slug": "volumes-inspect",
+          "title": {
+            "template": [
+              {
+                "out": {
+                  "args": [],
+                  "filter": "translate",
+                  "value": { "lit": "Inspect" }
+                }
+              },
+              { "text": " @ " },
+              { "out": { "path": ["_routeParams", "name"] } }
+            ]
+          }
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.1-1"
+    },
+    {
+      "calls": {
         "ShareMgmt.enumerateSharedFolders": {
           "destructive": null,
           "from": {},

@@ -23,6 +23,7 @@ import {
   PLUGIN_INDEX_PATH,
   pluginCall,
   PluginCallRefused,
+  pluginTaskReply,
 } from "./plugins.ts";
 import { onPendingChanges } from "./rpcClient.ts";
 
@@ -77,6 +78,11 @@ const INDEX: PluginIndex = {
           },
         }),
         "Example.execute": call("Example", "execute", { task: true }),
+        "Example.getListBg": call("Example", "getListBg", {
+          task: true,
+          omit: ["data[].secret"],
+          int64: ["data[].size"],
+        }),
         "ShareMgmt.enumerateSharedFolders": call(
           "ShareMgmt",
           "enumerateSharedFolders",
@@ -301,5 +307,24 @@ describe("plugin calls", () => {
     ).resolves.toMatchObject({
       running: false,
     });
+  });
+
+  it("reads a list a background task wrote as its output, with the index's fixes (UI-6)", async () => {
+    await expect(
+      pluginTaskReply(
+        "example",
+        "Example.getListBg",
+        JSON.stringify({
+          total: 1,
+          data: [{ name: "a", size: 42, secret: "hunter2" }],
+        }),
+      ),
+    ).resolves.toEqual({ total: 1, data: [{ name: "a", size: "42" }] });
+    await expect(
+      pluginTaskReply("example", "Example.getListBg", "plain words\n"),
+    ).resolves.toBe("plain words\n");
+    await expect(
+      pluginTaskReply("example", "Example.notThere", "{}"),
+    ).rejects.toBeInstanceOf(PluginCallRefused);
   });
 });

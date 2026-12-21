@@ -1,0 +1,193 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-gamma-item-datatable-page
+  type: datatablePage
+  config:
+    stateId: 00000000-0000-4000-8000-000000000031
+    rowId: uuid
+    rowEnumFmt: "{{ name }}"
+    selectionType: single
+    store:
+      proxy:
+        service: Gamma
+        get:
+          method: getItemList
+    columns:
+      - name: _("Name")
+        prop: name
+      - name: _("Choice")
+        prop: choicetext
+    actions:
+      - type: iconButton
+        icon: mdi:content-paste
+        tooltip: _("Import")
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Import items")
+            width: 60%
+            fields:
+              - type: textarea
+                name: text
+                label: _("Items")
+                rows: 8
+                validators:
+                  required: true
+              - type: checkbox
+                name: replace
+                label: _("Replace the list")
+                value: false
+              - type: hint
+                text: _("One item on each line.")
+            buttons:
+              submit:
+                text: _("Import")
+                execute:
+                  type: request
+                  request:
+                    service: Gamma
+                    method: importItems
+                    progressMessage: _("Importing ...")
+                    successNotification: _("Items imported.")
+      - template: edit
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Edit item")
+            subTitle: _("The item's choice and offset.")
+            fields:
+              - type: hidden
+                name: uuid
+                value: "{{ _selected[0].uuid }}"
+              - type: textInput
+                name: name
+                label: _("Name")
+                readonly: true
+                submitValue: false
+                value: "{{ _selected[0].name }}"
+              - type: select
+                name: choice
+                label: _("Choice")
+                value: "{{ _selected[0].choice }}"
+                valueField: key
+                textField: text
+                store:
+                  proxy:
+                    service: Gamma
+                    get:
+                      method: getChoices
+                validators:
+                  required: true
+              - type: numberInput
+                name: offset
+                label: _("Offset")
+                value: "{{ _selected[0].offset }}"
+                validators:
+                  min: 0
+                  max: 30
+            buttons:
+              submit:
+                text: _("Save")
+                execute:
+                  type: request
+                  request:
+                    service: Gamma
+                    method: setItem
+              cancel:
+                text: _("Close")
+      - type: menu
+        icon: mdi:dots-vertical
+        tooltip: _("More")
+        actions:
+          - text: _("Rename")
+            enabledConstraints:
+              minSelected: 1
+              maxSelected: 1
+            execute:
+              type: formDialog
+              formDialog:
+                title: _("Rename item")
+                fields:
+                  - type: textInput
+                    name: newname
+                    label: _("New name")
+                    value: "{{ _selected[0].name }}"
+                  - type: hidden
+                    name: uuid
+                    value: "{{ _selected[0].uuid }}"
+                  - type: textInput
+                    name: note
+                    label: _("Note")
+                buttons:
+                  submit:
+                    text: _("Rename")
+                    execute:
+                      type: request
+                      request:
+                        service: Gamma
+                        method: renameItem
+                        intersectParams: true
+                        params:
+                          uuid: "{{ uuid }}"
+                          newname: "{{ newname }}"
+                          old: "{{ _selected[0].name }}"
+          - text: _("Restore")
+            enabledConstraints:
+              minSelected: 1
+              maxSelected: 1
+            execute:
+              type: formDialog
+              formDialog:
+                title: _("Restore item")
+                fields:
+                  - type: hidden
+                    name: uuid
+                    value: "{{ _selected[0].uuid }}"
+                  - type: textInput
+                    name: point
+                    label: _("Restore point")
+                    validators:
+                      required: true
+                buttons:
+                  submit:
+                    text: _("Restore")
+                    execute:
+                      type: request
+                      request:
+                        service: Gamma
+                        method: restoreItem
+      - type: iconButton
+        icon: mdi:download
+        tooltip: _("Pull")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: formDialog
+          formDialog:
+            title: _("Pull item")
+            fields:
+              - type: textInput
+                name: repo
+                label: _("Source")
+                readonly: true
+                value: "{{ _selected[0].name }}"
+              - type: textInput
+                name: tag
+                label: _("Tag")
+                value: "latest"
+            buttons:
+              submit:
+                text: _("Pull")
+                execute:
+                  type: taskDialog
+                  taskDialog:
+                    config:
+                      title: _("Pull item")
+                      startOnInit: true
+                      request:
+                        service: Gamma
+                        method: pullBg
+                        params:
+                          source: "{{ repo }}:{{ tag }}"

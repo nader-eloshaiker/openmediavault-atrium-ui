@@ -15297,7 +15297,7 @@ export const CONTRACT_EXAMPLES = {
     catalogue: {
       status: 200,
       value: {
-        total: 14,
+        total: 15,
         data: [
           {
             name: "openmediavault-md",
@@ -15429,6 +15429,21 @@ export const CONTRACT_EXAMPLES = {
             pluginsection: "multimedia",
             pluginarchitecture: ["amd64", "arm64"],
             size: 18904,
+            installed: false,
+          },
+          {
+            name: "openmediavault-podman",
+            package: "openmediavault-podman",
+            version: "8.0.1",
+            repository: "openmediavault.org archive/synchrony",
+            summary: "openmediavault Podman plugin",
+            extendeddescription:
+              "Lists the containers, pods, images and volumes of Podman, and pulls images.",
+            maintainer: "Example Maintainer <maintainer@example.org>",
+            homepage: "https://www.openmediavault.org",
+            pluginsection: "utilities",
+            pluginarchitecture: [],
+            size: 21540,
             installed: false,
           },
           {

@@ -1,19 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
-// three plugins from OMV's own repository, FTP, USB backup and ClamAV, so their generated pages can be
-// seen and walked on `pnpm dev:mock`, in the app's tests and in the browser test. The answers remember
-// what is written: a share added, a ban rule deleted or a backup job changed reads back as stored, and
-// every write leaves the plugin's module pending, as OMV does. Example names and documentation
+// four plugins from OMV's own repository, FTP, USB backup, ClamAV and Podman, so their generated
+// pages can be seen and walked on `pnpm dev:mock`, in the app's tests and in the browser test. The
+// answers remember what is written: a share added, a ban rule deleted, a backup job changed or an
+// image pulled reads back as stored, and every write of the first three leaves the plugin's module
+// pending, as OMV does. Podman's backend is in podmanAnswers.ts. Example names and documentation
 // addresses only. Development and test code only (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these three
+// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these four
 // plugins at the pinned OMV_REF (.github/workflows/ci.yml). It is never edited by hand. To write it
 // again, from the repository root, with a Python that has PyYAML:
 //
 //   ref=$(sed -n 's/^  OMV_REF: //p' .github/workflows/ci.yml)
 //   tree=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
-//       deb/openmediavault-usbbackup deb/openmediavault-clamav | tar -x -C "$tree"
+//       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
+//       | tar -x -C "$tree"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
 //       --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
@@ -32,6 +34,13 @@ import {
   type PageSetupCorrections,
 } from "./pageSetupScenarios.ts";
 import index from "./plugins/pluginIndex.json" with { type: "json" };
+import {
+  isPodmanHandle,
+  newPodmanMockState,
+  podmanAnswer,
+  podmanExecAnswer,
+  type PodmanMockState,
+} from "./podmanAnswers.ts";
 
 /** The index the mock serves at /ui/plugins/index.json. */
 // A JSON import widens the index's enums to string, so the type is asserted here;
@@ -50,6 +59,12 @@ export const PLUGIN_MODULES = {
   UsbBackup: { usbbackup: "USB backup." },
   ClamAV: { clamav: "Antivirus." },
 } as const satisfies Record<string, Record<string, string>>;
+
+/** The plugins' services the mock answers: those above, and Podman, whose calls leave nothing pending. */
+const PLUGIN_SERVICES: ReadonlySet<string> = new Set([
+  ...Object.keys(PLUGIN_MODULES),
+  "Podman",
+]);
 
 type Row = Record<string, unknown>;
 
@@ -70,6 +85,7 @@ export interface PluginMockState {
     onAccess: Row[];
     stats: string;
   };
+  podman: PodmanMockState;
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
   dirty: Record<string, string>;
   /** Polls of the backup task so far: the first one carries output, the second ends it. */
@@ -145,7 +161,7 @@ const BACKUP_OUTPUT = [
   "\nsent 14,233,108 bytes  received 92 bytes  9,488,800.00 bytes/sec\ntotal size is 1,904,331,582  speedup is 133.80\nThe synchronisation has completed successfully.\n",
 ];
 
-/** A new mock backend for the three plugins: what a NAS with them installed and set up holds. */
+/** A new mock backend for the four plugins: what a NAS with them installed and set up holds. */
 export function newPluginMockState(): PluginMockState {
   return {
     ftp: {
@@ -306,6 +322,7 @@ export function newPluginMockState(): PluginMockState {
       ],
       stats: CLAMAV_STATS,
     },
+    podman: newPodmanMockState(),
     dirty: {},
     task: null,
     pageSetup: new Map(),
@@ -584,7 +601,7 @@ function execAnswer(state: PluginMockState, method: string, params: unknown) {
 }
 
 /**
- * The mock backend's answer to one rpc.php call, or undefined when the call is not one of the three
+ * The mock backend's answer to one rpc.php call, or undefined when the call is not one of the four
  * plugins' (nor Exec for the backup task's handle): another handler answers it then. A write changes
  * `state` and says in `dirty` which modules it left pending.
  */
@@ -601,8 +618,12 @@ export function pluginAnswer(
       return usbBackupAnswer(state, method, params) ?? unknownMethod();
     case "ClamAV":
       return clamavAnswer(state, method, params) ?? unknownMethod();
+    case "Podman":
+      return podmanAnswer(state.podman, method, params) ?? unknownMethod();
     case "Exec":
-      return execAnswer(state, method, params);
+      return isPodmanHandle(state.podman, paramsOf(params).filename)
+        ? podmanExecAnswer(state.podman, method, params)
+        : execAnswer(state, method, params);
     case "AtriumUi":
       return atriumUiAnswer(state, method, params) ?? unknownMethod();
     default:
@@ -611,7 +632,7 @@ export function pluginAnswer(
 }
 
 /**
- * Atrium UI's own service: the page setup of the three plugins, with corrections kept for the
+ * Atrium UI's own service: the page setup of the four plugins, with corrections kept for the
  * session. The service refuses a package that is not installed, as OMV refuses with its message.
  */
 function atriumUiAnswer(
@@ -668,13 +689,19 @@ export const fixedAnswerOf = (answer: PluginAnswer): FixedAnswer =>
       };
 
 /**
- * Whether the mock's plugins answer this call: one of the three plugins', Atrium UI's own service, or
- * Exec for the backup task.
+ * Whether the mock's plugins answer this call: one of the four plugins', Atrium UI's own service, or
+ * Exec for the backup task or one of Podman's.
  */
-export const isPluginCall = (service: string, params: unknown): boolean =>
-  Object.hasOwn(PLUGIN_MODULES, service) ||
+export const isPluginCall = (
+  service: string,
+  params: unknown,
+  state: PluginMockState,
+): boolean =>
+  PLUGIN_SERVICES.has(service) ||
   service === "AtriumUi" ||
-  (service === "Exec" && paramsOf(params).filename === USB_BACKUP_HANDLE);
+  (service === "Exec" &&
+    (paramsOf(params).filename === USB_BACKUP_HANDLE ||
+      isPodmanHandle(state.podman, paramsOf(params).filename)));
 
 export interface PluginHandlerOptions {
   /** Whether the mock session is signed in; every plugin call answers 401 while it is not. */
@@ -684,7 +711,7 @@ export interface PluginHandlerOptions {
 }
 
 /**
- * MSW handlers for the plugin index and the three plugins' calls. Put them before createRpcHandlers:
+ * MSW handlers for the plugin index and the four plugins' calls. Put them before createRpcHandlers:
  * any other call passes through to it.
  */
 export function pluginHandlers(
@@ -705,7 +732,7 @@ export function pluginHandlers(
       if (typeof body.service !== "string" || typeof body.method !== "string") {
         return undefined;
       }
-      if (!isPluginCall(body.service, body.params)) {
+      if (!isPluginCall(body.service, body.params, state)) {
         return undefined;
       }
       if (options.signedIn !== undefined && !options.signedIn()) {

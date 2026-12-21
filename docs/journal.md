@@ -1793,3 +1793,41 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
 - **Security goal 1 names the D14 additions.** It said "static files and one nginx location", which the
   approved tool, index file and `AtriumUi` service (owner, 2026-12-21) went past. The goal now names
   them and points to the table that weighs each one. No `UI-*` rule changed.
+
+## 2026-12-21 — Plugin form dialogs, slice 5 (implementer's decisions)
+
+- **`formDialog` actions open in Atrium UI.** The tool reads a table action's dialog into the
+  index: its title, fields (the same checks as a form's) and its button's call (`request`,
+  `taskDialog` or `url`). The slice-1 deviation ("`formDialog` actions keep their page classic")
+  is replaced. Measured at the pinned refs: 103 of 175 pages open (was 102), 36 destructive calls
+  (was 35: Podman's `imageDelete`, `data`).
+- **A background job that says it creates or reads is not destructive by being a job** (owner's
+  coordinator, review of this slice). A job run from a page whose method name starts or ends
+  with pull, add, create, install, download, build, scan, check, refresh, import or backup is
+  destructive only when another signal holds (a delete action, a declared confirmation, a
+  destructive name, an erasing command). At the pinned refs this changes one call:
+  `Podman.imagePullBg`, `data` to not destructive. No delete changed kind.
+- **A form's button that opens a dialog keeps its page classic.** OMV's form page runs only `url`,
+  `request`, `taskDialog`, `click` and `reloadData` from a button, so there is nothing to copy.
+- **`intersectParams` sends the request's parameters that are also fields**, as OMV's dialog does;
+  the index holds only those.
+- **Where actions stand.** The renderer has no selection; a row is its own selection. An action
+  that needs a row (an edit, a delete, `minSelected` of 1 or more, an `enabledConstraints` rule, or
+  a call or dialog that reads `_selected`) stands on each row; one that needs none stands once
+  above the rows, beside Add, and a menu is split between the two. In OMV's repository only
+  bcache's "Clear total statistics" needs no row today.
+- **The destructive confirmation is asked when the dialog's button is pressed,** over the dialog,
+  with the same typed or plain confirmation as a table action. A refusal shows in the dialog, which
+  keeps what was typed.
+- **The dialog's button is not disabled while nothing changed** (OMV disables it while the form is
+  pristine). A dialog that needs a value says so in words when the button is pressed.
+- **A plugin task makes its call before the task list follows it,** so a refusal shows where it was
+  asked; the plugin's pages are read again once the task ends.
+- **Lists read as background tasks (`store.task`, Podman's `*ListBg`) are followed to their end**
+  and their output read as the reply. Podman's published pages needed this already.
+- **Podman is the mock's form dialog example** (Images > Pull image, from OMV's own repository at
+  the pinned ref). QNAP is not pinned and its page needs `successCopyToClipboard`; ZFS calls a
+  service of the built contract, which plugin pages may not call. A pull runs without a
+  confirmation.
+- **A text field's `suggestions` are offered as the reader types** (a list the browser shows), and
+  a read-only text field reads as text, not as a box.

@@ -14,6 +14,8 @@ import type {
 import { PLUGIN_INDEX_SCHEMA } from "../contract/generated/pluginIndexSchema.ts";
 import type { OperationEntry } from "../contract/types.ts";
 import { checkJsonSchema } from "./jsonSchema.ts";
+import { withoutOmitted } from "./omit.ts";
+import { withPresence } from "./presence.ts";
 import { mapAtPath, parseReplyPath } from "./replyPath.ts";
 import {
   CONTRACT_SERVICES,
@@ -246,4 +248,33 @@ export async function pluginCall<T = unknown>(
     options?.background ? { background: true } : undefined,
   );
   return fixNumbers(value, call) as T;
+}
+
+/**
+ * The reply of a plugin call that runs as a background task and writes its reply as the task's
+ * output (OMV's requestTask: a table's list read in the background, as Podman's `containerListBg`).
+ * The output is read as JSON when it is JSON, else as text; then the index's omitted and presence
+ * fields and its number fixes apply, as to any reply (UI-6). A call that is not in the index is
+ * refused, as a call is.
+ */
+export async function pluginTaskReply(
+  plugin: string,
+  key: string,
+  output: string,
+): Promise<unknown> {
+  const found = await pluginCallEntry(plugin, key);
+  if ("refused" in found) {
+    throw new PluginCallRefused(found.refused, operationIdOf(plugin, key));
+  }
+  let value: unknown = output;
+  try {
+    value = JSON.parse(output) as unknown;
+  } catch {
+    // Plain text: the reply is the text itself, as OMV's own interface takes it.
+  }
+  const { call } = found;
+  return fixNumbers(
+    withPresence(withoutOmitted(value, call.omit), call.presence),
+    call,
+  );
 }

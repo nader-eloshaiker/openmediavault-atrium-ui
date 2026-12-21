@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.gamma"
+  position: 7
+  text: _("Gamma")
+  icon: "mdi:gamma"
+  url: "/services/gamma/items"
