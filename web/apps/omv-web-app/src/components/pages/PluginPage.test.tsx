@@ -60,6 +60,35 @@ describe("Add-ons", () => {
     expect(writes()).toEqual([]);
   });
 
+  it("opens every plugin in the classic interface when the NAS answers the index with its plain 404", async () => {
+    // What the nginx snippet sends when the tool has written no index (docs/06-plugin-packaging.md).
+    answerPlugins();
+    forgetPluginIndex();
+    pluginLayer.unshift(
+      http.get(
+        `*${PLUGIN_INDEX_PATH}`,
+        () =>
+          new HttpResponse("Not found\n", {
+            status: 404,
+            headers: { "Content-Type": "text/plain" },
+          }),
+      ),
+    );
+    await renderApp({ scenario: "admin", signedIn: true, path: "/add-ons" });
+    const list = await screen.findByRole(
+      "list",
+      { name: "Installed plugins" },
+      LONG,
+    );
+    const ftp = within(list).getByText("ftp").closest("li") as HTMLElement;
+    expect(
+      within(ftp).getByRole("link", { name: /Open in the classic interface/u }),
+    ).toHaveAttribute("href", "/");
+    expect(within(list).queryByText("Opens here")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(writes()).toEqual([]);
+  });
+
   it("lists the plugin pages in their menu group", async () => {
     await open("/add-ons/ftp/home");
     await screen.findByRole("heading", { level: 1, name: "FTP" }, LONG);

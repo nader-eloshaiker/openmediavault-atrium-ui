@@ -225,6 +225,17 @@ test("every reply under /ui/ carries the snippet's headers", async ({
       status: 404,
       headers: server.replies.missing,
     },
+    // The build has no plugin index: the plain 404, never index.html (no plugin pages).
+    {
+      path: "/ui/plugins/index.json",
+      status: 404,
+      headers: server.replies.missing,
+    },
+    {
+      path: "/ui/plugins/other.json",
+      status: 404,
+      headers: server.replies.missing,
+    },
   ];
   for (const { path, status, headers } of cases) {
     const response = await request.get(path, { maxRedirects: 0 });
@@ -238,6 +249,8 @@ test("every reply under /ui/ carries the snippet's headers", async ({
       `${path} report-only`,
     ).toBeUndefined();
   }
+  const missingIndex = await request.get("/ui/plugins/index.json");
+  expect(await missingIndex.text()).toBe(server.replies.missingBody);
   const redirect = await request.get("/ui", { maxRedirects: 0 });
   expect(redirect.status()).toBe(301);
   expect(redirect.headers().location).toBe("/ui/");
