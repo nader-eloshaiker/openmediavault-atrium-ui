@@ -38,6 +38,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import {
+  ChartLine,
   Eraser,
   FileText,
   KeyRound,
@@ -495,6 +496,7 @@ const PAGE_ICON = {
   text: ScrollText,
   navigation: LayoutGrid,
   tabs: PanelsTopLeft,
+  graph: ChartLine,
   unknown: FileText,
 } as const;
 

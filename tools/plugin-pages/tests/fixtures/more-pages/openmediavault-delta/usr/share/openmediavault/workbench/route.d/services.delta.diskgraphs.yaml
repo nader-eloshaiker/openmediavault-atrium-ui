@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/diskgraphs"
+  title: _("Disk graphs")
+  component: omv-services-delta-diskgraphs-rrd-page

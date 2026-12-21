@@ -1,0 +1,11 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-graphs-rrd-page
+  type: rrdPage
+  config:
+    graphs:
+      - name: "delta-load"
+        label: _("Load")
+      - name: "delta_rate"
+        label: _("Rate")

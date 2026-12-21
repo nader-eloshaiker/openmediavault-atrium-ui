@@ -1,0 +1,27 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-people-datatable-page
+  type: datatablePage
+  config:
+    store:
+      proxy:
+        service: Delta
+        get:
+          method: getList
+          params:
+            kind: people
+    columns:
+      - name: _("Name")
+        prop: name
+    actions:
+      - template: edit
+        execute:
+          type: url
+          url: "/usermgmt/users/edit/{{ _selected[0].name }}"
+      - type: iconButton
+        icon: "mdi:account-group"
+        tooltip: _("Groups")
+        execute:
+          type: url
+          url: "/usermgmt/groups/"

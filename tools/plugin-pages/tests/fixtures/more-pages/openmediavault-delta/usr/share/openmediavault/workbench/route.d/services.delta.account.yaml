@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/account"
+  title: _("Account")
+  component: omv-services-delta-account-form-page

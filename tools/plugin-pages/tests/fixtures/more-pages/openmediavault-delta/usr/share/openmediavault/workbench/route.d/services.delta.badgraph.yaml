@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/badgraph"
+  title: _("Bad graph")
+  component: omv-services-delta-badgraph-rrd-page

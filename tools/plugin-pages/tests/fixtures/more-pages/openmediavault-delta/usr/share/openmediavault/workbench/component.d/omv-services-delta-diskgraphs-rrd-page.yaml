@@ -1,0 +1,17 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-diskgraphs-rrd-page
+  type: rrdPage
+  config:
+    graphs:
+      - name: "delta-disk-{{ devicefile | replace('/dev/', '') }}"
+        label: _("Traffic")
+    label: "{{ devicefile }}"
+    store:
+      proxy:
+        service: Delta
+        get:
+          method: getList
+          params:
+            kind: disks

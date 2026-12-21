@@ -136,6 +136,36 @@ test("mock code may import msw, and may not fetch", async () => {
   assert.ok((await securityMessages('fetch("/x");\n', MOCK)).length > 0);
 });
 
+test("only the transport names the backend's endpoints (UI-3, UI-10)", async () => {
+  for (const code of [
+    'export const src = "/download.php?service=Rrd&method=getGraph";\n',
+    "export const src = (n: string) => `/download.php?kind=${n}`;\n",
+    'export const u = "/rpc.php";\n',
+  ]) {
+    assert.ok((await securityMessages(code, PAGE)).length > 0, code);
+    assert.ok((await securityMessages(code, STORE)).length > 0, code);
+  }
+  assert.deepEqual(
+    await securityMessages(
+      'export const DOWNLOAD_ENDPOINT = "/download.php";\n',
+      TRANSPORT,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    await securityMessages('export const path = "*/download.php";\n', MOCK),
+    [],
+  );
+  // A comment may name them.
+  assert.deepEqual(
+    await securityMessages(
+      "// what rpc.php answers\nexport const x = 1;\n",
+      PAGE,
+    ),
+    [],
+  );
+});
+
 test("a rule cannot be switched off by a comment", async () => {
   const code =
     '// eslint-disable-next-line no-restricted-globals\nfetch("/rpc.php");\n';

@@ -1,0 +1,276 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Nut.get",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["home"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Nut.getStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["diagnostics-services-nut"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Nut.set",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["home"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-nut",
+  "pageSetup": {
+    "calls": {
+      "Nut.get": { "destructive": { "kind": "none" }, "readonly": true },
+      "Nut.getStats": { "destructive": { "kind": "none" }, "readonly": true },
+      "Nut.set": { "destructive": { "kind": "none" }, "readonly": false }
+    },
+    "format": 1,
+    "package": "openmediavault-nut",
+    "pages": {
+      "omv-diagnostics-performance-statistics-nut-rrd-page": {
+        "opensHere": true,
+        "title": "UPS graphs"
+      },
+      "omv-diagnostics-services-nut-text-page": {
+        "opensHere": true,
+        "title": "UPS"
+      },
+      "omv-services-nut-form-page": {
+        "fields": {
+          "comment": { "label": "Comment" },
+          "driverconf": {
+            "hint": "To get more information how to configure your UPS please check the Network UPS Tools documentation.",
+            "label": "Driver configuration directives"
+          },
+          "enable": { "label": "Enabled" },
+          "mode": {
+            "hint": "'Standalone' for local UPS, 'Netclient' for remote UPS on a NUT server.",
+            "label": "Mode"
+          },
+          "netclienthostname": { "label": "Netclient hostname" },
+          "netclientpassword": { "label": "Netclient password" },
+          "netclientusername": { "label": "Netclient user name" },
+          "powervalue": {
+            "hint": "The number of power supplies that the UPS feeds on this system (usually 1), refer to upsmon.conf(5) for more information.",
+            "label": "Powervalue"
+          },
+          "remotemonitor": {
+            "hint": "Enable remote monitoring of the local connected UPS.",
+            "label": "Enabled"
+          },
+          "remotepassword": {
+            "hint": "Used for remote authentication.",
+            "label": "Password"
+          },
+          "remoteuser": {
+            "hint": "Used for remote authentication.",
+            "label": "User name"
+          },
+          "shutdownmode": {
+            "hint": "Defines when the shutdown is initiated.",
+            "label": "Shutdown mode"
+          },
+          "shutdowntimer": {
+            "hint": "The time in seconds until shutdown is initiated. If the UPS happens to come back before the time is up the shutdown is canceled.",
+            "label": "Shutdown timer"
+          },
+          "upsname": {
+            "hint": "The name used to uniquely identify your UPS on local or remote system.",
+            "label": "Identifier"
+          }
+        },
+        "opensHere": true,
+        "title": "UPS"
+      }
+    },
+    "pluginVersion": "8.0.9-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-diagnostics-performance-statistics-nut-rrd-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "graph",
+      "opensHere": true,
+      "slugs": ["diagnostics-performance-statistics-nut"],
+      "title": "UPS graphs",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-diagnostics-services-nut-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["diagnostics-services-nut"],
+      "title": "UPS",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-nut-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Comment",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "To get more information how to configure your UPS please check the Network UPS Tools documentation.",
+          "label": "Driver configuration directives",
+          "name": "driverconf"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "'Standalone' for local UPS, 'Netclient' for remote UPS on a NUT server.",
+          "label": "Mode",
+          "name": "mode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Netclient hostname",
+          "name": "netclienthostname"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Netclient password",
+          "name": "netclientpassword"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Netclient user name",
+          "name": "netclientusername"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The number of power supplies that the UPS feeds on this system (usually 1), refer to upsmon.conf(5) for more information.",
+          "label": "Powervalue",
+          "name": "powervalue"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable remote monitoring of the local connected UPS.",
+          "label": "Enabled",
+          "name": "remotemonitor"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Used for remote authentication.",
+          "label": "Password",
+          "name": "remotepassword"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Used for remote authentication.",
+          "label": "User name",
+          "name": "remoteuser"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Defines when the shutdown is initiated.",
+          "label": "Shutdown mode",
+          "name": "shutdownmode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The time in seconds until shutdown is initiated. If the UPS happens to come back before the time is up the shutdown is canceled.",
+          "label": "Shutdown timer",
+          "name": "shutdowntimer"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The name used to uniquely identify your UPS on local or remote system.",
+          "label": "Identifier",
+          "name": "upsname"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "UPS",
+      "why": []
+    }
+  ],
+  "plugin": "nut",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.9-1"
+}

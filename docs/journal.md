@@ -1874,3 +1874,70 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
   action marks (from OMV's own repository at the pinned ref); ClamAV's scans show `moment()` and
   the schedule description. QNAP and NVIDIA management are not pinned, so `shapeShifter` and the
   copy dialog are shown by component tests and the tool's fixture only.
+
+## 2026-12-21 — Plugin graphs and links to core pages (owner)
+
+**Question.** 29 plugin pages stayed classic for a rule (slice 6). Two of the reasons need only a
+small rule change: graph pages (`rrdPage`, UI-10) and links to another page (UI-3, UI-7). May
+plugin pages show OMV's graph images, read-only, and link to Atrium UI's own pages?
+
+**Answer (owner).** Yes to both, with these limits:
+
+- **Graphs (UI-10).** The picture is OMV's own graph image from `/download.php` for
+  `Rrd.getGraph`, read with `GET` as an `<img>`, as the classic interface does. The transport
+  module alone builds the address. The graph name comes from the checked plugin index and is
+  letters, digits, `-` and `_` only; the period is one of hour, day, week, month and year. The
+  Content Security Policy does not change (`img-src 'self'` already allows it). This lifts the
+  2026-11-24 entry for plugin graph pages only; the core Performance statistics page stays as that
+  entry says.
+- **Links (UI-3).** A plugin page may link to one of the interface's own pages. The tool keeps a
+  link only if it maps to a core page; the interface checks it against the route tree again and
+  opens it with its router. A link it cannot match is dropped. A link to another site, the
+  plugin's own web app on another port included, stays blocked: UI-7 does not change.
+
+## 2026-12-21 — Plugin graphs and core links, slice 7 (implementer's decisions)
+
+- **Measured.** At the pinned `OMV_REF` and `OMV_ZFS_REF`, 150 of 175 pages open (146 before); 18
+  of 26 plugins are published (wbprefs is new). The UPS graphs, the two 2FA account pages and the
+  wallpaper page open; diskstats' graphs and the 6 pages with `/externalRedirect` stay classic.
+  `docs/design/plugin-contracts.md` section 3.4 has the table. 39 destructive calls, as before.
+- **The wallpaper is not destructive.** `WbPrefs.setWallpaper` unlinks the picture only when a
+  `.orig` divert exists, then runs `dpkg-divert --local --rename --remove` on the same path, which
+  puts the package's own picture back. Nothing is lost: it replaces or restores the sign-in
+  wallpaper. The classifier now reads exactly this case, an `unlink($path)` that the same method
+  then undoes with `dpkg-divert ... --rename --remove $path`, as no erase. Every other unlink is
+  read as before.
+- **A graph's name is fixed in the plugin.** The tool takes `rrdPage`'s `graphs` (name and label)
+  only when each name is letters, digits, `-` and `_`, at most 64, unique, and at most 16 graphs;
+  a page with more than one graph needs a label for each. A `store` or a label template that names
+  graphs from a call's answer (diskstats) keeps the page classic: no rule checks such a name
+  against the answer.
+- **One function builds the image address:** `graphImageAddress` in react-api-omv's transport. It
+  checks the name again, takes the period from the fixed list, and adds the time in seconds so a
+  new read is a new address. A new lint rule allows the strings `rpc.php` and `download.php` only
+  in the transport module (UI-3, UI-10).
+- **The graph page** shows one graph and one period at a time, Day first (the classic page stacks
+  all five periods),
+  with a choice of graph, a choice of period, and "Read again", which only takes a new time. The
+  classic Reload button also calls `Rrd.generate`; that is a write, so it is not built. When
+  `PerfStats.get` says statistics are off, the page says so and links to Monitoring, as the classic
+  page warns. A picture that does not load shows "No graph yet".
+- **A graph page goes by "<name> graphs"** ("UPS graphs"), so it differs from the plugin's other
+  pages of the same name. The tool sets it in the page's title and its menu entry together, so the
+  title and the menu always agree; a name that already says "graph" stays.
+- **Links to core pages are a fixed table** (`CORE_LINKS` in the tool): OMV's address of each page
+  that the interface has, mapped to the interface's route. A test reads `routeTree.gen.ts` and fails
+  when a target is not a route, or when an item link and its route do not take one item each. Group
+  pages and the dashboard map to the start page. md and zfs are plugins, so they are not in the
+  table. A plugin's own route is matched first.
+- **The app opens a core link only through the router,** and only when `isOwnPage` knows the
+  address with the item filled in. A link it cannot match is not drawn, and a Cancel with
+  such a link goes back in the browser's history, as a Cancel without a link does. An item fills the one `$` segment only when it is a plain identifier or
+  a UUID.
+- **A Cancel or Back to an OMV page the interface does not have is left out, not the page.** Only
+  a `url` button without a confirmation; the tool adds a note ("its button Cancel is left out").
+  Any other link to such a page, a `successUrl` to one, and every `/externalRedirect` keep the page
+  classic. The 2FA pages lose their Cancel to `/account`; the forms still save.
+- **The mock** shows the UPS and wallpaper plugins in the default scenario. Its `download.php`
+  answers only `Rrd.getGraph`, with a picture it draws in the browser (no third-party address), and
+  a 1x1 picture in the tests.

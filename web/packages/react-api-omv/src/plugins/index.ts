@@ -30,6 +30,13 @@ export {
   type PluginCallRefusal,
 } from "../transport/plugins.ts";
 
+// A plugin graph page's pictures: the transport alone builds their address (UI-10).
+export {
+  GRAPH_PERIODS,
+  graphImageAddress,
+  type GraphPeriod,
+} from "../transport/graphs.ts";
+
 /** The query key of everything plugin-related; the index's own key is under it. */
 const ROOT = "plugins";
 

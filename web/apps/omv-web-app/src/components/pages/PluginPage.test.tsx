@@ -11,7 +11,7 @@ import {
   forgetPluginIndex,
   PLUGIN_INDEX_PATH,
 } from "@atrium-ui/react-api-omv/mocks";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { NEW_OBJECT_UUID, PLUGIN_INDEX } from "../../mocks/pluginScenarios.ts";
@@ -53,9 +53,13 @@ describe("Add-ons", () => {
       "Built from this plugin's own settings pages.",
     );
     expect(ftpRow).toHaveTextContent("Opens here");
-    const nut = within(list).getByText("nut").closest("li") as HTMLElement;
+    // The UPS plugin opens here now that its graphs do (slice 7); Wake-on-LAN has no index entry.
     expect(
-      within(nut).getByRole("link", { name: /Open in the classic interface/u }),
+      await within(list).findByRole("link", { name: "UPS" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/nut/home");
+    const wol = within(list).getByText("wol").closest("li") as HTMLElement;
+    expect(
+      within(wol).getByRole("link", { name: /Open in the classic interface/u }),
     ).toHaveAttribute("href", "/");
     expect(writes()).toEqual([]);
   });
@@ -439,5 +443,160 @@ describe("a plugin's pages", () => {
     expect(
       screen.getByText("Leave it empty to keep the stored value."),
     ).toBeVisible();
+  });
+});
+
+describe("a plugin's graph page (UI-10)", () => {
+  const GRAPHS = "/add-ons/nut/diagnostics-performance-statistics-nut";
+  const picture = (src: string | null) => {
+    const url = new URL(src ?? "", "https://nas.example.org");
+    return {
+      path: url.pathname,
+      service: url.searchParams.get("service"),
+      method: url.searchParams.get("method"),
+      params: JSON.parse(url.searchParams.get("params") ?? "null") as unknown,
+      time: url.searchParams.get("time"),
+    };
+  };
+
+  it("shows openmediavault's own picture of one graph and period, from the transport's address", async () => {
+    const { user } = await open(GRAPHS);
+    const img = await screen.findByRole(
+      "img",
+      { name: "Graph of Charge over the last day, drawn by openmediavault." },
+      LONG,
+    );
+    // The title and the menu go by the same name, which differs from the plugin's other "UPS" pages.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "UPS graphs" }),
+    ).toBeVisible();
+    expect(
+      screen.getAllByRole("link", { name: "UPS graphs" }).length,
+    ).toBeGreaterThan(0);
+    expect(picture(img.getAttribute("src"))).toMatchObject({
+      path: "/download.php",
+      service: "Rrd",
+      method: "getGraph",
+      params: { kind: "nut-charge", period: "day" },
+    });
+    await user.click(screen.getByRole("radio", { name: "Week" }));
+    await user.click(screen.getByRole("radio", { name: "Load" }));
+    const load = await screen.findByRole("img", {
+      name: "Graph of Load over the last week, drawn by openmediavault.",
+    });
+    expect(picture(load.getAttribute("src")).params).toEqual({
+      kind: "nut-load",
+      period: "week",
+    });
+    // A graph page makes no call of the plugin, and writes nothing.
+    expect(callNames().filter((c) => c.startsWith("Nut."))).toEqual([]);
+    expect(writes()).toEqual([]);
+  });
+
+  it("says there is no graph yet when the picture cannot be read", async () => {
+    await open(GRAPHS);
+    const img = await screen.findByRole(
+      "img",
+      { name: /^Graph of Charge/u },
+      LONG,
+    );
+    fireEvent.error(img);
+    expect(await screen.findByText("No graph yet")).toBeVisible();
+    expect(screen.queryByRole("img", { name: /^Graph of/u })).toBeNull();
+  });
+
+  it("points to Monitoring when the statistics are off", async () => {
+    const view = await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: GRAPHS,
+      answers: { perfStatsGet: { status: 200, value: { enable: false } } },
+    });
+    answerPlugins({ session: view.mock });
+    expect(
+      await screen.findByText("Performance statistics are off", {}, LONG),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Turn them on in Monitoring" }),
+    ).toHaveAttribute("href", "/ui/system/monitoring");
+    expect(screen.queryByRole("img", { name: /^Graph of/u })).toBeNull();
+  });
+});
+
+describe("a plugin's link to one of the interface's own pages (UI-3)", () => {
+  const WALLPAPER = "/add-ons/wbprefs/workbench-wallpaper";
+  /**
+   * The wallpaper page as an add page (its Cancel shows), with a button to `core`: the mock's index
+   * with that one page changed, as a plugin could write it.
+   */
+  async function wallpaperLinkingTo(core: string) {
+    const index: PluginIndex = {
+      ...PLUGIN_INDEX,
+      plugins: PLUGIN_INDEX.plugins.map((p) =>
+        p.id !== "wbprefs"
+          ? p
+          : {
+              ...p,
+              pages: p.pages.map((page) =>
+                page.slug !== "workbench-wallpaper"
+                  ? page
+                  : ({
+                      ...page,
+                      config: {
+                        ...page.config,
+                        editing: false,
+                        buttons: [
+                          {
+                            kind: "button",
+                            label: "Web interface",
+                            execute: { type: "link", to: { core } },
+                          },
+                          {
+                            kind: "cancel",
+                            execute: { type: "link", to: { core } },
+                          },
+                          { kind: "submit", label: "Apply" },
+                        ],
+                      },
+                    } as PluginIndexPage),
+              ),
+            },
+      ),
+    };
+    answerPlugins();
+    forgetPluginIndex();
+    pluginLayer.unshift(
+      http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
+    );
+    const view = await renderApp({
+      scenario: "admin",
+      signedIn: true,
+      path: WALLPAPER,
+    });
+    await screen.findByRole("combobox", { name: "Page" }, LONG);
+    return view;
+  }
+
+  it("opens the wallpaper page, whose link goes back to the web interface page", async () => {
+    await open(WALLPAPER);
+    expect(
+      await screen.findByRole("combobox", { name: "Page" }, LONG),
+    ).toBeVisible();
+    expect(writes()).toEqual([]);
+  });
+
+  it("opens the interface's own page with its router, from a button and from Cancel", async () => {
+    const { user, app } = await wallpaperLinkingTo("/system/workbench");
+    await user.click(screen.getByRole("button", { name: "Web interface" }));
+    await waitFor(() =>
+      expect(app.router.state.location.pathname).toBe("/system/workbench"),
+    );
+  });
+
+  it("drops a link to a page the route tree does not know, and never follows it", async () => {
+    const { user, app } = await wallpaperLinkingTo("/system/no-such-page");
+    expect(screen.queryByRole("button", { name: "Web interface" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(app.router.state.location.pathname).not.toBe("/system/no-such-page");
   });
 });

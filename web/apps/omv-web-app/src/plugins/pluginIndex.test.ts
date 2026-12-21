@@ -3,8 +3,12 @@ import type {
   PluginIndexPage,
   PluginIndexPlugin,
 } from "@atrium-ui/react-api-omv/generated";
+import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import { PLUGIN_INDEX as index } from "../mocks/pluginScenarios.ts";
+import { createAppRouter } from "../router.ts";
+import { isOwnPage } from "../session/ownPage.ts";
+import { createSessionStore } from "../session/sessionStore.ts";
 import { confirmationOf } from "./confirmModel.ts";
 import {
   childEntries,
@@ -13,6 +17,7 @@ import {
   findPage,
   findPlugin,
   itemFits,
+  linkStands,
   linkTarget,
   placeOf,
   pluginGroupOf,
@@ -24,6 +29,14 @@ import {
 import { rowNameOf, sortRows, storeParams } from "./tableModel.ts";
 
 const ftp = findPlugin(index, "ftp");
+const router = createAppRouter({
+  queryClient: new QueryClient(),
+  session: createSessionStore(),
+});
+const ownPage = (href: string) => isOwnPage(router, href);
+const path = (...p: (string | number)[]) => ({
+  template: [{ out: { path: p } }],
+});
 const UUID = "0f4c3b8e-2c1d-4a8e-9b1f-1a2b3c4d5e6f";
 
 describe("the plugin routes", () => {
@@ -83,10 +96,6 @@ describe("the values of a page's address query", () => {
     pages: [describePage],
     menu: [],
   };
-  const path = (...p: (string | number)[]) => ({
-    template: [{ out: { path: p } }],
-  });
-
   it("keeps only names with a name or a number as their value", () => {
     expect(
       readPageQuery({
@@ -128,9 +137,12 @@ describe("the values of a page's address query", () => {
       query: { namespace: path("_selected", 0, "namespace") },
     };
     expect(
-      linkTarget(delta, link, {
-        _selected: [{ name: "web", namespace: "default" }],
-      }),
+      linkTarget(
+        delta,
+        link,
+        { _selected: [{ name: "web", namespace: "default" }] },
+        ownPage,
+      ),
     ).toEqual({
       kind: "page",
       page: "resources-describe",
@@ -138,13 +150,80 @@ describe("the values of a page's address query", () => {
       query: { namespace: "default" },
     });
     expect(
-      linkTarget(delta, link, { _selected: [{ name: "web", namespace: "" }] }),
+      linkTarget(
+        delta,
+        link,
+        { _selected: [{ name: "web", namespace: "" }] },
+        ownPage,
+      ),
     ).toBeNull();
     expect(
-      linkTarget(delta, link, {
-        _selected: [{ name: "web", namespace: "a/b" }],
-      }),
+      linkTarget(
+        delta,
+        link,
+        { _selected: [{ name: "web", namespace: "a/b" }] },
+        ownPage,
+      ),
     ).toBeNull();
+  });
+});
+
+describe("links to the interface's own pages (UI-3)", () => {
+  const plugin = findPlugin(index, "ftp") as PluginIndexPlugin;
+
+  it("opens a core page that the route tree knows", () => {
+    expect(
+      linkTarget(plugin, { core: "/system/workbench" }, {}, ownPage),
+    ).toEqual({ kind: "core", href: "/system/workbench" });
+    expect(linkTarget(plugin, { core: "/" }, {}, ownPage)).toEqual({
+      kind: "core",
+      href: "/",
+    });
+  });
+
+  it("fills a route's one value with the row's, checked as a route parameter is", () => {
+    const link = {
+      core: "/usermgmt/users/$name",
+      item: path("_selected", 0, "name"),
+    };
+    expect(
+      linkTarget(plugin, link, { _selected: [{ name: "alex" }] }, ownPage),
+    ).toEqual({ kind: "core", href: "/usermgmt/users/alex" });
+    for (const name of ["", "../sign-in", "a/b", "x?y=1", "//evil.example"]) {
+      expect(
+        linkTarget(plugin, link, { _selected: [{ name }] }, ownPage),
+      ).toBeNull();
+    }
+  });
+
+  it("drops a link the route tree does not know, and never builds another address", () => {
+    for (const core of [
+      "/account",
+      "/no/such/page",
+      "/sign-in",
+      "//evil.example",
+      "https://evil.example/",
+      "/system/workbench?x=1",
+      "/system/workbench#top",
+      "/storage/disks/..",
+    ]) {
+      expect(linkTarget(plugin, { core }, {}, ownPage)).toBeNull();
+      expect(linkStands({ core }, ownPage)).toBe(false);
+    }
+    // A value for a route that takes none, or none for one that does.
+    expect(
+      linkTarget(plugin, { core: "/system/workbench", item: "x" }, {}, ownPage),
+    ).toBeNull();
+    expect(
+      linkTarget(plugin, { core: "/usermgmt/users/$name" }, {}, ownPage),
+    ).toBeNull();
+  });
+
+  it("lets a link stand when its route is known, whatever the row gives", () => {
+    expect(linkStands({ core: "/usermgmt/users/$name" }, ownPage)).toBe(true);
+    expect(linkStands({ core: "/system/workbench" }, ownPage)).toBe(true);
+    expect(linkStands({ page: "home", item: null }, ownPage)).toBe(true);
+    expect(linkStands({ core: "/system/workbench" }, () => false)).toBe(false);
   });
 });
 

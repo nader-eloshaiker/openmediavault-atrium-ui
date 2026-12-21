@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
-// five plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman and Kubernetes, so their
+// seven plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut) and
+// wallpaper (wbprefs), with the UPS plugin's graph pictures (graphPictures.ts), so their
 // generated pages can be seen and walked on `pnpm dev:mock`, in the app's tests and in the browser
 // test. The answers remember what is written: a share added, a ban rule deleted, a backup job changed
 // or an image pulled reads back as stored, and every write of the first three leaves the plugin's
@@ -8,7 +9,7 @@
 // k8sAnswers.ts. Example names and documentation addresses only. Development and test code only
 // (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the slice-1 tool (tools/plugin-pages) writes for these five
+// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these seven
 // plugins at the pinned OMV_REF (.github/workflows/ci.yml). It is never edited by hand. To write it
 // again, from the repository root, with a Python that has PyYAML:
 //
@@ -16,7 +17,7 @@
 //   tree=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
-//       deb/openmediavault-k8s | tar -x -C "$tree"
+//       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs | tar -x -C "$tree"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
 //       --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
@@ -27,6 +28,7 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { PluginIndex } from "@atrium-ui/react-api-omv/generated";
 import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { http, HttpResponse } from "msw";
+import { graphPicture } from "./graphPictures.ts";
 import {
   K8S_SERVICES,
   k8sAnswer,
@@ -68,6 +70,7 @@ export const PLUGIN_MODULES = {
   FTP: { ftp: "FTP server." },
   UsbBackup: { usbbackup: "USB backup." },
   ClamAV: { clamav: "Antivirus." },
+  Nut: { nut: "UPS." },
 } as const satisfies Record<string, Record<string, string>>;
 
 /**
@@ -77,6 +80,7 @@ export const PLUGIN_MODULES = {
 const PLUGIN_SERVICES: ReadonlySet<string> = new Set([
   ...Object.keys(PLUGIN_MODULES),
   "Podman",
+  "WbPrefs",
   ...K8S_SERVICES,
 ]);
 
@@ -103,6 +107,7 @@ export interface PluginMockState {
   };
   podman: PodmanMockState;
   k8s: K8sMockState;
+  nut: { settings: Row; stats: string };
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
   dirty: Record<string, string>;
   /** The backup or scan task: its handle, its output in parts, and the polls so far. */
@@ -175,6 +180,20 @@ const CLAMAV_STATS = [
   "main.cvd: version 62, sigs: 6647427, built on Thu Sep 16 12:32:42 2021",
   "bytecode.cvd: version 335, sigs: 86, built on Tue Feb 27 15:37:24 2024",
   "Total number of signatures: 8718551",
+].join("\n");
+
+const NUT_STATS = [
+  "battery.charge: 100",
+  "battery.charge.low: 10",
+  "battery.runtime: 2280",
+  "battery.voltage: 13.6",
+  "device.mfr: Example Power",
+  "device.model: Example UPS 1500",
+  "input.voltage: 231.0",
+  "output.voltage: 230.0",
+  "ups.load: 23",
+  "ups.status: OL",
+  "ups.temperature: 29.5",
 ].join("\n");
 
 const SCAN_OUTPUT = [
@@ -373,6 +392,25 @@ export function newPluginMockState(): PluginMockState {
     },
     podman: newPodmanMockState(),
     k8s: newK8sMockState(),
+    nut: {
+      settings: {
+        enable: true,
+        mode: "standalone",
+        upsname: "ups",
+        comment: "Office UPS",
+        netclienthostname: "",
+        netclientusername: "",
+        netclientpassword: "",
+        powervalue: 1,
+        driverconf: "driver = usbhid-ups\nport = auto",
+        shutdownmode: "fsd",
+        shutdowntimer: 30,
+        remotemonitor: false,
+        remoteuser: "",
+        remotepassword: "",
+      },
+      stats: NUT_STATS,
+    },
     dirty: {},
     task: null,
     pageSetup: new Map(),
@@ -702,6 +740,23 @@ function clamavAnswer(state: PluginMockState, method: string, params: unknown) {
 }
 
 /** Exec for the backup or scan task's handle only: one part of the output a poll, then it ends. */
+function nutAnswer(state: PluginMockState, method: string, params: unknown) {
+  switch (method) {
+    case "get":
+      return ok(clone(state.nut.settings));
+    case "set":
+      state.nut.settings = {
+        ...state.nut.settings,
+        ...clone(paramsOf(params)),
+      };
+      return written(state, "Nut", ok(state.nut.settings));
+    case "getStats":
+      return ok(state.nut.stats);
+    default:
+      return undefined;
+  }
+}
+
 function execAnswer(state: PluginMockState, method: string, params: unknown) {
   const p = paramsOf(params);
   if (state.task === null || p.filename !== state.task.handle) {
@@ -756,6 +811,11 @@ export function pluginAnswer(
       return clamavAnswer(state, method, params) ?? unknownMethod();
     case "Podman":
       return podmanAnswer(state.podman, method, params) ?? unknownMethod();
+    case "Nut":
+      return nutAnswer(state, method, params) ?? unknownMethod();
+    case "WbPrefs":
+      // The wallpaper is set at once; nothing is left pending.
+      return method === "setWallpaper" ? ok(null) : unknownMethod();
     case "Kubectl":
     case "Crictl":
     case "K3s":
@@ -863,6 +923,31 @@ export function pluginHandlers(
     http.get("*/ui/plugins/index.json", () =>
       HttpResponse.json(pluginIndexOf(state)),
     ),
+    // A graph page's picture, read as an <img> (UI-10): Rrd.getGraph only, as download.php serves it.
+    http.get("*/download.php", async ({ request }) => {
+      const url = new URL(request.url);
+      if (
+        url.searchParams.get("service") !== "Rrd" ||
+        url.searchParams.get("method") !== "getGraph"
+      ) {
+        return undefined;
+      }
+      if (options.signedIn !== undefined && !options.signedIn()) {
+        return replyOf({ status: 401, message: "Session not authenticated." });
+      }
+      let p: { kind?: unknown; period?: unknown } = {};
+      try {
+        p = JSON.parse(url.searchParams.get("params") ?? "{}") as typeof p;
+      } catch {
+        // OMV answers a parameter it cannot read with an error, not a picture.
+      }
+      if (typeof p.kind !== "string" || typeof p.period !== "string") {
+        return replyOf({ status: 400, message: "Invalid RPC parameters." });
+      }
+      return new HttpResponse(await graphPicture(p.kind, p.period), {
+        headers: { "Content-Type": "image/png", "Cache-Control": "no-store" },
+      });
+    }),
     http.post("*/rpc.php", async ({ request }) => {
       let body: { service?: unknown; method?: unknown; params?: unknown };
       try {

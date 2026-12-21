@@ -1,0 +1,9 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-badgraph-rrd-page
+  type: rrdPage
+  config:
+    graphs:
+      - name: "delta/../load"
+        label: _("Load")
