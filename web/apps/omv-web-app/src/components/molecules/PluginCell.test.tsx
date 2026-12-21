@@ -55,3 +55,28 @@ describe("a shapeShifter cell", () => {
     expect(screen.getByText("On")).toBeVisible();
   });
 });
+
+describe("a date cell", () => {
+  const dated: PluginIndexColumn = {
+    prop: "at",
+    name: "Created",
+    cell: "localeDateTime",
+  };
+  it("reads Unix seconds, digits and an ISO 8601 date as the same time, and nothing else", () => {
+    const at = Date.UTC(2026, 11, 1, 8, 0, 0) / 1000;
+    const texts = [at, String(at), "2026-12-01T08:00:00Z"].map((value) => {
+      const { container, unmount } = render(
+        <PluginCell column={dated} row={{ at: value }} />,
+      );
+      const text = container.textContent;
+      unmount();
+      return text;
+    });
+    expect(texts[0]).not.toBe("");
+    expect(new Set(texts).size).toBe(1);
+    const { container } = render(
+      <PluginCell column={dated} row={{ at: "next Tuesday" }} />,
+    );
+    expect(container.textContent).not.toMatch(/2026/u);
+  });
+});

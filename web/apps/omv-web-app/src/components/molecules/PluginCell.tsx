@@ -19,8 +19,21 @@ import {
 } from "../../plugins/tableModel.ts";
 import { binaryUnit, textOf, textOfValue } from "../../plugins/template.ts";
 
+/** An ISO 8601 date and time, as kubectl gives `creationTimestamp`. */
+const ISO_DATE =
+  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/u;
+
+/**
+ * A time as Unix seconds, read as OMV's date cells read it: a number or digits are Unix seconds, an
+ * ISO 8601 date is a date. Anything else is no time.
+ */
 const seconds = (v: unknown): number | null => {
-  const n = typeof v === "number" ? v : Number(textOfValue(v));
+  const text = typeof v === "number" ? null : textOfValue(v).trim();
+  if (text !== null && ISO_DATE.test(text)) {
+    const ms = Date.parse(text);
+    return Number.isFinite(ms) && ms > 0 ? ms / 1000 : null;
+  }
+  const n = typeof v === "number" ? v : Number(text);
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
