@@ -2,9 +2,12 @@
 // A plugin's table page as rows (plugin contracts, section 3; the app's list pattern): each row
 // leads with the page's icon and the row's name, the other columns as facts under it, its state in
 // words at the end, and the row's own actions as buttons that name the row. The whole row opens the
-// row's edit page; an Add button opens the add page. A delete or a run asks first (UI-8). The rows
-// are read once on opening and again after a change; only the plugin's own polling reads in the
-// background (UI-14).
+// row's edit page, or its edit dialog; an Add button opens the add page. An action that needs a row
+// stands on each row, so a row is its selection; one that needs none stands above the rows, beside
+// Add (dialogModel.ts). A plugin's form dialog opens with its row (PluginFormDialog). A delete or a
+// run asks first (UI-8). The rows are read once on opening and again after a change; only the
+// plugin's own polling reads in the background (UI-14). A list the plugin reads as a background
+// task is followed to its end.
 import type {
   PluginIndexAction,
   PluginIndexColumn,
@@ -13,6 +16,7 @@ import type {
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
+  Button,
   buttonClass,
   EmptyState,
   IconButton,
@@ -32,11 +36,18 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import {
+  ChartLine,
+  ClipboardPaste,
+  Download,
   Ellipsis,
+  FileText,
   Pencil,
   Play,
   Plus,
+  RotateCcw,
+  Search,
   Square,
+  SquarePen,
   Trash2,
   type LucideIcon,
 } from "lucide-react";
@@ -45,6 +56,11 @@ import { useTranslation } from "react-i18next";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
 import { confirmationOf } from "../../plugins/confirmModel.ts";
 import { holds } from "../../plugins/constraint.ts";
+import {
+  dialogScope,
+  isDialog,
+  placeActions,
+} from "../../plugins/dialogModel.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
 import { linkTarget, type PluginPlace } from "../../plugins/pluginIndex.ts";
 import {
@@ -67,15 +83,35 @@ import {
   PluginConfirmDialog,
   type PendingConfirm,
 } from "./PluginConfirmDialog.tsx";
+import { PluginFormDialog, type OpenDialog } from "./PluginFormDialog.tsx";
 
-/** A few plugin icon names for a row's buttons; any other takes a plain mark. */
+/** A few plugin icon names for an action's button; any other takes a plain mark. */
 const ACTION_ICONS: Readonly<Record<string, LucideIcon>> = {
   start: Play,
   play: Play,
   run: Play,
   stop: Square,
   edit: Pencil,
+  pencil: Pencil,
   delete: Trash2,
+  download: Download,
+  search: Search,
+  restart: RotateCcw,
+  restore: RotateCcw,
+  "content-paste": ClipboardPaste,
+  "chart-line": ChartLine,
+  "file-document-edit": FileText,
+  form: SquarePen,
+};
+
+/** An action's mark: its plugin icon when there is one here, else a form for a dialog, else a run. */
+const iconKey = (action: PluginIndexAction): string => {
+  const own = action.icon?.replace(/^mdi:/, "") ?? "";
+  return Object.hasOwn(ACTION_ICONS, own)
+    ? own
+    : isDialog(action.execute)
+      ? "form"
+      : "run";
 };
 
 const autoReloadMs = (value: PluginIndexTableConfig["autoReload"]) =>
@@ -101,7 +137,10 @@ export function PluginTable({
       config.sorters,
       place.scope,
     ),
-    { refetchInterval: autoReloadMs(config.autoReload) },
+    {
+      refetchInterval: autoReloadMs(config.autoReload),
+      task: config.store.task === true,
+    },
   );
   const actions = usePluginActions(place);
   const [confirm, setConfirm] = useState<{
@@ -111,12 +150,13 @@ export function PluginTable({
   } | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
   const [running, setRunning] = useState(false);
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
   const create = config.actions.find((a) => a.kind === "create");
   const edit = config.actions.find((a) => a.kind === "edit");
-  const rowActions = config.actions.filter(
-    (a) => a.kind === "delete" || a.kind === "button" || a.kind === "menu",
-  );
+  const placed = placeActions(config.actions);
+  const rowActions = placed.row.filter((a) => a.kind !== "edit");
+  const pageActions = placed.page;
   const createTarget =
     create?.execute?.type === "link"
       ? linkTarget(plugin, create.execute.to, place.scope)
@@ -132,11 +172,7 @@ export function PluginTable({
       ? undefined
       : sortRows(rowsOf(loaded) ?? [], firstSort(config));
 
-  const scopeOf = (row: Row | null) => ({
-    ...place.scope,
-    ...(row ?? {}),
-    _selected: row === null ? [] : [row],
-  });
+  const scopeOf = (row: Row | null) => dialogScope(place.scope, row);
 
   const enabledFor = (action: PluginIndexAction, row: Row | null) => {
     const rule = action.enabled;
@@ -157,12 +193,12 @@ export function PluginTable({
     action.kind === "delete"
       ? t("pluginPages.confirm.confirmDelete")
       : textOf(action.label ?? action.tooltip, scopeOf(row)) ||
-        (action.execute?.type === "task"
+        (action.execute?.type === "task" || action.execute?.type === "dialog"
           ? textOf(action.execute.title, scopeOf(row))
           : "");
 
   const execute = async (action: PluginIndexAction, row: Row | null) => {
-    if (action.execute === undefined) {
+    if (action.execute === undefined || isDialog(action.execute)) {
       return;
     }
     const name = row === null ? place.pluginName : rowNameOf(config, row);
@@ -183,6 +219,16 @@ export function PluginTable({
   const press = (action: PluginIndexAction, row: Row | null) => {
     const execute_ = action.execute;
     if (execute_ === undefined) {
+      return;
+    }
+    if (isDialog(execute_)) {
+      setFailure(null);
+      setDialog({
+        action,
+        dialog: execute_,
+        row,
+        rowName: row === null ? "" : rowNameOf(config, row),
+      });
       return;
     }
     if (execute_.type === "link") {
@@ -256,8 +302,22 @@ export function PluginTable({
           textOf(config.emptyText, place.scope) || t("pluginPages.table.empty")
         }
         action={
-          createTarget?.kind === "page" ? (
-            <AddLink place={place} page={createTarget.page} />
+          createTarget?.kind === "page" || pageActions.length > 0 ? (
+            <span className="flex flex-wrap items-center justify-center gap-2">
+              {createTarget?.kind === "page" ? (
+                <AddLink place={place} page={createTarget.page} />
+              ) : null}
+              {pageActions.map((action, i) => (
+                <PageAction
+                  key={`${action.kind}-${i}`}
+                  action={action}
+                  words={actionWords(action, null)}
+                  enabled={enabledFor(action, null)}
+                  onPress={(chosen) => press(chosen, null)}
+                  wordsOf={(a) => actionWords(a, null)}
+                />
+              ))}
+            </span>
           ) : undefined
         }
       >
@@ -273,8 +333,22 @@ export function PluginTable({
     body = (
       <div className="flex max-w-4xl flex-col gap-group">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {createTarget?.kind === "page" ? (
-            <AddLink place={place} page={createTarget.page} />
+          {createTarget?.kind === "page" || pageActions.length > 0 ? (
+            <span className="flex flex-wrap items-center gap-2">
+              {createTarget?.kind === "page" ? (
+                <AddLink place={place} page={createTarget.page} />
+              ) : null}
+              {pageActions.map((action, i) => (
+                <PageAction
+                  key={`${action.kind}-${i}`}
+                  action={action}
+                  words={actionWords(action, null)}
+                  enabled={enabledFor(action, null)}
+                  onPress={(chosen) => press(chosen, null)}
+                  wordsOf={(a) => actionWords(a, null)}
+                />
+              ))}
+            </span>
           ) : (
             <span />
           )}
@@ -307,7 +381,21 @@ export function PluginTable({
                   <TableIcon place={place} />
                 </RowIcon>
                 <span className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
-                  {target?.kind === "page" && target.item !== undefined ? (
+                  {edit !== undefined &&
+                  isDialog(edit.execute) &&
+                  enabledFor(edit, row) ? (
+                    <RowLink
+                      render={
+                        <button
+                          type="button"
+                          onClick={() => press(edit, row)}
+                        />
+                      }
+                      className="text-start"
+                    >
+                      <bdi dir="auto">{name}</bdi>
+                    </RowLink>
+                  ) : target?.kind === "page" && target.item !== undefined ? (
                     <RowLink
                       render={
                         <Link
@@ -381,6 +469,11 @@ export function PluginTable({
   return (
     <>
       {body}
+      <PluginFormDialog
+        place={place}
+        open={dialog}
+        onClose={() => setDialog(null)}
+      />
       <PluginConfirmDialog
         pending={confirm?.pending ?? null}
         running={running}
@@ -496,7 +589,7 @@ function RowAction({
       />
     );
   }
-  const Drawn = ACTION_ICONS[action.icon?.replace(/^mdi:/, "") ?? ""] ?? Play;
+  const Drawn = ACTION_ICONS[iconKey(action)] ?? Play;
   return (
     <IconButton
       label={t("pluginPages.table.action", { action: words, name })}
@@ -504,6 +597,56 @@ function RowAction({
       onClick={() => onPress(action)}
       disabled={!enabled}
     />
+  );
+}
+
+/** An action that needs no row, above the rows: a button with its words, or a menu of them. */
+function PageAction({
+  action,
+  words,
+  enabled,
+  onPress,
+  wordsOf,
+}: {
+  action: PluginIndexAction;
+  words: string;
+  enabled: boolean;
+  onPress: (action: PluginIndexAction) => void;
+  wordsOf: (action: PluginIndexAction) => string;
+}) {
+  const { t } = useTranslation();
+  if (action.kind === "menu") {
+    const items = action.actions ?? [];
+    return (
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button variant="neutral" disabled={!enabled}>
+              <Ellipsis aria-hidden="true" className="size-4" />
+              {words || t("pluginPages.table.moreActions")}
+            </Button>
+          }
+        />
+        <MenuContent align="start">
+          {items.map((item, i) => (
+            <MenuItem key={i} onClick={() => onPress(item)}>
+              {wordsOf(item)}
+            </MenuItem>
+          ))}
+        </MenuContent>
+      </Menu>
+    );
+  }
+  const Drawn = ACTION_ICONS[iconKey(action)] ?? Play;
+  return (
+    <Button
+      variant="neutral"
+      disabled={!enabled}
+      onClick={() => onPress(action)}
+    >
+      <Drawn aria-hidden="true" className="size-4" />
+      {words}
+    </Button>
   );
 }
 

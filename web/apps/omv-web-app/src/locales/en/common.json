@@ -9809,7 +9809,8 @@
       "action": "{{action}}: {{name}}",
       "copied": "Copied",
       "copy": "Copy {{column}}",
-      "copySelected": "Selected. Press Ctrl+C to copy."
+      "copySelected": "Selected. Press Ctrl+C to copy.",
+      "moreActions": "More actions"
     },
     "text": {
       "reload": "Read again",
@@ -9834,7 +9835,10 @@
     },
     "done": "Done.",
     "deleted": "Deleted {{name}}. Apply the changes to use them.",
-    "pageSetupLink": "Page setup"
+    "pageSetupLink": "Page setup",
+    "dialog": {
+      "save": "Save"
+    }
   },
   "pageSetup": {
     "title": "Page setup",

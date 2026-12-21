@@ -27,6 +27,7 @@ import {
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
+import { useProblemWords } from "../../hooks/usePluginProblemWords.ts";
 import {
   useServiceSaveFlow,
   type ServiceSaveProblem,
@@ -36,6 +37,7 @@ import { holds } from "../../plugins/constraint.ts";
 import {
   afterEdit,
   changedFields,
+  fieldGroups,
   fieldState,
   initialValues,
   problemsOf,
@@ -118,32 +120,6 @@ export function PluginForm({
   );
 }
 
-/** The fields between two dividers, under the divider's title. */
-interface FieldGroup {
-  title: string;
-  fields: (PluginIndexField & { name?: string })[];
-}
-
-function groupsOf(
-  fields: readonly PluginIndexField[],
-  values: FormValues,
-): FieldGroup[] {
-  const groups: FieldGroup[] = [{ title: "", fields: [] }];
-  const add = (list: readonly PluginIndexField[]) => {
-    for (const f of list) {
-      if (f.type === "divider") {
-        groups.push({ title: textOf(f.title ?? f.text, values), fields: [] });
-      } else if (f.type === "container") {
-        add(f.fields ?? []);
-      } else {
-        groups.at(-1)?.fields.push(f);
-      }
-    }
-  };
-  add(fields);
-  return groups.filter((g) => g.fields.length > 0 || g.title !== "");
-}
-
 function FormBody({
   place,
   config,
@@ -156,6 +132,7 @@ function FormBody({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const wordsOf = useProblemWords();
   const toast = useToast();
   const formId = useId();
   const write = usePluginWrite();
@@ -194,38 +171,8 @@ function FormBody({
   const idOf = (name: string) => `${formId}-${name}`;
   const byName = new Map(valueFields(fields).map((f) => [f.name, f]));
 
-  const problemWords = (field: PluginIndexField, problem: FieldProblem) => {
-    switch (problem.kind) {
-      case "required":
-        return field.type.endsWith("Select") || field.type === "select"
-          ? t("pluginPages.form.problem.requiredChoice")
-          : t("pluginPages.form.problem.required");
-      case "min":
-        return t("pluginPages.form.problem.min", { min: problem.min });
-      case "max":
-        return t("pluginPages.form.problem.max", { max: problem.max });
-      case "minLength":
-        return t("pluginPages.form.problem.minLength", { min: problem.min });
-      case "maxLength":
-        return t("pluginPages.form.problem.maxLength", { max: problem.max });
-      case "number":
-        return t("pluginPages.form.problem.number");
-      case "pattern":
-        return t("pluginPages.form.problem.pattern");
-      case "patternType": {
-        const key = `pluginPages.form.problem.types.${problem.type}`;
-        return i18n.exists(key)
-          ? t("pluginPages.form.problem.patternType", {
-              type: t(key as "pluginPages.form.problem.types.port"),
-            })
-          : t("pluginPages.form.problem.pattern");
-      }
-      case "message":
-        return (
-          textOf(problem.text, scope) || t("pluginPages.form.problem.pattern")
-        );
-    }
-  };
+  const problemWords = (field: PluginIndexField, problem: FieldProblem) =>
+    wordsOf(field, problem, scope);
 
   const edit = (name: string, value: unknown) => {
     save.reset();
@@ -369,7 +316,7 @@ function FormBody({
           fields: `${list.charAt(0).toUpperCase()}${list.slice(1)}`,
         });
   const busy = save.running;
-  const groups = groupsOf(fields, values);
+  const groups = fieldGroups(fields, values);
   // A form of more than one section stands in two columns on a wide screen, each section whole, so
   // a long form does not leave half the page empty. Below 1280px it is one column, as before.
   const twoColumns = groups.length > 1;

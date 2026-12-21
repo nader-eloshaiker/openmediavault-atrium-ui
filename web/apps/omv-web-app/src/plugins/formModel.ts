@@ -9,7 +9,7 @@ import type {
   PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
 import { holds, isEmptyValue, isOn } from "./constraint.ts";
-import { paramsOf, valueOf, type TemplateScope } from "./template.ts";
+import { paramsOf, textOf, valueOf, type TemplateScope } from "./template.ts";
 import { jsonEqualValue } from "./values.ts";
 
 /** OMV's uuid for an object that does not exist yet: a save with it creates the object. */
@@ -390,3 +390,30 @@ export const secretFields = (fields: readonly PluginIndexField[]): string[] =>
   valueFields(fields)
     .filter((f) => f.type === "passwordInput" || f.secret === true)
     .map((f) => f.name);
+
+/** The fields between two dividers, under the divider's title. */
+export interface FieldGroup {
+  title: string;
+  fields: PluginIndexField[];
+}
+
+/** A form's fields in groups: a divider starts one under its title; a container's fields stand in place. */
+export function fieldGroups(
+  fields: readonly PluginIndexField[],
+  values: FormValues,
+): FieldGroup[] {
+  const groups: FieldGroup[] = [{ title: "", fields: [] }];
+  const add = (list: readonly PluginIndexField[]) => {
+    for (const f of list) {
+      if (f.type === "divider") {
+        groups.push({ title: textOf(f.title ?? f.text, values), fields: [] });
+      } else if (f.type === "container") {
+        add(f.fields ?? []);
+      } else {
+        groups.at(-1)?.fields.push(f);
+      }
+    }
+  };
+  add(fields);
+  return groups.filter((g) => g.fields.length > 0 || g.title !== "");
+}

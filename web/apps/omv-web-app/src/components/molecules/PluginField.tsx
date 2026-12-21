@@ -11,6 +11,7 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import {
+  cn,
   Field,
   FieldControl,
   FieldError,
@@ -198,6 +199,13 @@ function Control({
         field.type === "binaryUnitInput" && field.defaultUnit !== undefined
           ? field.defaultUnit
           : null;
+      const suggest =
+        field.type === "textInput" &&
+        field.suggestions === true &&
+        !readOnly &&
+        (field.options?.call !== undefined ||
+          field.options?.data !== undefined);
+      const listId = `${id}-suggestions`;
       return (
         <Field invalid={error === undefined ? undefined : true}>
           <FieldLabel className="sr-only">{label}</FieldLabel>
@@ -213,9 +221,24 @@ function Control({
               disabled={disabled}
               readOnly={readOnly}
               placeholder={placeholder}
-              className={numeric ? "tabular-nums" : undefined}
+              list={suggest ? listId : undefined}
+              className={cn(
+                numeric && "tabular-nums",
+                // A value the plugin only shows: read as text on the label's line, not as a box
+                // that looks as if it takes typing.
+                field.readonly === true &&
+                  "border-transparent bg-transparent px-0 hover:not-data-disabled:border-transparent",
+              )}
               onChange={(event) => onChange(event.target.value)}
             />
+            {suggest ? (
+              <Suggestions
+                id={listId}
+                plugin={plugin}
+                field={field}
+                values={values}
+              />
+            ) : null}
             {unit === null ? null : (
               <span className="text-muted-foreground">{unit}</span>
             )}
@@ -232,6 +255,45 @@ function Control({
     default:
       return null;
   }
+}
+
+/**
+ * A text field's suggestions (OMV's `suggestions`): the values the plugin lists, offered as the
+ * reader types, while any other value may still be typed. A failed read offers none.
+ */
+function Suggestions({
+  id,
+  plugin,
+  field,
+  values,
+}: {
+  id: string;
+  plugin: string;
+  field: PluginIndexField;
+  values: Readonly<Record<string, unknown>>;
+}) {
+  const call = field.options?.call;
+  const read = usePluginRead(
+    plugin,
+    call,
+    paramsOf(field.options?.params, values),
+    { focus: false },
+  );
+  const items =
+    call === undefined
+      ? (field.options?.data as readonly unknown[] | undefined)
+      : Array.isArray(read.data)
+        ? (read.data as readonly unknown[])
+        : rowsOf(read.data);
+  return (
+    <datalist id={id}>
+      {choicesOf(items, field.valueField, field.textField).map((choice) => (
+        <option key={choice.value} value={choice.value}>
+          {choice.label === choice.value ? undefined : choice.label}
+        </option>
+      ))}
+    </datalist>
+  );
 }
 
 interface ChoiceProps {
