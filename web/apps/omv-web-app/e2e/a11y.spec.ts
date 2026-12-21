@@ -187,6 +187,7 @@ const PLUGIN_PAGES: Readonly<Record<string, PageCheck>> = {
   },
   "plugin usbbackup home": { path: "/ui/add-ons/usbbackup/home" },
   "plugin clamav settings": { path: "/ui/add-ons/clamav/settings" },
+  "plugin podman images": { path: "/ui/add-ons/podman/images" },
 };
 
 const SIGNED_IN_ROUTES = fileURLToPath(

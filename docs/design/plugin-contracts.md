@@ -70,9 +70,15 @@ page config from an allow-list. Each setting is converted, dropped because it on
   `minValue`) is dropped.
 - **Column kinds:** all but `shapeShifter`, `html`, `image` and `buttonToggle`.
 - **Actions:** `create`, `edit`, `delete`, `iconButton`, `menu` and `divider`, run as `url`,
-  `request` or `taskDialog`. A `formDialog` action keeps its page classic in this version; it is
-  the main reason that the ZFS pools, datasets and snapshots pages and the Podman images page
-  stay classic.
+  `request`, `taskDialog` or `formDialog`. An action that needs a row (an edit, a delete, or at
+  least one selected row) stands on each row, and that row is its selection; one that needs none
+  stands above the rows, beside Add. A `formDialog` opens a dialog with its row as `_selected`: its
+  fields pass the same checks as a form's, and its button runs a `request`, a `taskDialog` or a
+  `url`, sending what OMV's dialog sends (a request sends the fields' values with its own
+  parameters filled in, or with `intersectParams` only the parameters that are also fields; a task
+  sends only its own parameters). A call that is destructive asks first, as any action does. A
+  dialog without fields, or whose button runs nothing, keeps its page classic. OMV opens a dialog
+  only from a table's action, so a form's button that names one keeps its page classic.
 - **Links:** a `url` action must go to a route of the same plugin. It goes to a page that does not
   open here only without an item, and then opens that page's literal classic address. A link with
   an item to such a page keeps the linking page classic too. A link to a core menu group's page
@@ -156,9 +162,12 @@ plugin's run is caught by the task rule: its `rsync --delete` is in a script tha
 starts, where no reading of the PHP can see it.
 
 **Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
-repository and the ZFS plugin, 17 are published, with 102 of their 175 pages. Their pages make 35
+repository and the ZFS plugin, 17 are published, with 103 of their 175 pages. Their pages make 37
 destructive calls: 6 `access` (FTP's share and ban rule deletes, ClamAV's on-access path delete,
-the three ZFS job deletes) and 29 `data`. The golden test (section 6) holds the full list.
+the three ZFS job deletes) and 31 `data`. The golden test (section 6) holds the full list. Form
+dialogs opened one more page, Podman's images; the ZFS pools, datasets and snapshots pages stay
+classic for other parts (a link outside the plugin, a query address, `errorData` in a condition),
+and the Kubernetes plugin's dialogs are in a `datatable` field, which stays classic.
 
 **Other parts of the reading:**
 

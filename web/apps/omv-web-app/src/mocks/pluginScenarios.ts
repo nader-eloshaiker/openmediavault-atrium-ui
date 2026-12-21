@@ -695,14 +695,13 @@ export const fixedAnswerOf = (answer: PluginAnswer): FixedAnswer =>
 export const isPluginCall = (
   service: string,
   params: unknown,
-  state?: PluginMockState,
+  state: PluginMockState,
 ): boolean =>
   PLUGIN_SERVICES.has(service) ||
   service === "AtriumUi" ||
   (service === "Exec" &&
     (paramsOf(params).filename === USB_BACKUP_HANDLE ||
-      (state !== undefined &&
-        isPodmanHandle(state.podman, paramsOf(params).filename))));
+      isPodmanHandle(state.podman, paramsOf(params).filename)));
 
 export interface PluginHandlerOptions {
   /** Whether the mock session is signed in; every plugin call answers 401 while it is not. */
