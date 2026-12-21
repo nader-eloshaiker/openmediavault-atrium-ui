@@ -1,0 +1,840 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.deleteModBanRule",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["event", "expire", "occurrence", "timeinterval"],
+      "usedBy": ["ban-rules"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.deleteShare",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "sharedfoldername"],
+      "usedBy": ["shares"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getModBanRule",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["ban-rules-create", "ban-rules-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getModBanRuleList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["event", "expire", "occurrence", "timeinterval"],
+      "usedBy": ["ban-rules"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getModTLSSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["tls-settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getShare",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["shares-create", "shares-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getShareList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "sharedfoldername"],
+      "usedBy": ["shares"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.getStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["diagnostics-services-ftp"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.setModBanRule",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["ban-rules-create", "ban-rules-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.setModTLSSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["tls-settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.setSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FTP.setShare",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["shares-create", "shares-edit"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-ftp",
+  "pageSetup": {
+    "calls": {
+      "FTP.deleteModBanRule": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "FTP.deleteShare": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "FTP.getModBanRule": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FTP.getModBanRuleList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FTP.getModTLSSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FTP.getSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FTP.getShare": { "destructive": { "kind": "none" }, "readonly": true },
+      "FTP.getShareList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FTP.getStats": { "destructive": { "kind": "none" }, "readonly": true },
+      "FTP.setModBanRule": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "FTP.setModTLSSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "FTP.setSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "FTP.setShare": { "destructive": { "kind": "none" }, "readonly": false }
+    },
+    "format": 1,
+    "package": "openmediavault-ftp",
+    "pages": {
+      "omv-diagnostics-services-ftp-text-page": {
+        "opensHere": true,
+        "title": "FTP"
+      },
+      "omv-services-ftp-ban-rule-datatable-page": {
+        "columns": {
+          "event": { "name": "Event" },
+          "expire": { "name": "Expire" },
+          "occurrence": { "name": "Occurrence" },
+          "timeinterval": { "name": "Time interval" }
+        },
+        "opensHere": true,
+        "title": "Ban Rules"
+      },
+      "omv-services-ftp-ban-rule-form-page": {
+        "fields": {
+          "event": {
+            "hint": "This rule is triggered whenever the selected event directive occurs.",
+            "label": "Event"
+          },
+          "expire": {
+            "hint": "Specifies the time in hh:mm:ss after which the ban expires.",
+            "label": "Expire"
+          },
+          "occurrence": {
+            "hint": "This parameter says that if N occurrences of the event happen within the given time interval, then a ban is automatically added.",
+            "label": "Occurrence"
+          },
+          "timeinterval": {
+            "hint": "Specifies the time interval in hh:mm:ss in which the given number of occurrences must happen to add the ban.",
+            "label": "Time interval"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-ftp-navigation-page": { "opensHere": true, "title": "FTP" },
+      "omv-services-ftp-settings-form-page": {
+        "fields": {
+          "allowforeignaddress": {
+            "hint": "FXP allows transfers between two remote servers without any file data going to the client asking for the transfer.",
+            "label": "FXP"
+          },
+          "allowrestart": {
+            "hint": "Allow clients to resume interrupted uploads and downloads.",
+            "label": "Resume"
+          },
+          "anonymous": {
+            "hint": "Allow users to log in without a password. Make sure the user ftp or group nogroup can access the files.",
+            "label": "Anonymous FTP"
+          },
+          "displaylogin": {
+            "hint": "The welcome message will be displayed to the user at login. Please check the manual page how to use variables. Leave this field empty to disable the welcome message.",
+            "label": "Welcome message"
+          },
+          "dynmasqrefresh": {
+            "hint": "Specifies the amount of time, in seconds, between checking and updating the masquerade address by resolving the IP address. Set this value to 0 to disable this option.",
+            "label": "Refresh time"
+          },
+          "enable": { "label": "Enabled" },
+          "extraoptions": {
+            "hint": "Please check the manual page for more details.",
+            "label": "Extra options"
+          },
+          "homesenable": {
+            "hint": "Display the home directory of the user in the browse list.",
+            "label": "Enabled"
+          },
+          "identlookups": {
+            "hint": "When a client initially connects to the server the ident protocol is used to attempt to identify the remote user name.",
+            "label": "Ident protocol"
+          },
+          "limittransferrate": {
+            "hint": "Use the following bandwidth restriction.",
+            "label": "Bandwidth restriction"
+          },
+          "masqueradeaddress": {
+            "hint": "If your host is acting as a NAT gateway or port forwarder for the server, this option is useful in order to allow passive tranfers to work. You have to use your public address and opening the passive ports used on your firewall as well.",
+            "label": "Masquerade address"
+          },
+          "maxclients": {
+            "hint": "Maximum number of simultaneous clients.",
+            "label": "Max. clients"
+          },
+          "maxconnectionsperhost": {
+            "hint": "Maximum number of connections per IP (0 = unlimited).",
+            "label": "Max. connections per host"
+          },
+          "maxdowntransferrate": {
+            "hint": "0 KiB/s means unlimited.",
+            "label": "Maximum download rate (KiB/s)"
+          },
+          "maxloginattempts": {
+            "hint": "Maximum number of allowed password attempts before disconnection.",
+            "label": "Max. login attempts"
+          },
+          "maxpassiveports": { "label": "Max. passive port" },
+          "maxuptransferrate": {
+            "hint": "0 KiB/s means unlimited.",
+            "label": "Maximum upload rate (KiB/s)"
+          },
+          "minpassiveports": { "label": "Min. passive port" },
+          "port": { "label": "Port" },
+          "requirevalidshell": {
+            "hint": "Deny logins which do not have a valid shell.",
+            "label": "Require valid shell"
+          },
+          "rootlogin": {
+            "hint": "Specifies whether it is allowed to login as superuser directly.",
+            "label": "Permit root login"
+          },
+          "timeoutidle": {
+            "hint": "Maximum idle time in seconds. Setting idle timeout to 0 disables the idle timer completely (clients can stay connected for ever, without sending data).",
+            "label": "Timeout"
+          },
+          "transferlog": {
+            "hint": "Enable file transfer logging.",
+            "label": "Transfer log"
+          },
+          "usepassiveports": {
+            "hint": "In some cases you have to specify passive ports range to by-pass firewall limitations. Passive ports restricts the range of ports from which the server will select when sent the PASV command from a client. The server will randomly choose a number from within the specified range until an open port is found. The port range selected must be in the non-privileged range (eg. greater than or equal to 1024). It is strongly recommended that the chosen range be large enough to handle many simultaneous passive connections (for example, 49152-65534, the IANA-registered ephemeral port range).",
+            "label": "Passive FTP"
+          },
+          "usereversedns": {
+            "hint": "Enable reverse DNS lookup performed on the remote host's IP address for incoming active mode data connections and outgoing passive mode data connections.",
+            "label": "Reverse DNS lookup"
+          }
+        },
+        "opensHere": true,
+        "title": "Settings"
+      },
+      "omv-services-ftp-share-datatable-page": {
+        "columns": {
+          "comment": { "name": "Tags" },
+          "enable": { "name": "Enabled" },
+          "sharedfoldername": { "name": "Shared folder" }
+        },
+        "opensHere": true,
+        "title": "Shares"
+      },
+      "omv-services-ftp-share-form-page": {
+        "fields": {
+          "comment": { "label": "Tags" },
+          "enable": { "label": "Enabled" },
+          "extraoptions": {
+            "hint": "Please check the manual page for more details.",
+            "label": "Extra options"
+          },
+          "sharedfolderref": {
+            "hint": "The location of the files to share.",
+            "label": "Shared folder"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-ftp-tls-settings-form-page": {
+        "fields": {
+          "enable": {
+            "hint": "Enable SSL/TLS connections.",
+            "label": "Enabled"
+          },
+          "extraoptions": {
+            "hint": "Please check the manual page for more details.",
+            "label": "Extra options"
+          },
+          "nosessionreuserequired": {
+            "hint": "The requirement that the SSL session from the control connection is reused for data connections is not required.",
+            "label": "No session reuse required"
+          },
+          "required": {
+            "hint": "This option requires clients to use FTP over TLS when talking to this server.",
+            "label": "Required"
+          },
+          "sslcertificateref": {
+            "hint": "The SSL certificate.",
+            "label": "Certificate"
+          },
+          "useimplicitssl": {
+            "hint": "This option will handle all connections as if they are SSL connections implicitly.",
+            "label": "Implicit SSL"
+          }
+        },
+        "opensHere": true,
+        "title": "SSL/TLS Settings"
+      }
+    },
+    "pluginVersion": "8.0.5-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Event", "prop": "event" },
+        { "from": { "name": "reading" }, "name": "Expire", "prop": "expire" },
+        {
+          "from": { "name": "reading" },
+          "name": "Occurrence",
+          "prop": "occurrence"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Time interval",
+          "prop": "timeinterval"
+        }
+      ],
+      "component": "omv-services-ftp-ban-rule-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["ban-rules"],
+      "title": "Ban Rules",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-ftp-ban-rule-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "This rule is triggered whenever the selected event directive occurs.",
+          "label": "Event",
+          "name": "event"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies the time in hh:mm:ss after which the ban expires.",
+          "label": "Expire",
+          "name": "expire"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "This parameter says that if N occurrences of the event happen within the given time interval, then a ban is automatically added.",
+          "label": "Occurrence",
+          "name": "occurrence"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies the time interval in hh:mm:ss in which the given number of occurrences must happen to add the ban.",
+          "label": "Time interval",
+          "name": "timeinterval"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["ban-rules-create", "ban-rules-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-diagnostics-services-ftp-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["diagnostics-services-ftp"],
+      "title": "FTP",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-ftp-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "FTP",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-ftp-settings-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "FXP allows transfers between two remote servers without any file data going to the client asking for the transfer.",
+          "label": "FXP",
+          "name": "allowforeignaddress"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Allow clients to resume interrupted uploads and downloads.",
+          "label": "Resume",
+          "name": "allowrestart"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Allow users to log in without a password. Make sure the user ftp or group nogroup can access the files.",
+          "label": "Anonymous FTP",
+          "name": "anonymous"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The welcome message will be displayed to the user at login. Please check the manual page how to use variables. Leave this field empty to disable the welcome message.",
+          "label": "Welcome message",
+          "name": "displaylogin"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies the amount of time, in seconds, between checking and updating the masquerade address by resolving the IP address. Set this value to 0 to disable this option.",
+          "label": "Refresh time",
+          "name": "dynmasqrefresh"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Please check the manual page for more details.",
+          "label": "Extra options",
+          "name": "extraoptions"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Display the home directory of the user in the browse list.",
+          "label": "Enabled",
+          "name": "homesenable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "When a client initially connects to the server the ident protocol is used to attempt to identify the remote user name.",
+          "label": "Ident protocol",
+          "name": "identlookups"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Use the following bandwidth restriction.",
+          "label": "Bandwidth restriction",
+          "name": "limittransferrate"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "If your host is acting as a NAT gateway or port forwarder for the server, this option is useful in order to allow passive tranfers to work. You have to use your public address and opening the passive ports used on your firewall as well.",
+          "label": "Masquerade address",
+          "name": "masqueradeaddress"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Maximum number of simultaneous clients.",
+          "label": "Max. clients",
+          "name": "maxclients"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Maximum number of connections per IP (0 = unlimited).",
+          "label": "Max. connections per host",
+          "name": "maxconnectionsperhost"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "0 KiB/s means unlimited.",
+          "label": "Maximum download rate (KiB/s)",
+          "name": "maxdowntransferrate"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Maximum number of allowed password attempts before disconnection.",
+          "label": "Max. login attempts",
+          "name": "maxloginattempts"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Max. passive port",
+          "name": "maxpassiveports"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "0 KiB/s means unlimited.",
+          "label": "Maximum upload rate (KiB/s)",
+          "name": "maxuptransferrate"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Min. passive port",
+          "name": "minpassiveports"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Port",
+          "name": "port"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Deny logins which do not have a valid shell.",
+          "label": "Require valid shell",
+          "name": "requirevalidshell"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies whether it is allowed to login as superuser directly.",
+          "label": "Permit root login",
+          "name": "rootlogin"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Maximum idle time in seconds. Setting idle timeout to 0 disables the idle timer completely (clients can stay connected for ever, without sending data).",
+          "label": "Timeout",
+          "name": "timeoutidle"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable file transfer logging.",
+          "label": "Transfer log",
+          "name": "transferlog"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "In some cases you have to specify passive ports range to by-pass firewall limitations. Passive ports restricts the range of ports from which the server will select when sent the PASV command from a client. The server will randomly choose a number from within the specified range until an open port is found. The port range selected must be in the non-privileged range (eg. greater than or equal to 1024). It is strongly recommended that the chosen range be large enough to handle many simultaneous passive connections (for example, 49152-65534, the IANA-registered ephemeral port range).",
+          "label": "Passive FTP",
+          "name": "usepassiveports"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable reverse DNS lookup performed on the remote host's IP address for incoming active mode data connections and outgoing passive mode data connections.",
+          "label": "Reverse DNS lookup",
+          "name": "usereversedns"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["settings"],
+      "title": "Settings",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Tags", "prop": "comment" },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        {
+          "from": { "name": "reading" },
+          "name": "Shared folder",
+          "prop": "sharedfoldername"
+        }
+      ],
+      "component": "omv-services-ftp-share-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["shares"],
+      "title": "Shares",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-ftp-share-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Tags",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Please check the manual page for more details.",
+          "label": "Extra options",
+          "name": "extraoptions"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The location of the files to share.",
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["shares-create", "shares-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-ftp-tls-settings-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable SSL/TLS connections.",
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Please check the manual page for more details.",
+          "label": "Extra options",
+          "name": "extraoptions"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The requirement that the SSL session from the control connection is reused for data connections is not required.",
+          "label": "No session reuse required",
+          "name": "nosessionreuserequired"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "This option requires clients to use FTP over TLS when talking to this server.",
+          "label": "Required",
+          "name": "required"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The SSL certificate.",
+          "label": "Certificate",
+          "name": "sslcertificateref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "This option will handle all connections as if they are SSL connections implicitly.",
+          "label": "Implicit SSL",
+          "name": "useimplicitssl"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["tls-settings"],
+      "title": "SSL/TLS Settings",
+      "why": []
+    }
+  ],
+  "plugin": "ftp",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.5-1"
+}

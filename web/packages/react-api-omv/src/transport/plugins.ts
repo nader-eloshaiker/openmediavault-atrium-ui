@@ -103,7 +103,10 @@ export function loadPluginIndex(): Promise<PluginIndex | null> {
   return reading;
 }
 
-/** Forget the index read, so the next load reads it again. Tests only: a page reads it once. */
+/**
+ * Forget the index read, so the next load reads it again: after the tool wrote it again
+ * (reloadPluginIndex), and between tests.
+ */
 export function forgetPluginIndex(): void {
   reading = null;
   plugins = new Map();

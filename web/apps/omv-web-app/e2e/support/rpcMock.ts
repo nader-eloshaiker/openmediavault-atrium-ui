@@ -11,8 +11,8 @@ import type { Page, Request, Route } from "@playwright/test";
 import {
   isPluginCall,
   newPluginMockState,
-  PLUGIN_INDEX,
   pluginAnswer,
+  pluginIndexOf,
 } from "../../src/mocks/pluginScenarios.ts";
 
 type OperationId = keyof typeof CONTRACT_EXAMPLES;
@@ -134,7 +134,7 @@ export class RpcMock {
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(PLUGIN_INDEX),
+        body: JSON.stringify(pluginIndexOf(this.plugins)),
       }),
     );
   }

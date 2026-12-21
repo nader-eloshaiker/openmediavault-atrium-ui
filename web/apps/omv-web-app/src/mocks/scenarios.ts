@@ -2353,6 +2353,12 @@ export function scenarioAnswers(
         params as Partial<PluginPackagesRequest> | null,
       ),
     ),
+    // Atrium UI's own AtriumUi service: the plugin handlers (pluginScenarios.ts) answer it in front,
+    // with the corrections kept; without them, the contract's examples.
+    atriumUiGetPageSetup: guarded("usbBackup"),
+    atriumUiGetPageSetupStatus: guarded("threePlugins"),
+    atriumUiSetPageSetupCorrections: guarded("saved"),
+    atriumUiResetPageSetupCorrections: guarded("reset"),
     ...(servicesReplies === undefined
       ? {}
       : Object.fromEntries(

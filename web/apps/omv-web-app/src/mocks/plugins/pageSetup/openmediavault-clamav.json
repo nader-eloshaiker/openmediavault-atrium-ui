@@ -1,0 +1,507 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.deleteOnAccessPath",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["enable", "sharedfoldername"],
+      "usedBy": ["onaccess-scans"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getOnAccessPath",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["onaccess-scans-create", "onaccess-scans-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getOnAccessPathList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["enable", "sharedfoldername"],
+      "usedBy": ["onaccess-scans"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.getStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["diagnostics-services-clamav"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.setOnAccessPath",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["onaccess-scans-create", "onaccess-scans-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "ClamAV.setSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    {
+      "name": "Every page can be drawn",
+      "notes": [
+        "the page scans stays in the classic interface: it links to the page scans-edit, which does not open here",
+        "the page scans-create stays in the classic interface: it uses a template Atrium UI does not read (function moment())",
+        "the page scans-edit stays in the classic interface: it uses a template Atrium UI does not read (function moment())"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-clamav",
+  "pageSetup": {
+    "calls": {
+      "ClamAV.deleteOnAccessPath": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "ClamAV.getOnAccessPath": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "ClamAV.getOnAccessPathList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "ClamAV.getSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "ClamAV.getStats": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "ClamAV.setOnAccessPath": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "ClamAV.setSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-clamav",
+    "pages": {
+      "omv-diagnostics-services-clamav-text-page": {
+        "opensHere": true,
+        "title": "Antivirus"
+      },
+      "omv-services-clamav-navigation-page": {
+        "opensHere": true,
+        "title": "Antivirus"
+      },
+      "omv-services-clamav-onaccess-scan-datatable-page": {
+        "columns": {
+          "enable": { "name": "Enabled" },
+          "sharedfoldername": { "name": "Shared folder" }
+        },
+        "opensHere": true,
+        "title": "On Access Scans"
+      },
+      "omv-services-clamav-onaccess-scan-form-page": {
+        "fields": {
+          "enable": { "label": "Enabled" },
+          "sharedfolderref": {
+            "hint": "The location of the files to scan on-access.",
+            "label": "Shared folder"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-clamav-scan-datatable-page": { "opensHere": false },
+      "omv-services-clamav-scan-form-page": { "opensHere": false },
+      "omv-services-clamav-settings-form-page": {
+        "fields": {
+          "alertbrokenmedia": {
+            "hint": "Enable the detection of broken media files (JPEG, TIFF, PNG, GIF).",
+            "label": "Detect broken media"
+          },
+          "algorithmicdetection": {
+            "hint": "Enable the algorithmic detection.",
+            "label": "Algorithmic detection"
+          },
+          "checks": {
+            "hint": "Number of database update checks per day. Set to 0 to disable.",
+            "label": "Database checks"
+          },
+          "detectbrokenexecutables": {
+            "hint": "Enable the detection of broken executables (both PE and ELF).",
+            "label": "Detect broken executables"
+          },
+          "detectpua": {
+            "hint": "Enable the detection of possibly unwanted applications.",
+            "label": "Detect PUA"
+          },
+          "enable": { "label": "Enabled" },
+          "extraoptions": {
+            "hint": "Please check the manual page for more details.",
+            "label": "Extra options"
+          },
+          "followdirectorysymlinks": {
+            "hint": "Follow directory symlinks.",
+            "label": "Follow directory symlinks"
+          },
+          "followfilesymlinks": {
+            "hint": "Follow regular file symlinks.",
+            "label": "Follow file symlinks"
+          },
+          "logclean": {
+            "hint": "Log clean files. This drastically increases the log size.",
+            "label": "Log clean files"
+          },
+          "quarantine_sharedfolderref": {
+            "hint": "The location which is used as quarantine.",
+            "label": "Quarantine"
+          },
+          "scanarchive": {
+            "hint": "Enable archive scanning.",
+            "label": "Scan archives"
+          },
+          "scanelf": {
+            "hint": "Enable scanning of ELF files.",
+            "label": "Scan ELF"
+          },
+          "scanhtml": {
+            "hint": "Enable HTML detection and normalisation.",
+            "label": "Scan HTML"
+          },
+          "scanole2": {
+            "hint": "Enable scanning of OLE2 files, such as Microsoft Office documents and.msi files.",
+            "label": "Scan OLE2"
+          },
+          "scanpdf": {
+            "hint": "Enable scanning within PDF files.",
+            "label": "Scan PDF"
+          },
+          "scanpe": {
+            "hint": "Perform a deeper analysis of executable files.",
+            "label": "Scan Portable Executable"
+          }
+        },
+        "opensHere": true,
+        "title": "Settings"
+      }
+    },
+    "pluginVersion": "8.0.3-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-diagnostics-services-clamav-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["diagnostics-services-clamav"],
+      "title": "Antivirus",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-clamav-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "Antivirus",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        {
+          "from": { "name": "reading" },
+          "name": "Shared folder",
+          "prop": "sharedfoldername"
+        }
+      ],
+      "component": "omv-services-clamav-onaccess-scan-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["onaccess-scans"],
+      "title": "On Access Scans",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-clamav-onaccess-scan-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The location of the files to scan on-access.",
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["onaccess-scans-create", "onaccess-scans-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-clamav-scan-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["scans"],
+      "title": "Scheduled Scans",
+      "why": ["it links to the page scans-edit, which does not open here"]
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-clamav-scan-form-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "form",
+      "opensHere": false,
+      "slugs": ["scans-create", "scans-edit"],
+      "title": "Create",
+      "why": ["it uses a template Atrium UI does not read (function moment())"]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-clamav-settings-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable the detection of broken media files (JPEG, TIFF, PNG, GIF).",
+          "label": "Detect broken media",
+          "name": "alertbrokenmedia"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable the algorithmic detection.",
+          "label": "Algorithmic detection",
+          "name": "algorithmicdetection"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Number of database update checks per day. Set to 0 to disable.",
+          "label": "Database checks",
+          "name": "checks"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable the detection of broken executables (both PE and ELF).",
+          "label": "Detect broken executables",
+          "name": "detectbrokenexecutables"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable the detection of possibly unwanted applications.",
+          "label": "Detect PUA",
+          "name": "detectpua"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Please check the manual page for more details.",
+          "label": "Extra options",
+          "name": "extraoptions"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Follow directory symlinks.",
+          "label": "Follow directory symlinks",
+          "name": "followdirectorysymlinks"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Follow regular file symlinks.",
+          "label": "Follow file symlinks",
+          "name": "followfilesymlinks"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Log clean files. This drastically increases the log size.",
+          "label": "Log clean files",
+          "name": "logclean"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The location which is used as quarantine.",
+          "label": "Quarantine",
+          "name": "quarantine_sharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable archive scanning.",
+          "label": "Scan archives",
+          "name": "scanarchive"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable scanning of ELF files.",
+          "label": "Scan ELF",
+          "name": "scanelf"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable HTML detection and normalisation.",
+          "label": "Scan HTML",
+          "name": "scanhtml"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable scanning of OLE2 files, such as Microsoft Office documents and.msi files.",
+          "label": "Scan OLE2",
+          "name": "scanole2"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Enable scanning within PDF files.",
+          "label": "Scan PDF",
+          "name": "scanpdf"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Perform a deeper analysis of executable files.",
+          "label": "Scan Portable Executable",
+          "name": "scanpe"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["settings"],
+      "title": "Settings",
+      "why": []
+    }
+  ],
+  "plugin": "clamav",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.3-1"
+}
