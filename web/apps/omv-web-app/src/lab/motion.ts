@@ -11,22 +11,23 @@ function reducedMotion(): boolean {
 /** A number that eases to its new value: live readings glide instead of jumping. */
 export function useTween(target: number, ms = 600): number {
   const [value, setValue] = useState(target);
-  const from = useRef(target);
-  const shown = useRef(target);
+  const fromRef = useRef(target);
+  const shownRef = useRef(target);
+  const reduced = reducedMotion();
   useEffect(() => {
-    if (reducedMotion()) {
-      shown.current = target;
-      setValue(target);
+    if (reduced) {
+      // Shown as the target at once (the return below); the next glide starts from it.
+      shownRef.current = target;
       return;
     }
-    from.current = shown.current;
+    fromRef.current = shownRef.current;
     const start = performance.now();
     let frame = 0;
     const step = (now: number) => {
       const k = Math.min(1, (now - start) / ms);
       const e = 1 - Math.pow(1 - k, 3);
-      shown.current = from.current + (target - from.current) * e;
-      setValue(shown.current);
+      shownRef.current = fromRef.current + (target - fromRef.current) * e;
+      setValue(shownRef.current);
       if (k < 1) {
         frame = requestAnimationFrame(step);
       }
@@ -35,6 +36,6 @@ export function useTween(target: number, ms = 600): number {
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [target, ms]);
-  return value;
+  }, [target, ms, reduced]);
+  return reduced ? target : value;
 }

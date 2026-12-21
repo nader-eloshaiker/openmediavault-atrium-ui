@@ -24,7 +24,7 @@ import {
   Skeleton,
   useToast,
 } from "@atrium-ui/react-ui-components";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
 import { useProblemWords } from "../../hooks/usePluginProblemWords.ts";
@@ -47,6 +47,7 @@ import {
   type FieldProblem,
   type FormValues,
 } from "../../plugins/formModel.ts";
+import { keyed } from "../../plugins/keyed.ts";
 import { linkTarget, type PluginPlace } from "../../plugins/pluginIndex.ts";
 import { paramsOf, textOf } from "../../plugins/template.ts";
 import { isObject } from "../../plugins/values.ts";
@@ -150,12 +151,15 @@ function FormBody({
   // Where the page goes once saved or cancelled: set first, followed once the question before
   // leaving is off (LeaveGuard), as a scheduled task's page does.
   const [leaving, setLeaving] = useState<PluginIndexLink | null>(null);
+  // Followed once, when the page starts leaving: the link reads the latest scope, but a new
+  // scope alone never follows it again.
+  const follow = useEffectEvent((to: PluginIndexLink) => {
+    actions.follow(to, scope);
+  });
   useEffect(() => {
     if (leaving !== null) {
-      actions.follow(leaving, scope);
+      follow(leaving);
     }
-    // Followed once, when the page starts leaving.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving]);
   const [confirm, setConfirm] = useState<{
     pending: PendingConfirm;
@@ -333,24 +337,26 @@ function FormBody({
         }}
       >
         <LeaveGuard when={changed.length > 0 && leaving === null} />
-        {(config.hints ?? []).map((hint, i) => (
-          <InlineAlert
-            key={i}
-            tone={
-              hint.type === "error" || hint.type === "warning"
-                ? "critical"
-                : "neutral"
-            }
-            icon={
-              hint.type === "warning" || hint.type === "error"
-                ? "warning"
-                : "info"
-            }
-            className="max-w-3xl"
-          >
-            {textOf(hint.text, scope)}
-          </InlineAlert>
-        ))}
+        {keyed(config.hints ?? [], (hint) => textOf(hint.text, scope)).map(
+          ({ item: hint, key }) => (
+            <InlineAlert
+              key={key}
+              tone={
+                hint.type === "error" || hint.type === "warning"
+                  ? "critical"
+                  : "neutral"
+              }
+              icon={
+                hint.type === "warning" || hint.type === "error"
+                  ? "warning"
+                  : "info"
+              }
+              className="max-w-3xl"
+            >
+              {textOf(hint.text, scope)}
+            </InlineAlert>
+          ),
+        )}
         <div
           className={
             twoColumns
@@ -358,9 +364,9 @@ function FormBody({
               : "flex flex-col gap-section"
           }
         >
-          {groups.map((group, gi) => (
+          {keyed(groups, (group) => group.title).map(({ item: group, key }) => (
             <section
-              key={gi}
+              key={key}
               aria-label={group.title || undefined}
               className={
                 twoColumns
@@ -374,12 +380,17 @@ function FormBody({
                 </h2>
               )}
               <div className={SETTING_FORM}>
-                {group.fields.map((field, fi) => {
+                {keyed(
+                  group.fields,
+                  (field) =>
+                    field.name ??
+                    `note:${textOf(field.text ?? field.label, scope)}`,
+                ).map(({ item: field, key }) => {
                   if (field.type === "hint" || field.type === "paragraph") {
                     const text = textOf(field.text ?? field.label, scope);
                     return text === "" ? null : (
                       <p
-                        key={`note-${fi}`}
+                        key={key}
                         className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
                       >
                         {text}
@@ -396,7 +407,7 @@ function FormBody({
                   const problem = problems.get(field.name);
                   return (
                     <PluginField
-                      key={field.name}
+                      key={key}
                       id={idOf(field.name)}
                       plugin={plugin.id}
                       field={field as PluginIndexField & { name: string }}
@@ -450,20 +461,23 @@ function FormBody({
       </form>
       {extraButtons.length === 0 ? null : (
         <div className="flex flex-wrap items-center gap-2">
-          {extraButtons.map((button, i) => (
-            <Button
-              key={i}
-              variant="neutral"
-              disabled={
-                busy ||
-                button.disabled === true ||
-                (button.enabled !== undefined && !holds(button.enabled, values))
-              }
-              onClick={() => press(button)}
-            >
-              {textOf(button.label, scope)}
-            </Button>
-          ))}
+          {keyed(extraButtons, (button) => textOf(button.label, scope)).map(
+            ({ item: button, key }) => (
+              <Button
+                key={key}
+                variant="neutral"
+                disabled={
+                  busy ||
+                  button.disabled === true ||
+                  (button.enabled !== undefined &&
+                    !holds(button.enabled, values))
+                }
+                onClick={() => press(button)}
+              >
+                {textOf(button.label, scope)}
+              </Button>
+            ),
+          )}
         </div>
       )}
       {buttonError !== null && confirm === null ? (
