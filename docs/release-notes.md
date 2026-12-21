@@ -65,7 +65,9 @@ the plugin pages tool; the others open in the classic interface from **Add-ons**
 - Diagnostics > Performance statistics stays in the classic interface. OMV keeps that history only
   as images, and showing them here would loosen the content security policy.
 - A page of another plugin opens here only when Atrium UI can draw every part of it and it calls
-  only that plugin's own services. Any other page opens in the classic interface.
+  only that plugin's own services. Any other page opens in the classic interface: graphs, links to
+  other sites or to another part of the interface, pages that call another package's service, a
+  file to upload, a picture from the plugin (such as a QR code) and markdown text.
   `omv-atrium-ui-plugins status` says why, for each page.
 - The words of other plugins' pages are in English, whatever their translations.
 - The interface is in English only.

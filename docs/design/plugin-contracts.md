@@ -63,12 +63,15 @@ page config from an allow-list. Each setting is converted, dropped because it on
 (sizes, colours, state ids), or keeps the page in the classic interface with the reason in words.
 
 - **Page kinds:** `formPage`, `datatablePage`, `textPage`, `navigationPage` and `tabsPage` (with
-  form, table and text tabs). Not `rrdPage`, `codeEditorPage`, `blankPage` or
-  `selectionListPage`.
+  form, table and text tabs), and `codeEditorPage` as read-only text in its language (JSON,
+  Python, shell, XML, YAML or none): drawn as text, never run or highlighted from data (UI-2). Not
+  `rrdPage`, `blankPage` or `selectionListPage`.
 - **Field types:** all but `datatable`, `fileInput`, `button`, `image`, `folderBrowser`,
   `codeEditor`, `datePicker` and `iconButton`. A check that OMV's own form ignores (such as
   `minValue`) is dropped.
-- **Column kinds:** all but `shapeShifter`, `html`, `image` and `buttonToggle`.
+- **Column kinds:** all but `html`, `image` and `buttonToggle`. A `shapeShifter` column draws each
+  value by the kind it names (`bold`, `checkIcon`, `progressBar`, `notAvailable`, the date kinds,
+  text); its `html` kind is drawn as text.
 - **Actions:** `create`, `edit`, `delete`, `iconButton`, `menu` and `divider`, run as `url`,
   `request`, `taskDialog` or `formDialog`. An action that needs a row (an edit, a delete, a rule
   of at least one selected row or on the row's values, or a call that reads `_selected`) stands on
@@ -78,6 +81,8 @@ page config from an allow-list. Each setting is converted, dropped because it on
   `url`, sending what OMV's dialog sends (a request sends the fields' values with its own
   parameters filled in, or with `intersectParams` only the parameters that are also fields; a task
   sends only its own parameters). A call that is destructive asks first, as any action does. A
+  request with `successCopyToClipboard` shows the text it gives in a dialog first, with a Copy
+  button: the reader sees what goes to the clipboard before it goes. A
   dialog without fields, or whose button runs nothing, keeps its page classic. OMV opens a dialog
   only from a table's action, so a form's button that names one keeps its page classic.
 - **Links:** a `url` action must go to a route of the same plugin. It goes to a page that does not
@@ -86,11 +91,21 @@ page config from an allow-list. Each setting is converted, dropped because it on
   (`/services`, `/storage`, `/dashboard` and the like) opens the interface's own page for it. Any
   other link, `/externalRedirect` included, keeps the page classic.
 - **Addresses:** a route with one parameter (`/edit/:uuid`) fills it from the third segment of
-  `/add-ons/<plugin>/<slug>/<item>`. A route with two parameters, or a page that reads the query
-  (`_routeQueryParams`), stays classic.
-- **Templates:** a row's or form's field, `_selected`, `_routeParams`, `_routeConfig`, and names
-  that the same template sets with `{% set %}`. No function call (`location()`, `moment()`), no
-  `for` loop, and only the fixed filters of `template.py`.
+  `/add-ons/<plugin>/<slug>/<item>`. A route with two parameters stays classic. A page may read up
+  to four named values of its query (`_routeQueryParams.namespace`) when every link to it is a
+  link of the same plugin that gives them (`?namespace={{ _selected[0].metadata.namespace }}`). A
+  value that every link gives as the same literal is fixed in the index, not read from the
+  address. A value read from the address must be an identifier (letters, digits, `_ . : @ -`, no
+  `/`), the address must hold exactly the page's names, and anything else is not a page (UI-4).
+  A page that reads the whole query, a value no link gives, or one no menu entry can give, stays
+  classic.
+- **Templates:** a row's or form's field, `_selected`, `_routeParams`, `_routeConfig`,
+  `_routeQueryParams` (above), and names that the same template sets with `{% set %}`. A
+  `{% for x in list %}` loop over a list, with `loop.first`, `loop.last`, `loop.index` and
+  `loop.index0` (at most 500 items; no `else`, no loop over an object's pairs). `moment(format)`
+  with a literal format of date and time parts only, as a starting value: the time now in the
+  browser. No other function call (`location()`), and only the fixed filters of `template.py`,
+  `entries` included; `map` takes the name of one of those filters, as OMV applies it.
 - **Text pages** show plain text only. `contentFormat: markdown` keeps the page classic (UI-2).
 
 **What the tool does with the plugin's text.** It reads every text as plain text. It removes HTML
@@ -166,12 +181,12 @@ plugin's run is caught by the task rule: its `rsync --delete` is in a script tha
 starts, where no reading of the PHP can see it.
 
 **Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
-repository and the ZFS plugin, 17 are published, with 103 of their 175 pages. Their pages make 36
-destructive calls: 6 `access` (FTP's share and ban rule deletes, ClamAV's on-access path delete,
-the three ZFS job deletes) and 30 `data`. The golden test (section 6) holds the full list. Form
-dialogs opened one more page, Podman's images; the ZFS pools, datasets and snapshots pages stay
-classic for other parts (a link outside the plugin, a query address, `errorData` in a condition),
-and the Kubernetes plugin's dialogs are in a `datatable` field, which stays classic.
+repository and the ZFS plugin, 17 are published, with 146 of their 175 pages (103 before slice 6,
+section 3.3). Their pages make 39 destructive calls: 7 `access` (FTP's share and ban rule deletes,
+ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 32 `data`. The golden
+test (section 6) holds the full list. The ZFS pools, datasets and snapshots pages stay classic for
+other parts (a link outside the plugin, two values in the address, `errorData` in a condition), and
+the Kubernetes plugin's settings dialogs are in a `datatable` field, which stays classic.
 
 **Other parts of the reading:**
 
@@ -187,6 +202,64 @@ and the Kubernetes plugin's dialogs are in a `datatable` field, which stays clas
 
 A fragment overrides the result for any call it names: a better kind, and exact words for what is
 lost.
+
+### 3.3 Slice 6: what kept pages classic, and what opens now
+
+Measured on 2026-12-21 at the pinned `OMV_REF` and `OMV_ZFS_REF` (26 plugins of OMV's repository
+and the ZFS plugin), with the first reason of each classic page. Before slice 6, 103 of 175 pages
+opened.
+
+| Reason a page stayed classic (before)                                | Pages | Plugins                                                                               | Now                                                             |
+| -------------------------------------------------------------------- | ----: | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Its title reads `_routeQueryParams`                                  |    15 | k8s                                                                                   | Opens: query values (section 3)                                 |
+| It links to an address with a query                                  |    11 | k8s, zfs                                                                              | Opens, except ZFS datasets (it links to a classic page)         |
+| It links to a page outside the plugin (`/externalRedirect` included) |     9 | 2fa-emailotp, 2fa-totp, bcache, filebrowser, owntone, photoprism, wbprefs, wetty, zfs | Classic: UI-3, UI-7 (owner)                                     |
+| A template reads `_routeQueryParams`                                 |     7 | k8s, zfs                                                                              | Opens, except ZFS dataset properties (a `datatable` field)      |
+| `codeEditorPage`                                                     |     6 | k8s                                                                                   | Opens as read-only text                                         |
+| The `entries` filter                                                 |     3 | k8s                                                                                   | Opens                                                           |
+| `fileInput`                                                          |     2 | apt                                                                                   | Classic: reads a file from the reader's computer (owner)        |
+| Calls `FileSystemMgmt.getCandidates`                                 |     2 | bcache                                                                                | Classic: another package's service, UI-4 (owner)                |
+| `moment()`                                                           |     2 | clamav                                                                                | Opens                                                           |
+| `rrdPage`                                                            |     2 | diskstats, nut                                                                        | Classic: UI-10, journal 2026-11-24 (owner)                      |
+| Calls `EnvVars.get`                                                  |     2 | envvars                                                                               | Classic: another package's service, UI-4 (owner)                |
+| Two values in the address                                            |     2 | zfs                                                                                   | Classic: ZFS paths hold `/`                                     |
+| `image` field                                                        |     1 | 2fa-totp                                                                              | Classic: an image from data, UI-2, UI-3 (owner)                 |
+| Calls `Apt.update`                                                   |     1 | apt                                                                                   | Classic: another package's service, UI-4 (owner)                |
+| A link to a page that stays classic                                  |     1 | clamav                                                                                | Opens (its scan pages open)                                     |
+| Calls `EnvVars.getList`                                              |     1 | envvars                                                                               | Classic: another package's service, UI-4 (owner)                |
+| `onlyIf` in a form request                                           |     1 | k8s                                                                                   | Classic: an editable manifest sent to the cluster               |
+| Markdown                                                             |     1 | k8s                                                                                   | Classic: UI-2 (owner)                                           |
+| A `{% for %}` loop                                                   |     1 | k8s                                                                                   | Opens                                                           |
+| `datatable` field                                                    |     1 | k8s                                                                                   | Classic: dialogs inside a field, and a download address (UI-10) |
+| `errorData` in a condition                                           |     1 | zfs                                                                                   | Classic                                                         |
+
+After slice 6, 146 of 175 pages open: 2fa-emailotp 4 of 5, 2fa-totp 3 of 5, apt 0 of 3, bcache 7
+of 10, clamav 9 of 9, diskstats 0 of 1, envvars 0 of 3, filebrowser 0 of 1, ftp 10 of 10, hosts 1
+of 1, k8s 45 of 49, lvm2 13 of 13, md 6 of 6, nut 2 of 3, onedrive 1 of 1, owntone 0 of 1,
+photoprism 0 of 1, podman 14 of 14, shairport 1 of 1, snmp 1 of 1, tftp 1 of 1, usbbackup 3 of 3,
+wbprefs 0 of 1, wetty 0 of 1 and zfs 25 of 31 (sharerootfs has no page). Of the plugins outside
+OMV's repository read for this slice: qnap 11 of 12 (was 10: a request whose text goes to the
+clipboard opened its fan sensors; its performance graphs are an `rrdPage`), nvidiamanagement 7 of 8
+(was 5: `shapeShifter` columns opened its details and programs; its driver page has a `datatable` field and an
+`/externalRedirect` button), spindown 2 of 2 and standbysystemdisk 5 of 5.
+
+What stays classic for a rule, and what the owner would have to decide:
+
+- **Graphs (`rrdPage`).** The images come from `rrd.php`, which the Content Security Policy and
+  UI-10 do not allow (journal 2026-11-24). Opening them needs a decision on that path.
+- **Links out of the plugin, `/externalRedirect`.** UI-3 and UI-7: a link's target is fixed in
+  code. Opening them needs a list of allowed targets, or the owner's reading that a core page of
+  the interface is such a target.
+- **Another package's service** (`FileSystemMgmt`, `EnvVars`, `Apt`). UI-4 and check 3 of 7.2: a
+  plugin calls only its own services. Opening them needs a rule that names which core calls a
+  plugin page may make.
+- **An image from data** (2fa-totp's QR code) and **markdown** (Kubernetes recipes). UI-2 and
+  UI-3. Markdown could be shown as plain text; that changes what the page says, so it is not
+  built.
+- **`fileInput`** (apt's signing key). It reads a file from the reader's computer into a field;
+  no rule forbids it, but it is a new way for data into a request, so it waits for the owner.
+- **Kubernetes settings and apply.** A `datatable` field with code-editor dialogs, a button whose
+  address is a `download.php`-style call (UI-10), and an editable manifest sent to the cluster.
 
 ## 4. What a packaged fragment adds
 
