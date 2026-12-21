@@ -419,9 +419,11 @@ class Deriver:
         out = {"call": u.key, "params": self._params(req.get("params"), u)}
         if sends is not None:
             # OMV's dialog sends its fields' values with the request's own parameters, or, with
-            # intersectParams, only the parameters the request names.
+            # intersectParams, only the parameters the request names that are also its fields.
             if req.get("intersectParams") is True:
                 out["intersect"] = True
+                out["params"] = {k: v for k, v in out["params"].items() if k in sends}
+                u.params &= sends
             elif "intersectParams" in req and req["intersectParams"] is not False:
                 raise Unsupported("an intersectParams setting that is not true or false")
             else:

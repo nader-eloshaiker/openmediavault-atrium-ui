@@ -292,7 +292,7 @@ export type PluginIndexRequest = {
   readonly successNotification?: PluginIndexText;
   readonly then?: PluginIndexLink;
   readonly reload?: boolean;
-  /** In a dialog: send only the parameters the request names, filled in from the dialog's fields (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters. */
+  /** In a dialog: send only the parameters the request names that are also the dialog's fields, filled in from them (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters. */
   readonly intersect?: boolean;
 };
 

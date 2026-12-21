@@ -116,6 +116,9 @@ data:
                   - type: hidden
                     name: uuid
                     value: "{{ _selected[0].uuid }}"
+                  - type: textInput
+                    name: note
+                    label: _("Note")
                 buttons:
                   submit:
                     text: _("Rename")
@@ -127,7 +130,8 @@ data:
                         intersectParams: true
                         params:
                           uuid: "{{ uuid }}"
-                          name: "{{ newname }}"
+                          newname: "{{ newname }}"
+                          old: "{{ _selected[0].name }}"
           - text: _("Restore")
             enabledConstraints:
               minSelected: 1

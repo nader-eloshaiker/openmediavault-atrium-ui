@@ -86,7 +86,9 @@ class DialogTest(unittest.TestCase):
         self.assertEqual(a["enabled"], {"minSelected": 1, "maxSelected": 1})
         req = a["execute"]["submit"]["execute"]["request"]
         self.assertTrue(req["intersect"])
-        self.assertEqual(sorted(self.r.calls["Gamma.renameItem"]["request"]["properties"]), ["name", "uuid"])
+        # OMV's intersectParams keeps the parameters that are also fields: not old, not note.
+        self.assertEqual(sorted(req["params"]), ["newname", "uuid"])
+        self.assertEqual(sorted(self.r.calls["Gamma.renameItem"]["request"]["properties"]), ["newname", "uuid"])
 
     def test_a_destructive_dialog_keeps_its_confirmation(self):
         d = self.r.calls["Gamma.restoreItem"]["destructive"]
