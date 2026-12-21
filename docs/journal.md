@@ -1874,3 +1874,24 @@ Taken while packaging the plugin pages tool, the `AtriumUi` service and the trig
   action marks (from OMV's own repository at the pinned ref); ClamAV's scans show `moment()` and
   the schedule description. QNAP and NVIDIA management are not pinned, so `shapeShifter` and the
   copy dialog are shown by component tests and the tool's fixture only.
+
+## 2026-12-21 — Plugin graphs and links to core pages (owner)
+
+**Question.** 29 plugin pages stayed classic for a rule (slice 6). Two of the reasons need only a
+small rule change: graph pages (`rrdPage`, UI-10) and links to another page (UI-3, UI-7). May
+plugin pages show OMV's graph images, read-only, and link to Atrium UI's own pages?
+
+**Answer (owner).** Yes to both, with these limits:
+
+- **Graphs (UI-10).** The picture is OMV's own graph image from `/download.php` for
+  `Rrd.getGraph`, read with `GET` as an `<img>`, as the classic interface does. The transport
+  module alone builds the address. The graph name comes from the checked plugin index and is
+  letters, digits, `-` and `_` only; the period is one of hour, day, week, month and year. The
+  Content Security Policy does not change (`img-src 'self'` already allows it). This lifts the
+  2026-11-24 entry for plugin graph pages only; the core Performance statistics page stays as that
+  entry says.
+- **Links (UI-3).** A plugin page may link to one of the interface's own pages. The tool keeps a
+  link only if it maps to a core page; the interface checks it against the route tree again and
+  opens it with its router. A link it cannot match is dropped. A link to another site, the
+  plugin's own web app on another port included, stays blocked: UI-7 does not change.
+
