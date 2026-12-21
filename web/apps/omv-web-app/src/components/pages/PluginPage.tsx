@@ -36,6 +36,7 @@ import {
 } from "../../plugins/pluginIndex.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { PluginCopyTextProvider } from "../organisms/PluginCopyDialog.tsx";
 import { PluginForm } from "../organisms/PluginForm.tsx";
 import { PluginNavigation } from "../organisms/PluginNavigation.tsx";
 import { PluginPageHeader } from "../organisms/PluginPageHeader.tsx";
@@ -160,7 +161,9 @@ function PluginPageView({
   return (
     <Page>
       <PluginPageHeader place={place} aside={setup} />
-      <PageSection>{body}</PageSection>
+      <PageSection>
+        <PluginCopyTextProvider>{body}</PluginCopyTextProvider>
+      </PageSection>
       {classic === null ? null : (
         <footer className="text-sm text-muted-foreground">
           <ExternalLink href={classic} newTabLabel={t("app.newTab")}>

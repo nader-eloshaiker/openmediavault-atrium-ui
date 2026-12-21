@@ -546,7 +546,10 @@ class Deriver:
     def _request(self, req, where, use="run", row_name=None, sends=None):
         """execute.request or taskDialog.config.request -> {"call", "params", ...}. `sends`: in a
         dialog, the names of the dialog's fields that a request sends with its own parameters."""
-        known = {"service", "method", "params", "task", "progressMessage", "successNotification", "successUrl", "reloadDataOnSuccess"}
+        known = {
+            "service", "method", "params", "task", "progressMessage", "successNotification", "successUrl",
+            "reloadDataOnSuccess", "successCopyToClipboard",
+        }
         if sends is not None:
             known = known | {"intersectParams"}
         self._only(req, known, "request")
@@ -575,7 +578,23 @@ class Deriver:
             out["then"] = self._link(req["successUrl"])
         if "reloadDataOnSuccess" in req:
             out["reload"] = self._bool(req["reloadDataOnSuccess"], "a reload setting")
+        if "successCopyToClipboard" in req:
+            out["copy"] = self._copy_text(req["successCopyToClipboard"], out)
         return out, u
+
+    def _copy_text(self, src, out):
+        """A request's successCopyToClipboard: the text OMV copies from the answer
+        (`{{ _response.text }}`). Atrium UI shows it in a dialog, as text, with a button that
+        copies it, so the user sees what they copy (UI-2)."""
+        if out.get("task"):
+            raise Unsupported("a background job that copies its answer, which Atrium UI does not do")
+        if not isinstance(src, str) or len(src) > 2000:
+            raise Unsupported("a text to copy that cannot be read")
+        try:
+            nodes = template.compile_template(text.strip_gettext(src), ("_response",))
+        except Unsupported as e:
+            raise Unsupported(f"it uses a template Atrium UI does not read ({e})") from None
+        return {"template": nodes}
 
     def _execute(self, ex, where, row_name=None, delete=False, confirmed=False, dialog=False, sends=None):
         """`dialog`: a table's action, which may open a formDialog. `sends`: the button of a
@@ -603,6 +622,8 @@ class Deriver:
             cfg = td.get("config") or {}
             self._only(cfg, {"title", "startOnInit", "request", "showCompletion", "buttons", "autoScroll"}, "task action")
             out, u = self._request(cfg.get("request") or {}, where, row_name=row_name)
+            if "copy" in out:
+                raise Unsupported("a background job that copies its answer, which Atrium UI does not do")
             u.task, u.delete, u.confirmed = True, delete, confirmed
             res = {"type": "task", "request": out, "title": self._tpl(cfg.get("title", ""), "title")}
             res["startOnInit"] = cfg.get("startOnInit") is not False

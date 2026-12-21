@@ -263,12 +263,13 @@ def expression(src, local=()):
 _BLOCK = re.compile(r"(\{\{.*?\}\}|\{%-?.*?-?%\})", re.S)
 
 
-def compile_template(src):
+def compile_template(src, roots=()):
     """Return a list of nodes: {"text"}, {"out": expr}, {"set": name, "value": expr | nodes},
-    {"if": [[cond, nodes], ...], "else": nodes}."""
+    {"if": [[cond, nodes], ...], "else": nodes}. `roots`: names besides ROOTS that this one
+    template may read (`_response`, in the text a request copies)."""
     parts = _BLOCK.split(src)
     pos = 0
-    local = set(re.findall(r"\{%-?\s*set\s+([A-Za-z_][A-Za-z0-9_]*)", src))
+    local = set(re.findall(r"\{%-?\s*set\s+([A-Za-z_][A-Za-z0-9_]*)", src)) | set(roots)
 
     def expression(s):
         return _Expr(s, local).parse()

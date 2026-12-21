@@ -105,3 +105,20 @@ class FilterTest(CoverageBase):
     def test_a_column_whose_value_names_its_kind_opens(self):
         cols = {c["prop"]: c for c in self.page("resources")["config"]["columns"]}
         self.assertEqual(cols["load"]["cell"], "shapeShifter")
+
+
+class CopyTest(CoverageBase):
+    def test_a_request_that_copies_its_answer_opens(self):
+        req = self.action("resources", "Copy map")["execute"]["request"]
+        self.assertEqual(req["call"], "Delta.exportMap")
+        self.assertEqual(
+            req["copy"],
+            {"template": [{"out": {"filter": "safe", "value": {"path": ["_response", "text"]}, "args": []}}]},
+        )
+        self.assertIsNone(self.r.calls["Delta.exportMap"]["destructive"])
+
+    def test_only_the_copied_text_may_read_the_answer(self):
+        from omv_atrium_ui_plugins import template
+
+        with self.assertRaises(template.Unsupported):
+            template.compile_template("{{ _response.text }}")

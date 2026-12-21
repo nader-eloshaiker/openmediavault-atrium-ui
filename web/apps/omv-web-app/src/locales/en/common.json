@@ -9830,6 +9830,14 @@
         "yaml": "YAML"
       }
     },
+    "copyText": {
+      "title": "Text to copy",
+      "text": "{{page}} gave this text. Copy it, then paste it where you need it.",
+      "empty": "The answer has no text to copy.",
+      "output": "Text from {{page}}",
+      "copy": "Copy text",
+      "close": "Close"
+    },
     "confirm": {
       "deleteTitle": "Delete the {{page}} entry {{name}}?",
       "actionTitle": "{{action}} the {{page}} entry {{name}}?",

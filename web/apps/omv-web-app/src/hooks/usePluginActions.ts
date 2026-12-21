@@ -3,7 +3,8 @@
 // send one of its calls, or start one of its background tasks and show the task's output. Every call
 // goes by the plugin's id and the index's call key; the transport checks it against the index before
 // anything is sent. Only an explicit press runs one (UI-4); a write leaves its changes pending, and
-// the banner follows centrally.
+// the banner follows centrally. A request that gives a text to copy (successCopyToClipboard) shows
+// it in the page's copy dialog once OMV answered.
 import type {
   PluginIndexExecute,
   PluginIndexLink,
@@ -17,12 +18,14 @@ import { use } from "react";
 import { linkTarget, type PluginPlace } from "../plugins/pluginIndex.ts";
 import { paramsOf, textOf, type TemplateScope } from "../plugins/template.ts";
 import { ShowTaskContext } from "../shell/taskDialog.ts";
+import { useShowCopyText } from "./pluginCopyText.ts";
 
 export function usePluginActions(place: PluginPlace) {
   const navigate = useNavigate();
   const write = usePluginWrite();
   const startTask = useStartPluginTask();
   const showTask = use(ShowTaskContext);
+  const showCopyText = useShowCopyText();
   const plugin = place.plugin.id;
 
   /** Go where the link leads, when it leads to a page here; otherwise stay. */
@@ -80,7 +83,13 @@ export function usePluginActions(place: PluginPlace) {
       showTask(id);
       return;
     }
-    await write.mutateAsync(call);
+    const answer = await write.mutateAsync(call);
+    if (request.copy !== undefined) {
+      showCopyText({
+        page: place.pageName || place.pluginName,
+        text: textOf(request.copy, { ...full, _response: answer }),
+      });
+    }
     if (request.then !== undefined) {
       follow(request.then, full);
     }
