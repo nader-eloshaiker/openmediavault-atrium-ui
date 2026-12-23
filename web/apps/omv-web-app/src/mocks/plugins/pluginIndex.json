@@ -21249,6 +21249,2520 @@
     },
     {
       "calls": {
+        "Qnap.exportFanMap": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "exportFanMap",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.getDevice": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getDevice",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["system"]
+        },
+        "Qnap.getExpansion": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getExpansion",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["system"]
+        },
+        "Qnap.getFanChoices": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getFanChoices",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.getFanSensors": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getFanSensors",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.getFanSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getFanSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fan"]
+        },
+        "Qnap.getHardwareSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getHardwareSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["drivers", "frontpanel", "power"]
+        },
+        "Qnap.getOverview": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getOverview",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["overview"]
+        },
+        "Qnap.getProcessorMemory": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getProcessorMemory",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["system"]
+        },
+        "Qnap.getResetActions": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getResetActions",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["buttons"]
+        },
+        "Qnap.getSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getSettings",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["buttons"]
+        },
+        "Qnap.getSlots": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getSlots",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["disks"]
+        },
+        "Qnap.getStatusGroups": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getStatusGroups",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["status"]
+        },
+        "Qnap.getTasks": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getTasks",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["buttons"]
+        },
+        "Qnap.importFanMap": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "importFanMap",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "othermodel": { "type": "boolean" },
+              "text": { "maxLength": 20000, "type": "string" }
+            },
+            "required": ["text", "othermodel"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.importfanmap"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.locate": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "locate",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "enable": { "type": "boolean" },
+              "id": { "pattern": "^[A-Za-z0-9._-]+$", "type": "string" }
+            },
+            "required": ["id", "enable"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.locate"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["disks"]
+        },
+        "Qnap.removeFanSensor": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "its name says \"remove\"",
+              "its PHP calls code the tool cannot follow (effectiveFanMap, fanMapContext, saveFanMap)"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "removeFanSensor",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "id": { "pattern": "^[a-z0-9]+$", "type": "string" }
+            },
+            "required": ["id"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.removefansensor"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.resetFanMap": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page asks for confirmation before it runs",
+              "its name says \"reset\"",
+              "its PHP calls code the tool cannot follow (setSubset)"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "resetFanMap",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.setButtonSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setButtonSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "beep": { "type": "boolean" },
+              "resettask": {
+                "pattern": "^(shutdown|reboot|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$",
+                "type": "string"
+              },
+              "usbcopytask": {
+                "pattern": "^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$",
+                "type": "string"
+              }
+            },
+            "required": ["beep", "usbcopytask", "resettask"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setbuttonsettings"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["buttons"]
+        },
+        "Qnap.setDriverSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setDriverSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "loadmodule": { "type": "boolean" },
+              "loadqm2": { "type": "boolean" },
+              "skiphwcheck": { "type": "boolean" }
+            },
+            "required": ["loadmodule", "skiphwcheck", "loadqm2"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setdriversettings"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["drivers"]
+        },
+        "Qnap.setFanSensor": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setFanSensor",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "fans": {
+                "pattern": "^(none|pwm[0-9]+(\\+pwm[0-9]+)*)$",
+                "type": "string"
+              },
+              "id": { "pattern": "^[a-z0-9]+$", "type": "string" },
+              "offset": { "type": ["integer", "string"] }
+            },
+            "required": ["id", "fans", "offset"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setfansensor"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fansensors"]
+        },
+        "Qnap.setFanSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setFanSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "cpuhigh": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "cpulow": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "diskhigh": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "diskinterval": {
+                "maximum": 3600,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "disklow": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "enable": { "type": "boolean" },
+              "fanmode": {
+                "enum": ["quiet", "normal", "performance", "custom", "manual"],
+                "type": "string"
+              },
+              "hysteresis": { "maximum": 15, "minimum": 0, "type": "integer" },
+              "interval": { "maximum": 120, "minimum": 2, "type": "integer" },
+              "manualspeed": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxspeed": { "maximum": 100, "minimum": 0, "type": "integer" },
+              "minspeed": { "maximum": 100, "minimum": 0, "type": "integer" },
+              "nvmehigh": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "nvmelow": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "syshigh": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "syslow": { "maximum": 110, "minimum": 0, "type": "integer" },
+              "usecpu": { "type": "boolean" },
+              "usedisk": { "type": "boolean" },
+              "usenvme": { "type": "boolean" },
+              "useqm2": { "type": "boolean" },
+              "usesystem": { "type": "boolean" }
+            },
+            "required": [
+              "enable",
+              "interval",
+              "fanmode",
+              "manualspeed",
+              "minspeed",
+              "maxspeed",
+              "hysteresis",
+              "usecpu",
+              "cpulow",
+              "cpuhigh",
+              "usesystem",
+              "syslow",
+              "syshigh",
+              "usedisk",
+              "disklow",
+              "diskhigh",
+              "diskinterval",
+              "usenvme",
+              "nvmelow",
+              "nvmehigh",
+              "useqm2"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setfansettings"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["fan"]
+        },
+        "Qnap.setFrontPanelSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setFrontPanelSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "lcd": { "type": "boolean" },
+              "lcdclock": { "type": "boolean" },
+              "lcdcpu": { "type": "boolean" },
+              "lcdcycle": { "maximum": 3600, "minimum": 0, "type": "integer" },
+              "lcddisks": { "type": "boolean" },
+              "lcdfans": { "type": "boolean" },
+              "lcdgpu": { "type": "boolean" },
+              "lcdnetwork": { "type": "boolean" },
+              "lcdoff": {
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "type": "string"
+              },
+              "lcdon": {
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "type": "string"
+              },
+              "lcdpools": { "type": "boolean" },
+              "lcdschedule": { "type": "boolean" },
+              "lcdstart": {
+                "enum": [
+                  "status",
+                  "temps",
+                  "fans",
+                  "cpu",
+                  "gpu",
+                  "pools",
+                  "network",
+                  "disks",
+                  "clock",
+                  "uptime",
+                  "system"
+                ],
+                "type": "string"
+              },
+              "lcdsystem": { "type": "boolean" },
+              "lcdtemps": { "type": "boolean" },
+              "lcdtimeout": {
+                "maximum": 3600,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "lcduptime": { "type": "boolean" },
+              "ledbrightness": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "leddisk": { "type": "boolean" },
+              "lednight": { "type": "boolean" },
+              "lednightbrightness": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "lednightend": {
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "type": "string"
+              },
+              "lednightstart": {
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "type": "string"
+              },
+              "ledsleep": { "type": "boolean" },
+              "ledstatus": { "type": "boolean" },
+              "volumefull": { "maximum": 100, "minimum": 50, "type": "integer" }
+            },
+            "required": [
+              "ledstatus",
+              "leddisk",
+              "ledsleep",
+              "ledbrightness",
+              "volumefull",
+              "lednight",
+              "lednightstart",
+              "lednightend",
+              "lednightbrightness",
+              "lcd",
+              "lcdtimeout",
+              "lcdstart",
+              "lcdschedule",
+              "lcdon",
+              "lcdoff",
+              "lcdcycle",
+              "lcdtemps",
+              "lcdfans",
+              "lcdcpu",
+              "lcdgpu",
+              "lcdpools",
+              "lcdnetwork",
+              "lcddisks",
+              "lcdclock",
+              "lcduptime",
+              "lcdsystem"
+            ],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setfrontpanelsettings"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["frontpanel"]
+        },
+        "Qnap.setPowerSettings": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setPowerSettings",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "properties": {
+              "eupmode": {
+                "enum": ["unchanged", "off", "on"],
+                "type": "string"
+              },
+              "powerrecovery": {
+                "enum": ["unchanged", "off", "on", "last"],
+                "type": "string"
+              },
+              "rebootefi": { "type": "boolean" }
+            },
+            "required": ["powerrecovery", "eupmode", "rebootefi"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.qnap.setpowersettings"
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": ["power"]
+        },
+        "Qnap.setupDrivers": {
+          "destructive": {
+            "kind": "data",
+            "lost": "This may erase data that cannot be recovered.",
+            "reasons": [
+              "a page runs it as a background job",
+              "a background job can erase where it works, through code the tool cannot see"
+            ],
+            "typeField": null,
+            "typeName": null
+          },
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "setupDrivers",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": true,
+          "usedBy": ["drivers"]
+        }
+      },
+      "corrected": false,
+      "id": "qnap",
+      "menu": [
+        {
+          "classicUrl": "/diagnostics/performance-statistics/qnap",
+          "group": "diagnostics",
+          "icon": "mdi:fan",
+          "page": "diagnostics-performance-statistics-qnap",
+          "path": "diagnostics.performance-statistics.qnap",
+          "position": null,
+          "roles": ["admin"],
+          "text": "QNAP graphs"
+        },
+        {
+          "classicUrl": "/system/qnap",
+          "group": "system",
+          "icon": "mdi:fan",
+          "page": "home",
+          "path": "system.qnap",
+          "position": null,
+          "roles": ["admin"],
+          "text": "QNAP"
+        },
+        {
+          "classicUrl": "/system/qnap/buttons",
+          "group": "system",
+          "icon": "mdi:gesture-tap-button",
+          "page": "buttons",
+          "path": "system.qnap.buttons",
+          "position": 37,
+          "roles": ["admin"],
+          "text": "Buttons"
+        },
+        {
+          "classicUrl": "/system/qnap/disks",
+          "group": "system",
+          "icon": "mdi:harddisk",
+          "page": "disks",
+          "path": "system.qnap.disks",
+          "position": 35,
+          "roles": ["admin"],
+          "text": "Disks"
+        },
+        {
+          "classicUrl": "/system/qnap/drivers",
+          "group": "system",
+          "icon": "mdi:chip",
+          "page": "drivers",
+          "path": "system.qnap.drivers",
+          "position": 50,
+          "roles": ["admin"],
+          "text": "Drivers"
+        },
+        {
+          "classicUrl": "/system/qnap/fan",
+          "group": "system",
+          "icon": "mdi:fan",
+          "page": "fan",
+          "path": "system.qnap.fan",
+          "position": 20,
+          "roles": ["admin"],
+          "text": "Fan control"
+        },
+        {
+          "classicUrl": "/system/qnap/fansensors",
+          "group": "system",
+          "icon": "mdi:thermometer-lines",
+          "page": "fansensors",
+          "path": "system.qnap.fansensors",
+          "position": 22,
+          "roles": ["admin"],
+          "text": "Fan sensors"
+        },
+        {
+          "classicUrl": "/system/qnap/frontpanel",
+          "group": "system",
+          "icon": "mdi:led-on",
+          "page": "frontpanel",
+          "path": "system.qnap.frontpanel",
+          "position": 30,
+          "roles": ["admin"],
+          "text": "Front panel"
+        },
+        {
+          "classicUrl": "/system/qnap/overview",
+          "group": "system",
+          "icon": "mdi:gauge",
+          "page": "overview",
+          "path": "system.qnap.overview",
+          "position": 5,
+          "roles": ["admin"],
+          "text": "Overview"
+        },
+        {
+          "classicUrl": "/system/qnap/power",
+          "group": "system",
+          "icon": "mdi:power-plug",
+          "page": "power",
+          "path": "system.qnap.power",
+          "position": 40,
+          "roles": ["admin"],
+          "text": "Power"
+        },
+        {
+          "classicUrl": "/system/qnap/status",
+          "group": "system",
+          "icon": "mdi:thermometer",
+          "page": "status",
+          "path": "system.qnap.status",
+          "position": 10,
+          "roles": ["admin"],
+          "text": "Status"
+        },
+        {
+          "classicUrl": "/system/qnap/system",
+          "group": "system",
+          "icon": "mdi:information-outline",
+          "page": "system",
+          "path": "system.qnap.system",
+          "position": 60,
+          "roles": ["admin"],
+          "text": "System"
+        }
+      ],
+      "package": "openmediavault-qnap",
+      "pages": [
+        {
+          "classicUrl": "/diagnostics/performance-statistics/qnap",
+          "component": "omv-diagnostics-performance-statistics-qnap-rrd-page",
+          "config": {
+            "editing": false,
+            "graphs": [
+              { "label": "Temperatures", "name": "exec-qnap-temperature" },
+              { "label": "Fan speed", "name": "exec-qnap-fanspeed" },
+              { "label": "Fan power", "name": "exec-qnap-duty" }
+            ]
+          },
+          "from": {},
+          "kind": "graph",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "diagnostics-performance-statistics-qnap",
+          "title": "QNAP graphs"
+        },
+        {
+          "classicUrl": "/system/qnap",
+          "component": "omv-system-qnap-navigation-page",
+          "config": { "editing": false },
+          "from": {},
+          "kind": "navigation",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "QNAP"
+        },
+        {
+          "classicUrl": "/system/qnap/buttons",
+          "component": "omv-system-qnap-buttons-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "hint": "The same beeps as in QTS. One short beep when the NAS starts or when you press Reset. Three long beeps every 5 minutes when a fan stopped. Two long beeps when a storage pool has a problem or starts a rebuild. Three short beeps when USB Copy failed.",
+                "label": "Beep on events",
+                "name": "beep",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Select a task from System > Scheduled Tasks, for example a task that copies a USB stick to a shared folder. The plugin guide has an example task. The USB light blinks while the task runs. When the task is done, the light stays on for 10 seconds.",
+                "label": "When you press USB Copy, run",
+                "name": "usbcopytask",
+                "options": { "call": "Qnap.getTasks", "params": {} },
+                "textField": "description",
+                "type": "select",
+                "value": "",
+                "valueField": "uuid"
+              },
+              {
+                "hint": "Shut down or restart the NAS correctly, as the Power menu at the top right does. Or run a task from System > Scheduled Tasks. A shorter press, or a hold of 10 seconds or more, does nothing. The plugin never resets your settings or data.",
+                "label": "When you hold Reset for 3 seconds",
+                "name": "resettask",
+                "options": { "call": "Qnap.getResetActions", "params": {} },
+                "textField": "description",
+                "type": "select",
+                "value": "",
+                "valueField": "uuid"
+              }
+            ],
+            "get": { "call": "Qnap.getSettings", "params": {} },
+            "post": { "call": "Qnap.setButtonSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "buttons",
+          "title": "Buttons"
+        },
+        {
+          "classicUrl": "/system/qnap/disks",
+          "component": "omv-system-qnap-disks-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "request": {
+                    "call": "Qnap.locate",
+                    "params": {
+                      "enable": true,
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:lightbulb-on-outline",
+                "kind": "button",
+                "tooltip": "Locate (the light blinks red for 10 minutes)"
+              },
+              {
+                "enabled": { "maxSelected": 1, "minSelected": 1 },
+                "execute": {
+                  "request": {
+                    "call": "Qnap.locate",
+                    "params": {
+                      "enable": false,
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:lightbulb-off-outline",
+                "kind": "button",
+                "tooltip": "Stop Locate"
+              }
+            ],
+            "autoReload": 5000,
+            "columns": [
+              { "cell": "text", "name": "Bay", "prop": "label" },
+              { "cell": "text", "name": "Device", "prop": "device" },
+              { "cell": "text", "name": "Model", "prop": "model" },
+              {
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "else": [],
+                        "if": [
+                          [
+                            { "path": ["size_gb"] },
+                            [
+                              { "out": { "path": ["size_gb"] } },
+                              { "text": " GB" }
+                            ]
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "name": "Size",
+                "prop": "size_gb"
+              },
+              { "cell": "text", "name": "Light", "prop": "statetext" },
+              { "cell": "checkIcon", "name": "Locate", "prop": "locate" }
+            ],
+            "editing": false,
+            "hasSearchField": false,
+            "limit": 0,
+            "selection": "single",
+            "store": { "call": "Qnap.getSlots", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "disks",
+          "title": "Disks"
+        },
+        {
+          "classicUrl": "/system/qnap/drivers",
+          "component": "omv-system-qnap-drivers-form-page",
+          "config": {
+            "buttons": [
+              {
+                "enabled": {
+                  "args": [{ "prop": "needssetup" }],
+                  "op": "truthy"
+                },
+                "execute": {
+                  "canStop": true,
+                  "request": { "call": "Qnap.setupDrivers", "params": {} },
+                  "startOnInit": true,
+                  "title": "QNAP driver setup...",
+                  "type": "task"
+                },
+                "kind": "button",
+                "label": "Set up drivers"
+              },
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "name": "needssetup",
+                "submitValue": false,
+                "type": "hidden",
+                "value": true
+              },
+              {
+                "label": "Hardware drivers",
+                "name": "driverstatus",
+                "readonly": true,
+                "submitValue": false,
+                "type": "textInput"
+              },
+              {
+                "hint": "When a system update installs a new Linux kernel, the NAS uses these files to build the drivers again automatically. You do not have to do anything.",
+                "label": "Driver build files",
+                "name": "headersstatus",
+                "readonly": true,
+                "submitValue": false,
+                "type": "textInput"
+              },
+              {
+                "label": "QM2 cards",
+                "name": "qm2cards",
+                "readonly": true,
+                "submitValue": false,
+                "type": "textInput"
+              },
+              { "title": "Advanced", "type": "divider" },
+              {
+                "hint": "Set up drivers selects this for you.",
+                "label": "Start the hardware driver at boot",
+                "name": "loadmodule",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Only for QM2 cards. Set up drivers selects this when it finds a card.",
+                "label": "Start the QM2 card driver at boot",
+                "name": "loadqm2",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Keep this clear. A few models with a different controller chip need it to start the driver. On those models, Set up drivers selects it for you.",
+                "label": "Skip the controller check",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "loadmodule" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "skiphwcheck",
+                "type": "checkbox",
+                "value": false
+              }
+            ],
+            "get": { "call": "Qnap.getHardwareSettings", "params": {} },
+            "hints": [
+              {
+                "dismissible": false,
+                "text": "Click Set up drivers one time, after you install this plugin. You can click the button only when the drivers need work, for example after a plugin update with newer drivers. Updates of OpenMediaVault, Debian or other plugins never need it.",
+                "type": "info"
+              }
+            ],
+            "post": { "call": "Qnap.setDriverSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "drivers",
+          "title": "Drivers"
+        },
+        {
+          "classicUrl": "/system/qnap/fan",
+          "component": "omv-system-qnap-fan-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "hint": "OpenMediaVault sets the fan power from the temperatures below, as Smart Fan does in QTS.",
+                "label": "Control the fans",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "In all modes, the fans go to full speed if a part gets too hot.",
+                "label": "Fan mode",
+                "name": "fanmode",
+                "options": {
+                  "data": [
+                    ["quiet", "Quiet (slower fans, a little warmer)"],
+                    ["normal", "Normal (recommended)"],
+                    ["performance", "Performance (cooler, louder)"],
+                    ["custom", "Custom (set your own temperatures)"],
+                    ["manual", "Fixed power"]
+                  ]
+                },
+                "type": "select",
+                "value": "normal"
+              },
+              {
+                "label": "Fixed fan power (%)",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "fanmode" }, { "value": "manual" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "manualspeed",
+                "type": "numberInput",
+                "validators": {
+                  "max": 100,
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 63
+              },
+              {
+                "title": "Temperatures that the fans follow",
+                "type": "divider"
+              },
+              {
+                "label": "Processor temperature",
+                "name": "usecpu",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Temperature inside the case",
+                "name": "usesystem",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "The plugin never wakes a disk that is asleep to read its temperature.",
+                "label": "Hard disk temperatures",
+                "name": "usedisk",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "SSD temperatures (NVMe and SATA)",
+                "name": "usenvme",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "The fan of each card follows the SSDs on that card. Clear this box to let the card control its own fan.",
+                "label": "Control the fan on QM2 cards",
+                "name": "useqm2",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "fields": [
+                  {
+                    "label": "Lowest fan power (%)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "minspeed",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 100,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 25
+                  },
+                  {
+                    "label": "Highest fan power (%)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "maxspeed",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 100,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 100
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "fields": [
+                  {
+                    "label": "Processor, fans go faster above (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "cpulow",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 55
+                  },
+                  {
+                    "label": "Processor, full fan speed at (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "cpuhigh",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 85
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "fields": [
+                  {
+                    "label": "Case, fans go faster above (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "syslow",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 30
+                  },
+                  {
+                    "label": "Case, full fan speed at (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "syshigh",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 45
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "fields": [
+                  {
+                    "label": "Hard disks, fans go faster above (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "disklow",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 38
+                  },
+                  {
+                    "label": "Hard disks, full fan speed at (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "diskhigh",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 48
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "fields": [
+                  {
+                    "label": "SSDs, fans go faster above (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "nvmelow",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 45
+                  },
+                  {
+                    "label": "SSDs, full fan speed at (°C)",
+                    "modifiers": [
+                      {
+                        "constraint": {
+                          "args": [
+                            { "prop": "fanmode" },
+                            { "value": "custom" }
+                          ],
+                          "op": "eq"
+                        },
+                        "type": "visible"
+                      }
+                    ],
+                    "name": "nvmehigh",
+                    "type": "numberInput",
+                    "validators": {
+                      "max": 110,
+                      "min": 0,
+                      "patternType": "integer",
+                      "required": true
+                    },
+                    "value": 65
+                  }
+                ],
+                "type": "container"
+              },
+              {
+                "hint": "The fans slow down only after the temperature falls by this value. This stops the fans from changing speed again and again.",
+                "label": "Temperature tolerance (°C)",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "fanmode" }, { "value": "custom" }],
+                      "op": "eq"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "hysteresis",
+                "type": "numberInput",
+                "validators": {
+                  "max": 15,
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 3
+              },
+              { "title": "Advanced", "type": "divider" },
+              {
+                "label": "Check the temperatures every (seconds)",
+                "name": "interval",
+                "type": "numberInput",
+                "validators": {
+                  "max": 120,
+                  "min": 2,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 10
+              },
+              {
+                "hint": "The plugin reads an idle disk only every 30 minutes, so that the disk can go to sleep.",
+                "label": "Read hard disk temperatures every (seconds)",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "usedisk" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "diskinterval",
+                "type": "numberInput",
+                "validators": {
+                  "max": 3600,
+                  "min": 10,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 60
+              }
+            ],
+            "get": { "call": "Qnap.getFanSettings", "params": {} },
+            "hints": [
+              {
+                "dismissible": false,
+                "text": "Before you start, go to Drivers. If you can click Set up drivers, click it. Then select a fan mode, click Save and click Apply. If fan control stops, the fans run at full speed to keep your NAS safe.",
+                "type": "info"
+              }
+            ],
+            "post": { "call": "Qnap.setFanSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "fan",
+          "title": "Fan control"
+        },
+        {
+          "classicUrl": "/system/qnap/fansensors",
+          "component": "omv-system-qnap-fansensors-datatable-page",
+          "config": {
+            "actions": [
+              {
+                "execute": {
+                  "fields": [
+                    {
+                      "name": "id",
+                      "type": "hidden",
+                      "value": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "id"] } }
+                        ]
+                      }
+                    },
+                    {
+                      "label": "Sensor",
+                      "name": "label",
+                      "readonly": true,
+                      "submitValue": false,
+                      "type": "textInput",
+                      "value": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "label"] } }
+                        ]
+                      }
+                    },
+                    {
+                      "hint": "The fans that follow this sensor. Select No fan to show the sensor only.",
+                      "label": "Fans",
+                      "name": "fans",
+                      "options": { "call": "Qnap.getFanChoices", "params": {} },
+                      "textField": "text",
+                      "type": "select",
+                      "validators": { "required": true },
+                      "value": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "fanskey"] } }
+                        ]
+                      },
+                      "valueField": "key"
+                    },
+                    {
+                      "hint": "For a sensor on a hot part, such as a chip near a network card. The fans react to the temperature less this value. The Status page shows the real temperature. Use 0 for a sensor in the case air.",
+                      "label": "Counts cooler (°C)",
+                      "name": "offset",
+                      "type": "numberInput",
+                      "validators": {
+                        "max": 30,
+                        "min": 0,
+                        "patternType": "integer",
+                        "required": true
+                      },
+                      "value": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "offset"] } }
+                        ]
+                      }
+                    }
+                  ],
+                  "submit": {
+                    "execute": {
+                      "request": { "call": "Qnap.setFanSensor", "params": {} },
+                      "type": "request"
+                    },
+                    "label": "Save"
+                  },
+                  "title": "Edit sensor",
+                  "type": "dialog"
+                },
+                "kind": "edit"
+              },
+              {
+                "enabled": {
+                  "constraint": [
+                    { "args": [{ "prop": "missing" }], "op": "truthy" }
+                  ],
+                  "maxSelected": 1,
+                  "minSelected": 1
+                },
+                "execute": {
+                  "request": {
+                    "call": "Qnap.removeFanSensor",
+                    "params": {
+                      "id": {
+                        "template": [
+                          { "out": { "path": ["_selected", 0, "id"] } }
+                        ]
+                      }
+                    }
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:delete-outline",
+                "kind": "button",
+                "tooltip": "Remove a missing sensor from your map"
+              },
+              {
+                "execute": {
+                  "request": {
+                    "call": "Qnap.exportFanMap",
+                    "copy": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "safe",
+                            "value": { "path": ["_response", "text"] }
+                          }
+                        }
+                      ]
+                    },
+                    "params": {}
+                  },
+                  "type": "request"
+                },
+                "icon": "mdi:content-copy",
+                "kind": "button",
+                "tooltip": "Copy map"
+              },
+              {
+                "execute": {
+                  "fields": [
+                    {
+                      "hint": "Paste the full text that Copy map gives. Then click Apply.",
+                      "label": "Fan sensor map",
+                      "name": "text",
+                      "rows": 12,
+                      "type": "textarea",
+                      "validators": { "required": true }
+                    },
+                    {
+                      "hint": "Select only if you know that the two models have the same fans and sensors.",
+                      "label": "Use a map from a different model",
+                      "name": "othermodel",
+                      "type": "checkbox",
+                      "value": false
+                    }
+                  ],
+                  "submit": {
+                    "execute": {
+                      "request": { "call": "Qnap.importFanMap", "params": {} },
+                      "type": "request"
+                    },
+                    "label": "Use this map"
+                  },
+                  "title": "Paste map",
+                  "type": "dialog"
+                },
+                "icon": "mdi:content-paste",
+                "kind": "button",
+                "tooltip": "Paste map"
+              },
+              {
+                "confirm": {
+                  "danger": false,
+                  "message": "Your map is deleted and the built-in map for this model is used. Do you want to continue?"
+                },
+                "execute": {
+                  "request": { "call": "Qnap.resetFanMap", "params": {} },
+                  "type": "request"
+                },
+                "icon": "mdi:restore",
+                "kind": "button",
+                "tooltip": "Use the built-in map"
+              }
+            ],
+            "columns": [
+              {
+                "cell": "text",
+                "name": "Sensor",
+                "prop": "label",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Now",
+                "prop": "now",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Fans",
+                "prop": "fans",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Counts cooler",
+                "prop": "offsettext",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Setting",
+                "prop": "state",
+                "sortable": false
+              }
+            ],
+            "editing": false,
+            "hasSearchField": false,
+            "hints": [
+              {
+                "dismissible": false,
+                "text": "Each sensor gives its temperature to the fans in the Fans column. A fan follows the sensor that asks for the most speed. To change a sensor, select it and click Edit. Then click Apply. At its critical limit, a sensor sends all fans to full speed, also when it has no fan.",
+                "type": "info"
+              },
+              {
+                "dismissible": true,
+                "text": "Missing or New in the Setting column means that the hardware changed after you saved your map. Remove a missing sensor. Edit a new sensor to keep its setting. Did you find a better map for your NAS model? Click Copy map and send the text to us in a GitHub issue (Fan sensor map). Then other owners of your model get it too.",
+                "type": "info"
+              }
+            ],
+            "limit": 0,
+            "rowId": "id",
+            "selection": "single",
+            "sorters": [],
+            "store": { "call": "Qnap.getFanSensors", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "fansensors",
+          "title": "Fan sensors"
+        },
+        {
+          "classicUrl": "/system/qnap/frontpanel",
+          "component": "omv-system-qnap-frontpanel-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "hint": "Works as in QTS. Green shows that all is well. Red shows that a fan or sensor has a problem, a storage pool failed, or a volume is almost full. Blinking red shows that a storage pool lost a disk but still works (degraded). Green and red in turn show that a storage pool rebuild is in progress.",
+                "label": "Use the Status light",
+                "name": "ledstatus",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "One light for each disk bay and each QM2 card slot. Green shows that a disk is in the slot. Fast green flashes show that the disk is busy. Red shows that the disk has a fault, or that its storage pool removed it.",
+                "label": "Use the disk lights",
+                "name": "leddisk",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "When a disk is asleep, its light gives a short green flash every few seconds, as the sleep light of a laptop does. The light changes at the next disk check, some time after the disk goes to sleep. With the openmediavault-spindown plugin, the light changes immediately when that plugin puts the disk to sleep.",
+                "label": "Show disks that are asleep",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "leddisk" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "ledsleep",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Light brightness (%)",
+                "name": "ledbrightness",
+                "type": "numberInput",
+                "validators": {
+                  "max": 100,
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 100
+              },
+              {
+                "hint": "Handy if the NAS is in a bedroom or living room.",
+                "label": "Dim the lights at night",
+                "name": "lednight",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Night starts at",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "lednight" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lednightstart",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "Use 24-hour time, for example 22:30.",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "required": true
+                },
+                "value": "22:00"
+              },
+              {
+                "label": "Night ends at",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "lednight" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lednightend",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "Use 24-hour time, for example 07:00.",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "required": true
+                },
+                "value": "07:00"
+              },
+              {
+                "label": "Brightness at night (%)",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "lednight" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lednightbrightness",
+                "type": "numberInput",
+                "validators": {
+                  "max": 100,
+                  "min": 0,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 10
+              },
+              {
+                "name": "haslcd",
+                "submitValue": false,
+                "type": "hidden",
+                "value": false
+              },
+              {
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "haslcd" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "title": "Front LCD",
+                "type": "divider"
+              },
+              {
+                "hint": "The bottom button (Select) shows the next page. The top button (Enter) shows the previous page.",
+                "label": "Use the front LCD",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "haslcd" }],
+                      "op": "truthy"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcd",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "The time without a button press. Press a button to turn on the LCD again.",
+                "label": "Turn off the LCD after",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdtimeout",
+                "options": {
+                  "data": [
+                    [30, "30 seconds"],
+                    [60, "1 minute"],
+                    [120, "2 minutes"],
+                    [300, "5 minutes"],
+                    [600, "10 minutes"],
+                    [1800, "30 minutes"],
+                    [0, "Never (stays on)"]
+                  ]
+                },
+                "type": "select",
+                "value": 60
+              },
+              {
+                "hint": "Outside these hours, the LCD stays off. A button press turns it on for a short time.",
+                "label": "Keep the LCD off outside set hours",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdschedule",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "LCD on from",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        {
+                          "args": [
+                            { "args": [{ "prop": "lcd" }], "op": "truthy" },
+                            {
+                              "args": [{ "prop": "lcdschedule" }],
+                              "op": "truthy"
+                            }
+                          ],
+                          "op": "and"
+                        }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdon",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "Use 24-hour time, for example 07:00.",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "required": true
+                },
+                "value": "07:00"
+              },
+              {
+                "label": "LCD off from",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        {
+                          "args": [
+                            { "args": [{ "prop": "lcd" }], "op": "truthy" },
+                            {
+                              "args": [{ "prop": "lcdschedule" }],
+                              "op": "truthy"
+                            }
+                          ],
+                          "op": "and"
+                        }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdoff",
+                "type": "textInput",
+                "validators": {
+                  "pattern": {
+                    "message": "Use 24-hour time, for example 23:00.",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "required": true
+                },
+                "value": "23:00"
+              },
+              {
+                "hint": "The LCD shows this page when it turns on again.",
+                "label": "Start page",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdstart",
+                "options": {
+                  "data": [
+                    ["status", "Name and status"],
+                    ["temps", "Temperatures"],
+                    ["fans", "Fan speeds"],
+                    ["cpu", "Processor and memory use"],
+                    ["gpu", "Graphics card use and memory"],
+                    ["pools", "Storage pools"],
+                    ["network", "Network address"],
+                    ["disks", "Disk temperatures by bay"],
+                    ["clock", "Date and time"],
+                    ["uptime", "Uptime and load"],
+                    ["system", "OpenMediaVault and plugin versions"]
+                  ]
+                },
+                "type": "select",
+                "value": "status"
+              },
+              {
+                "label": "Change the page automatically",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdcycle",
+                "options": {
+                  "data": [
+                    [0, "Off"],
+                    [5, "Every 5 seconds"],
+                    [10, "Every 10 seconds"],
+                    [30, "Every 30 seconds"]
+                  ]
+                },
+                "type": "select",
+                "value": 0
+              },
+              {
+                "hint": "Processor, case, hottest disk and coolest disk",
+                "label": "Show temperatures",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdtemps",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Show fan speeds",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdfans",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Show processor and memory use",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdcpu",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "NVIDIA or AMD. Not shown if the NAS has no graphics card.",
+                "label": "Show graphics card use and memory",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdgpu",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "hint": "One page for each storage pool, with its health and how full it is.",
+                "label": "Show storage pools",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdpools",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Show network address",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdnetwork",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Show disk temperatures by bay",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcddisks",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Show date and time",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdclock",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Show uptime and load",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcduptime",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Show OpenMediaVault and plugin versions",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [
+                        { "args": [{ "prop": "haslcd" }], "op": "truthy" },
+                        { "args": [{ "prop": "lcd" }], "op": "truthy" }
+                      ],
+                      "op": "and"
+                    },
+                    "type": "visible"
+                  }
+                ],
+                "name": "lcdsystem",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "label": "Turn the Status light red when a volume is this full (%)",
+                "name": "volumefull",
+                "type": "numberInput",
+                "validators": {
+                  "max": 100,
+                  "min": 50,
+                  "patternType": "integer",
+                  "required": true
+                },
+                "value": 95
+              }
+            ],
+            "get": { "call": "Qnap.getHardwareSettings", "params": {} },
+            "post": { "call": "Qnap.setFrontPanelSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "frontpanel",
+          "title": "Front panel"
+        },
+        {
+          "classicUrl": "/system/qnap/overview",
+          "component": "omv-system-qnap-overview-datatable-page",
+          "config": {
+            "actions": [],
+            "autoReload": 5000,
+            "columns": [
+              {
+                "cell": "text",
+                "name": "What",
+                "prop": "kind",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Sensor",
+                "prop": "label",
+                "sortable": false
+              },
+              {
+                "cell": "progressBar",
+                "cellConfig": {
+                  "text": { "template": [{ "out": { "path": ["text"] } }] },
+                  "warningThreshold": {
+                    "template": [{ "out": { "path": ["warn"] } }]
+                  }
+                },
+                "name": "Level",
+                "prop": "level",
+                "sortable": false
+              }
+            ],
+            "editing": false,
+            "hasFooter": false,
+            "hasHeader": false,
+            "hasSearchField": false,
+            "limit": 0,
+            "selection": "none",
+            "sorters": [],
+            "store": { "call": "Qnap.getOverview", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "overview",
+          "title": "Overview"
+        },
+        {
+          "classicUrl": "/system/qnap/power",
+          "component": "omv-system-qnap-power-form-page",
+          "config": {
+            "buttons": [
+              { "kind": "submit" },
+              {
+                "execute": {
+                  "to": { "item": null, "page": "home" },
+                  "type": "link"
+                },
+                "kind": "cancel"
+              }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "label": "When power comes back after a power cut",
+                "name": "powerrecovery",
+                "options": {
+                  "data": [
+                    ["unchanged", "Keep the current setting"],
+                    ["off", "Stay off"],
+                    ["on", "Turn on"],
+                    ["last", "Same as before the power cut"]
+                  ]
+                },
+                "type": "select",
+                "value": "unchanged"
+              },
+              {
+                "hint": "The NAS uses almost no power when it is off. But then you cannot wake the NAS over the network, and it cannot turn on by itself after a power cut.",
+                "label": "Lowest standby power (EuP)",
+                "name": "eupmode",
+                "options": {
+                  "data": [
+                    ["unchanged", "Keep the current setting"],
+                    ["off", "Off"],
+                    ["on", "On"]
+                  ]
+                },
+                "type": "select",
+                "value": "unchanged"
+              },
+              {
+                "hint": "Many QNAP models freeze when they restart under Linux. This setting fixes the problem from the next restart. Keep it selected if you are not sure.",
+                "label": "Fix restarts that hang (recommended)",
+                "name": "rebootefi",
+                "type": "checkbox",
+                "value": true
+              },
+              {
+                "label": "Restart fix is active now",
+                "name": "rebootefiactive",
+                "readonly": true,
+                "submitValue": false,
+                "type": "textInput"
+              }
+            ],
+            "get": { "call": "Qnap.getHardwareSettings", "params": {} },
+            "post": { "call": "Qnap.setPowerSettings", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "power",
+          "title": "Power"
+        },
+        {
+          "classicUrl": "/system/qnap/status",
+          "component": "omv-system-qnap-status-datatable-page",
+          "config": {
+            "actions": [],
+            "autoReload": 5000,
+            "columns": [
+              {
+                "cell": "text",
+                "name": "Fans",
+                "prop": "group",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Sensor",
+                "prop": "label",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Value",
+                "prop": "value",
+                "sortable": false
+              },
+              {
+                "cell": "text",
+                "name": "Note",
+                "prop": "note",
+                "sortable": false
+              }
+            ],
+            "editing": false,
+            "hasSearchField": false,
+            "limit": 0,
+            "selection": "none",
+            "sorters": [],
+            "store": { "call": "Qnap.getStatusGroups", "params": {} }
+          },
+          "from": {},
+          "kind": "table",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "status",
+          "title": "Status"
+        },
+        {
+          "classicUrl": "/system/qnap/system",
+          "component": "omv-system-qnap-system-tabs-page",
+          "config": {
+            "editing": false,
+            "tabs": [
+              {
+                "config": {
+                  "actions": [],
+                  "autoReload": false,
+                  "columns": [
+                    { "cell": "text", "name": "Property", "prop": "property" },
+                    { "cell": "text", "name": "Value", "prop": "value" }
+                  ],
+                  "hasFooter": false,
+                  "hasSearchField": false,
+                  "limit": 0,
+                  "selection": "none",
+                  "store": { "call": "Qnap.getDevice", "params": {} }
+                },
+                "kind": "table",
+                "label": "Device"
+              },
+              {
+                "config": {
+                  "actions": [],
+                  "autoReload": false,
+                  "columns": [
+                    { "cell": "text", "name": "Property", "prop": "property" },
+                    { "cell": "text", "name": "Value", "prop": "value" }
+                  ],
+                  "hasFooter": false,
+                  "hasSearchField": false,
+                  "limit": 0,
+                  "selection": "none",
+                  "store": { "call": "Qnap.getProcessorMemory", "params": {} }
+                },
+                "kind": "table",
+                "label": "Processor and memory"
+              },
+              {
+                "config": {
+                  "actions": [],
+                  "autoReload": false,
+                  "columns": [
+                    { "cell": "text", "name": "Device", "prop": "device" },
+                    { "cell": "text", "name": "Type", "prop": "type" },
+                    { "cell": "text", "name": "Link", "prop": "link" },
+                    {
+                      "cell": "text",
+                      "name": "Fastest link",
+                      "prop": "capable"
+                    }
+                  ],
+                  "hasFooter": false,
+                  "hasSearchField": false,
+                  "limit": 0,
+                  "selection": "none",
+                  "store": { "call": "Qnap.getExpansion", "params": {} }
+                },
+                "kind": "table",
+                "label": "Expansion"
+              }
+            ]
+          },
+          "from": {},
+          "kind": "tabs",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "system",
+          "title": "System"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.26"
+    },
+    {
+      "calls": {
         "ShareMgmt.enumerateSharedFolders": {
           "destructive": null,
           "from": {},

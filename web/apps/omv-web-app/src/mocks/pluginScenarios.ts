@@ -1,30 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
 // seven plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut) and
-// wallpaper (wbprefs), and of omv-extras' compose plugin, with the UPS plugin's graph pictures
+// wallpaper (wbprefs), of omv-extras' compose plugin and of the QNAP plugin, with the graph pictures
 // (graphPictures.ts), so their generated pages can be seen and walked on `pnpm dev:mock`, in the
 // app's tests and in the browser test. The answers remember what is written: a share added, a ban
 // rule deleted, a backup job changed, an image pulled or a compose file stopped reads back as
 // stored, and every write of the first three leaves the plugin's module pending, as OMV does.
-// Podman's backend is in podmanAnswers.ts, Kubernetes' in k8sAnswers.ts and Compose's in
-// composeAnswers.ts. Example names and documentation addresses only. Development and test code only
+// Podman's backend is in podmanAnswers.ts, Kubernetes' in k8sAnswers.ts, Compose's in
+// composeAnswers.ts and QNAP's in qnapAnswers.ts. Example names and documentation addresses only. Development and test code only
 // (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these eight plugins:
-// the seven at the pinned OMV_REF (.github/workflows/ci.yml) and openmediavault-compose 8.2.10 at
+// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these nine plugins:
+// the seven at the pinned OMV_REF (.github/workflows/ci.yml), openmediavault-compose 8.2.10 at
 // commit 2c45df80e102fd532e8e24a321274c7c7b58415b of github.com/OpenMediaVault-Plugin-Developers/
-// openmediavault-compose. It is never edited by hand. To write it again, from the repository root,
-// with a Python that has PyYAML and a clone of compose in $COMPOSE_SOURCE_DIR:
+// openmediavault-compose, and openmediavault-qnap 8.0.26 at commit
+// 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository. It is never edited by hand. To
+// write it again, from the repository root, with a Python that has PyYAML, a clone of compose in
+// $COMPOSE_SOURCE_DIR and one of the QNAP plugin in $QNAP_SOURCE_DIR:
 //
 //   ref=$(sed -n 's/^  OMV_REF: //p' .github/workflows/ci.yml)
-//   tree=$(mktemp -d) compose=$(mktemp -d)
+//   tree=$(mktemp -d) compose=$(mktemp -d) qnap=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
 //       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs | tar -x -C "$tree"
 //   git -C "$COMPOSE_SOURCE_DIR" archive 2c45df80e102fd532e8e24a321274c7c7b58415b \
 //       | tar -x -C "$compose"
+//   git -C "$QNAP_SOURCE_DIR" archive 85e4b0180ad2b7a877ea2efd733a856455c89c66 | tar -x -C "$qnap"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
-//       --tree "$compose" --state "$(mktemp -d)" \
+//       --tree "$compose" --tree "$qnap" --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
 //   (cd web && pnpm exec prettier --write apps/omv-web-app/src/mocks/plugins/pluginIndex.json)
 //
@@ -63,6 +66,13 @@ import {
   podmanExecAnswer,
   type PodmanMockState,
 } from "./podmanAnswers.ts";
+import {
+  newQnapMockState,
+  QNAP_DIRTY_METHODS,
+  QNAP_MODULES,
+  qnapAnswer,
+  type QnapMockState,
+} from "./qnapAnswers.ts";
 
 /** The index the mock serves at /ui/plugins/index.json. */
 // A JSON import widens the index's enums to string, so the type is asserted here;
@@ -84,6 +94,7 @@ export const PLUGIN_MODULES = {
   UsbBackup: { usbbackup: "USB backup." },
   ClamAV: { clamav: "Antivirus." },
   Nut: { nut: "UPS." },
+  Qnap: QNAP_MODULES,
 } as const satisfies Record<string, Record<string, string>>;
 
 /**
@@ -123,6 +134,7 @@ export interface PluginMockState {
   compose: ComposeMockState;
   k8s: K8sMockState;
   nut: { settings: Row; stats: string };
+  qnap: QnapMockState;
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
   dirty: Record<string, string>;
   /** The backup or scan task: its handle, its output in parts, and the polls so far. */
@@ -408,6 +420,7 @@ export function newPluginMockState(): PluginMockState {
     podman: newPodmanMockState(),
     compose: newComposeMockState(),
     k8s: newK8sMockState(),
+    qnap: newQnapMockState(),
     nut: {
       settings: {
         enable: true,
@@ -835,6 +848,13 @@ export function pluginAnswer(
       return method === "get" ? folderBrowserAnswer(params) : undefined;
     case "Nut":
       return nutAnswer(state, method, params) ?? unknownMethod();
+    case "Qnap": {
+      // A settings write leaves the plugin's module pending, as its engine module marks it.
+      const answer = qnapAnswer(state.qnap, method, params) ?? unknownMethod();
+      return QNAP_DIRTY_METHODS.has(method)
+        ? written(state, "Qnap", answer)
+        : answer;
+    }
     case "WbPrefs":
       // The wallpaper is set at once; nothing is left pending.
       return method === "setWallpaper" ? ok(null) : unknownMethod();
