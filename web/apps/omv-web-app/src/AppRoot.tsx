@@ -18,6 +18,8 @@ export function AppRoot({ app, children }: { app: App; children?: ReactNode }) {
         explainAbout: t("explain.about"),
         explainMore: t("explain.more"),
         explainPage: t("explain.page"),
+        helpHeading: t("help.heading"),
+        helpShow: t("help.show"),
       }}
     >
       <PreferenceProviders>

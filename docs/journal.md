@@ -2461,3 +2461,39 @@ row opened the file system.
 - **Guard.** The app's test setup checks, after every test, that no row with a `RowLink` holds an
   other link or link-styled text (a button drawn as a link, `data-slot="button"`, is allowed), and
   fails the test that rendered it (`src/test/rowLinkGuard.ts`, with its own tests).
+
+## 2026-12-23 — Help margin pilot (owner: too many (i))
+
+The owner: there are "too many (i)" icons. The design is in
+[design/help-margin.md](design/help-margin.md); this is its slice 1, the pilot. The owner decides on
+the sweep after seeing it. Every page outside the pilot keeps the (i); `Explain` stays.
+
+- **Pilot pages.** System > Date and time, a ZFS pool's page, and the Compose plugin's settings
+  (the long case: 47 fields, 21 of them with a hint). A page opts in with `Page help="auto"` and
+  passes its header as `header`; the plugin page opts in by its plugin and page (`HELP_PILOT`).
+- **Homes.** The help margin stands beside the content where the page's region is 900px or wider.
+  With the rail and the index that is a window of about 1280px or wider: at a 1024px window the
+  region is about 670px, so the notes stand inline there. The proposal's "holds at 1024px" did not
+  count the index; the 900px rule is kept as designed.
+- **One element per note.** The note's own element stays in its owner's place in both homes,
+  `hidden` while not shown there, so its id never changes and `aria-describedby` reads it in either
+  home. The margin draws the same words again with no ids. (The proposal said a portal; this keeps
+  the same id with less machinery.) A settings row is a Base UI field, so its note describes its
+  switch, select or text field without wiring by hand, and a field inside the row inherits it.
+- **The mark** is the `muted-strong` ground with the words in `foreground`. The proposal named
+  `muted`; in light it is lighter than the page by one step and hardly showed. Both are audited
+  pairs; no new colour. Hover marks after 300ms and never while a control the reader types or
+  chooses in has focus (a text field, a select); a switch or a button does not hold the mark.
+- **Keyboard.** The margin holds no controls. When it scrolls inside itself (a long plugin page) it
+  is one tab stop, so the keyboard can scroll it (WCAG 2.1.1; axe `scrollable-region-focusable`).
+- **Show help** is stored as one boolean in browser storage (`atrium-ui.help`, UI-13) and followed
+  across tabs. A create form or dialog that starts it pressed keeps its own, unstored state. The
+  palette offers "Show help on this page" or "Hide help on this page" while a page shows the button.
+- **Copy.** Date and time's notes and rules as in the proposal's section 6; "Gives the time to"
+  split into a note and a rule. On the pool page the scrub's cost stands beside "Scrub now" and the
+  technical details' line is in view, so the page has no notes, no margin and no button.
+  `zfsCheck.refused.rebuilding` now says "scrub", as the rest of the page does.
+- **Compose's two columns** give way to the margin: a form beside a margin keeps one column.
+- **Phone fix, in passing.** In a stacked table row (the ZFS and RAID lists at 390px) a label beside
+  a value that starts with a drawing (the disks' picture, the space bar, an icon) now aligns with
+  the value's top; it sat at the drawing's foot. Text values keep the baseline.

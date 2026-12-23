@@ -31,7 +31,40 @@ const writes = () =>
     .filter((c) => c.call === "System.setTimeSettings")
     .map((c) => c.params);
 
+/** The words a control's `aria-describedby` reads, in order. */
+function description(control: HTMLElement): string {
+  return (control.getAttribute("aria-describedby") ?? "")
+    .split(" ")
+    .map((id) => document.getElementById(id)?.textContent ?? "")
+    .join(" ");
+}
+
 describe("Date and time", () => {
+  it("has no (i): each control reads its note and its rule, the help margin shows the notes (pilot)", async () => {
+    await timePage();
+    expect(screen.queryByRole("button", { name: /^More about/u })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "About this page" }),
+    ).toBeNull();
+    // What the field accepts is in view under it; what it does is its note.
+    expect(
+      screen.getByText("Names or addresses, separated by commas."),
+    ).toBeVisible();
+    const clients = screen.getByRole("textbox", { name: "Gives the time to" });
+    expect(description(clients)).toContain(
+      "Computers that may ask this NAS for the time over NTP. Empty serves no one.",
+    );
+    expect(description(clients)).toContain(
+      "Addresses, networks such as 192.0.2.0/24, or names, separated by commas.",
+    );
+    expect(
+      description(screen.getByRole("switch", { name: "Use time servers" })),
+    ).toContain("The NAS sets its clock from these servers over NTP");
+    expect(
+      description(screen.getByRole("combobox", { name: "Time zone" })),
+    ).toContain("Logs and schedules use this zone.");
+  });
+
   it("says how the clock is set and draws it, and writes nothing on opening", async () => {
     await timePage();
     expect(screen.getByText("Set from 1 time server")).toBeVisible();

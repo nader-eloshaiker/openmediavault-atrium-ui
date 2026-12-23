@@ -3,12 +3,15 @@
 // (Cmd+K) opens it; `g` then a letter jumps to a page (navigation.ts JUMP_KEYS), ignored while typing.
 // It lists every page of the navigation the session's role sees, classic pages marked, and, for an
 // administrator with changes waiting, "Apply N pending changes", which opens the band's own apply
-// confirmation (pending/requests.ts). Nothing else for now: it only navigates and asks to apply.
+// confirmation (pending/requests.ts). On a page whose notes stand under their owners it also offers
+// "Show help on this page" or "Hide help on this page" (help margin pilot).
 import type { Role } from "@atrium-ui/react-api-omv/generated";
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   CommandPalette,
+  helpCommand,
   useCommandKeys,
+  useHelpPreference,
   type CommandItem,
 } from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
@@ -37,6 +40,7 @@ export function ShellPalette({
   const navigate = useNavigate();
   const groups = useNavGroups(role);
   const admin = role === "admin";
+  const help = useHelpPreference();
   const pluginIndex = usePluginIndex(admin);
   const pluginItems = pluginNav(pluginIndex.data, role);
   const info = useSystemInformation();
@@ -78,6 +82,17 @@ export function ShellPalette({
               .join(", "),
             onSelect: requestApply,
           },
+        ]
+      : []),
+    ...(help?.available
+      ? [
+          helpCommand({
+            shown: help.shown,
+            setShown: help.setShown,
+            group: t("palette.groupDo"),
+            showLabel: t("help.command.show"),
+            hideLabel: t("help.command.hide"),
+          }),
         ]
       : []),
     {

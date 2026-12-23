@@ -10,6 +10,10 @@
 // clock no longer set from time servers). Saving is one write, read-change-write: getTimeSettings just
 // before, then setTimeSettings with only the changed fields replaced. It goes to the pending band. A
 // normal user who types the address gets the "only administrators" page, and nothing is called (UI-4).
+//
+// A pilot page of the help margin (owner, 2026-12-23: "too many (i)"): its explanations are notes, in
+// the margin beside the form where there is room and behind "Show help" where there is not. What a
+// field accepts is a rule under it, always in view.
 import {
   getSystemGetTimeSettingsQueryKey,
   getSystemGetTimeSettingsQueryOptions,
@@ -21,6 +25,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FieldRule,
   FitHeight,
   FlowPicture,
   Icon,
@@ -135,27 +140,32 @@ function DateTime() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("system.time.title")}</PageTitle>}
-        about={t("system.time.about")}
-        aside={
-          stored === undefined ? null : (
-            <TimePicture
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.time.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.time.title")}</PageTitle>}
+          about={t("system.time.about")}
+          aside={
+            stored === undefined ? null : (
+              <TimePicture
+                stored={stored}
+                nasName={info.data?.hostname ?? t("system.time.picture.nas")}
+              />
+            )
+          }
+        >
+          {stored === undefined ? null : (
+            <TimeAnswer
               stored={stored}
-              nasName={info.data?.hostname ?? t("system.time.picture.nas")}
+              receivedAt={time.dataUpdatedAt}
+              pending={pending}
             />
-          )
-        }
-      >
-        {stored === undefined ? null : (
-          <TimeAnswer
-            stored={stored}
-            receivedAt={time.dataUpdatedAt}
-            pending={pending}
-          />
-        )}
-      </PageHeader>
+          )}
+        </PageHeader>
+      }
+    >
       <PageSection>{body}</PageSection>
     </Page>
   );
@@ -480,10 +490,7 @@ function TimeForm({
         </ServiceSettingRow>
         {values.ntpenable ? (
           <>
-            <ServiceSettingRow
-              label={t("system.time.servers")}
-              about={t("system.time.serversHint")}
-            >
+            <ServiceSettingRow label={t("system.time.servers")}>
               <Field invalid={problemText("servers") ? true : undefined}>
                 <FieldLabel className="sr-only">
                   {t("system.time.servers")}
@@ -501,6 +508,7 @@ function TimeForm({
                   onChange={(event) => edit({ servers: event.target.value })}
                   onBlur={() => setChecked(true)}
                 />
+                <FieldRule>{t("system.time.serversHint")}</FieldRule>
                 {problemText("servers") ? (
                   <FieldError>{problemText("servers")}</FieldError>
                 ) : null}
@@ -527,6 +535,7 @@ function TimeForm({
                   onChange={(event) => edit({ clients: event.target.value })}
                   onBlur={() => setChecked(true)}
                 />
+                <FieldRule>{t("system.time.clientsRule")}</FieldRule>
                 {problemText("clients") ? (
                   <FieldError>{problemText("clients")}</FieldError>
                 ) : null}
