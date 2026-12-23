@@ -61,7 +61,10 @@ export function CertificateCreateDialog({
       }}
     >
       {open ? (
-        <DialogContent className="w-[min(36rem,calc(100vw-2rem))]">
+        <DialogContent
+          className="w-[min(36rem,calc(100vw-2rem))]"
+          helpStartShown
+        >
           <CreateForm
             hostname={hostname}
             onRunning={setRunning}
@@ -223,6 +226,7 @@ function CreateForm({
       <TextField
         label={t("system.certificates.create.country")}
         hint={t("system.certificates.create.countryHint")}
+        hintKind="rule"
         value={draft.c}
         error={problemOf("c")}
         readOnly={running}
@@ -285,6 +289,7 @@ function CreateForm({
 function TextField({
   label,
   hint,
+  hintKind,
   value,
   error,
   readOnly,
@@ -298,6 +303,8 @@ function TextField({
 }: {
   label: string;
   hint?: string;
+  /** A rule (what the field accepts) stays in view; a note waits behind "Show help". */
+  hintKind?: "note" | "rule";
   value: string;
   error: string | undefined;
   readOnly: boolean;
@@ -325,7 +332,9 @@ function TextField({
         className={mono ? "font-mono" : undefined}
         onValueChange={(next: string) => onChange(next)}
       />
-      {hint === undefined ? null : <FieldHint>{hint}</FieldHint>}
+      {hint === undefined ? null : (
+        <FieldHint kind={hintKind}>{hint}</FieldHint>
+      )}
       {error === undefined ? null : <FieldError>{error}</FieldError>}
     </Field>
   );

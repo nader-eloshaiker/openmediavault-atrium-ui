@@ -30,12 +30,11 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Explain,
-  ExplainText,
   Field,
   FieldControl,
   FieldError,
   FieldLabel,
+  FieldRule,
   FitHeight,
   Icon,
   Identifier,
@@ -921,19 +920,14 @@ function JobLoaded({
               <h2 className="text-section text-foreground">
                 <span id={onlyThereId}>{t("addJob.q.onlyThere")}</span>
               </h2>
-              <Explain nameId={onlyThereId}>
-                <Trans
-                  i18nKey="addJob.replace"
-                  components={{ src: draftSrc, dest: draftDest }}
-                />
-              </Explain>
             </SectionHead>
-            <ExplainText>
+            {/* What a copy does to a newer file there: in view, as it holds on every run. */}
+            <p className="max-w-prose text-sm text-muted-foreground">
               <Trans
                 i18nKey="addJob.replace"
                 components={{ src: draftSrc, dest: draftDest }}
               />
-            </ExplainText>
+            </p>
             <FitHeight contentClassName="flex flex-col gap-pair">
               <JobOnlyThereQuestion
                 deletes={values.deletes}
@@ -1002,15 +996,7 @@ function JobLoaded({
                   onCheckedChange={(sendemail) => edit({ sendemail })}
                 />
               </ServiceSettingRow>
-              <ServiceSettingRow
-                label={t("addJob.note")}
-                about={t("addJob.noteHint", {
-                  auto: words.auto(
-                    sides === null ? "" : words.sideText(sides.from, folders),
-                    sides === null ? "" : words.sideText(sides.to, folders),
-                  ),
-                })}
-              >
+              <ServiceSettingRow label={t("addJob.note")}>
                 <Field
                   id={PLACE_ID.note}
                   invalid={
@@ -1029,16 +1015,23 @@ function JobLoaded({
                     value={values.comment}
                     onValueChange={(comment) => edit({ comment })}
                   />
+                  <FieldRule>
+                    {t("addJob.noteHint", {
+                      auto: words.auto(
+                        sides === null
+                          ? ""
+                          : words.sideText(sides.from, folders),
+                        sides === null ? "" : words.sideText(sides.to, folders),
+                      ),
+                    })}
+                  </FieldRule>
                   {refusals.some((r) => r.kind === "note") ? (
                     <FieldError>{t("addJob.err.note")}</FieldError>
                   ) : null}
                 </Field>
               </ServiceSettingRow>
               {otherOptionsSet(job) ? (
-                <ServiceSettingRow
-                  label={t("job.fact.other")}
-                  about={t("job.other")}
-                >
+                <ServiceSettingRow label={t("job.fact.other")}>
                   {(job.extraoptions ?? "").trim() === "" ? (
                     <span className="text-muted-foreground">
                       {t("job.otherSet")}
@@ -1046,6 +1039,9 @@ function JobLoaded({
                   ) : (
                     <Identifier>{inertBidi(job.extraoptions ?? "")}</Identifier>
                   )}
+                  <span className="text-sm text-muted-foreground">
+                    {t("job.other")}
+                  </span>
                 </ServiceSettingRow>
               ) : null}
             </div>
@@ -1134,6 +1130,7 @@ function JobLoaded({
                 id={passwordId}
                 label={t("job.save.password")}
                 hint={passwordStored ? t("job.save.passwordHint") : undefined}
+                hintKind="must-see"
                 revealLabel={t("password.show")}
                 error={
                   passwordRefused ? t("job.save.passwordMissing") : undefined

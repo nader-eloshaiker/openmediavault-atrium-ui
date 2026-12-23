@@ -17,16 +17,16 @@ import {
   ActionBar,
   ConsequenceList,
   ErrorSummary,
-  Explain,
-  ExplainText,
   Field,
   FieldControl,
   FieldError,
-  FieldHint,
   FieldLabel,
+  FieldRule,
   FormLayout,
   FormReviewSheet,
   FormSection,
+  HelpNote,
+  HelpOwner,
   MoreOptions,
   ScheduleField,
   Switch,
@@ -301,7 +301,7 @@ export function AddJobDecisions({
       <>
         {picture}
         {wide ? errorSummary : null}
-        <div className="flex items-center gap-1">
+        <HelpOwner className="flex flex-col gap-pair">
           <h2
             id={railHeadingId}
             tabIndex={-1}
@@ -309,14 +309,12 @@ export function AddJobDecisions({
           >
             {t("addJob.rail")}
           </h2>
-          <Explain label={t("addJob.waysAbout")}>
-            <p>{t("addJob.summary.nextTry")}</p>
-            <p>{t("addJob.summary.nextOn")}</p>
-          </Explain>
-        </div>
-        <ExplainText>
-          {t("addJob.summary.nextTry")} {t("addJob.summary.nextOn")}
-        </ExplainText>
+          <HelpNote kind="section" heading={t("addJob.rail")}>
+            {t("addJob.summary.nextTry")}
+            {"\n"}
+            {t("addJob.summary.nextOn")}
+          </HelpNote>
+        </HelpOwner>
         {list}
         {wide ? actionBar("rail") : null}
       </>
@@ -393,15 +391,11 @@ export function AddJobDecisions({
         </FormSection>
         <FormSection
           question={<span id={onlyThereId}>{t("addJob.q.onlyThere")}</span>}
-          help={
-            <Explain nameId={onlyThereId}>
-              <ReplaceLine src={src} dest={dest} />
-            </Explain>
-          }
         >
-          <ExplainText>
+          {/* What a copy does to a newer file there: in view, as it holds on every run. */}
+          <p className="max-w-prose text-sm text-muted-foreground">
             <ReplaceLine src={src} dest={dest} />
-          </ExplainText>
+          </p>
           <JobOnlyThereQuestion
             deletes={shown.deletes}
             src={src}
@@ -411,10 +405,7 @@ export function AddJobDecisions({
             onChange={(deletes) => set({ deletes })}
           />
         </FormSection>
-        <FormSection
-          question={<span id={whenId}>{t("addJob.q.when")}</span>}
-          help={<Explain nameId={whenId}>{schedule.clock}</Explain>}
-        >
+        <FormSection question={<span id={whenId}>{t("addJob.q.when")}</span>}>
           <ScheduleField
             labels={{
               ...schedule.labels,
@@ -425,7 +416,7 @@ export function AddJobDecisions({
             monthNames={schedule.monthNames}
             value={shown.schedule}
             onValueChange={(value) => set({ schedule: value })}
-            clock={<span className="sr-only">{schedule.clock}</span>}
+            clock={schedule.clock}
             disabled={run !== null}
           />
           <MoreOptions
@@ -473,7 +464,7 @@ export function AddJobDecisions({
                 value={shown.comment}
                 onValueChange={(comment) => set({ comment })}
               />
-              <FieldHint>{t("addJob.noteHint", { auto: autoName })}</FieldHint>
+              <FieldRule>{t("addJob.noteHint", { auto: autoName })}</FieldRule>
               {noteRefused ? (
                 <FieldError>{t("addJob.err.note")}</FieldError>
               ) : null}

@@ -55,16 +55,18 @@ async function chooseFolder(user: User, which: "from" | "to", name: string) {
 const saveTry = () => screen.getByRole("button", { name: /^Save and try it/u });
 
 describe("adding a job (redesign-services 9)", () => {
-  it("keeps what a job is behind the title's (i), not in view (journal 2026-12-10)", async () => {
+  it("shows what a job is as the form's note, in view as a create form starts (style guide 5.3)", async () => {
     await addPage("jobsTrial");
-    expect(
-      screen.getByRole("button", { name: "About this page" }),
-    ).toBeVisible();
-    // Heard in reading order, not shown as a line under the title.
+    expect(screen.getByRole("button", { name: "Show help" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     const line =
       "A job keeps a second copy of a shared folder on another disk of this NAS or on another computer.";
-    expect(document.body).toHaveTextContent(line);
-    expect(screen.queryByText(line, { selector: "p" })).toBeNull();
+    expect(screen.getByText(line)).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "About this page" }),
+    ).toBeNull();
   });
 
   it("refuses a folder on both sides and a missing destination before anything is saved", async () => {

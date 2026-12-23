@@ -18,7 +18,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Explain,
   JobFailure,
   RunSteps,
   SecretField,
@@ -247,6 +246,7 @@ export function AddJobRun({
               <SecretField
                 label={t("addJob.password")}
                 hint={t("addJob.passwordAgain")}
+                hintKind="must-see"
                 revealLabel={t("password.show")}
                 onChange={(event) => setStepPassword(event.target.value)}
               />
@@ -414,7 +414,7 @@ export function AddJobRun({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex items-center gap-1">
+      <div className="flex flex-col gap-pair">
         <h2
           id={headingId}
           ref={headingRef}
@@ -423,10 +423,11 @@ export function AddJobRun({
         >
           {heading}
         </h2>
+        {/* While it runs, the reader must know they may leave. */}
         {ended ? null : (
-          <Explain label={t("addJob.run.about")}>
+          <p className="text-sm text-muted-foreground">
             {t("addJob.run.leave")}
-          </Explain>
+          </p>
         )}
       </div>
       <RunSteps
@@ -668,6 +669,7 @@ function PasswordAgain({ onChange }: { onChange: (password: string) => void }) {
     <SecretField
       label={t("addJob.password")}
       hint={t("addJob.passwordAgain")}
+      hintKind="must-see"
       revealLabel={t("password.show")}
       onChange={(event) => onChange(event.target.value)}
     />

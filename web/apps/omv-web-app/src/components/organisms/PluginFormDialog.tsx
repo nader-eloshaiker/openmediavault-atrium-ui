@@ -91,6 +91,7 @@ export function PluginFormDialog({
       {open === null ? null : (
         <DialogContent
           className="w-[min(36rem,calc(100vw-2rem))]"
+          helpStartShown={open.row === null}
           initialFocus={() =>
             formRef.current?.querySelector<HTMLElement>(FIRST_EDITABLE) ?? true
           }

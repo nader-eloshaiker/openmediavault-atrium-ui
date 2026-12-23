@@ -131,7 +131,9 @@ export function IfaceAdvancedFields({
               className="font-mono"
               {...ro}
             />
-            <FieldHint>{t("network.term.altmacaddress")}</FieldHint>
+            <FieldHint kind="must-see">
+              {t("network.term.altmacaddress")}
+            </FieldHint>
             {errors.altmacaddress ? (
               <FieldError>{errors.altmacaddress}</FieldError>
             ) : null}
@@ -178,7 +180,6 @@ export function IfaceAdvancedFields({
             maxLength={255}
             {...ro}
           />
-          <FieldHint>{t("ifaceForm.noteHint")}</FieldHint>
         </Field>
       </DisclosurePanel>
     </Disclosure>

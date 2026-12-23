@@ -1012,7 +1012,6 @@
       "keyAbout": "A key on the user's computer proves who they are. There is no password to guess.",
       "keyHint": "Add public keys in <users>Users</users>.",
       "password": "With a password",
-      "passwordAbout": "Users type their password for this NAS.",
       "keysOnly": "Only users with a public key can sign in. Add your key before you apply."
     },
     "settings": {
@@ -1364,7 +1363,6 @@
         "unknown": "Unknown state: <code></code>.",
         "pending": "Computers see your changes after you apply them."
       },
-      "addressHelp": "If a computer cannot find the NAS",
       "jump": {
         "who": "Who can open it",
         "smb": "SMB",
@@ -3116,7 +3114,6 @@
         "enable": "Run on schedule",
         "enableHint": "Untick to keep the test but not run it.",
         "note": "Note",
-        "noteHint": "For your own reference.",
         "noteTooLong": "Use at most 200 characters.",
         "oddValue": "{{value}} was set elsewhere. Choose from the list.",
         "longHourly": "A long test takes hours. Choose one hour.",
@@ -7410,7 +7407,6 @@
     "problems_one": "There is {{count}} thing to fix.",
     "problems_other": "There are {{count}} things to fix.",
     "rail": "What the job does",
-    "waysAbout": "About the two ways to save",
     "reviewSheet": "Review",
     "skipToSummary": "Skip to what the job does",
     "more": "More options: email and note",
@@ -7430,7 +7426,6 @@
       "trial": "The trial of {{job}}",
       "on": "{{job}} is on",
       "left": "{{job}} does trial runs only",
-      "about": "About this run",
       "leave": "You can leave this page. The work carries on."
     }
   },
@@ -8003,7 +7998,6 @@
       "before": "Before rule {{n}}"
     },
     "note": "Note",
-    "noteHint": "Optional. Shown in the list.",
     "cancel": "Cancel",
     "add": "Add to the list",
     "save": "Change the rule",
@@ -8282,7 +8276,6 @@
     "metric4": "IPv4 route metric",
     "metric6": "IPv6 route metric",
     "note": "Note",
-    "noteHint": "A note for yourself. The NAS does not use it.",
     "cancel": "Cancel",
     "saving": "Saving…",
     "refusedFamily": "This page uses <family></family> on <iface></iface>. Turning it off cuts this page off.",
@@ -8377,7 +8370,6 @@
     "hidden": "Hidden network",
     "hiddenRow": "Hidden network",
     "security": "Security",
-    "securityHint": "Choose what the access point uses.",
     "wpa2": "WPA2-Personal",
     "wpa3": "WPA3-Personal",
     "password": "Wi-Fi password",

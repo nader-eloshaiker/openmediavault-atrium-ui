@@ -33,6 +33,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
+  FieldRule,
   Page,
   PageHeader,
   PageSection,
@@ -592,10 +593,7 @@ function CronForm({
               </p>
             )}
           </ServiceSettingRow>
-          <ServiceSettingRow
-            label={t("system.cron.form.command")}
-            about={t("system.cron.form.commandAbout")}
-          >
+          <ServiceSettingRow label={t("system.cron.form.command")}>
             <Field
               invalid={errorOf("command") ? true : undefined}
               className="w-full max-w-[60ch]"
@@ -616,6 +614,7 @@ function CronForm({
                 onChange={(event) => edit({ command: event.target.value })}
                 onBlur={() => setChecked(true)}
               />
+              <FieldRule>{t("system.cron.form.commandAbout")}</FieldRule>
               {errorOf("command") ? (
                 <FieldError>{errorOf("command")}</FieldError>
               ) : null}
@@ -633,10 +632,7 @@ function CronForm({
               onCheckedChange={(sendemail) => edit({ sendemail })}
             />
           </ServiceSettingRow>
-          <ServiceSettingRow
-            label={t("system.cron.form.tags")}
-            about={t("system.cron.form.tagsAbout")}
-          >
+          <ServiceSettingRow label={t("system.cron.form.tags")}>
             <Field invalid={errorOf("comment") ? true : undefined}>
               <FieldLabel className="sr-only">
                 {t("system.cron.form.tags")}
@@ -652,6 +648,7 @@ function CronForm({
                 onChange={(event) => edit({ comment: event.target.value })}
                 onBlur={() => setChecked(true)}
               />
+              <FieldRule>{t("system.cron.form.tagsAbout")}</FieldRule>
               {errorOf("comment") ? (
                 <FieldError>{errorOf("comment")}</FieldError>
               ) : null}

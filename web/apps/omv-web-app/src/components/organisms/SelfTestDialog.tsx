@@ -25,7 +25,6 @@ import {
   Field,
   FieldControl,
   FieldError,
-  FieldHint,
   FieldLabel,
   InlineAlert,
   ScheduleField,
@@ -102,7 +101,10 @@ export function SelfTestDialog({
       }}
     >
       {target === null ? null : (
-        <DialogContent className="w-[min(36rem,calc(100vw-2rem))]">
+        <DialogContent
+          className="w-[min(36rem,calc(100vw-2rem))]"
+          helpStartShown={target.mode !== "edit"}
+        >
           <DialogForm
             key={target.mode === "edit" ? target.entry.uuid : "add"}
             target={target}
@@ -318,7 +320,6 @@ function DialogForm({
           value={draft.comment}
           onValueChange={(comment) => edit({ comment })}
         />
-        <FieldHint>{t("smart.tests.dialog.noteHint")}</FieldHint>
         {problems.noteTooLong ? (
           <FieldError>{t("smart.tests.dialog.noteTooLong")}</FieldError>
         ) : null}

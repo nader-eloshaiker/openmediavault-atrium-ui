@@ -11,8 +11,8 @@ import {
   Field,
   FieldControl,
   FieldError,
-  FieldHint,
   FieldLabel,
+  FieldRule,
   RadioGroupField,
   RadioOption,
   SecretField,
@@ -87,7 +87,7 @@ export function WifiFields({
           dir="auto"
           {...ro}
         />
-        <FieldHint>{t("wifi.nameHint")}</FieldHint>
+        <FieldRule>{t("wifi.nameHint")}</FieldRule>
         {errors.wpassid ? <FieldError>{errors.wpassid}</FieldError> : null}
       </Field>
 
@@ -100,7 +100,6 @@ export function WifiFields({
 
       <RadioGroupField
         legend={t("wifi.security")}
-        hint={t("wifi.securityHint")}
         value={draft.keymanagement}
         disabled={disabled}
         focusableWhenDisabled
@@ -122,6 +121,7 @@ export function WifiFields({
           key={secretKey}
           label={passwordStored ? t("wifi.passwordAgain") : t("wifi.password")}
           hint={passwordStored ? t("wifi.passwordAgainHint") : undefined}
+          hintKind="must-see"
           error={errors.wpapsk}
           revealLabel={t("wifi.show")}
           required

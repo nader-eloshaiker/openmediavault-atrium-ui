@@ -12,7 +12,8 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
-  HelpPopover,
+  HelpNote,
+  HelpOwner,
   Identifier,
   ReachPicture,
   StatusIcon,
@@ -179,7 +180,7 @@ function Addresses({ hostname, folder }: { hostname: string; folder: string }) {
     },
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+    <HelpOwner className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
       <ul className="contents">
         {rows.map((row) => (
           <li key={row.id} className="flex min-w-0 items-center gap-2">
@@ -197,10 +198,11 @@ function Addresses({ hostname, folder }: { hostname: string; folder: string }) {
           </li>
         ))}
       </ul>
-      <HelpPopover label={t("sharedFolder.page.addressHelp")}>
+      {/* What to do when a computer cannot find the NAS by its name: the addresses' note. */}
+      <HelpNote heading={t("sharedFolder.fact.address")} className="basis-full">
         {t("sharedFolder.fact.addressHint", { host: inertBidi(hostname) })}
-      </HelpPopover>
-    </div>
+      </HelpNote>
+    </HelpOwner>
   );
 }
 

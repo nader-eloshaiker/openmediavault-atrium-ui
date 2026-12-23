@@ -2,6 +2,7 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { FitHeight } from "../fit-height/fit-height";
+import { HelpGroup, HelpNote, HelpOwner } from "../help-margin/help-margin";
 
 interface FormSectionProps extends Omit<
   React.ComponentProps<"section">,
@@ -9,8 +10,12 @@ interface FormSectionProps extends Omit<
 > {
   /** The person's question, as the section's heading: "Which disk?", "Who can open it?". */
   question: React.ReactNode;
-  /** Beside the question on its line: a question-named help disclosure or its (?) button. */
-  help?: React.ReactNode;
+  /**
+   * The question's note (style guide 5.3): why it is asked, what is specific to openmediavault.
+   * Under the question while "Show help" is pressed (a create form starts with it pressed), and in
+   * the help margin where the page has one. Plain words, no link.
+   */
+  note?: React.ReactNode;
   /** 2 under the form's title (the default); 3 for a question inside another one. */
   headingLevel?: 2 | 3;
 }
@@ -22,7 +27,7 @@ interface FormSectionProps extends Omit<
  */
 function FormSection({
   question,
-  help,
+  note,
   headingLevel = 2,
   className,
   children,
@@ -40,19 +45,25 @@ function FormSection({
       )}
       {...props}
     >
-      <div className="mb-4 flex flex-wrap items-center gap-3 compact:mb-3">
-        <Heading
-          id={id}
-          className="text-section [overflow-wrap:anywhere] text-foreground"
-        >
-          {question}
-        </Heading>
-        {help}
-      </div>
-      {/* What an answer shows or swaps under it: the height glides and what appears fades in. */}
-      <FitHeight contentClassName="flex flex-col gap-4 compact:gap-3">
-        {children}
-      </FitHeight>
+      <HelpGroup name={question}>
+        <HelpOwner className="mb-4 flex min-w-0 flex-col gap-pair compact:mb-3">
+          <Heading
+            id={id}
+            className="text-section [overflow-wrap:anywhere] text-foreground"
+          >
+            {question}
+          </Heading>
+          {note === undefined || note === null ? null : (
+            <HelpNote kind="section" heading={question} className="max-w-prose">
+              {note}
+            </HelpNote>
+          )}
+        </HelpOwner>
+        {/* What an answer shows or swaps under it: the height glides and what appears fades in. */}
+        <FitHeight contentClassName="flex flex-col gap-4 compact:gap-3">
+          {children}
+        </FitHeight>
+      </HelpGroup>
     </section>
   );
 }

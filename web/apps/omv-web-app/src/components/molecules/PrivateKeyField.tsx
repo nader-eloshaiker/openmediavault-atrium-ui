@@ -37,6 +37,7 @@ export function PrivateKeyField({
         <SecretField
           label={label}
           hint={hint}
+          hintKind="rule"
           error={error}
           revealLabel={revealLabel}
           disabled={disabled}

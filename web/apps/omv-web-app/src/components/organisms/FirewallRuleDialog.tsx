@@ -17,7 +17,6 @@ import {
   DialogTitle,
   Field,
   FieldControl,
-  FieldHint,
   FieldLabel,
   InlineAlert,
   IsolatedIdentifier,
@@ -434,6 +433,7 @@ export function FirewallRuleDialog({
         initialFocus={mode.kind === "change" ? cancelRef : undefined}
         finalFocus={finalFocus}
         className="sm:max-w-2xl"
+        helpStartShown={mode.kind !== "change"}
       >
         <form
           noValidate
@@ -613,7 +613,6 @@ export function FirewallRuleDialog({
                 readOnly={saving}
                 onChange={(event) => edit({ comment: event.target.value })}
               />
-              <FieldHint>{t("fwRule.noteHint")}</FieldHint>
             </Field>
           </div>
           {classicRows.length === 0 ? null : (

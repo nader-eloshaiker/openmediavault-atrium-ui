@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  Disclosure,
-  DisclosurePanel,
-  DisclosureTrigger,
-} from "../disclosure/disclosure";
 import { Field, FieldControl, FieldHint, FieldLabel } from "../field/field";
 import { FormSection } from "./form-section";
 
@@ -30,19 +25,7 @@ export const Questions: Story = {
       </FormSection>
       <FormSection
         question="Who can open it?"
-        help={
-          <Disclosure>
-            <DisclosureTrigger variant="inline">
-              Which should I choose?
-            </DisclosureTrigger>
-            <DisclosurePanel>
-              <p className="text-sm text-muted-foreground">
-                Everyone here suits a household of up to ten people. Choose the
-                people for anything private.
-              </p>
-            </DisclosurePanel>
-          </Disclosure>
-        }
+        note="Everyone here suits a household of up to ten people. Choose the people for anything private."
       >
         <p className="text-muted-foreground">
           Everyone here can read and change files.

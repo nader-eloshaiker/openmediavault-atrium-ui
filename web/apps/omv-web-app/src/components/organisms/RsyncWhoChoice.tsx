@@ -12,8 +12,6 @@
 import {
   ChoiceCard,
   ChoiceCards,
-  Explain,
-  ExplainText,
   Field,
   FieldControl,
   FieldError,
@@ -62,6 +60,7 @@ export function RsyncWhoChoice({
   const headId = `${id}-head`;
   const storedId = `${id}-stored`;
   const errorId = `${id}-error`;
+  const whyId = `${id}-why`;
   const chosen: Card | null =
     value.choice === "any" || (value.choice === "anyWithPassword" && !ask)
       ? null
@@ -69,16 +68,18 @@ export function RsyncWhoChoice({
   const typed = chosen === "one" || chosen === "network";
   const showStored = chosen === null && stored !== undefined;
   const describedBy =
-    [showStored ? storedId : null, error ? errorId : null]
+    [whyId, showStored ? storedId : null, error ? errorId : null]
       .filter((x) => x !== null)
       .join(" ") || undefined;
 
   return (
     <FitHeight contentClassName="flex flex-col gap-2">
-      <p className="inline-flex items-center gap-1 font-semibold text-foreground">
-        <span id={headId}>{t("module.who")}</span>
-        <Explain nameId={headId}>{t("module.whoAbout")}</Explain>
-        <ExplainText>{t("module.whoAbout")}</ExplainText>
+      <p id={headId} className="font-semibold text-foreground">
+        {t("module.who")}
+      </p>
+      {/* A surprise the reader must see before choosing: the folder's own access does not hold. */}
+      <p id={whyId} className="max-w-prose text-sm text-muted-foreground">
+        {t("module.whoAbout")}
       </p>
       {showStored ? (
         <p id={storedId} className="max-w-prose text-sm text-muted-foreground">

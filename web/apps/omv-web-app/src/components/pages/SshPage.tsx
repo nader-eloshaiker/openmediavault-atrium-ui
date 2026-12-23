@@ -417,7 +417,6 @@ function SshView({
           <SshWayCard
             glyph={<RectangleEllipsis className="size-5" />}
             title={t("ssh.how.password")}
-            about={t("ssh.how.passwordAbout")}
             checked={values.passwordauthentication}
             onCheckedChange={(passwordauthentication) =>
               edit({ passwordauthentication })

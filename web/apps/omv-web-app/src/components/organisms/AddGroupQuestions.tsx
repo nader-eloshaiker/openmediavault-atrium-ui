@@ -85,7 +85,7 @@ export function AddGroupQuestions({
             onChange={(event) => onChange({ name: event.target.value })}
           />
           {nameError === null ? (
-            <FieldHint>{t("addGroup.name.hint")}</FieldHint>
+            <FieldHint kind="must-see">{t("addGroup.name.hint")}</FieldHint>
           ) : (
             <FieldError key={attempt} match>
               {nameError}

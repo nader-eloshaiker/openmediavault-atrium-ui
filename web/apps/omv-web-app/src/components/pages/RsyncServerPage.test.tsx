@@ -379,11 +379,11 @@ describe("offering a folder (services 10, recomposed)", () => {
     expect(
       within(dialog).queryByRole("radio", { name: /^Any computer$/u }),
     ).toBeNull();
-    // Why the folder's access settings do not apply waits behind the (i).
+    // Why the folder's access settings do not apply is in view, before the choice.
     expect(
-      within(dialog).getByRole("button", {
-        name: "More about Who can connect",
-      }),
+      within(dialog).getByText(
+        "The shared folder's access settings do not apply to rsync. Only the sign-in and this choice decide.",
+      ),
     ).toBeVisible();
     const name = within(dialog).getByRole("textbox", { name: "Offered as" });
     expect(name).toHaveValue("Backup");

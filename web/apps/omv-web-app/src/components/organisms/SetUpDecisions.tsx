@@ -457,6 +457,7 @@ export function SetUpDecisions({
                     alert: format.celsius(limit + ALERT_MARGIN),
                   })
             }
+            hintKind="must-see"
             error={tempError ? t("smart.setup.tempRange") : undefined}
           />
         ) : null}

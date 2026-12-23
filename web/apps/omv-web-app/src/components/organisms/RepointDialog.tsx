@@ -305,6 +305,7 @@ export function RepointDialog({
         <CheckboxField
           label={t("addShare.path.whole")}
           hint={t("addShare.path.wholeHint")}
+          hintKind="must-see"
           checked={whole}
           disabled={saving}
           onCheckedChange={setWhole}

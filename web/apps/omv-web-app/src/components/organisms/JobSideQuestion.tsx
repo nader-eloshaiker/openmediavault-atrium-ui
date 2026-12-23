@@ -22,8 +22,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Explain,
-  ExplainText,
   Field,
   FieldControl,
   FieldError,
@@ -347,7 +345,7 @@ function RemoteFields({
         value={value[field]}
         onValueChange={(next) => set({ [field]: next.trim() })}
       />
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind="rule">{hint}</FieldHint> : null}
       {err(field) ? <FieldError>{err(field)}</FieldError> : null}
     </Field>
   );
@@ -451,17 +449,13 @@ function RemoteFields({
             "/srv/copies",
           )}
           <div className="flex flex-col gap-2">
-            <span className="inline-flex items-center gap-1">
-              <span id={keyLabelId} className="font-medium text-foreground">
-                {t("addJob.key")}
-              </span>
-              <Explain nameId={keyLabelId}>
-                <KeyHelp remote={value} />
-              </Explain>
+            <span id={keyLabelId} className="font-medium text-foreground">
+              {t("addJob.key")}
             </span>
-            <ExplainText>
-              <KeyHelp remote={value} link={false} />
-            </ExplainText>
+            {/* What the reader must do before the first run, with the way to the key: in view. */}
+            <p className="max-w-prose text-sm text-muted-foreground">
+              <KeyHelp remote={value} />
+            </p>
             {reads.keys === undefined ? (
               <p
                 role="status"
@@ -535,6 +529,7 @@ function RemoteFields({
               id={`${id}-password`}
               label={t("addJob.password")}
               hint={password.stored ? t("addJob.passwordAgain") : undefined}
+              hintKind="must-see"
               revealLabel={t("password.show")}
               disabled={busy}
               onChange={(event) => password.onChange(event.target.value)}
@@ -547,14 +542,7 @@ function RemoteFields({
 }
 
 /** 5.3's line under the key, behind the (i): add the public key there, and the host key's first time. */
-function KeyHelp({
-  remote,
-  link = true,
-}: {
-  remote: RemoteChoice;
-  /** The link to Certificates, left out where the words are for assistive technology only. */
-  link?: boolean;
-}) {
+function KeyHelp({ remote }: { remote: RemoteChoice }) {
   const { t } = useTranslation();
   return (
     <>
@@ -566,15 +554,10 @@ function KeyHelp({
             host: <IdentifierText value={inertBidi(remote.host || "…")} />,
           }}
         />
-      </span>
-      {link ? (
-        <>
-          {" "}
-          <NewTabPageLink to="/system/certificate">
-            {t("addJob.keyLink")}
-          </NewTabPageLink>
-        </>
-      ) : null}
+      </span>{" "}
+      <NewTabPageLink to="/system/certificate">
+        {t("addJob.keyLink")}
+      </NewTabPageLink>
     </>
   );
 }

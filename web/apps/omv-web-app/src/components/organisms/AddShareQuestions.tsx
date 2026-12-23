@@ -18,6 +18,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  FieldRule,
   FormSection,
   Icon,
   MoreOptions,
@@ -351,7 +352,7 @@ export function AddShareQuestions({
             }}
           />
           {nameError === null ? (
-            <FieldHint>{t("addShare.name.hint")}</FieldHint>
+            <FieldHint kind="must-see">{t("addShare.name.hint")}</FieldHint>
           ) : (
             <FieldError key={attempt} match>
               {nameError}
@@ -426,7 +427,7 @@ export function AddShareQuestions({
               }}
             />
             {pathError === null || form.whole ? (
-              <FieldHint>{t("addShare.path.addHint")}</FieldHint>
+              <FieldRule>{t("addShare.path.addHint")}</FieldRule>
             ) : (
               <FieldError key={attempt} match>
                 {pathError}
@@ -436,6 +437,7 @@ export function AddShareQuestions({
           <CheckboxField
             label={t("addShare.path.whole")}
             hint={t("addShare.path.wholeHint")}
+            hintKind="must-see"
             checked={form.whole}
             onCheckedChange={(whole: boolean) => {
               onChange({ whole });
