@@ -79,11 +79,15 @@ function DiskRow({
           row
         />
       </TableCell>
-      <TableCell label={t("disks.col.model")} className="@min-[40rem]:min-w-48">
+      <TableCell label={t("disks.col.model")} className="unstacked:min-w-44">
         {model === "" ? (
           <span className="text-muted-foreground">{t("disks.noModel")}</span>
         ) : (
-          <span dir="auto" className="break-words">
+          <span
+            dir="auto"
+            title={model}
+            className="line-clamp-2 break-words unstacked:max-w-64"
+          >
             {model}
           </span>
         )}
@@ -100,15 +104,12 @@ function DiskRow({
       >
         {size === null ? "" : formatBytes(size)}
       </TableCell>
-      <TableCell label={t("disks.col.use")} className="@min-[40rem]:min-w-56">
+      <TableCell label={t("disks.col.use")} className="unstacked:min-w-56">
         <RowControl className="w-fit max-w-full">
-          <DisksUseLines uses={use?.uses} loading={usesLoading} />
+          <DisksUseLines uses={use?.uses} loading={usesLoading} shown={2} />
         </RowControl>
       </TableCell>
-      <TableCell
-        label={t("disks.col.health")}
-        className="@min-[40rem]:min-w-40"
-      >
+      <TableCell label={t("disks.col.health")} className="unstacked:min-w-36">
         <span className="flex flex-col items-start gap-1">
           <DiskHealthStatus
             checked={check.result !== undefined}

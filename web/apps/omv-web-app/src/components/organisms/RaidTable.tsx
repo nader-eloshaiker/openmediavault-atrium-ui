@@ -60,7 +60,7 @@ import { RaidStateView } from "../molecules/RaidStateView.tsx";
 const COLUMNS = 6;
 
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
-const STACKED_ONLY = "@min-[40rem]:hidden";
+const STACKED_ONLY = "unstacked:hidden";
 
 /** Stacked, the meter's figures go under its bar: beside it they need more than a phone has. */
 const SPACE_CELL =
@@ -161,7 +161,7 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
 
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {level === null ? null : (
             <span
@@ -203,17 +203,17 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
       </TableCell>
       <TableCell
         narrow="aside"
-        className="@min-[40rem]:min-w-52 @min-[40rem]:align-top"
+        className="unstacked:min-w-52 unstacked:align-top"
       >
         <span className="flex flex-col items-start gap-line">
           <StatusWord state={state} label={words.statusWord(state)} />
-          <span className="@max-[40rem]:hidden">{why}</span>
+          <span className="stacked:hidden">{why}</span>
         </span>
       </TableCell>
       <TableCell label={t("raid.col.why")} className={STACKED_ONLY}>
         {why}
       </TableCell>
-      <TableCell label={t("raid.col.disks")} className="@min-[40rem]:align-top">
+      <TableCell label={t("raid.col.disks")} className="unstacked:align-top">
         {level === null || members === null ? (
           <span className="text-sm">{words.disksText(row, report)}</span>
         ) : (
@@ -224,12 +224,12 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
       </TableCell>
       <TableCell
         label={t("raid.col.space")}
-        className={`${SPACE_CELL} @min-[40rem]:align-top`}
+        className={`${SPACE_CELL} unstacked:align-top`}
       >
         <span className="block tabular-nums">{words.sizeText(row.size)}</span>
         <SpaceOnIt used={used} />
       </TableCell>
-      <TableCell label={t("raid.col.holds")} className="@min-[40rem]:align-top">
+      <TableCell label={t("raid.col.holds")} className="unstacked:align-top">
         <HoldsCell view={view} />
       </TableCell>
     </TableRow>
@@ -329,7 +329,7 @@ function HoldsCell({ view }: { view: RaidRowView }) {
   }
   const refused = state.status === "critical" || state.status === "unknown";
   return (
-    <span className="flex flex-col items-start gap-line @max-[40rem]:flex-row @max-[40rem]:flex-wrap @max-[40rem]:gap-x-3">
+    <span className="flex flex-col items-start gap-line stacked:flex-row stacked:flex-wrap stacked:gap-x-3">
       <span className="whitespace-nowrap text-muted-foreground">
         {t("raid.holds.none")}
       </span>

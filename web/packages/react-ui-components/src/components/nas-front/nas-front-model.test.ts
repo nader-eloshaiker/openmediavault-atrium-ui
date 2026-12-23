@@ -62,9 +62,11 @@ describe("nasFrontColumns", () => {
     expect(nasFrontColumns(3, 0)).toBe(3);
   });
 
-  it("keeps a column beside the stick for its words", () => {
-    expect(nasFrontColumns(1, 1)).toBe(2);
-    expect(nasFrontColumns(0, 1)).toBe(2);
+  it("gives each stick a column of its own, side by side, up to four", () => {
+    expect(nasFrontColumns(1, 2)).toBe(2);
+    expect(nasFrontColumns(0, 1)).toBe(1);
+    expect(nasFrontColumns(2, 6)).toBe(4);
+    expect(nasFrontColumns(6, 6)).toBe(6);
   });
 
   it("never has no column", () => {

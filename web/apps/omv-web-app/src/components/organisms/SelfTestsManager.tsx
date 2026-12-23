@@ -259,7 +259,7 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
     body = rows.map((row) => (
       <TableRow key={row.entry.uuid}>
         {showDisk ? (
-          <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+          <TableCell narrow="title" className="unstacked:min-w-40">
             {row.disk && row.connected ? (
               <span className="flex flex-col whitespace-nowrap">
                 <DiskLink

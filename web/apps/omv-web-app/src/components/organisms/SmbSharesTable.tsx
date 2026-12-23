@@ -93,7 +93,7 @@ function ShareRow({
   const recycle = recycleView(share);
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-start gap-2.5">
           <RowIcon>
             <Icon name="shared-folder" size={24} motion="none" />

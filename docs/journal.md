@@ -2031,3 +2031,103 @@ before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
   configs, a Dockerfile, two scheduled jobs, backups and the settings. Up, stop and down change a
   file's status. `FolderBrowser.get` answers a small tree on the mock, so the chooser can go down
   and up.
+
+## 2026-12-23 — Real-data layout fixes, slice 9 (implementer's decisions)
+
+The owner's server showed what the mock hid: tables cut off at the frame's edge, row buttons over
+the chevron, a "Used for" column six lines tall, the index column left as a dashed sketch, NVMe
+sticks one under another, and a host name broken inside a word. Each is fixed in the shared part.
+
+- **A table chooses its layout by measuring, not by a width.** `Table` measures its table at its
+  narrowest (min-content: each column at its own minimum width or its longest word) after every
+  render and on every size change (`table-fit.ts`), and takes the first layout that fits: the
+  columns with the row's actions as buttons; the columns with the actions in one menu per row;
+  the stacked blocks. Under 40rem it always stacks, as before. The frame carries `data-stacked`
+  and `data-row-actions="menu"`; the `stacked:` and `unstacked:` variants (css-ui-style) replace
+  `@max-[40rem]:` and `@min-[40rem]:` in every table. A table never scrolls sideways to show a
+  column any more; the scroll frame stays only as a safety net. Going back to columns needs 16px
+  to spare, so a page scroll bar that comes and goes cannot make a table flip.
+- **Stacked in a wide frame, the lines flow into columns** of at least 15rem, the title across
+  them and its status at the end. A stacked row is not a thin strip down a wide card.
+- **`RowActions`** (react-ui-components): neutral buttons on one line, one "…" menu with the same
+  words when the columns are short of room, a line of buttons again when stacked. The menu item's
+  accessible name is the button's, and a dialog opened from the menu returns focus to its trigger.
+  Used on the ZFS pool's and the RAID array's disks. The tables whose rows already had a menu
+  (self-tests, copy jobs, shared folders) keep it. The room kept for the chevron grew from 1.5rem
+  to 2rem, so a button never touches it.
+- **`CellList`**: a list in a cell shows two lines and "Show 4 more", which opens the rest in
+  place (`aria-expanded`). Three lines are shown as three: a button would take the third's place.
+  Used for the Disks page's "Used for".
+- **Values that read wrong broken stay on one line** in the columns (`TableCell nowrap`; numeric
+  cells too). Long model names wrap at most two lines (`line-clamp-2`, the full name as the title),
+  so a 200-character model no longer makes a row ten lines tall.
+- **Column minimums trimmed** where a table stacked at 1280px only by a few pixels: Disks (model
+  11rem, health 9rem) and Shared folders (name 9rem, status 7rem, path 22 characters). Both now
+  keep their columns at 1280px with the default mock and stack at 1024px.
+- **The index's arrival plays only while it arrives.** Cause: the arrival was CSS animations with
+  a hidden first frame (`both`), applied to the index for good. A browser starts such an animation
+  again whenever its element comes back into rendering (the column hidden under 1024px and shown
+  again, a page zoom, a full-page capture), and does not move it on while the page is not drawn; the
+  index then showed its first frame: the masthead's lines as dashes and every page transparent.
+  Now `NavIndex` wears `data-arriving` for 900ms after it mounts and the animations are keyed on
+  it, so nothing can start them later. A unit test, a stylesheet test and a browser test (the
+  column hidden and shown again) cover it.
+- **NVMe sticks stand side by side**, one board column each, their words under the slot as a bay's
+  are under the bay. The board has up to four columns when there are more sticks than bays; more
+  wrap to a new row.
+- **`PictureName`**: a name in a picture wraps only between words and after `.`, `/`, `-`, `_`,
+  `@` or `:`; a part too long for its line ends in an ellipsis, with the whole name as the title.
+  Used in the flow, copy, delete, ports and firewall pictures. The flow picture's name is 1.25rem
+  wider than its drawing, so "nas.localdomain" breaks as "nas." over "localdomain".
+- **A picture's name never widens the page.** The flow picture's name is as wide as its words, up
+  to 1.25rem wider than the drawing. The last thing's name grows back over the cable only, so it
+  never passes the picture's end. A first version widened every name both ways, and at 320px the
+  NAS's name pushed the page 6px past the screen (CI: two network specs).
+- **A row's hover is its area's colour, quick and small** (owner, 2026-12-23, on the real server:
+  the sweep was still running two rows after the pointer had left it; then: "add some excitement
+  with colour", quick, subtle movement and scaling). Every row that opens something (every table,
+  list row and picker row, `src/rows.css`) now takes its page's area wash under the pointer: new
+  tokens `area-<name>-hover` (13% of the area's ink in light, 17% in dark), audited in both themes
+  for the title, the line, a link, the area's ink and a caption, on the page and on a card (all
+  text pairs 4.70:1 or more). Pressed, the row takes the area's fill. The row's icon takes the
+  area's ink and grows to 1.05; the chevron takes the area's ink and moves 2px. New motion tokens:
+  `duration-hover-in` 120ms on the enter curve and `duration-hover-out` 80ms, both 0 under reduced
+  motion, where the hover is the colour alone. The fill only fades, in place; nothing changes
+  layout. Keyboard focus shows the same colour (wash, icon and chevron ink) with no movement; the
+  ring tells it from hover. Selected keeps its Racing blue tint and a checked box, so hover,
+  selected and focus stay three different looks. A fast pointer pass in the browser (25ms a row)
+  never lit more than 2 rows at once on Disks, Users or Shared folders. The System map's target
+  fill and chevron now appear at once (no sweep, no slide); its wire trace is the row in focus and
+  stays as it was. Rules: visual foundation 7.1 and 7.2, style guide 3 and 5.2, design language,
+  colour-theory skill.
+- **Mock**: the scenario "Disks: twins, long, right-to-left and markup-looking models" also has a
+  second NVMe with a long model name and a memory card with six partitions, for the long "Used
+  for" list and the two sticks on the dashboard's drawing. The default scenario is unchanged.
+
+## 2026-12-23 — Real snapshot space (owner)
+
+- **Scope.** The owner kept three items from the WebZFS lessons: show ZFS's own note on a pool,
+  flag a check that is overdue, and show the real space snapshots hold. This entry is the third.
+  SMART monitoring being off and the plugin-call-guard decision are not part of this work.
+- **The defect.** A file system's snapshot section said "N snapshots, holding X", with X the sum
+  of each snapshot's own `used`. That figure counts only the blocks no other snapshot keeps, so
+  space that two or more snapshots share was in no figure. A folder deleted after two daily
+  snapshots showed almost nothing, while both together held the whole folder. The delete dialog
+  of a file system had the same sum. Each row's "Holds" and the delete dialog of one snapshot
+  stay: a snapshot's own `used` is what deleting it alone frees.
+- **The contract.** A pending openmediavault-zfs change (branch `dataset-space-breakdown`) adds
+  `usedbydataset`, `usedbysnapshots`, `usedbychildren` and `usedbyrefreservation` to each
+  file-system and volume row of `Zfs.listPools`, not to pool rows. The contract has them as
+  optional integers; the plugin at the pinned `OMV_ZFS_REF` sends none. `tools/contract-drift`
+  checks request schemas only, so it does not flag them, and the pin stays.
+- **No version check.** A field present is used. Absent, the page states no total: the count, and
+  with two or more snapshots the rule that shared space is freed only when all of them are deleted.
+  The delete dialog of a file system then gives only the count.
+- **Its space.** With the fields, the file system's page lists what its `used` is made of: its own
+  files, snapshots, file systems inside (when there are any or they hold space) and a reservation
+  (when it holds space).
+- **The mock.** The new story `zfsSnapshotSpace` has the mirror `tank` with `tank/media`, whose
+  three daily snapshots share 1.5 GiB. Its rows carry the four fields. The other zfs* stories keep
+  the plugin as released, without them. The default story has no ZFS plugin: giving it a pool
+  takes two of its empty disks and changes 34 tests of disks, S.M.A.R.T., wiping, RAID and Add
+  storage, so that is left for its own change.
