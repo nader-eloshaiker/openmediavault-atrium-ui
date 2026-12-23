@@ -18,7 +18,7 @@ export function ZfsGhostPicture({ muted = false }: { muted?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`max-w-full flex-none rounded-lg bg-muted px-8 pt-7 pb-5 ${muted ? "opacity-60" : ""}`}
+      className={`max-w-full flex-none rounded-card bg-muted px-8 pt-7 pb-5 ${muted ? "opacity-60" : ""}`}
     >
       <PoolPicture groups={GHOSTS} ghost scale={1.4} />
     </div>

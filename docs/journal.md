@@ -2340,3 +2340,23 @@ per-user store, and a notice names new items. The decisions made while building 
   battery), so the Add-ons area and the notice show on `pnpm dev:mock`. The mock answers
   `Compose.getContainers` and `Nut.getVariables`, and draws QNAP's two graphs. The UPS plugin has
   no graph widget: its dashboard items are its battery gauge and its information tiles.
+
+## 2026-12-23 — Subtler corners (owner)
+
+The owner, showing the Proxy form with a change waiting (switches, Host, Port, User name and
+Password, and the "1 change not saved" dock): "can you make corner radii a little more subtle". The
+inputs and buttons read as near pills and the dock as a large rounded slab.
+
+- **Decision.** A little more subtle, not square. `--radius-sm` 6 to 4px (checkboxes, inner marks),
+  `--radius-md` 12 to 8px (controls), `--radius-lg` 20 to 12px (cards, dialogs, the save dock,
+  menus, popovers, toasts, tiles). The squircles keep the 2026-11-24 proportion: 16 to 11px and
+  30 to 18px. Switches, meters, rings and count badges stay round.
+- **Chrome follows the utilities.** The save dock, the scan line, the copy job's sticky panel, the
+  drive card, the empty-state pictures' grounds and their skeletons took `rounded-lg` (round, no
+  squircle) and now take `rounded-card`; picture insets and icon tiles took `rounded-md` and now
+  take `rounded-control`. `rounded-e-control` (a field's end button) and `rounded-e-card` (the
+  drawer) drew nothing, because Tailwind's edge utilities only read `--radius-*` keys; css-ui-style
+  now defines them.
+- **Pictures keep their proportions.** The drawing of the NAS and the ports picture used the
+  control and card radii for parts of the drawing; they now name their old values, so the drawings
+  do not change with the interface.

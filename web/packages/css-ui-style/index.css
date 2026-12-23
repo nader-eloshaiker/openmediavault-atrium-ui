@@ -256,6 +256,29 @@
   }
 }
 
+/* The inline-end corners only: a drawer against the start edge, a button flush with a field's end.
+   Tailwind's own `rounded-e-*` reads `--radius-*` keys, and "control" and "card" are not keys, so
+   these are spelled out. The start corners stay square, so the squircle shape changes nothing there. */
+@utility rounded-e-control {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
+    border-start-end-radius: var(--radius-squircle-md);
+    border-end-end-radius: var(--radius-squircle-md);
+  }
+}
+
+@utility rounded-e-card {
+  border-start-end-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
+    border-start-end-radius: var(--radius-squircle-lg);
+    border-end-end-radius: var(--radius-squircle-lg);
+  }
+}
+
 /* ─── Surfaces and elevation (foundation 6) ───────────────────────────────────────────────────── */
 /* The three levels by meaning. Ground is `bg-page`, flat: no glow, no blur, no texture. A raised surface
    (cards, panels, tables) is the surface colour with the raised shadow: in dark a 1px inner top

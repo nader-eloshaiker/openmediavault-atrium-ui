@@ -87,7 +87,7 @@ function ScanLine({ areas, label, className, ...props }: ScanLineProps) {
       data-slot="scan-line"
       aria-label={label}
       className={cn(
-        "@container/scanline min-w-0 overflow-hidden rounded-lg border border-border surface-raised",
+        "@container/scanline min-w-0 overflow-hidden rounded-card border border-border surface-raised",
         className,
       )}
       {...props}

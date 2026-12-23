@@ -511,7 +511,7 @@ export function ShareDeleteDialog({
           );
           body = (
             <div className="flex flex-col gap-3">
-              <div className="rounded-md bg-muted p-3">
+              <div className="rounded-control bg-muted p-3">
                 <FolderKeptPicture folder={folderName} fs={fsName} />
               </div>
               <p>{t("shareDelete.keep.later")}</p>
@@ -529,7 +529,7 @@ export function ShareDeleteDialog({
           );
           body = (
             <div className="flex flex-col gap-3">
-              <div className="flex justify-center rounded-md bg-muted p-3">
+              <div className="flex justify-center rounded-control bg-muted p-3">
                 <DeletePicture
                   item={folderName}
                   dependents={[]}

@@ -35,7 +35,7 @@ export function SshWayCard({
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 flex-none place-items-center rounded-md bg-muted-strong text-muted-foreground"
+          className="grid size-9 flex-none place-items-center rounded-control bg-muted-strong text-muted-foreground"
         >
           {glyph}
         </span>

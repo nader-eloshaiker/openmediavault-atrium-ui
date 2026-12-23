@@ -10,7 +10,7 @@ export function GroupGhostPicture() {
   return (
     <div
       aria-hidden="true"
-      className="max-w-full flex-none rounded-lg bg-muted px-8 pt-6 pb-5"
+      className="max-w-full flex-none rounded-card bg-muted px-8 pt-6 pb-5"
     >
       <svg
         width="232"

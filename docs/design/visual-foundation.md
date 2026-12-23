@@ -545,10 +545,14 @@ Something pressable has `shadow-control` at rest: an inner top highlight in dark
 in light. The shadow ink in light is graphite (`rgb(16 24 26)`), never black. The tokens `shadow-sm`,
 `shadow-md` and `shadow-lg` are gone: `shadow-raised` and `shadow-floating` replace them.
 
-Radius (Sky): controls 12px (`rounded-control`), cards, dialogs, menus, popovers and toasts 20px
-(`rounded-card`), squircles of 16 and 30px where `corner-shape` is supported; checkboxes and inner
-marks 6px. Meters, rings, count badges and removable filter tokens stay round; nothing else is a
-pill, and a status never is.
+Radius (subtle corners, owner 2026-12-23): controls 8px (`rounded-control`: buttons, inputs, menu
+items, insets), cards, dialogs, the save dock, menus, popovers, toasts and tiles 12px
+(`rounded-card`), squircles of 11 and 18px where `corner-shape` is supported (the 2026-11-24
+proportion, scaled down); checkboxes and inner marks 4px. A corner inside another is the outer
+radius less the padding between them, and never larger than the outer one. Switches, meters, rings,
+count badges and removable filter tokens stay round; nothing else is a pill, and a status never is.
+Interface chrome takes its corner from these utilities only; a fixed radius belongs to a drawn
+picture (the NAS, the drives, the ports), which keeps its own proportions.
 
 ## 7. Motion
 

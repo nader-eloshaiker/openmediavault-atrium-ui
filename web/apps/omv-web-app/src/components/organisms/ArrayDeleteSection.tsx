@@ -412,7 +412,7 @@ export function ArrayDeleteSection({
           {level !== null && members !== null ? (
             <div
               aria-hidden="true"
-              className="flex justify-center rounded-md bg-muted px-5 pt-4 pb-3"
+              className="flex justify-center rounded-control bg-muted px-5 pt-4 pb-3"
             >
               <ArrayPicture
                 level={level}

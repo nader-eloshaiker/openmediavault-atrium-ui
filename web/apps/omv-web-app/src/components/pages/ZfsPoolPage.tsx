@@ -339,7 +339,7 @@ function ZfsPool({ address }: { address: string | null }) {
         aside={
           // While its report is read, a plate of the picture's size, so the header keeps its shape.
           view.reportRead === "loading" ? (
-            <Skeleton className="h-44 w-72 max-w-full rounded-lg" />
+            <Skeleton className="h-44 w-72 max-w-full rounded-card" />
           ) : picture === null ? undefined : (
             <ZfsPoolAside picture={picture} />
           )

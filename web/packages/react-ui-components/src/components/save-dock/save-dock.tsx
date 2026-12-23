@@ -38,7 +38,7 @@ function SaveDock({
         {...props}
         data-theme="inverse"
         className={cn(
-          "flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 text-foreground shadow-floating",
+          "flex flex-col gap-3 rounded-card border bg-surface px-4 py-3 text-foreground shadow-floating",
           refused ? "border-critical-stroke" : "border-border-control",
           className,
         )}

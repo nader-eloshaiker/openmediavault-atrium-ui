@@ -58,7 +58,7 @@ function NamedDisk({
 }) {
   return (
     <div className="flow-root max-w-prose">
-      <span className="float-start me-4 mb-1 flex rounded-md bg-surface p-1.5">
+      <span className="float-start me-4 mb-1 flex rounded-control bg-surface p-1.5">
         <PoolDrive member={member} />
       </span>
       <p>{children}</p>

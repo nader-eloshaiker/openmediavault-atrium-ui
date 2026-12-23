@@ -643,7 +643,7 @@ export function ZfsPoolDisks({
         {open?.act === "offline" && picture !== null ? (
           <div
             aria-hidden="true"
-            className="flex max-w-full justify-center overflow-x-auto rounded-md bg-muted px-5 pt-4 pb-3"
+            className="flex max-w-full justify-center overflow-x-auto rounded-control bg-muted px-5 pt-4 pb-3"
           >
             <PoolPicture
               groups={withOffline(picture.groups, shortDevice(shownDevice))}

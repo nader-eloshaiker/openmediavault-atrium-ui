@@ -470,8 +470,8 @@ A 4px base (`--spacing`). Use the steps 4, 8, 12, 16, 24, 32, 48; nothing off th
 ### 4.3 Radius, borders and elevation
 
 **Superseded** for the radii and for elevation by [visual foundation](visual-foundation.md), section
-6: controls 12px (16px squircle), cards 20px (30px squircle), and raised and floating surfaces with
-soft shadows. The squircle rules (native CSS only, meters and count badges stay round, nothing
+6: controls 8px (11px squircle) and cards 12px (18px squircle) since the subtler corners of
+2026-12-23, and raised and floating surfaces with soft shadows. The squircle rules (native CSS only, meters and count badges stay round, nothing
 depends on the difference) stand.
 
 - Radius: 6px for controls, 8px for cards and dialogs, full for meters, rings, count badges and

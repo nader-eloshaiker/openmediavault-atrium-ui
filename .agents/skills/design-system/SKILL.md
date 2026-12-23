@@ -99,9 +99,12 @@ Rules:
   `TableRow`, `ListRow` or picker row; other controls in the row in `RowControl`; the row icon is
   `RowIcon`, with no tile. The hover (a fill that sweeps in once) is css-ui-style `src/rows.css`. A
   row with no `RowLink` has no hover.
-- **Radii**: `rounded-control` (12px, 16px squircle) and `rounded-card` (20px, 30px squircle);
-  `rounded-sm` (6px) for checkboxes and inner marks; meters, rings, count badges and removable
-  filter tokens `rounded-full`. A status is never a pill.
+- **Radii** (subtle, owner 2026-12-23): `rounded-control` (8px, 11px squircle) and `rounded-card`
+  (12px, 18px squircle), with `rounded-e-control` and `rounded-e-card` for the inline-end corners
+  alone; `rounded-sm` (4px) for checkboxes and inner marks; switches, meters, rings, count badges and
+  removable filter tokens `rounded-full`. A nested corner is the outer one less the padding, never
+  larger. No `rounded-md`, `rounded-lg` or `rounded-[..]` on interface chrome; fixed radii belong to
+  the drawn pictures only. A status is never a pill.
 - **Type**: the seven named steps `text-hero`, `text-display`, `text-figure`, `text-title`,
   `text-section`, `text-body`, `text-caption`, each carrying its weight, tracking and leading; the
   plain steps stay for older code (`text-base` is the 15px body). `font-readout` for live figures.

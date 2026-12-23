@@ -246,7 +246,7 @@ function PortsPicture({
             <span className="relative">
               <span
                 data-part="browser-lead"
-                className="absolute -top-2 start-2.5 end-1/2 bottom-1/2 rounded-ee-lg border-e-[1.5px] border-b-[1.5px] border-dashed border-art-line @max-[30rem]:start-1.5"
+                className="absolute -top-2 start-2.5 end-1/2 bottom-1/2 rounded-ee-[1.25rem] border-e-[1.5px] border-b-[1.5px] border-dashed border-art-line @max-[30rem]:start-1.5"
               />
             </span>
           </span>
@@ -348,7 +348,7 @@ function PortsPicture({
               aria-hidden="true"
               data-part="bracket"
               className={cn(
-                "row-start-3 -mt-4 flex min-w-0 flex-col items-center gap-0.5 rounded-b-lg border-[1.5px] border-t-0 px-1 pt-2.5 pb-1.5 text-center text-caption [grid-column:var(--c)/span_var(--s)]",
+                "row-start-3 -mt-4 flex min-w-0 flex-col items-center gap-0.5 rounded-b-[1.25rem] border-[1.5px] border-t-0 px-1 pt-2.5 pb-1.5 text-center text-caption [grid-column:var(--c)/span_var(--s)]",
                 group.pending
                   ? "border-pending-stroke text-pending-label"
                   : "border-art-line text-muted-foreground",

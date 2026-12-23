@@ -72,7 +72,7 @@ export function DriveCard({
   return (
     <div
       data-slot="sign-in-card"
-      className="relative flex w-full flex-col gap-6 rounded-lg border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8"
+      className="relative flex w-full flex-col gap-6 rounded-card border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8"
       onInput={onInput}
     >
       <Screw className="start-3 top-3" />

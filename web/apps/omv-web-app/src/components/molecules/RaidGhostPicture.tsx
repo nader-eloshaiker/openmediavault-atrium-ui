@@ -14,7 +14,7 @@ export function RaidGhostPicture({ muted = false }: { muted?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex-none rounded-lg bg-muted px-7 pt-5 pb-3 ${muted ? "opacity-60" : ""}`}
+      className={`flex-none rounded-card bg-muted px-7 pt-5 pb-3 ${muted ? "opacity-60" : ""}`}
     >
       <ArrayPicture level="raid1" members={GHOSTS} ghost scale={1.35} />
     </div>

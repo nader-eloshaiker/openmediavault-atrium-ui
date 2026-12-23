@@ -3,7 +3,7 @@
  * This file is the single source of truth for colour, type, space, density, radius, elevation and
  * motion. The look is "Graphite, Racing blue and Volt" (owner, 2026-12-20; docs/design/design-language.md):
  * graphite grounds with light from above, a racing blue interaction hue, a volt lime accent, IBM Plex type,
- * raised cards with large squircle corners and generous space; Instrument's values as the compact
+ * raised cards with subtle squircle corners and generous space; Instrument's values as the compact
  * density, both themes first-class and dark first. Why each value is what it
  * is: docs/design/visual-foundation.md, which is normative for everything its section 0 lists, and
  * docs/design/style-guide.md for the rest. Every colour pair that must hold a contrast bar is listed
@@ -192,9 +192,9 @@
 
   /* Radius: one per kind of thing (foundation 6). Controls and cards take squircle corners where the
      browser supports them, with the radii in the block after this one. */
-  --radius-sm: 6px; /* checkboxes, inner marks, small chips */
-  --radius-md: 12px; /* controls: buttons, inputs, menu items */
-  --radius-lg: 20px; /* cards, dialogs, menus, popovers, toasts, tiles */
+  --radius-sm: 4px; /* checkboxes, inner marks, small chips */
+  --radius-md: 8px; /* controls: buttons, inputs, menu items */
+  --radius-lg: 12px; /* cards, dialogs, the save dock, menus, popovers, toasts, tiles */
   --radius-full: 9999px; /* status pills, dots, meters, rings: always round */
 
   /* Motion (foundation 7.1). Exits are shorter than entrances; nothing a reader waits for takes
@@ -267,11 +267,11 @@
    radius, so where `corner-shape: squircle` is supported, controls and cards take these instead of
    --radius-md and --radius-lg. They sit outside `@theme` on purpose: on their own they would only
    draw a larger round corner, so nothing but css-ui-style's `rounded-control` and `rounded-card`
-   reads them. The 12 and 20px round corners are 16 and 30px squircles (the lab, chosen by the
-   owner on 2026-11-24). */
+   reads them. The 8 and 12px round corners are 11 and 18px squircles: the proportion the owner
+   chose in the lab on 2026-11-24, kept when the corners became subtler (owner, 2026-12-23). */
 :root {
-  --radius-squircle-md: 16px;
-  --radius-squircle-lg: 30px;
+  --radius-squircle-md: 11px;
+  --radius-squircle-lg: 18px;
 }
 
 /* Density, comfortable (foundation 5). css-ui-style turns these into spacing utilities: `p-card`,

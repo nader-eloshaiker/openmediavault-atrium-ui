@@ -217,6 +217,45 @@ describe("corners (foundation 6)", () => {
     assert.match(css, /--radius-squircle-lg: \d+px/);
   });
 
+  it("keeps the corners subtle and nested radii in order (owner, 2026-12-23)", () => {
+    const css = build(["rounded-sm", "rounded-control", "rounded-card"]);
+    const px = (name) =>
+      Number(css.match(new RegExp(`--${name}: (\\d+)px`))[1]);
+    assert.ok(px("radius-sm") < px("radius-md"));
+    assert.ok(px("radius-md") < px("radius-lg"));
+    assert.ok(px("radius-lg") <= 12, "a card corner stays subtle");
+    assert.ok(px("radius-squircle-md") > px("radius-md"));
+    assert.ok(px("radius-squircle-lg") > px("radius-lg"));
+    assert.ok(px("radius-squircle-md") < px("radius-squircle-lg"));
+  });
+
+  it("rounds only the inline-end corners for a drawer and a field's end button", () => {
+    const css = build(["rounded-e-control", "rounded-e-card"]);
+    for (const [utility, round, squircle] of [
+      ["rounded-e-control", "--radius-md", "--radius-squircle-md"],
+      ["rounded-e-card", "--radius-lg", "--radius-squircle-lg"],
+    ]) {
+      const body = rule(css, utility);
+      assert.ok(body, `${utility} is generated`);
+      const [outside, inside] = body.split(
+        "@supports (corner-shape: squircle)",
+      );
+      assert.match(
+        outside,
+        new RegExp(`border-start-end-radius: var\\(${round}\\)`),
+      );
+      assert.match(
+        outside,
+        new RegExp(`border-end-end-radius: var\\(${round}\\)`),
+      );
+      assert.doesNotMatch(outside, /border-(start|end)-start-radius/);
+      assert.match(
+        inside,
+        new RegExp(`border-end-end-radius: var\\(${squircle}\\)`),
+      );
+    }
+  });
+
   it("leaves pills, dots and meters round", () => {
     const css = build(["rounded-full"]);
     assert.match(

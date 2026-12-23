@@ -1104,7 +1104,7 @@ function JobLoaded({
         <div
           role="region"
           aria-label={t("job.run.panel")}
-          className="sticky bottom-3 z-10 flex max-h-[80vh] flex-col gap-3 overflow-y-auto rounded-lg border border-border-control bg-surface px-4 py-4 shadow-raised animate-slot-in"
+          className="sticky bottom-3 z-10 flex max-h-[80vh] flex-col gap-3 overflow-y-auto rounded-card border border-border-control bg-surface px-4 py-4 shadow-raised animate-slot-in"
         >
           <AddJobRun
             run={ownRun}
