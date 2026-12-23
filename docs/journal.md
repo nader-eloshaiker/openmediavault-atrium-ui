@@ -2132,6 +2132,54 @@ sticks one under another, and a host name broken inside a word. Each is fixed in
   takes two of its empty disks and changes 34 tests of disks, S.M.A.R.T., wiping, RAID and Add
   storage, so that is left for its own change.
 
+## 2026-12-23 — ZFS slice C, scrub overdue (implementer's decisions)
+
+- **The rule** is one pure module, `zfs/zfsScrubAge.ts`, used by the ZFS list, a pool's page and
+  the dashboard. Overdue: the last scan that ended is older than `SCRUB_OVERDUE_DAYS` (35): Debian's
+  zfsutils-linux cron, which the plugin imports as a scrub job, runs on the second Sunday of each
+  month, and 35 days allows one missed weekend. `lastscrub`'s date can be the end of a rebuild
+  (contract, `ZfsObject`); the last scrub is then older still, so the rule holds. A running or
+  paused scrub, a canceled one (the plugin gives only the date it stopped), "Never" and a date this
+  page cannot read are never overdue. "Never" reads "Not scrubbed yet": the plugin gives no
+  creation time, so a new pool cannot be told from a neglected one.
+- **The dashboard reads `Zfs.listPools` once per visit** when the plugin is installed, on the ZFS
+  pages' own cache entry, never polled. This widens P14, which allowed the dashboard only
+  `getPoolStatus`; on the test VM none of the plugin's reads moved the member disks' I/O counters
+  (2026-11-22). A pool with a row by state gets no scrub row: that is the worse news, and a scrub
+  can be refused until it is fixed. A failed list read adds no row and does not change the answer.
+- **The mock** shows `zfsScrubOverdue` (tank 48 days, backup 3 days). The hand-written stories'
+  scrub dates are counted back from this computer's clock, and a scrub finished in the mock ends
+  now, so they stay as old as they say. The captured stories keep the captures' time
+  (2026-11-21): from 2026-12-26 on, `zfsDegraded` and `zfsReplaced` read as overdue on the mock.
+  The tests that render them pin the clock to 2026-11-23 (`src/test/zfsClock.ts`, and Playwright's
+  clock in `e2e/zfs.spec.ts`), so they mean the same on any day. A run with the clock on 2027-03-01
+  passed; without the pin it failed.
+
+## 2026-12-23 — ZFS in the default mock story (implementer's decisions)
+
+- **Why.** The owner checks visual work only on the default story ("Administrator") of the mock,
+  and it had no ZFS plugin, so none of the three ZFS slices showed there.
+- **What it has now.** The plugin, so ZFS is in the menu. Pool `tank`, a mirror, ONLINE, scrubbed 4
+  days ago, with ZFS's features note (slice B) and `tank/media`, whose three daily snapshots share
+  1.5 GiB, with the four `usedby*` fields (slice A). Pool `backup`, one disk, ONLINE, last scrubbed
+  48 days ago: "Scrub overdue", and the dashboard's one attention row (slice C). Every date counts
+  back from this computer's clock, so tank never ages into overdue. Everything else is unchanged.
+- **Disks of their own.** The pools are on three new hard disks, sde and sdf (tank) and sdg
+  (backup), after the VM's six, with serials 0007 to 0009 (sr0 has 0006). They are in the disk
+  list, the drive kinds and the disk-health check. sdb to sdd stay empty, so the tests of disks,
+  wiping, RAID, Add storage and file systems that use them keep their meaning (earlier, a pool on
+  sdb and sdc broke 34 of them).
+- **Tests.** The "not in the menu when the plugin answers 404" test moved to `zfsNoPlugin`. Counts
+  that include the new disks and file systems changed: Disks 9 rows, S.M.A.R.T. 9 disks, Add
+  storage 6 unusable disks (with the pool reasons), File systems 6 (tank is the fullest, 63%). The
+  shell's "classic page calls nothing" test waits for the dashboard's last reads (each pool's
+  disks) first. New tests: the default story's pools, disks, note, space and scrub ages in the
+  mock; its Disks rows; its ZFS list; its dashboard's one row.
+- **A clipped name in the drawing of the NAS.** With eight bays at 390 px, the NVMe stick's name
+  ("nvme0n1") was wider than its column and cut off at both ends. A name wider than its column now
+  starts at the column's start and runs on into the gap (`items-center-safe` in the shared
+  `NasFront` label); a name that fits stays centred.
+
 ## 2026-12-23 — One place for the classic interface, slice 10 (owner)
 
 The owner: "the 'open in classic interface' link is so heavily repeated in the app, that it is

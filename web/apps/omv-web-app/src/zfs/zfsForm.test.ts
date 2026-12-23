@@ -320,6 +320,7 @@ describe("replacing a disk", () => {
       state: "DEGRADED",
       scan: null,
       dataErrors: 0,
+      zfsNote: null,
       groups: [
         {
           ...mirror,

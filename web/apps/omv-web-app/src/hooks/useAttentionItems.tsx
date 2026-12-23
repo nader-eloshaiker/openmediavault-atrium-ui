@@ -6,9 +6,10 @@
 //
 // A needed restart is a Warning, not pending gold: the band's Apply cannot fix it. One row stands for
 // every service that is on but not running, because the fix is the same. A disk row says when it was
-// read, since disk readings do not update by themselves. The disks at or over their temperature alert
-// limit are one Warning row, in the temperatures' own sentence, with the Disks page as the next step. A
-// clock difference is advice with no health to report, so it is Unknown.
+// read, since disk readings do not update by themselves. A pool whose last scrub is overdue is a
+// Warning, with the pool's page as the next step, where "Scrub now…" is. The disks at or over their
+// temperature alert limit are one Warning row, in the temperatures' own sentence, with the Disks page
+// as the next step. A clock difference is advice with no health to report, so it is Unknown.
 import type { AttentionItem } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink as ExternalIcon } from "lucide-react";
@@ -114,6 +115,15 @@ export function useAttentionItems(
     };
   };
 
+  const poolNext = (pool: string): Next =>
+    isPoolAddress(pool)
+      ? {
+          kind: "route",
+          link: <Link to="/storage/zfs/pools/$pool" params={{ pool }} />,
+          words: t("dashboard.attention.zfsLink", { pool }),
+        }
+      : { kind: "classic", href: CLASSIC.zfs, words: t("classicTask.zfs") };
+
   const partsOf = (row: AttentionRow): Parts => {
     switch (row.kind) {
       case "fsFull":
@@ -141,22 +151,13 @@ export function useAttentionItems(
         return {
           health: "critical",
           body: t(ZFS_BODY[row.health]),
-          next: isPoolAddress(row.pool)
-            ? {
-                kind: "route",
-                link: (
-                  <Link
-                    to="/storage/zfs/pools/$pool"
-                    params={{ pool: row.pool }}
-                  />
-                ),
-                words: t("dashboard.attention.zfsLink", { pool: row.pool }),
-              }
-            : {
-                kind: "classic",
-                href: CLASSIC.zfs,
-                words: t("classicTask.zfs"),
-              },
+          next: poolNext(row.pool),
+        };
+      case "zfsScrubOverdue":
+        return {
+          health: "warning",
+          body: t("dashboard.attention.zfsScrubOverdue"),
+          next: poolNext(row.pool),
         };
       case "diskCritical":
       case "diskWarning": {

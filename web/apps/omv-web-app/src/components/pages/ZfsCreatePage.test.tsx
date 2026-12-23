@@ -12,8 +12,12 @@ import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
+import { pinZfsClock } from "../../test/zfsClock.ts";
 
 const LONG = { timeout: 15000 };
+
+// zfsDegraded keeps the captures' time (test/zfsClock.ts).
+pinZfsClock();
 const RUN = { timeout: 30000 };
 
 type User = Awaited<ReturnType<typeof renderApp>>["user"];
