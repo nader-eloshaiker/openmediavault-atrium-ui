@@ -6,8 +6,10 @@
 //   per visit), the services (polled), the interfaces (the shell's poll);
 // - DiskMgmt.getList and Smart.getSettings, once per visit; each disk's kind (useDriveKinds);
 // - the shared folders and the SMB and NFS share lists, once per visit;
-// - with the ZFS plugin installed, Zfs.getPoolStatus and each pool's Zfs.getPoolDevices, once per
-//   visit, never polled;
+// - with the ZFS plugin installed, Zfs.getPoolStatus, each pool's Zfs.getPoolDevices and Zfs.listPools
+//   (each pool's last scrub, for the overdue rows), once per visit, never polled. On the test VM none
+//   of the plugin's reads moved the member disks' I/O counters (journal 2026-11-22). Zfs.listPools is
+//   the ZFS pages' own cache entry (useZfsList);
 // - disk health (Smart.getListBg) only when the person asks (useDiskCheck).
 // MdMgmt is never read here: its enumeration reads a member disk's superblock.
 //
@@ -23,6 +25,7 @@ import {
   getShareMgmtGetListQueryOptions,
   getSmbGetShareListQueryOptions,
   getZfsGetPoolStatusQueryOptions,
+  getZfsListPoolsQueryOptions,
 } from "@atrium-ui/react-api-omv/generated";
 import type { NasLane } from "@atrium-ui/react-ui-components";
 import { useDiskCheck } from "./useDiskCheck.ts";
@@ -46,7 +49,9 @@ import {
 } from "./useSharesReads.ts";
 import { useSystemInformation } from "./useSystemInformation.ts";
 import {
+  ALL_ROWS,
   usePoolDevices,
+  useZfsList,
   useZfsPlugin,
   useZfsPoolHealth,
 } from "./useZfsReads.ts";
@@ -64,6 +69,7 @@ export function useDashboardReads() {
   const nfs = useNfsShares();
   const zfsPlugin = useZfsPlugin(true);
   const pools = useZfsPoolHealth(zfsPlugin === "installed");
+  const zfsList = useZfsList(zfsPlugin === "installed");
   const check = useDiskCheck();
   const kinds = useDriveKinds(diskList.data?.data, true);
 
@@ -84,6 +90,7 @@ export function useDashboardReads() {
       void read(getFileSystemMgmtGetListQueryOptions(ALL_CONFIGURED));
       if (zfsPlugin === "installed") {
         void read({ ...getZfsGetPoolStatusQueryOptions(), retry: false });
+        void read({ ...getZfsListPoolsQueryOptions(ALL_ROWS), retry: false });
       }
     },
     folders: () => void read(getShareMgmtGetListQueryOptions(SHARES_ALL)),
@@ -97,7 +104,11 @@ export function useDashboardReads() {
   };
   const fetching: Record<NasLane, boolean> = {
     disks: diskList.isFetching,
-    storage: mounted.isFetching || configured.isFetching || pools.isFetching,
+    storage:
+      mounted.isFetching ||
+      configured.isFetching ||
+      pools.isFetching ||
+      zfsList.isFetching,
     folders: folders.isFetching,
     ways: services.isFetching || smb.isFetching || nfs.isFetching,
     network: network.isFetching,
@@ -116,6 +127,7 @@ export function useDashboardReads() {
     nfs,
     zfsPlugin,
     pools,
+    zfsList,
     poolDevices,
     check,
     kinds,

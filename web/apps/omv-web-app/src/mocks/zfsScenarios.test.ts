@@ -16,6 +16,7 @@ import {
   validate,
 } from "../../../../packages/react-api-omv/src/transport/schema.ts";
 import { parsePoolReport } from "../zfs/zfsModel.ts";
+import { scrubAge } from "../zfs/zfsScrubAge.ts";
 import { isDashboardScenario } from "./dashboardScenarios.ts";
 import {
   newMockSession,
@@ -967,5 +968,46 @@ describe("the ZFS plugin in the mock", () => {
     }
     expect(last).toMatch(/scan: scrub repaired 0B/);
     expect(last).not.toContain("status:");
+  });
+});
+
+describe("the last scrub's age, against this computer's clock (zfsScrubAge.ts)", () => {
+  const ages = (scenario: ZfsScenarioName) =>
+    story(scenario)
+      .value<{ data: Row[] }>("zfsListPools", LIST)
+      .data.filter((r) => r.type === "Pool")
+      .map((r) => [r.path, scrubAge(r.lastscrub, Date.now())]);
+
+  it("zfsScrubOverdue: tank is overdue by 48 days, backup was scrubbed 3 days ago", () => {
+    expect(ages("zfsScrubOverdue")).toEqual([
+      ["tank", { kind: "overdue", days: 48 }],
+      ["backup", { kind: "recent" }],
+    ]);
+  });
+
+  it.each([
+    { scenario: "zfsMirror", kind: "never" },
+    { scenario: "zfsErrors", kind: "recent" },
+    { scenario: "zfsNoteFeatures", kind: "recent" },
+    { scenario: "zfsNoteScrub", kind: "recent" },
+    { scenario: "zfsChecking", kind: "busy" },
+    { scenario: "zfsPaused", kind: "busy" },
+    { scenario: "zfsCheckStopped", kind: "notKnown" },
+  ] as const)("$scenario: $kind", ({ scenario, kind }) => {
+    expect(ages(scenario)).toEqual([["tank", { kind }]]);
+  });
+
+  it("a scrub finished in the mock is recent", () => {
+    const s = story("zfsScrubOverdue");
+    s.ask("zfsScrubPool", sent(F.ZfsScrubPoolRequestSchema, { name: "tank" }));
+    for (let i = 0; i < 10; i += 1) {
+      s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" });
+    }
+    const tank = s
+      .value<{ data: Row[] }>("zfsListPools", LIST)
+      .data.find((r) => r.path === "tank");
+    expect(tank && scrubAge(tank.lastscrub, Date.now())).toEqual({
+      kind: "recent",
+    });
   });
 });

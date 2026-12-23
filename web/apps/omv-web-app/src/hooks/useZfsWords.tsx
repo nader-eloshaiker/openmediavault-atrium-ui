@@ -23,6 +23,7 @@ import {
   type Role,
   type Scan,
 } from "../zfs/zfsModel.ts";
+import { scrubAge, type ScrubAge } from "../zfs/zfsScrubAge.ts";
 
 /** A report name as people read it: its last part, without "-part1". */
 export const diskLabel = (name: string): string =>
@@ -147,32 +148,36 @@ export function useZfsWords() {
   const dateText = (at: number | null, text: string): string =>
     at === null ? text : format.dateTime(at / 1000);
 
-  /** 0.2: the last check, from lastscrub (the date, with its time zone) and the scan line (its kind). */
+  /**
+   * 0.2: the last check, from lastscrub (the date, with its time zone) and the scan line (its kind),
+   * with its age as zfsScrubAge.ts decides it, the same rule as the dashboard's.
+   */
   const lastCheck = (
     row: Pick<ZfsObject, "lastscrub">,
     report: PoolReport | null,
     now: number,
-  ): { main: string; date: string | null; old: boolean } => {
+  ): { main: string; date: string | null; age: ScrubAge } => {
     const last = readLastScrub(row.lastscrub);
+    const age = scrubAge(row.lastscrub, now);
     const scan = report?.known === true ? report.scan : null;
     if (last.kind === "unknown") {
-      return { main: t("zfsCheck.notKnown"), date: null, old: false };
+      return { main: t("zfsCheck.notKnown"), date: null, age };
     }
     if (last.kind === "never") {
-      return { main: t("zfsCheck.never"), date: null, old: true };
+      return { main: t("zfsCheck.never"), date: null, age };
     }
     if (last.kind === "running" || last.kind === "paused") {
       return {
         main: progressText(scan),
         date: dateText(last.at, last.text),
-        old: false,
+        age,
       };
     }
     if (last.kind === "stopped") {
       return {
         main: t("zfsCheck.stopped", { date: dateText(last.at, last.text) }),
         date: null,
-        old: false,
+        age,
       };
     }
     if (scan?.kind === "rebuild") {
@@ -181,7 +186,7 @@ export function useZfsWords() {
           date: dateText(last.at, last.text),
         }),
         date: null,
-        old: false,
+        age,
       };
     }
     const when =
@@ -190,12 +195,10 @@ export function useZfsWords() {
         : t("zfsCheck.ago", {
             duration: format.duration(Math.max(60, (now - last.at) / 1000)),
           });
-    const old =
-      last.at === null ? false : now - last.at > 35 * 24 * 3600 * 1000;
     return {
       main: t("zfsCheck.last", { when }),
       date: last.at === null ? null : dateText(last.at, last.text),
-      old,
+      age,
     };
   };
 

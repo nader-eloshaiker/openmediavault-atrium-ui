@@ -8,8 +8,12 @@ import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
+import { pinZfsClock } from "../../test/zfsClock.ts";
 
 const LONG = { timeout: 15000 };
+
+// zfsDegraded keeps the captures' time (test/zfsClock.ts).
+pinZfsClock();
 
 async function open(scenario: ScenarioName, path = "/storage/zfs") {
   const app = await renderApp({ signedIn: true, scenario, path });
@@ -87,6 +91,9 @@ describe("the pools list (1)", () => {
       (await screen.findAllByText(/A disk is missing or failed\./, {}, LONG))
         .length,
     ).toBeGreaterThan(0);
+    // Its captured scrub ended two days before the pinned clock.
+    expect(screen.getByText("Last scrub about 2 days ago")).toBeVisible();
+    expect(screen.queryByText("Scrub overdue")).toBeNull();
   });
 
   it("says a check is under way and polls while it runs (P13)", async () => {
@@ -417,5 +424,50 @@ describe("ZFS's note on a pool that reads ONLINE (zfsNote.ts)", () => {
     expect(
       screen.queryByRole("heading", { name: "ZFS has a note about this pool" }),
     ).toBeNull();
+  });
+});
+
+describe("the last scrub's age (zfsScrubAge.ts)", () => {
+  const rowOf = async (pool: RegExp) => {
+    const table = await screen.findByRole("table", { name: "ZFS pools" }, LONG);
+    return within(table).findByRole("row", { name: pool }, LONG);
+  };
+
+  it("the list marks an overdue scrub as a warning and leaves a recent one alone", async () => {
+    await open("zfsScrubOverdue");
+    const tank = await rowOf(/tank/);
+    expect(
+      await within(tank).findByText(/^Last scrub about/, {}, LONG),
+    ).toBeVisible();
+    const mark = within(tank).getByText("Scrub overdue");
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    const backup = await rowOf(/backup/);
+    expect(within(backup).getByText(/^Last scrub about/)).toBeVisible();
+    expect(within(backup).queryByText("Scrub overdue")).toBeNull();
+  });
+
+  it("the pool's page says the scrub is overdue beside Last scrub and Scrub now…", async () => {
+    await open("zfsScrubOverdue", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    const mark = await within(section).findByText("Scrub overdue", {}, LONG);
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    expect(section).toHaveTextContent(/Last scrub about .*Scrub overdue/);
+    expect(section).toHaveTextContent("Scrub it monthly.");
+    expect(
+      within(section).getByRole("button", { name: "Scrub now…" }),
+    ).toBeEnabled();
+  });
+
+  it("a pool never scrubbed reads neutrally, never as overdue", async () => {
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    expect(
+      await within(section).findByText("Not scrubbed yet", {}, LONG),
+    ).toBeVisible();
+    expect(within(section).queryByText("Scrub overdue")).toBeNull();
   });
 });

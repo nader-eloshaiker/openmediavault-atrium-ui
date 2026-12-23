@@ -11,6 +11,7 @@ import {
   Icon,
   PageSection,
   ServerMessage,
+  StatusLabel,
 } from "@atrium-ui/react-ui-components";
 import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
@@ -278,7 +279,13 @@ function LastCheck({ view, now }: { view: PoolView; now: number }) {
           </span>
         )}
       </p>
-      {last.old ? (
+      {last.age.kind === "overdue" ? (
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+          <StatusLabel status="warning">{t("zfsCheck.overdue")}</StatusLabel>
+          <span className="text-muted-foreground">{t("zfs.checkAdvice")}</span>
+        </p>
+      ) : null}
+      {last.age.kind === "never" ? (
         <p className="text-sm text-muted-foreground">{t("zfs.checkAdvice")}</p>
       ) : null}
     </div>

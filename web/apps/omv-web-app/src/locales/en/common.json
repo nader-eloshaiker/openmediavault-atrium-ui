@@ -156,6 +156,7 @@
       "zfsUnusable": "Its file systems cannot be used.",
       "zfsDamaged": "Open the pool to see which files are damaged.",
       "zfsLink": "Open pool {{pool}}",
+      "zfsScrubOverdue": "Scrub it monthly to find damaged data early.",
       "diskBody": "{{reason}} ({{model}})",
       "title": {
         "fsFull": "<name></name> is full",
@@ -164,6 +165,8 @@
         "zfsDegraded": "ZFS pool <pool></pool> is missing a disk",
         "zfsUnusable": "ZFS pool <pool></pool> cannot be used",
         "zfsDamaged": "ZFS pool <pool></pool> has damaged files",
+        "zfsScrubOverdue_one": "ZFS pool <pool></pool> has not been scrubbed for {{count}} day",
+        "zfsScrubOverdue_other": "ZFS pool <pool></pool> has not been scrubbed for {{count}} days",
         "diskCritical": "Disk <device></device> can fail soon",
         "diskWarning": "Disk <device></device> reported a problem",
         "disksHot_one": "Disk <device></device> is running hot",
@@ -4654,7 +4657,7 @@
     "fsCount_other": "{{count}} file systems",
     "volCount_one": "{{count}} volume",
     "volCount_other": "{{count}} volumes",
-    "checkAdvice": "Scrub pools monthly.",
+    "checkAdvice": "Scrub it monthly.",
     "alerts": {
       "on": "The NAS emails you when a disk fails if ZFS alerts are on.",
       "onLink": "Notification events",
@@ -5002,7 +5005,8 @@
   "zfsCheck": {
     "last": "Last scrub {{when}}",
     "ago": "about {{duration}} ago",
-    "never": "Never scrubbed",
+    "never": "Not scrubbed yet",
+    "overdue": "Scrub overdue",
     "stopped": "The last scrub was stopped on {{date}}",
     "afterRebuild": "Not scrubbed since a disk was rebuilt on {{date}}",
     "notKnown": "Not known",

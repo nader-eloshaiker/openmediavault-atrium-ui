@@ -66,6 +66,14 @@ export function AttentionTitle({ row }: { row: AttentionRow }) {
           components={{ pool: <IdentifierText value={row.pool} /> }}
         />
       );
+    case "zfsScrubOverdue":
+      return (
+        <Trans
+          i18nKey="dashboard.attention.title.zfsScrubOverdue"
+          count={row.days}
+          components={{ pool: <IdentifierText value={row.pool} /> }}
+        />
+      );
     case "diskCritical":
     case "diskWarning":
       return (

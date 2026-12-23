@@ -244,8 +244,12 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   page,
   rpc,
 }) => {
+  // zfsDegraded keeps the captures' time (2026-11-21), and the pages compare its last scrub with the
+  // browser's clock: pinned two days later, so the test means the same on any day.
+  await page.clock.setFixedTime(new Date("2026-11-23T12:00:00Z"));
   const calls = await signInWith(page, rpc, "zfsDegraded");
-  // The dashboard reads getPoolStatus once, and names the degraded pool with its page (10.1, P14).
+  // The dashboard reads getPoolStatus and the list once each, the list for each pool's last scrub
+  // (zfsScrubAge.ts), and names the degraded pool with its page (10.1, P14).
   const needs = page
     .getByRole("region", { name: copy.dashboard.needs.label })
     .getByRole("listitem")
@@ -254,7 +258,9 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   await expect(
     needs.getByRole("link", { name: say(copy.zfs.open, { pool: "tank" }) }),
   ).toHaveAttribute("href", "/ui/storage/zfs/pools/tank");
-  expect(calls).not.toContain("Zfs.listPools");
+  await expect
+    .poll(() => calls.filter((c) => c === "Zfs.listPools").length)
+    .toBe(1);
   await openNavGroup(page, "storage");
   await page
     .getByRole("navigation", { name: copy.app.navigation })
@@ -284,6 +290,7 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   await expect(
     page.getByRole("heading", { name: copy.zfsPool.todo.offlineTitle }),
   ).toBeVisible();
+  await expect(page.getByText(copy.zfsCheck.overdue)).toHaveCount(0);
   await expectNoSidewaysScroll(page);
   for (const call of ZFS_CHANGES) {
     expect(calls).not.toContain(call);
