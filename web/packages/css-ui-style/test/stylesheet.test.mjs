@@ -328,7 +328,7 @@ describe("motion (foundation 7)", () => {
     );
     assert.match(
       css,
-      /@media \(prefers-reduced-motion: reduce\) \{\s*:root \{\s*--duration-press: 0ms;\s*--duration-fast: 0ms;\s*--duration-base: 0ms;\s*--duration-slow: 0ms;\s*--duration-glide: 0ms;\s*--motion-stagger: 0ms;\s*--motion-rise: 0px;/,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*:root \{\s*--duration-press: 0ms;\s*--duration-hover-in: 0ms;\s*--duration-hover-out: 0ms;\s*--duration-fast: 0ms;\s*--duration-base: 0ms;\s*--duration-slow: 0ms;\s*--duration-glide: 0ms;\s*--motion-stagger: 0ms;\s*--motion-rise: 0px;/,
     );
   });
 

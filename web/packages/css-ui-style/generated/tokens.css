@@ -204,6 +204,8 @@
   /* Motion (foundation 7.1). Exits are shorter than entrances; nothing a reader waits for takes
      longer than 400ms. All are 0ms under prefers-reduced-motion (the end of this file). */
   --duration-press: 90ms; /* pressed */
+  --duration-hover-in: 120ms; /* a row's hover arriving: quick, so a fast pass is not busy */
+  --duration-hover-out: 80ms; /* a row's hover leaving: shorter, so no trail stays behind */
   --duration-fast: 160ms; /* hover, focus, small changes of state */
   --duration-base: 240ms; /* toggles, menus, exits */
   --duration-slow: 360ms; /* entrances, page change, dialogs, disclosure height */
@@ -482,7 +484,9 @@
        area-<name>        the ink: an icon's outline, the current group's and page's words
        area-<name>-title  the page's title
        area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
-       area-<name>-wash   behind the current page's row in the menu */
+       area-<name>-wash   behind the current page's row in the menu
+       area-<name>-hover  behind a row that opens something, under the pointer (owner, 2026-12-23:
+                          the hover adds colour); pressed, the row takes the area's fill */
   --theme-area-brand: var(--color-brand-700);
   --theme-area-storage: #236c57; /* jade     0.48 0.08 170 */
   --theme-area-network: #1e6585; /* azure    0.48 0.085 232 */
@@ -507,6 +511,12 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 13%, transparent);
+  --theme-area-storage-hover: color-mix(in srgb, #236c57 13%, transparent);
+  --theme-area-network-hover: color-mix(in srgb, #1e6585 13%, transparent);
+  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 13%, transparent);
+  --theme-area-services-hover: color-mix(in srgb, #1a6b65 13%, transparent);
+  --theme-area-system-hover: color-mix(in srgb, #4e6166 13%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
      --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a graphite that clears 3:1
@@ -667,6 +677,12 @@
   --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
+  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 17%, transparent);
+  --theme-area-storage-hover: color-mix(in srgb, #88cfb6 17%, transparent);
+  --theme-area-network-hover: color-mix(in srgb, #88c7e9 17%, transparent);
+  --theme-area-users-hover: color-mix(in srgb, #9ec0f2 17%, transparent);
+  --theme-area-services-hover: color-mix(in srgb, #83cec7 17%, transparent);
+  --theme-area-system-hover: color-mix(in srgb, #acc2c8 17%, transparent);
 
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
@@ -712,6 +728,8 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-press: 0ms;
+    --duration-hover-in: 0ms;
+    --duration-hover-out: 0ms;
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-slow: 0ms;
@@ -798,6 +816,12 @@
     --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
     --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
     --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
+    --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 17%, transparent);
+    --theme-area-storage-hover: color-mix(in srgb, #88cfb6 17%, transparent);
+    --theme-area-network-hover: color-mix(in srgb, #88c7e9 17%, transparent);
+    --theme-area-users-hover: color-mix(in srgb, #9ec0f2 17%, transparent);
+    --theme-area-services-hover: color-mix(in srgb, #83cec7 17%, transparent);
+    --theme-area-system-hover: color-mix(in srgb, #acc2c8 17%, transparent);
     --theme-usage: var(--color-brand-400);
     --theme-usage-empty: var(--color-graphite-750);
     --theme-usage-track: var(--color-graphite-850);
@@ -904,6 +928,12 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 13%, transparent);
+  --theme-area-storage-hover: color-mix(in srgb, #236c57 13%, transparent);
+  --theme-area-network-hover: color-mix(in srgb, #1e6585 13%, transparent);
+  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 13%, transparent);
+  --theme-area-services-hover: color-mix(in srgb, #1a6b65 13%, transparent);
+  --theme-area-system-hover: color-mix(in srgb, #4e6166 13%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
@@ -1009,6 +1039,12 @@
   --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
+  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 17%, transparent);
+  --theme-area-storage-hover: color-mix(in srgb, #88cfb6 17%, transparent);
+  --theme-area-network-hover: color-mix(in srgb, #88c7e9 17%, transparent);
+  --theme-area-users-hover: color-mix(in srgb, #9ec0f2 17%, transparent);
+  --theme-area-services-hover: color-mix(in srgb, #83cec7 17%, transparent);
+  --theme-area-system-hover: color-mix(in srgb, #acc2c8 17%, transparent);
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
   --theme-usage-track: var(--color-graphite-850);
@@ -1112,6 +1148,12 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 13%, transparent);
+  --theme-area-storage-hover: color-mix(in srgb, #236c57 13%, transparent);
+  --theme-area-network-hover: color-mix(in srgb, #1e6585 13%, transparent);
+  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 13%, transparent);
+  --theme-area-services-hover: color-mix(in srgb, #1a6b65 13%, transparent);
+  --theme-area-system-hover: color-mix(in srgb, #4e6166 13%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
@@ -1216,6 +1258,12 @@
     --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
     --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
     --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
+    --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 13%, transparent);
+    --theme-area-storage-hover: color-mix(in srgb, #236c57 13%, transparent);
+    --theme-area-network-hover: color-mix(in srgb, #1e6585 13%, transparent);
+    --theme-area-users-hover: color-mix(in srgb, #3e5e8d 13%, transparent);
+    --theme-area-services-hover: color-mix(in srgb, #1a6b65 13%, transparent);
+    --theme-area-system-hover: color-mix(in srgb, #4e6166 13%, transparent);
     --theme-usage: var(--color-brand-600);
     --theme-usage-empty: var(--color-graphite-350);
     --theme-usage-track: var(--color-graphite-200);
@@ -1358,6 +1406,12 @@
   --color-area-users-wash: var(--theme-area-users-wash);
   --color-area-services-wash: var(--theme-area-services-wash);
   --color-area-system-wash: var(--theme-area-system-wash);
+  --color-area-brand-hover: var(--theme-area-brand-hover);
+  --color-area-storage-hover: var(--theme-area-storage-hover);
+  --color-area-network-hover: var(--theme-area-network-hover);
+  --color-area-users-hover: var(--theme-area-users-hover);
+  --color-area-services-hover: var(--theme-area-services-hover);
+  --color-area-system-hover: var(--theme-area-system-hover);
   --color-usage: var(--theme-usage);
   --color-usage-empty: var(--theme-usage-empty);
   --color-usage-track: var(--theme-usage-track);

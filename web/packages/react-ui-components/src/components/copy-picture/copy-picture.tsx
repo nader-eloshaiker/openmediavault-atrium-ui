@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { CircleX, Monitor, TriangleAlert } from "lucide-react";
 import type * as React from "react";
-import { Fragment } from "react";
 import { cn } from "../../utils";
 import { FlowPicture } from "../flow-picture/flow-picture";
 import { Icon } from "../icon/icon";
+import { PictureName } from "../picture-parts/picture-name";
 
 // What a copy job does (redesign-services 1.2), in the family of the service pages' picture
 // (owner, 2026-12-10): the source and the destination joined by a line the files go along, in the
@@ -290,35 +290,12 @@ function JoinWords({
 }
 
 /**
- * A host name or a path may break after each dot or slash. The large picture's name column is
- * narrow, and "backup.example.org" broken anywhere reads as "backup.exa mple.org". Text stays text.
- * A name given as text is isolated here (`<bdi>`), so a right-to-left name keeps its order.
+ * A host name or a path may break after each dot or slash, never inside a part (PictureName). The
+ * large picture's name column is narrow, and "backup.example.org" broken anywhere reads as
+ * "backup.exa mple.org". Text stays text.
  */
 function breakable(name: React.ReactNode): React.ReactNode {
-  if (typeof name !== "string") {
-    return name;
-  }
-  return <bdi dir="auto">{withBreaks(name)}</bdi>;
-}
-
-function withBreaks(name: string): React.ReactNode {
-  if (!/[./]/u.test(name)) {
-    return name;
-  }
-  // Each part is named by where it starts in the name, which never changes for that name.
-  const out: React.ReactNode[] = [];
-  let at = 0;
-  for (const part of name.split(/(?<=[./])/u)) {
-    const start = at;
-    at += part.length;
-    out.push(
-      <Fragment key={start}>
-        {part}
-        {at < name.length ? <wbr /> : null}
-      </Fragment>,
-    );
-  }
-  return out;
+  return typeof name === "string" ? <PictureName name={name} /> : name;
 }
 
 /** A side's words: its name, and "This NAS" under it when asked. */

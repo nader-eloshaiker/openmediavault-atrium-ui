@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NavIcon, type NavIconName } from "./nav-icons";
 import {
   NavIndex,
@@ -127,6 +127,25 @@ describe("RailNav", () => {
     const masthead = index.querySelector('[data-slot="nav-masthead"]');
     expect(masthead).toHaveAttribute("data-area", "storage");
     expect(masthead?.querySelector('[data-nav-icon="storage"]')).not.toBeNull();
+  });
+
+  it("plays its arrival once, then never again, so the pages are always shown", () => {
+    // owner, 2026-12-23: the index sometimes stayed a dashed sketch with no pages. The arrival's
+    // animations are keyed on data-arriving (nav.css), which the index wears only while it arrives,
+    // so a browser that starts them again later has nothing to start.
+    vi.useFakeTimers();
+    try {
+      render(<Harness />);
+      const index = screen.getByRole("group", { name: "Storage" });
+      expect(index).toHaveAttribute("data-arriving");
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(index).not.toHaveAttribute("data-arriving");
+      expect(screen.getByRole("link", { name: "Disks" })).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("draws the rail dark in both themes", () => {

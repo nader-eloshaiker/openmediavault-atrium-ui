@@ -3,7 +3,7 @@
 // system's name is its label as text, else "EXT4 on /dev/sdb1" with the device in the mono face. Values
 // from the server are rendered as text: they are placed into the sentence as elements, never passed
 // through markup parsing (UI-2).
-import { Identifier, Skeleton } from "@atrium-ui/react-ui-components";
+import { CellList, Identifier, Skeleton } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -148,23 +148,42 @@ export function DiskUseWords({ use }: { use: DiskUse }) {
   }
 }
 
-/** Every use of a disk, one per line; a skeleton while the checks are still being read. */
+/**
+ * Every use of a disk, one per line; a skeleton while the checks are still being read. `shown`: in a
+ * table row, only that many lines and a button for the rest (CellList), so a disk with many
+ * partitions does not make its row tall.
+ */
 export function DisksUseLines({
   uses,
   loading = false,
+  shown,
 }: {
   uses: readonly DiskUse[] | undefined;
   loading?: boolean;
+  shown?: number;
 }) {
+  const { t } = useTranslation();
   if (loading || uses === undefined) {
     return <Skeleton className="w-40" />;
   }
+  const items = uses.map((use, i) => ({
+    key: `${use.kind}-${String(i)}`,
+    content: <DiskUseWords use={use} />,
+  }));
+  if (shown !== undefined) {
+    return (
+      <CellList
+        items={items}
+        shown={shown}
+        moreLabel={(count) => t("table.showMore", { count })}
+        fewerLabel={t("table.showFewer")}
+      />
+    );
+  }
   return (
     <ul className="flex flex-col gap-0.5">
-      {uses.map((use, i) => (
-        <li key={`${use.kind}-${String(i)}`}>
-          <DiskUseWords use={use} />
-        </li>
+      {items.map((item) => (
+        <li key={item.key}>{item.content}</li>
       ))}
     </ul>
   );

@@ -108,7 +108,7 @@ describe("UsedByPanel", () => {
     expect(link.className).not.toMatch(/text-link/);
     const row = screen.getByRole("listitem");
     expect(row).toHaveAttribute("data-row");
-    expect(row.className).toMatch(/--row-fill:var\(--theme-muted-strong\)/);
+    expect(row.className).toMatch(/--row-bleed/);
   });
 
   it("says an unknown use in words alone when no link is given", () => {

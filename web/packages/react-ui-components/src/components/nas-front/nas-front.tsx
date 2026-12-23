@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The drawing of the NAS's front (journal 2026-11-27): a chassis with one bay per disk, each disk in
-// its caddy drawn as its kind; the NVMe stick in an M.2 slot on the mainboard under them, held by its
-// socket and standoff screw as a disk is by its caddy. Each drive's words sit with its own drawing: a
-// disk's under its bay, on the chassis; the stick's beside its slot (owner, 2026-12-19). Under the
-// chassis, at the large size, a bracket per drive spans the disks it is made of.
+// its caddy drawn as its kind; the NVMe sticks in M.2 slots on the mainboard under them, side by side,
+// each held by its socket and standoff screw as a disk is by its caddy. Each drive's words sit with
+// its own drawing, under it: a disk's under its bay, on the chassis; a stick's under its slot (owner,
+// 2026-12-19 and 2026-12-23). Under the chassis, at the large size, a bracket per drive spans the
+// disks it is made of.
 //
 // Every drive is drawn as tall as the hard disk and as wide as its own device's proportion
-// (`DrivePicture`), the stick upright. The board row keeps the bays' columns (a subgrid), so the M.2
-// slot is exactly a bay wide and tall and its name sits in the columns beside it, at both sizes.
+// (`DrivePicture`), the stick upright. The board keeps the bays' columns, so each M.2 slot is exactly a
+// bay wide and the sticks fill the columns from the start, wrapping to a second row when there are
+// more sticks than columns.
 //
 // The library knows no OMV read: the caller passes the bays, the sticks, the brackets
 // (`nasFrontGroups` makes them from the caller's runs) and every word. The look is Tailwind on the
@@ -41,7 +43,7 @@ export interface NasFrontBay {
 /** An NVMe stick on the mainboard, in its M.2 slot. */
 export interface NasFrontStick {
   id: string;
-  /** Its kernel name beside it: "nvme0n1". */
+  /** Its kernel name under it: "nvme0n1". */
   device: string;
   /**
    * Large size only, under its name: "On the mainboard, NVMe SSD, 238.5 GiB, System drive". A
@@ -238,7 +240,7 @@ const boardVariants = cva(
 // The stick's mount, straight on the mainboard (owner, 2026-12-07: not "encompassed by a drive
 // bay"): a bay's column wide, the M.2 socket at its foot that takes the stick's contacts and the
 // standoff screw at its head holding the notched end.
-const m2Variants = cva("grid", {
+const m2Variants = cva("grid w-full", {
   variants: { size: { large: "py-1", small: "py-0.5" } },
 });
 
@@ -394,10 +396,7 @@ function Bay({
 
 function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
   return (
-    <span
-      data-part="stick"
-      className="col-span-full grid min-w-0 grid-cols-subgrid items-center"
-    >
+    <span data-part="stick" className="flex min-w-0 flex-col items-center">
       <span data-part="m2" aria-hidden="true" className={m2Variants({ size })}>
         <span className="flex min-w-0 flex-col items-center justify-center">
           <span data-part="screw" className={screwVariants({ size })} />
@@ -419,10 +418,9 @@ function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
           <span data-part="socket" className={socketVariants({ size })} />
         </span>
       </span>
-      <span
-        data-part="stick-words"
-        className="col-[2/-1] flex min-w-0 flex-col gap-0.5"
-      >
+      {/* The stick's words under its own slot, as a bay's are under the bay (owner, 2026-12-23: the
+          sticks one under another, each named beside it, left the board mostly empty). */}
+      <span data-part="stick-words" className={labelVariants({ size })}>
         <span data-part="device" className={deviceVariants({ size })}>
           {stick.device}
         </span>
@@ -522,7 +520,7 @@ interface NasFrontProps extends Omit<
 
 /**
  * The NAS's front: the chassis with its host name, a bay per disk drawn as its kind with its words
- * under it, the NVMe sticks in their M.2 slots on the board with their names beside them and, large,
+ * under it, the NVMe sticks side by side in their M.2 slots on the board with their names under them and, large,
  * the brackets naming the storage each run of disks makes (dashed for unused). The large drawing is a
  * figure whose words are lists (the pictures are hidden); the small one is a single image named by
  * `label`.

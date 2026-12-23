@@ -467,14 +467,14 @@ function InterfacesTable({
           return (
             <TableRow
               key={row.devicename}
-              className="@min-[40rem]:max-[720px]:*:h-11"
+              className="unstacked:max-[720px]:*:h-11"
               data-depth={row.depth}
               data-iface={row.devicename}
             >
               <TableCell
                 narrow="title"
                 data-row-pin={pinned ? "" : undefined}
-                className={`@min-[40rem]:max-w-72 @min-[40rem]:min-w-44 ${pinned ? PINNED_CELL : ""}`}
+                className={`unstacked:max-w-72 unstacked:min-w-44 ${pinned ? PINNED_CELL : ""}`}
               >
                 <div
                   className={
@@ -534,19 +534,19 @@ function InterfacesTable({
               </TableCell>
               <TableCell
                 label={t("interfaces.col.connection")}
-                className="@min-[40rem]:min-w-36"
+                className="unstacked:min-w-36"
               >
                 <ConnectionCell row={row} />
               </TableCell>
               <TableCell
                 label={t("interfaces.col.ipv4")}
-                className="@min-[40rem]:min-w-44"
+                className="unstacked:min-w-44"
               >
                 <FamilyCell family={row.ipv4} />
               </TableCell>
               <TableCell
                 label={t("interfaces.col.ipv6")}
-                className="@min-[40rem]:min-w-44"
+                className="unstacked:min-w-44"
               >
                 <FamilyCell family={row.ipv6} />
               </TableCell>

@@ -103,14 +103,14 @@ import { ShareDeleteDialog } from "./ShareDeleteDialog.tsx";
 const store = sharedFoldersTable;
 
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
-const STACKED_ONLY = "@min-[40rem]:hidden";
+const STACKED_ONLY = "unstacked:hidden";
 
 /** Stacked, the space bar's figures go under it: beside it they need more than a phone has. */
 const SPACE_CELL =
-  "@min-[40rem]:min-w-24 [&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
+  "unstacked:min-w-24 [&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
 
 /** Full paths are cut in their middle past this many characters. */
-const PATH_CHARS = 24;
+const PATH_CHARS = 22;
 
 interface Props {
   /** Every folder, as the page made them; undefined until the list is read. */
@@ -590,7 +590,7 @@ function FolderRow({
   const why = <ReasonText item={item} />;
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-36">
         <span className="flex items-start gap-2.5">
           <RowIcon>
             <Icon name="shared-folder" size={24} motion="none" />
@@ -636,13 +636,11 @@ function FolderRow({
           </span>
         </span>
       </TableCell>
-      <TableCell narrow="aside" className="@min-[40rem]:min-w-32">
+      <TableCell narrow="aside" className="unstacked:min-w-28">
         <span className="flex flex-col items-start gap-1">
           <StatusWord state={state} />
           {state.status === "ok" ? null : (
-            <span className="max-w-[16rem] text-sm @max-[40rem]:hidden">
-              {why}
-            </span>
+            <span className="max-w-[16rem] text-sm stacked:hidden">{why}</span>
           )}
         </span>
       </TableCell>
@@ -651,13 +649,13 @@ function FolderRow({
       </TableCell>
       <TableCell
         label={t("sharedFolders.col.reachedBy")}
-        className="@min-[40rem]:min-w-28"
+        className="unstacked:min-w-28"
       >
         <ReachedBy reach={item.reach} />
       </TableCell>
       <TableCell
         label={t("sharedFolders.col.who")}
-        className="@min-[40rem]:min-w-28"
+        className="unstacked:min-w-28"
       >
         <WhoText who={item.who} />
       </TableCell>
@@ -674,7 +672,7 @@ function FolderRow({
           <span className="flex items-center gap-1">
             <span
               title={inertBidi(full)}
-              className="min-w-0 font-mono text-sm whitespace-nowrap @max-[40rem]:whitespace-normal @max-[40rem]:[overflow-wrap:anywhere]"
+              className="min-w-0 font-mono text-sm whitespace-nowrap stacked:whitespace-normal stacked:[overflow-wrap:anywhere]"
             >
               {inertBidi(middleTruncate(full, PATH_CHARS))}
             </span>
@@ -690,7 +688,7 @@ function FolderRow({
           </span>
         )}
       </TableCell>
-      <TableCell className="text-end @max-[40rem]:text-end">
+      <TableCell className="text-end stacked:text-end">
         <RowControl className="inline-flex">{menu}</RowControl>
       </TableCell>
     </TableRow>
@@ -839,7 +837,7 @@ function WhoText({ who }: { who: WhoCanOpen }) {
     case "everyone":
     case "people":
       return (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5">
           <Icon
             name={who.kind === "people" ? "person" : "group"}
             size={16}

@@ -347,14 +347,14 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                   data-action={rule.action}
                   data-deleted={deleted || undefined}
                   // Stacked, the position stands before the rule's title instead of an aside after it.
-                  className="align-top @max-[40rem]:grid-cols-[auto_minmax(0,1fr)]"
+                  className="align-top stacked:grid-cols-[auto_minmax(0,1fr)]"
                 >
                   <th
                     scope="row"
                     className={cn(
                       stickyCell,
                       "px-cell-x py-cell-y text-end font-regular tabular-nums text-foreground",
-                      "@max-[40rem]:col-start-1 @max-[40rem]:row-start-1 @max-[40rem]:block @max-[40rem]:p-0 @max-[40rem]:text-start",
+                      "stacked:col-start-1 stacked:row-start-1 stacked:block stacked:p-0 stacked:text-start",
                     )}
                   >
                     {deleted ? (
@@ -365,7 +365,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                   </th>
                   <TableCell
                     narrow="title"
-                    className="py-2 whitespace-nowrap @max-[40rem]:col-start-2"
+                    className="py-2 whitespace-nowrap stacked:col-start-2"
                   >
                     <span
                       className={cn(
@@ -392,7 +392,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                   <TableCell
                     label={labels.columns.traffic}
                     className={cn(
-                      "[overflow-wrap:anywhere] @min-[40rem]:min-w-48",
+                      "[overflow-wrap:anywhere] unstacked:min-w-48",
                       deleted && "text-muted-foreground line-through",
                     )}
                   >
@@ -401,7 +401,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                   <TableCell
                     label={labels.columns.peer}
                     className={cn(
-                      "[overflow-wrap:anywhere] @min-[40rem]:min-w-48",
+                      "[overflow-wrap:anywhere] unstacked:min-w-48",
                       deleted && "line-through",
                     )}
                   >
@@ -410,7 +410,7 @@ function FirewallRuleList<Row extends FirewallRuleRow>({
                   <TableCell
                     label={labels.columns.note}
                     className={cn(
-                      "text-muted-foreground [overflow-wrap:anywhere] @min-[40rem]:min-w-40",
+                      "text-muted-foreground [overflow-wrap:anywhere] unstacked:min-w-40",
                       deleted && "line-through",
                     )}
                   >

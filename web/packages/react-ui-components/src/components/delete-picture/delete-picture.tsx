@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type * as React from "react";
 import { cn } from "../../utils";
+import { PictureName } from "../picture-parts/picture-name";
 
 interface DeletePictureProps extends Omit<
   React.ComponentProps<"figure">,
@@ -69,7 +70,7 @@ function DeletePicture({
           />
         </svg>
         <span className="max-w-24 text-center text-caption font-semibold text-foreground [overflow-wrap:anywhere]">
-          {item}
+          {typeof item === "string" ? <PictureName name={item} /> : item}
         </span>
       </div>
       {dependents.length > 0 ? (

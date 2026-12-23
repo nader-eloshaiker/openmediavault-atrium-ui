@@ -312,8 +312,9 @@ folding sidebar.
 - **It slides** to its new place when the place changes, on `duration-base` and `ease-standard`.
   It is the same mechanism as the segmented choice (`useSegmentThumb`).
 - The current tile's drawing takes the area's ink; its words take the body ink at semibold. The current page's words in the index take the area's title ink at semibold, which clears 4.5:1 on the thumb (the plain area ink does not in light).
-- Colour appears only where the reader is. Every other tile and page is neutral; hover is the
-  neutral `muted-strong` step.
+- Colour appears only where the reader is. Every other tile and page is neutral; a menu row's hover
+  is the neutral `muted-strong` step. A row on a page that opens something hovers in its page's
+  area wash (owner, 2026-12-23): the reader is in that area.
 
 ### 6.3 Accessibility
 
@@ -359,7 +360,8 @@ observations of those products' design, not claims about them.
 - [ ] No violet, indigo or purple; no multi-hue gradient, glass, glow, gradient text, mesh or grain.
 - [ ] Volt only as a fill with ink on it; in light no lime words; one filled per region, at most
       three accent elements in the viewport; next to OK or pending, told apart by form.
-- [ ] Racing blue only for interaction and identity; hover neutral; no Racing blue surface.
+- [ ] Racing blue only for interaction and identity; a control's hover neutral, a page row's hover
+      its area's wash; no Racing blue surface.
 - [ ] Neutrals are graphite tokens; no new grey, no blue-metal grey.
 - [ ] IBM Plex Sans and Plex Mono only; mono for identifiers; tabular figures where numbers align.
 - [ ] Area icons follow 5 (square ends, mitred, one plane in the area's fill); lucide only for

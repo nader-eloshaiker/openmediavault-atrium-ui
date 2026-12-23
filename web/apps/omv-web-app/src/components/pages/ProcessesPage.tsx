@@ -233,7 +233,7 @@ function ProcessRowView({ row }: { row: ProcessRow }) {
       <TableCell
         narrow="title"
         dir="auto"
-        className="align-top font-mono text-sm [overflow-wrap:anywhere] @min-[40rem]:min-w-48"
+        className="align-top font-mono text-sm [overflow-wrap:anywhere] unstacked:min-w-48"
       >
         {row.command}
       </TableCell>
