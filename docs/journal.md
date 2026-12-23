@@ -2031,3 +2031,31 @@ before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
   configs, a Dockerfile, two scheduled jobs, backups and the settings. Up, stop and down change a
   file's status. `FolderBrowser.get` answers a small tree on the mock, so the chooser can go down
   and up.
+
+## 2026-12-23 — Real snapshot space (owner)
+
+- **Scope.** The owner kept three items from the WebZFS lessons: show ZFS's own note on a pool,
+  flag a check that is overdue, and show the real space snapshots hold. This entry is the third.
+  SMART monitoring being off and the plugin-call-guard decision are not part of this work.
+- **The defect.** A file system's snapshot section said "N snapshots, holding X", with X the sum
+  of each snapshot's own `used`. That figure counts only the blocks no other snapshot keeps, so
+  space that two or more snapshots share was in no figure. A folder deleted after two daily
+  snapshots showed almost nothing, while both together held the whole folder. The delete dialog
+  of a file system had the same sum. Each row's "Holds" and the delete dialog of one snapshot
+  stay: a snapshot's own `used` is what deleting it alone frees.
+- **The contract.** A pending openmediavault-zfs change (branch `dataset-space-breakdown`) adds
+  `usedbydataset`, `usedbysnapshots`, `usedbychildren` and `usedbyrefreservation` to each
+  file-system and volume row of `Zfs.listPools`, not to pool rows. The contract has them as
+  optional integers; the plugin at the pinned `OMV_ZFS_REF` sends none. `tools/contract-drift`
+  checks request schemas only, so it does not flag them, and the pin stays.
+- **No version check.** A field present is used. Absent, the page states no total: the count, and
+  with two or more snapshots the rule that shared space is freed only when all of them are deleted.
+  The delete dialog of a file system then gives only the count.
+- **Its space.** With the fields, the file system's page lists what its `used` is made of: its own
+  files, snapshots, file systems inside (when there are any or they hold space) and a reservation
+  (when it holds space).
+- **The mock.** The new story `zfsSnapshotSpace` has the mirror `tank` with `tank/media`, whose
+  three daily snapshots share 1.5 GiB. Its rows carry the four fields. The other zfs* stories keep
+  the plugin as released, without them. The default story has no ZFS plugin: giving it a pool
+  takes two of its empty disks and changes 34 tests of disks, S.M.A.R.T., wiping, RAID and Add
+  storage, so that is left for its own change.
