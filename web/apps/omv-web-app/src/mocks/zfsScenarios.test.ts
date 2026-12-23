@@ -15,6 +15,7 @@ import {
   normalise,
   validate,
 } from "../../../../packages/react-api-omv/src/transport/schema.ts";
+import { parsePoolReport } from "../zfs/zfsModel.ts";
 import { isDashboardScenario } from "./dashboardScenarios.ts";
 import {
   newMockSession,
@@ -933,5 +934,38 @@ describe("the ZFS plugin in the mock", () => {
         LIST,
       ).total,
     ).toBe(500);
+  });
+
+  it.each([
+    { scenario: "zfsNoteFeatures", kind: "features" },
+    { scenario: "zfsNoteBlockSize", kind: "blockSize" },
+    { scenario: "zfsNoteHostid", kind: "hostid" },
+    { scenario: "zfsNoteScrub", kind: "scrub" },
+    { scenario: "zfsNoteOther", kind: "other" },
+    { scenario: "zfsNoteUnknown", kind: "other" },
+  ] as const)(
+    "$scenario: an ONLINE pool with ZFS's note, read as $kind",
+    ({ scenario, kind }) => {
+      const s = story(scenario);
+      const report = parsePoolReport(
+        s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" }),
+      );
+      expect(report).toMatchObject({ known: true, state: "ONLINE" });
+      expect(report.known && report.zfsNote?.kind).toBe(kind);
+    },
+  );
+
+  it("zfsNoteScrub: the note goes once a scrub has finished", () => {
+    const s = story("zfsNoteScrub");
+    const report = () =>
+      s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" });
+    expect(report()).toContain("sequentially resilvered");
+    s.ask("zfsScrubPool", { name: "tank" });
+    let last = "";
+    for (let i = 0; i < 11; i += 1) {
+      last = report();
+    }
+    expect(last).toMatch(/scan: scrub repaired 0B/);
+    expect(last).not.toContain("status:");
   });
 });

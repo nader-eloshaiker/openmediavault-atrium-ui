@@ -4873,6 +4873,34 @@
           "stepClear": "Fix the cause and then clear the error counts so that new errors show.",
           "errorsAfter": "Replace <device></device> if the errors come back."
         },
+        "note": {
+          "reports": "What ZFS reports",
+          "advises": "What ZFS advises",
+          "features": {
+            "title": "New ZFS features available",
+            "body": "ZFS on this NAS supports features that this pool does not use yet. Atrium UI does not turn them on because this cannot be undone and older ZFS versions then cannot import the pool.",
+            "mark": "New ZFS features"
+          },
+          "blockSize": {
+            "title": "Non-native block size",
+            "body": "One or more disks in this pool use a block size smaller than their native one. Writes can be slower but the pool needs no action now.",
+            "mark": "Non-native block size"
+          },
+          "hostid": {
+            "title": "Last used by another system",
+            "body": "This pool was last imported on a system with another host ID. Make sure that no other system still uses the pool.",
+            "mark": "Host ID mismatch"
+          },
+          "scrub": {
+            "title": "Scrub recommended",
+            "body": "ZFS rebuilt a disk without verifying its checksums. Scrub the pool to verify all the data.",
+            "mark": "Scrub recommended"
+          },
+          "other": {
+            "title": "ZFS has a note about this pool",
+            "mark": "Note from ZFS"
+          }
+        },
         "holds": {
           "title": "What it holds",
           "none": "This pool has no file system."

@@ -26,7 +26,7 @@
 // damaged files, a missing disk, an unusable pool, a full pool, a locked file system, a volume, a clone,
 // nested file systems, several groups, twenty pools, hostile names, the plugin broken, disks named by
 // their kernel names, a pool OMV does not know yet, a shared folder on a ZFS file system, 500
-// snapshots) are WRITTEN BY HAND and say so in their labels. No value comes from a real system: serial
+// snapshots, ZFS's notes on an ONLINE pool) are WRITTEN BY HAND and say so in their labels. No value comes from a real system: serial
 // numbers, GUIDs and UUIDs are documentation values, and the host is "nas".
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
@@ -71,6 +71,12 @@ export const ZFS_SCENARIOS = [
   "zfsShared",
   "zfsCreateFails",
   "zfsManySnapshots",
+  "zfsNoteFeatures",
+  "zfsNoteBlockSize",
+  "zfsNoteHostid",
+  "zfsNoteScrub",
+  "zfsNoteOther",
+  "zfsNoteUnknown",
   "zfsSnapshotSpace",
 ] as const;
 export type ZfsScenarioName = (typeof ZFS_SCENARIOS)[number];
@@ -124,6 +130,18 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
   zfsCreateFails:
     "ZFS: creating a pool fails and leaves a partition table (hand-written)",
   zfsManySnapshots: "ZFS: 500 snapshots of tank/media (hand-written)",
+  zfsNoteFeatures:
+    "ZFS: the mirror with ZFS's note that features are not enabled (hand-written)",
+  zfsNoteBlockSize:
+    "ZFS: the mirror with ZFS's note on a non-native block size (hand-written)",
+  zfsNoteHostid:
+    "ZFS: the mirror with ZFS's note on a hostid mismatch (hand-written)",
+  zfsNoteScrub:
+    "ZFS: sdc replaced by sequential resilver, ZFS recommends a scrub (hand-written)",
+  zfsNoteOther:
+    "ZFS: the mirror with ZFS's note on incompatible features, shown as ZFS wrote it (hand-written)",
+  zfsNoteUnknown:
+    "ZFS: the mirror with a note no ZFS version writes, with markup (hand-written)",
   zfsSnapshotSpace:
     "ZFS: tank/media's snapshots share 1.5 GiB, with the plugin's space breakdown (hand-written)",
 };
@@ -353,6 +371,8 @@ export interface ZDev {
   resilvering?: boolean;
   /** For a missing disk: the number zpool status prints in its place. */
   guid?: string;
+  /** What zpool status prints after the counts, when nothing else is: "block size: …". */
+  note?: string;
 }
 
 type Slot = { dev: ZDev } | { replacing: [ZDev, ZDev] };
@@ -386,6 +406,11 @@ export interface ZPool {
   capacityOverride?: number;
   /** Known to OMV: its own folder has a mount entry (false: only enumerateFilesystems lists it). */
   known: boolean;
+  /**
+   * ZFS's status:, action: and see: lines for a pool that reads ONLINE, as zpool status prints them;
+   * `untilScrub`: gone once a scrub has finished.
+   */
+  note?: { lines: string[]; untilScrub?: boolean };
 }
 
 export interface ZFs {
@@ -523,6 +548,54 @@ const MEDIA_DATA = 5372420096;
 
 const devsOf = (state: ZfsMockState, kernels: string[]) =>
   kernels.map((k) => dev(state, k));
+
+/**
+ * ZFS's notes on a pool that reads ONLINE, as zpool status prints them (cmd/zpool/zpool_main.c, the
+ * same words in OpenZFS 2.2, 2.3 and 2.4). `unknown` is no version's: a note this interface cannot
+ * know, with markup that must stay text (UI-2) and an address that must not become a link (UI-3).
+ */
+export const ZFS_NOTE_LINES = {
+  features: [
+    "status: Some supported and requested features are not enabled on the pool.",
+    "\tThe pool can still be used, but some features are unavailable.",
+    "action: Enable all features using 'zpool upgrade'. Once this is done,",
+    "\tthe pool may no longer be accessible by software that does not support",
+    "\tthe features. See zpool-features(7) for details.",
+  ],
+  blockSize: [
+    "status: One or more devices are configured to use a non-native block size.",
+    "\tExpect reduced performance.",
+    "action: Replace affected devices with devices that support the",
+    "\tconfigured block size, or migrate data to a properly configured",
+    "\tpool.",
+  ],
+  hostid: [
+    "status: Mismatch between pool hostid and system hostid on imported pool.",
+    "\tThis pool was previously imported into a system with a different hostid,",
+    "\tand then was verbatim imported into this system.",
+    "action: Export this pool on all systems on which it is imported.",
+    "\tThen import it to correct the mismatch.",
+    "   see: https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-EY",
+  ],
+  scrub: [
+    "status: One or more devices have been sequentially resilvered, scrubbing",
+    "\tthe pool is recommended.",
+    "action: Use 'zpool scrub' to verify all data checksums.",
+  ],
+  other: [
+    "status: One or more features are enabled on the pool despite not being",
+    "\trequested by the 'compatibility' property.",
+    "action: Consider setting 'compatibility' to an appropriate value, or",
+    "\tadding needed features to the relevant file in",
+    "\t/etc/zfs/compatibility.d or /usr/share/zfs/compatibility.d.",
+  ],
+  unknown: [
+    "status: A condition that no ZFS version reports <img src=x onerror=alert(1)>.",
+    "\tIt is written by hand for this mock.",
+    'action: Read <a href="javascript:alert(1)">the notes</a> first.',
+    "   see: https://example.invalid/msg/EXAMPLE-0001",
+  ],
+} as const;
 
 /** What a story starts with. */
 export function newZfsMockState(name: string): ZfsMockState {
@@ -879,6 +952,46 @@ export function newZfsMockState(name: string): ZfsMockState {
       alone(pool("my pool", [group("disks", devsOf(state, ["/dev/sde"]))]));
       break;
     }
+    case "zfsNoteFeatures":
+    case "zfsNoteHostid":
+    case "zfsNoteOther":
+    case "zfsNoteUnknown": {
+      const kind = (
+        {
+          zfsNoteFeatures: "features",
+          zfsNoteHostid: "hostid",
+          zfsNoteOther: "other",
+          zfsNoteUnknown: "unknown",
+        } as const
+      )[name];
+      withMedia(
+        mirror({
+          last: { kind: "scrub", at },
+          note: { lines: [...ZFS_NOTE_LINES[kind]] },
+        }),
+      );
+      break;
+    }
+    case "zfsNoteBlockSize": {
+      const p = mirror({
+        last: { kind: "scrub", at },
+        note: { lines: [...ZFS_NOTE_LINES.blockSize] },
+      });
+      const second = p.groups[0]?.slots[1];
+      if (second !== undefined && "dev" in second) {
+        second.dev.note = "block size: 512B configured, 4096B native";
+      }
+      withMedia(p);
+      break;
+    }
+    case "zfsNoteScrub":
+      withMedia(
+        mirror({
+          last: { kind: "resilver", at },
+          note: { lines: [...ZFS_NOTE_LINES.scrub], untilScrub: true },
+        }),
+      );
+      break;
     case "zfsManySnapshots":
       withMedia(mirror());
       for (let i = 0; i < 500; i += 1) {
@@ -1148,7 +1261,7 @@ function devLine(d: ZDev, indent: number): TreeLine {
       ? `was ${d.path}`
       : d.resilvering === true
         ? "(resilvering)"
-        : undefined;
+        : d.note;
   return d.state === "AVAIL" || d.state === "INUSE"
     ? { indent, name: devName(d), state: d.state }
     : { indent, name: devName(d), state: d.state, errors: d.errors, suffix };
@@ -1343,6 +1456,13 @@ function adviceLines(p: ZPool): string[] {
       "\tusing 'zpool clear' or replace the device with 'zpool replace'.",
       "   see: https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-9P",
     ];
+  }
+  const note = p.note;
+  if (
+    note !== undefined &&
+    !(note.untilScrub === true && p.last?.kind === "scrub")
+  ) {
+    return note.lines;
   }
   return [];
 }
