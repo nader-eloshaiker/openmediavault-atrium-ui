@@ -302,9 +302,10 @@ const deviceVariants = cva("font-mono text-foreground", {
 });
 
 // A bay's words, on the chassis under its bay: its name and, large, its kind and size and its
-// temperature.
+// temperature. A name wider than its column (eight bays and "nvme0n1" on a phone) starts at the
+// column's start and runs on into the gap, rather than centred and cut off at both ends.
 const labelVariants = cva(
-  "flex w-full min-w-0 flex-col items-center gap-0.5 text-center",
+  "flex w-full min-w-0 flex-col items-center-safe gap-0.5 text-center",
   {
     variants: {
       size: {

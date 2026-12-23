@@ -23,6 +23,7 @@ import {
   diskKindKey,
   withLearnedKinds,
 } from "../disks/driveKindStore.ts";
+import { DEFAULT_STORY_ZFS_DISKS } from "./zfsScenarios.ts";
 
 /** The disk scenarios, registered in scenarios.ts. */
 export const DISK_SCENARIOS = [
@@ -457,6 +458,17 @@ function smartFinished(rows: readonly unknown[]): FixedAnswer {
   return ok({ ...SMART_FINISHED, output, pos: output.length });
 }
 
+/**
+ * The default story's check: the VM's, as captured, and the ZFS pools' disks sde to sdg read as
+ * their captured siblings are.
+ */
+const DEFAULT_CHECK = smartFinished([
+  ...(JSON.parse(SMART_FINISHED.output) as { data: unknown[] }).data,
+  ...DEFAULT_STORY_ZFS_DISKS.map((d) =>
+    smartRow(d, "BAD_STATUS", false, NEW_UUID),
+  ),
+]);
+
 const nas = (name: string): Disk =>
   NAS_DISKS.find((d) => d.devicename === name) as Disk;
 
@@ -615,12 +627,16 @@ const healthyInfo = (disk: Disk) =>
  * draws each disk as its kind on the first page (owner, 2026-12-07: "I cannot see it due to the
  * scenario"): sda and sdb hard disks, sdc and sdd SSDs, by their `rotationrate`, keyed on the capture's serial. sr0 is the VM's CD
  * drive: no kind, drawn as a plain drive. Only Smart.getInformation changes; the rest stays as captured.
+ * sde to sdg, the ZFS pools' disks (zfsScenarios.ts), are hard disks.
  */
 const VM_ROTATION: Readonly<Record<string, string>> = {
   "SERIAL-0002": "7200 rpm",
   "SERIAL-0003": "7200 rpm",
   "SERIAL-0004": "Solid State Device",
   "SERIAL-0005": "Solid State Device",
+  "SERIAL-0007": "7200 rpm",
+  "SERIAL-0008": "7200 rpm",
+  "SERIAL-0009": "7200 rpm",
 };
 
 function vmInfo(params: unknown): Reply | undefined {
@@ -782,6 +798,8 @@ export function selfTestOutput(name: string): TaskReply {
 /** The disk-health check's last poll in a disk scenario, when it differs from the dashboard's. */
 export function diskCheckOutput(name: string): TaskReply | undefined {
   switch (name) {
+    case "admin":
+      return DEFAULT_CHECK;
     case "disksNas":
     case "disksHostile":
     case "disksMany":

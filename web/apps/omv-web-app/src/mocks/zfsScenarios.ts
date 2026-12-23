@@ -2,8 +2,10 @@
 // The ZFS plugin's (openmediavault-zfs) answers in the mock (phase 5 ZFS design 14). Development and
 // test code only (UI-11).
 //
-// ZFS is absent by default: in every story but the zfs* ones, each Zfs method answers OMV's 404 for a
-// service it does not know, as on a NAS without the plugin, so the default stories are unchanged.
+// ZFS is absent from most stories: in every story but the zfs* ones and the default one (`admin`),
+// each Zfs method answers OMV's 404 for a service it does not know, as on a NAS without the plugin.
+// The default story has the plugin with two pools on three disks of their own (sde to sdg), because
+// the owner checks visual work on it (journal, 2026-12-23).
 //
 // In the zfs* stories these answers REMEMBER what the reader did, as the RAID mock's do, so the
 // journeys of the design's sections 3 to 9 can be walked on `pnpm dev:mock` and in the browser test.
@@ -152,6 +154,14 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
 export const isZfsScenario = (name: string): name is ZfsScenarioName =>
   (ZFS_SCENARIOS as readonly string[]).includes(name);
 
+/**
+ * Whether the remembering ZFS answers apply: the zfs* stories, and the default story (`admin`),
+ * where the owner checks visual work (2026-12-23). The default story's pools are on disks of their
+ * own (sde to sdg), so the empty sdb to sdd that the disk, file-system and RAID pages use stay empty.
+ */
+export const usesZfsMock = (name: string): boolean =>
+  name === "admin" || isZfsScenario(name);
+
 /** OMV's reply to every method of a service it does not know: the plugin is not installed. */
 export const ZFS_NOT_INSTALLED: FixedAnswer = {
   status: 404,
@@ -197,9 +207,9 @@ type Reply<Op extends keyof typeof CONTRACT_EXAMPLES> = (
 ) => ExampleName<Op> | FixedAnswer;
 
 /**
- * The Zfs answers outside the zfs* stories: OMV's 404 for every method (the probe's as its example).
- * In the zfs* stories the remembering answers (zfsAnswers, merged into the file-system mock's) take
- * their place.
+ * The Zfs answers outside the zfs* stories and the default story: OMV's 404 for every method (the
+ * probe's as its example). In those stories the remembering answers (zfsAnswers, merged into the
+ * file-system mock's) take their place.
  */
 export interface ZfsReplies {
   zfsListCompressionTypes: Reply<"zfsListCompressionTypes">;
@@ -326,8 +336,24 @@ function scratchDisk(letter: string, serial: number): DiskDevice {
   };
 }
 
-/** The disks of a story: the VM's (sde as the ZFS captures name it), and more where it needs them. */
+/**
+ * The default story's disks for its pools, after the VM's: hard disks sde, sdf and sdg, with serial
+ * numbers past sr0's (0006), so no two disks share one.
+ */
+export const DEFAULT_STORY_ZFS_DISKS: readonly DiskDevice[] = [
+  scratchDisk("e", 7),
+  scratchDisk("f", 8),
+  scratchDisk("g", 9),
+];
+
+/**
+ * The disks of a story: the VM's (sde as the ZFS captures name it), and more where it needs them.
+ * The default story adds three hard disks of its own, sde to sdg (serials past sr0's), for its pools.
+ */
 function disksFor(name: string): DiskDevice[] {
+  if (name === "admin") {
+    return [...clone(VM_DISKS), ...clone(DEFAULT_STORY_ZFS_DISKS)];
+  }
   const disks = [...clone(VM_DISKS), scratchDisk("e", 6)];
   const extra =
     name === "zfsRaidz3"
@@ -453,7 +479,7 @@ export interface ZfsMockState {
   name: string;
   /**
    * Whether file-system and volume rows carry the usedby* fields of the plugin's pending space
-   * breakdown change (zfsSnapshotSpace only); without, the plugin as released.
+   * breakdown change (zfsSnapshotSpace and the default story); without, the plugin as released.
    */
   breakdown: boolean;
   disks: DiskDevice[];
@@ -613,15 +639,17 @@ export const ZFS_NOTE_LINES = {
 export function newZfsMockState(name: string): ZfsMockState {
   const state: ZfsMockState = {
     name,
-    breakdown: name === "zfsSnapshotSpace",
+    breakdown: name === "zfsSnapshotSpace" || name === "admin",
     disks: disksFor(name),
     pools: [],
     fss: [],
     snaps: [],
     shares: [],
     marked: [],
-    // Past the captures' own time, so a snapshot taken here never has a captured one's name.
-    clock: START + 60_000,
+    // Past the captures' own time, so a snapshot taken here never has a captured one's name. The
+    // default story has no captured snapshot: its clock is this computer's, so one taken is the newest.
+    clock:
+      name === "admin" ? Math.max(START, Date.now()) + 60_000 : START + 60_000,
     tasks: 0,
     outcomes: {},
   };
@@ -678,6 +706,38 @@ export function newZfsMockState(name: string): ZfsMockState {
           refer: 3 * GIB,
         });
       });
+      break;
+    }
+    case "admin": {
+      // The default story: tank, a mirror of sde and sdf scrubbed 4 days ago, with ZFS's calm
+      // features note and tank/media's three daily snapshots sharing 1.5 GiB (as zfsSnapshotSpace);
+      // backup, the single disk sdg, last scrubbed 48 days ago (overdue). Dates count back from this
+      // computer's clock, so neither ages on the mock.
+      withMedia(
+        mirror(
+          {
+            last: { kind: "scrub", at: endedDaysAgo(4) },
+            note: { lines: [...ZFS_NOTE_LINES.features] },
+          },
+          ["/dev/sde", "/dev/sdf"],
+        ),
+        { data: 3 * GIB, snapShared: 1.5 * GIB },
+      );
+      const day = Math.floor(Date.now() / DAY_MS) * DAY_MS - 3 * DAY_MS;
+      [12, 36, 4].forEach((mib, i) => {
+        state.snaps.push({
+          fs: "tank/media",
+          name: snapName(day + i * DAY_MS + 3 * 3600_000),
+          used: mib * 1024 ** 2,
+          refer: 3 * GIB,
+        });
+      });
+      state.pools.push(
+        pool("backup", [group("disks", devsOf(state, ["/dev/sdg"]))], {
+          last: { kind: "scrub", at: endedDaysAgo(48) },
+        }),
+      );
+      state.fss.push(fs("backup"), fs("backup/archive", { data: GIB }));
       break;
     }
     case "zfsMirror":
@@ -1929,7 +1989,7 @@ export function zfsAnswers(
   state: ZfsMockState,
   hooks: ZfsHooks,
 ): Record<string, (call: { params: unknown }) => FixedAnswer> {
-  if (!isZfsScenario(name)) {
+  if (!usesZfsMock(name)) {
     return {};
   }
   if (name === "zfsNoPlugin") {

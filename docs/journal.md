@@ -2154,3 +2154,28 @@ sticks one under another, and a host name broken inside a word. Each is fixed in
   The tests that render them pin the clock to 2026-11-23 (`src/test/zfsClock.ts`, and Playwright's
   clock in `e2e/zfs.spec.ts`), so they mean the same on any day. A run with the clock on 2027-03-01
   passed; without the pin it failed.
+
+## 2026-12-23 — ZFS in the default mock story (implementer's decisions)
+
+- **Why.** The owner checks visual work only on the default story ("Administrator") of the mock,
+  and it had no ZFS plugin, so none of the three ZFS slices showed there.
+- **What it has now.** The plugin, so ZFS is in the menu. Pool `tank`, a mirror, ONLINE, scrubbed 4
+  days ago, with ZFS's features note (slice B) and `tank/media`, whose three daily snapshots share
+  1.5 GiB, with the four `usedby*` fields (slice A). Pool `backup`, one disk, ONLINE, last scrubbed
+  48 days ago: "Scrub overdue", and the dashboard's one attention row (slice C). Every date counts
+  back from this computer's clock, so tank never ages into overdue. Everything else is unchanged.
+- **Disks of their own.** The pools are on three new hard disks, sde and sdf (tank) and sdg
+  (backup), after the VM's six, with serials 0007 to 0009 (sr0 has 0006). They are in the disk
+  list, the drive kinds and the disk-health check. sdb to sdd stay empty, so the tests of disks,
+  wiping, RAID, Add storage and file systems that use them keep their meaning (earlier, a pool on
+  sdb and sdc broke 34 of them).
+- **Tests.** The "not in the menu when the plugin answers 404" test moved to `zfsNoPlugin`. Counts
+  that include the new disks and file systems changed: Disks 9 rows, S.M.A.R.T. 9 disks, Add
+  storage 6 unusable disks (with the pool reasons), File systems 6 (tank is the fullest, 63%). The
+  shell's "classic page calls nothing" test waits for the dashboard's last reads (each pool's
+  disks) first. New tests: the default story's pools, disks, note, space and scrub ages in the
+  mock; its Disks rows; its ZFS list; its dashboard's one row.
+- **A clipped name in the drawing of the NAS.** With eight bays at 390 px, the NVMe stick's name
+  ("nvme0n1") was wider than its column and cut off at both ends. A name wider than its column now
+  starts at the column's start and runs on into the gap (`items-center-safe` in the shared
+  `NasFront` label); a name that fits stays centred.

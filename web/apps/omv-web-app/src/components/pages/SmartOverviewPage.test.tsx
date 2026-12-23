@@ -298,8 +298,9 @@ describe("S.M.A.R.T. overview", () => {
     // The table still shows.
     const nvme = await rowOf("/dev/nvme0n1");
     await waitFor(() => expect(nvme).toHaveTextContent("Not known"));
+    // The default story's nine disks: the VM's six and the ZFS pools' sde to sdg.
     expect(
-      screen.getByText("Cannot read if 6 disks are watched."),
+      screen.getByText("Cannot read if 9 disks are watched."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/mock trace/)).toBeNull();
   });
