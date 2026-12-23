@@ -58,17 +58,24 @@ function FormHeader({
       {parent}
       <div className="flex min-w-0 items-center gap-3.5">
         {React.isValidElement(icon) ? <AreaTile>{icon}</AreaTile> : null}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            {heading}
-            <ShowHelpButton className="ms-auto" />
-          </div>
-          {line ? <p className="mt-0.5 text-muted-foreground">{line}</p> : null}
+        {/* "Show help" ends the title's line on a wide page; on a narrow one it follows the
+          title's line, so the title and its line stay together. */}
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-3 @min-[40rem]/page:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">{heading}</div>
+          {line ? (
+            <p className="mt-0.5 text-muted-foreground @min-[40rem]/page:col-start-1">
+              {line}
+            </p>
+          ) : null}
           {about ? (
-            <HelpNote kind="page" className="mt-0.5 max-w-prose">
+            <HelpNote
+              kind="page"
+              className="mt-0.5 max-w-prose @min-[40rem]/page:col-start-1"
+            >
               {about}
             </HelpNote>
           ) : null}
+          <ShowHelpButton className="mt-2 justify-self-start @min-[40rem]/page:col-start-2 @min-[40rem]/page:row-start-1 @min-[40rem]/page:mt-1 @min-[40rem]/page:self-start" />
         </div>
       </div>
     </header>

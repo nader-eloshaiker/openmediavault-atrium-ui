@@ -381,7 +381,11 @@ function SshView({
         </NowNotice>
       ) : null}
 
-      <PageSection heading={t("ssh.who.title")} lead={t("ssh.who.about")}>
+      {/* With nobody in yet, the empty state says the same as the note, so the note stands down. */}
+      <PageSection
+        heading={t("ssh.who.title")}
+        lead={people?.count === 0 ? undefined : t("ssh.who.about")}
+      >
         <SshPeopleList
           users={userRows}
           failed={

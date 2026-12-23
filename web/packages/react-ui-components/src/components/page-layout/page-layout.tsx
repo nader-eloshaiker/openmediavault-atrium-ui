@@ -217,10 +217,14 @@ function PageHeader({
     <HeaderFrame aside={aside} className={className} {...props}>
       <div className="flex min-w-0 flex-col gap-pair">
         {before}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {title}
-          {besideTitle}
-          <ShowHelpButton className="ms-auto" />
+        {/* "Show help" ends the title's first line; on a narrow page a long title takes the
+            width and the button goes under it. */}
+        <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 @min-[40rem]/page:flex-nowrap">
+          <div className="flex min-w-0 flex-[1_1_auto] flex-wrap items-center gap-x-3 gap-y-2">
+            {title}
+            {besideTitle}
+          </div>
+          <ShowHelpButton className="mt-1 shrink-0" />
         </div>
         {subtitle ? (
           <div className="text-body text-muted-foreground">{subtitle}</div>
