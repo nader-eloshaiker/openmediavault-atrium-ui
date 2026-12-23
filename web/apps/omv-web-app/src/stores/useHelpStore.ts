@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Show help" (help margin pilot, proposal 4.4): whether the notes of a page stand under their owners
+// "Show help" (help margin, proposal 4.4): whether the notes of a page stand under their owners
 // where the page has no room for the help margin. One boolean, a non-sensitive preference like the
 // theme, the only kind of thing browser storage may hold (UI-13). It holds across pages, reloads and
 // tabs, so the reader never closes help again on each page.

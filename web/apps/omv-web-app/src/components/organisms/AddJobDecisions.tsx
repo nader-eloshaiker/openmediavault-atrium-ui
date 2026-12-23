@@ -510,7 +510,7 @@ export function AddJobDecisions({
   );
 }
 
-/** 0.6's line on what each run replaces, behind the question's (i). */
+/** 0.6's line on what each run replaces, in view under the question. */
 function ReplaceLine({ src, dest }: { src: ReactElement; dest: ReactElement }) {
   return <Trans i18nKey="addJob.replace" components={{ src, dest }} />;
 }

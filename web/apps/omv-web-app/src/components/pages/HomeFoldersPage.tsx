@@ -2,7 +2,7 @@
 // Users > Settings, "Home folders" (redesign-users 8; phase 5 users design 12, D15; P12), for
 // administrators, composed as a shared folder's page: the answer (off; on in a folder, on its drive;
 // or the folder not OK, critical, with users 12.7's cases) with the home folders picture beside it on
-// the page ground, "Read at" with Refresh, and what a home folder is behind the title's (i). Off: "Where should home folders be
+// the page ground, "Read at" with Refresh, and what a home folder is as the page's note. Off: "Where should home folders be
 // kept?", the shared folders that may hold them as choice cards grouped by drive (OK, mounted, not on
 // the system drive, not a whole file system: settled on the test VM), and "Turn on home folders in
 // Homes…". On: one row to turn them off, the move line and the Windows and Mac line. Both are plain

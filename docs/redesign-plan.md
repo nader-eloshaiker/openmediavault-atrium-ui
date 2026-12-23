@@ -279,7 +279,7 @@ winning); the pages follow the shares slice's 0.4.
 - **Services** ([design/redesign-services.md](design/redesign-services.md)), built (#74 to #79) and
   accepted by the owner (journal, 2026-12-13): SMB, NFS, Rsync jobs, Rsync server and SSH on one
   service page pattern. The status is said once; the switch and every setting are counted by one save
-  bar, which names what turning a service off cuts; explanations are behind the (i). Rsync jobs and
+  bar, which names what turning a service off cuts; explanations are notes behind "Show help" (style guide 5.3; the (i) was retired on 2026-12-24). Rsync jobs and
   Rsync server are two menu items. A job is drawn as `CopyPicture`; a job's page and Add a job have a
   live rail and no Review step. The names follow style guide 11.0 (SMB, NFS, SSH), not the spec's
   first-draft names.

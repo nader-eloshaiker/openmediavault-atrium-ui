@@ -83,8 +83,8 @@ Rules:
   ambient token or utility comes back.
 - **Elevation by meaning**: `shadow-control` (pressable, at rest), `shadow-raised` or
   `surface-raised` (cards, panels, tables), `shadow-floating` or `surface-floating` (dialogs and
-  drawers, over `bg-scrim`), and `surface-popover` for what floats with no scrim (popovers, the (i)
-  explanation, menus, select lists, the palette, toasts, chart tooltips): the `popover` ground a step
+  drawers, over `bg-scrim`), and `surface-popover` for what floats with no scrim (popovers, menus,
+  select lists, the palette, toasts, chart tooltips): the `popover` ground a step
   above the page, the `popover-border` edge, the floating shadow; its highlighted item is
   `popover-hover` (shadcn `accent`). In dark each carries a 1px inner top
   highlight. `shadow-sm`, `shadow-md` and `shadow-lg` no longer exist.
@@ -204,6 +204,15 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
   same change. A prop or variant that only produced a look style guide 10 forbids stays accepted,
   does nothing, and is marked `@deprecated` in its JSDoc with what replaces it (`StatusPill`,
   `Card tone`, `CardChevron`, `variant="quiet"`), until every caller has moved.
+- **Help is visible text with one home** (style guide 5.3, owner 2026-12-23: "too many (i)"). Every
+  `Page`, dialog (`DialogContent`) and create form holds its notes (`HelpProvider`); a page's
+  `help="auto"` puts them in the `HelpMargin` beside a settings form from a 900px region, and every
+  other home shows them under their owners behind `ShowHelpButton`. A field's help is a `kind`:
+  `FieldHint` (a note), `FieldRule` or `kind="rule"`, `kind="must-see"`; the library fields take it
+  as `hintKind`. A heading that owns a note is a `HelpOwner` with a `HelpNote`; `FormSection note`
+  and `PageSection lead` do it by themselves. There is no (i): `Explain`, `ExplainText`,
+  `HelpPopover` and `GlossaryTerm` are deleted and the lint refuses them. A note is drawn as text,
+  never markup (UI-2), and holds no link or control, so the margin stays out of the tab order.
 
 ## 6. Storybook
 

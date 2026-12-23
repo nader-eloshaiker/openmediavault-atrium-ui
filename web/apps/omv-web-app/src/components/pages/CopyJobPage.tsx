@@ -1316,7 +1316,7 @@ function SignIn({
 /**
  * A section's heading row on a job's page, as PageSection draws it: the section's icon in the area's
  * ink, then the heading (a level-2 heading the caller passes, so it can hold a ref or an id of its
- * own), then an (i) when there is one.
+ * own), then what the caller adds.
  */
 function SectionHead({
   icon,

@@ -1,10 +1,9 @@
 # Help text without the (i): the help margin
 
-Design proposal for Atrium UI. Status: **pilot built** (slice 14, 2026-12-23): section 7.3 slice 1,
-on System > Date and time, a ZFS pool's page and the Compose plugin's settings. Every other page
-keeps the (i). The owner decides on the sweep (slices 2 to 4) after seeing the pilot. It replaces
-an owner decision (style guide 5.3, "Explanations wait behind an (i)", 2026-12-07) on the pilot
-pages only.
+Design for Atrium UI. Status: **built** (slice 14, the pilot, 2026-12-23; slice 15, the sweep,
+2026-12-24): every page holds its notes, and the (i) is retired. Style guide 5.3 states the rule;
+it replaced the owner decision "Explanations wait behind an (i)" (2026-12-07). Where this proposal
+and the build differ, the journal entries "Help margin pilot" and "Help sweep" record why.
 
 Read on: `main` at `b603465b`, 2026-12-23.
 

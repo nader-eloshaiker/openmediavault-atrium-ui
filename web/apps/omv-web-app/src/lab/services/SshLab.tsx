@@ -12,7 +12,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Explain,
   Page,
   PageSection,
   Switch,
@@ -450,7 +449,7 @@ function WayCard({
           <label id={`${id}-name`} htmlFor={id} className="ls-way-title">
             {title}
           </label>
-          <Explain nameId={`${id}-name`}>{tip}</Explain>
+          <span className="text-sm text-muted-foreground">{tip}</span>
         </span>
         <Switch id={id} checked={checked} onCheckedChange={onChange} />
       </div>

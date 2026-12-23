@@ -8,8 +8,8 @@ import { PictureName } from "../picture-parts/picture-name";
 // things stand on the page with no tile behind them (the subject is the hero), each joined to the
 // next by a network cable: a short straight line (never crossing, never curved: owner, 2026-11-25)
 // that goes into an RJ45 plug at each end, beside the thing it plugs into. Each plug has its port's
-// activity light. The words of the page say the rest; the sentence the picture replaces stays behind
-// the page's (i). One image to assistive technology, named by `label`.
+// activity light. The words of the page say the rest; the sentence the picture replaces is cut or becomes
+// the page's note. One image to assistive technology, named by `label`.
 //
 // Its motion shows the real mechanism, as the drives do (owner, 2026-12-07: the dashes it had were
 // "not relatable like the disk animations"), and follows the rule for the whole interface (visual

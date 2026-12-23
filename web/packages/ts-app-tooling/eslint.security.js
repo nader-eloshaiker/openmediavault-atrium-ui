@@ -189,6 +189,18 @@ const mockImports = ["msw", "msw/browser", "msw/node"].map((name) => ({
     "UI-11: mock code lives only under src/mocks or src/test and in test files.",
 }));
 
+// The retired (i) and (?) (style guide 5.3, owner 2026-12-23: "too many (i)"). Not a UI-* rule, but
+// it lives here because flat config keeps only one `no-restricted-imports` per file: a second
+// instance would replace the markup and mock lists. A one-time explanation is a note.
+const retiredHelpImports = [
+  {
+    name: "@atrium-ui/react-ui-components",
+    importNames: ["Explain", "ExplainText", "HelpPopover", "GlossaryTerm"],
+    message:
+      "Style guide 5.3: there is no (i) or (?). Write the explanation as a note (FieldHint, PageHeader about, PageSection lead, HelpNote), a rule (FieldRule) or a must-see line.",
+  },
+];
+
 /**
  * The UI-* lint rules for a set of files, with the given exemptions. `source`: the files ship
  * (SOURCE_FILES), so they may not name the backend's endpoints either.
@@ -225,7 +237,13 @@ export function securityRules(allow = {}) {
     ],
     "no-restricted-imports": [
       "error",
-      { paths: [...markupImports, ...(allow.mocks ? [] : mockImports)] },
+      {
+        paths: [
+          ...markupImports,
+          ...retiredHelpImports,
+          ...(allow.mocks ? [] : mockImports),
+        ],
+      },
     ],
   };
 }

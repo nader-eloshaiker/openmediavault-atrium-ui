@@ -4,7 +4,7 @@
 // It lists every page of the navigation the session's role sees, classic pages marked, and, for an
 // administrator with changes waiting, "Apply N pending changes", which opens the band's own apply
 // confirmation (pending/requests.ts). On a page whose notes stand under their owners it also offers
-// "Show help on this page" or "Hide help on this page" (help margin pilot).
+// "Show help on this page" or "Hide help on this page" (the help margin).
 import type { Role } from "@atrium-ui/react-api-omv/generated";
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {

@@ -1,5 +1,9 @@
 # System: design spec
 
+> **Superseded on help (2026-12-24).** Where this spec puts an explanation behind an (i), read a
+> note (style guide 5.3, [help-margin.md](help-margin.md)): visible text in the page's help home,
+> shown by "Show help". The (i) is retired from the interface.
+
 Status (2026-12-17): **building, one pull request per page, on the owner's standing go-ahead**
 (journal 2026-12-13 and 2026-12-17: "lets move to the next stage"; every method in section 11 cleared).
 Order: Date and time, Monitoring, Workbench, Power, Notifications, Certificates, Updates, Plugins,

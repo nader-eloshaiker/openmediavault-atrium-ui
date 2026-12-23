@@ -20,7 +20,7 @@ import { HelpStore, type HelpNoteEntry, type HelpNoteKind } from "./help-store";
 import { useHelpOwner, withOwner } from "./use-help-owner";
 
 /*
- * Help text without the (i): the help margin (pilot, owner 2026-12-23: "too many (i)").
+ * Help text without the (i): the help margin (style guide 5.3, owner 2026-12-23: "too many (i)").
  *
  * A note (what a setting does, what is specific to openmediavault) has one home. Where the page has
  * room beside its content, every note stands in the help margin, in page order, and the setting the

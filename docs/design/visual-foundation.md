@@ -529,7 +529,7 @@ Three levels, by meaning:
    and hover on a control, count badges and tracks are `muted-strong`.
 3. **Floating**: dialogs, the palette, drawers, menus, popovers and toasts (`surface-floating`, or
    `shadow-floating`). A stronger shadow, over the `scrim` when modal (dark 0.62, light 0.42 alpha).
-   What floats with no scrim (a popover, the (i) explanation, a menu, a select list, the command
+   What floats with no scrim (a popover, a menu, a select list, the command
    palette, a toast, a chart's tooltip) is a **popover** (`surface-popover`; owner, 2026-12-07: they
    blended into the page in dark): its own ground one clear step above the page (`popover`: white in
    light, graphite-850 in dark, two steps above a card), an edge stronger than a divider

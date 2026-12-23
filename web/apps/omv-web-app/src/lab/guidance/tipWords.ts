@@ -47,6 +47,3 @@ export const OFFER_WORDS: Record<OfferCause, string> = {
 };
 
 export const OFFER_ACTION = "Hide tips";
-
-/** A glossary term's name: "SMB, what it means". */
-export const termLabel = (term: string): string => `${term}, what it means`;

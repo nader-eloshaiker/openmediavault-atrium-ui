@@ -5921,7 +5921,7 @@
   "users": {
     "title": "Users",
     "term": {
-      "person": "A user signs in with a name and password to open shared folders, and can sign in here to change their password.",
+      "person": "A user signs in with a name and password to open shared folders. They can also sign in here to change their password.",
       "email": "The NAS sends notifications for this user to this address.",
       "home": "A home folder for each user. All home folders are in one shared folder.",
       "keys": "Public keys that let the user sign in over SSH without a password.",
@@ -8617,11 +8617,6 @@
     },
     "asSent": "As it was sent"
   },
-  "explain": {
-    "about": "More about",
-    "more": "More information",
-    "page": "About this page"
-  },
   "help": {
     "heading": "Help",
     "landmark": "Help for {{page}}",
@@ -9076,7 +9071,7 @@
     },
     "cron": {
       "title": "Scheduled tasks",
-      "about": "A scheduled task runs a command on the NAS at set times, or each time it starts, as the account you choose.",
+      "about": "A scheduled task runs a command on the NAS at set times, or each time it starts. It runs as the account you choose.",
       "loading": "Reading the scheduled tasks…",
       "loadFailed": "Cannot read the scheduled tasks.",
       "add": "Add a scheduled task",
@@ -10097,7 +10092,7 @@
   },
   "dashboardItems": {
     "title": "Dashboard items",
-    "about": "The choice is kept for your account on this NAS, so it is the same in every browser.",
+    "about": "The choice is kept for your account on this NAS. It is the same in every browser.",
     "loadFailed": "Cannot read your dashboard choice.",
     "atrium": {
       "title": "Dashboard sections",

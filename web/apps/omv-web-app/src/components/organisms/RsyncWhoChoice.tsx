@@ -5,7 +5,7 @@
 // network", with the address or network field under the cards while one of those is chosen. A wide
 // network carries its warning on its card. A value set in the classic interface that is none of these
 // is shown as it is stored, with no card chosen, until the reader chooses one. Why the folder's own
-// access settings do not apply waits behind the heading's (i).
+// access settings do not apply stands in view under the heading.
 //
 // Controlled: the dialog holds the value (ClientValue, clientRules.ts) and says what is wrong.
 // Everything from the server is text (UI-2).

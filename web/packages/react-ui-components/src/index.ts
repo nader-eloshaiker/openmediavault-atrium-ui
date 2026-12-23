@@ -38,7 +38,6 @@ export * from "./components/disclosure/disclosure";
 export * from "./components/drive-bay/drive-bay";
 export * from "./components/empty-pending-picture/empty-pending-picture";
 export * from "./components/empty-state/empty-state";
-export * from "./components/explain/explain";
 export * from "./components/external-link/external-link";
 export * from "./components/fact-list/fact-list";
 export {

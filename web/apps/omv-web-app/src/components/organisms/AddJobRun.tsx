@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Saving a copy job as it runs (redesign-services 8.5, 9; phase 5 services design 5.6 to 5.8), in Add
 // a job's rail and in the panel over a job's save bar: a heading that says what runs ("Trying Media to
-// Backup") with leaving the page behind the (i), the steps as RunSteps with each state in words, the
+// Backup") with the line that the page may be left while it runs, the steps as RunSteps with each state in words, the
 // running step's time and output, the decision a failure needs (focus moved to it), the pause when
 // other changes became pending (R10), the trial's result read from its output (5.7) with "Turn the job
 // on…" and its confirmation (typed when the job deletes, UI-8), and the end: "Media to Backup is on"

@@ -9,8 +9,8 @@
 //
 // The remote side: "How the NAS connects" as two cards (SSH with one of the NAS's keys, or the other
 // computer's rsync server with its no-encryption warning), then the fields sized to their content,
-// and for SSH the NAS's keys as cards with the public key one disclosure away. The help that matters
-// only the first time waits behind the (i). The password for an rsync server is a field here only
+// and for SSH the NAS's keys as cards with the public key one disclosure away, under the steps the
+// key needs before the first run. The password for an rsync server is a field here only
 // when the page asks for it (Add a job); it is held only while typed and passed up, never stored
 // (0.8, UI-6). Every name is text (UI-2).
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
@@ -541,7 +541,7 @@ function RemoteFields({
   );
 }
 
-/** 5.3's line under the key, behind the (i): add the public key there, and the host key's first time. */
+/** 5.3's line under the key, in view: add the public key there, and the host key's first time. */
 function KeyHelp({ remote }: { remote: RemoteChoice }) {
   const { t } = useTranslation();
   return (

@@ -2497,3 +2497,30 @@ the sweep after seeing it. Every page outside the pilot keeps the (i); `Explain`
 - **Phone fix, in passing.** In a stacked table row (the ZFS and RAID lists at 390px) a label beside
   a value that starts with a drawing (the disks' picture, the space bar, an icon) now aligns with
   the value's top; it sat at the drawing's foot. Text values keep the baseline.
+
+## 2026-12-24 — Help sweep (owner: too many (i))
+
+Slice 15 takes the pilot's pattern to every page and retires the (i). Style guide 5.3 now states it
+as the rule; [design/help-margin.md](design/help-margin.md) is marked built.
+
+- **Every page holds its notes.** `Page` gives each page a help system. Settings pages (SMB, SSH,
+  Notifications, Power, Web interface, Updates, Monitoring, Network > General, Proxy, Date and time
+  and every plugin page) use `help="auto"`: the margin from a 900px region. List and object pages
+  keep their notes inline, behind "Show help" in the title line. The SMB page takes the margin with
+  its shares table; NFS and the Rsync server, mostly lists, stay inline.
+- **Create forms and dialogs** start with "Show help" pressed (`Page helpStartShown`,
+  `DialogContent helpStartShown` for a dialog that adds), as the pilot set out; the choice there is
+  not stored. A dialog holds its own notes, never in the page's margin, with "Show help" at the end
+  of its header. `FormHeader`'s `about` is the form's note; `FormSection` takes a `note`.
+- **A hint is a kind.** `FieldHint kind` is "note" (the default), "rule" or "must-see" (it replaces
+  `visible`); `FieldRule` is the rule. Library fields take `hintKind`. A hint outside a page or a
+  dialog is drawn in view.
+- **The copy sort**, 168 strings: 23 rules, 40 must-see items, 84 notes and 21 cut; the ZFS pool's
+  technical details line stays as the pilot set it. Cut keys are deleted. In view now, where the (i)
+  hid them: what a copy does to a newer file at the destination, the job's clock line, "you may
+  leave this page" while a job saves, the SSH key's steps before the first run (with its link), and
+  that a shared folder's access settings do not apply to an Rsync module.
+- **Retired.** `Explain`, `ExplainText`, `HelpPopover` and `GlossaryTerm` are deleted, with their
+  words (`explain.*` and the library's `explain*` words). `HelpDisclosure` is a plain disclosure;
+  its (?) branch is gone. ESLint refuses importing the four names (in the one
+  `no-restricted-imports` of `eslint.security.js`, with a test). The lab's (i) became visible lines.

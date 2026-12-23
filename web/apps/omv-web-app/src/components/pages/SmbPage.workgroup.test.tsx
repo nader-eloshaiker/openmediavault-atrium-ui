@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The workgroup on the SMB page, a settings row counted by the page's save bar (redesign-services 2.3,
-// 2.4; services 11.2, 0.11): the stored value with its (i), OMV's NetBIOS-name rule on blur and on
+// 2.4; services 11.2, 0.11): the stored value with its note, OMV's NetBIOS-name rule on blur and on
 // Save (1 to 15 of its characters) with no call, the one save with every other setting kept, the
 // switch and the workgroup saved together in one write, and OMV's own refusal as text.
 import type { Answers } from "@atrium-ui/react-api-omv/mocks";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The notes of one page (help margin pilot, proposal 4.3): each note tells the store its words and
+// The notes of one page (help margin, proposal 4.3): each note tells the store its words and
 // where it stands, and the margin reads them back in page order with the one that is marked. An
 // external store, so a note that changes re-draws the margin and nothing else.
 import type * as React from "react";

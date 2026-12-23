@@ -6,7 +6,7 @@
 // they may do as two cards (read only by default), "Ask for a name and password" as a switch, on by
 // default (turning it off is warned in view and makes who may connect one computer or one network),
 // and who may connect as cards (RsyncWhoChoice), with "Any computer with the name and password" first
-// and no "Any computer". What a choice means beyond its words waits behind its heading's (i).
+// and no "Any computer". What a choice means beyond its words is its heading's note.
 //
 // Changing reads Rsyncd.getModule when the dialog opens. A module with more than one sign-in, or with
 // values set in the classic interface that the contract cannot send back, opens read-only with the

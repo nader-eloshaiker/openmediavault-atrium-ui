@@ -716,32 +716,37 @@ and the skip link stand.
 ### 5.3 Forms and validation
 
 - Label above the control, always visible. A placeholder is an example, never the label.
-- **Explanations wait behind an (i)** (owner, 2026-12-07). A sentence that helps the first few
-  times and then only takes space (a field's hint, a section's lead, a page's "what this is for")
-  sits behind a small (i) beside the label or heading. Pointing at the (i) or pressing it opens the
-  sentence in a bubble; Escape or a press elsewhere closes it. The sentence stays in the page for
-  assistive technology. `FieldHint`, `PageSection lead` and `PageHeader about` do this by
-  themselves. Keep in view what the reader must not miss: a warning, a consequence, a status, a
-  count, a value that changes as they type (`FieldHint visible`, `leadVisible`). Say what the
-  setting does in plain words; never require Linux knowledge to understand a field.
-- **Pilot: help is visible text with one home** (owner, 2026-12-23: "too many (i)"). This applies
-  only to the pilot pages: System > Date and time, a ZFS pool's page, and the Compose plugin's
-  settings. Every other page keeps the (i) above until the owner decides on the sweep. Sort every
-  explanation into four kinds. A **rule** (what the control accepts) stays under the control,
-  always in view (`FieldRule`, `FieldHint kind="rule"`). A **must-see** item (a warning, a
-  consequence, a status, a count, a value that changes) stays where it applies. A **note** (what a
-  setting does, what is specific to openmediavault) goes to its help home. Text that repeats its
-  label is cut. When the page has room beside its content (a region of 900px or more), the notes
-  stand in the help margin in page order, and the setting in focus or under the resting pointer
-  marks its note; hover only marks, it never shows or hides words. When there is no room, each
-  note goes under its owner, shown with **Show help**, a choice kept in the browser as a
-  preference (UI-13). No (i) is used. Each control's `aria-describedby` reads its rule, note and
-  error. A page opts in with `Page help="auto"`; see [help-margin.md](help-margin.md).
+- **Help is visible text with one home** (owner, 2026-12-23: "too many (i)"; it replaces "Explanations
+  wait behind an (i)", 2026-12-07). Sort every explanation into four kinds. A **rule** (what the
+  control accepts: a format, a range, a separator, what an empty field means) stays under the
+  control, always in view, at most one sentence (`FieldRule`, `FieldHint kind="rule"`, a field's
+  `hintKind="rule"`). A **must-see** item (a warning, a consequence at the moment it applies, a
+  status, a count, a value that changes as the reader types) stays where it applies (`FieldHint
+  kind="must-see"`, `hintKind="must-see"`, `PageSection leadVisible`, a row's `warning`, a line
+  beside the button it is about). A **note** (what a setting does, why the reader would change it,
+  what is specific to openmediavault or internal to Linux) goes to its help home (`FieldHint`, a
+  settings row's `about`, `PageSection lead`, `FormSection note`, `PageHeader about`, `FormHeader
+  about`, `HelpNote`). Text that repeats its label, or explains a standard NAS term, is cut. Ask of
+  every note: "Can the reader enter a wrong value without this?" If yes, it is a rule.
+- **The help home.** Where the page has room beside its content (a settings page, `Page
+  help="auto"`, whose region is 900px or wider), the notes stand in the help margin, in page order,
+  and the setting in focus or under the resting pointer marks its note; hover only marks, it never
+  shows or hides words. Where there is no room (a phone, a narrow window, 200% zoom, a list or object
+  page, a create form, a dialog), each note stands under its owner, shown while the reader presses
+  **Show help** in the page's or the dialog's header. The choice is kept in the browser as a
+  preference (UI-13); it starts pressed in a create form and in a dialog that adds something. A page
+  with no notes has no margin and no button. A note is one or two plain sentences and never starts
+  with its label's words; it holds no link (a link the reader needs is a link on the page). More
+  than about 12 notes on a page is a label problem: fix the labels first. Each control's
+  `aria-describedby` reads its rule, note and error. No (i), (?) or help bubble is used anywhere:
+  the lint refuses `Explain`, `ExplainText`, `HelpPopover` and `GlossaryTerm`. See
+  [help-margin.md](help-margin.md).
 - **Draw it where a picture says it.** A page's purpose is a picture beside its title (who
   connects, what passes, the NAS: `FlowPicture`); a page and its main sections carry their area's
   icon (`AreaTile`), which stands on the page with no tile behind it: the outline in the area's
   ink, its closed shapes filled with the area's fill tint (an open line, such as a tick or a
-  person's shoulders, stays a line). The sentence the picture replaces goes behind the (i).
+  person's shoulders, stays a line). The sentence the picture replaces is cut, or becomes the page's
+  note.
 - **Validation errors** use the `critical-label` text colour and the `critical-stroke` edge, with
   an icon and a message below the field that says how to fix it, linked with `aria-describedby`. A
   red border alone is not an error message. Validate on blur and on submit, not on every keystroke.
@@ -751,7 +756,7 @@ and the skip link stand.
 - **Secrets** (passwords, keys, tokens, shared secrets) are masked, have a deliberate reveal
   control, are never pre-filled with the stored value, and are never echoed back in a toast, a URL
   or a confirmation dialog. An existing secret is shown as "Set" with a "Change" control.
-- Disabled controls say why (tooltip or hint). Prefer hiding what can never apply and disabling
+- Disabled controls say why, in a visible line beside them (a must-see item). Prefer hiding what can never apply and disabling
   what could.
 - **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
   seven to a row: the weekdays in one row (short words, each named in full), the days of a month
@@ -1155,7 +1160,7 @@ or cuts.
    the address. They identify the thing, so they are not hidden behind a "technical" switch.
 3. **Explain only what the reader cannot know.** The save-and-apply loop, what a change cuts, what an
    option does when its name hides it, and behaviour internal to Linux. Do not explain what SMB, RAID 1
-   or DHCP is. Put such explanations behind the (i), as before.
+   or DHCP is. Put such explanations in a note (5.3), not in the working column.
 4. **Competent is not careless.** Destructive actions still say exactly what is lost. Warnings and
    consequences stay in view, and a wipe still names the disk and its serial number.
 5. **Do not talk down.** No reassurance where nothing is at risk ("Nothing changes until you press

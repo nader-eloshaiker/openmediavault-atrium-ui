@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Marking a note (help margin pilot, proposal 4.3): the thing a note belongs to marks it when focus is
+// Marking a note (help margin, proposal 4.3): the thing a note belongs to marks it when focus is
 // inside it, or when the pointer rests on it, unless the reader is typing in a control.
 import * as React from "react";
 import { HelpContext, type HelpOwnerValue } from "./help-context";

@@ -39,7 +39,7 @@ export function useTips(): TipsContextValue {
 
 /**
  * "Show tips", as a value and its setter. Outside a `TipsProvider` tips count as on and the setter
- * does nothing, so help that folds with tips off (`HelpDisclosure`) works on any page.
+ * does nothing, so a part that follows tips works on any page.
  */
 export function useShowTips(): [boolean, (show: boolean) => void] {
   const ctx = use(TipsContext);

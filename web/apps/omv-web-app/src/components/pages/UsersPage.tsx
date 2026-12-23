@@ -3,7 +3,7 @@
 // each person can open, and who can control it. The summary under the title answers first, with when
 // it was read and Refresh beside it: anyone in a system group that gives control of the NAS first, in
 // the warning label; then how many people, administrators and SSH; then who cannot open any shared
-// folder yet, with that filter as its link. What a person is sits behind the title's (i). Then this session's
+// folder yet, with that filter as its link. What a person is is the page's note. Then this session's
 // unfinished work (1.5), the toolbar and one table. With nobody yet, a ghost person beside a ghost
 // folder and Add a person.
 //

@@ -12,7 +12,6 @@ import {
   Button,
   CopyButton,
   EmptyState,
-  Explain,
   Icon,
   Menu,
   MenuContent,
@@ -283,7 +282,7 @@ export function JobsListLab({
                   <TableHead>
                     <span className="lzj-head-tip">
                       <span id={sessionId}>This session</span>
-                      <Explain nameId={sessionId}>
+                      <div className="text-sm text-muted-foreground">
                         <p>
                           A run shows here only while this page has been open
                           since it started. Every run&apos;s output is in the
@@ -302,7 +301,7 @@ export function JobsListLab({
                             Open System logs
                           </button>
                         </p>
-                      </Explain>
+                      </div>
                     </span>
                   </TableHead>
                   {technical ? <TableHead>Address</TableHead> : null}

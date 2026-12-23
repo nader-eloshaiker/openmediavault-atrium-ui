@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A service's switch and its settings row (redesign-services 2.1, 2.3): named by the label, a change
-// reported and not written, an unavailable switch described by its reason; a row's (i) named after
-// its label, its explanation kept in the page, and its warning in view.
+// reported and not written, an unavailable switch described by its reason; a row's note describing
+// its control, with no (i), and its warning in view.
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
