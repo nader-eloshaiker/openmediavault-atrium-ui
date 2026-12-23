@@ -8223,6 +8223,22 @@ export const SCHEMAS: SchemaTable = {
       refer: {
         type: "integer",
       },
+      usedbydataset: {
+        type: "integer",
+        minimum: 0,
+      },
+      usedbysnapshots: {
+        type: "integer",
+        minimum: 0,
+      },
+      usedbychildren: {
+        type: "integer",
+        minimum: 0,
+      },
+      usedbyrefreservation: {
+        type: "integer",
+        minimum: 0,
+      },
       mounted: {
         type: "boolean",
       },

@@ -70,6 +70,7 @@ import {
 import { nameOnPool, otherFileSystems, poolSpace } from "../../zfs/zfsPages.ts";
 import { ZFS_SETTING_MODULES } from "../../zfs/zfsRun.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
+import { spaceBreakdown, type SpaceBreakdown } from "../../zfs/zfsSpace.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
@@ -508,6 +509,10 @@ function ZfsFs({ address }: { address: string | null }) {
     poolSpaceNow !== null &&
     poolSpaceNow.parts.some((p) => p.name === partName);
   const others = otherFileSystems(v.rows, row, poolName);
+  const breakdown = spaceBreakdown(
+    row,
+    v.rows.some((r) => r.path.startsWith(`${row.path}/`)),
+  );
   const noFolder = row.mountpoint.trim() === "" || row.mountpoint === "none";
   const fsStatus =
     isLocked(row) || (!noFolder && row.mounted !== true)
@@ -563,7 +568,9 @@ function ZfsFs({ address }: { address: string | null }) {
       return { kind: "preflight", modules: pendingNow };
     }
     const mine = snapshotsOf(all.data ?? [], now.path);
-    const held = mine.reduce((n, s) => n + s.used, 0);
+    // Every snapshot goes with it: what they hold together is ZFS's figure. The sum of each one's
+    // own leaves out what they share, so it is never stated (journal, 2026-12-23).
+    const held = now.usedbysnapshots;
     return {
       kind: "confirm",
       request: {
@@ -615,12 +622,16 @@ function ZfsFs({ address }: { address: string | null }) {
               }}
             />
           </p>
-          <p>
-            {t("zfsDelete.fs.snapshots", {
-              count: mine.length,
-              size: formatBytes(held),
-            })}
-          </p>
+          {mine.length === 0 ? null : (
+            <p>
+              {held === undefined
+                ? t("zfsDelete.fs.snapshotCount", { count: mine.length })
+                : t("zfsDelete.fs.snapshots", {
+                    count: mine.length,
+                    size: formatBytes(held),
+                  })}
+            </p>
+          )}
           <p>
             <Trans
               i18nKey="zfsDelete.fs.consequence"
@@ -720,6 +731,9 @@ function ZfsFs({ address }: { address: string | null }) {
               className="max-w-full"
             />
           ) : null}
+          {breakdown === null ? null : (
+            <SpaceBreakdownList fs={row.path} breakdown={breakdown} />
+          )}
           <p className="max-w-prose text-muted-foreground">
             {others > 0
               ? t("zfs.pages.fs.sharesSpace", { pool: poolName, count: others })
@@ -892,6 +906,39 @@ function ZfsFs({ address }: { address: string | null }) {
         )}
       </PageSection>
     </Page>
+  );
+}
+
+/** What its `used` is made of, when the plugin sends the parts (journal, 2026-12-23). */
+function SpaceBreakdownList({
+  fs,
+  breakdown,
+}: {
+  fs: string;
+  breakdown: SpaceBreakdown;
+}) {
+  const { t } = useTranslation();
+  const facts: [string, number | null][] = [
+    [t("zfs.pages.fs.space.files"), breakdown.files],
+    [t("zfs.pages.fs.space.snapshots"), breakdown.snapshots],
+    [t("zfs.pages.fs.space.inside"), breakdown.inside],
+    [t("zfs.pages.fs.space.reservation"), breakdown.reservation],
+  ];
+  return (
+    <FactList
+      layout="grid"
+      aria-label={t("zfs.pages.fs.space.label", { fs })}
+      className="max-w-prose"
+    >
+      {facts.map(([label, bytes]) =>
+        bytes === null ? null : (
+          <FactListItem key={label}>
+            <FactListLabel>{label}</FactListLabel>
+            <FactListValue>{formatBytes(bytes)}</FactListValue>
+          </FactListItem>
+        ),
+      )}
+    </FactList>
   );
 }
 

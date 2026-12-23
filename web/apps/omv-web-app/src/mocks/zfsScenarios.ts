@@ -71,6 +71,7 @@ export const ZFS_SCENARIOS = [
   "zfsShared",
   "zfsCreateFails",
   "zfsManySnapshots",
+  "zfsSnapshotSpace",
 ] as const;
 export type ZfsScenarioName = (typeof ZFS_SCENARIOS)[number];
 
@@ -123,6 +124,8 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
   zfsCreateFails:
     "ZFS: creating a pool fails and leaves a partition table (hand-written)",
   zfsManySnapshots: "ZFS: 500 snapshots of tank/media (hand-written)",
+  zfsSnapshotSpace:
+    "ZFS: tank/media's snapshots share 1.5 GiB, with the plugin's space breakdown (hand-written)",
 };
 
 export const isZfsScenario = (name: string): name is ZfsScenarioName =>
@@ -398,6 +401,11 @@ export interface ZFs {
   mounted: boolean;
   encryption: "none" | "locked" | "unlocked";
   origin: string | null;
+  /**
+   * Bytes that two or more of its snapshots keep, in no snapshot's own used: a folder deleted after
+   * two snapshots (hand-written). Counted in used and usedbysnapshots.
+   */
+  snapShared?: number;
 }
 
 export interface ZSnap {
@@ -415,6 +423,11 @@ export interface ZShare {
 
 export interface ZfsMockState {
   name: string;
+  /**
+   * Whether file-system and volume rows carry the usedby* fields of the plugin's pending space
+   * breakdown change (zfsSnapshotSpace only); without, the plugin as released.
+   */
+  breakdown: boolean;
   disks: DiskDevice[];
   pools: ZPool[];
   fss: ZFs[];
@@ -515,6 +528,7 @@ const devsOf = (state: ZfsMockState, kernels: string[]) =>
 export function newZfsMockState(name: string): ZfsMockState {
   const state: ZfsMockState = {
     name,
+    breakdown: name === "zfsSnapshotSpace",
     disks: disksFor(name),
     pools: [],
     fss: [],
@@ -558,6 +572,29 @@ export function newZfsMockState(name: string): ZfsMockState {
       },
     );
   switch (name) {
+    case "zfsSnapshotSpace": {
+      // A mirror with tank/media, whose three daily snapshots share 1.5 GiB of a folder deleted after
+      // the first two, so they hold far more together than each one alone.
+      withMedia(
+        mirror({
+          last: { kind: "scrub", at: Date.UTC(2026, 11, 14, 2, 0, 0) },
+        }),
+        {
+          data: 3 * GIB,
+          snapShared: 1.5 * GIB,
+        },
+      );
+      const day = Date.UTC(2026, 11, 20, 3, 0, 0);
+      [12, 36, 4].forEach((mib, i) => {
+        state.snaps.push({
+          fs: "tank/media",
+          name: snapName(day + i * 86_400_000),
+          used: mib * 1024 ** 2,
+          refer: 3 * GIB,
+        });
+      });
+      break;
+    }
     case "zfsMirror":
     case "zfsSnapshots":
       withMedia(mirror());
@@ -1020,11 +1057,35 @@ function usedOf(state: ZfsMockState, path: string): number {
   return (
     Math.max(own?.data ?? 0, volume) +
     childrenOf(state, path).reduce(
-      (sum, f) => sum + (f.type === "Volume" ? (f.quota ?? f.data) : f.data),
+      (sum, f) =>
+        sum +
+        (f.type === "Volume" ? (f.quota ?? f.data) : f.data) +
+        (f.snapShared ?? 0),
       0,
     ) +
-    snapsOf(state, path).reduce((sum, s) => sum + s.used, 0)
+    snapsOf(state, path).reduce((sum, s) => sum + s.used, 0) +
+    (own?.snapShared ?? 0)
   );
+}
+
+/**
+ * The usedby* fields of the plugin's pending space breakdown change: its own data, what its own
+ * snapshots hold together (their own figures and what they share), what is inside it, and no
+ * reservation. On a file system they add up to used.
+ */
+function breakdownOf(state: ZfsMockState, f: ZFs): Record<string, number> {
+  const used = usedOf(state, f.path);
+  const dataset = Math.max(f.data, f.type === "Volume" ? (f.quota ?? 0) : 0);
+  const snapshots =
+    state.snaps
+      .filter((s) => s.fs === f.path)
+      .reduce((sum, s) => sum + s.used, 0) + (f.snapShared ?? 0);
+  return {
+    usedbydataset: dataset,
+    usedbysnapshots: snapshots,
+    usedbychildren: Math.max(0, used - dataset - snapshots),
+    usedbyrefreservation: 0,
+  };
 }
 
 function poolFree(state: ZfsMockState, p: ZPool): number {
@@ -1462,6 +1523,7 @@ function objectRow(state: ZfsMockState, f: ZFs): Record<string, unknown> {
     compression: compressionOf(state, f.path),
     compressratio: "1.00",
     refer: f.data,
+    ...(state.breakdown ? breakdownOf(state, f) : {}),
     mounted: f.mounted,
     poolroot: root,
     haschildren:
@@ -2120,6 +2182,18 @@ export function zfsAnswers(
           );
         }
         state.snaps.splice(index, 1);
+        // What two or more snapshots shared: the one left keeps it alone; with none left it is free.
+        const owner = findFs(path);
+        if (owner?.snapShared !== undefined) {
+          const left = state.snaps.filter((s) => s.fs === path);
+          if (left.length < 2) {
+            const last = left[0];
+            if (last !== undefined) {
+              last.used += owner.snapShared;
+            }
+            owner.snapShared = undefined;
+          }
+        }
         hooks.dirty(MOUNT_MODULES);
         return task();
       }
