@@ -7,7 +7,7 @@
 # default site.
 #
 # openmediavault itself does not run in a container (its engine, Salt and the workbench builder need
-# a real system), so a stand-in package takes its place: version 8.6.0-1, the synthetic core files of
+# a real system), so a stand-in package takes its place: version 8.9.0-1, the synthetic core files of
 # the tool's tests (<fixtures>/openmediavault), an interest in the triggers openmediavault handles
 # (restart-engined, update-workbench) that records each one it receives, and an nginx site with the
 # parts of openmediavault's own that affect /ui/. The fake plugins are the tool's test plugins
@@ -120,7 +120,7 @@ fi
 exit 0
 EOF
     chmod 0755 "$root/DEBIAN/postinst"
-    make_deb "$root" "$WORK/openmediavault.deb" openmediavault 8.6.0-1 "nginx" \
+    make_deb "$root" "$WORK/openmediavault.deb" openmediavault 8.9.0-1 "nginx" \
         "stand-in for openmediavault in the package test"
     # The parts of openmediavault's site (srv/salt/omv/deploy/nginx/files/site-webgui.j2) that
     # affect /ui/: its document root, its 404 redirect, its no-cache rule for any .json, and the

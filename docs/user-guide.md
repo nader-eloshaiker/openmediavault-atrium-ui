@@ -9,7 +9,7 @@ shows in the other.
 
 ## Install
 
-1. Make sure the NAS runs openmediavault 8.6 or later.
+1. Make sure the NAS runs openmediavault 8.9 or later.
 2. Install the package `openmediavault-atrium-ui`:
    - from **System > Plugins** in the classic interface, when the package is in a repository your
      NAS uses;

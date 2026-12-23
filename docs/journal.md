@@ -2586,3 +2586,28 @@ result is in the [release checklist](release-checklist.md).
   `EXCLUDED.md`, and plugin table links to `/externalRedirect` left out (both slice 8). The UI-8
   reading for staged changes was already there.
 - **The VM** was restored to its snapshot "fresh" after the runs and stopped.
+
+## 2026-12-24 — Supported floor raised to 8.9 (implementer's decision under the owner's delivery handover; for the owner's sign-off in the release PR)
+
+The package now depends on `openmediavault (>= 8.9)`, raised from 8.6. OMV's repository no longer
+serves 8.6.x: its pool answers 404 for `openmediavault_8.6.1-1` and `8.6.2-1`, while `8.9.1-1` and
+`8.9.4-1` are still there. So 8.6 cannot be installed on a fresh VM, and release gate row 2 cannot
+run at it. The floor is now the lowest version the gate tests. A NAS on 8.6 to 8.8 gets 8.9.4 from
+the same repository: apt upgrades openmediavault when it installs the plugin.
+
+- Changed to match: `debian/control`, the container package test's stand-in (8.9.0-1), the release
+  notes' table of supported versions (8.6 was tested during development, but is no longer
+  installable from OMV's repository), the user guide's install step, docs/06, checklist rows 2 and
+  6, the bug report template's example, and a review item for the owner.
+- The CI pin `OMV_REF` moved from `babf50d` (8.6.2) to `2d08652`, the commit OMV 8.9.4 was released
+  from (upstream `master`, "Update i18n files", the last commit before 8.9.5's "Bump version"; OMV
+  has no release tags). The owner agreed to test a newer OMV. At the new pin the contract drift
+  check is clean: 213 operations agree, 56 accepted divergences (58 at 8.6.2; no new divergence).
+  `OMV_ZFS_REF` stays at openmediavault-zfs 8.1.4.
+- The plugin pages tool's golden test failed once at the new pin: the OneDrive plugin's form gained
+  `filterable: true` on its user picker, a setting OMV 8.9 added with its move to Material 3 (a
+  search box over a select's options). The tool kept the page classic for a setting it did not
+  know. It now reads `filterable` on a select, checks that it is true or false, and leaves it out:
+  the select offers the same choices without the search box. A select in the synthetic plugin
+  epsilon has it, with a test. The golden summary is unchanged, and the tool's 158 tests pass at
+  the new pin (locally with PyYAML 6.0.5; Python 3.15 has no wheel of the pinned 6.0.2).

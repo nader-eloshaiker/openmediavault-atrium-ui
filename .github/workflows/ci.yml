@@ -18,9 +18,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The openmediavault tree the contract's request schemas were read from. Moved deliberately, in
-  # the change that re-checks the contract against a new OMV release.
-  OMV_REF: babf50d9b305cdced63bbefdb9df0a6d9720bac9
+  # The openmediavault tree the contract is checked against: the commit OMV 8.9.4 was released from
+  # (upstream `master`, "Update i18n files", the last commit before 8.9.5's "Bump version"). OMV
+  # has no release tags. 8.9 is the lowest supported version. Moved deliberately, in the change
+  # that re-checks the contract against a new OMV release.
+  OMV_REF: 2d0865298ecd2857c41d0e5808cdcfcd474dca00
   # The openmediavault-zfs tree (OMV-Extras keeps it in its own repository) that the Zfs
   # operations were read from: its 8.1.4 head. Moved deliberately, like OMV_REF.
   OMV_ZFS_REF: 58525e85724ed55783ff825471c05ff39da60c5d

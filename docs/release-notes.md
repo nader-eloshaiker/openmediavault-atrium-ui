@@ -15,12 +15,11 @@ This release is cut only when the release gate in
 
 ### Supported openmediavault versions
 
-| Version       | State                                                                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 8.6           | Supported: the package needs `openmediavault (>= 8.6)`. The contract drift check is clean against 8.6.2. Tested on a VM at 8.6.1 during development. The release gate's VM runs could not use 8.6, because OMV's repository now offers only 8.9.4. |
-| 8.7 and 8.8   | Supported. The package served its pages on 8.7.0 during development. The SSH key dialog offers the key types that 8.8.4 introduced. Not tested on a VM for this release.                                                                           |
-| 8.9           | Supported. The package test passes on a VM at 8.9.1, at 8.9.4 and across the upgrade between them. The contract drift check is clean against 8.9.4. The VM browser suite is not green yet: see row 2 of the release checklist.                     |
-| 7 and earlier | Not supported.                                                                                                                                                                                                                                     |
+| Version       | State                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8.9           | Supported, and the lowest: the package needs `openmediavault (>= 8.9)`. The package test passes on a VM at 8.9.1, at 8.9.4 and across the upgrade between them. The contract drift check is clean against 8.9.4. The VM browser suite is not green yet: see row 2 of the release checklist.                                                 |
+| 8.6 to 8.8    | Not supported by this package. 8.6 was tested during development (on a VM at 8.6.1; the contract drift check is clean against 8.6.2), but OMV's repository no longer serves 8.6.x, so the release gate cannot install it. A NAS on 8.6 to 8.8 gets 8.9.4 from the same repository: apt upgrades openmediavault when it installs the plugin. |
+| 7 and earlier | Not supported.                                                                                                                                                                                                                                                                                                                              |
 
 ### What the new interface does
 
