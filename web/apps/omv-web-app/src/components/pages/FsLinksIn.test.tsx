@@ -39,12 +39,17 @@ describe("links into the file systems pages (9)", () => {
     expect(link).toHaveAttribute("href", "/ui/storage/filesystems/add");
   });
 
-  it("links a disk's file system to its page, and an empty disk to Flow A without the disk in the address", async () => {
-    await renderApp({ signedIn: true, path: "/storage/disks" });
+  it("links a disk's file system to its page from the disk's page, and an empty disk to Flow A without the disk in the address", async () => {
+    // The Disks list names the file system as text: its row opens the disk (style guide 5.2).
+    await renderApp({ signedIn: true, path: "/storage/disks/sda" });
     expect(
-      await screen.findByRole("link", {
-        name: "Open file system EXT4 on /dev/sda1",
-      }),
+      (
+        await screen.findAllByRole(
+          "link",
+          { name: "Open file system EXT4 on /dev/sda1" },
+          { timeout: 8000 },
+        )
+      )[0],
     ).toHaveAttribute("href", `/ui/storage/filesystems/${SDA1.uuid}`);
   });
 

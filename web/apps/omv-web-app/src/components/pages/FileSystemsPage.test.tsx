@@ -136,17 +136,15 @@ describe("Storage > File systems", () => {
       "1% full, 7.8\u00a0GiB free of 7.8\u00a0GiB",
     );
     expect(row).toHaveTextContent("EXT4");
+    // One row, one destination (style guide 5.2): the disk and the shared folders are words here,
+    // and links on the file system's page.
+    expect(row).toHaveTextContent("/dev/sda");
+    await waitFor(() => expect(row).toHaveTextContent("1 folder"));
     expect(
-      within(row).getByRole("link", { name: "Open disk /dev/sda" }),
-    ).toHaveAttribute("href", "/ui/storage/disks/sda");
-    // The shared folders on it, counted, and linked to their list.
-    await waitFor(() =>
-      expect(
-        within(row).getByRole("link", {
-          name: "1 folder, on EXT4 on /dev/sda1",
-        }),
-      ).toHaveAttribute("href", "/ui/storage/shared-folders"),
-    );
+      within(row)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual([`/ui/storage/filesystems/${SDA1.uuid}`]);
 
     const cd = await rowOf("cidata");
     expect(cd).toHaveTextContent("Not mounted");
@@ -174,11 +172,7 @@ describe("Storage > File systems", () => {
         name: "Open file system EXT4 on /dev/sda1",
       })
     ).closest("tr") as HTMLElement;
-    await waitFor(() =>
-      expect(
-        within(row).getByRole("link", { name: /^1 folder/ }),
-      ).toBeVisible(),
-    );
+    await waitFor(() => expect(row).toHaveTextContent("1 folder"));
     await user.click(
       within(row).getByRole("button", {
         name: "Actions for EXT4 on /dev/sda1",
@@ -362,11 +356,7 @@ describe("Storage > File systems", () => {
   it("counts the shared folders on each, and says when OMV says something else uses one", async () => {
     await list({ scenario: "fsShared" });
     const scratch = await rowOf("scratch");
-    await waitFor(() =>
-      expect(
-        within(scratch).getByRole("link", { name: "2 folders, on scratch" }),
-      ).toBeVisible(),
-    );
+    await waitFor(() => expect(scratch).toHaveTextContent("2 folders"));
     // sda1 is used, and no shared folder of this story is on it.
     const sda1 = (
       await within(table()).findByRole("link", {

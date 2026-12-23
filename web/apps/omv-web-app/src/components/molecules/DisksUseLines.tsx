@@ -2,7 +2,8 @@
 // What a disk is used for, one line per use, in reading order (phase 5 disks design 1.3.1). A file
 // system's name is its label as text, else "EXT4 on /dev/sdb1" with the device in the mono face. Values
 // from the server are rendered as text: they are placed into the sentence as elements, never passed
-// through markup parsing (UI-2).
+// through markup parsing (UI-2). In a table row that opens the disk (`linked={false}`) the names are
+// text: the row has one destination, and the disk's page links each use (style guide 5.2).
 import { CellList, Identifier, Skeleton } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -58,7 +59,15 @@ function FsOnDevice({ type, device }: { type: string; device: string }) {
 type FsKey = "disks.use.fsInUse" | "disks.use.fsSetUp" | "disks.use.fsUnused";
 
 /** A use sentence naming a file system: its label as text, else its type and device. */
-export function FsSentence({ i18nKey, fs }: { i18nKey: FsKey; fs: FsRef }) {
+export function FsSentence({
+  i18nKey,
+  fs,
+  linked: withLink = true,
+}: {
+  i18nKey: FsKey;
+  fs: FsRef;
+  linked?: boolean;
+}) {
   const { t } = useTranslation();
   const words = useFsWords();
   const name = fsName(fs);
@@ -70,7 +79,7 @@ export function FsSentence({ i18nKey, fs }: { i18nKey: FsKey; fs: FsRef }) {
     );
   // The file system's page, when OMV has it set up (file-systems design 9).
   const linked =
-    fs.address == null ? (
+    fs.address == null || !withLink ? (
       shown
     ) : (
       <Link
@@ -96,19 +105,31 @@ export function FsSentence({ i18nKey, fs }: { i18nKey: FsKey; fs: FsRef }) {
   );
 }
 
-/** One use in words. */
-export function DiskUseWords({ use }: { use: DiskUse }) {
+/** One use in words; `linked={false}` names the file system, array or pool as text. */
+export function DiskUseWords({
+  use,
+  linked = true,
+}: {
+  use: DiskUse;
+  linked?: boolean;
+}) {
   const { t } = useTranslation();
   const format = useFormat();
   switch (use.kind) {
     case "system":
       return <>{t("disks.use.system")}</>;
     case "fsInUse":
-      return <FsSentence i18nKey="disks.use.fsInUse" fs={use.fs} />;
+      return (
+        <FsSentence i18nKey="disks.use.fsInUse" fs={use.fs} linked={linked} />
+      );
     case "fsSetUp":
-      return <FsSentence i18nKey="disks.use.fsSetUp" fs={use.fs} />;
+      return (
+        <FsSentence i18nKey="disks.use.fsSetUp" fs={use.fs} linked={linked} />
+      );
     case "fsUnused":
-      return <FsSentence i18nKey="disks.use.fsUnused" fs={use.fs} />;
+      return (
+        <FsSentence i18nKey="disks.use.fsUnused" fs={use.fs} linked={linked} />
+      );
     case "fsCreating":
       return <>{t("disks.use.fsCreating")}</>;
     case "swap":
@@ -120,7 +141,11 @@ export function DiskUseWords({ use }: { use: DiskUse }) {
           slots={{
             // The array's page (RAID design 9.2), named by its device: never mdadm's "host:name".
             [ARRAY_TAG]: (
-              <ArrayLink devicefile={use.array.devicefile} deviceOnly />
+              <ArrayLink
+                devicefile={use.array.devicefile}
+                deviceOnly
+                linked={linked}
+              />
             ),
           }}
         />
@@ -130,7 +155,7 @@ export function DiskUseWords({ use }: { use: DiskUse }) {
       return isPoolAddress(use.pool) ? (
         <Trans
           i18nKey="disks.use.zfsLinked"
-          components={{ pool: <PoolLink pool={use.pool} /> }}
+          components={{ pool: <PoolLink pool={use.pool} linked={linked} /> }}
         />
       ) : (
         <>{t("disks.use.zfs", { pool: use.pool })}</>
@@ -157,10 +182,13 @@ export function DisksUseLines({
   uses,
   loading = false,
   shown,
+  linked = true,
 }: {
   uses: readonly DiskUse[] | undefined;
   loading?: boolean;
   shown?: number;
+  /** False in a row that opens the disk: the uses as text, linked on the disk's page. */
+  linked?: boolean;
 }) {
   const { t } = useTranslation();
   if (loading || uses === undefined) {
@@ -168,7 +196,7 @@ export function DisksUseLines({
   }
   const items = uses.map((use, i) => ({
     key: `${use.kind}-${String(i)}`,
-    content: <DiskUseWords use={use} />,
+    content: <DiskUseWords use={use} linked={linked} />,
   }));
   if (shown !== undefined) {
     return (

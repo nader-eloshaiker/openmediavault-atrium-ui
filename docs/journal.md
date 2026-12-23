@@ -2436,3 +2436,28 @@ good eyesight."
   at their size.
 - **The tables keep their columns at 1280px** with the RAID6 and the ZFS mirror groups scenarios,
   and stack under 1024px as before (`table-fit.ts` measures the larger pictures).
+
+## 2026-12-23 — One row, one destination (owner)
+
+The owner, on the Disks list: "This UI/UX experience is confusing, the row is linked to a page except
+for the 4th column." A press on the row opened the disk, a press on "EXT4 on /dev/sda1" in the same
+row opened the file system.
+
+- **Rule (style guide 5.2).** A row that opens a page holds no other link and no link-styled text.
+  Names in it are plain text (mono where they have the mono face). The row's actions stay as
+  buttons. Rows that open nothing may keep links in running text.
+- **What changed.** Disks: "Used for" names the file system, array or pool as text. File systems:
+  "On" (the disk, the array, the ZFS pool) and the shared folders count are text in a row with a
+  page. RAID and ZFS lists: "Holds" names the file systems as text. "Add storage on it", "Add a
+  file system" and "Show progress" are small neutral buttons, which still go to their page.
+  Add-ons: "Page setup" left the rows that open the plugin's page (the plugin's home page has it);
+  a plugin whose pages are only in the classic interface keeps it, as a small neutral button.
+  `CellList`'s "Show 4 more" is a disclosure in the secondary ink with a chevron, not a link.
+- **Every cross-link is on the destination page**, checked on the mock: the disk's page links its
+  file system, array or pool; the array's page links its file system; a file system's page links
+  its disk or array and its shared folders; a pool's page lists its file systems as links. None had
+  to be added.
+- **The text sits under the row's link**, not in a `RowControl`, so a press on it opens the row.
+- **Guard.** The app's test setup checks, after every test, that no row with a `RowLink` holds an
+  other link or link-styled text (a button drawn as a link, `data-slot="button"`, is allowed), and
+  fails the test that rendered it (`src/test/rowLinkGuard.ts`, with its own tests).

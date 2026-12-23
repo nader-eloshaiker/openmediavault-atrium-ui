@@ -2,7 +2,8 @@
 // A disk's device, as a router link to its page (phase 5 disks design 0.5, 8): "Open disk /dev/sdb".
 // The address takes the disk's kernel name from a reply only when it passes the address pattern;
 // otherwise (a hardware RAID name such as "cciss!c0d0") the device stays text, with no link. With
-// `row`, it is its row's link (RowLink): the whole table row opens the disk.
+// `row`, it is its row's link (RowLink): the whole table row opens the disk. With `linked={false}`
+// it is text: inside a row that opens another page, which holds no other link (style guide 5.2).
 import { Identifier, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -13,16 +14,19 @@ export function DiskLink({
   devicename,
   device,
   row = false,
+  linked = true,
 }: {
   /** The kernel name, such as "sdb". */
   devicename: string;
   /** What the link shows: the canonical device file, such as "/dev/sdb". */
   device: string;
+  /** False inside a row that opens another page: the device as text (one row, one destination). */
+  linked?: boolean;
   /** The row's own link, stretched over its row; otherwise a link in running text. */
   row?: boolean;
 }) {
   const { t } = useTranslation();
-  if (!isDiskName(devicename)) {
+  if (!linked || !isDiskName(devicename)) {
     return <Identifier>{device}</Identifier>;
   }
   if (row) {

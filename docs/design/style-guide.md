@@ -678,6 +678,16 @@ and the skip link stand.
   row, inside it. Any other control in the row (`RowControl`) stays pressable. **A row that opens
   nothing has no hover at all.** **Selected** is the `selected` tint plus a checked checkbox. A row
   is never selected by colour alone.
+- **One row, one destination** (owner, 2026-12-23: "the row is linked to a page except for the 4th
+  column"). A row that opens a page holds no other link and no link-styled text. The names in it (a
+  pool, a file system, an array, a disk, a folder, a user, a group) are plain text, in the mono or
+  name face where they have one, never the link colour or an underline. The cross-links are on the
+  page the row opens: a disk's "Used for" names its pool, array or file system as text in the Disks
+  list, and links each on the disk's page. The row's actions stay, as buttons: neutral buttons, a
+  "…" menu, and an action that goes to a page drawn as a small neutral button ("Add a file system").
+  A list's "Show 4 more" (`CellList`) is a disclosure in the secondary ink with a chevron, not a
+  link. A row that opens nothing may keep links in running text. The app's tests fail on a second
+  link or link-styled text in a row that opens a page (`src/test/rowLinkGuard.ts`, after every test).
 - A row's icon stands on the row with no tile (`RowIcon`), as an area's icon does: the outline in the
   row's ink, the closed shapes in the area's fill.
 - Numbers right-aligned with tabular numerals; identifiers in mono; status as its icon and word in

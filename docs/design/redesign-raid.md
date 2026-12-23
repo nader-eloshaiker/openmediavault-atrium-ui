@@ -122,7 +122,7 @@ arrangement on the list").
 | Status | Icon and coloured word (OK, Warning, Critical, Unknown), the reason under it in body text; while synchronising, rebuilding, reshaping or checking, a filled progress bar and "45%, about 1 hour left" |
 | Disks | `ArrayPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px (owner, 2026-12-23), at most five, past that four and "+N", never leaving out a disk in trouble |
 | Space | The array's size; with a file system on it, its `SegmentBar` and "10%, 16.9 GiB free", as the file systems list |
-| Holds | The file system's name, linked; "Nothing yet" with the link "Add storage on it" |
+| Holds | The file system's name as text (the array's page links it; style guide 5.2, one row, one destination); "Nothing yet" with the small neutral button "Add storage on it" |
 
 - On a narrow screen it stacks as every table does (style guide 5.2); the small picture stays on the
   Disks line at the same size.

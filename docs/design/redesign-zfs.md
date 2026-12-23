@@ -175,7 +175,7 @@ The question: is every pool safe, which needs me, and is any nearly full.
 | Status | Icon and coloured word, 0.3's reason under it; while checking or rebuilding, the filled bar and "27%, about 10 minutes left" |
 | Disks | `PoolPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px in the basin (owner, 2026-12-23), at most five, past that four and "+N", never leaving out a disk in trouble |
 | Space | `PoolSpaceBar` compact (the segments, no legend) and "17% full, 6.8 TiB free"; the Warning or Critical word beside it at 80% and 95% |
-| Holds | The file systems by name, linked, up to three, then "and 2 more"; "Nothing yet" with the link "Add a file system" |
+| Holds | The file systems by name as text, up to three, then "and 2 more" (the pool's page links each; style guide 5.2, one row, one destination); "Nothing yet" with the small neutral button "Add a file system" |
 | Last check | 0.2's words; over 35 days or never, "Check it about once a month." under it in muted text |
 
 - On a narrow screen it stacks as every table does (style guide 5.2); the small picture stays on the

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { RowControl } from "../row-link/row-link";
@@ -20,7 +21,9 @@ interface CellListProps {
  * rows six lines tall). It shows the first `shown` lines and a button for the rest, which opens them
  * in place; the button says how many and states whether the rest is shown (`aria-expanded`). One line
  * more than `shown` is simply shown: a button would take its place. The button is a "RowControl", so
- * pressing it never opens the row.
+ * pressing it never opens the row. It is a disclosure, never link-styled: in a row that opens a page
+ * the row's own link is the only link (style guide 5.2), so it has the plain button's secondary ink,
+ * a neutral ground on hover, and a chevron that turns when the rest is shown.
  */
 function CellList({
   items,
@@ -49,9 +52,17 @@ function CellList({
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((was) => !was)}
-          className="w-fit rounded-sm text-sm whitespace-nowrap text-link underline underline-offset-2 hover:no-underline"
+          className={
+            "-ms-1.5 inline-flex w-fit items-center gap-1 rounded-sm px-1.5 py-0.5 text-sm font-medium whitespace-nowrap " +
+            "text-muted-foreground transition-colors hover:bg-muted-strong hover:text-foreground " +
+            "focus-visible:outline-2 focus-visible:outline-focus-ring"
+          }
         >
           {open ? fewerLabel : moreLabel(items.length - shown)}
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3.5 shrink-0 transition-transform duration-fast in-aria-expanded:rotate-180 motion-reduce:transition-none"
+          />
         </RowControl>
       ) : null}
     </div>

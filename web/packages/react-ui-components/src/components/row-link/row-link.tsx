@@ -46,8 +46,10 @@ interface RowLinkProps extends useRender.ComponentProps<"a"> {
  * Put it in a `TableRow`, a `ListRow` or a row of the pickers: each marks itself with `data-row`, so
  * the row turns `relative` and takes the hover fill. Nothing between the row and the link may be
  * positioned. Any other control in the row goes in a `RowControl`, so it stays pressable above the
- * link. One `RowLink` per row. With the router: `<RowLink render={<Link to="/storage/disks/$disk"
- * params={{ disk }} />}>sda</RowLink>`.
+ * link. One `RowLink` per row, and no other link or link-styled text in it (style guide 5.2, "One row,
+ * one destination"): names are text, cross-links live on the page it opens, and an action that goes
+ * somewhere is a neutral `Button` drawn as a link. With the router: `<RowLink render={<Link
+ * to="/storage/disks/$disk" params={{ disk }} />}>sda</RowLink>`.
  */
 function RowLink({
   render,

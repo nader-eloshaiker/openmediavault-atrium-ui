@@ -283,7 +283,9 @@ function HoldsCell({ view }: { view: RaidRowView }) {
                 size={16}
                 className="shrink-0 text-muted-foreground"
               />
-              {address === null ? (
+              {/* A name, not a link, in a row that opens the array: the array's page links its
+                  file system (style guide 5.2). */}
+              {address === null || arrayAddress(row) !== null ? (
                 <span dir="auto">{name}</span>
               ) : (
                 <RowControl
@@ -320,21 +322,25 @@ function HoldsCell({ view }: { view: RaidRowView }) {
         {t("raid.holds.none")}
       </span>
       {refused || arrayAddress(row) === null ? null : (
-        <RowControl
-          render={
-            <Link
-              to="/storage/filesystems/add"
-              // Handed over in memory, never in the address (D22).
-              onClick={() => handOffDisk(row.devicefile)}
-            />
-          }
-          // The visible words first, then which array (WCAG 2.5.3): every such row has this link.
-          aria-label={t("raid.holds.addStorageName", {
-            device: shortDevice(row.devicefile),
-          })}
-          className={`${routerLinkClass} text-start`}
-        >
-          {t("raid.holds.addStorage")}
+        // An action, so a button: the row holds no link but its own (style guide 5.2).
+        <RowControl render={<span />} className="inline-flex">
+          <Button
+            variant="neutral"
+            size="sm"
+            render={
+              <Link
+                to="/storage/filesystems/add"
+                // Handed over in memory, never in the address (D22).
+                onClick={() => handOffDisk(row.devicefile)}
+              />
+            }
+            // The visible words first, then which array (WCAG 2.5.3): every such row has this action.
+            aria-label={t("raid.holds.addStorageName", {
+              device: shortDevice(row.devicefile),
+            })}
+          >
+            {t("raid.holds.addStorage")}
+          </Button>
         </RowControl>
       )}
     </span>
