@@ -5,7 +5,7 @@
 // period. Without a canvas (the tests' DOM) it is a 1x1 picture. No third-party address (UI-7).
 // Development and test code only (UI-11); the colours are the picture's own, not the interface's.
 
-/** What each of the UPS plugin's graphs shows; another name gets a plain 0-100 curve. */
+/** What each of the UPS and QNAP plugins' graphs shows; another name gets a plain 0-100 curve. */
 const SERIES: Readonly<
   Record<
     string,
@@ -32,6 +32,20 @@ const SERIES: Readonly<
     low: 27,
     high: 34,
     ink: "#a31f34",
+  },
+  "exec-qnap-temperature": {
+    title: "QNAP temperatures",
+    unit: "°C",
+    low: 31,
+    high: 48,
+    ink: "#a31f34",
+  },
+  "exec-qnap-fanspeed": {
+    title: "QNAP fan speed",
+    unit: "RPM",
+    low: 820,
+    high: 1460,
+    ink: "#1f4e9c",
   },
   "nut-voltage": {
     title: "UPS input voltage",

@@ -41,6 +41,7 @@ import {
   dashboardCheckOutput,
   isDashboardScenario,
 } from "./dashboardScenarios.ts";
+import { storedDashboard } from "./dashboardStore.ts";
 import { DEFAULT_JOB_LIST, defaultJob } from "./defaultJobs.ts";
 import {
   DISK_SCENARIO_LABELS,
@@ -1770,7 +1771,11 @@ export function scenarioAnswers(
     userMgmtSetPasswordByContext: guarded("null"),
     // The signed-in user's store: what the scenario starts with, then what was written this session.
     webGuiGetLocalStorageItems: () => {
-      const items = { ...storedDriveKinds(name), ...session.localStore };
+      const items = {
+        ...storedDriveKinds(name),
+        ...storedDashboard(name),
+        ...session.localStore,
+      };
       return guarded<"empty">(
         Object.keys(items).length === 0
           ? "empty"

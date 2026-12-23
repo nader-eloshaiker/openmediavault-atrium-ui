@@ -4,8 +4,9 @@ pinned OMV_REF, and the ZFS plugin at OMV_ZFS_REF, compared with the committed s
 
 It runs when OMV_SOURCE_DIR names an openmediavault checkout (its root, which holds deb/), and
 also reads the ZFS plugin when OMV_ZFS_SOURCE_DIR names its checkout. It fails when a plugin that
-used to open no longer does, when a page that opened no longer opens (or the other way round), or
-when a call's destructive reading changes. After a deliberate change, write the summary again:
+used to open no longer does, when a page that opened no longer opens (or the other way round),
+when a call's destructive reading changes, or when the dashboard items that open change. After a
+deliberate change, write the summary again:
 
     python3 -m omv_atrium_ui_plugins summary --tree "$OMV_SOURCE_DIR/deb" \\
         --tree "$OMV_ZFS_SOURCE_DIR" > tests/golden-omv.json
@@ -49,6 +50,7 @@ class GoldenTest(unittest.TestCase):
                 self.assertEqual(got["published"], want["published"], f"{name}: whether it opens in Atrium UI")
                 self.assertEqual(got["opens"], want["opens"], f"{name}: the pages that open here")
                 self.assertEqual(got["destructive"], want["destructive"], f"{name}: the destructive calls and their kinds")
+                self.assertEqual(got.get("dashboard"), want.get("dashboard"), f"{name}: the dashboard items that open here")
 
 
 if __name__ == "__main__":

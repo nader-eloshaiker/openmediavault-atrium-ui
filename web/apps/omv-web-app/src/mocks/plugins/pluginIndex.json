@@ -3261,6 +3261,27 @@
           "task": true,
           "usedBy": ["containers"]
         },
+        "Compose.getContainers": {
+          "dashboardItems": [
+            "33ebe908-8878-11ec-991b-f356096873ad",
+            "76185fc5-024b-4246-93e7-735ef1331b20"
+          ],
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getContainers",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "user",
+          "service": "Compose",
+          "task": false,
+          "usedBy": []
+        },
         "Compose.getDockerfile": {
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
@@ -4282,6 +4303,142 @@
         }
       },
       "corrected": false,
+      "dashboard": {
+        "classic": [
+          {
+            "id": "10e100ae-41a9-11f0-bfdc-9378defeb859",
+            "title": "Container Terminals",
+            "why": [
+              "its call Compose.getContainersTerm answers with links, which a dashboard item never shows (UI-3, UI-5)"
+            ]
+          }
+        ],
+        "items": [
+          {
+            "config": {
+              "columns": [
+                {
+                  "cell": "text",
+                  "name": "Name",
+                  "prop": "name",
+                  "sortable": true
+                },
+                {
+                  "cell": "html",
+                  "name": "Image",
+                  "prop": "image",
+                  "sortable": true
+                },
+                {
+                  "cell": "text",
+                  "name": "Status",
+                  "prop": "status",
+                  "sortable": true
+                }
+              ],
+              "store": { "call": "Compose.getContainers", "params": {} }
+            },
+            "description": "Displays information about containers in a table.",
+            "id": "33ebe908-8878-11ec-991b-f356096873ad",
+            "kind": "table",
+            "reloadSeconds": 10,
+            "roles": ["admin", "user"],
+            "title": "Containers"
+          },
+          {
+            "config": {
+              "emptyText": null,
+              "filter": [
+                {
+                  "args": [
+                    {
+                      "args": [{ "prop": "name" }, { "value": "Docker" }],
+                      "op": "ne"
+                    },
+                    {
+                      "args": [{ "prop": "name" }, { "value": "Podman" }],
+                      "op": "ne"
+                    }
+                  ],
+                  "op": "and"
+                }
+              ],
+              "lines": [{ "template": [{ "out": { "path": ["name"] } }] }],
+              "store": {
+                "call": "Compose.getContainers",
+                "params": {},
+                "sorters": [{ "dir": "asc", "prop": "name" }]
+              },
+              "title": null,
+              "tone": {
+                "template": [
+                  { "text": "omv-text-center omv-text-nowrap " },
+                  {
+                    "else": [{ "text": "omv-background-color-pair-error" }],
+                    "if": [
+                      [
+                        {
+                          "a": {
+                            "args": [{ "lit": 0 }, { "lit": 3 }],
+                            "filter": "slice",
+                            "value": { "path": ["status"] }
+                          },
+                          "b": { "lit": "Up " },
+                          "op": "=="
+                        },
+                        [{ "text": "omv-background-color-pair-success" }]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "tooltip": {
+                "template": [
+                  {
+                    "else": [
+                      {
+                        "out": {
+                          "args": [],
+                          "filter": "translate",
+                          "value": { "lit": "Not running" }
+                        }
+                      }
+                    ],
+                    "if": [
+                      [
+                        {
+                          "a": {
+                            "args": [{ "lit": 0 }, { "lit": 3 }],
+                            "filter": "slice",
+                            "value": { "path": ["status"] }
+                          },
+                          "b": { "lit": "Up " },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [],
+                              "filter": "translate",
+                              "value": { "lit": "Running" }
+                            }
+                          }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Displays information about containers in a grid.",
+            "id": "76185fc5-024b-4246-93e7-735ef1331b20",
+            "kind": "tiles",
+            "reloadSeconds": 10,
+            "roles": ["admin", "user"],
+            "title": "Containers"
+          }
+        ]
+      },
       "id": "compose",
       "menu": [
         {
@@ -14757,6 +14914,25 @@
         }
       },
       "corrected": false,
+      "dashboard": {
+        "classic": [
+          {
+            "id": "30e19310-670a-11f0-b23a-ff921e6f1f1c",
+            "title": "Kubernetes - Pods",
+            "why": [
+              "a doughnut chart, which Atrium UI does not draw on the dashboard"
+            ]
+          },
+          {
+            "id": "74691730-6722-11f0-9273-6f65363ce93d",
+            "title": "Kubernetes - Resources",
+            "why": [
+              "it uses a template Atrium UI does not read (cannot read ' { \"configmaps\": \"Co')"
+            ]
+          }
+        ],
+        "items": []
+      },
       "id": "k8s",
       "menu": [
         {
@@ -19245,6 +19421,27 @@
           "task": false,
           "usedBy": ["diagnostics-services-nut"]
         },
+        "Nut.getVariables": {
+          "dashboardItems": [
+            "16b7007d-1585-4920-8893-073af0e3356c",
+            "c812d727-6579-4e03-b2c1-756d93786664"
+          ],
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getVariables",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Nut",
+          "task": false,
+          "usedBy": []
+        },
         "Nut.set": {
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
@@ -19297,6 +19494,274 @@
         }
       },
       "corrected": false,
+      "dashboard": {
+        "classic": [],
+        "items": [
+          {
+            "config": {
+              "call": "Nut.getVariables",
+              "figure": {
+                "template": [
+                  {
+                    "out": {
+                      "args": [{ "lit": 0 }],
+                      "filter": "tofixed",
+                      "value": { "path": ["value"] }
+                    }
+                  },
+                  { "text": "%" }
+                ]
+              },
+              "max": 100,
+              "min": 0,
+              "params": {},
+              "parts": [
+                { "label": "Charge", "prop": "battery_charge" },
+                { "label": "Low", "prop": "battery_charge_low" }
+              ]
+            },
+            "description": "Battery charge with the low-battery shutdown threshold marked.",
+            "id": "16b7007d-1585-4920-8893-073af0e3356c",
+            "kind": "gauge",
+            "reloadSeconds": 30,
+            "roles": ["admin"],
+            "title": "UPS Battery"
+          },
+          {
+            "config": {
+              "emptyText": null,
+              "lines": [{ "template": [{ "out": { "path": ["value"] } }] }],
+              "rows": [
+                {
+                  "data": {
+                    "key": "Manufacturer",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["device_mfr"] }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Model",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["device_model"] }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Battery type",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["battery_type"] }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Status",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["ups_status"] }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Input voltage",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["input_voltage"] }
+                          }
+                        },
+                        { "text": " V" }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Load",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["ups_load"] }
+                          }
+                        },
+                        { "text": " %" }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Battery voltage",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["battery_voltage"] }
+                          }
+                        },
+                        { "text": " V" }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Runtime",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": {
+                              "args": [{ "lit": "mmm[m]ss[s]" }],
+                              "filter": "duration",
+                              "value": { "path": ["battery_runtime"] }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Battery date",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["battery_mfr_date"] }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Battery low",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["battery_charge_low"] }
+                          }
+                        },
+                        { "text": " %" }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Charge warning",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": { "path": ["battery_charge_warning"] }
+                          }
+                        },
+                        { "text": " %" }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "data": {
+                    "key": "Runtime low",
+                    "value": {
+                      "template": [
+                        {
+                          "out": {
+                            "args": [],
+                            "filter": "notavailable",
+                            "value": {
+                              "args": [{ "lit": "mmm[m]ss[s]" }],
+                              "filter": "duration",
+                              "value": { "path": ["battery_runtime_low"] }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "store": { "call": "Nut.getVariables", "params": {} },
+              "title": {
+                "template": [
+                  {
+                    "out": {
+                      "args": [],
+                      "filter": "translate",
+                      "value": { "path": ["key"] }
+                    }
+                  }
+                ]
+              },
+              "tone": null,
+              "tooltip": null
+            },
+            "description": "UPS device and battery information.",
+            "id": "c812d727-6579-4e03-b2c1-756d93786664",
+            "kind": "tiles",
+            "reloadSeconds": 30,
+            "roles": ["admin"],
+            "title": "UPS Information"
+          }
+        ]
+      },
       "id": "nut",
       "menu": [
         {
@@ -21267,6 +21732,7 @@
           "usedBy": ["fansensors"]
         },
         "Qnap.getDevice": {
+          "dashboardItems": ["3f6b8d21-7c4a-4e9b-a5d0-2b8e1c7f9a64"],
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "getDevice",
@@ -21351,6 +21817,31 @@
           "task": false,
           "usedBy": ["fan"]
         },
+        "Qnap.getGauges": {
+          "dashboardItems": [
+            "2e2544f7-a7b3-415b-88d3-2919d81a6e87",
+            "9acf5dcd-88bb-4118-868b-53624e07e61a",
+            "a5f7e9ea-ab27-4aa0-b83e-b50062955ae3",
+            "bac88621-9b2c-4a30-8afa-438cf3d37f9c",
+            "bdbf8528-d342-4e42-b887-43f2a1ec2cfa",
+            "da6e2ad2-b147-477f-b3d4-84fd040e0ae6"
+          ],
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getGauges",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": []
+        },
         "Qnap.getHardwareSettings": {
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
@@ -21369,6 +21860,7 @@
           "usedBy": ["drivers", "frontpanel", "power"]
         },
         "Qnap.getOverview": {
+          "dashboardItems": ["d736c692-3f30-40a8-86c9-d70f6c205a14"],
           "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "getOverview",
@@ -21452,6 +21944,24 @@
           "service": "Qnap",
           "task": false,
           "usedBy": ["disks"]
+        },
+        "Qnap.getStatus": {
+          "dashboardItems": ["b8d2e95b-2403-47d2-b795-3887b3f4ad96"],
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "getStatus",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "Qnap",
+          "task": false,
+          "usedBy": []
         },
         "Qnap.getStatusGroups": {
           "destructive": null,
@@ -21891,6 +22401,346 @@
         }
       },
       "corrected": false,
+      "dashboard": {
+        "classic": [],
+        "items": [
+          {
+            "config": {
+              "columns": [
+                { "cell": "text", "name": "Property", "prop": "property" },
+                { "cell": "text", "name": "Value", "prop": "value" }
+              ],
+              "store": { "call": "Qnap.getDevice", "params": {} }
+            },
+            "description": "Shows the QNAP model, serial number and firmware versions.",
+            "id": "3f6b8d21-7c4a-4e9b-a5d0-2b8e1c7f9a64",
+            "kind": "table",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP device"
+          },
+          {
+            "config": { "graph": "exec-qnap-fanspeed", "period": "day" },
+            "description": "The speeds of the case fans and QM2 fans in the last day.",
+            "id": "9a3d2b6e-58c4-4f0e-8d1a-7e2c5b9f4a13",
+            "kind": "graph",
+            "reloadSeconds": 60,
+            "roles": ["admin"],
+            "title": "QNAP fan speed history"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "No reading" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " °C" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 100,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "Processor", "prop": "cpu" }]
+            },
+            "description": "The highest processor temperature.",
+            "id": "bdbf8528-d342-4e42-b887-43f2a1ec2cfa",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP processor temperature"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "Disks asleep" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " °C" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 70,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "Disk", "prop": "disk" }]
+            },
+            "description": "The highest hard disk temperature. The plugin does not read disks that are asleep.",
+            "id": "9acf5dcd-88bb-4118-868b-53624e07e61a",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP hard disk temperature"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "No reading" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " %" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 100,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "Power", "prop": "fanduty" }]
+            },
+            "description": "The power that the plugin gives to the case fans.",
+            "id": "bac88621-9b2c-4a30-8afa-438cf3d37f9c",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP fan power"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "No reading" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " °C" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 100,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "SSD", "prop": "nvme" }]
+            },
+            "description": "The highest SSD temperature, NVMe or SATA.",
+            "id": "2e2544f7-a7b3-415b-88d3-2919d81a6e87",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP SSD temperature"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "No reading" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " %" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 100,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "Power", "prop": "qm2duty" }]
+            },
+            "description": "The power that the plugin gives to the QM2 card fan.",
+            "id": "da6e2ad2-b147-477f-b3d4-84fd040e0ae6",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP QM2 fan power"
+          },
+          {
+            "config": {
+              "call": "Qnap.getGauges",
+              "figure": {
+                "template": [
+                  {
+                    "else": [{ "text": "No reading" }],
+                    "if": [
+                      [
+                        {
+                          "a": { "path": ["value"] },
+                          "b": { "path": ["value"] },
+                          "op": "=="
+                        },
+                        [
+                          {
+                            "out": {
+                              "args": [{ "lit": 0 }],
+                              "filter": "tofixed",
+                              "value": { "path": ["value"] }
+                            }
+                          },
+                          { "text": " °C" }
+                        ]
+                      ]
+                    ]
+                  }
+                ]
+              },
+              "max": 80,
+              "min": 0,
+              "params": {},
+              "parts": [{ "label": "Case", "prop": "system" }]
+            },
+            "description": "The highest temperature inside the case.",
+            "id": "a5f7e9ea-ab27-4aa0-b83e-b50062955ae3",
+            "kind": "gauge",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP case temperature"
+          },
+          {
+            "config": {
+              "columns": [
+                {
+                  "cell": "text",
+                  "name": "Sensor",
+                  "prop": "label",
+                  "sortable": false
+                },
+                {
+                  "cell": "progressBar",
+                  "cellConfig": {
+                    "text": { "template": [{ "out": { "path": ["text"] } }] },
+                    "warningThreshold": {
+                      "template": [{ "out": { "path": ["warn"] } }]
+                    }
+                  },
+                  "name": "Level",
+                  "prop": "level",
+                  "sortable": false
+                }
+              ],
+              "store": { "call": "Qnap.getOverview", "params": {} }
+            },
+            "description": "Shows the QNAP fan power and each temperature as a bar. A full bar is the temperature where the fans go to full speed.",
+            "id": "d736c692-3f30-40a8-86c9-d70f6c205a14",
+            "kind": "table",
+            "reloadSeconds": 5,
+            "roles": ["admin"],
+            "title": "QNAP overview"
+          },
+          {
+            "config": { "graph": "exec-qnap-temperature", "period": "day" },
+            "description": "The highest temperature of each source in the last day.",
+            "id": "4c0e6f0a-6b1e-4a52-9a6c-1f7d3f0b2e71",
+            "kind": "graph",
+            "reloadSeconds": 60,
+            "roles": ["admin"],
+            "title": "QNAP temperature history"
+          },
+          {
+            "config": {
+              "emptyText": null,
+              "lines": [
+                { "template": [{ "out": { "path": ["label"] } }] },
+                {
+                  "template": [
+                    { "out": { "path": ["value"] } },
+                    { "text": " " },
+                    { "out": { "path": ["unit"] } }
+                  ]
+                }
+              ],
+              "store": { "call": "Qnap.getStatus", "params": {} },
+              "title": null,
+              "tone": "omv-text-center omv-text-nowrap omv-background-color-muted",
+              "tooltip": { "template": [{ "out": { "path": ["name"] } }] }
+            },
+            "description": "Shows the QNAP fan speeds and temperatures.",
+            "id": "b8d2e95b-2403-47d2-b795-3887b3f4ad96",
+            "kind": "tiles",
+            "reloadSeconds": 10,
+            "roles": ["admin"],
+            "title": "QNAP fans and temperatures"
+          }
+        ]
+      },
       "id": "qnap",
       "menu": [
         {

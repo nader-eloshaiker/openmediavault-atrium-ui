@@ -21,6 +21,7 @@ _ROLE = re.compile(r"OMV_ROLE_(ADMINISTRATOR|USER|EVERYONE)")
 _PARAMS_CALL = re.compile(r"validateMethodParams\s*\(")
 _PARAMS = re.compile(r"validateMethodParams\s*\(\s*\$\w+\s*,\s*[\"']([A-Za-z0-9._-]+)[\"']\s*\)")
 _BG = re.compile(r"execBgProc\s*\(")
+_LINKS = re.compile(r"<a\s|href\s*=", re.I)
 _CALLS = re.compile(r"(?:->|::|\b)([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 
 # What erases or overwrites data when a method runs it, matched on the method's own text, with
@@ -142,6 +143,9 @@ class Method:
         self.params_unreadable = len(_PARAMS_CALL.findall(body)) > len(_PARAMS.findall(body))
         self.task = bool(_BG.search(body))
         self.erases = _erases(body)
+        # The method writes a link into its answer (`<a href=...>`): a dashboard item never shows
+        # one, nor the address or token it may carry (UI-3, UI-5).
+        self.links = bool(_LINKS.search(body))
         calls = {c for c in _CALLS.findall(body) if c not in _KEYWORDS and c != name}
         self.calls = calls
         removes = bool(calls & {"delete", "deleteByFilter"})

@@ -61,6 +61,7 @@ export type PluginIndexPlugin = {
     readonly runningField?: null | PluginIndexName;
     readonly from?: PluginIndexSource;
   };
+  readonly dashboard?: PluginIndexDashboard;
 };
 
 export type PluginIndexMenuEntry = {
@@ -136,6 +137,8 @@ export type PluginIndexCall = {
   readonly presence?: PluginIndexReplyPaths;
   readonly int64?: PluginIndexReplyPaths;
   readonly coerce?: PluginIndexReplyPaths;
+  /** The plugin's dashboard items that read this call (since slice 12). A call only items make has no page in usedBy. */
+  readonly dashboardItems?: readonly PluginIndexDashboardItemId[];
 };
 
 export type PluginIndexReplyPaths = readonly string[];
@@ -239,7 +242,9 @@ export type PluginIndexExpr =
         | "tofixed"
         | "keys"
         | "values"
-        | "entries";
+        | "entries"
+        | "slice"
+        | "duration";
       readonly value: PluginIndexExpr;
       readonly args: readonly PluginIndexExpr[];
     };
@@ -641,4 +646,147 @@ export type PluginIndexNavigationConfig = {
   readonly notice?: PluginIndexText;
   readonly editing?: boolean;
   readonly emptyText?: PluginIndexText;
+};
+
+/** A dashboard item's id: openmediavault's widget id, a UUID in lower case. */
+export type PluginIndexDashboardItemId = string;
+
+/** The plugin's dashboard items (openmediavault's dashboard widgets, workbench/dashboard.d), since slice 12. Optional: an index without it has no dashboard items (plugin contracts, section 3.7). */
+export type PluginIndexDashboard = {
+  readonly items: readonly PluginIndexDashboardItem[];
+  /** The plugin's dashboard items that stay in the classic interface, with the reasons in words. */
+  readonly classic: readonly {
+    readonly id: PluginIndexDashboardItemId;
+    readonly title: string;
+    readonly why: readonly string[];
+  }[];
+};
+
+export type PluginIndexDashboardItem =
+  | PluginIndexDashboardGaugeItem
+  | PluginIndexDashboardTableItem
+  | PluginIndexDashboardTilesItem
+  | PluginIndexDashboardValueItem
+  | PluginIndexDashboardGraphItem;
+
+/** A gauge: OMV's chart widget of type gauge or advanced-gauge. */
+export type PluginIndexDashboardGaugeItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "gauge";
+  readonly config: PluginIndexDashboardGauge;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+/** A table: OMV's datatable widget. */
+export type PluginIndexDashboardTableItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "table";
+  readonly config: PluginIndexDashboardTable;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+/** Tiles: OMV's grid widget. */
+export type PluginIndexDashboardTilesItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "tiles";
+  readonly config: PluginIndexDashboardTiles;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+/** One figure: OMV's value widget. */
+export type PluginIndexDashboardValueItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "value";
+  readonly config: PluginIndexDashboardValue;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+/** One of openmediavault's graph pictures: OMV's rrd widget (UI-10). */
+export type PluginIndexDashboardGraphItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "graph";
+  readonly config: PluginIndexDashboardGraph;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+export type PluginIndexDashboardGauge = {
+  readonly call: PluginIndexCallKey;
+  readonly params: PluginIndexParams;
+  readonly transform?: {
+    readonly [key: string]: PluginIndexValue;
+  };
+  readonly min: number;
+  readonly max: number;
+  /** The values: the first is the gauge's level, any other is named beside it. */
+  readonly parts: readonly {
+    readonly label: PluginIndexText;
+    readonly prop: string;
+  }[];
+  /** The plugin's words for a value (formatterConfig), filled in with `value`. */
+  readonly figure: null | PluginIndexText;
+};
+
+export type PluginIndexDashboardTable = {
+  readonly store: PluginIndexStore;
+  readonly columns: readonly PluginIndexColumn[];
+  readonly sorters?: PluginIndexSorters;
+  readonly filter?: readonly PluginIndexConstraint[];
+};
+
+export type PluginIndexDashboardTiles = {
+  readonly store: PluginIndexStore;
+  /** The tiles made from one reply object (OMV's itemTemplates), each filled in from the reply. */
+  readonly rows?: readonly PluginIndexValue[];
+  readonly filter?: readonly PluginIndexConstraint[];
+  readonly title: null | PluginIndexText;
+  readonly lines: readonly PluginIndexText[];
+  readonly tooltip: null | PluginIndexText;
+  /** The tile's classes in OMV's words: the renderer reads them only against its fixed table of OMV's colour classes; anything else is neutral. */
+  readonly tone: null | PluginIndexText;
+  readonly emptyText: null | PluginIndexText;
+};
+
+export type PluginIndexDashboardValue = {
+  readonly call: PluginIndexCallKey;
+  readonly params: PluginIndexParams;
+  readonly transform?: {
+    readonly [key: string]: PluginIndexValue;
+  };
+  readonly title: null | PluginIndexText;
+  readonly value: PluginIndexText;
+};
+
+export type PluginIndexDashboardGraph = {
+  readonly graph: PluginIndexGraphName;
+  readonly period: "hour" | "day" | "week" | "month" | "year";
 };

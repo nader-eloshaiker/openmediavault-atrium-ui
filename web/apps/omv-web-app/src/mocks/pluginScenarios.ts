@@ -781,10 +781,35 @@ function nutAnswer(state: PluginMockState, method: string, params: unknown) {
       return written(state, "Nut", ok(state.nut.settings));
     case "getStats":
       return ok(state.nut.stats);
+    case "getVariables":
+      // The dashboard items' read (nut-battery.yaml, nut-info.yaml): upsc's variables with the dots
+      // as underscores; with the service off, only the two the gauge needs, as 0.
+      return ok(
+        state.nut.settings.enable === true
+          ? clone(NUT_VARIABLES)
+          : { battery_charge: 0, battery_charge_low: 0 },
+      );
     default:
       return undefined;
   }
 }
+
+/** A UPS on mains, fully charged, as upsc reports one (no serial number). */
+const NUT_VARIABLES = {
+  battery_charge: 100,
+  battery_charge_low: 20,
+  battery_charge_warning: 50,
+  battery_runtime: 2460,
+  battery_runtime_low: 120,
+  battery_type: "PbAc",
+  battery_voltage: 13.6,
+  battery_mfr_date: "2024/03/18",
+  device_mfr: "American Power Conversion",
+  device_model: "Back-UPS 900",
+  input_voltage: 231,
+  ups_load: 23,
+  ups_status: "OL",
+} as const;
 
 function execAnswer(state: PluginMockState, method: string, params: unknown) {
   const p = paramsOf(params);

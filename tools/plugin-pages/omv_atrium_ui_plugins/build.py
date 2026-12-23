@@ -13,7 +13,7 @@ The checks, in the words `status` uses:
 5. Every destructive call has its kind.
 """
 
-from . import classify, datamodel, derive, fragment, php, workbench
+from . import classify, datamodel, derive, fragment, php, widgets, workbench
 from .packages import FRAGMENT_DIR, SHARE
 
 CHECKS = (
@@ -37,6 +37,8 @@ class Context:
         self.core_datamodels = {}
         self.core_services = {}
         self.omv_version = None
+        # The ids of openmediavault's own dashboard widgets: no plugin's item may take one.
+        self.core_widget_ids = frozenset()
         # package -> raw page setup to check in place of the packaged one (the `check` command).
         self.override = {}
         # package -> raw corrections to check in place of the stored ones (`set-corrections`).
@@ -50,6 +52,7 @@ class Context:
                 errs = []
                 datamodel.load(self.core, self.core_datamodels, errs)
                 self.core_services = php.load(self.core, errs)
+                self.core_widget_ids = widgets.core_ids(self.core)
 
 
 def _relevant(rel, fragment_rel):
@@ -76,6 +79,8 @@ class Result:
         self.calls = {}
         self.menu = []
         self.service_status = None
+        self.items = []  # the dashboard items that open here (widgets.py)
+        self.classic_items = []  # the plugin's dashboard items that stay classic, with the reasons
         self.entry = None
 
     def fail(self, n, reason):
@@ -225,6 +230,13 @@ def build(ctx, package, version, use_corrections=True):
     if res.checks[4][1] is None:
         res.checks[4][1] = True
 
+    # The plugin's dashboard items (section 3.7): the calls that only they make join the calls.
+    res.items, res.classic_items, found = widgets.build(d, wb, services, ctx, dms, calls, ctx.core_widget_ids)
+    for w in found:
+        if not w.opens:
+            res.note(4, f"the dashboard item {w.title or w.id} stays in the classic interface: {(w.problems + w.page.problems)[0]}")
+        for words in w.page.left_out if w.opens else []:
+            res.note(4, f"the dashboard item {w.title} opens here, but {words}")
     res.pages = d.pages
     res.calls = calls
     res.menu = d.menu_entries()
@@ -347,4 +359,5 @@ def entry(res):
         "pages": pages,
         "calls": res.calls,
         "serviceStatus": res.service_status,
+        **({"dashboard": {"items": res.items, "classic": res.classic_items}} if res.items or res.classic_items else {}),
     }

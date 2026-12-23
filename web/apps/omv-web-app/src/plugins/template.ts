@@ -149,6 +149,39 @@ export function toBytes(v: unknown): unknown {
 const capitalise = (s: string) =>
   s === "" ? s : s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
+const pad = (n: number, width: number) => String(n).padStart(width, "0");
+
+/**
+ * OMV's `duration(seconds, format)`: the formats the tool lets through. "mmm[m]ss[s]" is minutes
+ * then seconds (`12m05s`); the others are hours, minutes and seconds with colons. Nothing for a
+ * value that is not a number, as OMV gives.
+ */
+export function durationText(value: unknown, format: string): string {
+  if (value === undefined || value === null || value === "") {
+    return "";
+  }
+  const n = Number(value);
+  if (!Number.isFinite(n)) {
+    return "";
+  }
+  const total = Math.max(0, Math.floor(n));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  switch (format) {
+    case "mmm[m]ss[s]":
+      return `${Math.floor(total / 60)}m${pad(sec, 2)}s`;
+    case "mmm[m] ss[s]":
+      return `${Math.floor(total / 60)}m ${pad(sec, 2)}s`;
+    case "mm:ss":
+      return `${pad(Math.floor(total / 60), 2)}:${pad(sec, 2)}`;
+    case "H:mm:ss":
+      return `${h}:${pad(m, 2)}:${pad(sec, 2)}`;
+    default:
+      return `${pad(h, 2)}:${pad(m, 2)}:${pad(sec, 2)}`;
+  }
+}
+
 function applyFilter(
   name: string,
   value: unknown,
@@ -186,6 +219,19 @@ function applyFilter(
         ? s.slice(start)
         : s.slice(start, start + toNumber(b));
     }
+    case "slice":
+      // OMV's `slice(start, end)`: JavaScript's own, on a list or on text.
+      return Array.isArray(value)
+        ? value.slice(
+            a === undefined ? undefined : toNumber(a),
+            b === undefined ? undefined : toNumber(b),
+          )
+        : textOfValue(value).slice(
+            a === undefined ? undefined : toNumber(a),
+            b === undefined ? undefined : toNumber(b),
+          );
+    case "duration":
+      return durationText(value, a === undefined ? "HH:mm:ss" : textOfValue(a));
     case "replace":
       return textOfValue(value).split(textOfValue(a)).join(textOfValue(b));
     case "title":
@@ -272,8 +318,6 @@ function applyFilter(
       return undefined;
   }
 }
-
-const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
 /**
  * The time now as OMV's `moment(format)` writes it, for a starting value: YYYY, MM or M, DD or D, HH

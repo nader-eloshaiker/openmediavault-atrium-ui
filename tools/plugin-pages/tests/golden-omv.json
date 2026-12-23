@@ -109,6 +109,13 @@
     "published": true
   },
   "openmediavault-k8s": {
+    "dashboard": {
+      "classic": [
+        "Kubernetes - Pods",
+        "Kubernetes - Resources"
+      ],
+      "opens": []
+    },
     "destructive": {
       "Crictl.rmi": "data",
       "K3s.deleteSnapshot": "data",
@@ -190,6 +197,12 @@
     "published": true
   },
   "openmediavault-md": {
+    "dashboard": {
+      "classic": [],
+      "opens": [
+        "tiles: MD Devices"
+      ]
+    },
     "destructive": {
       "MdMgmt.delete": "data",
       "MdMgmt.remove": "data",
@@ -206,6 +219,13 @@
     "published": true
   },
   "openmediavault-nut": {
+    "dashboard": {
+      "classic": [],
+      "opens": [
+        "gauge: UPS Battery",
+        "tiles: UPS Information"
+      ]
+    },
     "destructive": {},
     "opens": [
       "diagnostics-performance-statistics-nut",
@@ -301,6 +321,16 @@
     "published": false
   },
   "openmediavault-zfs": {
+    "dashboard": {
+      "classic": [
+        "ZFS ARC Hits/Misses",
+        "ZFS ARC Size"
+      ],
+      "opens": [
+        "table: ZFS Pool Health",
+        "tiles: ZFS Pool Status"
+      ]
+    },
     "destructive": {
       "zfs.addVdev": "data",
       "zfs.deleteReplicationJob": "access",

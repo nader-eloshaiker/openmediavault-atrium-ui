@@ -15,6 +15,7 @@ import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInSplatRouteImport } from './routes/_signedIn/$'
 import { Route as SignedInAboutRouteImport } from './routes/_signedIn/about'
 import { Route as SignedInGroupItemRouteImport } from './routes/_signedIn/$group/$item'
+import { Route as SignedInAccountDashboardRouteImport } from './routes/_signedIn/account/dashboard'
 import { Route as SignedInAccountPasswordRouteImport } from './routes/_signedIn/account/password'
 import { Route as SignedInAccountSettingsRouteImport } from './routes/_signedIn/account/settings'
 import { Route as SignedInAddOnsIndexRouteImport } from './routes/_signedIn/add-ons/index'
@@ -118,6 +119,12 @@ const SignedInGroupItemRoute = SignedInGroupItemRouteImport.update({
   path: '/$group/$item',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInAccountDashboardRoute =
+  SignedInAccountDashboardRouteImport.update({
+    id: '/account/dashboard',
+    path: '/account/dashboard',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInAccountPasswordRoute = SignedInAccountPasswordRouteImport.update({
   id: '/account/password',
   path: '/account/password',
@@ -544,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/$': typeof SignedInSplatRoute
   '/about': typeof SignedInAboutRoute
   '/$group/$item': typeof SignedInGroupItemRoute
+  '/account/dashboard': typeof SignedInAccountDashboardRoute
   '/account/password': typeof SignedInAccountPasswordRoute
   '/account/settings': typeof SignedInAccountSettingsRoute
   '/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
@@ -624,6 +632,7 @@ export interface FileRoutesByTo {
   '/about': typeof SignedInAboutRoute
   '/': typeof SignedInIndexRoute
   '/$group/$item': typeof SignedInGroupItemRoute
+  '/account/dashboard': typeof SignedInAccountDashboardRoute
   '/account/password': typeof SignedInAccountPasswordRoute
   '/account/settings': typeof SignedInAccountSettingsRoute
   '/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
@@ -706,6 +715,7 @@ export interface FileRoutesById {
   '/_signedIn/about': typeof SignedInAboutRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/$group/$item': typeof SignedInGroupItemRoute
+  '/_signedIn/account/dashboard': typeof SignedInAccountDashboardRoute
   '/_signedIn/account/password': typeof SignedInAccountPasswordRoute
   '/_signedIn/account/settings': typeof SignedInAccountSettingsRoute
   '/_signedIn/diagnostics/processes': typeof SignedInDiagnosticsProcessesRoute
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/about'
     | '/$group/$item'
+    | '/account/dashboard'
     | '/account/password'
     | '/account/settings'
     | '/diagnostics/processes'
@@ -868,6 +879,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/'
     | '/$group/$item'
+    | '/account/dashboard'
     | '/account/password'
     | '/account/settings'
     | '/diagnostics/processes'
@@ -949,6 +961,7 @@ export interface FileRouteTypes {
     | '/_signedIn/about'
     | '/_signedIn/'
     | '/_signedIn/$group/$item'
+    | '/_signedIn/account/dashboard'
     | '/_signedIn/account/password'
     | '/_signedIn/account/settings'
     | '/_signedIn/diagnostics/processes'
@@ -1071,6 +1084,13 @@ declare module '@tanstack/react-router' {
       path: '/$group/$item'
       fullPath: '/$group/$item'
       preLoaderRoute: typeof SignedInGroupItemRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/account/dashboard': {
+      id: '/_signedIn/account/dashboard'
+      path: '/account/dashboard'
+      fullPath: '/account/dashboard'
+      preLoaderRoute: typeof SignedInAccountDashboardRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/account/password': {
@@ -1592,6 +1612,7 @@ interface SignedInRouteChildren {
   SignedInAboutRoute: typeof SignedInAboutRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInGroupItemRoute: typeof SignedInGroupItemRoute
+  SignedInAccountDashboardRoute: typeof SignedInAccountDashboardRoute
   SignedInAccountPasswordRoute: typeof SignedInAccountPasswordRoute
   SignedInAccountSettingsRoute: typeof SignedInAccountSettingsRoute
   SignedInDiagnosticsProcessesRoute: typeof SignedInDiagnosticsProcessesRoute
@@ -1672,6 +1693,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInAboutRoute: SignedInAboutRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInGroupItemRoute: SignedInGroupItemRoute,
+  SignedInAccountDashboardRoute: SignedInAccountDashboardRoute,
   SignedInAccountPasswordRoute: SignedInAccountPasswordRoute,
   SignedInAccountSettingsRoute: SignedInAccountSettingsRoute,
   SignedInDiagnosticsProcessesRoute: SignedInDiagnosticsProcessesRoute,

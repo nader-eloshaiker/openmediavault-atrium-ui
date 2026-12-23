@@ -695,6 +695,17 @@ export function composeAnswer(
       };
       return ok(structuredClone(state.settings));
     }
+    case "getContainers":
+      // The dashboard items' read (containers.yaml, containers_grid.yaml): the container service's
+      // own row first, as the plugin answers, then a row per container.
+      return ok([
+        { image: "", name: "Docker", status: "running" },
+        ...containers(state).map((c) => ({
+          image: c.image,
+          name: c.name,
+          status: c.status,
+        })),
+      ]);
     case "getGlobalEnv":
       return ok(structuredClone(state.globalEnv));
     case "setGlobalEnv":
