@@ -868,6 +868,63 @@ describe("the ZFS plugin in the mock", () => {
     ).toEqual([]);
   });
 
+  it("zfsSnapshotSpace sends the space breakdown, adding up to used, with snapshots that share space", () => {
+    interface Row {
+      type: string;
+      path: string;
+      used: number;
+      usedbydataset?: number;
+      usedbysnapshots?: number;
+      usedbychildren?: number;
+      usedbyrefreservation?: number;
+    }
+    interface Snap {
+      name: string;
+      path: string;
+      used: number;
+    }
+    const s = story("zfsSnapshotSpace");
+    const rows = () => s.value<{ data: Row[] }>("zfsListPools").data;
+    const media = () => rows().find((r) => r.path === "tank/media");
+    const snaps = () =>
+      s
+        .value<{ data: Snap[] }>("zfsGetAllSnapshots", LIST)
+        .data.filter((x) => x.path.startsWith("tank/media@"));
+    for (const r of rows().filter((x) => x.type === "Filesystem")) {
+      expect(
+        (r.usedbydataset ?? NaN) +
+          (r.usedbysnapshots ?? NaN) +
+          (r.usedbychildren ?? NaN) +
+          (r.usedbyrefreservation ?? NaN),
+        r.path,
+      ).toBe(r.used);
+    }
+    // A pool row has none of them.
+    expect(rows().find((r) => r.type === "Pool")).not.toHaveProperty(
+      "usedbysnapshots",
+    );
+    const own = snaps().reduce((n, x) => n + x.used, 0);
+    expect(snaps()).toHaveLength(3);
+    expect(media()?.usedbysnapshots).toBe(own + 1.5 * 1024 ** 3);
+    // Deleting two of them leaves the last one keeping the shared space alone.
+    for (const snap of snaps().slice(0, 2)) {
+      s.value<string>("zfsDeleteObjectBg", {
+        type: "Snapshot",
+        name: snap.path,
+        mp: "",
+        recursive: false,
+      });
+    }
+    expect(snaps()).toHaveLength(1);
+    expect(snaps()[0]?.used).toBe(media()?.usedbysnapshots);
+    // The plugin as released sends no breakdown.
+    expect(
+      story("zfsMirror")
+        .value<{ data: Row[] }>("zfsListPools")
+        .data.some((r) => "usedbysnapshots" in r),
+    ).toBe(false);
+  });
+
   it("zfsMany lists twenty pools, zfsManySnapshots 500 snapshots", () => {
     expect(
       story("zfsMany").value<{ state: string }[]>("zfsGetPoolStatus"),

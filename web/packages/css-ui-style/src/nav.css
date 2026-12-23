@@ -12,7 +12,7 @@
  * Motion: the index plays its arrival inside its own column, once per area (it is mounted again for
  * each): the masthead's lines draw, its plane fills, its LED lights on the settle curve; the name and
  * then each page drop 4px into place, one after another. About half a second in all; an event, so it
- * runs once and nothing loops. Under reduced motion it is not played: the system setting through
+ * runs once and nothing loops, and only while the index wears `data-arriving`. Under reduced motion it is not played: the system setting through
  * the base rule in index.css, the "Animations: Reduced" preference through the last rule here.
  */
 @layer components {
@@ -36,57 +36,91 @@
     fill: var(--area-fill);
   }
 
-  /* The arrival. */
-  [data-slot="nav-masthead"] [data-slot="icon"] > :not([data-part]) {
+  /* The arrival, only while the index arrives (react-ui-components NavIndex, "data-arriving"): a
+     browser starts an animation again whenever its element comes back into rendering, and an
+     arrival that started again from nothing showed the drawing as dashes and the pages not at all. */
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-masthead"]
+    [data-slot="icon"]
+    > :not([data-part]) {
     animation: nav-draw calc(var(--duration-slow) * 1.25) var(--ease-standard)
       both;
   }
-  [data-slot="nav-masthead"] [data-part="plane"] {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-masthead"]
+    [data-part="plane"] {
     animation: nav-fade var(--duration-base) var(--ease-standard)
       var(--duration-base) both;
   }
-  [data-slot="nav-masthead"] [data-part="led"] {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-masthead"]
+    [data-part="led"] {
     animation: nav-led var(--duration-base) var(--ease-settle)
       var(--duration-slow) both;
   }
   /* The link inside each row moves, not the row: a moving row would become its link's offset
      parent, and the thumb, placed from the link's offset box, would stand at the top. */
-  [data-slot="nav-masthead"] > p,
-  [data-slot="nav-index-item"] > * {
+  [data-slot="nav-index"][data-arriving] [data-slot="nav-masthead"] > p,
+  [data-slot="nav-index"][data-arriving] [data-slot="nav-index-item"] > * {
     animation: nav-drop var(--duration-slow) var(--ease-enter) both;
   }
-  [data-slot="nav-masthead"] > p {
+  [data-slot="nav-index"][data-arriving] [data-slot="nav-masthead"] > p {
     animation-delay: 40ms;
   }
-  [data-slot="nav-index-item"]:nth-child(1) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(1)
+    > * {
     animation-delay: 80ms;
   }
-  [data-slot="nav-index-item"]:nth-child(2) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(2)
+    > * {
     animation-delay: 110ms;
   }
-  [data-slot="nav-index-item"]:nth-child(3) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(3)
+    > * {
     animation-delay: 140ms;
   }
-  [data-slot="nav-index-item"]:nth-child(4) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(4)
+    > * {
     animation-delay: 170ms;
   }
-  [data-slot="nav-index-item"]:nth-child(5) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(5)
+    > * {
     animation-delay: 200ms;
   }
-  [data-slot="nav-index-item"]:nth-child(6) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(6)
+    > * {
     animation-delay: 230ms;
   }
-  [data-slot="nav-index-item"]:nth-child(7) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(7)
+    > * {
     animation-delay: 260ms;
   }
-  [data-slot="nav-index-item"]:nth-child(n + 8) > * {
+  [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]:nth-child(n + 8)
+    > * {
     animation-delay: 290ms;
   }
 
-  [data-motion="reduced"] [data-slot="nav-masthead"],
-  [data-motion="reduced"] [data-slot="nav-masthead"] *,
-  [data-motion="reduced"] [data-slot="nav-index-item"] > * {
-    animation: none;
+  /* As specific as the arrival's rules, so the preference wins over them. */
+  [data-motion="reduced"]
+    [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-masthead"],
+  [data-motion="reduced"]
+    [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-masthead"]
+    *,
+  [data-motion="reduced"]
+    [data-slot="nav-index"][data-arriving]
+    [data-slot="nav-index-item"]
+    > * {
+    animation: none !important;
   }
 }
 

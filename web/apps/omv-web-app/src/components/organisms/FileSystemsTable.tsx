@@ -85,10 +85,10 @@ const SPACE_CELL =
  * and wraps.
  */
 const NAME_LINE =
-  "@min-[40rem]:shrink-0 @min-[40rem]:max-w-[12rem] @min-[40rem]:truncate @max-[40rem]:min-w-0 @max-[40rem]:[overflow-wrap:anywhere]";
+  "unstacked:shrink-0 unstacked:max-w-[12rem] unstacked:truncate stacked:min-w-0 stacked:[overflow-wrap:anywhere]";
 
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
-const STACKED_ONLY = "@min-[40rem]:hidden";
+const STACKED_ONLY = "unstacked:hidden";
 
 export interface SharesRead {
   data?: readonly SharedFolder[];
@@ -415,7 +415,7 @@ function FsRow({
 
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-start gap-2.5">
           <Icon
             name="file-system"
@@ -423,7 +423,7 @@ function FsRow({
             className="mt-0.5 shrink-0 text-muted-foreground"
           />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="flex flex-wrap items-baseline gap-x-2 @min-[40rem]:flex-nowrap">
+            <span className="flex flex-wrap items-baseline gap-x-2 unstacked:flex-nowrap">
               {nameEl}
               <span className="text-xs font-medium whitespace-nowrap text-tertiary-foreground">
                 <FsTypeView type={fs.type} />
@@ -437,15 +437,15 @@ function FsRow({
           </span>
         </span>
       </TableCell>
-      <TableCell narrow="aside" className="@min-[40rem]:min-w-32">
+      <TableCell narrow="aside" className="unstacked:min-w-32">
         <span className="flex flex-col items-start gap-1">
           <StatusWord state={item.state} />
           {item.state.reason === null ? null : (
-            <span className="max-w-[22rem] text-sm @max-[40rem]:hidden">
+            <span className="max-w-[22rem] text-sm stacked:hidden">
               {reason}
             </span>
           )}
-          <span className="@max-[40rem]:hidden">{progressLink}</span>
+          <span className="stacked:hidden">{progressLink}</span>
         </span>
       </TableCell>
       <TableCell label={t("filesystems.col.why")} className={STACKED_ONLY}>
@@ -493,7 +493,7 @@ function FsRow({
           </RowControl>
         )}
       </TableCell>
-      <TableCell className="text-end @max-[40rem]:text-end">
+      <TableCell className="text-end stacked:text-end">
         {item.kind === "found" ? (
           <RowControl render={<span />} className="inline-flex">
             <Button

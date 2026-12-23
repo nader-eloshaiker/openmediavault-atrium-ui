@@ -378,6 +378,18 @@ const PAIRS = [
     // page (the wide menu) and a surface (the drawer).
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", `the current ${a} page's words in the menu, over its wash`]),
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
+    // A row that opens something, under the pointer (owner, 2026-12-23): the area's hover wash on the
+    // page (a list) and a card (a table); its words, its link, and its icon and chevron in the area's
+    // ink. Pressed, the row takes the area's fill.
+    ...["theme-page", "theme-surface"].flatMap((g) => [
+      ["theme-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's title (${a})`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's line (${a})`],
+      ["theme-link", on(g, `theme-area-${a}-hover`), "text", `a link in a hovered row (${a})`],
+      [`theme-area-${a}`, on(g, `theme-area-${a}-hover`), "text", `a hovered row's icon and chevron, the area's ink (${a})`],
+      ["theme-tertiary-foreground", on(g, `theme-area-${a}-hover`), "deco", `a caption on a hovered row (${a})`],
+      ["theme-foreground", on(g, `theme-area-${a}-fill`), "text", `a pressed row's title (${a})`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "text", `a pressed row's line (${a})`],
+    ]),
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [
       ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],

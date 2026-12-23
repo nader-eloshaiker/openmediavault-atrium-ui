@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   FRONT_BAYS,
   FRONT_BOARD,
+  FRONT_BOARD_TWO,
   FRONT_GROUPS,
   FRONT_HOST,
   FRONT_LABELS,
@@ -75,6 +76,12 @@ export const Large: Story = {
 /** A new NAS: every disk ready for storage, under one dashed bracket. */
 export const LargeNewNas: Story = {
   args: { groups: NEW_FRONT_GROUPS },
+  render: Large.render,
+};
+
+/** Two NVMe sticks: side by side on the board, each named under its slot. */
+export const LargeTwoNvme: Story = {
+  args: { board: FRONT_BOARD_TWO },
   render: Large.render,
 };
 

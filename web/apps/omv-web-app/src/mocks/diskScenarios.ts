@@ -224,6 +224,23 @@ const HOSTILE_DISKS: Disk[] = [
   hdd("sdd", 144, { model: "قرص تخزين خارجي" }),
   hdd("sde", 145, { model: '<img src=x onerror="alert(1)">' }),
   hdd("sdf", 146, { model: "", serialnumber: "", vendor: "" }),
+  // As real data shows (owner, 2026-12-23): a second NVMe with a long model name, and a memory card
+  // with six partitions from another system, so "Used for" lists six lines.
+  hdd("nvme1n1", 147, {
+    model: "Example NVMe SSD 2TB with Heatsink, Gen4 x4 Retail Edition",
+    size: "2000398934016",
+    vendor: "",
+    powermode: "UNKNOWN",
+    temperature: "44",
+  }),
+  hdd("mmcblk0", 148, {
+    model: "Example SD Card 64GB",
+    size: "63864569856",
+    vendor: "",
+    hotpluggable: true,
+    powermode: "UNKNOWN",
+    temperature: "",
+  }),
 ];
 
 // ---- File systems --------------------------------------------------------------------------------
@@ -337,6 +354,24 @@ const NAS_DETECTED = [
   NAS_OLD,
   NAS_BACKUP,
 ];
+// The memory card's six partitions (HOSTILE_DISKS): none of them set up on this NAS.
+const CARD_DETECTED = (
+  [
+    ["vfat", "boot"],
+    ["ext4", ""],
+    ["ext4", ""],
+    ["ext2", ""],
+    ["ext2", ""],
+    ["ext4", ""],
+  ] as const
+).map(([type, label], i) =>
+  detected(`/dev/mmcblk0p${String(i + 1)}`, "/dev/mmcblk0", 20 + i, {
+    type,
+    label,
+  }),
+);
+const HOSTILE_DETECTED = [...NAS_DETECTED, ...CARD_DETECTED];
+
 const NAS_CONFIGURED = [
   configured(NAS_DATA),
   configured(NAS_MEDIA),
@@ -816,11 +851,13 @@ export function diskAnswers(
             ])
           : "configured";
   const detectedFs =
-    onNas || name === "disksHostile" || name === "disksMany"
-      ? ok(NAS_DETECTED)
-      : name === "disksSwap"
-        ? ok([...VM_DETECTED, SWAP, ARCHIVE, LUKS, CRYPT])
-        : "vmFilesystems";
+    name === "disksHostile"
+      ? ok(HOSTILE_DETECTED)
+      : onNas || name === "disksMany"
+        ? ok(NAS_DETECTED)
+        : name === "disksSwap"
+          ? ok([...VM_DETECTED, SWAP, ARCHIVE, LUKS, CRYPT])
+          : "vmFilesystems";
   const arrays =
     name === "disksRaidFails"
       ? fail(

@@ -300,7 +300,7 @@ function GroupRow({ item }: { item: GroupItem }) {
   const linked = groupHasPage(item.name);
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-48">
+      <TableCell narrow="title" className="unstacked:min-w-48">
         <span className="flex items-start gap-2.5">
           <RowIcon>
             <Icon name="group" size={24} motion="none" />
@@ -336,10 +336,7 @@ function GroupRow({ item }: { item: GroupItem }) {
           </span>
         </span>
       </TableCell>
-      <TableCell
-        label={t("groups.col.members")}
-        className="@min-[40rem]:min-w-44"
-      >
+      <TableCell label={t("groups.col.members")} className="unstacked:min-w-44">
         {item.members.length === 0 ? (
           <Muted>{t("groups.nobodyYet")}</Muted>
         ) : (
@@ -352,10 +349,7 @@ function GroupRow({ item }: { item: GroupItem }) {
           </span>
         )}
       </TableCell>
-      <TableCell
-        label={t("groups.col.opens")}
-        className="@min-[40rem]:min-w-40"
-      >
+      <TableCell label={t("groups.col.opens")} className="unstacked:min-w-40">
         <OpensCell item={item} />
       </TableCell>
       <TableCell narrow="aside" className="text-end">

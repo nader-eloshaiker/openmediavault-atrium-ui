@@ -101,8 +101,9 @@ describe("NasFront, large", () => {
       "ssd",
     ]);
     const stick = container.querySelector('[data-part="stick"]');
-    expect(stick?.className).toMatch(/grid-cols-subgrid/u);
-    expect(stick?.className).toMatch(/col-span-full/u);
+    // One column of the board, as a bay is one of the chassis: sticks stand side by side.
+    expect(stick?.className).not.toMatch(/col-span-full/u);
+    expect(stick?.parentElement).toHaveAttribute("data-part", "board");
     const picture = stick?.querySelector('[data-slot="drive-picture"]');
     expect(picture).toHaveAttribute("data-kind", "nvme");
     expect(picture).toHaveAttribute("data-orientation", "upright");
@@ -110,7 +111,7 @@ describe("NasFront, large", () => {
     expect(stick?.querySelector('[data-part="screw"]')).not.toBeNull();
   });
 
-  it("puts each drive's name with its own drawing: a disk's under its bay, the stick's beside its slot", () => {
+  it("puts each drive's name with its own drawing: a disk's under its bay, the stick's under its slot", () => {
     const { container } = large();
     // Each bay holds the picture of its own disk and that disk's name, in the order given, so no
     // name can drift to another column or to the board under the bays (owner, 2026-12-19).
@@ -134,6 +135,8 @@ describe("NasFront, large", () => {
     expect(stick?.querySelector('[data-part="device"]')).toHaveTextContent(
       "nvme0n1",
     );
+    // The words follow the slot inside the stick's own column.
+    expect(stick?.lastElementChild).toHaveAttribute("data-part", "stick-words");
     // No list of names apart from the drawings.
     expect(container.querySelector('[data-part="labels"]')).toBeNull();
   });

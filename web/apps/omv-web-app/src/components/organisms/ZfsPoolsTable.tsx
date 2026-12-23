@@ -68,7 +68,7 @@ import { PoolSpaceBar } from "../molecules/PoolSpaceBar.tsx";
 const COLUMNS = 7;
 
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
-const STACKED_ONLY = "@min-[40rem]:hidden";
+const STACKED_ONLY = "unstacked:hidden";
 
 export function ZfsPoolsTable({
   views,
@@ -195,7 +195,7 @@ function PoolRow({
 
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {glyph === null ? null : (
             <span
@@ -242,7 +242,7 @@ function PoolRow({
       </TableCell>
       <TableCell
         narrow="aside"
-        className="@min-[40rem]:min-w-44 @min-[40rem]:align-top"
+        className="unstacked:min-w-44 unstacked:align-top"
       >
         <span className="flex flex-col items-start gap-line">
           {loading ? (
@@ -250,7 +250,7 @@ function PoolRow({
           ) : (
             <StatusWord state={state} label={words.statusWord(state.status)} />
           )}
-          <span className="@max-[40rem]:hidden">{why}</span>
+          <span className="stacked:hidden">{why}</span>
         </span>
       </TableCell>
       <TableCell label={t("zfs.pages.col.why")} className={STACKED_ONLY}>
@@ -258,12 +258,12 @@ function PoolRow({
       </TableCell>
       <TableCell
         label={t("zfs.pages.col.disks")}
-        className="@min-[40rem]:align-top"
+        className="unstacked:align-top"
       >
         {loading ? (
           <Skeleton className="h-5 w-20" />
         ) : (
-          <span className="flex flex-col items-start gap-x-3 gap-y-1.5 @max-[40rem]:flex-row @max-[40rem]:flex-wrap @max-[40rem]:items-center">
+          <span className="flex flex-col items-start gap-x-3 gap-y-1.5 stacked:flex-row stacked:flex-wrap stacked:items-center">
             {picture === null ? null : (
               <PoolPicture
                 groups={picture.groups}
@@ -279,7 +279,7 @@ function PoolRow({
       </TableCell>
       <TableCell
         label={t("zfs.pages.col.space")}
-        className="@min-[40rem]:align-top"
+        className="unstacked:align-top"
       >
         {space === null ? (
           <span className="text-sm text-muted-foreground">
@@ -295,7 +295,7 @@ function PoolRow({
               format={formatBytes}
               words={page.spaceWords()}
             />
-            <span className="flex flex-col items-start gap-line text-sm whitespace-nowrap tabular-nums @max-[40rem]:flex-row @max-[40rem]:flex-wrap @max-[40rem]:items-baseline @max-[40rem]:gap-x-3">
+            <span className="flex flex-col items-start gap-line text-sm whitespace-nowrap tabular-nums stacked:flex-row stacked:flex-wrap stacked:items-baseline stacked:gap-x-3">
               <span>{page.spaceLine(space)}</span>
               {full === "ok" ? null : (
                 <StatusLabel status={full} className="whitespace-nowrap">
@@ -308,21 +308,19 @@ function PoolRow({
       </TableCell>
       <TableCell
         label={t("zfs.pages.col.holds")}
-        className="@min-[40rem]:align-top"
+        className="unstacked:align-top"
       >
         <Holds view={view} rows={rows} />
       </TableCell>
       <TableCell
         label={t("zfs.pages.col.lastCheck")}
-        className="@min-[40rem]:align-top"
+        className="unstacked:align-top"
       >
         {loading ? (
           <Skeleton className="h-3 w-24" />
         ) : (
           <span className="flex flex-col gap-line text-sm">
-            <span className="max-w-44 @max-[40rem]:max-w-none">
-              {last.main}
-            </span>
+            <span className="max-w-44 stacked:max-w-none">{last.main}</span>
             {last.date === null ? null : (
               <span className="whitespace-nowrap text-muted-foreground">
                 {last.date}
@@ -334,7 +332,7 @@ function PoolRow({
               </StatusLabel>
             ) : null}
             {last.age.kind === "never" ? (
-              <span className="max-w-40 text-muted-foreground @max-[40rem]:max-w-none">
+              <span className="max-w-40 text-muted-foreground stacked:max-w-none">
                 {t("zfs.pages.checkAdvice")}
               </span>
             ) : null}
@@ -372,7 +370,7 @@ function Why({ view }: { view: PoolView }) {
   }
   const rebuild = state.scan?.kind === "rebuild";
   return (
-    <span className="flex max-w-56 flex-col gap-pair text-sm @max-[40rem]:max-w-none">
+    <span className="flex max-w-56 flex-col gap-pair text-sm stacked:max-w-none">
       {state.kind === "ok" ? null : (
         <span className="[overflow-wrap:anywhere]">
           {page.poolAnswer(state, report, undefined)}
@@ -434,7 +432,7 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
       isPoolAddress(pool) &&
       addFsBlocker(view.state, view.row.capacity, false) === null;
     return (
-      <span className="flex flex-col items-start gap-line @max-[40rem]:flex-row @max-[40rem]:flex-wrap @max-[40rem]:gap-x-3">
+      <span className="flex flex-col items-start gap-line stacked:flex-row stacked:flex-wrap stacked:gap-x-3">
         <span className="whitespace-nowrap text-muted-foreground">
           {t("zfs.pages.holds.none")}
         </span>
@@ -457,7 +455,7 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
   return (
     <span className="flex flex-col items-start gap-line">
       {/* Inline, so the commas and "and" keep their spaces and wrap as a sentence. */}
-      <span className="block max-w-52 leading-relaxed @max-[40rem]:max-w-none">
+      <span className="block max-w-52 leading-relaxed stacked:max-w-none">
         {shown.map((fs, i) => {
           const name = nameOnPool(fs.path, pool);
           const sep =
@@ -476,7 +474,7 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
                   aria-label={t("zfsPool.fs.open", { fs: fs.path })}
                   // Unbroken in the table's columns; stacked on a phone, a long name wraps, or the
                   // row would scroll sideways.
-                  className={`${routerLinkClass} @min-[40rem]:whitespace-nowrap`}
+                  className={`${routerLinkClass} unstacked:whitespace-nowrap`}
                 >
                   <Identifier dir="auto">{name}</Identifier>
                 </RowControl>

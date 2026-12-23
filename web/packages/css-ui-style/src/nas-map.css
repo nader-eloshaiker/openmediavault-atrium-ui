@@ -28,14 +28,13 @@
  *     stay lit while the pointer or focus is on it. Leaving fades the lit line where it stands, with
  *     no sweep back. Under reduced motion the wires light at once and there is no pulse.
  *   - its things shine. Each thing that opens something (`data-plate`) shows a faint plate, and the
- *     one target (`data-target`) gets the full fill on top, swept in once from its inline start like a
- *     row that opens (css-ui-style `src/rows.css`), and a chevron that slides 4px toward its end.
- *     Leaving fades the fill where it stands, with no sweep back. The plate and the fill are the
+ *     one target (`data-target`) gets the full fill on top and a chevron at its end, at once and in
+ *     place, like a row that opens (css-ui-style `src/rows.css`; owner, 2026-12-23: a hover never
+ *     moves), and both go at once when it leaves. The plate and the fill are the
  *     thing's own pseudo-elements, under its words in its own stacking context, and stand --plate-x
  *     and --plate-y round it, so its words do not move; the fill reaches --target-end further at its
  *     end to hold the chevron. Both are the selected tint on the map's ground: the plate one step, the
- *     target a step deeper (the colour audit's "map target" pairs). Under reduced motion the fill is
- *     there at once and the chevron does not move.
+ *     target a step deeper (the colour audit's "map target" pairs).
  * The lit line and the plates are a change of ink only: no glow, edge, pill or scale, and the pulse
  * never repeats.
  */
@@ -266,28 +265,16 @@
   [data-slot="nas-map-row"][data-focus="in"] [data-plate]::before {
     opacity: 1;
   }
-  /* The target fill: swept to nothing from the inline start at rest. Leaving fades it where it
-     stands, then folds it away once it is invisible, so it never sweeps back. */
+  /* The target fill: there at once on the target and gone at once when it leaves, as a row's hover
+     fill (src/rows.css; owner, 2026-12-23: a hover never moves). */
   [data-slot="nas-map"] [data-plate]::after {
-    transform-origin: 0 50%;
-    scale: 0 1;
     opacity: 0;
-    transition:
-      opacity var(--duration-fast) var(--ease-standard),
-      scale 0s linear var(--duration-fast);
-  }
-  [data-slot="nas-map"] [data-plate]:dir(rtl)::after {
-    transform-origin: 100% 50%;
   }
   [data-slot="nas-map"] [data-plate][data-target]::after {
-    scale: 1 1;
     opacity: 1;
-    transition:
-      scale var(--duration-base) var(--ease-standard),
-      opacity 0s;
   }
 
-  /* The chevron: hidden at rest, slid 4px toward the end and shown on the target. */
+  /* The chevron: hidden at rest, shown in place on the target. */
   [data-slot="nas-map"] [data-plate] > [data-part="target-chevron"] {
     position: absolute;
     top: var(--chevron-top, 50%);
@@ -299,58 +286,19 @@
     place-items: center;
     color: var(--theme-foreground);
     opacity: 0;
-    translate: -0.25rem -50%;
+    translate: 0 -50%;
     pointer-events: none;
-    transition:
-      opacity var(--duration-fast) var(--ease-standard),
-      translate 0s linear var(--duration-fast);
   }
   [data-slot="nas-map"]
     [data-plate][data-target]
     > [data-part="target-chevron"] {
     opacity: 1;
-    translate: 0 -50%;
-    transition:
-      opacity var(--duration-fast) var(--ease-standard),
-      translate var(--duration-base) var(--ease-standard);
-  }
-  [data-slot="nas-map"] [data-plate]:dir(rtl) > [data-part="target-chevron"] {
-    translate: 0.25rem -50%;
-  }
-  [data-slot="nas-map"]
-    [data-plate][data-target]:dir(rtl)
-    > [data-part="target-chevron"] {
-    translate: 0 -50%;
   }
   [data-slot="nas-map"]
     [data-plate]:dir(rtl)
     > [data-part="target-chevron"]
     > svg {
     scale: -1 1;
-  }
-
-  /* Reduced motion: the fill is there at once and the chevron appears without moving. */
-  [data-motion="reduced"] [data-slot="nas-map"] [data-plate]::after,
-  [data-slot="nas-map"][data-motion="reduced"] [data-plate]::after {
-    transition: none;
-  }
-  [data-motion="reduced"]
-    [data-slot="nas-map"]
-    [data-plate]
-    > [data-part="target-chevron"],
-  [data-slot="nas-map"][data-motion="reduced"]
-    [data-plate]
-    > [data-part="target-chevron"] {
-    transition: opacity var(--duration-fast) var(--ease-standard);
-    translate: 0 -50% !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot="nas-map"] [data-plate]::after {
-      transition: none;
-    }
-    [data-slot="nas-map"] [data-plate] > [data-part="target-chevron"] {
-      translate: 0 -50% !important;
-    }
   }
 
   /* Narrow (the map's own width under 37.5rem): the row's connectors are vertical and draw down. */

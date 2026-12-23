@@ -4,7 +4,8 @@
 // pages of 50 past 50 rows, "Take a snapshot now" without a confirmation, "Roll back…" on the newest
 // only (ZFS refuses an older one), and "Delete…" on each. Rolling back and deleting are red, with the
 // name typed; both read again first. Deleting applies the change it leaves pending (P15). A narrow
-// table stacks: the name on top, what it holds a line under it, then its buttons.
+// table stacks: the name on top, what it holds a line under it, then its buttons. What they hold
+// together is ZFS's usedbysnapshots, when the plugin sends it; never the sum of the rows.
 import type {
   SharedFolder,
   ZfsObject,
@@ -51,6 +52,7 @@ import {
   type PoolState,
 } from "../../zfs/zfsModel.ts";
 import { recordSnapshotCount } from "../../zfs/zfsSession.ts";
+import { snapshotSpace } from "../../zfs/zfsSpace.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import {
   CheckedDialog,
@@ -319,7 +321,8 @@ export function ZfsSnapshots({
   };
 
   const shared = sharesOn(row, shares) ?? [];
-  const total = (own ?? []).reduce((n, s) => n + s.used, 0);
+  // What they hold together: ZFS's own figure, never the sum of each one's (journal, 2026-12-23).
+  const space = own === undefined ? undefined : snapshotSpace(row, own);
   const shown =
     own === undefined ? [] : own.slice(pageAt * PAGE, pageAt * PAGE + PAGE);
   let body: ReactNode;
@@ -391,7 +394,7 @@ export function ZfsSnapshots({
                     {/* Stacked, a long name may wrap rather than run out of its row. */}
                     <Identifier
                       dir="auto"
-                      className="whitespace-nowrap @max-[40rem]:whitespace-normal"
+                      className="whitespace-nowrap stacked:whitespace-normal"
                     >
                       {snap.name}
                     </Identifier>
@@ -514,12 +517,14 @@ export function ZfsSnapshots({
         </InlineAlert>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        {own === undefined ? null : (
+        {space === undefined || space.count === 0 ? null : (
           <span>
-            {t("zfsSnap.summary", {
-              count: own.length,
-              total: formatBytes(total),
-            })}
+            {space.total === null
+              ? t("zfsSnap.count", { count: space.count })
+              : t("zfsSnap.summary", {
+                  count: space.count,
+                  total: formatBytes(space.total),
+                })}
           </span>
         )}
         <Button
@@ -542,6 +547,11 @@ export function ZfsSnapshots({
           />
         ) : null}
       </div>
+      {space?.shared === true ? (
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("zfsSnap.sharedSpace")}
+        </p>
+      ) : null}
       {blocker === null ? null : (
         <p className="max-w-prose">{t(`zfsSnap.blocked.${blocker}`)}</p>
       )}
