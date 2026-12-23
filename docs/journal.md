@@ -2233,6 +2233,7 @@ many locations and is in a consistent place to access the original interface."
   new tab so the form in progress stays. Both pointed at the stock interface for things this
   interface does.
 
+
 ## 2026-12-23 — Plugin page polish, slice 11 (implementer's decisions)
 
 The owner's server showed four faults on plugin pages, clearest on the QNAP plugin's overview
