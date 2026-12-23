@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The ZFS plugin in the mock (phase 5 ZFS design 14): absent from every story but the zfs* ones; in
-// those, every reply has the contract's shape, the reports are written as zpool status writes them
+// The ZFS plugin in the mock (phase 5 ZFS design 14): absent from every story but the zfs* ones and
+// the default one (`admin`); in those, every reply has the contract's shape, the reports are written as zpool status writes them
 // (the captured ones exactly), and the answers remember what the reader did, as the test VM showed.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import * as F from "@atrium-ui/react-api-omv/forms";
@@ -15,6 +15,8 @@ import {
   normalise,
   validate,
 } from "../../../../packages/react-api-omv/src/transport/schema.ts";
+import { parsePoolReport } from "../zfs/zfsModel.ts";
+import { scrubAge } from "../zfs/zfsScrubAge.ts";
 import { isDashboardScenario } from "./dashboardScenarios.ts";
 import {
   newMockSession,
@@ -169,6 +171,7 @@ const columns = (report: string) => report.replace(/ {2,}/g, "  ");
 
 const OTHER_SCENARIOS = SCENARIOS.filter(
   (n) =>
+    n !== "admin" &&
     !(ZFS_SCENARIOS as readonly string[]).includes(n) &&
     !isDashboardScenario(n),
 );
@@ -923,6 +926,79 @@ describe("the ZFS plugin in the mock", () => {
     ).toBe(false);
   });
 
+  it("admin, the default story: tank and backup on disks of their own, with the note and the space breakdown", () => {
+    interface Pooled {
+      type: string;
+      path: string;
+      used: number;
+      usedbysnapshots?: number;
+    }
+    const s = story("admin");
+    const rows = s.value<{ data: Pooled[] }>("zfsListPools").data;
+    expect(rows.map((r) => `${r.type} ${r.path}`)).toEqual([
+      "Pool tank",
+      "Filesystem tank",
+      "Filesystem tank/media",
+      "Pool backup",
+      "Filesystem backup",
+      "Filesystem backup/archive",
+    ]);
+    expect(
+      s.value<{ name: string; state: string }[]>("zfsGetPoolStatus"),
+    ).toEqual([
+      expect.objectContaining({ name: "tank", state: "ONLINE" }),
+      expect.objectContaining({ name: "backup", state: "ONLINE" }),
+    ]);
+    // The pools hold sde, sdf and sdg, which only this story's disk list has.
+    const disksOf = (name: string) =>
+      s
+        .value<{ devicefile: string }[]>("zfsGetPoolDevices", { name })
+        .map((d) => d.devicefile);
+    const kernel = new Map(
+      s
+        .value<{
+          data: { devicefile: string; canonicaldevicefile: string }[];
+        }>("diskMgmtGetList", LIST)
+        .data.map((d) => [d.devicefile, d.canonicaldevicefile]),
+    );
+    const named = (paths: string[]) =>
+      paths.map((p) => kernel.get(p.replace(/-part\d+$/, "")) ?? p);
+    expect(named(disksOf("tank"))).toEqual(["/dev/sde", "/dev/sdf"]);
+    expect(named(disksOf("backup"))).toEqual(["/dev/sdg"]);
+    expect([...kernel.values()]).toEqual([
+      "/dev/nvme0n1",
+      "/dev/sda",
+      "/dev/sdb",
+      "/dev/sdc",
+      "/dev/sdd",
+      "/dev/sr0",
+      "/dev/sde",
+      "/dev/sdf",
+      "/dev/sdg",
+    ]);
+    // tank carries ZFS's calm features note; backup none.
+    const note = (name: string) => {
+      const report = parsePoolReport(
+        s.value<string>("zfsGetObjectDetails", { type: "Pool", name }),
+      );
+      return report.known ? report.zfsNote?.kind : "unread";
+    };
+    expect(note("tank")).toBe("features");
+    expect(note("backup")).toBeUndefined();
+    // tank/media's three snapshots share 1.5 GiB beyond their own figures.
+    const media = rows.find((r) => r.path === "tank/media");
+    const own = s
+      .value<{ data: { path: string; used: number }[] }>(
+        "zfsGetAllSnapshots",
+        LIST,
+      )
+      .data.filter((x) => x.path.startsWith("tank/media@"));
+    expect(own).toHaveLength(3);
+    expect(media?.usedbysnapshots).toBe(
+      own.reduce((n, x) => n + x.used, 0) + 1.5 * 1024 ** 3,
+    );
+  });
+
   it("zfsMany lists twenty pools, zfsManySnapshots 500 snapshots", () => {
     expect(
       story("zfsMany").value<{ state: string }[]>("zfsGetPoolStatus"),
@@ -933,5 +1009,86 @@ describe("the ZFS plugin in the mock", () => {
         LIST,
       ).total,
     ).toBe(500);
+  });
+
+  it.each([
+    { scenario: "zfsNoteFeatures", kind: "features" },
+    { scenario: "zfsNoteBlockSize", kind: "blockSize" },
+    { scenario: "zfsNoteHostid", kind: "hostid" },
+    { scenario: "zfsNoteScrub", kind: "scrub" },
+    { scenario: "zfsNoteOther", kind: "other" },
+    { scenario: "zfsNoteUnknown", kind: "other" },
+  ] as const)(
+    "$scenario: an ONLINE pool with ZFS's note, read as $kind",
+    ({ scenario, kind }) => {
+      const s = story(scenario);
+      const report = parsePoolReport(
+        s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" }),
+      );
+      expect(report).toMatchObject({ known: true, state: "ONLINE" });
+      expect(report.known && report.zfsNote?.kind).toBe(kind);
+    },
+  );
+
+  it("zfsNoteScrub: the note goes once a scrub has finished", () => {
+    const s = story("zfsNoteScrub");
+    const report = () =>
+      s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" });
+    expect(report()).toContain("sequentially resilvered");
+    s.ask("zfsScrubPool", { name: "tank" });
+    let last = "";
+    for (let i = 0; i < 11; i += 1) {
+      last = report();
+    }
+    expect(last).toMatch(/scan: scrub repaired 0B/);
+    expect(last).not.toContain("status:");
+  });
+});
+
+describe("the last scrub's age, against this computer's clock (zfsScrubAge.ts)", () => {
+  const ages = (scenario: ZfsScenarioName | "admin") =>
+    story(scenario)
+      .value<{ data: Row[] }>("zfsListPools", LIST)
+      .data.filter((r) => r.type === "Pool")
+      .map((r) => [r.path, scrubAge(r.lastscrub, Date.now())]);
+
+  it("admin, the default story: tank was scrubbed 4 days ago, backup is overdue by 48 days", () => {
+    expect(ages("admin")).toEqual([
+      ["tank", { kind: "recent" }],
+      ["backup", { kind: "overdue", days: 48 }],
+    ]);
+  });
+
+  it("zfsScrubOverdue: tank is overdue by 48 days, backup was scrubbed 3 days ago", () => {
+    expect(ages("zfsScrubOverdue")).toEqual([
+      ["tank", { kind: "overdue", days: 48 }],
+      ["backup", { kind: "recent" }],
+    ]);
+  });
+
+  it.each([
+    { scenario: "zfsMirror", kind: "never" },
+    { scenario: "zfsErrors", kind: "recent" },
+    { scenario: "zfsNoteFeatures", kind: "recent" },
+    { scenario: "zfsNoteScrub", kind: "recent" },
+    { scenario: "zfsChecking", kind: "busy" },
+    { scenario: "zfsPaused", kind: "busy" },
+    { scenario: "zfsCheckStopped", kind: "notKnown" },
+  ] as const)("$scenario: $kind", ({ scenario, kind }) => {
+    expect(ages(scenario)).toEqual([["tank", { kind }]]);
+  });
+
+  it("a scrub finished in the mock is recent", () => {
+    const s = story("zfsScrubOverdue");
+    s.ask("zfsScrubPool", sent(F.ZfsScrubPoolRequestSchema, { name: "tank" }));
+    for (let i = 0; i < 10; i += 1) {
+      s.value<string>("zfsGetObjectDetails", { type: "Pool", name: "tank" });
+    }
+    const tank = s
+      .value<{ data: Row[] }>("zfsListPools", LIST)
+      .data.find((r) => r.path === "tank");
+    expect(tank && scrubAge(tank.lastscrub, Date.now())).toEqual({
+      kind: "recent",
+    });
   });
 });

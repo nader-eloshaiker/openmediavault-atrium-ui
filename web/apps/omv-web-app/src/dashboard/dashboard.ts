@@ -21,6 +21,7 @@ import {
   parseDecimal,
   percentOf,
 } from "../format/format.ts";
+import { scrubAge } from "../zfs/zfsScrubAge.ts";
 
 /** Memory in use, from `memUsed` and `memTotal`, so the three figures shown always agree. */
 export function memoryUsage(
@@ -507,6 +508,13 @@ export type AttentionRow =
       health: "degraded" | "unusable" | "damaged";
     }
   | {
+      kind: "zfsScrubOverdue";
+      key: string;
+      pool: string;
+      /** Whole days since the last scrub ended. */
+      days: number;
+    }
+  | {
       kind: "disksHot";
       key: string;
       /** Each disk at or over its alert limit, as the temperatures read it, in their order. */
@@ -531,6 +539,13 @@ export interface AttentionInput {
   /** Zfs.getPoolStatus, read once per visit when the ZFS plugin is installed (ZFS design 10.1). */
   pools?: readonly { name: string; state: string; status: string }[];
   /**
+   * Each pool's `lastscrub`, from Zfs.listPools, read once per visit when the ZFS plugin is installed:
+   * the overdue scrubs' rows (zfsScrubAge.ts). Needs `now`.
+   */
+  scrubs?: readonly { name: string; lastscrub: string }[];
+  /** This computer's clock (ms), which `lastscrub`'s dates are compared with. */
+  now?: number;
+  /**
    * Every disk's temperature reading, as the temperatures draw it (`diskTemperatureOf` on
    * DiskMgmt.getList with Smart.getSettings `tempmax`), in their order: the hot disks' row.
    */
@@ -540,8 +555,8 @@ export interface AttentionInput {
 /**
  * The rows of the attention list, worst first, then in a fixed order of kinds so rows do not change
  * places between polls: file system full, missing, disk failing, services down, file system nearly
- * full, disk warning, disks at or over their temperature alert limit, restart, clock. No row for
- * Unknown, and none for "disk health not checked".
+ * full, scrub overdue, disk warning, disks at or over their temperature alert limit, restart, clock.
+ * No row for Unknown, and none for "disk health not checked".
  *
  * The hot disks are one Warning row naming them all, from the same readings and the same rule
  * (`diskOverLimit`, at or over the limit) as the temperatures, so the two never disagree. A disk
@@ -640,6 +655,27 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
     }
   }
 
+  // A Warning row per pool whose last scrub is overdue (zfsScrubAge.ts), unless the pool already has
+  // a row by state: that is the worse news, and a scrub may be refused until it is fixed. "Never" and
+  // a date this page cannot read get no row.
+  const scrubs: AttentionRow[] = [];
+  const now = input.now;
+  if (now !== undefined) {
+    const shown = new Set(pools.map((row) => row.key));
+    for (const pool of input.scrubs ?? []) {
+      const key = `zfs:${pool.name}`;
+      const age = scrubAge(pool.lastscrub, now);
+      if (age.kind === "overdue" && !shown.has(key)) {
+        scrubs.push({
+          kind: "zfsScrubOverdue",
+          key: `zfs-scrub:${pool.name}`,
+          pool: pool.name,
+          days: age.days,
+        });
+      }
+    }
+  }
+
   const hot = (input.temperatures ?? []).filter(diskOverLimit);
 
   const rows: AttentionRow[] = [
@@ -649,6 +685,7 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
     ...failing,
     ...down,
     ...nearlyFull,
+    ...scrubs,
     ...warned,
     ...(hot.length > 0
       ? [{ kind: "disksHot" as const, key: "disks-hot", disks: hot }]

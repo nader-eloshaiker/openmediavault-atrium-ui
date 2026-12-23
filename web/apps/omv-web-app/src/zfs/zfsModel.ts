@@ -26,6 +26,7 @@ import type {
   ZfsSnapshot,
 } from "@atrium-ui/react-api-omv/generated";
 import { partitionParent } from "../disks/diskUse.ts";
+import { readZfsNote, type ZfsNote } from "./zfsNote.ts";
 
 // ---- Addresses (0.7) ------------------------------------------------------------------------------
 
@@ -289,6 +290,8 @@ export type PoolReport =
       groups: ReportGroup[];
       /** Damaged files ZFS counts (`errors:`): 0 for "No known data errors". */
       dataErrors: number;
+      /** ZFS's own note (`status:` and `action:`), read by zfsNote.ts; null when ZFS wrote none. */
+      zfsNote: ZfsNote | null;
     };
 
 const KEY_LINE =
@@ -460,9 +463,11 @@ export function readScan(text: string): Scan | null | "unknown" {
 }
 
 /**
- * ZFS's report on a pool (getObjectDetails, type Pool), read into its tree (0.4), its scan line and
- * its errors line. Anything this page does not recognise in the tree, or a report without one, is
- * "not known" (fail closed): the state is then Unknown and every action on a disk is unavailable.
+ * ZFS's report on a pool (getObjectDetails, type Pool), read into its tree (0.4), its scan line, its
+ * errors line and ZFS's own note (its status and action, zfsNote.ts; the `see:` line is not read).
+ * Anything this page does not recognise in the tree, or a report without one, is "not known" (fail
+ * closed): the state is then Unknown and every action on a disk is unavailable. The note never
+ * decides that.
  */
 export function parsePoolReport(report: unknown): PoolReport {
   if (typeof report !== "string") {
@@ -643,7 +648,9 @@ export function parsePoolReport(report: unknown): PoolReport {
       return { known: false };
     }
   }
-  return { known: true, name, state, scan, groups, dataErrors };
+  // The note never makes the report known or not known: it only adds information.
+  const zfsNote = readZfsNote(sections.get("status"), sections.get("action"));
+  return { known: true, name, state, scan, groups, dataErrors, zfsNote };
 }
 
 /** The data groups of a report (not spares or the other classes). */

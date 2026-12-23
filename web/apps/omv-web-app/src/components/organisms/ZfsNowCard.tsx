@@ -7,6 +7,8 @@
 // damaged files, a disk's error counts (with "Clear the error counts…", 7.8), or a working disk the
 // session's health check warns about. It never claims a disk is failing from anything else. A pool whose
 // disks ZFS names by changeable names says so, and offers no change to its disks (fail closed, item 9).
+// ZFS's own note on the pool (its status and action, zfsNote.ts) follows in a notice of its own, when
+// it says something the state does not: a pool that reads ONLINE can still carry one.
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { Button, ServerMessage } from "@atrium-ui/react-ui-components";
@@ -32,6 +34,7 @@ import {
   type PoolDisk,
   type PoolDisks,
 } from "../../zfs/zfsModel.ts";
+import { noteToShow } from "../../zfs/zfsNote.ts";
 import { handOffReplace } from "../../zfs/zfsSession.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import {
@@ -41,6 +44,7 @@ import {
 import { DiskReason } from "../molecules/DiskHealthStatus.tsx";
 import { NowNotice, NowStep, NowSteps } from "../molecules/NowNotice.tsx";
 import { PoolDrive, type PoolMember } from "../molecules/PoolPicture.tsx";
+import { ZfsNoteNotice } from "../molecules/ZfsNoteNotice.tsx";
 import type { ZfsCheckHandle } from "./ZfsCheckSection.tsx";
 import type { ZfsDisksHandle } from "./ZfsPoolDisks.tsx";
 
@@ -424,12 +428,29 @@ export function ZfsNowCard({
     }
   };
 
-  if (notice === null) {
+  const zfsNote = noteToShow(view.report, state);
+  const noteNotice =
+    zfsNote === null ? null : (
+      <ZfsNoteNotice
+        note={zfsNote}
+        scrub={
+          <Button
+            variant="neutral"
+            onClick={(e) => checkRef.current?.start(e.currentTarget)}
+          >
+            {t("zfsCheck.start")}
+          </Button>
+        }
+      />
+    );
+
+  if (notice === null && noteNotice === null) {
     return null;
   }
   return (
     <>
       {notice}
+      {noteNotice}
       <CheckedDialog
         open={clearing}
         onClose={() => setClearing(false)}

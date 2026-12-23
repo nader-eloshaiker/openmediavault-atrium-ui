@@ -104,12 +104,23 @@ describe("Add storage: one disk", () => {
     for (const device of ["/dev/sdb", "/dev/sdc", "/dev/sdd"]) {
       expect(await card(device)).not.toBeChecked();
     }
+    // The default story's ZFS pools hold sde and sdf (tank) and sdg (backup).
     await user.click(
-      screen.getByRole("button", { name: "Unusable disks (3)" }),
+      screen.getByRole("button", { name: "Unusable disks (6)" }),
     );
     expect(screen.getByText("This is the system disk.")).toBeVisible();
     expect(screen.getByText(/That file system is in use\.$/)).toBeVisible();
     expect(screen.getByText("It is read-only.")).toBeVisible();
+    expect(
+      screen.getAllByText(
+        "It is part of ZFS pool tank. Wiping it damages the pool.",
+      ),
+    ).toHaveLength(2);
+    expect(
+      screen.getByText(
+        "It is part of ZFS pool backup. Wiping it damages the pool.",
+      ),
+    ).toBeVisible();
     // EXT4 unless changed; the warning level behind More options.
     expect(screen.getByText("EXT4", { selector: "strong" })).toBeVisible();
     await user.click(
