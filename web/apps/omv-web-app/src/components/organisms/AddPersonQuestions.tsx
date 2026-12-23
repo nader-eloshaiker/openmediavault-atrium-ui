@@ -215,7 +215,7 @@ export function AddPersonQuestions({
             }}
           />
           {errors.name === undefined ? (
-            <FieldHint>
+            <FieldHint kind="must-see">
               {name === ""
                 ? t("addPerson.name.hintEmpty")
                 : t("addPerson.name.hint", { name: isolateName(name) })}

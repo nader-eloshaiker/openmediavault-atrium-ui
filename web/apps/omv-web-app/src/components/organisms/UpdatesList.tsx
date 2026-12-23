@@ -33,6 +33,7 @@ export function UpdatesList({
         <SearchField
           label={t("system.updates.list.search")}
           hint={t("system.updates.list.searchHint")}
+          hintKind="rule"
           clearLabel={t("system.updates.list.clear")}
           value={search}
           onValueChange={setSearch}

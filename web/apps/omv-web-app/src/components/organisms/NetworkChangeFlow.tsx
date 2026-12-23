@@ -927,6 +927,7 @@ export function NetworkChangeFlow({
             key={passwordKey}
             label={t("netChange.wifiPassword")}
             hint={t("netChange.wifiPasswordHint")}
+            hintKind="must-see"
             revealLabel={t("password.show")}
             autoComplete="off"
             required

@@ -171,35 +171,40 @@ function Monitoring() {
   };
 
   return (
-    <Page>
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.monitoring.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.monitoring.title")}</PageTitle>}
+          about={t("system.monitoring.about")}
+          aside={
+            stored === undefined ? null : stored ? (
+              <FlowPicture
+                steps={[nas, graphs]}
+                joins={[t("system.monitoring.picture.samples")]}
+                live
+                size="compact"
+                label={t("system.monitoring.picture.labelOn", { nas: nasName })}
+              />
+            ) : (
+              <FlowPicture
+                steps={[nas, graphs]}
+                joins={[t("system.time.picture.off")]}
+                live={false}
+                size="compact"
+                label={t("system.monitoring.picture.labelOff", {
+                  nas: nasName,
+                })}
+              />
+            )
+          }
+        >
+          <div className="flex flex-col gap-4">{answer}</div>
+        </PageHeader>
+      }
+    >
       <LeaveGuard when={count > 0} />
-      <PageHeader
-        title={<PageTitle>{t("system.monitoring.title")}</PageTitle>}
-        about={t("system.monitoring.about")}
-        aside={
-          stored === undefined ? null : stored ? (
-            <FlowPicture
-              steps={[nas, graphs]}
-              joins={[t("system.monitoring.picture.samples")]}
-              live
-              size="compact"
-              label={t("system.monitoring.picture.labelOn", { nas: nasName })}
-            />
-          ) : (
-            <FlowPicture
-              steps={[nas, graphs]}
-              joins={[t("system.time.picture.off")]}
-              live={false}
-              size="compact"
-              label={t("system.monitoring.picture.labelOff", {
-                nas: nasName,
-              })}
-            />
-          )
-        }
-      >
-        <div className="flex flex-col gap-4">{answer}</div>
-      </PageHeader>
       {setting}
       <ServiceSaveBar
         count={count}

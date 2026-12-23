@@ -112,12 +112,10 @@ describe("the Rsync server page (redesign-services 5)", () => {
       "Files and passwords cross the network without encryption. Use it only on a network you trust.",
     );
     expect(serverSwitch()).toBeChecked();
-    // What the page is for, and the way to copy encrypted, wait behind the title's (i).
-    expect(
-      screen.getByRole("button", { name: "About this page" }),
-    ).toBeVisible();
+    // The way to copy encrypted is the page's note, behind "Show help".
+    expect(screen.getByRole("button", { name: "Show help" })).toBeVisible();
     expect(document.body).toHaveTextContent(
-      "Copy over SSH instead to encrypt the files and passwords.",
+      "Copy over SSH to encrypt the files and passwords.",
     );
     expect(classicControl()).toHaveAttribute(
       "href",
@@ -381,11 +379,11 @@ describe("offering a folder (services 10, recomposed)", () => {
     expect(
       within(dialog).queryByRole("radio", { name: /^Any computer$/u }),
     ).toBeNull();
-    // Why the folder's access settings do not apply waits behind the (i).
+    // Why the folder's access settings do not apply is in view, before the choice.
     expect(
-      within(dialog).getByRole("button", {
-        name: "More about Who can connect",
-      }),
+      within(dialog).getByText(
+        "The shared folder's access settings do not apply to rsync. Only the sign-in and this choice decide.",
+      ),
     ).toBeVisible();
     const name = within(dialog).getByRole("textbox", { name: "Offered as" });
     expect(name).toHaveValue("Backup");

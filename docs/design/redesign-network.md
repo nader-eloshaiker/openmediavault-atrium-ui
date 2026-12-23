@@ -1,5 +1,9 @@
 # Network: design spec (redesign step 5)
 
+> **Superseded on help (2026-12-24).** Where this spec puts an explanation behind an (i), read a
+> note (style guide 5.3, [help-margin.md](help-margin.md)): visible text in the page's help home,
+> shown by "Show help". The (i) is retired from the interface.
+
 Status (2026-12-13): **agreed by the owner** (section 12; journal 2026-12-13), built in slices, one
 pull request each: Interfaces, an interface's page, Add an interface, General, Firewall, Proxy. The
 network pages hold the interface's most destructive changes: a change that cuts this page off from the

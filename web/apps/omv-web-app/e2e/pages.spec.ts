@@ -237,7 +237,7 @@ test("an administrator reads, filters and searches the shared folders by keyboar
   // row's link and its menu (redesign-shares 2).
   const names = await tabThroughMain(page);
   expectInOrder(names, [
-    copy.explain.page,
+    copy.help.show,
     copy.sharedFolders.refresh,
     /^Add a shared folder/,
     copy.sharedFolders.search,

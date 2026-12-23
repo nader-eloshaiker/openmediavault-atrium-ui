@@ -144,7 +144,7 @@ function PowerView() {
   if (stored === undefined) {
     return (
       <Page>
-        <PageHeader title={title} about={t("system.power.about")}>
+        <PageHeader title={title}>
           {settings.isError ? null : (
             <div aria-busy="true" className="flex flex-col gap-3">
               <Skeleton className="w-40" />
@@ -455,47 +455,50 @@ function PowerLoaded({
   const restartNeeded = info.data?.rebootRequired === true;
 
   return (
-    <Page>
-      <LeaveGuard when={count > 0} />
-      <PageHeader
-        title={<PageTitle>{t("system.power.title")}</PageTitle>}
-        about={t("system.power.about")}
-        aside={
-          jobs.data === undefined ? null : (
-            <PowerWeekPicture
-              week={week}
-              jobs={planned.filter((j) => j.enable).map((j) => j.name)}
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.power.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.power.title")}</PageTitle>}
+          aside={
+            jobs.data === undefined ? null : (
+              <PowerWeekPicture
+                week={week}
+                jobs={planned.filter((j) => j.enable).map((j) => j.name)}
+              />
+            )
+          }
+        >
+          <div className="flex flex-col gap-5">
+            <ServiceAnswer
+              status="ok"
+              word={
+                uptime === undefined
+                  ? t("system.power.answer.running")
+                  : t("system.power.answer.up", {
+                      time: format.duration(uptime),
+                    })
+              }
+              pending={pending}
+            >
+              {restartNeeded ? (
+                <StatusLabel status="warning">
+                  {t("system.power.answer.restartNeeded")}
+                </StatusLabel>
+              ) : null}
+            </ServiceAnswer>
+            <PowerActions
+              restartNeeded={restartNeeded}
+              notApplied={notApplied}
+              standby={standby}
+              onStarted={onAfter}
             />
-          )
-        }
-      >
-        <div className="flex flex-col gap-5">
-          <ServiceAnswer
-            status="ok"
-            word={
-              uptime === undefined
-                ? t("system.power.answer.running")
-                : t("system.power.answer.up", {
-                    time: format.duration(uptime),
-                  })
-            }
-            pending={pending}
-          >
-            {restartNeeded ? (
-              <StatusLabel status="warning">
-                {t("system.power.answer.restartNeeded")}
-              </StatusLabel>
-            ) : null}
-          </ServiceAnswer>
-          <PowerActions
-            restartNeeded={restartNeeded}
-            notApplied={notApplied}
-            standby={standby}
-            onStarted={onAfter}
-          />
-        </div>
-      </PageHeader>
-
+          </div>
+        </PageHeader>
+      }
+    >
+      <LeaveGuard when={count > 0} />
       <PageSection>
         <form
           noValidate
@@ -508,7 +511,6 @@ function PowerLoaded({
         >
           <SettingSelect
             label={t("system.power.powerButton")}
-            about={t("system.power.powerButtonAbout")}
             value={values.powerbtn}
             options={POWER_BUTTONS.map((v) => ({
               value: v,
@@ -726,7 +728,7 @@ function SettingSelect({
   onChange,
 }: {
   label: string;
-  about: string;
+  about?: string;
   value: string;
   options: readonly { value: string; label: string }[];
   warning?: string;

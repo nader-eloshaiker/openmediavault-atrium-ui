@@ -6,7 +6,7 @@
 // they may do as two cards (read only by default), "Ask for a name and password" as a switch, on by
 // default (turning it off is warned in view and makes who may connect one computer or one network),
 // and who may connect as cards (RsyncWhoChoice), with "Any computer with the name and password" first
-// and no "Any computer". What a choice means beyond its words waits behind its heading's (i).
+// and no "Any computer". What a choice means beyond its words is its heading's note.
 //
 // Changing reads Rsyncd.getModule when the dialog opens. A module with more than one sign-in, or with
 // values set in the classic interface that the contract cannot send back, opens read-only with the
@@ -37,9 +37,8 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
-  Explain,
-  ExplainText,
   ExternalLink,
   FactList,
   FactListItem,
@@ -50,6 +49,8 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  HelpNote,
+  HelpOwner,
   InlineAlert,
   NewPasswordFields,
   SecretField,
@@ -245,12 +246,18 @@ export function RsyncModuleDialog({
       }}
       disablePointerDismissal
     >
-      <DialogContent finalFocus={finalFocus} className="max-w-2xl">
-        <DialogTitle className="[overflow-wrap:anywhere]">
-          {change === undefined
-            ? t("module.titleNew")
-            : t("module.titleChange", { folder: isolateName(folderName) })}
-        </DialogTitle>
+      <DialogContent
+        finalFocus={finalFocus}
+        className="max-w-2xl"
+        helpStartShown={change === undefined}
+      >
+        <DialogHeader>
+          <DialogTitle className="[overflow-wrap:anywhere]">
+            {change === undefined
+              ? t("module.titleNew")
+              : t("module.titleChange", { folder: isolateName(folderName) })}
+          </DialogTitle>
+        </DialogHeader>
         {body}
       </DialogContent>
     </Dialog>
@@ -381,6 +388,7 @@ function ModuleForm({
   const formId = useId();
   const folderHeadId = `${formId}-folder`;
   const mayHeadId = `${formId}-may`;
+  const mayNoteId = `${formId}-may-note`;
   const askId = `${formId}-ask`;
   const isNew = module === undefined;
   const storedSignIn = module === undefined ? undefined : moduleSignIn(module);
@@ -667,6 +675,7 @@ function ModuleForm({
         key={secretKey}
         label={t("module.password")}
         hint={t("module.passwordAgain")}
+        hintKind="must-see"
         error={pwMessage}
         revealLabel={t("password.show")}
         disabled={saving}
@@ -812,7 +821,7 @@ function ModuleForm({
           onBlur={() => show("name")}
         />
         {address === null ? null : (
-          <FieldHint>
+          <FieldHint kind="must-see">
             <Trans
               i18nKey="module.nameHint"
               components={{
@@ -826,24 +835,19 @@ function ModuleForm({
         ) : null}
       </Field>
 
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="inline-flex items-center gap-1 font-semibold text-foreground">
-          <span id={mayHeadId}>{t("module.may.label")}</span>
-          <Explain nameId={mayHeadId}>
-            <Trans
-              i18nKey="module.may.about"
-              components={{ folder: folderSlot }}
-            />
-          </Explain>
-          <ExplainText>
-            <Trans
-              i18nKey="module.may.about"
-              components={{ folder: folderSlot }}
-            />
-          </ExplainText>
+      <HelpOwner className="flex min-w-0 flex-col gap-2">
+        <p id={mayHeadId} className="font-semibold text-foreground">
+          {t("module.may.label")}
         </p>
+        <HelpNote id={mayNoteId} heading={t("module.may.label")}>
+          <Trans
+            i18nKey="module.may.about"
+            components={{ folder: folderSlot }}
+          />
+        </HelpNote>
         <ChoiceCards<ModuleMay>
           aria-labelledby={mayHeadId}
+          aria-describedby={mayNoteId}
           value={may}
           onValueChange={(next) => update({ ...choices, may: next })}
         >
@@ -866,7 +870,7 @@ function ModuleForm({
             <ChoiceCard value="wo" title={t("module.may.wo")} />
           ) : null}
         </ChoiceCards>
-      </div>
+      </HelpOwner>
 
       <div className="flex min-w-0 flex-col gap-3">
         <ServiceSettingRow

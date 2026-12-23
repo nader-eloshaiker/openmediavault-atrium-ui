@@ -11,7 +11,7 @@
 // before, then setTimeSettings with only the changed fields replaced. It goes to the pending band. A
 // normal user who types the address gets the "only administrators" page, and nothing is called (UI-4).
 //
-// A pilot page of the help margin (owner, 2026-12-23: "too many (i)"): its explanations are notes, in
+// A help margin page (style guide 5.3, owner 2026-12-23: "too many (i)"): its explanations are notes, in
 // the margin beside the form where there is room and behind "Show help" where there is not. What a
 // field accepts is a rule under it, always in view.
 import {

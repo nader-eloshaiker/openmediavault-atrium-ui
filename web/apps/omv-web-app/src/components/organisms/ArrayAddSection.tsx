@@ -39,6 +39,7 @@ export function ArrayAddSection({
           ? t(`raidAdd.sec.${decision.mode}`)
           : undefined
       }
+      leadVisible
     >
       {decision.allowed && address !== null ? (
         <>

@@ -68,7 +68,10 @@ export function SshKeyDialog({
       }}
     >
       {target === null ? null : (
-        <DialogContent className="w-[min(40rem,calc(100vw-2rem))]">
+        <DialogContent
+          className="w-[min(40rem,calc(100vw-2rem))]"
+          helpStartShown={target.mode !== "tags"}
+        >
           {target.mode === "create" ? (
             <CreateForm onRunning={setRunning} onClose={onClose} />
           ) : target.mode === "import" ? (
@@ -363,6 +366,7 @@ function ImportForm({
         <TextareaField
           label={t("system.certificates.ssh.dialog.publickey")}
           hint={t("system.certificates.ssh.dialog.publickeyHint")}
+          hintKind="rule"
           error={wordOf("publickey")}
           mono
           rows={2}

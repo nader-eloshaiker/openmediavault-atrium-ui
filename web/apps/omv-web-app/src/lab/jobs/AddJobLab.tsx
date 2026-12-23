@@ -13,7 +13,6 @@ import {
   BreadcrumbItem,
   Breadcrumbs,
   Button,
-  Explain,
   Field,
   FieldControl,
   FieldHint,
@@ -402,9 +401,9 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       <FormSection
         question="Files only at the destination"
         help={
-          <Explain label="About files only at the destination">
+          <span className="text-sm text-muted-foreground">
             <DeletionTip src={src} dest={dest} />
-          </Explain>
+          </span>
         }
       >
         <DeletionQuestion
@@ -418,7 +417,9 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       </FormSection>
       <FormSection
         question="When"
-        help={<Explain label="About the time">{NAS_CLOCK}</Explain>}
+        help={
+          <span className="text-sm text-muted-foreground">{NAS_CLOCK}</span>
+        }
       >
         <ScheduleField
           labels={{
@@ -500,7 +501,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
             Save and turn on
           </Button>
         )}
-        <Explain label="About the two ways to save">
+        <div className="text-sm text-muted-foreground">
           <p>
             Save and try it saves the job for trial runs only and runs a trial.
             You see what it would copy and delete before it changes anything.
@@ -509,7 +510,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
             Save and turn on saves the job and turns it on at once. A job that
             deletes files always starts with a trial.
           </p>
-        </Explain>
+        </div>
         <Button
           variant="plain"
           size={placement === "rail" ? "sm" : undefined}
@@ -708,9 +709,9 @@ function RunHeading({ id, children }: { id: string; children: ReactNode }) {
       <h2 id={id} tabIndex={-1} className="lf-rail-title">
         {children}
       </h2>
-      <Explain label="About this run">
+      <span className="text-sm text-muted-foreground">
         You can leave this page. The work carries on.
-      </Explain>
+      </span>
     </div>
   );
 }

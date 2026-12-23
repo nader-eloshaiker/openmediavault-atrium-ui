@@ -16,7 +16,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Explain,
   Field,
   FieldLabel,
   Icon,
@@ -406,7 +405,9 @@ function Step({
     <div className="ls-dialog-step">
       <p className="ls-dialog-step-head ls-tip-label">
         <span id={id}>{head}</span>
-        {tip ? <Explain nameId={id}>{tip}</Explain> : null}
+        {tip ? (
+          <span className="text-sm text-muted-foreground">{tip}</span>
+        ) : null}
       </p>
       {children}
     </div>

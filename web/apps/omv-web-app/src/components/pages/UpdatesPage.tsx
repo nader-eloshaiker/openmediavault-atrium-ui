@@ -195,37 +195,41 @@ function Updates() {
   const restart = restartWords(summary.restart);
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("system.updates.title")}</PageTitle>}
-        about={t("system.updates.about")}
-        aside={
-          packages === undefined && !notChecked ? null : (
-            <FlowPicture
-              steps={[
-                {
-                  id: "sources",
-                  icon: <Globe />,
-                  name: t("system.updates.picture.sources"),
-                },
-                {
-                  id: "nas",
-                  icon: <Icon name="nas" size={24} motion="none" />,
-                  name: nasName,
-                  current: true,
-                },
-              ]}
-              joins={[join]}
-              live={tasks.checking || tasks.installing}
-              size="compact"
-              label={t("system.updates.picture.label", { nas: nasName })}
-            />
-          )
-        }
-      >
-        <div className="flex flex-col gap-5">{answer}</div>
-      </PageHeader>
-
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.updates.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.updates.title")}</PageTitle>}
+          about={t("system.updates.about")}
+          aside={
+            packages === undefined && !notChecked ? null : (
+              <FlowPicture
+                steps={[
+                  {
+                    id: "sources",
+                    icon: <Globe />,
+                    name: t("system.updates.picture.sources"),
+                  },
+                  {
+                    id: "nas",
+                    icon: <Icon name="nas" size={24} motion="none" />,
+                    name: nasName,
+                    current: true,
+                  },
+                ]}
+                joins={[join]}
+                live={tasks.checking || tasks.installing}
+                size="compact"
+                label={t("system.updates.picture.label", { nas: nasName })}
+              />
+            )
+          }
+        >
+          <div className="flex flex-col gap-5">{answer}</div>
+        </PageHeader>
+      }
+    >
       {packages !== undefined && packages.length > 0 ? (
         <PageSection heading={t("system.updates.list.heading")}>
           <UpdatesList packages={packages} onChangeLog={tasks.openChangeLog} />

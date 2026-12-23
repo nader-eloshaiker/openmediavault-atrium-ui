@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The few words the library says by itself, where no caller passes a label: the name of the (i)
-// button that shows an explanation. The app gives them from its catalogue through `UiProvider`.
+// The few words the library says by itself, where no caller passes a label: the help margin's
+// heading and the "Show help" toggle. The app gives them from its catalogue through `UiProvider`.
 import { createContext, use } from "react";
 
 export interface UiWords {
-  /** The (i) button's name before the thing it explains, so it reads "More about Port". */
-  explainAbout: string;
-  /** The (i) button's name when the thing it explains has no plain name. */
-  explainMore: string;
-  /** The (i) beside a page's title. */
-  explainPage: string;
   /** The heading of the help margin: "Help". */
   helpHeading: string;
   /** The toggle that shows the notes under their owners: "Show help". */
@@ -17,9 +11,6 @@ export interface UiWords {
 }
 
 const ENGLISH: UiWords = {
-  explainAbout: "More about",
-  explainMore: "More information",
-  explainPage: "About this page",
   helpHeading: "Help",
   helpShow: "Show help",
 };

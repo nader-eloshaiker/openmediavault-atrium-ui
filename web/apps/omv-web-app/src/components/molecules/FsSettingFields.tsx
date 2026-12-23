@@ -6,8 +6,8 @@ import {
   Field,
   FieldControl,
   FieldError,
-  FieldHint,
   FieldLabel,
+  FieldRule,
   Select,
   SelectContent,
   SelectItem,
@@ -107,7 +107,7 @@ export function TagsField({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
-      <FieldHint>{t("filesystem.settings.tagsHint")}</FieldHint>
+      <FieldRule>{t("filesystem.settings.tagsHint")}</FieldRule>
       {tooLong ? (
         <FieldError match>{t("filesystem.settings.tagsTooLong")}</FieldError>
       ) : null}

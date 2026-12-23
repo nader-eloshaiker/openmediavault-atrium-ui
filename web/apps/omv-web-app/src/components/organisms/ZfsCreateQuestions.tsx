@@ -340,7 +340,7 @@ export function ZfsCreateQuestions({
               {words.problemText(nameProblem)}
             </FieldError>
           ) : (
-            <FieldHint aria-live="polite">
+            <FieldHint kind="must-see" aria-live="polite">
               <Trans
                 i18nKey="zfsCreate.folderHint"
                 components={{

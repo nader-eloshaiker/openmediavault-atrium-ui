@@ -173,6 +173,9 @@ export function SmartSettingsForm({
             ? `${t("smart.settings.intervalHint")} ${t("smart.settings.intervalOdd", { seconds: saved.interval })}`
             : t("smart.settings.intervalHint")
         }
+        hintKind={
+          intervalIsOdd(saved.interval) && draft === null ? "must-see" : "note"
+        }
         error={shown.minutes ? t("smart.settings.intervalRange") : undefined}
         value={values.minutes}
         readOnly={saving}
@@ -219,6 +222,7 @@ export function SmartSettingsForm({
             label={t("smart.settings.tempAt")}
             unit="°C"
             hint={t("smart.settings.tempHint", { alert })}
+            hintKind="must-see"
             error={shown.tempAt ? t("smart.settings.tempRange") : undefined}
             value={values.tempAt}
             readOnly={saving}

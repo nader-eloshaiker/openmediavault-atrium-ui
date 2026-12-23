@@ -2,8 +2,7 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { AreaTile } from "../area-tile/area-tile";
-import { Explain, ExplainText } from "../explain/explain";
-import { useUiWords } from "../ui-provider/ui-words";
+import { HelpNote, ShowHelpButton } from "../help-margin/help-margin";
 
 interface FormHeaderProps extends Omit<
   React.ComponentProps<"header">,
@@ -14,8 +13,8 @@ interface FormHeaderProps extends Omit<
   /** One sentence on what it makes, under the title: "Turn a disk into space for shared folders." */
   line?: React.ReactNode;
   /**
-   * What the form makes, when it is a one-time explanation: behind an (i) beside the title, as a
-   * page's `about` (PageHeader), and in the page for assistive technology. Use it instead of `line`.
+   * What the form makes, when it is a one-time explanation: the form's note (style guide 5.3), under
+   * the title while "Show help" is pressed, as a page's `about` (PageHeader). Use it instead of `line`.
    */
   about?: React.ReactNode;
   /**
@@ -33,8 +32,8 @@ interface FormHeaderProps extends Omit<
 
 /**
  * The top of a form (rethink 3.1): the parent page's link, then the task as the title with the
- * object's icon before it in the area's ink, and one line on what it makes, or that line behind the (i) beside the
- * title. No eyebrow, no step count.
+ * object's icon before it in the area's ink, and one line on what it makes, or that line as the
+ * form's note. "Show help" ends the title line while the form has notes. No eyebrow, no step count.
  */
 function FormHeader({
   title,
@@ -45,7 +44,6 @@ function FormHeader({
   className,
   ...props
 }: FormHeaderProps) {
-  const uiWords = useUiWords();
   const heading = (
     <h1 className="text-title [overflow-wrap:anywhere] text-area-title">
       {title}
@@ -60,22 +58,24 @@ function FormHeader({
       {parent}
       <div className="flex min-w-0 items-center gap-3.5">
         {React.isValidElement(icon) ? <AreaTile>{icon}</AreaTile> : null}
-        <div className="flex min-w-0 flex-col">
+        {/* "Show help" ends the title's line on a wide page; on a narrow one it follows the
+          title's line, so the title and its line stay together. */}
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-x-3 @min-[40rem]/page:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">{heading}</div>
+          {line ? (
+            <p className="mt-0.5 text-muted-foreground @min-[40rem]/page:col-start-1">
+              {line}
+            </p>
+          ) : null}
           {about ? (
-            <div className="flex min-w-0 items-center gap-1.5">
-              {heading}
-              <Explain
-                label={uiWords.explainPage}
-                className="size-7 [&_svg]:size-5"
-              >
-                {about}
-              </Explain>
-            </div>
-          ) : (
-            heading
-          )}
-          {about ? <ExplainText>{about}</ExplainText> : null}
-          {line ? <p className="mt-0.5 text-muted-foreground">{line}</p> : null}
+            <HelpNote
+              kind="page"
+              className="mt-0.5 max-w-prose @min-[40rem]/page:col-start-1"
+            >
+              {about}
+            </HelpNote>
+          ) : null}
+          <ShowHelpButton className="mt-2 justify-self-start @min-[40rem]/page:col-start-2 @min-[40rem]/page:row-start-1 @min-[40rem]/page:mt-1 @min-[40rem]/page:self-start" />
         </div>
       </div>
     </header>

@@ -53,7 +53,6 @@ function SetUp() {
           </PageTitle>
         }
         besideTitle={pending ? <PendingMark /> : undefined}
-        about={t("smart.intro")}
       />
       <PageSection>
         <SetUpFlow />

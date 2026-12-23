@@ -16,7 +16,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Explain,
   Icon,
   Page,
   PageSection,
@@ -406,7 +405,7 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
           >
             {saved.trialOnly ? "Run a trial…" : "Run now…"}
           </Button>
-          <Explain label={saved.trialOnly ? "About trial runs" : "About runs"}>
+          <div className="text-sm text-muted-foreground">
             {saved.trialOnly ? (
               <p>
                 A trial lists what the job would copy and delete, and changes
@@ -420,7 +419,7 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
               </p>
             )}
             <p>{logLink}</p>
-          </Explain>
+          </div>
           {runReason ? (
             <span id={reasonId} className="lzj-why">
               {runReason}
@@ -887,9 +886,9 @@ function TryPanel({
           <h2 className="lf-rail-title" tabIndex={-1}>
             {phase === "trying" ? `Trying ${name}` : `Turning on ${name}`}
           </h2>
-          <Explain label="About this run">
+          <span className="text-sm text-muted-foreground">
             You can leave this page. The work carries on.
-          </Explain>
+          </span>
         </div>
         <RunSteps steps={run.steps} stepMs={STEP_MS} />
       </div>

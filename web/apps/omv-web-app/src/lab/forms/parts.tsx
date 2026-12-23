@@ -116,11 +116,9 @@ export function FormSection({
   flagged?: boolean;
 }) {
   return (
-    <LibraryFormSection
-      question={question}
-      help={help}
-      data-flagged={flagged || undefined}
-    >
+    <LibraryFormSection question={question} data-flagged={flagged || undefined}>
+      {/* The lab's own help, first in the section: the library section takes a note, not a node. */}
+      {help}
       {children}
     </LibraryFormSection>
   );

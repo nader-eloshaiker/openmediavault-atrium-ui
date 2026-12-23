@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The help margin pilot (owner, 2026-12-23: "too many (i)"): a settings page whose explanations are
+// The help margin (style guide 5.3, owner 2026-12-23: "too many (i)"): a settings page whose explanations are
 // notes. From 900px they stand in the margin beside the form, the one in focus marked; narrower, under
 // their owners behind "Show help". Rules and errors are always in view. A wide story fills the window
 // (the four-panel matrix is narrower than the margin needs); a narrow one shows the matrix.

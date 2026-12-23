@@ -131,7 +131,9 @@ export function NfsReachChoice({
                 {error}
               </FieldError>
             ) : (
-              <FieldHint>{t("folderNfs.form.nameHint")}</FieldHint>
+              <FieldHint kind="must-see">
+                {t("folderNfs.form.nameHint")}
+              </FieldHint>
             )}
           </Field>
         ) : hasError ? (

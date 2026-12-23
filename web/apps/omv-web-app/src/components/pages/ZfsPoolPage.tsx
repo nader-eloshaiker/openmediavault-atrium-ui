@@ -308,7 +308,7 @@ function ZfsPool({ address }: { address: string | null }) {
   const space = poolSpace(v.rows, view.row);
 
   return (
-    // A pilot page of the help margin (owner, 2026-12-23): it has no notes left, so no margin and no
+    // A help margin page (style guide 5.3, owner 2026-12-23): it has no notes left, so no margin and no
     // "Show help". What a scrub costs stands beside "Scrub now", and what the technical details hold
     // is the disclosure's visible line.
     <Page

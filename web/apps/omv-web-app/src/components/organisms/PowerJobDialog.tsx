@@ -73,7 +73,10 @@ export function PowerJobDialog({
       }}
     >
       {target === null ? null : (
-        <DialogContent className="w-[min(36rem,calc(100vw-2rem))]">
+        <DialogContent
+          className="w-[min(36rem,calc(100vw-2rem))]"
+          helpStartShown={target.mode !== "change"}
+        >
           <JobForm
             key={
               target.mode === "change"

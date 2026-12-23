@@ -55,7 +55,10 @@ export function CertificateImportDialog({
       }}
     >
       {open ? (
-        <DialogContent className="w-[min(40rem,calc(100vw-2rem))]">
+        <DialogContent
+          className="w-[min(40rem,calc(100vw-2rem))]"
+          helpStartShown
+        >
           <ImportForm onRunning={setRunning} onClose={onClose} />
         </DialogContent>
       ) : null}
@@ -163,6 +166,7 @@ function ImportForm({
         <TextareaField
           label={t("system.certificates.import.certificate")}
           hint={t("system.certificates.import.certificateHint")}
+          hintKind="rule"
           error={problemOf("certificate")}
           mono
           rows={4}

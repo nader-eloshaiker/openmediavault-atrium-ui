@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The contexts of the help margin pilot. Kept apart from the components, so `Field`, `Page` and the
+// The contexts of the help margin. Kept apart from the components, so `Field`, `Page` and the
 // margin read the same ones without importing each other.
 import * as React from "react";
 import type { HelpGroupValue, HelpStore } from "./help-store";
@@ -49,14 +49,14 @@ export const HelpPreferenceContext =
   React.createContext<HelpPreferenceValue | null>(null);
 
 /**
- * Where the notes of the enclosing page stand: "margin" or "inline". `null` outside a page that uses
- * notes; there an explanation still waits behind the (i).
+ * Where the notes of the enclosing page or dialog stand: "margin" or "inline". `null` outside a page
+ * or a dialog; there a hint is drawn in view.
  */
 export function useHelpHome(): HelpHome | null {
   return React.use(HelpContext)?.home ?? null;
 }
 
-/** The help system of the enclosing page, or `null` where the page still uses the (i). */
+/** The help system of the enclosing page, or `null` outside a page or a dialog. */
 export function useHelp(): HelpContextValue | null {
   return React.use(HelpContext);
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Users > Groups (redesign-users 5; phase 5 users design 8), for administrators: which groups are
 // there, who is in each, and what each opens. The summary under the title answers first, with when it
-// was read and Refresh beside it; what a group is sits behind the title's (i). Then the toolbar and one
+// was read and Refresh beside it; what a group is is the page's note. Then the toolbar and one
 // table by name. With no group yet, a ghost group of two people beside a ghost folder and Add a group.
 //
 // The groups and the shared folders are read when the page opens, on Refresh and on window focus; what

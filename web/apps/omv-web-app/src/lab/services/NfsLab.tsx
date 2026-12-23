@@ -14,7 +14,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Explain,
   Icon,
   Page,
   PageSection,
@@ -530,12 +529,12 @@ function NfsFolderRows({
             {r.entry.rootSquashOff && !r.removed ? (
               <WarnLine>
                 Their administrator can change every file in {folder}.{" "}
-                <Explain label="More about this warning">
+                <span className="text-sm text-muted-foreground">
                   This entry has no_root_squash, set in the classic interface.
                   The administrator of a computer it lets in acts as this
                   NAS&apos;s administrator on these files, whatever their
                   permissions.
-                </Explain>
+                </span>
               </WarnLine>
             ) : null}
             {r.entry.options && !r.removed ? (

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The help margin pilot (proposal 7.3, Tests): a note is read with its control in both homes and while
+// The help margin (proposal 7.3, Tests): a note is read with its control in both homes and while
 // hidden; focus marks it; hover leaves the mark alone while a control has focus; the home switches at
 // 900px without the note's id changing; "Show help" shows the notes inline; rules are always in view.
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -7,12 +7,20 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../dialog/dialog";
+import {
   Field,
   FieldControl,
   FieldHint,
   FieldLabel,
   FieldRule,
 } from "../field/field";
+import { FormHeader } from "../form-header/form-header";
+import { FormSection } from "../form-section/form-section";
 import { Page, PageHeader, PageSection } from "../page-layout/page-layout";
 import { HelpNote, HelpPreferenceProvider } from "./help-margin";
 
@@ -276,7 +284,7 @@ describe("the help margin", () => {
     expect(screen.queryByRole("complementary")).toBeNull();
   });
 
-  it("keeps the (i) on a page without notes, and draws plugin words as text", () => {
+  it("shows a hint in view outside a page, with no (i), and draws plugin words as text", () => {
     render(
       <>
         <Field>
@@ -287,9 +295,8 @@ describe("the help margin", () => {
         <HelpNote>{"<b>not bold</b>"}</HelpNote>
       </>,
     );
-    expect(
-      screen.getByRole("button", { name: "More about Port" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("The port the server listens on.")).toBeVisible();
     expect(screen.getByText("<b>not bold</b>")).toBeVisible();
     expect(document.querySelector("b")).toBeNull();
   });
@@ -345,5 +352,71 @@ describe("a note that appears", () => {
       "Time servers",
       "Gives the time to",
     ]);
+  });
+});
+
+// A create form and a dialog hold their own notes; one that adds something starts with them shown.
+describe("forms and dialogs", () => {
+  it("starts a create form with its notes in view, its header holding Show help", async () => {
+    const user = userEvent.setup();
+    render(
+      <HelpPreferenceProvider shown={false} onShownChange={() => undefined}>
+        <Page helpStartShown>
+          <FormHeader
+            title="Add a shared folder"
+            about="A shared folder is a folder that computers open over the network."
+          />
+          <FormSection
+            question="Who can open it?"
+            note="Everyone here suits a household. Choose people for anything private."
+          >
+            <p>Everyone here can read and change files.</p>
+          </FormSection>
+        </Page>
+      </HelpPreferenceProvider>,
+    );
+    const show = screen.getByRole("button", { name: "Show help" });
+    expect(show).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByText(
+        "A shared folder is a folder that computers open over the network.",
+      ),
+    ).toBeVisible();
+    const note = screen.getByText(
+      "Everyone here suits a household. Choose people for anything private.",
+    );
+    expect(note).toBeVisible();
+    await user.click(show);
+    expect(note).not.toBeVisible();
+    // The question's group still names it, and no (i) is drawn.
+    expect(screen.queryByRole("button", { name: /^More about/u })).toBeNull();
+  });
+
+  it("keeps a dialog's notes in the dialog, not in the page's margin", () => {
+    render(
+      <HelpPreferenceProvider shown={false} onShownChange={() => undefined}>
+        <TimePage />
+        <Dialog open>
+          <DialogContent helpStartShown>
+            <DialogHeader>
+              <DialogTitle>Add a key</DialogTitle>
+            </DialogHeader>
+            <Field>
+              <FieldLabel>Tags</FieldLabel>
+              <FieldControl />
+              <FieldHint>Words that describe the key.</FieldHint>
+            </Field>
+          </DialogContent>
+        </Dialog>
+      </HelpPreferenceProvider>,
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector('[data-slot="help-note"]')?.textContent).toBe(
+      "Words that describe the key.",
+    );
+    expect(screen.getByText("Words that describe the key.")).toBeVisible();
+    expect(margin()?.textContent ?? "").not.toContain(
+      "Words that describe the key.",
+    );
   });
 });

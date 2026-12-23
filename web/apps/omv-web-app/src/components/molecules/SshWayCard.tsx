@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A way of signing in over SSH as a card (docs/design/redesign-services.md 6): its glyph on a tile, its
-// name with what it does behind the (i), and its switch, then any line it must not hide (the keys
+// name and its switch, what it does as the card's note (style guide 5.3), then any line it must not hide (the keys
 // hint with its Users link, the keys-only warning). Turned on, the name takes the selected ink. The
 // switch is a change counted by the page's save bar, not a write.
-import { Explain, ExplainText, Switch } from "@atrium-ui/react-ui-components";
+import { HelpNote, HelpOwner, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 
 export function SshWayCard({
@@ -18,8 +18,8 @@ export function SshWayCard({
   glyph: ReactNode;
   /** "With a key". */
   title: string;
-  /** What it does, behind the (i). */
-  about: ReactNode;
+  /** What it does: the card's note. */
+  about?: ReactNode;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   /** Lines under the name: a hint with its link, a warning. */
@@ -27,8 +27,9 @@ export function SshWayCard({
 }) {
   const id = useId();
   const nameId = `${id}-name`;
+  const noteId = `${id}-note`;
   return (
-    <div
+    <HelpOwner
       data-on={checked || undefined}
       className="flex min-w-0 flex-col gap-line rounded-card border border-border bg-surface p-card data-on:border-selected-mark"
     >
@@ -39,7 +40,7 @@ export function SshWayCard({
         >
           {glyph}
         </span>
-        <span className="inline-flex min-w-0 flex-1 items-center gap-1">
+        <span className="min-w-0 flex-1">
           <label
             id={nameId}
             htmlFor={id}
@@ -48,12 +49,20 @@ export function SshWayCard({
           >
             {title}
           </label>
-          <Explain nameId={nameId}>{about}</Explain>
         </span>
-        <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          aria-describedby={about === undefined ? undefined : noteId}
+        />
       </div>
-      <ExplainText>{about}</ExplainText>
+      {about === undefined ? null : (
+        <HelpNote id={noteId} heading={title}>
+          {about}
+        </HelpNote>
+      )}
       {children}
-    </div>
+    </HelpOwner>
   );
 }

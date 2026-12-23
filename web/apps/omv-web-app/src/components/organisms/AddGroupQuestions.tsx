@@ -85,7 +85,7 @@ export function AddGroupQuestions({
             onChange={(event) => onChange({ name: event.target.value })}
           />
           {nameError === null ? (
-            <FieldHint>{t("addGroup.name.hint")}</FieldHint>
+            <FieldHint kind="must-see">{t("addGroup.name.hint")}</FieldHint>
           ) : (
             <FieldError key={attempt} match>
               {nameError}
@@ -112,9 +112,7 @@ export function AddGroupQuestions({
               value={draft.comment}
               onChange={(event) => onChange({ comment: event.target.value })}
             />
-            {commentError === null ? (
-              <FieldHint>{t("group.description.hint")}</FieldHint>
-            ) : (
+            {commentError === null ? null : (
               <FieldError key={attempt} match>
                 {commentError}
               </FieldError>

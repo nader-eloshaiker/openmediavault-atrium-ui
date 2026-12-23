@@ -1,5 +1,9 @@
 # Services: design spec (redesign step 5)
 
+> **Superseded on help (2026-12-24).** Where this spec puts an explanation behind an (i), read a
+> note (style guide 5.3, [help-margin.md](help-margin.md)): visible text in the page's help home,
+> shown by "Show help". The (i) is retired from the interface.
+
 Status (2026-12-12): **building (owner go-ahead 2026-12-12); names follow style guide 11.0.** The SMB
 page is the first slice (section 3). The second pass below was the one agreed. The owner's first review
 (2026-12-10) found the pages "too full of words and instructions" and the door picture "not obvious".

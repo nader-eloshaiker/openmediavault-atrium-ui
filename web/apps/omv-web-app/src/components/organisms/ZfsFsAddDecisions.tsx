@@ -18,6 +18,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  FieldRule,
   FormLayout,
   FormReviewSheet,
   FormSection,
@@ -188,9 +189,9 @@ export function ZfsFsAddDecisions({
               {words.problemText(nameProblem)}
             </FieldError>
           ) : name === "" ? (
-            <FieldHint>{t("zfsFsAdd.nameRule")}</FieldHint>
+            <FieldRule>{t("zfsFsAdd.nameRule")}</FieldRule>
           ) : (
-            <FieldHint aria-live="polite">
+            <FieldHint kind="must-see" aria-live="polite">
               <Trans
                 i18nKey="zfsFsAdd.folderHint"
                 components={{ folder: <IdentifierText value={path} /> }}

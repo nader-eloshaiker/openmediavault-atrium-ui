@@ -40,7 +40,7 @@ function description(control: HTMLElement): string {
 }
 
 describe("Date and time", () => {
-  it("has no (i): each control reads its note and its rule, the help margin shows the notes (pilot)", async () => {
+  it("has no (i): each control reads its note and its rule, the help margin shows the notes", async () => {
     await timePage();
     expect(screen.queryByRole("button", { name: /^More about/u })).toBeNull();
     expect(

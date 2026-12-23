@@ -99,23 +99,28 @@ function Proxy() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("proxy.title")}</PageTitle>}
-        about={t("proxy.uses")}
-        aside={
-          proxy.data === undefined ? null : (
-            <ProxyCable
-              stored={proxy.data}
-              nasName={general.data?.hostname ?? "NAS"}
-            />
-          )
-        }
-      >
-        {proxy.data === undefined ? null : (
-          <ProxyAnswer stored={proxy.data} pending={pending} />
-        )}
-      </PageHeader>
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("proxy.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("proxy.title")}</PageTitle>}
+          about={t("proxy.uses")}
+          aside={
+            proxy.data === undefined ? null : (
+              <ProxyCable
+                stored={proxy.data}
+                nasName={general.data?.hostname ?? "NAS"}
+              />
+            )
+          }
+        >
+          {proxy.data === undefined ? null : (
+            <ProxyAnswer stored={proxy.data} pending={pending} />
+          )}
+        </PageHeader>
+      }
+    >
       <PageSection>{content}</PageSection>
     </Page>
   );

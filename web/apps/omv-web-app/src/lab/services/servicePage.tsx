@@ -11,7 +11,6 @@ import {
   AreaTile,
   Button,
   EmptyState,
-  Explain,
   ExternalLink,
   Field,
   FieldError,
@@ -337,7 +336,9 @@ export function TipLabel({
           {label}
         </span>
       )}
-      {tip ? <Explain nameId={id}>{tip}</Explain> : null}
+      {tip ? (
+        <span className="text-sm text-muted-foreground">{tip}</span>
+      ) : null}
     </span>
   );
 }

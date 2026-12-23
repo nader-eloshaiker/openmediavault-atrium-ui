@@ -4,7 +4,13 @@ import { LoaderCircle, Search, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { IconButton } from "../button/button";
-import { Field, FieldControl, FieldHint, FieldLabel } from "../field/field";
+import {
+  Field,
+  FieldControl,
+  FieldHint,
+  FieldLabel,
+  type FieldHintKind,
+} from "../field/field";
 
 const inputClass = cva(
   // Room for the search mark at the start and the clear button at the end. The browser's own clear
@@ -37,6 +43,11 @@ type SearchFieldProps = Omit<
     label: React.ReactNode;
     /** What the search looks at, below the field, always visible. */
     hint?: React.ReactNode;
+    /**
+     * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+     * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+     */
+    hintKind?: FieldHintKind;
     /** The clear button's name, also its tooltip: "Clear the search". */
     clearLabel: string;
     value?: string;
@@ -61,6 +72,7 @@ type SearchFieldProps = Omit<
 function SearchField({
   label,
   hint,
+  hintKind,
   clearLabel,
   value: valueProp,
   defaultValue = "",
@@ -151,7 +163,7 @@ function SearchField({
           />
         ) : null}
       </div>
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind={hintKind}>{hint}</FieldHint> : null}
     </Field>
   );
 }

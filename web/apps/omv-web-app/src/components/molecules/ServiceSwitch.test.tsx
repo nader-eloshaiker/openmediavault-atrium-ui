@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A service's switch and its settings row (redesign-services 2.1, 2.3): named by the label, a change
-// reported and not written, an unavailable switch described by its reason; a row's (i) named after
-// its label, its explanation kept in the page, and its warning in view.
+// reported and not written, an unavailable switch described by its reason; a row's note describing
+// its control, with no (i), and its warning in view.
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -42,7 +42,7 @@ describe("ServiceSwitch", () => {
 });
 
 describe("ServiceSettingRow", () => {
-  it("names its (i) after the label and keeps the warning in view", () => {
+  it("describes its control with its note, with no (i), and keeps the warning in view", () => {
     render(
       <ServiceSettingRow
         label="Workgroup"
@@ -52,9 +52,10 @@ describe("ServiceSettingRow", () => {
         <input aria-label="Workgroup" />
       </ServiceSettingRow>,
     );
+    expect(screen.queryByRole("button")).toBeNull();
     expect(
-      screen.getByRole("button", { name: /Workgroup$/u }),
-    ).toBeInTheDocument();
+      screen.getByText("Use the workgroup of your Windows computers."),
+    ).toHaveAttribute("data-slot", "help-note");
     expect(screen.getByText("Guests can open it.")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Workgroup" })).toBeVisible();
   });

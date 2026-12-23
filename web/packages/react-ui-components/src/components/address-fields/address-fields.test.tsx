@@ -194,12 +194,7 @@ describe("AddressFields", () => {
     await user.click(screen.getByRole("textbox", { name: "IPv6 address" }));
     await user.tab();
     expect(onBlur).toHaveBeenCalledWith("ipv6.address");
-    // The next field's explanation is a stop of its own, behind its label's (i).
-    while (
-      (document.activeElement as HTMLElement | null)?.dataset.slot === "explain"
-    ) {
-      await user.tab();
-    }
+    // The next field is the next stop: no (i) stands between them.
     expect(
       screen.getByRole("textbox", { name: "Prefix length" }),
     ).toHaveFocus();

@@ -4,7 +4,7 @@
 // state once (its status and the one count, a warning line while any computer can open a folder) with
 // the cable picture beside it, and holds the switch; the shared folders follow, grouped by folder, with
 // "Share a folder…", then the NFS versions as a statement and the link to the classic interface. That
-// NFS asks for no password waits behind the title's (i) (owner, 2026-12-10). A normal user who types
+// NFS asks for no password is the page's note (owner, 2026-12-10; style guide 5.3). A normal user who types
 // the address gets the "only administrators" page, and nothing is called first.
 //
 // The switch, each entry's access and Remove, and each entry added from "Share a folder…" are one

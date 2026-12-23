@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What each sharing and sign-in service does, drawn beside its page's title (owner, 2026-12-07): the
 // computers that use it, what passes, and the NAS. It takes the place of the page's sentence, which
-// stays behind the title's (i).
+// is the page's note.
 import { FlowPicture, Icon } from "@atrium-ui/react-ui-components";
 import { Laptop, Monitor, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";

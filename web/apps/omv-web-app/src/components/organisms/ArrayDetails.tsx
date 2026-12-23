@@ -53,6 +53,7 @@ export function ArrayDetails({
       heading={t("array.details.title")}
       icon={<ClipboardList />}
       lead={t("array.details.intro")}
+      leadVisible
     >
       <Disclosure open={open} onOpenChange={setOpen}>
         <DisclosureTrigger>

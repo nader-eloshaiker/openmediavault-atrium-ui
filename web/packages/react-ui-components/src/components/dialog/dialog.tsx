@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../../utils";
 import { buttonRowClass } from "../button/button-class";
 import { FitHeight } from "../fit-height/fit-height";
+import { HelpContext } from "../help-margin/help-context";
+import { HelpProvider, ShowHelpButton } from "../help-margin/help-margin";
 import {
   backdropClass,
   dialogFooterClass,
@@ -18,6 +20,10 @@ import { useScrollEdges } from "./scroll-edges";
  * and Shift+Tab cycle inside it (`keepTabInside`), the page behind is hidden from assistive technology
  * and does not scroll. For a confirmation use `ConfirmDialog` or
  * `TypeToConfirmDialog`.
+ *
+ * A dialog holds its own notes (style guide 5.3): under their owners while "Show help" is pressed,
+ * the button at the end of the header's title line while the dialog has a note. A dialog that adds
+ * something starts with it pressed (`helpStartShown`); another follows the reader's stored choice.
  */
 const Dialog = BaseDialog.Root;
 const DialogTrigger = BaseDialog.Trigger;
@@ -27,9 +33,16 @@ function DialogContent({
   className,
   children,
   onKeyDown,
+  helpStartShown,
   ref,
   ...props
-}: React.ComponentProps<typeof BaseDialog.Popup>) {
+}: React.ComponentProps<typeof BaseDialog.Popup> & {
+  /**
+   * "Show help" starts pressed, whatever the reader's stored choice: a dialog that adds something,
+   * whose questions the reader answers only once. The choice made there is not stored.
+   */
+  helpStartShown?: boolean;
+}) {
   const edgesRef = useScrollEdges(ref);
   return (
     <BaseDialog.Portal>
@@ -47,20 +60,46 @@ function DialogContent({
         {/* When a choice in the body shows, hides or swaps a part, the dialog's height glides and
             the part fades in. The surface's gap (its own or the caller's) passes through. The title
             and the buttons still stick: their scroller is the surface. */}
-        <FitHeight
-          className="[gap:inherit]"
-          contentClassName="flex flex-col [gap:inherit]"
-        >
-          {children}
-        </FitHeight>
+        <HelpProvider home="inline" label="" startShown={helpStartShown}>
+          <FitHeight
+            className="[gap:inherit]"
+            contentClassName="flex flex-col [gap:inherit]"
+          >
+            {children}
+          </FitHeight>
+        </HelpProvider>
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   );
 }
 
-/** The title and its line, kept at the top while the body scrolls. */
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn(dialogHeaderClass, className)} {...props} />;
+/**
+ * The title and its line, kept at the top while the body scrolls. While the dialog has a note,
+ * "Show help" stands at the end of the title's line.
+ */
+function DialogHeader({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const help = React.use(HelpContext);
+  const helped = help !== null && help.hasNotes;
+  return (
+    <div
+      className={cn(
+        dialogHeaderClass,
+        helped &&
+          "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 *:col-start-1",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {helped ? (
+        <ShowHelpButton className="col-start-2! row-start-1 -my-1" />
+      ) : null}
+    </div>
+  );
 }
 
 function DialogTitle({

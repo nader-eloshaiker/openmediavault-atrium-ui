@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Show help on this page" in the command palette (help margin pilot, proposal 4.4): offered while
+// "Show help on this page" in the command palette (help margin, proposal 4.4): offered while
 // the page in view has notes under their owners. Its words say what selecting it does.
 import type { CommandItem } from "../command-palette/command-palette";
 

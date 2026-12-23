@@ -536,10 +536,7 @@ function Frame({
   const { t } = useTranslation();
   return (
     <Page>
-      <PageHeader
-        title={<PageTitle>{t("processes.title")}</PageTitle>}
-        about={t("processes.intro")}
-      >
+      <PageHeader title={<PageTitle>{t("processes.title")}</PageTitle>}>
         {header}
       </PageHeader>
       {children}

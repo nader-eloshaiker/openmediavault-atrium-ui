@@ -45,11 +45,7 @@ export function SmartTabsFrame({
           </PageTitle>
         }
         besideTitle={pending ? <PendingMark /> : undefined}
-        about={
-          tab === "selfTests"
-            ? `${t("smart.intro")} ${t("smart.tests.intro")}`
-            : t("smart.intro")
-        }
+        about={tab === "selfTests" ? t("smart.tests.intro") : undefined}
       >
         <PageTabs aria-label={t("smart.tabs")}>
           {TABS.map((each) => (

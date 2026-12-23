@@ -7,6 +7,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  type FieldHintKind,
 } from "../field/field";
 
 interface NumberFieldProps {
@@ -16,6 +17,11 @@ interface NumberFieldProps {
   unit?: React.ReactNode;
   /** What the setting does, in plain words, below the input. */
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   /** How to fix the value, in words ("Enter a whole number from 1 to 100."); marks the field invalid. */
   error?: React.ReactNode;
   /** The text in the input. The caller parses and checks it. */
@@ -42,6 +48,7 @@ function NumberField({
   label,
   unit,
   hint,
+  hintKind,
   error,
   value,
   onValueChange,
@@ -84,7 +91,7 @@ function NumberField({
           </span>
         ) : null}
       </div>
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind={hintKind}>{hint}</FieldHint> : null}
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );

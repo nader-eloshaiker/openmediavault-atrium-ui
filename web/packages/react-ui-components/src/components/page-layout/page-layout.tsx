@@ -2,7 +2,6 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { AreaTile } from "../area-tile/area-tile";
-import { Explain, ExplainText } from "../explain/explain";
 import { useFormLayoutWide } from "../form-layout/use-form-layout-wide";
 import { HelpContext } from "../help-margin/help-context";
 import {
@@ -13,7 +12,6 @@ import {
   HelpProvider,
   ShowHelpButton,
 } from "../help-margin/help-margin";
-import { useUiWords } from "../ui-provider/ui-words";
 
 /*
  * The spacing rule (style guide 4.7) as page structure. Four steps, each one level of the hierarchy:
@@ -24,18 +22,23 @@ import { useUiWords } from "../ui-provider/ui-words";
 
 interface PageProps extends React.ComponentProps<"div"> {
   /**
-   * The page's explanations are notes (the help margin pilot): "auto" puts them in a margin beside
-   * the content where the page is 900px or wider, and under their owners, behind "Show help", where it
-   * is not; "inline" always under their owners. Left out, the page keeps the (i).
+   * Where the page's notes stand (style guide 5.3, owner 2026-12-23: "too many (i)"). "inline" (the
+   * default): under their owners, shown while the reader presses "Show help" in the page's header.
+   * "auto": in the help margin beside the content where the page is 900px or wider, inline where it
+   * is not; for a settings page, whose form keeps a 48rem measure. Give an "auto" page its header in
+   * `header`, so the margin stands beside the content and not beside the header.
    */
   help?: "auto" | "inline";
-  /** With `help`: the margin's name for assistive technology, "Help for Date and time". */
+  /** With `help="auto"`: the margin's name for assistive technology, "Help for Date and time". */
   helpLabel?: string;
-  /** With `help`: "Show help" starts pressed (a create form). */
+  /**
+   * "Show help" starts pressed, whatever the reader's stored choice: a create form, whose questions
+   * the reader answers only once. The choice made there is not stored.
+   */
   helpStartShown?: boolean;
   /**
-   * The page's header (`PageHeader`), first, across the page. With `help` give it here, so the
-   * children are the content that the margin stands beside. Without `help` it is simply first.
+   * The page's header (`PageHeader`), first, across the page. With `help="auto"` give it here, so
+   * the children are the content that the margin stands beside. Otherwise it is simply first.
    */
   header?: React.ReactNode;
 }
@@ -45,11 +48,12 @@ interface PageProps extends React.ComponentProps<"div"> {
  * under the header (a list page's table and its toolbar) sits two group steps under it instead: with
  * no heading of its own to open it, a full section step would cut it off from the page it belongs to.
  *
- * With `help`, the `header` stands across the page; the children are its content, which keeps a
- * settings form's measure (48rem), with the help margin beside it when there is room.
+ * Every page holds its notes (`HelpProvider`). With `help="auto"`, the `header` stands across the
+ * page; the children are its content, which keeps a settings form's measure (48rem), with the help
+ * margin beside it when there is room.
  */
 function Page({
-  help,
+  help = "inline",
   helpLabel,
   helpStartShown,
   header,
@@ -57,10 +61,9 @@ function Page({
   children,
   ...props
 }: PageProps) {
-  if (help !== undefined) {
+  if (help === "auto") {
     return (
       <HelpPage
-        help={help}
         label={helpLabel ?? ""}
         startShown={helpStartShown}
         header={header}
@@ -72,18 +75,25 @@ function Page({
     );
   }
   return (
-    <div
-      data-slot="page"
-      className={cn(
-        "@container/page flex min-w-0 flex-col gap-section",
-        "[&>[data-slot=page-header]+[data-headed=false]]:-mt-[calc(var(--space-section)-2*var(--space-group))]",
-        className,
-      )}
-      {...props}
+    <HelpProvider
+      home="inline"
+      label={helpLabel ?? ""}
+      startShown={helpStartShown}
     >
-      {header}
-      {children}
-    </div>
+      <div
+        data-slot="page"
+        data-help-home="inline"
+        className={cn(
+          "@container/page flex min-w-0 flex-col gap-section",
+          "[&>[data-slot=page-header]+[data-headed=false]]:-mt-[calc(var(--space-section)-2*var(--space-group))]",
+          className,
+        )}
+        {...props}
+      >
+        {header}
+        {children}
+      </div>
+    </HelpProvider>
   );
 }
 
@@ -91,7 +101,6 @@ function Page({
 const MARGIN_MIN_WIDTH = 900;
 
 function HelpPage({
-  help,
   label,
   startShown,
   header,
@@ -100,13 +109,12 @@ function HelpPage({
   ref,
   ...props
 }: Omit<PageProps, "help" | "helpLabel" | "helpStartShown"> & {
-  help: "auto" | "inline";
   label: string;
   startShown: boolean | undefined;
 }) {
   const ownRef = React.useRef<HTMLDivElement | null>(null);
   const wide = useFormLayoutWide(ownRef, MARGIN_MIN_WIDTH);
-  const home = help === "auto" && wide ? "margin" : "inline";
+  const home = wide ? "margin" : "inline";
   return (
     <HelpProvider home={home} label={label} startShown={startShown}>
       <div
@@ -170,8 +178,8 @@ interface PageHeaderProps extends Omit<
   /** Beside the title on its line: a pending mark. */
   besideTitle?: React.ReactNode;
   /**
-   * What the page is for, in a sentence or two: behind an (i) beside the title (owner, 2026-12-07),
-   * and in the page for assistive technology. The page's picture and its title say it first.
+   * The page's note: what the page is for, in a sentence or two, when its picture and its title do
+   * not say it. First in the help margin, or under the subtitle while "Show help" is pressed.
    */
   about?: React.ReactNode;
   /** Under the title, a pair step apart, in secondary text: "EXT4, 7.8 GiB". */
@@ -188,7 +196,11 @@ interface PageHeaderProps extends Omit<
   aside?: React.ReactNode;
 }
 
-/** The top of a page: the parent's link, the title and its subtitle close together, then the intro. */
+/**
+ * The top of a page: the parent's link, the title and its subtitle close together, then the intro.
+ * The page's note goes first in the margin, or under the subtitle while "Show help" is pressed; the
+ * button ends the title line while the page's notes stand under their owners.
+ */
 function PageHeader({
   title,
   before,
@@ -200,59 +212,30 @@ function PageHeader({
   children,
   ...props
 }: PageHeaderProps) {
-  const uiWords = useUiWords();
-  const help = React.use(HelpContext);
-  if (help !== null) {
-    return (
-      <HelpPageHeader
-        title={title}
-        before={before}
-        besideTitle={besideTitle}
-        about={about}
-        subtitle={subtitle}
-        aside={aside}
-        className={className}
-        {...props}
-      >
-        {children}
-      </HelpPageHeader>
-    );
-  }
-  const words = (
-    <>
+  const hasAbout = about !== undefined && about !== null && about !== false;
+  return (
+    <HeaderFrame aside={aside} className={className} {...props}>
       <div className="flex min-w-0 flex-col gap-pair">
         {before}
-        {besideTitle || about ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {about ? (
-              <div className="flex min-w-0 items-center gap-1.5">
-                {title}
-                <Explain
-                  label={uiWords.explainPage}
-                  className="size-7 [&_svg]:size-5"
-                >
-                  {about}
-                </Explain>
-              </div>
-            ) : (
-              title
-            )}
+        {/* "Show help" ends the title's first line; on a narrow page a long title takes the
+            width and the button goes under it. */}
+        <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 @min-[40rem]/page:flex-nowrap">
+          <div className="flex min-w-0 flex-[1_1_auto] flex-wrap items-center gap-x-3 gap-y-2">
+            {title}
             {besideTitle}
           </div>
-        ) : (
-          title
-        )}
-        {about ? <ExplainText>{about}</ExplainText> : null}
+          <ShowHelpButton className="mt-1 shrink-0" />
+        </div>
         {subtitle ? (
           <div className="text-body text-muted-foreground">{subtitle}</div>
         ) : null}
+        {hasAbout ? (
+          <HelpNote kind="page" className="max-w-prose">
+            {about}
+          </HelpNote>
+        ) : null}
       </div>
       {children}
-    </>
-  );
-  return (
-    <HeaderFrame aside={aside} className={className} {...props}>
-      {words}
     </HeaderFrame>
   );
 }
@@ -288,45 +271,6 @@ function HeaderFrame({
   );
 }
 
-/**
- * The header of a page with notes: no (i). The page's note goes first in the margin, or under the
- * subtitle while "Show help" is pressed; the button ends the title line while the notes stand inline.
- */
-function HelpPageHeader({
-  title,
-  before,
-  besideTitle,
-  about,
-  subtitle,
-  aside,
-  className,
-  children,
-  ...props
-}: PageHeaderProps) {
-  const hasAbout = about !== undefined && about !== null && about !== false;
-  return (
-    <HeaderFrame aside={aside} className={className} {...props}>
-      <div className="flex min-w-0 flex-col gap-pair">
-        {before}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {title}
-          {besideTitle}
-          <ShowHelpButton className="ms-auto" />
-        </div>
-        {subtitle ? (
-          <div className="text-body text-muted-foreground">{subtitle}</div>
-        ) : null}
-        {hasAbout ? (
-          <HelpNote kind="page" className="max-w-prose">
-            {about}
-          </HelpNote>
-        ) : null}
-      </div>
-      {children}
-    </HeaderFrame>
-  );
-}
-
 interface PageSectionProps extends Omit<
   React.ComponentProps<"section">,
   "title"
@@ -342,12 +286,12 @@ interface PageSectionProps extends Omit<
   /** Beside the heading on its line: a count, when it was read, a pending mark. */
   besideHeading?: React.ReactNode;
   /**
-   * One or two sentences on what the section is for: behind an (i) beside the heading (owner,
-   * 2026-12-07), and in the page for assistive technology. Without a heading, or with `leadVisible`,
-   * under the heading a pair step apart.
+   * One or two sentences on what the section is for: the section's note, in the help margin under
+   * the section's name, or under the heading while "Show help" is pressed. Without a heading, or with
+   * `leadVisible`, always in view under the heading, a pair step apart.
    */
   lead?: React.ReactNode;
-  /** Keep the lead in view under the heading: it says something that changes, or must be read. */
+  /** Keep the lead in view under the heading ("must see"): it says something that changes, or must be read. */
   leadVisible?: boolean;
   /** An icon before the heading, in the area's colour: what the section is about, at a glance. */
   icon?: React.ReactElement;
@@ -380,27 +324,28 @@ function PageSection({
   const headingId = React.useId();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const headed = heading !== undefined && heading !== null;
-  const helped = React.use(HelpContext) !== null;
-  const tucked =
-    !helped && headed && lead !== undefined && lead !== null && !leadVisible;
-  // With notes, a lead that is not "must see" is the section's note.
-  const noted =
-    helped && headed && lead !== undefined && lead !== null && !leadVisible;
-  if (noted || (helped && headed)) {
-    return (
-      <section
-        data-slot="page-section"
-        data-headed={headed}
-        data-ruled={ruled || undefined}
-        aria-labelledby={headingId}
-        className={cn(
-          "flex min-w-0 flex-col gap-group [&>h3:not(:first-child)]:mt-group",
-          headingLevel === 3 && "not-first:mt-group",
-          ruled && "border-t border-border pt-6 compact:pt-5",
-          className,
-        )}
-        {...props}
-      >
+  const hasLead = lead !== undefined && lead !== null && lead !== false;
+  // A lead that is not "must see" is the section's note.
+  const noted = headed && hasLead && !leadVisible;
+  const shownLead =
+    hasLead && !noted ? (
+      <div className="max-w-prose text-body">{lead}</div>
+    ) : null;
+  return (
+    <section
+      data-slot="page-section"
+      data-headed={headed}
+      data-ruled={ruled || undefined}
+      aria-labelledby={headed ? headingId : undefined}
+      className={cn(
+        "flex min-w-0 flex-col gap-group [&>h3:not(:first-child)]:mt-group",
+        headingLevel === 3 && "not-first:mt-group",
+        ruled && "border-t border-border pt-6 compact:pt-5",
+        className,
+      )}
+      {...props}
+    >
+      {headed ? (
         <HelpGroup name={heading}>
           <HelpOwner className="flex min-w-0 flex-col gap-pair">
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
@@ -427,58 +372,18 @@ function PageSection({
               >
                 {lead}
               </HelpNote>
-            ) : lead ? (
-              <div className="max-w-prose text-body">{lead}</div>
-            ) : null}
+            ) : (
+              shownLead
+            )}
           </HelpOwner>
           {children}
         </HelpGroup>
-      </section>
-    );
-  }
-  return (
-    <section
-      data-slot="page-section"
-      data-headed={headed}
-      data-ruled={ruled || undefined}
-      aria-labelledby={headed ? headingId : undefined}
-      className={cn(
-        "flex min-w-0 flex-col gap-group [&>h3:not(:first-child)]:mt-group",
-        headingLevel === 3 && "not-first:mt-group",
-        ruled && "border-t border-border pt-6 compact:pt-5",
-        className,
+      ) : (
+        <>
+          {shownLead}
+          {children}
+        </>
       )}
-      {...props}
-    >
-      {headed || lead ? (
-        <div className="flex min-w-0 flex-col gap-pair">
-          {headed ? (
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <div className="flex min-w-0 items-center gap-2">
-                {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
-                <Heading
-                  id={headingId}
-                  className={
-                    headingLevel === 2
-                      ? "text-section text-foreground"
-                      : "text-body font-semibold text-foreground"
-                  }
-                >
-                  {heading}
-                </Heading>
-                {tucked ? <Explain nameId={headingId}>{lead}</Explain> : null}
-              </div>
-              {besideHeading}
-            </div>
-          ) : null}
-          {tucked ? (
-            <ExplainText>{lead}</ExplainText>
-          ) : lead ? (
-            <div className="max-w-prose text-body">{lead}</div>
-          ) : null}
-        </div>
-      ) : null}
-      {children}
     </section>
   );
 }

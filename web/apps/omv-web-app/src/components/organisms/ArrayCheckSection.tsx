@@ -124,6 +124,7 @@ export function ArrayCheckSection({
       heading={t("raidCheck.title")}
       icon={<Icon name="check-health" size={20} motion="none" />}
       lead={t("raidCheck.intro")}
+      leadVisible
     >
       {decision.allowed ? (
         <div className="flex flex-col gap-1">

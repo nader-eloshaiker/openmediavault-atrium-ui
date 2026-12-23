@@ -2,7 +2,13 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { Checkbox } from "../checkbox/checkbox";
-import { Field, FieldError, FieldHint, FieldLabel } from "../field/field";
+import {
+  Field,
+  FieldError,
+  FieldHint,
+  FieldLabel,
+  type FieldHintKind,
+} from "../field/field";
 import { InlineAlert } from "../inline-alert/inline-alert";
 
 type CheckboxFieldProps = Omit<
@@ -16,6 +22,11 @@ type CheckboxFieldProps = Omit<
    * here ("Turn on SSH to change this"): a disabled control always gives its reason (style guide 5.3).
    */
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   /**
    * A risk the current choice carries, under the hint, in the warning-shape neutral alert: "Make alex
    * an administrator only if you trust them with everything on this NAS." It is also the checkbox's
@@ -40,6 +51,7 @@ type CheckboxFieldProps = Omit<
 function CheckboxField({
   label,
   hint,
+  hintKind,
   warning,
   error,
   disabled,
@@ -60,7 +72,7 @@ function CheckboxField({
       className={cn("gap-0.5", className)}
     >
       <FieldLabel
-        explainName={typeof label === "string" ? label : undefined}
+        noteHeading={typeof label === "string" ? label : undefined}
         className={cn(
           "flex w-fit items-start gap-2 font-regular data-disabled:cursor-not-allowed",
           unavailable && "cursor-not-allowed text-muted-foreground",
@@ -81,7 +93,11 @@ function CheckboxField({
         </span>
         <span className="min-w-0">{label}</span>
       </FieldLabel>
-      {hint ? <FieldHint className="ps-6">{hint}</FieldHint> : null}
+      {hint ? (
+        <FieldHint kind={hintKind} className="ps-6">
+          {hint}
+        </FieldHint>
+      ) : null}
       {/* Always in the page, so a warning that appears in it is announced. The alert itself is a
           note, not a second live region. */}
       <div

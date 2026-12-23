@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Services > Rsync jobs at /services/rsync (redesign-services 7): which copies the NAS makes, of what,
-// to where and when. The title with the copy job icon on its area tile, and what an Rsync job is
-// behind its (i). The summary answers first: how many jobs and how many run on a schedule; then one
+// to where and when. The title with the copy job icon on its area tile, and what an Rsync job is as
+// the page's note. The summary answers first: how many jobs and how many run on a schedule; then one
 // line per job that also deletes at its destination or only does trial runs (warning), and per job
 // that cannot run because a shared folder of its cannot be reached (critical), each naming the job as
 // its link. The log line stays in view, so a job whose last run is not known is never read as fine,

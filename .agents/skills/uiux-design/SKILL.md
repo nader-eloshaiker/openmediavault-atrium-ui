@@ -131,6 +131,11 @@ alternative; sign-in that allows paste and password managers.
   needs more words to make sense, fix the layout, not the text.
 - **Words for a competent NAS owner** (style guide 11.0). The standard term is the name (SMB, NFS,
   RAID 1, EXT4). Explain only what is specific to openmediavault or internal to Linux. Never talk down.
+- **Help is visible text with one home** (style guide 5.3). Sort each explanation: a rule (what the
+  control accepts) under the control, a must-see item (a warning, a consequence, a status) where it
+  applies, a note (what a setting does) in the help margin or behind "Show help", and cut what
+  repeats the label. No (i), (?) or help bubble anywhere; a page leads with its picture, and its notes
+  stay out of the working column.
 - Short sentences, one idea each. No coined phrases; use the words already on screen.
 - Buttons are verbs with their object ("Wipe disk", "Apply 3 changes"), never "OK" or "Submit".
 - Destructive copy states exactly what will be lost, in one sentence.

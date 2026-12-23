@@ -161,20 +161,25 @@ function WebInterface() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("system.web.title")}</PageTitle>}
-        about={t("system.web.about")}
-        aside={
-          stored === undefined ? null : (
-            <WebPicture stored={stored} nasName={nasName} />
-          )
-        }
-      >
-        {stored === undefined ? null : (
-          <WebAnswer stored={stored} pending={pending} />
-        )}
-      </PageHeader>
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.web.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.web.title")}</PageTitle>}
+          about={t("system.web.about")}
+          aside={
+            stored === undefined ? null : (
+              <WebPicture stored={stored} nasName={nasName} />
+            )
+          }
+        >
+          {stored === undefined ? null : (
+            <WebAnswer stored={stored} pending={pending} />
+          )}
+        </PageHeader>
+      }
+    >
       <PageSection>{body}</PageSection>
     </Page>
   );

@@ -247,6 +247,21 @@ async function expectLoaded(page: Page) {
 }
 
 /** axe's violations, one entry each: the rule, what it asks, and each element that breaks it. */
+/**
+ * No (i) and no (?) on the page (style guide 5.3, retired 2026-12-24): no button with their names
+ * and nothing drawn by the retired parts.
+ */
+async function expectNoInfoButton(page: Page) {
+  await expect(
+    page.getByRole("button", {
+      name: /^(More about\b|About this page$|More information$)/u,
+    }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator("[data-slot=explain], [data-slot=help-popover]"),
+  ).toHaveCount(0);
+}
+
 async function violations(page: Page): Promise<string[]> {
   const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   return result.violations.map(
@@ -320,6 +335,7 @@ for (const theme of THEMES) {
         await page.goto(check.path);
         await expectLoaded(page);
         await expect(page.locator("html")).toHaveClass(themeClass(theme));
+        await expectNoInfoButton(page);
         expect((await violations(page)).join("\n"), "axe, WCAG 2.2 AA").toBe(
           "",
         );
@@ -329,11 +345,18 @@ for (const theme of THEMES) {
       });
     }
 
-    // The help margin pilot in its other home: under 900px the notes stand under their owners, here
-    // with "Show help" pressed, so axe reads them in view (1280 above checks the margin).
+    // The help margin in its other home: under 900px the notes stand under their owners, here with
+    // "Show help" pressed, so axe reads them in view (1280 above checks the margin).
     for (const path of [
       "/ui/system/date-time",
       "/ui/add-ons/compose/settings",
+      "/ui/services/smb",
+      "/ui/services/ssh",
+      "/ui/system/notification",
+      "/ui/system/powermgmt",
+      "/ui/network/general",
+      "/ui/add-ons/ftp/settings",
+      "/ui/usermgmt/users",
     ]) {
       test(`help notes inline, ${path} (${theme})`, async ({ page, rpc }) => {
         rpc.loginWith("authenticated");

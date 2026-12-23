@@ -4,7 +4,6 @@ import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../../utils";
 import { AreaTile } from "../area-tile/area-tile";
-import { Explain, ExplainText } from "../explain/explain";
 import { panelClass } from "./panel-class";
 
 type PanelProps = Omit<useRender.ComponentProps<"div">, "title"> &
@@ -20,8 +19,6 @@ type PanelProps = Omit<useRender.ComponentProps<"div">, "title"> &
     headingLevel?: 2 | 3;
     /** An icon before the title, in the area's colour: what the region is, at a glance. */
     icon?: React.ReactElement;
-    /** What the region is for, behind an (i) beside the title (owner, 2026-12-07). */
-    about?: React.ReactNode;
   };
 
 /**
@@ -42,7 +39,6 @@ function Panel({
   note,
   headingLevel = 2,
   icon,
-  about,
   className,
   children,
   ...props
@@ -70,13 +66,11 @@ function Panel({
               <Heading id={titleId} className="text-section text-foreground">
                 {title}
               </Heading>
-              {about ? <Explain nameId={titleId}>{about}</Explain> : null}
             </div>
             {note === undefined || note === null ? null : (
               <p className="text-caption text-muted-foreground">{note}</p>
             )}
           </div>
-          {about ? <ExplainText>{about}</ExplainText> : null}
           {children}
         </>
       ) : (

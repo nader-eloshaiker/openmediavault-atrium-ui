@@ -2,7 +2,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
-import { Field, FieldError, FieldHint, FieldLabel } from "../field/field";
+import {
+  Field,
+  FieldError,
+  FieldHint,
+  FieldLabel,
+  type FieldHintKind,
+} from "../field/field";
 import { MaskedInput } from "../secret-field/masked-input";
 
 interface NewPasswordInput {
@@ -10,6 +16,8 @@ interface NewPasswordInput {
   label: React.ReactNode;
   /** Plain advice under the field: "A long password that alex uses nowhere else is hardest to guess." */
   hint?: React.ReactNode;
+  /** The hint's kind (style guide 5.3): a "note" by default; a "rule" or "must-see" stays in view. */
+  hintKind?: FieldHintKind;
   /** The message for a refused value: "The two passwords are not the same."; marks the field invalid. */
   error?: React.ReactNode;
   /**
@@ -134,7 +142,9 @@ function PasswordField({
         revealLabel={revealed ? revealLabels.hide : revealLabels.show}
         revealIcon={revealed ? <EyeOff /> : <Eye />}
       />
-      {field.hint ? <FieldHint>{field.hint}</FieldHint> : null}
+      {field.hint ? (
+        <FieldHint kind={field.hintKind}>{field.hint}</FieldHint>
+      ) : null}
       {field.error ? <FieldError>{field.error}</FieldError> : null}
     </Field>
   );

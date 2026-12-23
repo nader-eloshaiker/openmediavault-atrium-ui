@@ -4,7 +4,7 @@
 // (the default, never "Delete" preselected) and "Delete them to make Backup an exact copy" with what
 // each run deletes as body text and the loss as one line in the warning shape, part of the card so
 // they are heard when it is reached (finish rule 10: warning ink for the consequence only). 0.6's
-// line on what each run replaces holds whichever is chosen: the page puts it behind the question's (i).
+// line on what each run replaces holds whichever is chosen: the page shows it in view under the question.
 import { ChoiceCard, ChoiceCards } from "@atrium-ui/react-ui-components";
 import type { ReactElement } from "react";
 import { Trans, useTranslation } from "react-i18next";

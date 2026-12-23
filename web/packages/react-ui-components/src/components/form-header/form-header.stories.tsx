@@ -36,8 +36,8 @@ export const AddSharedFolder: Story = {
   },
 };
 
-/** A one-time explanation behind the (i) beside the title, rather than a line in view. */
-export const AboutBehindInfo: Story = {
+/** A one-time explanation: the form's note, shown with "Show help" (pressed as a create form starts). */
+export const AboutAsNote: Story = {
   args: {
     parent: parent("Rsync jobs"),
     title: "Add a job",

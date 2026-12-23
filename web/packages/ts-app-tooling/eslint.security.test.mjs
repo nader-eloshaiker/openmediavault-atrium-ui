@@ -81,6 +81,14 @@ const forbidden = [
     "UI-11 msw outside mocks",
     'import { http } from "msw";\nexport const h = http;\n',
   ],
+  [
+    "style guide 5.3, the retired (i)",
+    'import { Explain } from "@atrium-ui/react-ui-components";\nexport const e = Explain;\n',
+  ],
+  [
+    "style guide 5.3, the retired (?)",
+    'import { HelpPopover } from "@atrium-ui/react-ui-components";\nexport const h = HelpPopover;\n',
+  ],
 ];
 
 for (const [name, code] of forbidden) {

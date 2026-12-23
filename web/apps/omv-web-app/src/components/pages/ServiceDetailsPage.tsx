@@ -274,7 +274,6 @@ function ServiceDetails({ tab }: { tab: ServiceTab }) {
             {t("serviceDetails.title")}
           </PageTitle>
         }
-        about={t("serviceDetails.intro")}
       >
         <PageTabs aria-label={t("serviceDetails.tabs")}>
           {TABS.map((each) => (

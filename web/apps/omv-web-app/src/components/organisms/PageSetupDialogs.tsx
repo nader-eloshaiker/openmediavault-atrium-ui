@@ -408,6 +408,7 @@ function CallForm({
       ) : (
         <TextareaField
           label={t("pageSetup.callDialog.lost")}
+          hintKind="rule"
           hint={t("pageSetup.callDialog.lostHint", {
             default: defaultLostOf(view, edit.kind),
           })}

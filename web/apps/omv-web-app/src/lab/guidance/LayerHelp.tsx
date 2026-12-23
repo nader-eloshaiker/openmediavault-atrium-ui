@@ -1,21 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Layer G3 (rethink P.3, 3.8), help when asked: "Which should I choose?" beside a choice, the (?)
-// beside a label, and a technical term that opens what it means. None opens by itself and none
-// fades. With tips off each disclosure folds into its (?) icon, with the same name. Development
-// only (UI-11).
+// Layer G3 (rethink P.3, 3.8), help when asked: "Which should I choose?" under a choice, which opens
+// its answer in place. It never opens by itself and never fades. The (?) and the glossary term are
+// retired (style guide 5.3, 2026-12-24): a setting's explanation is a note. Development only (UI-11).
 import {
   Field,
   FieldControl,
+  FieldHint,
   FieldLabel,
-  GlossaryTerm,
   HelpDisclosure,
-  HelpPopover,
   RadioGroupField,
   RadioOption,
 } from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { Region, Specimen } from "./Region.tsx";
-import { termLabel } from "./tipWords.ts";
 
 export function LayerHelp() {
   const [how, setHow] = useState("smb");
@@ -23,7 +20,7 @@ export function LayerHelp() {
     <Region
       title="Help when asked"
       what="Which choice to make, what a setting is and what a technical term means are answered when the person asks, and nothing here opens by itself or fades."
-      tipsOff="With Show tips off, each Which should I choose? folds into its (?) icon, with the same name and the same answer."
+      tipsOff="Show tips does not change it: the question stays, and its answer opens only when pressed."
     >
       <div className="g-row">
         <Specimen title="A choice">
@@ -60,26 +57,16 @@ export function LayerHelp() {
         <Specimen title="A setting and a term">
           <div className="g-term-specimen">
             <Field className="g-field">
-              <div className="g-label-row">
-                <FieldLabel>Workgroup</FieldLabel>
-                <HelpPopover label="What is a workgroup?">
-                  <p>
-                    The name Windows computers use to find each other on a home
-                    network. Windows uses WORKGROUP unless someone changed it,
-                    so most homes keep it.
-                  </p>
-                </HelpPopover>
-              </div>
+              <FieldLabel>Workgroup</FieldLabel>
               <FieldControl width="name" defaultValue="WORKGROUP" />
+              <FieldHint>
+                The name Windows computers use to find each other on a home
+                network. Windows uses WORKGROUP unless someone changed it, so
+                most homes keep it.
+              </FieldHint>
             </Field>
             <p className="g-specimen-line">
-              Windows and Mac sharing (
-              <GlossaryTerm term="SMB" label={termLabel("SMB")}>
-                Server Message Block, the way Windows and Mac computers open
-                folders over a network. Forum answers about Samba mean the same
-                thing.
-              </GlossaryTerm>
-              ) is on for the whole NAS.
+              Windows and Mac sharing (SMB) is on for the whole NAS.
             </p>
           </div>
         </Specimen>

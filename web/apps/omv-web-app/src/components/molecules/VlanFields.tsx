@@ -63,6 +63,7 @@ export function VlanFields({
             <NumberField
               label={t("vlan.id")}
               hint={t("vlan.idHint")}
+              hintKind="rule"
               value={draft.vlanid}
               onValueChange={(vlanid) => onChange({ ...draft, vlanid })}
               onBlur={() => onBlur("vlanid")}

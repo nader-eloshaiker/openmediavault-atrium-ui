@@ -2,7 +2,7 @@
 // Storage > Shared folders (redesign-shares 2; phase 5 shares design 1), for administrators: which
 // folders are shared, how computers reach them, who can open them, and is any broken. The summary
 // under the title answers first, with when it was read and Refresh beside it; what a shared
-// folder is sits behind the title's (i). Then this session's unfinished work (1.5), the toolbar and one table,
+// folder is is the page's note. Then this session's unfinished work (1.5), the toolbar and one table,
 // problems first. With no folder yet, a ghost folder on a ghost drive and Add a shared folder, or Add
 // storage first when no drive can hold one (0.6). The reads are made when the page opens, on Refresh,
 // after an action and on window focus; nothing polls. A normal user who types the address gets the
