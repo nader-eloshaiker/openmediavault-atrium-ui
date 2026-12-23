@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // One value of a plugin's table row, drawn by the column's kind (plugin contracts, section 3): text,
 // on or off in words beside its mark, tags, a size, a template filled in as text, a time, a value to
-// copy, a progress bar or a short list, or the kind the row's value names (shapeShifter). Every value
-// is text (UI-2); a template never becomes markup.
+// copy, a progress bar or a short list, the kind the row's value names (shapeShifter), or the text of
+// an HTML value, a line for each break (html). Every value is text (UI-2); a template or an HTML value
+// never becomes markup, and a link in one never becomes a link (UI-3).
 import type { PluginIndexColumn } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
@@ -11,6 +12,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { isOn } from "../../plugins/constraint.ts";
+import { htmlLines } from "../../plugins/htmlText.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import {
   cellItems,
@@ -76,7 +78,15 @@ export function PluginCell({
       );
     }
     case "chip": {
-      const items = cellItems(column, row);
+      // The plugin's own words for a value (`map`: compose's UP reads "Up"), else the value.
+      const map = column.cellConfig?.map;
+      const items = cellItems(column, row).map((item) => {
+        const own =
+          map !== undefined && Object.hasOwn(map, item)
+            ? textOf(map[item]?.value, row).trim()
+            : "";
+        return own === "" ? item : own;
+      });
       return items.length === 0 ? null : (
         <span className="inline-flex flex-wrap gap-1 align-baseline">
           {keyed(items, (item) => item).map(({ item, key }) => (
@@ -149,6 +159,18 @@ export function PluginCell({
             copiedLabel={t("pluginPages.table.copied")}
             selectedLabel={t("pluginPages.table.copySelected")}
           />
+        </span>
+      );
+    }
+    case "html": {
+      const lines = htmlLines(value);
+      return lines.length === 0 ? null : (
+        <span className="inline-flex flex-col">
+          {keyed(lines, (line) => line).map(({ item, key }) => (
+            <bdi key={key} dir="auto">
+              {item}
+            </bdi>
+          ))}
         </span>
       );
     }

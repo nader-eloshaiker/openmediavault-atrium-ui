@@ -11,6 +11,7 @@ import {
   useCronGet,
   useCronGetList,
   useEmailNotificationGet,
+  useFolderBrowserGet,
   useNotificationGetList,
   usePerfStatsGet,
   usePluginGetList,
@@ -20,7 +21,9 @@ import {
   useSystemGetCpuGovernors,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
+  useUserMgmtEnumerateAllGroups,
   useUserMgmtEnumerateAllUsers,
+  type FolderBrowserGetRequest,
   type GetListRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import { useQuery } from "@tanstack/react-query";
@@ -153,6 +156,27 @@ export const useCronJob = (uuid: string | null, options: ReadOptions = {}) =>
     { uuid: uuid ?? "" },
     { query: { ...onOpen(options), enabled: uuid !== null, retry: false } },
   );
+
+/** Every group on the NAS, system groups included: a plugin page's group picker. Read once a session. */
+export const useAllGroups = () =>
+  useUserMgmtEnumerateAllGroups({
+    query: { staleTime: Number.POSITIVE_INFINITY, refetchOnWindowFocus: false },
+  });
+
+/**
+ * The folders in one folder of a mount point or shared folder: a plugin page's folder chooser. Read
+ * while the chooser is open (`place` null reads nothing); each folder once until the chooser opens
+ * again.
+ */
+export const useFolders = (place: FolderBrowserGetRequest | null) =>
+  useFolderBrowserGet(place ?? { uuid: "", type: "mntent", path: "" }, {
+    query: {
+      enabled: place !== null,
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      retry: false,
+    },
+  });
 
 /** Every account on the NAS, for "Runs as" (10). Read once a session; accounts change rarely. */
 export const useAllAccounts = () =>

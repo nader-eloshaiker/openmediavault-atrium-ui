@@ -2,8 +2,10 @@
 // One field of a plugin's form (plugin contracts, section 3), as a settings row: its label and the
 // plugin's hint behind the (i) in the first column, the control beside it, sized to what it holds.
 // A switch for a checkbox, a select for a list (written out, read from the plugin, or one of the
-// interface's own lists through the contract's own call), a text, number, tag or secret field. A
-// secret is masked and opens empty; it never takes a value from a reply (UI-6). The plugin's words
+// interface's own lists through the contract's own call), a text, number, tag or secret field, a
+// path with the interface's own folder list (folderBrowser), or a file's text in a tall code box
+// across the whole row, its language named beside its label (codeEditor; never highlighted or run).
+// A secret is masked and opens empty; it never takes a value from a reply (UI-6). The plugin's words
 // are shown as text (UI-2).
 import type {
   PluginIndexField,
@@ -12,6 +14,7 @@ import type {
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import {
   cn,
+  CodeField,
   Field,
   FieldControl,
   FieldError,
@@ -35,15 +38,18 @@ import { useNetworkDevices } from "../../hooks/useNetworkReads.ts";
 import { useSharedFoldersAll } from "../../hooks/useSharesReads.ts";
 import {
   useAllAccounts,
+  useAllGroups,
   useSslCertificates,
 } from "../../hooks/useSystemReads.ts";
 import {
   choicesOf,
   pickerChoices,
   type Choice,
+  type ListPicker,
 } from "../../plugins/choices.ts";
 import { paramsOf, textOf, textOfValue } from "../../plugins/template.ts";
 import { rowsOf } from "../../plugins/values.ts";
+import { PluginFolderField } from "./PluginFolderField.tsx";
 import { ServiceSettingRow } from "./ServiceSettingRow.tsx";
 
 interface FieldProps {
@@ -96,6 +102,14 @@ export function PluginField(props: FieldProps) {
   const about = textOf(field.hint, props.values) || undefined;
   const id = props.id;
   const switchy = field.type === "checkbox";
+  if (field.type === "codeEditor") {
+    // A file's text takes the whole row, its label above it: a compose file needs the width.
+    return (
+      <div className="border-t border-border py-3.5 first:border-t-0 first:pt-0">
+        <CodeEditor {...props} label={label} about={about} />
+      </div>
+    );
+  }
   return (
     <ServiceSettingRow
       label={label}
@@ -104,6 +118,40 @@ export function PluginField(props: FieldProps) {
     >
       <Control {...props} label={label} />
     </ServiceSettingRow>
+  );
+}
+
+function CodeEditor({
+  field,
+  value,
+  onChange,
+  error,
+  disabled,
+  busy,
+  id,
+  label,
+  about,
+  values,
+}: FieldProps & { label: string; about: string | undefined }) {
+  const { t } = useTranslation();
+  const language =
+    field.language === undefined || field.language === "none"
+      ? undefined
+      : t(`pluginPages.form.language.${field.language}`);
+  return (
+    <CodeField
+      id={id}
+      label={label}
+      language={language}
+      hint={about}
+      value={typeof value === "string" ? value : textOfValue(value)}
+      onChange={(event) => onChange(event.target.value)}
+      error={error}
+      disabled={disabled}
+      readOnly={busy || field.readonly === true}
+      placeholder={textOf(field.placeholder, values) || undefined}
+      dir="ltr"
+    />
   );
 }
 
@@ -167,6 +215,21 @@ function Control({
           mono
           rows={field.rows ?? 3}
           className="w-full"
+        />
+      );
+    case "folderBrowser":
+      return (
+        <PluginFolderField
+          id={id}
+          field={field}
+          label={label}
+          value={text}
+          values={values}
+          onChange={onChange}
+          error={error}
+          disabled={disabled}
+          readOnly={readOnly}
+          placeholder={placeholder}
         />
       );
     case "passwordInput":
@@ -342,9 +405,10 @@ interface ChoiceProps {
 /** Where a select's choices come from. */
 function ChoiceField(props: ChoiceProps) {
   const { field } = props;
-  const picker: PluginIndexPicker | undefined =
-    field.picker ??
-    field.options?.picker ??
+  const named: PluginIndexPicker | undefined =
+    field.picker ?? field.options?.picker;
+  const picker: ListPicker | undefined =
+    (named === "folder" ? undefined : named) ??
     (field.type === "sharedFolderSelect"
       ? "sharedFolder"
       : field.type === "sslCertSelect"
@@ -407,7 +471,7 @@ function CallChoices(props: ChoiceProps & { call: string }) {
 }
 
 /** One of the interface's own lists, read through the contract's own call; the index's is never sent. */
-function PickerChoices(props: ChoiceProps & { picker: PluginIndexPicker }) {
+function PickerChoices(props: ChoiceProps & { picker: ListPicker }) {
   switch (props.picker) {
     case "sharedFolder":
       return <SharedFolderChoices {...props} />;
@@ -419,7 +483,19 @@ function PickerChoices(props: ChoiceProps & { picker: PluginIndexPicker }) {
       return <UserChoices {...props} />;
     case "networkInterface":
       return <InterfaceChoices {...props} />;
+    case "group":
+      return <GroupChoices {...props} />;
   }
+}
+
+function GroupChoices(props: ChoiceProps) {
+  const read = useAllGroups();
+  return (
+    <ChoiceSelect
+      {...props}
+      state={stateOf(read, (r) => pickerChoices("group", r))}
+    />
+  );
 }
 
 function SharedFolderChoices(props: ChoiceProps) {

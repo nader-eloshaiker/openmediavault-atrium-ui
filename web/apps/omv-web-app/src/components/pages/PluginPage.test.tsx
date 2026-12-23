@@ -14,7 +14,11 @@ import {
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { NEW_OBJECT_UUID, PLUGIN_INDEX } from "../../mocks/pluginScenarios.ts";
+import {
+  NEW_OBJECT_UUID,
+  newPluginMockState,
+  PLUGIN_INDEX,
+} from "../../mocks/pluginScenarios.ts";
 import { answerPlugins } from "../../test/plugins.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, pluginLayer, seenCalls } from "../../test/server.ts";
@@ -598,5 +602,96 @@ describe("a plugin's link to one of the interface's own pages (UI-3)", () => {
     expect(screen.queryByRole("button", { name: "Web interface" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(app.router.state.location.pathname).not.toBe("/system/no-such-page");
+  });
+});
+
+describe("the compose plugin's pages (slice 8)", () => {
+  const webUuid = String(
+    newPluginMockState().compose.files.find((f) => f.name === "web")?.uuid,
+  );
+
+  it("edits a compose file as text in a code box, its language beside the label", async () => {
+    const { user, state } = await open(
+      `/add-ons/compose/files-edit/${webUuid}`,
+    );
+    const file = await screen.findByRole("textbox", { name: "File" }, LONG);
+    expect(file.tagName).toBe("TEXTAREA");
+    expect(file).toHaveAttribute("wrap", "off");
+    expect((file as HTMLTextAreaElement).value).toMatch(
+      /^services:\n {2}nginx:\n {4}image: docker\.io\/library\/nginx:1\.27/u,
+    );
+    expect(screen.getAllByText("YAML")[0]).toHaveAttribute(
+      "data-slot",
+      "code-language",
+    );
+    // The environment box shows only when its switch is on, as on the classic page.
+    expect(screen.queryByRole("textbox", { name: "Environment" })).toBeNull();
+    await user.type(file, "{Enter}# kept");
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() =>
+      expect(
+        String(state.compose.files.find((f) => f.uuid === webUuid)?.body),
+      ).toMatch(/# kept$/u),
+    );
+  });
+
+  it("shows the plugin's HTML columns as text, a port's words without its link", async () => {
+    await open("/add-ons/compose/containers");
+    const list = await screen.findByRole("list", { name: "Containers" }, LONG);
+    const row = (
+      await within(list).findAllByText("8080:80/tcp", {}, LONG)
+    )[0]?.closest("li") as HTMLElement;
+    expect(row).toHaveTextContent("8443:443/tcp");
+    expect(within(row).queryByRole("link", { name: /8080/u })).toBeNull();
+    expect(row.querySelector("[href]")).toBeNull();
+    expect(row).not.toHaveTextContent("192.0.2.10");
+  });
+
+  it("chooses a group from every group on the NAS, system groups included", async () => {
+    const { user } = await open("/add-ons/compose/settings");
+    const group = await screen.findByRole(
+      "combobox",
+      { name: "Group of directories and files" },
+      LONG,
+    );
+    await waitFor(() => expect(group).toHaveTextContent("users"));
+    await user.click(group);
+    expect(await screen.findByRole("option", { name: "docker" })).toBeVisible();
+    expect(screen.getByRole("option", { name: "root" })).toBeVisible();
+  });
+
+  it("chooses an import folder in the interface's own folder list", async () => {
+    const { user } = await open("/add-ons/compose/files");
+    await screen.findByRole("list", { name: "Files" }, LONG);
+    // The plugin's add menu holds its imports.
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Import one" }),
+    );
+    const dialog = await screen.findByRole("dialog", {}, LONG);
+    await user.click(within(dialog).getByRole("button", { name: "Browse…" }));
+    const folders = await within(dialog).findByRole(
+      "group",
+      { name: "Folders in /" },
+      LONG,
+    );
+    await user.click(
+      await within(folders).findByRole("button", { name: "srv" }, LONG),
+    );
+    await user.click(
+      await within(dialog).findByRole("button", { name: "compose" }, LONG),
+    );
+    await within(dialog).findByRole("button", { name: "portainer-old" }, LONG);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Use this folder" }),
+    );
+    expect(within(dialog).getByRole("textbox", { name: "Path" })).toHaveValue(
+      "srv/compose/",
+    );
+    expect(lastParams("FolderBrowser.get")).toMatchObject({
+      uuid: "79684322-3eac-11ea-a974-63a080abab18",
+      type: "mntent",
+      path: "srv/compose/",
+    });
   });
 });

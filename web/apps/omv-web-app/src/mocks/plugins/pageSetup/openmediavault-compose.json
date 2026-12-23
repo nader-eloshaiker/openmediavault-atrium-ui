@@ -1,0 +1,3926 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.clearCacheFiles",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "its name says \"clear\"",
+        "its PHP calls code the tool cannot follow (clearCache)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.createBindPath",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["volumes-createpath"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.deleteBackup",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its name says \"delete\"",
+        "its PHP runs rm",
+        "a page runs it as a background job",
+        "its PHP erases"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["backup", "backupsize", "islatest", "time"],
+      "usedBy": ["restore"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.deleteConfig",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP runs unlink",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["composefile", "description", "fullpath", "name", "uuid"],
+      "usedBy": ["configs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.deleteDockerfile",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP runs rmdir, unlink",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["conf", "description", "name", "script"],
+      "usedBy": ["dockerfiles"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.deleteFile",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP runs rmdir, unlink",
+        "its PHP erases"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.deleteJob",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "emailonerror",
+        "enable",
+        "excludefilter",
+        "excludes",
+        "filter",
+        "sendemail",
+        "verbose"
+      ],
+      "usedBy": ["schedule"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doAutocompose",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doBuild",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["conf", "description", "name", "script"],
+      "usedBy": ["dockerfiles"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doCommand",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doCommandList",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doContainerCommand",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "command",
+        "created",
+        "envpath",
+        "execurl",
+        "filepath",
+        "id",
+        "image",
+        "mounts",
+        "name",
+        "network",
+        "overridepath",
+        "ports",
+        "project",
+        "running",
+        "service",
+        "state",
+        "status"
+      ],
+      "usedBy": ["containers", "services"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doDockerCmd",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "blockin",
+        "blockout",
+        "cpu",
+        "id",
+        "mem",
+        "memlim",
+        "memuse",
+        "name",
+        "netin",
+        "netout",
+        "pids"
+      ],
+      "usedBy": ["stats"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doDockerImageCmd",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "its PHP runs rm",
+        "a page runs it as a background job",
+        "its PHP erases"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "createat",
+        "createsince",
+        "digest",
+        "id",
+        "inuse",
+        "projects",
+        "repo",
+        "size",
+        "status",
+        "tag",
+        "virtualsize"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doDockerNetworkCmd",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "containers",
+        "driver",
+        "gateway",
+        "mode",
+        "name",
+        "parent",
+        "subnet"
+      ],
+      "usedBy": ["networks"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doDockerVolumeCmd",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["containers", "driver", "mountpoint", "name", "size"],
+      "usedBy": ["volumes"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doDownAll",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doFindFreePorts",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "container_port",
+        "file",
+        "host_port_label",
+        "protocol",
+        "service"
+      ],
+      "usedBy": ["ports"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doGit",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "composefile",
+        "description",
+        "filedate",
+        "fullpath",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["configs", "files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doHubPush",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "createat",
+        "createsince",
+        "digest",
+        "id",
+        "inuse",
+        "projects",
+        "repo",
+        "size",
+        "status",
+        "tag",
+        "virtualsize"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doImportExistingFolder",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doImportExistingOne",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doImportPortainerStacks",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doJob",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "emailonerror",
+        "enable",
+        "excludefilter",
+        "excludes",
+        "filter",
+        "sendemail",
+        "verbose"
+      ],
+      "usedBy": ["schedule"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doNetworkConnect",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "containers",
+        "driver",
+        "gateway",
+        "mode",
+        "name",
+        "parent",
+        "subnet"
+      ],
+      "usedBy": ["networks"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doPreviewImportFolder",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doPrune",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "its name says \"prune\"",
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "createat",
+        "createsince",
+        "description",
+        "digest",
+        "filedate",
+        "id",
+        "image",
+        "inuse",
+        "name",
+        "ports",
+        "projects",
+        "repo",
+        "size",
+        "status",
+        "svcname",
+        "tag",
+        "uptime",
+        "uuid",
+        "virtualsize"
+      ],
+      "usedBy": ["files", "images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doRestore",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "its name says \"restore\"",
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["backup", "backupsize", "islatest", "time"],
+      "usedBy": ["restore"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doServiceCommand",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "created",
+        "envpath",
+        "execurl",
+        "filepath",
+        "image",
+        "name",
+        "overridepath",
+        "ports",
+        "project",
+        "service",
+        "state",
+        "status"
+      ],
+      "usedBy": ["services"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.doTag",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "its PHP starts a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "conf",
+        "createat",
+        "createsince",
+        "description",
+        "digest",
+        "id",
+        "inuse",
+        "name",
+        "projects",
+        "repo",
+        "script",
+        "size",
+        "status",
+        "tag",
+        "virtualsize"
+      ],
+      "usedBy": ["dockerfiles", "images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.enableDockerRepo",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.enumerateComposeNames",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["schedule-create", "schedule-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.enumerateContainers",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "containers",
+        "description",
+        "driver",
+        "filedate",
+        "gateway",
+        "image",
+        "mode",
+        "name",
+        "parent",
+        "ports",
+        "status",
+        "subnet",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files", "networks"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.enumerateFiles",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["composefile", "description", "fullpath", "name", "uuid"],
+      "usedBy": ["configs", "configs-create", "configs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.enumerateNetworkList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["networks-create"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.get",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getConfig",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["configs-create", "configs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getConfigList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["composefile", "description", "fullpath", "name", "uuid"],
+      "usedBy": ["configs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getContainerListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "command",
+        "created",
+        "execurl",
+        "id",
+        "image",
+        "mounts",
+        "name",
+        "network",
+        "ports",
+        "running",
+        "state",
+        "status"
+      ],
+      "usedBy": ["containers"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getDockerfile",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["dockerfiles-create", "dockerfiles-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getDockerfileList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["conf", "description", "name", "script"],
+      "usedBy": ["dockerfiles"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getFile",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["files-create", "files-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getFileListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getFileListSuggest",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["schedule-create", "schedule-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getGlobalEnv",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["files-global"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getImagesBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "createat",
+        "createsince",
+        "digest",
+        "id",
+        "inuse",
+        "projects",
+        "repo",
+        "size",
+        "status",
+        "tag",
+        "virtualsize"
+      ],
+      "usedBy": ["images"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["schedule-create", "schedule-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getJobList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "emailonerror",
+        "enable",
+        "excludefilter",
+        "excludes",
+        "filter",
+        "sendemail",
+        "verbose"
+      ],
+      "usedBy": ["schedule"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getNetworksBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "containers",
+        "driver",
+        "gateway",
+        "mode",
+        "name",
+        "parent",
+        "subnet"
+      ],
+      "usedBy": ["networks"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getRepoList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["repo"],
+      "usedBy": ["repos"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getRestoreList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["backup", "backupsize", "islatest", "time"],
+      "usedBy": ["restore"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getServicesListBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "created",
+        "envpath",
+        "execurl",
+        "filepath",
+        "image",
+        "name",
+        "overridepath",
+        "ports",
+        "project",
+        "service",
+        "state",
+        "status"
+      ],
+      "usedBy": ["services"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getStatsBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "blockin",
+        "blockout",
+        "cpu",
+        "id",
+        "mem",
+        "memlim",
+        "memuse",
+        "name",
+        "netin",
+        "netout",
+        "pids"
+      ],
+      "usedBy": ["stats"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getUsedPortsBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "container_port",
+        "file",
+        "host_port_label",
+        "protocol",
+        "service"
+      ],
+      "usedBy": ["ports"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.getVolumesBg",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["containers", "driver", "mountpoint", "name", "size"],
+      "usedBy": ["volumes"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.importChanges",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (clearCache, file_get_contents, getComposePath)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "build",
+        "description",
+        "filedate",
+        "image",
+        "name",
+        "ports",
+        "status",
+        "svcname",
+        "uptime",
+        "uuid"
+      ],
+      "usedBy": ["files"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.importConfig",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["composefile", "description", "fullpath", "name", "uuid"],
+      "usedBy": ["configs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.importDockerfile",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["conf", "description", "name", "script"],
+      "usedBy": ["dockerfiles"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.reinstallDocker",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.repoLogin",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["repo"],
+      "usedBy": ["repos"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.repoLogout",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (Process, escapeshellarg, execute)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["repo"],
+      "usedBy": ["repos"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.restartDocker",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (SystemCtl, getPodman, restart)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.restoreGlobalEnv",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its name says \"restore\"",
+        "its PHP calls code the tool cannot follow (file_exists, file_get_contents, getBackupPath)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["backup", "backupsize", "islatest", "time"],
+      "usedBy": ["restore"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.set",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setConfig",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["configs-create", "configs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setDockerfile",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["dockerfiles-create", "dockerfiles-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setFile",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["files-create", "files-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setGlobalEnv",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["files-global"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["schedule-create", "schedule-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setNetwork",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["networks-create"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setUrl",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["files-url"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "Compose.setVolume",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["volumes-create"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    {
+      "name": "Every page can be drawn",
+      "notes": [
+        "the page containers opens here, but its action \"Download log\" is left out: it downloads through openmediavault's download page, which a plugin page does not use (UI-4)",
+        "the page files opens here, but its action \"Download logs\" is left out: it downloads through openmediavault's download page, which a plugin page does not use (UI-4)",
+        "the page files opens here, but its action \"omv-extras wiki\" is left out: it leads to another site (UI-3, UI-7)",
+        "the page files opens here, but its action \"Docker on OMV\" is left out: it leads to another site (UI-3, UI-7)",
+        "the page files-example stays in the classic interface: it uses the column kind image, which Atrium UI does not draw",
+        "the page services opens here, but its action \"Download log\" is left out: it downloads through openmediavault's download page, which a plugin page does not use (UI-4)",
+        "the page settings opens here, but its condition \"truty\" is read as never true, as openmediavault reads it",
+        "the page stats opens here, but its action \"Download log\" is left out: it downloads through openmediavault's download page, which a plugin page does not use (UI-4)"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-compose",
+  "pageSetup": {
+    "calls": {
+      "Compose.clearCacheFiles": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.createBindPath": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.deleteBackup": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.deleteConfig": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.deleteDockerfile": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.deleteFile": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.deleteJob": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "Compose.doAutocompose": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doBuild": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doCommand": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doCommandList": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doContainerCommand": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doDockerCmd": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doDockerImageCmd": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doDockerNetworkCmd": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doDockerVolumeCmd": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doDownAll": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doFindFreePorts": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doGit": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doHubPush": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doImportExistingFolder": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doImportExistingOne": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doImportPortainerStacks": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doJob": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doNetworkConnect": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doPreviewImportFolder": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.doPrune": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doRestore": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doServiceCommand": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.doTag": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.enableDockerRepo": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.enumerateComposeNames": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.enumerateContainers": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.enumerateFiles": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.enumerateNetworkList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.get": { "destructive": { "kind": "none" }, "readonly": true },
+      "Compose.getConfig": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getConfigList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getContainerListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getDockerfile": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getDockerfileList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getFile": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getFileListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getFileListSuggest": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getGlobalEnv": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getImagesBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getJob": { "destructive": { "kind": "none" }, "readonly": true },
+      "Compose.getJobList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getNetworksBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getRepoList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getRestoreList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getServicesListBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getStatsBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getUsedPortsBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.getVolumesBg": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "Compose.importChanges": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.importConfig": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.importDockerfile": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.reinstallDocker": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.repoLogin": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.repoLogout": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.restartDocker": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.restoreGlobalEnv": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "Compose.set": { "destructive": { "kind": "none" }, "readonly": false },
+      "Compose.setConfig": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setDockerfile": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setFile": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setGlobalEnv": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setJob": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setNetwork": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setUrl": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "Compose.setVolume": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-compose",
+    "pages": {
+      "omv-services-compose-bindpath-form-page": {
+        "fields": {
+          "abspath": {
+            "hint": "Absolute host path to create.\n\ne.g. /srv/dev-disk-by-uuid-xxxx/appdata/plex/config",
+            "label": "Absolute path"
+          },
+          "group": {
+            "hint": "Group to own the path. Match the container's PGID where applicable.",
+            "label": "Group"
+          },
+          "mode": { "label": "Permissions" },
+          "owner": {
+            "hint": "User to own the path. Match the container's PUID where applicable.",
+            "label": "Owner"
+          },
+          "recursive": {
+            "hint": "Apply the owner, group and permissions to all existing contents as well, not just the directory itself. Use with care on directories that already hold data.",
+            "label": "Apply ownership and permissions recursively"
+          },
+          "relpath": {
+            "hint": "Subdirectory created under the shared folder. Leave empty to use the shared folder root.\n\ne.g. plex/config",
+            "label": "Relative path"
+          },
+          "sharedfolderref": { "label": "Shared folder" },
+          "source": { "label": "Path source" }
+        },
+        "opensHere": true,
+        "title": "Create bind mount path"
+      },
+      "omv-services-compose-config-form-page": {
+        "fields": {
+          "body": { "label": "Body" },
+          "description": { "label": "Description" },
+          "fileref": {
+            "hint": "The config file will be created in this compose file's directory.",
+            "label": "Compose File"
+          },
+          "name": {
+            "hint": "This is the filename. This should not be a path.",
+            "label": "Filename"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-configs-datatable-page": {
+        "columns": {
+          "composefile": { "name": "Compose File" },
+          "description": { "name": "Description" },
+          "fullpath": { "name": "Path" },
+          "name": { "name": "Name" },
+          "uuid": { "name": "uuid" }
+        },
+        "fields": {
+          "fileref": {
+            "hint": "Compose file to be associate imported files with",
+            "label": "Compose File"
+          },
+          "path": { "label": "Path" }
+        },
+        "opensHere": true,
+        "title": "Configs"
+      },
+      "omv-services-compose-containers-datatable-page": {
+        "columns": {
+          "command": { "name": "Command" },
+          "created": { "name": "Created" },
+          "execurl": { "name": "Terminal Link" },
+          "id": { "name": "ID" },
+          "image": { "name": "Image" },
+          "mounts": { "name": "Mounts" },
+          "name": { "name": "Name" },
+          "network": { "name": "Network" },
+          "ports": { "name": "Ports" },
+          "running": { "name": "Running For" },
+          "state": { "name": "State" },
+          "status": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Containers"
+      },
+      "omv-services-compose-dockerfile-form-page": {
+        "fields": {
+          "body": { "label": "Dockerfile" },
+          "conf": { "label": "Conf filename" },
+          "conffile": { "label": "Conf file" },
+          "description": { "label": "Description" },
+          "name": { "label": "Name" },
+          "script": { "label": "Script filename" },
+          "scriptfile": { "label": "Script" }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-dockerfiles-datatable-page": {
+        "columns": {
+          "conf": { "name": "Conf" },
+          "description": { "name": "Description" },
+          "name": { "name": "Name" },
+          "script": { "name": "Script" }
+        },
+        "fields": {
+          "path": { "label": "Path" },
+          "srcid": { "label": "Image ID" },
+          "srcimg": { "label": "Repository" },
+          "srctag": { "label": "Tag" },
+          "tgtimg": { "label": "Target repo" },
+          "tgttag": { "label": "Target tag" }
+        },
+        "opensHere": true,
+        "title": "Dockerfiles"
+      },
+      "omv-services-compose-file-example-form-page": { "opensHere": false },
+      "omv-services-compose-file-form-page": {
+        "fields": {
+          "body": { "label": "File" },
+          "description": { "label": "Description" },
+          "env": { "label": "Environment" },
+          "name": { "label": "Name" },
+          "override": { "label": "Override" },
+          "showenv": { "label": "Show environment file" },
+          "showoverride": { "label": "Show override" }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-file-url-form-page": {
+        "fields": {
+          "description": { "label": "Description" },
+          "name": { "label": "Name" },
+          "url": { "label": "URL" }
+        },
+        "opensHere": true,
+        "title": "Create from URL"
+      },
+      "omv-services-compose-files-datatable-page": {
+        "columns": {
+          "build": { "name": "Build" },
+          "description": { "name": "Description" },
+          "filedate": { "name": "File date" },
+          "image": { "name": "Image" },
+          "name": { "name": "Name" },
+          "ports": { "name": "Ports" },
+          "status": { "name": "Status" },
+          "svcname": { "name": "Service Name" },
+          "uptime": { "name": "Uptime" },
+          "uuid": { "name": "uuid" }
+        },
+        "fields": {
+          "apikey": {
+            "hint": "Recommended. Generate one in Portainer under Account Settings → Access tokens.",
+            "label": "API Key"
+          },
+          "container": { "label": "Container" },
+          "description": { "label": "Description" },
+          "name": { "label": "Name" },
+          "password": { "label": "Password" },
+          "path": { "label": "Path" },
+          "sslverify": {
+            "hint": "Disable if Portainer uses a self-signed certificate.",
+            "label": "Verify SSL certificate"
+          },
+          "url": {
+            "hint": "Base URL of your Portainer instance, e.g.",
+            "label": "Portainer URL"
+          },
+          "username": {
+            "hint": "Used only if no API key is provided.",
+            "label": "Username"
+          },
+          "version": {
+            "hint": "docker compose file version",
+            "label": "Version"
+          }
+        },
+        "opensHere": true,
+        "title": "Files"
+      },
+      "omv-services-compose-files-global-form-page": {
+        "fields": {
+          "enabled": { "label": "Enabled" },
+          "globalenv": { "label": "Global Environment" }
+        },
+        "opensHere": true,
+        "title": "Global environment variables"
+      },
+      "omv-services-compose-images-datatable-page": {
+        "columns": {
+          "createat": { "name": "Created At" },
+          "createsince": { "name": "Created" },
+          "digest": { "name": "Digest" },
+          "id": { "name": "ID" },
+          "inuse": { "name": "In Use" },
+          "projects": { "name": "Project" },
+          "repo": { "name": "Repository" },
+          "size": { "name": "Size" },
+          "status": { "name": "Status" },
+          "tag": { "name": "Tag" },
+          "virtualsize": { "name": "Virtual Size" }
+        },
+        "fields": {
+          "repo_visible": { "label": "Repository" },
+          "srcid_visible": { "label": "Image ID" },
+          "tag": {
+            "hint": "Tag to pull, e.g. latest, stable or 1.2.3",
+            "label": "Tag"
+          },
+          "tgtimg": { "label": "Target repository" },
+          "tgttag": { "label": "Target tag" }
+        },
+        "opensHere": true,
+        "title": "Images"
+      },
+      "omv-services-compose-navigation-page": {
+        "opensHere": true,
+        "title": "Compose"
+      },
+      "omv-services-compose-network-form-page": {
+        "fields": {
+          "advanced": {
+            "hint": "Manually assign the subnet, gateway and IP range. Leave disabled to let Docker allocate addresses automatically.",
+            "label": "Advanced (manual IP configuration)"
+          },
+          "auxaddress": {
+            "hint": "Format is name=ip. Comma separate multiple entries.\n\ne.g. my-router=192.168.10.5,my-nas=192.168.20.6",
+            "label": "Aux address"
+          },
+          "driver": { "label": "Driver" },
+          "gateway": { "hint": "e.g. 172.20.0.1", "label": "Gateway" },
+          "gateway6": {
+            "hint": "e.g. 2001:db8:abcd::1",
+            "label": "IPv6 gateway"
+          },
+          "internal": {
+            "hint": "Restrict external access. Containers can talk to each other, but the network is not reachable from outside the host.",
+            "label": "Internal network"
+          },
+          "iprange": { "hint": "e.g. 172.20.10.128/25", "label": "IP range" },
+          "ipv6": {
+            "hint": "Assign an IPv6 subnet to this network (dual-stack). Requires IPv6 to be enabled in the Docker daemon.",
+            "label": "Enable IPv6"
+          },
+          "ipvlanmode": { "label": "Mode" },
+          "macvlanmode": { "label": "Mode" },
+          "name": { "label": "Name" },
+          "parentnetwork": {
+            "hint": "Host interface this network is attached to. Use a VLAN sub-interface for 802.1Q tagging, e.g. eth0.10",
+            "label": "Parent network"
+          },
+          "subnet": { "hint": "e.g. 172.20.0.0/16", "label": "Subnet" },
+          "subnet6": {
+            "hint": "e.g. 2001:db8:abcd::/64 or fd00::/64",
+            "label": "IPv6 subnet"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-networks-datatable-page": {
+        "columns": {
+          "containers": { "name": "Containers" },
+          "driver": { "name": "Driver" },
+          "gateway": { "name": "Gateway" },
+          "mode": { "name": "Mode" },
+          "name": { "name": "Name" },
+          "parent": { "name": "Parent" },
+          "subnet": { "name": "Subnet" }
+        },
+        "fields": {
+          "container": { "label": "Container" },
+          "ipaddress": {
+            "hint": "Optional. Assign a static IP from the network subnet, e.g. 172.20.0.10",
+            "label": "IP address"
+          },
+          "networkdisplay": { "label": "Network" }
+        },
+        "opensHere": true,
+        "title": "Networks"
+      },
+      "omv-services-compose-ports-datatable-page": {
+        "columns": {
+          "container_port": { "name": "Container Port" },
+          "file": { "name": "File" },
+          "host_port_label": { "name": "Host Port" },
+          "protocol": { "name": "Protocol" },
+          "service": { "name": "Service" }
+        },
+        "fields": {
+          "startPort": {
+            "hint": "Find the next 20 free host ports at or above this number.",
+            "label": "Starting port"
+          }
+        },
+        "opensHere": true,
+        "title": "Ports"
+      },
+      "omv-services-compose-repos-datatable-page": {
+        "columns": { "repo": { "name": "Repo" } },
+        "fields": {
+          "passwd": { "label": "Password" },
+          "url": { "label": "URL" },
+          "username": { "label": "Username" }
+        },
+        "opensHere": true,
+        "title": "Repos"
+      },
+      "omv-services-compose-restore-datatable-page": {
+        "columns": {
+          "backup": { "name": "Backup" },
+          "backupsize": { "name": "Size" },
+          "islatest": { "name": "Is Latest" },
+          "time": { "name": "Backup Time" }
+        },
+        "opensHere": true,
+        "title": "Restore"
+      },
+      "omv-services-compose-schedule-datatable-page": {
+        "columns": {
+          "emailonerror": { "name": "Email on error" },
+          "enable": { "name": "Enabled" },
+          "excludefilter": { "name": "Exclude filter" },
+          "excludes": { "name": "Excludes" },
+          "filter": { "name": "Filter" },
+          "sendemail": { "name": "Send email" },
+          "verbose": { "name": "Verbose" }
+        },
+        "opensHere": true,
+        "title": "Schedule"
+      },
+      "omv-services-compose-schedule-form-page": {
+        "fields": {
+          "backup": { "hint": "Backup container data.", "label": "Backup" },
+          "cbuild": { "label": "Build" },
+          "comment": { "label": "Comment" },
+          "cstate": { "label": "Container state" },
+          "dayofmonth": { "label": "Day of month" },
+          "dayofweek": { "label": "Day of week" },
+          "emailonerror": {
+            "hint": "Only send an email if the job exits with an error.",
+            "label": "Send email on error only"
+          },
+          "enable": { "label": "Enabled" },
+          "everyndayofmonth": { "label": "Every N day of month" },
+          "everynhour": { "label": "Every N hour" },
+          "everynminute": { "label": "Every N minute" },
+          "excludefilter": {
+            "hint": "Exclude specific compose files from this job by matching the compose name.\n\nSupports wildcards (*). e.g. nextcloud or *cloud* or private*\n\nSeparate multiple patterns with commas.\n\nExclusions are applied after the filter, so you can use * in Filter and exclude specific files here.",
+            "label": "Exclude filter"
+          },
+          "excludes": {
+            "hint": "Exclude file or directory paths from within the backed-up volumes (passed as rsync/borg --exclude patterns).\n\nThis does NOT exclude compose files from the job - use Exclude filter above for that.\n\ne.g. *.log, tmp/*, cache/\n\nSeparate multiple patterns with commas.",
+            "label": "Volume path excludes"
+          },
+          "excludeselect": {
+            "hint": "Optionally pick specific compose files to exclude. Your selection is merged with the Exclude filter patterns above (combined and de-duplicated).",
+            "label": "Exclude filter (pick files)"
+          },
+          "execution": { "label": "Time of execution" },
+          "filebuild": { "hint": "Run docker compose build", "label": "Build" },
+          "filenocache": {
+            "hint": "Do not use cache when building the image",
+            "label": "No cache"
+          },
+          "fileprunebuilder": {
+            "hint": "Prune the Docker build cache after building. Runs docker builder prune -f. Applies system-wide, not filtered by compose file.",
+            "label": "Prune builder cache"
+          },
+          "filepull": {
+            "hint": "Always attempt to pull a newer version of the image",
+            "label": "Pull"
+          },
+          "filestart": { "hint": "Start all compose files", "label": "Start" },
+          "filestop": { "hint": "Stop all compose files", "label": "Stop" },
+          "filter": {
+            "hint": "Choose which compose files to include in this job by matching the compose name.\n\nSupports wildcards (*). e.g. web* or *cloud* or *app\n\nLeave blank or use just * to include all compose files.\n\nSeparate multiple patterns with commas.",
+            "label": "Filter"
+          },
+          "filterselect": {
+            "hint": "Optionally pick specific compose files from the list. Your selection is merged with the Filter patterns above (combined and de-duplicated).",
+            "label": "Filter (pick files)"
+          },
+          "hour": { "label": "Hour" },
+          "maintenance": { "label": "Maintenance" },
+          "minute": { "label": "Minute" },
+          "month": { "label": "Month" },
+          "postbackup": {
+            "hint": "Path to script that will be executed after backup",
+            "label": "Post-backup script"
+          },
+          "prebackup": {
+            "hint": "Path to script that will be executed before backup",
+            "label": "Pre-backup script"
+          },
+          "prune": {
+            "hint": "Prune all dangling images.\n\nDoes not use filter. Will run docker image prune -f",
+            "label": "Prune"
+          },
+          "sendemail": {
+            "hint": "An email message with the command output (if any produced) is send to the user who performs the job.",
+            "label": "Send command output via email"
+          },
+          "skipstartstop": {
+            "hint": "Do not stop the containers before backup and start them afterwards. The backup runs while the containers are live (faster, no downtime), but data may be inconsistent for running services such as databases.",
+            "label": "Skip container stop/start"
+          },
+          "update": {
+            "hint": "Update all images in compose file. Will recreate containers after update if running.\n\nUpdate will always run after backup if backup is enabled.",
+            "label": "Update"
+          },
+          "verbose": {
+            "hint": "If checked, backup rsync command will include the verbose flag.",
+            "label": "Verbose"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-services-datatable-page": {
+        "columns": {
+          "created": { "name": "Created" },
+          "envpath": { "name": "Env Path" },
+          "execurl": { "name": "Terminal Link" },
+          "filepath": { "name": "Path" },
+          "image": { "name": "Image" },
+          "name": { "name": "Name" },
+          "overridepath": { "name": "Override Path" },
+          "ports": { "name": "Ports" },
+          "project": { "name": "Project" },
+          "service": { "name": "Service" },
+          "state": { "name": "State" },
+          "status": { "name": "Status" }
+        },
+        "opensHere": true,
+        "title": "Services"
+      },
+      "omv-services-compose-settings-form-page": {
+        "fields": {
+          "backupbackend": { "label": "Backend" },
+          "backupmaxsize": {
+            "hint": "Units in GB. Backup will skip volumes larger than this size.\n\nSet to 0 for unlimited.",
+            "label": "Max Size"
+          },
+          "backupsharedfolderref": {
+            "hint": "Location of backups",
+            "label": "Shared folder"
+          },
+          "borgencryption": {
+            "hint": "Encryption mode for Borg repository. Changing this requires re-initializing the repo.",
+            "label": "Borg encryption"
+          },
+          "borgkeep": {
+            "hint": "Number of Borg backups to keep.",
+            "label": "Borg keep"
+          },
+          "borgpassphrase": {
+            "hint": "Passphrase for Borg encryption.",
+            "label": "Borg passphrase"
+          },
+          "cachetimecontainers": { "label": "Containers" },
+          "cachetimefiles": {
+            "hint": "Units in seconds.\n\nSet to 0 for no caching.",
+            "label": "Files"
+          },
+          "cachetimeimages": { "label": "Images" },
+          "cachetimenetworks": { "label": "Networks" },
+          "cachetimeservices": { "label": "Services" },
+          "cachetimestats": { "label": "Stats" },
+          "cachetimevolumes": { "label": "Volumes" },
+          "composeVersion": { "label": "Compose version" },
+          "composegroup": { "label": "Group of directories and files" },
+          "composeowner": { "label": "Owner of directories and files" },
+          "createsymlinks": {
+            "hint": "Create.env and compose.yml symlinks",
+            "label": "Create symlinks"
+          },
+          "datasharedfolderref": {
+            "hint": "Optional - Location of persistent container data\n\nOnly used to substitute CHANGE_TO_COMPOSE_DATA_PATH in compose and env files with this shared folder path.",
+            "label": "Shared folder"
+          },
+          "dockerStatus": { "label": "Status" },
+          "dockerStorage": {
+            "hint": "Leave blank to use a custom /etc/docker/daemon.json",
+            "label": "Docker storage"
+          },
+          "dockerVersion": { "label": "Docker version" },
+          "dockerdelay": {
+            "hint": "Seconds to wait before starting Docker/Podman on boot. Use this if containers fail to start because storage is not ready in time.",
+            "label": "Start delay"
+          },
+          "dockersharedfolderref": {
+            "hint": "The absolute path of the selected shared folder will be used as the Docker storage path when saved.",
+            "label": "Shared folder"
+          },
+          "dockerusesharedfolder": {
+            "hint": "Select a shared folder to set the Docker storage path. Uncheck to enter a path manually.",
+            "label": "Use shared folder"
+          },
+          "liverestore": {
+            "hint": "Keep containers running across Docker daemon updates",
+            "label": "Live restore"
+          },
+          "logmaxsize": {
+            "hint": "Units in MB. Set to 0 for unlimited.",
+            "label": "Log file max size"
+          },
+          "mode": { "label": "Permissions of directories and files" },
+          "podman": { "label": "Use podman" },
+          "podmanStorage": {
+            "hint": "Leave blank to use a custom /etc/containers/storage.conf",
+            "label": "Podman storage"
+          },
+          "podmansharedfolderref": {
+            "hint": "The absolute path of the selected shared folder will be used as the Podman storage path when saved.",
+            "label": "Shared folder"
+          },
+          "podmanusesharedfolder": {
+            "hint": "Select a shared folder to set the Podman storage path. Uncheck to enter a path manually.",
+            "label": "Use shared folder"
+          },
+          "runconfig": {
+            "hint": "Run docker compose config to automatically check syntax when saving file",
+            "label": "Run config"
+          },
+          "sharedfolderref": {
+            "hint": "Location of compose files",
+            "label": "Shared folder"
+          },
+          "showcmd": {
+            "hint": "Show docker command for task in task dialog",
+            "label": "Show commands"
+          },
+          "urlHostname": {
+            "hint": "Override hostname when opening ports in Files, Services, and Containers tabs",
+            "label": "URL hostname"
+          }
+        },
+        "opensHere": true,
+        "title": "Settings"
+      },
+      "omv-services-compose-stats-datatable-page": {
+        "columns": {
+          "blockin": { "name": "Block In" },
+          "blockout": { "name": "Block Out" },
+          "cpu": { "name": "CPU %" },
+          "id": { "name": "ID" },
+          "mem": { "name": "Mem %" },
+          "memlim": { "name": "Mem Limit" },
+          "memuse": { "name": "Mem Usage" },
+          "name": { "name": "Name" },
+          "netin": { "name": "Net In" },
+          "netout": { "name": "Net Out" },
+          "pids": { "name": "PIDs" }
+        },
+        "opensHere": true,
+        "title": "Stats"
+      },
+      "omv-services-compose-volume-form-page": {
+        "fields": {
+          "advanced": {
+            "hint": "Configure a mount type, driver options and labels. Leave disabled to create a plain named volume.",
+            "label": "Advanced (driver options & labels)"
+          },
+          "device": {
+            "hint": "NFS: addr:/export/path, e.g.:/export/share (host comes from options).\n\nCIFS: //server/share",
+            "label": "Device"
+          },
+          "driver": {
+            "hint": "The volume driver. Use 'local' for host-backed volumes (including NFS/CIFS mounts), or the name of an installed volume plugin.",
+            "label": "Driver"
+          },
+          "driveropts": {
+            "hint": "Additional --opt entries as key=value. Comma separate multiple entries.\n\ne.g. size=20g,uid=1000",
+            "label": "Driver options"
+          },
+          "labels": {
+            "hint": "Format is key=value. Comma separate multiple entries.\n\ne.g. com.example.usage=backup,com.example.owner=admin",
+            "label": "Labels"
+          },
+          "mountoptions": {
+            "hint": "Passed as the 'o' driver option.\n\nNFS e.g. addr=192.168.1.10,rw,nfsvers=4\n\nCIFS e.g. username=user,password=secret,vers=3.0",
+            "label": "Mount options"
+          },
+          "mounttype": {
+            "hint": "With the 'local' driver, mount a remote share instead of using local storage.",
+            "label": "Mount type"
+          },
+          "name": { "label": "Name" }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-services-compose-volumes-datatable-page": {
+        "columns": {
+          "containers": { "name": "Containers" },
+          "driver": { "name": "Driver" },
+          "mountpoint": { "name": "Mountpoint" },
+          "name": { "name": "Name" },
+          "size": { "name": "Size" }
+        },
+        "opensHere": true,
+        "title": "Volumes"
+      }
+    },
+    "pluginVersion": "8.2.10"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Compose File",
+          "prop": "composefile"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Description",
+          "prop": "description"
+        },
+        { "from": { "name": "reading" }, "name": "Path", "prop": "fullpath" },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "uuid", "prop": "uuid" }
+      ],
+      "component": "omv-services-compose-configs-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Compose file to be associate imported files with",
+          "label": "Compose File",
+          "name": "fileref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Path",
+          "name": "path"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["configs"],
+      "title": "Configs",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-config-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Body",
+          "name": "body"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Description",
+          "name": "description"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The config file will be created in this compose file's directory.",
+          "label": "Compose File",
+          "name": "fileref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "This is the filename. This should not be a path.",
+          "label": "Filename",
+          "name": "name"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["configs-create", "configs-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Command", "prop": "command" },
+        { "from": { "name": "reading" }, "name": "Created", "prop": "created" },
+        {
+          "from": { "name": "reading" },
+          "name": "Terminal Link",
+          "prop": "execurl"
+        },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        { "from": { "name": "reading" }, "name": "Image", "prop": "image" },
+        { "from": { "name": "reading" }, "name": "Mounts", "prop": "mounts" },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Network", "prop": "network" },
+        { "from": { "name": "reading" }, "name": "Ports", "prop": "ports" },
+        {
+          "from": { "name": "reading" },
+          "name": "Running For",
+          "prop": "running"
+        },
+        { "from": { "name": "reading" }, "name": "State", "prop": "state" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "status" }
+      ],
+      "component": "omv-services-compose-containers-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["containers"],
+      "title": "Containers",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Conf", "prop": "conf" },
+        {
+          "from": { "name": "reading" },
+          "name": "Description",
+          "prop": "description"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Script", "prop": "script" }
+      ],
+      "component": "omv-services-compose-dockerfiles-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Path",
+          "name": "path"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Image ID",
+          "name": "srcid"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Repository",
+          "name": "srcimg"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Tag",
+          "name": "srctag"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Target repo",
+          "name": "tgtimg"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Target tag",
+          "name": "tgttag"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["dockerfiles"],
+      "title": "Dockerfiles",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-dockerfile-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Dockerfile",
+          "name": "body"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Conf filename",
+          "name": "conf"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Conf file",
+          "name": "conffile"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Description",
+          "name": "description"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Script filename",
+          "name": "script"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Script",
+          "name": "scriptfile"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["dockerfiles-create", "dockerfiles-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Build", "prop": "build" },
+        {
+          "from": { "name": "reading" },
+          "name": "Description",
+          "prop": "description"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "File date",
+          "prop": "filedate"
+        },
+        { "from": { "name": "reading" }, "name": "Image", "prop": "image" },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Ports", "prop": "ports" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "status" },
+        {
+          "from": { "name": "reading" },
+          "name": "Service Name",
+          "prop": "svcname"
+        },
+        { "from": { "name": "reading" }, "name": "Uptime", "prop": "uptime" },
+        { "from": { "name": "reading" }, "name": "uuid", "prop": "uuid" }
+      ],
+      "component": "omv-services-compose-files-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Recommended. Generate one in Portainer under Account Settings → Access tokens.",
+          "label": "API Key",
+          "name": "apikey"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Container",
+          "name": "container"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Description",
+          "name": "description"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Password",
+          "name": "password"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Path",
+          "name": "path"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Disable if Portainer uses a self-signed certificate.",
+          "label": "Verify SSL certificate",
+          "name": "sslverify"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Base URL of your Portainer instance, e.g.",
+          "label": "Portainer URL",
+          "name": "url"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Used only if no API key is provided.",
+          "label": "Username",
+          "name": "username"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "docker compose file version",
+          "label": "Version",
+          "name": "version"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["files"],
+      "title": "Files",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-file-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "File",
+          "name": "body"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Description",
+          "name": "description"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Environment",
+          "name": "env"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Override",
+          "name": "override"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Show environment file",
+          "name": "showenv"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Show override",
+          "name": "showoverride"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["files-create", "files-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-services-compose-file-example-form-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["files-example"],
+      "title": "Create from example",
+      "why": ["it uses the column kind image, which Atrium UI does not draw"]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-files-global-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enabled"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Global Environment",
+          "name": "globalenv"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["files-global"],
+      "title": "Global environment variables",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-file-url-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Description",
+          "name": "description"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "URL",
+          "name": "url"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["files-url"],
+      "title": "Create from URL",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "Compose",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Created At",
+          "prop": "createat"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Created",
+          "prop": "createsince"
+        },
+        { "from": { "name": "reading" }, "name": "Digest", "prop": "digest" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        { "from": { "name": "reading" }, "name": "In Use", "prop": "inuse" },
+        {
+          "from": { "name": "reading" },
+          "name": "Project",
+          "prop": "projects"
+        },
+        { "from": { "name": "reading" }, "name": "Repository", "prop": "repo" },
+        { "from": { "name": "reading" }, "name": "Size", "prop": "size" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "status" },
+        { "from": { "name": "reading" }, "name": "Tag", "prop": "tag" },
+        {
+          "from": { "name": "reading" },
+          "name": "Virtual Size",
+          "prop": "virtualsize"
+        }
+      ],
+      "component": "omv-services-compose-images-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Repository",
+          "name": "repo_visible"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Image ID",
+          "name": "srcid_visible"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Tag to pull, e.g. latest, stable or 1.2.3",
+          "label": "Tag",
+          "name": "tag"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Target repository",
+          "name": "tgtimg"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Target tag",
+          "name": "tgttag"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["images"],
+      "title": "Images",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Containers",
+          "prop": "containers"
+        },
+        { "from": { "name": "reading" }, "name": "Driver", "prop": "driver" },
+        { "from": { "name": "reading" }, "name": "Gateway", "prop": "gateway" },
+        { "from": { "name": "reading" }, "name": "Mode", "prop": "mode" },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Parent", "prop": "parent" },
+        { "from": { "name": "reading" }, "name": "Subnet", "prop": "subnet" }
+      ],
+      "component": "omv-services-compose-networks-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Container",
+          "name": "container"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Optional. Assign a static IP from the network subnet, e.g. 172.20.0.10",
+          "label": "IP address",
+          "name": "ipaddress"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Network",
+          "name": "networkdisplay"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["networks"],
+      "title": "Networks",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-network-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Manually assign the subnet, gateway and IP range. Leave disabled to let Docker allocate addresses automatically.",
+          "label": "Advanced (manual IP configuration)",
+          "name": "advanced"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Format is name=ip. Comma separate multiple entries.\n\ne.g. my-router=192.168.10.5,my-nas=192.168.20.6",
+          "label": "Aux address",
+          "name": "auxaddress"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Driver",
+          "name": "driver"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "e.g. 172.20.0.1",
+          "label": "Gateway",
+          "name": "gateway"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "e.g. 2001:db8:abcd::1",
+          "label": "IPv6 gateway",
+          "name": "gateway6"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Restrict external access. Containers can talk to each other, but the network is not reachable from outside the host.",
+          "label": "Internal network",
+          "name": "internal"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "e.g. 172.20.10.128/25",
+          "label": "IP range",
+          "name": "iprange"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Assign an IPv6 subnet to this network (dual-stack). Requires IPv6 to be enabled in the Docker daemon.",
+          "label": "Enable IPv6",
+          "name": "ipv6"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Mode",
+          "name": "ipvlanmode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Mode",
+          "name": "macvlanmode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Host interface this network is attached to. Use a VLAN sub-interface for 802.1Q tagging, e.g. eth0.10",
+          "label": "Parent network",
+          "name": "parentnetwork"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "e.g. 172.20.0.0/16",
+          "label": "Subnet",
+          "name": "subnet"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "e.g. 2001:db8:abcd::/64 or fd00::/64",
+          "label": "IPv6 subnet",
+          "name": "subnet6"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["networks-create"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Container Port",
+          "prop": "container_port"
+        },
+        { "from": { "name": "reading" }, "name": "File", "prop": "file" },
+        {
+          "from": { "name": "reading" },
+          "name": "Host Port",
+          "prop": "host_port_label"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Protocol",
+          "prop": "protocol"
+        },
+        { "from": { "name": "reading" }, "name": "Service", "prop": "service" }
+      ],
+      "component": "omv-services-compose-ports-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Find the next 20 free host ports at or above this number.",
+          "label": "Starting port",
+          "name": "startPort"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["ports"],
+      "title": "Ports",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Repo", "prop": "repo" }
+      ],
+      "component": "omv-services-compose-repos-datatable-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Password",
+          "name": "passwd"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "URL",
+          "name": "url"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Username",
+          "name": "username"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["repos"],
+      "title": "Repos",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Backup", "prop": "backup" },
+        { "from": { "name": "reading" }, "name": "Size", "prop": "backupsize" },
+        {
+          "from": { "name": "reading" },
+          "name": "Is Latest",
+          "prop": "islatest"
+        },
+        { "from": { "name": "reading" }, "name": "Backup Time", "prop": "time" }
+      ],
+      "component": "omv-services-compose-restore-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["restore"],
+      "title": "Restore",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Maintenance", "prop": "" },
+        {
+          "from": { "name": "reading" },
+          "name": "Email on error",
+          "prop": "emailonerror"
+        },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        {
+          "from": { "name": "reading" },
+          "name": "Exclude filter",
+          "prop": "excludefilter"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Excludes",
+          "prop": "excludes"
+        },
+        { "from": { "name": "reading" }, "name": "Filter", "prop": "filter" },
+        {
+          "from": { "name": "reading" },
+          "name": "Send email",
+          "prop": "sendemail"
+        },
+        { "from": { "name": "reading" }, "name": "Verbose", "prop": "verbose" }
+      ],
+      "component": "omv-services-compose-schedule-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["schedule"],
+      "title": "Schedule",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-schedule-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Backup container data.",
+          "label": "Backup",
+          "name": "backup"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Build",
+          "name": "cbuild"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Comment",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Container state",
+          "name": "cstate"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of month",
+          "name": "dayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of week",
+          "name": "dayofweek"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Only send an email if the job exits with an error.",
+          "label": "Send email on error only",
+          "name": "emailonerror"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N day of month",
+          "name": "everyndayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N hour",
+          "name": "everynhour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N minute",
+          "name": "everynminute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Exclude specific compose files from this job by matching the compose name.\n\nSupports wildcards (*). e.g. nextcloud or *cloud* or private*\n\nSeparate multiple patterns with commas.\n\nExclusions are applied after the filter, so you can use * in Filter and exclude specific files here.",
+          "label": "Exclude filter",
+          "name": "excludefilter"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Exclude file or directory paths from within the backed-up volumes (passed as rsync/borg --exclude patterns).\n\nThis does NOT exclude compose files from the job - use Exclude filter above for that.\n\ne.g. *.log, tmp/*, cache/\n\nSeparate multiple patterns with commas.",
+          "label": "Volume path excludes",
+          "name": "excludes"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Optionally pick specific compose files to exclude. Your selection is merged with the Exclude filter patterns above (combined and de-duplicated).",
+          "label": "Exclude filter (pick files)",
+          "name": "excludeselect"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Time of execution",
+          "name": "execution"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Run docker compose build",
+          "label": "Build",
+          "name": "filebuild"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Do not use cache when building the image",
+          "label": "No cache",
+          "name": "filenocache"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Prune the Docker build cache after building. Runs docker builder prune -f. Applies system-wide, not filtered by compose file.",
+          "label": "Prune builder cache",
+          "name": "fileprunebuilder"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Always attempt to pull a newer version of the image",
+          "label": "Pull",
+          "name": "filepull"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Start all compose files",
+          "label": "Start",
+          "name": "filestart"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Stop all compose files",
+          "label": "Stop",
+          "name": "filestop"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Choose which compose files to include in this job by matching the compose name.\n\nSupports wildcards (*). e.g. web* or *cloud* or *app\n\nLeave blank or use just * to include all compose files.\n\nSeparate multiple patterns with commas.",
+          "label": "Filter",
+          "name": "filter"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Optionally pick specific compose files from the list. Your selection is merged with the Filter patterns above (combined and de-duplicated).",
+          "label": "Filter (pick files)",
+          "name": "filterselect"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Hour",
+          "name": "hour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Maintenance",
+          "name": "maintenance"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Minute",
+          "name": "minute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Month",
+          "name": "month"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Path to script that will be executed after backup",
+          "label": "Post-backup script",
+          "name": "postbackup"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Path to script that will be executed before backup",
+          "label": "Pre-backup script",
+          "name": "prebackup"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Prune all dangling images.\n\nDoes not use filter. Will run docker image prune -f",
+          "label": "Prune",
+          "name": "prune"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "An email message with the command output (if any produced) is send to the user who performs the job.",
+          "label": "Send command output via email",
+          "name": "sendemail"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Do not stop the containers before backup and start them afterwards. The backup runs while the containers are live (faster, no downtime), but data may be inconsistent for running services such as databases.",
+          "label": "Skip container stop/start",
+          "name": "skipstartstop"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Update all images in compose file. Will recreate containers after update if running.\n\nUpdate will always run after backup if backup is enabled.",
+          "label": "Update",
+          "name": "update"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "If checked, backup rsync command will include the verbose flag.",
+          "label": "Verbose",
+          "name": "verbose"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["schedule-create", "schedule-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Created", "prop": "created" },
+        {
+          "from": { "name": "reading" },
+          "name": "Env Path",
+          "prop": "envpath"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Terminal Link",
+          "prop": "execurl"
+        },
+        { "from": { "name": "reading" }, "name": "Path", "prop": "filepath" },
+        { "from": { "name": "reading" }, "name": "Image", "prop": "image" },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        {
+          "from": { "name": "reading" },
+          "name": "Override Path",
+          "prop": "overridepath"
+        },
+        { "from": { "name": "reading" }, "name": "Ports", "prop": "ports" },
+        { "from": { "name": "reading" }, "name": "Project", "prop": "project" },
+        { "from": { "name": "reading" }, "name": "Service", "prop": "service" },
+        { "from": { "name": "reading" }, "name": "State", "prop": "state" },
+        { "from": { "name": "reading" }, "name": "Status", "prop": "status" }
+      ],
+      "component": "omv-services-compose-services-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["services"],
+      "title": "Services",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-settings-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Backend",
+          "name": "backupbackend"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Units in GB. Backup will skip volumes larger than this size.\n\nSet to 0 for unlimited.",
+          "label": "Max Size",
+          "name": "backupmaxsize"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Location of backups",
+          "label": "Shared folder",
+          "name": "backupsharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Encryption mode for Borg repository. Changing this requires re-initializing the repo.",
+          "label": "Borg encryption",
+          "name": "borgencryption"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Number of Borg backups to keep.",
+          "label": "Borg keep",
+          "name": "borgkeep"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Passphrase for Borg encryption.",
+          "label": "Borg passphrase",
+          "name": "borgpassphrase"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Containers",
+          "name": "cachetimecontainers"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Units in seconds.\n\nSet to 0 for no caching.",
+          "label": "Files",
+          "name": "cachetimefiles"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Images",
+          "name": "cachetimeimages"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Networks",
+          "name": "cachetimenetworks"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Services",
+          "name": "cachetimeservices"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Stats",
+          "name": "cachetimestats"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Volumes",
+          "name": "cachetimevolumes"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Compose version",
+          "name": "composeVersion"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Group of directories and files",
+          "name": "composegroup"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Owner of directories and files",
+          "name": "composeowner"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Create.env and compose.yml symlinks",
+          "label": "Create symlinks",
+          "name": "createsymlinks"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Optional - Location of persistent container data\n\nOnly used to substitute CHANGE_TO_COMPOSE_DATA_PATH in compose and env files with this shared folder path.",
+          "label": "Shared folder",
+          "name": "datasharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Status",
+          "name": "dockerStatus"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Leave blank to use a custom /etc/docker/daemon.json",
+          "label": "Docker storage",
+          "name": "dockerStorage"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Docker version",
+          "name": "dockerVersion"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Seconds to wait before starting Docker/Podman on boot. Use this if containers fail to start because storage is not ready in time.",
+          "label": "Start delay",
+          "name": "dockerdelay"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The absolute path of the selected shared folder will be used as the Docker storage path when saved.",
+          "label": "Shared folder",
+          "name": "dockersharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Select a shared folder to set the Docker storage path. Uncheck to enter a path manually.",
+          "label": "Use shared folder",
+          "name": "dockerusesharedfolder"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Keep containers running across Docker daemon updates",
+          "label": "Live restore",
+          "name": "liverestore"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Units in MB. Set to 0 for unlimited.",
+          "label": "Log file max size",
+          "name": "logmaxsize"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Permissions of directories and files",
+          "name": "mode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Use podman",
+          "name": "podman"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Leave blank to use a custom /etc/containers/storage.conf",
+          "label": "Podman storage",
+          "name": "podmanStorage"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The absolute path of the selected shared folder will be used as the Podman storage path when saved.",
+          "label": "Shared folder",
+          "name": "podmansharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Select a shared folder to set the Podman storage path. Uncheck to enter a path manually.",
+          "label": "Use shared folder",
+          "name": "podmanusesharedfolder"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Run docker compose config to automatically check syntax when saving file",
+          "label": "Run config",
+          "name": "runconfig"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Location of compose files",
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Show docker command for task in task dialog",
+          "label": "Show commands",
+          "name": "showcmd"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Override hostname when opening ports in Files, Services, and Containers tabs",
+          "label": "URL hostname",
+          "name": "urlHostname"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["settings"],
+      "title": "Settings",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Block In",
+          "prop": "blockin"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Block Out",
+          "prop": "blockout"
+        },
+        { "from": { "name": "reading" }, "name": "CPU %", "prop": "cpu" },
+        { "from": { "name": "reading" }, "name": "ID", "prop": "id" },
+        { "from": { "name": "reading" }, "name": "Mem %", "prop": "mem" },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem Limit",
+          "prop": "memlim"
+        },
+        {
+          "from": { "name": "reading" },
+          "name": "Mem Usage",
+          "prop": "memuse"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Net In", "prop": "netin" },
+        { "from": { "name": "reading" }, "name": "Net Out", "prop": "netout" },
+        { "from": { "name": "reading" }, "name": "PIDs", "prop": "pids" }
+      ],
+      "component": "omv-services-compose-stats-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["stats"],
+      "title": "Stats",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        {
+          "from": { "name": "reading" },
+          "name": "Containers",
+          "prop": "containers"
+        },
+        { "from": { "name": "reading" }, "name": "Driver", "prop": "driver" },
+        {
+          "from": { "name": "reading" },
+          "name": "Mountpoint",
+          "prop": "mountpoint"
+        },
+        { "from": { "name": "reading" }, "name": "Name", "prop": "name" },
+        { "from": { "name": "reading" }, "name": "Size", "prop": "size" }
+      ],
+      "component": "omv-services-compose-volumes-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["volumes"],
+      "title": "Volumes",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-volume-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Configure a mount type, driver options and labels. Leave disabled to create a plain named volume.",
+          "label": "Advanced (driver options & labels)",
+          "name": "advanced"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "NFS: addr:/export/path, e.g.:/export/share (host comes from options).\n\nCIFS: //server/share",
+          "label": "Device",
+          "name": "device"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The volume driver. Use 'local' for host-backed volumes (including NFS/CIFS mounts), or the name of an installed volume plugin.",
+          "label": "Driver",
+          "name": "driver"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Additional --opt entries as key=value. Comma separate multiple entries.\n\ne.g. size=20g,uid=1000",
+          "label": "Driver options",
+          "name": "driveropts"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Format is key=value. Comma separate multiple entries.\n\ne.g. com.example.usage=backup,com.example.owner=admin",
+          "label": "Labels",
+          "name": "labels"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Passed as the 'o' driver option.\n\nNFS e.g. addr=192.168.1.10,rw,nfsvers=4\n\nCIFS e.g. username=user,password=secret,vers=3.0",
+          "label": "Mount options",
+          "name": "mountoptions"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "With the 'local' driver, mount a remote share instead of using local storage.",
+          "label": "Mount type",
+          "name": "mounttype"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["volumes-create"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-compose-bindpath-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Absolute host path to create.\n\ne.g. /srv/dev-disk-by-uuid-xxxx/appdata/plex/config",
+          "label": "Absolute path",
+          "name": "abspath"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Group to own the path. Match the container's PGID where applicable.",
+          "label": "Group",
+          "name": "group"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Permissions",
+          "name": "mode"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "User to own the path. Match the container's PUID where applicable.",
+          "label": "Owner",
+          "name": "owner"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Apply the owner, group and permissions to all existing contents as well, not just the directory itself. Use with care on directories that already hold data.",
+          "label": "Apply ownership and permissions recursively",
+          "name": "recursive"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Subdirectory created under the shared folder. Leave empty to use the shared folder root.\n\ne.g. plex/config",
+          "label": "Relative path",
+          "name": "relpath"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Path source",
+          "name": "source"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["volumes-createpath"],
+      "title": "Create bind mount path",
+      "why": []
+    }
+  ],
+  "plugin": "compose",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.2.10"
+}

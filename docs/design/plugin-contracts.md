@@ -37,26 +37,26 @@ A plugin whose pages cannot be drawn (section 7.2) keeps its link to the classic
 
 The tool reads only files that the plugin's own package installs (checked with `dpkg -S`).
 
-| Atrium UI needs                                         | Taken from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The pages, their kind (form, table) and their order     | `workbench/route.d` and `component.d`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| The menu place, title and position                      | `workbench/navigation.d` (`path`, `text`, `position`). The parent path gives the menu group (`services.ftp` joins Services) and so the area colour                                                                                                                                                                                                                                                                                                                                                      |
-| The menu icon                                           | The `icon` name, mapped to the interface's own icon set by a fixed table. An unknown name gets the group's icon                                                                                                                                                                                                                                                                                                                                                                                         |
-| Form fields: type, name, label, help, starting value    | The form's `fields` (`checkbox`, `textInput`, `numberInput`, `select`, `passwordInput`, `textarea`, `tagInput`, `sharedFolderSelect`, `sslCertSelect`, ...)                                                                                                                                                                                                                                                                                                                                             |
-| Fields that show or are required only for a given value | The fields' `modifiers` and `validators` (`requiredIf`, `visible`, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Fields that refer to an OMV object                      | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList` |
-| Secret fields (`x-omv-secret`)                          | `passwordInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Table columns and how each is shown                     | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...)                                                                                                                                                                                                                                                                                                                                                                        |
-| The name of a row, for confirmations                    | The table's `rowEnumFmt` (`{{ sharedfoldername }}`)                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Row actions: add, edit, delete, run                     | The table's `actions` (`template: create`, `edit`, `delete`)                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| The calls a page makes                                  | `request` and `store.proxy`: the service and the methods                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Background tasks (`x-omv-task`)                         | Actions of type `taskDialog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| The exact request parameters                            | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend                                                                                                                                                                                                                                                                                                                                                                |
-| Who sees the pages                                      | The routes' `permissions`. Administrators only when none is given                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Each call's role                                        | The PHP method's own role check (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Which calls are destructive, and their kind             | The pages' actions, the method names and the PHP methods (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| The words                                               | The `_("...")` labels, in English, and later the plugin's own translations                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| The classic page, for "Open in the classic interface"   | The route's `url`, as a literal relative path                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Atrium UI needs                                         | Taken from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pages, their kind (form, table) and their order     | `workbench/route.d` and `component.d`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| The menu place, title and position                      | `workbench/navigation.d` (`path`, `text`, `position`). The parent path gives the menu group (`services.ftp` joins Services) and so the area colour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| The menu icon                                           | The `icon` name, mapped to the interface's own icon set by a fixed table. An unknown name gets the group's icon                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Form fields: type, name, label, help, starting value    | The form's `fields` (`checkbox`, `textInput`, `numberInput`, `select`, `passwordInput`, `textarea`, `tagInput`, `sharedFolderSelect`, `sslCertSelect`, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Fields that show or are required only for a given value | The fields' `modifiers` and `validators` (`requiredIf`, `visible`, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Fields that refer to an OMV object                      | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `UserMgmt.enumerateAllGroups`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList`. A `folderBrowser` field uses the interface's own folder list, which reads `FolderBrowser.get` (admin only, read-only) |
+| Secret fields (`x-omv-secret`)                          | `passwordInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Table columns and how each is shown                     | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| The name of a row, for confirmations                    | The table's `rowEnumFmt` (`{{ sharedfoldername }}`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Row actions: add, edit, delete, run                     | The table's `actions` (`template: create`, `edit`, `delete`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The calls a page makes                                  | `request` and `store.proxy`: the service and the methods                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Background tasks (`x-omv-task`)                         | Actions of type `taskDialog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The exact request parameters                            | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Who sees the pages                                      | The routes' `permissions`. Administrators only when none is given                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Each call's role                                        | The PHP method's own role check (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Which calls are destructive, and their kind             | The pages' actions, the method names and the PHP methods (section 3.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| The words                                               | The `_("...")` labels, in English, and later the plugin's own translations                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| The classic page, for "Open in the classic interface"   | The route's `url`, as a literal relative path                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 **What the tool reads, and what keeps a page classic (built 2026-12-21).** The tool rebuilds each
 page config from an allow-list. Each setting is converted, dropped because it only changes looks
@@ -71,12 +71,28 @@ page config from an allow-list. Each setting is converted, dropped because it on
   function of the transport module builds its address, checks the name again and takes the period
   from the fixed list hour, day, week, month and year (UI-10). Graph names read from a call's
   answer (diskstats' `store`) keep the page classic. Not `blankPage` or `selectionListPage`.
-- **Field types:** all but `datatable`, `fileInput`, `button`, `image`, `folderBrowser`,
-  `codeEditor`, `datePicker` and `iconButton`. A check that OMV's own form ignores (such as
-  `minValue`) is dropped.
-- **Column kinds:** all but `html`, `image` and `buttonToggle`. A `shapeShifter` column draws each
-  value by the kind it names (`bold`, `checkIcon`, `progressBar`, `notAvailable`, the date kinds,
-  text); its `html` kind is drawn as text.
+- **Field types:** all but `datatable`, `fileInput`, `button`, `image`, `datePicker` and
+  `iconButton`. A check that OMV's own form ignores (such as `minValue`) is dropped. A
+  `codeEditor` field is a tall monospace box across the whole row that edits the text as it is,
+  lines never wrapped, its language (JSON, Python, shell, XML, YAML or none) named beside its
+  label: never highlighted, run or rendered (UI-2). An unknown language keeps the page classic. A
+  `folderBrowser` field is a path field with a Browse button: the interface's own folder list
+  reads one folder at a time with `FolderBrowser.get`, in the mount point or shared folder that
+  another field of the same form names (`dirRefIdField`, `dirType` `mntent` or `sharedfolder`),
+  and builds the path only from the names it listed. A folder field whose place is not a field of
+  its form keeps the page classic. `modifiers: null` is no modifiers; a condition with an operator
+  OMV does not know (compose's `truty`) is read as never true, as OMV's own form reads it, with a
+  note.
+- **Column kinds:** all but `image` and `buttonToggle`. An `html` column is drawn as text: tags
+  dropped (with the content of `script` and `style`), a line for each `<br>` or block, character
+  references read, a link's words kept and its address dropped; a link whose words only say that
+  it is a link ("link", "open", "here") goes whole. Nothing parses the value as markup (no
+  DOMParser, no `innerHTML`; the Content Security Policy enforces Trusted Types). A
+  `shapeShifter` column draws each value by the kind it names (`bold`, `checkIcon`,
+  `progressBar`, `notAvailable`, the date kinds, text); its `html` kind shows its characters as
+  they are.
+  A `chip` column with a `map` shows the plugin's own words for a value it maps (compose's `UP`
+  reads "Up"), and any other value as it is.
 - **Actions:** `create`, `edit`, `delete`, `iconButton`, `menu` and `divider`, run as `url`,
   `request`, `taskDialog` or `formDialog`. An action that needs a row (an edit, a delete, a rule
   of at least one selected row or on the row's values, or a call that reads `_selected`) stands on
@@ -85,7 +101,9 @@ page config from an allow-list. Each setting is converted, dropped because it on
   fields pass the same checks as a form's, and its button runs a `request`, a `taskDialog` or a
   `url`, sending what OMV's dialog sends (a request sends the fields' values with its own
   parameters filled in, or with `intersectParams` only the parameters that are also fields; a task
-  sends only its own parameters). A call that is destructive asks first, as any action does. A
+  sends only its own parameters). A `taskDialog` whose `successUrl` goes back to its own page
+  (no item, no query) opens; the page reads its rows again when the task ends. Any other
+  `successUrl` keeps the page classic. A call that is destructive asks first, as any action does. A
   request with `successCopyToClipboard` shows the text it gives in a dialog first, with a Copy
   button: the reader sees what goes to the clipboard before it goes. A
   dialog without fields, or whose button runs nothing, keeps its page classic. OMV opens a dialog
@@ -99,8 +117,10 @@ page config from an allow-list. Each setting is converted, dropped because it on
   The app opens such a link with its router only when its route tree knows the address, and drops
   it otherwise; it never follows it as a plain address (UI-3). A Cancel or Back button without a
   confirmation that goes to an OMV page the interface does not have (`/account`) is left out, with
-  a note; any other link to such a page, `/externalRedirect` and another site or port keep the
-  page classic (UI-3, UI-7).
+  a note. A table action (not a template) whose only run is a link to `/externalRedirect` or to
+  OMV's download page (`/download?...`) is left out too, with a note: the page opens without it,
+  never with the link (UI-3, UI-4, UI-7); a menu left with no action goes too. Any other link to
+  such a page, `/externalRedirect` and another site or port keep the page classic (UI-3, UI-7).
 - **Addresses:** a route with one parameter (`/edit/:uuid`) fills it from the third segment of
   `/add-ons/<plugin>/<slug>/<item>`. A route with two parameters stays classic. A page may read up
   to four named values of its query (`_routeQueryParams.namespace`) when every link to it is a
@@ -168,8 +188,17 @@ of three results.
   save. A list that a page only reads in the background (Podman's `imageListBg`) is not
   destructive. Nor is a job whose method name says that it adds or reads: pull, add, create,
   install, download, build, scan, check, refresh, import or backup, at the start or the end of the
-  name (Podman's `imagePullBg`), unless another signal above holds too: a delete action, a
-  declared confirmation, a destructive name or an erasing command keeps it destructive.
+  name (Podman's `imagePullBg`), or that it reads: find, get, list, enumerate, show, inspect,
+  stats, logs or preview, at the start of the name only (a list at the end is a noun:
+  `doCommandList` runs a command on a list of files). A leading `do` is read past
+  (`doFindFreePorts` reads as `findFreePorts`, `doImportExistingFolder` as `importExistingFolder`).
+  This holds unless another signal above holds too: a delete action, a declared confirmation, a
+  destructive name or an erasing command keeps it destructive. A generic command
+  (`doDockerVolumeCmd`) has no verb in its name and stays destructive.
+- A quoted lone `'prune'` or `'rmi'` in a method's PHP counts as a container tool's remove only
+  when the same method names the tool (docker, podman, nerdctl, kubectl, crictl, ctr or buildah).
+  A job's settings that list `prune` as one of its options (compose's `getJob`, `setJob`) erase
+  nothing themselves.
 
 **2. Which kind?**
 
@@ -193,10 +222,11 @@ plugin). The PHP adds the ones with neither (`restoreSnapshot`, which overwrites
 plugin's run is caught by the task rule: its `rsync --delete` is in a script that its PHP only
 starts, where no reading of the PHP can see it.
 
-**Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-21).** Of the 26 plugins in OMV's
-repository and the ZFS plugin, 18 are published, with 150 of their 175 pages (146 before slice 7,
-103 before slice 6; sections 3.3 and 3.4). Their pages make 39 destructive calls: 7 `access` (FTP's share and ban rule deletes,
-ClamAV's on-access path and scan deletes, the three ZFS job deletes) and 32 `data`. The golden
+**Measured at the pinned `OMV_REF` and `OMV_ZFS_REF` (2026-12-23).** Of the 26 plugins in OMV's
+repository and the ZFS plugin, 18 are published, with 151 of their 175 pages (150 before slice 8,
+146 before slice 7, 103 before slice 6; sections 3.3 to 3.5). Their pages make 40 destructive
+calls: 7 `access` (FTP's share and ban rule deletes, ClamAV's on-access path and scan deletes,
+the three ZFS job deletes) and 33 `data`. The golden
 test (section 6) holds the full list. The ZFS pools, datasets and snapshots pages stay classic for
 other parts (a link outside the plugin, two values in the address, `errorData` in a condition), and
 the Kubernetes plugin's settings dialogs are in a `datatable` field, which stays classic.
@@ -270,7 +300,7 @@ before).
 | 2fa-totp `account-tfatotp`                   | Classic: a link outside the plugin | Opens: its Cancel to `/account` is left out                             |
 | wbprefs `workbench-wallpaper`                | Classic: a link outside the plugin | Opens: Cancel goes to Web interface; Save is not destructive            |
 | diskstats `diagnostics-performance-…-diskio` | Classic: `rrdPage`                 | Classic: its graph names come from `CollectdDisk.enumerate` (UI-10)     |
-| bcache `cache`                               | Classic: a link outside the plugin | Classic: `/externalRedirect` to the kernel's documentation (UI-3, UI-7) |
+| bcache `cache`                               | Classic: a link outside the plugin | Classic; opens since slice 8 without its documentation link (3.5)       |
 | filebrowser, owntone, photoprism, wetty home | Classic: a link outside the plugin | Classic: `/externalRedirect` to the service's own web page (UI-3, UI-7) |
 | zfs `pools`                                  | Classic: a link outside the plugin | Classic: `/externalRedirect` to the plugin's wiki (UI-3, UI-7)          |
 
@@ -297,6 +327,47 @@ What stays classic for a rule, and what the owner would have to decide:
   no rule forbids it, but it is a new way for data into a request, so it waits for the owner.
 - **Kubernetes settings and apply.** A `datatable` field with code-editor dialogs, a button whose
   address is a `download.php`-style call (UI-10), and an editable manifest sent to the cluster.
+
+### 3.5 Slice 8: the compose plugin (omv-extras)
+
+The compose plugin (openmediavault-compose 8.2.10, read from its public source at commit
+`2c45df80e102fd532e8e24a321274c7c7b58415b`) is the most used plugin outside OMV's repository.
+Before slice 8, 8 of its 29 pages opened. Measured on 2026-12-23: 28 of 29 open.
+
+| Reason a page stayed classic (before)           | Pages | Now                                                                     |
+| ----------------------------------------------- | ----: | ----------------------------------------------------------------------- |
+| An `html` column                                |     6 | Opens: drawn as text (section 3); links in it are shown as their words  |
+| A `codeEditor` field                            |     7 | Opens: a tall code box that edits the text as it is, its language named |
+| A `folderBrowser` field (in the import dialogs) |     2 | Opens: the interface's own folder list, `FolderBrowser.get` (contract)  |
+| Calls `UserMgmt.enumerateAllGroups`             |     2 | Opens: a core picker of every group (contract); compose needs `users`   |
+| `modifiers: null`                               |     2 | Opens: no modifiers                                                     |
+| A link to `schedule-edit`, which did not open   |     1 | Opens (its edit page opens)                                             |
+| An `image` column whose picture address is data |     1 | Classic: `files-example`; the address comes from the answer (UI-3)      |
+
+Notes on the pages that open:
+
+- Download log (containers, services, stats) and Download logs (files) go through OMV's download
+  page and are left out; the logs are read through the plugin's own log task. The wiki and
+  documentation links on Files (`/externalRedirect`) are left out.
+- The settings page's `truty` condition (a typo in the plugin) is never true, as on OMV's page.
+- The import dialogs' folder list browses the system drive: the dialogs hold the root file
+  system's mount point as a hidden field, as OMV's do.
+
+The example page stays classic: `getExampleList` answers `/assets/composeImages/<name>`, a
+picture that the plugin downloads from the network at run time into OMV's web root. It is not a
+fixed packaged file, and an address from a backend answer is never followed (UI-3).
+
+Compose's pages make 27 destructive calls: 1 `access` (`deleteJob`) and 26 `data`, among them
+`doCommand`, `doCommandList` (up, stop, down on a list of files), `doDownAll`, `doPrune`,
+`doDockerVolumeCmd` and the deletes of files, configs, Dockerfiles and backups. With slice 8's
+reading, `doFindFreePorts`, `doImportExistingFolder`, `doImportExistingOne`,
+`doImportPortainerStacks`, `doPreviewImportFolder` (read past `do`: find, import, preview) and
+`getJob`, `setJob` (the lone `'prune'`) are not destructive. Before slice 8, when most pages were
+classic, the pages that opened made 6: `deleteBackup`, `doDockerVolumeCmd`, `doFindFreePorts`,
+`doRestore`, `repoLogout` and `restoreGlobalEnv`, all `data`; only `doFindFreePorts` changed kind.
+At OMV's pinned refs no call changed kind. One page more opens there: bcache `cache`, whose
+documentation link (a table action to `/externalRedirect`) is now left out, which adds
+`bcache.deleteCache` (`data`).
 
 ## 4. What a packaged fragment adds
 

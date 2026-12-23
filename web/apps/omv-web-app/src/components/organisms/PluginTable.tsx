@@ -36,23 +36,49 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import {
+  ArchiveRestore,
+  Cable,
   ChartLine,
+  CircleArrowDown,
+  CircleArrowUp,
+  CircleCheck,
   ClipboardPaste,
+  CloudDownload,
   Copy,
+  Diff,
   Download,
   Ellipsis,
   Eye,
+  FileClock,
+  FileInput,
+  FileSearch,
   FileText,
+  FolderPlus,
+  GitBranch,
+  Hammer,
+  ImageMinus,
   Info,
+  ListChecks,
+  LogIn,
+  LogOut,
   Pencil,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
+  Scissors,
   ScrollText,
   Search,
+  Settings,
   Square,
+  SquareArrowDown,
   SquarePen,
+  Tag,
   Trash2,
+  Unplug,
+  Upload,
+  Wrench,
+  ZoomIn,
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -65,6 +91,7 @@ import {
   isDialog,
   placeActions,
 } from "../../plugins/dialogModel.ts";
+import { htmlLines } from "../../plugins/htmlText.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
@@ -114,6 +141,42 @@ const ACTION_ICONS: Readonly<Record<string, LucideIcon>> = {
   "chart-line": ChartLine,
   "file-document-edit": FileText,
   form: SquarePen,
+  // Container plugins (compose): up, down, pull, logs, build and the like.
+  "arrow-up-circle-outline": CircleArrowUp,
+  "arrow-down-circle-outline": CircleArrowDown,
+  "arrow-down-bold-box": SquareArrowDown,
+  "download-network": CloudDownload,
+  "download-network-outline": CloudDownload,
+  "check-network-outline": CircleCheck,
+  "list-status": ListChecks,
+  "file-document-outline": FileText,
+  "file-document-refresh-outline": FileClock,
+  "file-search-outline": FileSearch,
+  "note-search-outline": FileSearch,
+  "file-import": FileInput,
+  "file-import-outline": FileInput,
+  "file-sync-outline": RefreshCw,
+  "file-restore-outline": ArchiveRestore,
+  "folder-plus-outline": FolderPlus,
+  magnify: Search,
+  "magnify-plus-outline": ZoomIn,
+  "hammer-wrench": Hammer,
+  "wrench-outline": Wrench,
+  "wrench-cog-outline": Wrench,
+  "image-minus": ImageMinus,
+  "image-minus-outline": ImageMinus,
+  "tag-plus-outline": Tag,
+  "tag-arrow-up-outline": Upload,
+  "lan-connect": Cable,
+  "lan-disconnect": Unplug,
+  login: LogIn,
+  logout: LogOut,
+  "vector-difference": Diff,
+  git: GitBranch,
+  "content-cut": Scissors,
+  "scissors-cutting": Scissors,
+  "cog-outline": Settings,
+  "play-box-outline": Play,
 };
 
 /** An action's mark: its plugin icon when there is one here, else a form for a dialog, else a run. */
@@ -554,6 +617,9 @@ function cellText(column: PluginIndexColumn, row: Row): string {
       column.cellConfig?.template ?? column.cellConfig?.text,
       row,
     ).trim();
+  }
+  if (column.cell === "html") {
+    return htmlLines(cellValue(column, row)).join(" ");
   }
   if (column.cell === "shapeShifter") {
     const shape = shapeOf(cellValue(column, row));

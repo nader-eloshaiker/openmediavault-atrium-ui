@@ -9791,7 +9791,26 @@
           "wordChars": "word (letters, digits and _ only)"
         }
       },
-      "suggestions": "Show the suggestions"
+      "suggestions": "Show the suggestions",
+      "language": {
+        "json": "JSON",
+        "python": "Python",
+        "shell": "Shell",
+        "xml": "XML",
+        "yaml": "YAML"
+      },
+      "folder": {
+        "browse": "Browse…",
+        "close": "Close the folder list",
+        "listLabel": "Folders in {{path}}",
+        "top": "Top",
+        "up": "Up one folder",
+        "use": "Use this folder",
+        "loading": "Reading the folders…",
+        "failed": "Cannot read the folders here.",
+        "empty": "No folders in this folder.",
+        "noPlace": "Type the path: this page does not say where to browse."
+      }
     },
     "table": {
       "add": "Add",
