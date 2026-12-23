@@ -13,6 +13,7 @@ import {
   readPath,
   textOf,
   textOfValue,
+  valueOf,
   type TemplateScope,
 } from "./template.ts";
 
@@ -132,6 +133,140 @@ export function rowNameOf(config: PluginIndexTableConfig, row: Row): string {
     ? ""
     : textOfValue(readPath(row, column.prop)).trim();
 }
+
+/** The fields that name a thing in OMV's and the plugins' answers, the surest first. */
+const NAME_FIELDS = [
+  "name",
+  "label",
+  "title",
+  "device",
+  "devicefile",
+  "description",
+  "id",
+] as const;
+
+/** A UUID is an identifier, not a name a reader knows a row by. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** A value that can stand as a row's title: short text on one line, not a UUID. */
+function titleText(value: unknown, longest: number): string {
+  if (typeof value !== "string" && typeof value !== "number") {
+    return "";
+  }
+  const text = String(value).trim();
+  return text === "" ||
+    text.length > longest ||
+    text.includes("\n") ||
+    UUID.test(text)
+    ? ""
+    : text;
+}
+
+/**
+ * The title a row goes by, from its data (plugin contracts, section 3, "Row titles"): the plugin's
+ * own name for a row (`rowEnumFmt`); else the first of the table's text columns that has a value in
+ * this row, in the plugin's order of columns (QNAP's overview: a fan group by its "What", a sensor
+ * under it by its "Sensor"); else the first field of the row that names things (`name`, `label`,
+ * `title`, `device`, `devicefile`, `description`, `id`); else the row's first short text. Empty
+ * when the row has none: the table then numbers the row.
+ */
+export function rowTitleOf(config: PluginIndexTableConfig, row: Row): string {
+  const own = rowNameOf(config, row);
+  if (own !== "") {
+    return own;
+  }
+  for (const column of shownColumns(config)) {
+    if (column.cell === "text") {
+      const text = titleText(readPath(row, column.prop), 200);
+      if (text !== "") {
+        return text;
+      }
+    }
+  }
+  for (const field of NAME_FIELDS) {
+    const text = titleText(row[field], 80);
+    if (text !== "") {
+      return text;
+    }
+  }
+  for (const value of Object.values(row)) {
+    const text = typeof value === "string" ? titleText(value, 40) : "";
+    if (text !== "") {
+      return text;
+    }
+  }
+  return "";
+}
+
+/**
+ * The plugin's own word for one of a table's rows, from the page's title when it is a plural noun
+ * of one to three words ("Ban Rules" gives "Ban Rule", "Disks" gives "Disk"); null otherwise
+ * ("Overview", "Status").
+ */
+export function rowNounOf(pageName: string): string | null {
+  const words = pageName.trim().split(/\s+/u);
+  const last = words.at(-1) ?? "";
+  if (
+    words.length > 3 ||
+    !/^[\p{L} -]+$/u.test(pageName.trim()) ||
+    last.length < 4
+  ) {
+    return null;
+  }
+  let one: string | null = null;
+  if (/ies$/iu.test(last)) {
+    one = `${last.slice(0, -3)}y`;
+  } else if (/(?:ss|us|is)$/iu.test(last)) {
+    one = null;
+  } else if (/(?:x|ch|sh|ss)es$/iu.test(last)) {
+    one = last.slice(0, -2);
+  } else if (/s$/iu.test(last)) {
+    one = last.slice(0, -1);
+  }
+  return one === null ? null : [...words.slice(0, -1), one].join(" ");
+}
+
+/** What a gauge shows (a `progressBar` cell, as OMV's progress bar reads it). */
+export interface Gauge {
+  /** The level, 0 to 100; null when the row's value is not a number. */
+  value: number | null;
+  /** The plugin's own words for it (`cellTemplateConfig.text`), else the level as a percentage. */
+  text: string;
+  /** Past the plugin's warning threshold: a threshold above 0 that the level reaches. */
+  warning: boolean;
+}
+
+const numberOf = (value: unknown): number | null => {
+  const raw = textOfValue(value).trim();
+  const n = raw === "" ? Number.NaN : Number(raw);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** A level as text, with one decimal place as OMV shows it, and none for a whole number. */
+const percentText = (n: number): string =>
+  `${Number.isInteger(n) ? String(n) : n.toFixed(1)} %`;
+
+/** The gauge a cell draws: the column's value against 0 to 100, its words, and its threshold. */
+export function gaugeOf(
+  column: PluginIndexColumn,
+  value: unknown,
+  row: Row,
+): Gauge {
+  const n = numberOf(value);
+  const level = n === null ? null : Math.max(0, Math.min(100, n));
+  const own = textOf(column.cellConfig?.text, row).trim();
+  const threshold = numberOf(valueOf(column.cellConfig?.warningThreshold, row));
+  return {
+    value: level,
+    text: own !== "" ? own : n === null ? "" : percentText(n),
+    warning:
+      n !== null && threshold !== null && threshold > 0 && n >= threshold,
+  };
+}
+
+/** Whether the column is drawn as a gauge in its own place in the row. */
+export const isGaugeColumn = (column: PluginIndexColumn) =>
+  column.cell === "progressBar";
 
 /** The value a cell shows. */
 export const cellValue = (column: PluginIndexColumn, row: Row): unknown =>

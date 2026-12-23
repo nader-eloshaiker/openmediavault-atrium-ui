@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A plugin's table page as rows (plugin contracts, section 3; the app's list pattern): each row
-// leads with the page's icon and the row's name, the other columns as facts under it, its state in
-// words at the end, and the row's own actions as buttons that name the row. The whole row opens the
+// leads with the page's icon and the row's title (read from its data, section 3.6), the other
+// columns as facts under it, its state in words, its levels as gauges in a place of their own so
+// they line up down the list, and the row's own actions as buttons that name the row, each with a
+// mark that says its action (actionIcons.ts). The whole row opens the
 // row's edit page, or its edit dialog; an Add button opens the add page. An action that needs a row
 // stands on each row, so a row is its selection; one that needs none stands above the rows, beside
 // Add (dialogModel.ts). A plugin's form dialog opens with its row (PluginFormDialog). A delete or a
@@ -35,55 +37,13 @@ import {
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import {
-  ArchiveRestore,
-  Cable,
-  ChartLine,
-  CircleArrowDown,
-  CircleArrowUp,
-  CircleCheck,
-  ClipboardPaste,
-  CloudDownload,
-  Copy,
-  Diff,
-  Download,
-  Ellipsis,
-  Eye,
-  FileClock,
-  FileInput,
-  FileSearch,
-  FileText,
-  FolderPlus,
-  GitBranch,
-  Hammer,
-  ImageMinus,
-  Info,
-  ListChecks,
-  LogIn,
-  LogOut,
-  Pencil,
-  Play,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Scissors,
-  ScrollText,
-  Search,
-  Settings,
-  Square,
-  SquareArrowDown,
-  SquarePen,
-  Tag,
-  Trash2,
-  Unplug,
-  Upload,
-  Wrench,
-  ZoomIn,
-  type LucideIcon,
-} from "lucide-react";
+import { Ellipsis, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
+import { ACTION_GLYPHS } from "../../plugins/actionGlyphs.tsx";
+import type { ActionMark } from "../../plugins/actionIcons.ts";
+import { tableMarks } from "../../plugins/actionMarks.ts";
 import { confirmationOf } from "../../plugins/confirmModel.ts";
 import { holds } from "../../plugins/constraint.ts";
 import {
@@ -99,9 +59,12 @@ import {
   cellItems,
   cellValue,
   firstSort,
+  gaugeOf,
+  isGaugeColumn,
   isStateColumn,
   rowIdOf,
-  rowNameOf,
+  rowNounOf,
+  rowTitleOf,
   shapeOf,
   shownColumns,
   sortRows,
@@ -111,83 +74,13 @@ import {
 import { textOf, textOfValue, valueOf } from "../../plugins/template.ts";
 import { rowsOf } from "../../plugins/values.ts";
 import { PluginCell } from "../molecules/PluginCell.tsx";
+import { PluginGauge } from "../molecules/PluginGauge.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import {
   PluginConfirmDialog,
   type PendingConfirm,
 } from "./PluginConfirmDialog.tsx";
 import { PluginFormDialog, type OpenDialog } from "./PluginFormDialog.tsx";
-
-/** A few plugin icon names for an action's button; any other takes a plain mark. */
-const ACTION_ICONS: Readonly<Record<string, LucideIcon>> = {
-  start: Play,
-  play: Play,
-  run: Play,
-  stop: Square,
-  edit: Pencil,
-  pencil: Pencil,
-  delete: Trash2,
-  "delete-outline": Trash2,
-  download: Download,
-  show: Eye,
-  details: Info,
-  "information-outline": Info,
-  "text-box-edit": ScrollText,
-  "content-copy": Copy,
-  search: Search,
-  restart: RotateCcw,
-  restore: RotateCcw,
-  "content-paste": ClipboardPaste,
-  "chart-line": ChartLine,
-  "file-document-edit": FileText,
-  form: SquarePen,
-  // Container plugins (compose): up, down, pull, logs, build and the like.
-  "arrow-up-circle-outline": CircleArrowUp,
-  "arrow-down-circle-outline": CircleArrowDown,
-  "arrow-down-bold-box": SquareArrowDown,
-  "download-network": CloudDownload,
-  "download-network-outline": CloudDownload,
-  "check-network-outline": CircleCheck,
-  "list-status": ListChecks,
-  "file-document-outline": FileText,
-  "file-document-refresh-outline": FileClock,
-  "file-search-outline": FileSearch,
-  "note-search-outline": FileSearch,
-  "file-import": FileInput,
-  "file-import-outline": FileInput,
-  "file-sync-outline": RefreshCw,
-  "file-restore-outline": ArchiveRestore,
-  "folder-plus-outline": FolderPlus,
-  magnify: Search,
-  "magnify-plus-outline": ZoomIn,
-  "hammer-wrench": Hammer,
-  "wrench-outline": Wrench,
-  "wrench-cog-outline": Wrench,
-  "image-minus": ImageMinus,
-  "image-minus-outline": ImageMinus,
-  "tag-plus-outline": Tag,
-  "tag-arrow-up-outline": Upload,
-  "lan-connect": Cable,
-  "lan-disconnect": Unplug,
-  login: LogIn,
-  logout: LogOut,
-  "vector-difference": Diff,
-  git: GitBranch,
-  "content-cut": Scissors,
-  "scissors-cutting": Scissors,
-  "cog-outline": Settings,
-  "play-box-outline": Play,
-};
-
-/** An action's mark: its plugin icon when there is one here, else a form for a dialog, else a run. */
-const iconKey = (action: PluginIndexAction): string => {
-  const own = action.icon?.replace(/^mdi:/, "") ?? "";
-  return Object.hasOwn(ACTION_ICONS, own)
-    ? own
-    : isDialog(action.execute)
-      ? "form"
-      : "run";
-};
 
 const autoReloadMs = (value: PluginIndexTableConfig["autoReload"]) =>
   typeof value === "number" && value >= 1000 ? value : undefined;
@@ -237,6 +130,10 @@ export function PluginTable({
   const placed = placeActions(standing);
   const rowActions = placed.row.filter((a) => a.kind !== "edit");
   const pageActions = placed.page;
+  // One mark per verb over the whole table: Locate and Stop locate never look the same.
+  const marks = tableMarks(standing);
+  const markOf = (action: PluginIndexAction): ActionMark =>
+    marks.get(action) ?? "play";
   const createTarget =
     create?.execute?.type === "link"
       ? actions.target(create.execute.to, {})
@@ -261,6 +158,20 @@ export function PluginTable({
       : sortRows(rowsOf(loaded) ?? [], firstSort(config));
 
   const scopeOf = (row: Row | null) => dialogScope(place.scope, row);
+
+  // A row's title from its data; a row that names nothing is numbered, with the plugin's own word
+  // for its rows when the page's title gives one ("Disk 3"), else "Entry 3".
+  const noun = rowNounOf(place.pageName);
+  const nameOf = (row: Row): string => {
+    const own = rowTitleOf(config, row);
+    if (own !== "") {
+      return own;
+    }
+    const number = (rows?.indexOf(row) ?? -1) + 1;
+    return noun === null
+      ? t("pluginPages.table.unnamed", { number })
+      : t("pluginPages.table.numbered", { noun, number });
+  };
 
   const enabledFor = (action: PluginIndexAction, row: Row | null) => {
     const rule = action.enabled;
@@ -289,7 +200,7 @@ export function PluginTable({
     if (action.execute === undefined || isDialog(action.execute)) {
       return;
     }
-    const name = row === null ? place.pluginName : rowNameOf(config, row);
+    const name = row === null ? place.pluginName : nameOf(row);
     await actions.run(action.execute, scopeOf(row));
     if (action.execute.type === "request") {
       toast.show({
@@ -315,7 +226,7 @@ export function PluginTable({
         action,
         dialog: execute_,
         row,
-        rowName: row === null ? "" : rowNameOf(config, row),
+        rowName: row === null ? "" : nameOf(row),
       });
       return;
     }
@@ -324,7 +235,7 @@ export function PluginTable({
       return;
     }
     const callKey = execute_.request.call;
-    const name = row === null ? "" : rowNameOf(config, row);
+    const name = row === null ? "" : nameOf(row);
     const confirmation = confirmationOf(
       plugin.calls[callKey],
       action.confirm,
@@ -401,6 +312,7 @@ export function PluginTable({
                 <PageAction
                   key={key}
                   action={action}
+                  mark={markOf(action)}
                   words={actionWords(action, null)}
                   enabled={enabledFor(action, null)}
                   onPress={(chosen) => press(chosen, null)}
@@ -416,10 +328,7 @@ export function PluginTable({
     );
   } else {
     const columns = shownColumns(config);
-    const nameColumn =
-      config.rowName === undefined
-        ? columns.find((c) => c.cell === "text")
-        : undefined;
+    const gauges = columns.filter(isGaugeColumn);
     body = (
       <div className="flex max-w-4xl flex-col gap-group">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -433,6 +342,7 @@ export function PluginTable({
                 <PageAction
                   key={key}
                   action={action}
+                  mark={markOf(action)}
                   words={actionWords(action, null)}
                   enabled={enabledFor(action, null)}
                   onPress={(chosen) => press(chosen, null)}
@@ -450,9 +360,7 @@ export function PluginTable({
         <List aria-label={place.pageName}>
           {rows.map((row, index) => {
             const id = rowIdOf(config, row, index);
-            const name =
-              rowNameOf(config, row) ||
-              t("pluginPages.table.unnamed", { number: index + 1 });
+            const name = nameOf(row);
             const editLink =
               edit?.execute?.type === "link" ? edit.execute.to : undefined;
             const target =
@@ -461,7 +369,7 @@ export function PluginTable({
                 : actions.target(editLink, scopeOf(row));
             // The other columns as facts, leaving out what the name already says and what is empty.
             const facts = columns.filter((c) => {
-              if (c === nameColumn || isStateColumn(c)) {
+              if (isStateColumn(c) || isGaugeColumn(c)) {
                 return false;
               }
               const shown = cellText(c, row);
@@ -537,33 +445,49 @@ export function PluginTable({
                     </dl>
                   )}
                 </span>
-                {states.length === 0 && rowActions.length === 0 ? null : (
+                {states.length === 0 ? null : (
                   <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
                     {states.map((column) => (
                       <span key={column.prop} className="text-sm">
                         <PluginCell column={column} row={row} />
                       </span>
                     ))}
-                    {rowActions.length === 0 ? null : (
-                      <RowControl className="flex items-center gap-1">
-                        {keyed(
-                          rowActions,
-                          (action) =>
-                            `${action.kind}:${actionWords(action, row)}`,
-                        ).map(({ item: action, key }) => (
-                          <RowAction
-                            key={key}
-                            action={action}
-                            name={name}
-                            words={actionWords(action, row)}
-                            enabled={enabledFor(action, row)}
-                            onPress={(chosen) => press(chosen, row)}
-                            wordsOf={(a) => actionWords(a, row)}
-                          />
-                        ))}
-                      </RowControl>
-                    )}
                   </span>
+                )}
+                {gauges.length === 0 ? null : (
+                  // The levels in a place of their own, one size in every row, so they line up down
+                  // the list; on a phone a line of their own under the title, from its edge.
+                  <span
+                    data-slot="plugin-gauges"
+                    className="flex min-w-0 basis-full flex-col gap-3 ps-11 sm:w-80 sm:shrink-0 sm:basis-auto sm:ps-0"
+                  >
+                    {gauges.map((column) => (
+                      <PluginGauge
+                        key={column.prop}
+                        gauge={gaugeOf(column, cellValue(column, row), row)}
+                        name={textOf(column.name, row)}
+                      />
+                    ))}
+                  </span>
+                )}
+                {rowActions.length === 0 ? null : (
+                  <RowControl className="flex shrink-0 items-center gap-1">
+                    {keyed(
+                      rowActions,
+                      (action) => `${action.kind}:${actionWords(action, row)}`,
+                    ).map(({ item: action, key }) => (
+                      <RowAction
+                        key={key}
+                        action={action}
+                        mark={markOf(action)}
+                        name={name}
+                        words={actionWords(action, row)}
+                        enabled={enabledFor(action, row)}
+                        onPress={(chosen) => press(chosen, row)}
+                        wordsOf={(a) => actionWords(a, row)}
+                      />
+                    ))}
+                  </RowControl>
                 )}
               </ListRow>
             );
@@ -667,6 +591,7 @@ function AddButton({ onPress }: { onPress: () => void }) {
 /** One of a row's own actions: an icon button that names the row, or a menu of them. */
 function RowAction({
   action,
+  mark,
   name,
   words,
   enabled,
@@ -674,6 +599,7 @@ function RowAction({
   wordsOf,
 }: {
   action: PluginIndexAction;
+  mark: ActionMark;
   name: string;
   words: string;
   enabled: boolean;
@@ -681,6 +607,7 @@ function RowAction({
   wordsOf: (action: PluginIndexAction) => string;
 }) {
   const { t } = useTranslation();
+  const Drawn = ACTION_GLYPHS[mark];
   if (action.kind === "menu") {
     const items = (action.actions ?? []).filter((a) => a.kind !== "divider");
     if (items.length === 0) {
@@ -711,13 +638,12 @@ function RowAction({
     return (
       <IconButton
         label={t("pluginPages.table.delete", { name })}
-        icon={<Trash2 />}
+        icon={<Drawn />}
         onClick={() => onPress(action)}
         disabled={!enabled}
       />
     );
   }
-  const Drawn = ACTION_ICONS[iconKey(action)] ?? Play;
   return (
     <IconButton
       label={t("pluginPages.table.action", { action: words, name })}
@@ -731,12 +657,14 @@ function RowAction({
 /** An action that needs no row, above the rows: a button with its words, or a menu of them. */
 function PageAction({
   action,
+  mark,
   words,
   enabled,
   onPress,
   wordsOf,
 }: {
   action: PluginIndexAction;
+  mark: ActionMark;
   words: string;
   enabled: boolean;
   onPress: (action: PluginIndexAction) => void;
@@ -765,7 +693,7 @@ function PageAction({
       </Menu>
     );
   }
-  const Drawn = ACTION_ICONS[iconKey(action)] ?? Play;
+  const Drawn = ACTION_GLYPHS[mark];
   return (
     <Button
       variant="neutral"

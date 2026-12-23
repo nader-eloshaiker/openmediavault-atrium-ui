@@ -47,8 +47,9 @@ The tool reads only files that the plugin's own package installs (checked with `
 | Fields that refer to an OMV object                      | `sharedFolderSelect`, `sslCertSelect`, `sshCertSelect`, and a `select` whose list comes from a core list call. The renderer uses its own picker. The core list calls a plugin page may make are fixed in the tool (`PICKERS` in `derive.py`): `ShareMgmt.enumerateSharedFolders`, `CertificateMgmt.getList`, `CertificateMgmt.getSshList`, `UserMgmt.enumerateUsers`, `UserMgmt.enumerateAllUsers`, `UserMgmt.enumerateAllGroups`, `Network.enumerateDevices`, `Network.enumerateConfiguredDevices` and `Network.enumerateDevicesList`. A `folderBrowser` field uses the interface's own folder list, which reads `FolderBrowser.get` (admin only, read-only) |
 | Secret fields (`x-omv-secret`)                          | `passwordInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Table columns and how each is shown                     | The table's `columns` (`prop`, `name`, `cellTemplateName`: `checkIcon` as a switch, `binaryUnit` as a size, `chip` as tags, ...)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| The name of a row, for confirmations                    | The table's `rowEnumFmt` (`{{ sharedfoldername }}`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| The name of a row, for its title and confirmations      | The table's `rowEnumFmt` (`{{ sharedfoldername }}`). Without one, the renderer reads a title from the row itself (section 3.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Row actions: add, edit, delete, run                     | The table's `actions` (`template: create`, `edit`, `delete`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The mark on an action's button                          | The action's `icon` (OMV's own names such as `start`, and `mdi:` names), mapped by a fixed table; else the verb of its words or its method. Two different verbs never share a mark on one page (section 3.6)                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | The calls a page makes                                  | `request` and `store.proxy`: the service and the methods                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Background tasks (`x-omv-task`)                         | Actions of type `taskDialog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | The exact request parameters                            | The plugin's datamodels (`datamodels/rpc.<service>.json`). The request schema is built from them, so it is never looser than the backend                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -409,6 +410,58 @@ classic, the pages that opened made 6: `deleteBackup`, `doDockerVolumeCmd`, `doF
 At OMV's pinned refs no call changed kind. One page more opens there: bcache `cache`, whose
 documentation link (a table action to `/externalRedirect`) is now left out, which adds
 `bcache.deleteCache` (`data`).
+
+### 3.6 Slice 11: row titles, gauges and action marks
+
+The owner's server showed three things the mock hid, on the QNAP plugin's pages
+(openmediavault-qnap 8.0.26) and on compose's: rows titled "Entry 1", "Entry 2"; levels (fan power,
+temperatures) drawn at a different place in each row, their column's name said twice; and "Locate"
+and "Stop locate" drawn as the same triangle. All three are the renderer's, so every plugin page
+gets the fix, and the index format does not change.
+
+**Row titles.** A row's title is, in this order:
+
+1. the plugin's own name for a row (`rowEnumFmt`);
+2. the first of the table's text columns that has a value in this row, in the plugin's order of
+   columns;
+3. the first field of the row that names things: `name`, `label`, `title`, `device`, `devicefile`,
+   `description`, `id`;
+4. the row's first short text (at most 40 characters, one line, not a UUID);
+5. "Noun N", with the plugin's own word for its rows when the page's title is a plural noun of
+   one to three words ("Disks" gives "Disk 3"); else "Entry N".
+
+The plugin's column order comes before the list of name fields: QNAP's overview puts "What" (a
+fan group) before "Sensor", so a group row is "Case fans" and a sensor under it "Processor". With
+the name fields first, every group would be "Fan power". The title is also the name a
+confirmation and an action's button use. It is read in the renderer, not written by the tool: the
+values that name a row exist only when the page reads them, and an index already on a NAS gets the
+titles without a rebuild.
+
+**Gauges.** A `progressBar` column is a level against 0 to 100, drawn as a meter (style guide 5.6)
+in a place of its own in the row, one size in every row (20rem from 640px, the row's width under
+it), so the levels line up down the list. The column's name shows once, as the gauge's caption, and
+no longer also as a term before it. The figure is the plugin's own text (`cellTemplateConfig.text`,
+"47 °C, full speed at 70 °C"), else the level as a percentage. Past the plugin's
+`warningThreshold` (above 0, as OMV reads it) the gauge adds a Warning label and the amount takes
+the warning stroke. A level in a `shapeShifter` cell stays in the row's facts, whose term names it,
+with no caption of its own. A value that is not a number reads "No reading" in the Unknown style.
+
+**Action marks.** An action's button shows, in this order: the mark for the plugin's own icon
+name, from a fixed table (`actionIcons.ts`: OMV's icon names such as `start` and `show` read as
+the MDI names they stand for, then 112 MDI names; a name not in the table is tried again
+without `-outline`, `-variant`, `-box`, `-circle` or `-bold`); else the mark for the verb its words
+start with, then the verb of its method name ("Stop locate" before "Stop"; `runScrubJob` is a run);
+else a run, or a form for a dialog, or an eye for a link. Over one table, two actions with
+different verbs never share a mark: the later one takes its verb's mark, else a plain spare mark
+(a dot, a diamond, a hexagon), never another action's meaning. Actions of one verb ("up" and "up
+and remove orphans") may share one. Each mark has a glyph of its own, and opposite actions differ in
+shape: play and stop, a lit and an unlit bulb, a target and a crossed target, connect and unplug,
+log in and log out. QNAP's Locate and Stop locate now show its own lit and unlit bulbs; md's
+Check, Repair and Stop a check, a wrench and a square (they had no icon, so all three were a
+triangle). A test reads every table of the mock's plugin index and fails when two verbs share a
+mark.
+
+The plugin pages that open do not change: the golden summary is the same (151 of 175 pages).
 
 ## 4. What a packaged fragment adds
 

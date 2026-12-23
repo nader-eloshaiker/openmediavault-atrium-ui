@@ -741,3 +741,45 @@ describe("the compose plugin's pages (slice 8)", () => {
     expect(callNames()).not.toContain("Compose.doDockerVolumeCmd");
   });
 });
+
+// The QNAP plugin (openmediavault-qnap 8.0.26) on the mock: the owner's server showed rows titled
+// "Entry 2", levels at a different place in each row with "Level" said twice, and Locate and Stop
+// locate drawn alike (plugin contracts, section 3.6).
+describe("QNAP's pages", () => {
+  it("titles each overview row from its data and shows each level once, as a meter", async () => {
+    await open("/add-ons/qnap/overview");
+    const list = await screen.findByRole("list", { name: "Overview" }, LONG);
+    const rows = await within(list).findAllByRole("listitem", {}, LONG);
+    expect(list).not.toHaveTextContent(/Entry \d/u);
+    // A fan group by its "What", a sensor by its "Sensor" (its "What" is empty).
+    expect(rows[0]).toHaveTextContent(/^Fans/u);
+    expect(within(list).getByText("Processor")).toBeVisible();
+    for (const row of rows) {
+      expect(within(row).getByRole("meter", { name: "Level" })).toBeVisible();
+      expect(within(row).getAllByText("Level")).toHaveLength(1);
+    }
+    // The plugin's own words for the figure, and its warning past its threshold.
+    const bay3 = rows.find((r) => r.textContent?.startsWith("Bay 3"));
+    expect(bay3).toHaveTextContent(/Warning\d+ °C, full speed at \d+ °C/u);
+    expect(writes()).toEqual([]);
+  });
+
+  it("draws Locate and Stop locate with different marks, and lights a bay with no question", async () => {
+    const { user } = await open("/add-ons/qnap/disks");
+    const locate = await screen.findByRole(
+      "button",
+      { name: "Locate (the light blinks red for 10 minutes): Bay 1" },
+      LONG,
+    );
+    const stop = screen.getByRole("button", { name: "Stop Locate: Bay 1" });
+    const glyph = (button: HTMLElement) =>
+      button.querySelector("svg")?.getAttribute("class");
+    expect(glyph(locate)).toMatch(/lucide-lightbulb(?!-off)/u);
+    expect(glyph(stop)).toMatch(/lucide-lightbulb-off/u);
+    await user.click(locate);
+    await waitFor(() =>
+      expect(lastParams("Qnap.locate")).toEqual({ id: "bay1", enable: true }),
+    );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+});
