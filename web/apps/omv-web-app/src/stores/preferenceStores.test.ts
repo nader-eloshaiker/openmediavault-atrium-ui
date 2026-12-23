@@ -3,6 +3,7 @@
 // each checks what it reads back.
 import { afterEach, describe, expect, it } from "vitest";
 import { clearStorage, storageSnapshot } from "./storageSnapshot.ts";
+import { HELP_STORAGE_KEY, useHelpStore } from "./useHelpStore.ts";
 import { MOTION_STORAGE_KEY, useMotionStore } from "./useMotionStore.ts";
 import { hasSeen, SEEN_STORAGE_KEY, useSeenStore } from "./useSeenStore.ts";
 import { TIPS_STORAGE_KEY, useTipsStore } from "./useTipsStore.ts";
@@ -11,7 +12,39 @@ afterEach(() => {
   useMotionStore.setState({ motion: "full" });
   useTipsStore.setState({ show: true, offered: false });
   useSeenStore.setState({ seen: [] });
+  useHelpStore.setState({ show: false });
   clearStorage();
+});
+
+describe("useHelpStore", () => {
+  it("stores the one boolean, and nothing else", () => {
+    useHelpStore.getState().setShow(true);
+    const { local, session } = storageSnapshot();
+    expect(Object.keys(local)).toEqual([HELP_STORAGE_KEY]);
+    expect(JSON.parse(local[HELP_STORAGE_KEY] ?? "")).toEqual({
+      state: { show: true },
+      version: 1,
+    });
+    expect(session).toEqual({});
+  });
+
+  it("keeps the choice over a reload, and shows help only for a stored true", async () => {
+    const storage = useHelpStore.persist.getOptions().storage;
+    useHelpStore.setState({ show: false });
+    // The reload: what the browser kept is read back.
+    await storage?.setItem(HELP_STORAGE_KEY, {
+      state: { show: true },
+      version: 1,
+    });
+    await useHelpStore.persist.rehydrate();
+    expect(useHelpStore.getState().show).toBe(true);
+    await storage?.setItem(HELP_STORAGE_KEY, {
+      state: { show: "yes" as unknown as boolean },
+      version: 1,
+    });
+    await useHelpStore.persist.rehydrate();
+    expect(useHelpStore.getState().show).toBe(false);
+  });
 });
 
 describe("useMotionStore", () => {

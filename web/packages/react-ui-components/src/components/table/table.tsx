@@ -323,8 +323,13 @@ function TableCell({
           (labelled
             ? "@min-[40rem]:stacked:col-span-1"
             : "@min-[40rem]:stacked:col-[1/-1]"),
+        // The label sits on the value's first baseline. A value that starts with a drawing (a pool's
+        // disks, a meter, an icon before its words) has no baseline of its own, and a box's synthetic
+        // one is its bottom edge, so there the label aligns with the value's top instead.
         labelled &&
           "stacked:grid stacked:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] stacked:items-baseline stacked:gap-x-3",
+        labelled &&
+          "stacked:has-[>[data-slot=table-cell-value]_:is(svg,img):first-child]:items-start",
         narrow === "hidden" && "stacked:hidden",
         className,
       )}
@@ -335,7 +340,7 @@ function TableCell({
           data-slot="table-cell-label"
           className={cn(
             // The sans face even in a mono cell: the word is the column's, not the value's. Stacked,
-            // it sits on the value's first baseline, whatever the value's size or controls.
+            // it sits on the value's first baseline, or level with the top of a drawing.
             "hidden font-sans text-sm text-muted-foreground",
             "stacked:block",
           )}

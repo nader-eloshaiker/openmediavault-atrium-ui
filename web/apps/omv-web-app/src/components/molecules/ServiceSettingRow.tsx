@@ -13,11 +13,19 @@
 //
 // SETTING_COLUMNS is exported for a form's other parts (the schedule grids of a scheduled task) to
 // stand on the same edge.
+//
+// On a page with notes (the help margin pilot, `Page help`) the row has no (i): what it does is the
+// row's note, in the help margin or under the label behind "Show help". The row is a `Field`, so the
+// note describes the row's control through `aria-describedby`, and focus or the pointer resting on
+// the row marks its note.
 import {
   cn,
   Explain,
   ExplainText,
+  Field,
   FitHeight,
+  HelpNote,
+  useHelpHome,
 } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
@@ -68,7 +76,20 @@ export function ServiceSettingRow({
   children: ReactNode;
 }) {
   const labelId = useId();
+  const helped = useHelpHome() !== null;
   const labelClass = "font-medium text-foreground";
+  if (helped) {
+    return (
+      <NotedRow
+        label={label}
+        about={about}
+        labelFor={labelFor}
+        warning={warning}
+      >
+        {children}
+      </NotedRow>
+    );
+  }
   // The (i) stays with the label's last word: the label keeps room for it at the end of its last
   // line, and the (i) sits in that room (placed where the text ends, out of the flow, so the line
   // never breaks between the two). The flex box keeps a one-line label centred on the control's
@@ -119,5 +140,52 @@ export function ServiceSettingRow({
         </div>
       )}
     </FitHeight>
+  );
+}
+
+/** The row on a page with notes: the label alone in its column, the note under it. */
+function NotedRow({
+  label,
+  about,
+  labelFor,
+  warning,
+  children,
+}: {
+  label: string;
+  about?: ReactNode;
+  labelFor?: string;
+  warning?: ReactNode;
+  children: ReactNode;
+}) {
+  const labelClass = "font-medium text-foreground";
+  return (
+    <Field className={cn(ROW_FRAME, "gap-0")}>
+      <FitHeight contentClassName={ROW_LAYOUT}>
+        <div className={`${SETTING_LABEL} flex flex-col gap-line`}>
+          <span className="flex min-h-control items-center">
+            {labelFor === undefined ? (
+              <span className={labelClass}>{label}</span>
+            ) : (
+              <label htmlFor={labelFor} className={labelClass}>
+                {label}
+              </label>
+            )}
+          </span>
+          {about === undefined ? null : (
+            <HelpNote heading={label}>{about}</HelpNote>
+          )}
+        </div>
+        <div
+          className={`${SETTING_CONTROL} flex min-h-control flex-col items-start justify-center gap-line`}
+        >
+          {children}
+        </div>
+        {warning === undefined ? null : (
+          <div className="min-w-0 basis-full sm:col-start-2 sm:-mt-1.5">
+            <ServiceWarnLine>{warning}</ServiceWarnLine>
+          </div>
+        )}
+      </FitHeight>
+    </Field>
   );
 }

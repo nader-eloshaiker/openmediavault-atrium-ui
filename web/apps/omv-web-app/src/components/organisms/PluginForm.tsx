@@ -20,8 +20,10 @@ import {
 } from "@atrium-ui/react-api-omv/plugins";
 import {
   Button,
+  HelpGroup,
   InlineAlert,
   Skeleton,
+  useHelpHome,
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useEffectEvent, useId, useState } from "react";
@@ -133,6 +135,7 @@ function FormBody({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const help = useHelpHome();
   const wordsOf = useProblemWords();
   const toast = useToast();
   const formId = useId();
@@ -327,8 +330,9 @@ function FormBody({
   const busy = save.running;
   const groups = fieldGroups(fields, values);
   // A form of more than one section stands in two columns on a wide screen, each section whole, so
-  // a long form does not leave half the page empty. Below 1280px it is one column, as before.
-  const twoColumns = groups.length > 1;
+  // a long form does not leave half the page empty. Below 1280px it is one column, as before. On a
+  // page with notes the help margin takes that width instead, so the form keeps one column.
+  const twoColumns = groups.length > 1 && help === null;
 
   return (
     <div className="flex flex-col gap-section">
@@ -384,53 +388,55 @@ function FormBody({
                   <bdi dir="auto">{group.title}</bdi>
                 </h2>
               )}
-              <div className={SETTING_FORM}>
-                {keyed(
-                  group.fields,
-                  (field) =>
-                    field.name ??
-                    `note:${textOf(field.text ?? field.label, scope)}`,
-                ).map(({ item: field, key }) => {
-                  if (field.type === "hint" || field.type === "paragraph") {
-                    const text = textOf(field.text ?? field.label, scope);
-                    return text === "" ? null : (
-                      <p
+              <HelpGroup name={group.title === "" ? null : group.title}>
+                <div className={SETTING_FORM}>
+                  {keyed(
+                    group.fields,
+                    (field) =>
+                      field.name ??
+                      `note:${textOf(field.text ?? field.label, scope)}`,
+                  ).map(({ item: field, key }) => {
+                    if (field.type === "hint" || field.type === "paragraph") {
+                      const text = textOf(field.text ?? field.label, scope);
+                      return text === "" ? null : (
+                        <p
+                          key={key}
+                          className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
+                        >
+                          {text}
+                        </p>
+                      );
+                    }
+                    if (field.name === undefined) {
+                      return null;
+                    }
+                    const state = fieldState(field, values);
+                    if (state.hidden) {
+                      return null;
+                    }
+                    const problem = problems.get(field.name);
+                    return (
+                      <PluginField
                         key={key}
-                        className="max-w-prose border-t border-border py-3.5 text-muted-foreground first:border-t-0 first:pt-0"
-                      >
-                        {text}
-                      </p>
+                        id={idOf(field.name)}
+                        plugin={plugin.id}
+                        field={field as PluginIndexField & { name: string }}
+                        value={values[field.name]}
+                        values={values}
+                        onChange={(value) => edit(field.name as string, value)}
+                        error={
+                          checked && problem !== undefined
+                            ? problemWords(field, problem)
+                            : undefined
+                        }
+                        disabled={state.disabled}
+                        busy={busy}
+                        editing={!creating}
+                      />
                     );
-                  }
-                  if (field.name === undefined) {
-                    return null;
-                  }
-                  const state = fieldState(field, values);
-                  if (state.hidden) {
-                    return null;
-                  }
-                  const problem = problems.get(field.name);
-                  return (
-                    <PluginField
-                      key={key}
-                      id={idOf(field.name)}
-                      plugin={plugin.id}
-                      field={field as PluginIndexField & { name: string }}
-                      value={values[field.name]}
-                      values={values}
-                      onChange={(value) => edit(field.name as string, value)}
-                      error={
-                        checked && problem !== undefined
-                          ? problemWords(field, problem)
-                          : undefined
-                      }
-                      disabled={state.disabled}
-                      busy={busy}
-                      editing={!creating}
-                    />
-                  );
-                })}
-              </div>
+                  })}
+                </div>
+              </HelpGroup>
             </section>
           ))}
         </div>

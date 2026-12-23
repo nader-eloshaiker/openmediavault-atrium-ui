@@ -5009,7 +5009,7 @@
     "afterRebuild": "Not scrubbed since a disk was rebuilt on {{date}}",
     "notKnown": "Not known",
     "title": "Scrub this pool",
-    "cost": "A scrub reads every disk for hours. You can use the pool meanwhile but it is a little slower.",
+    "cost": "A scrub reads every disk for hours. You can use the pool meanwhile, but it is a little slower.",
     "repaired": "The last scrub repaired {{amount}}.",
     "unrepaired_one": "The last scrub found {{count}} error it cannot repair.",
     "unrepaired_other": "The last scrub found {{count}} errors it cannot repair.",
@@ -5018,7 +5018,7 @@
     "resume": "Continue scrubbing…",
     "refused": {
       "critical": "Replace the missing disk first. A scrub strains the disks that are left.",
-      "rebuilding": "A check cannot start during a rebuild."
+      "rebuilding": "A scrub cannot start during a rebuild."
     },
     "startTitle": "Scrub pool {{pool}} now?",
     "startBody": "It takes hours. You can use the pool meanwhile.",
@@ -8636,6 +8636,15 @@
     "more": "More information",
     "page": "About this page"
   },
+  "help": {
+    "heading": "Help",
+    "landmark": "Help for {{page}}",
+    "show": "Show help",
+    "command": {
+      "show": "Show help on this page",
+      "hide": "Hide help on this page"
+    }
+  },
   "picture": {
     "nas": "The NAS",
     "off": "Off",
@@ -8667,7 +8676,7 @@
   "system": {
     "time": {
       "title": "Date and time",
-      "about": "The clock and time zone of the NAS. Logs, schedules and file times use them. With time servers, the NAS keeps its clock correct by itself.",
+      "about": "Logs, schedules and file times use the clock and time zone of the NAS. With time servers, the NAS keeps its clock correct by itself.",
       "loading": "Reading the date and time settings…",
       "loadFailed": "Cannot read the date and time settings.",
       "answer": {
@@ -8676,18 +8685,19 @@
         "manual": "Not set from time servers"
       },
       "zone": "Time zone",
-      "zoneAbout": "The times of the NAS, in logs and in schedules, follow this zone. Type the name of a place to find it.",
+      "zoneAbout": "Logs and schedules use this zone. Type a place to find it.",
       "region": {
         "other": "Other",
         "etc": "UTC and fixed offsets"
       },
       "ntp": "Use time servers",
-      "ntpAbout": "The NAS sets its clock from these servers over NTP and keeps it correct. Without them, the clock is set by hand in the classic interface.",
+      "ntpAbout": "The NAS sets its clock from these servers over NTP and keeps it right. Without them, set the clock by hand in the classic interface.",
       "manualWarn": "The clock is not set from time servers, so it can drift.",
       "servers": "Time servers",
       "serversHint": "Names or addresses, separated by commas.",
       "clients": "Gives the time to",
-      "clientsAbout": "Computers that may ask this NAS for the time over NTP: addresses, networks such as 192.0.2.0/24, or names, separated by commas. Empty: none.",
+      "clientsAbout": "Computers that may ask this NAS for the time over NTP. Empty serves no one.",
+      "clientsRule": "Addresses, networks such as 192.0.2.0/24, or names, separated by commas.",
       "clientsNone": "None",
       "problem": {
         "serversNeeded": "Write at least one time server, or turn time servers off.",

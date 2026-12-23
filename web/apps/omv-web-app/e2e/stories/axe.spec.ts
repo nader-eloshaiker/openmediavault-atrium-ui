@@ -48,6 +48,7 @@ const FOLDERS = [
   "copy-picture",
   "open-disk-picture",
   "fit-height",
+  "help-margin",
 ] as const;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

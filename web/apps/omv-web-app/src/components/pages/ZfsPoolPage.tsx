@@ -308,55 +308,63 @@ function ZfsPool({ address }: { address: string | null }) {
   const space = poolSpace(v.rows, view.row);
 
   return (
-    <Page className="max-w-4xl">
-      <PageHeader
-        before={
-          <>
-            <ZfsCrumbs pool={pool} />
-            {changedAlert ? (
-              <InlineAlert tone="neutral" title={t("zfsPool.changed")} />
-            ) : null}
-          </>
-        }
-        title={
-          <PageTitle documentTitle={t("zfsPool.documentTitle", { pool })}>
-            {/* Seen as "tank", named "ZFS pool tank" (redesign-zfs 3.1). */}
-            <span aria-hidden="true" dir="auto">
-              {pool}
-            </span>
-            <span className="sr-only">
-              {t("zfs.pages.pool.name", { pool })}
-            </span>
-          </PageTitle>
-        }
-        subtitle={t("zfs.pages.pool.subtitle", {
-          layout: words.poolLayout(
-            view.reportRead === "read" ? view.report : null,
-          ),
-          space:
-            space === null ? t("zfs.spaceUnknown") : formatBytes(space.total),
-        })}
-        aside={
-          // While its report is read, a plate of the picture's size, so the header keeps its shape.
-          view.reportRead === "loading" ? (
-            <Skeleton className="h-44 w-72 max-w-full rounded-card" />
-          ) : picture === null ? undefined : (
-            <ZfsPoolAside picture={picture} />
-          )
-        }
-      >
-        <ZfsPoolAnswer
-          view={view}
-          at={v.list.dataUpdatedAt}
-          pollFailed={pollFailed}
-          polling={v.busy}
-          onRetry={() => void refresh()}
-          onRefresh={() => void refresh()}
-          refreshing={refreshing}
-        />
-        <ZfsPoolOnThisPage />
-      </PageHeader>
-
+    // A pilot page of the help margin (owner, 2026-12-23): it has no notes left, so no margin and no
+    // "Show help". What a scrub costs stands beside "Scrub now", and what the technical details hold
+    // is the disclosure's visible line.
+    <Page
+      className="max-w-4xl"
+      help="auto"
+      helpLabel={t("help.landmark", { page: pool })}
+      header={
+        <PageHeader
+          before={
+            <>
+              <ZfsCrumbs pool={pool} />
+              {changedAlert ? (
+                <InlineAlert tone="neutral" title={t("zfsPool.changed")} />
+              ) : null}
+            </>
+          }
+          title={
+            <PageTitle documentTitle={t("zfsPool.documentTitle", { pool })}>
+              {/* Seen as "tank", named "ZFS pool tank" (redesign-zfs 3.1). */}
+              <span aria-hidden="true" dir="auto">
+                {pool}
+              </span>
+              <span className="sr-only">
+                {t("zfs.pages.pool.name", { pool })}
+              </span>
+            </PageTitle>
+          }
+          subtitle={t("zfs.pages.pool.subtitle", {
+            layout: words.poolLayout(
+              view.reportRead === "read" ? view.report : null,
+            ),
+            space:
+              space === null ? t("zfs.spaceUnknown") : formatBytes(space.total),
+          })}
+          aside={
+            // While its report is read, a plate of the picture's size, so the header keeps its shape.
+            view.reportRead === "loading" ? (
+              <Skeleton className="h-44 w-72 max-w-full rounded-card" />
+            ) : picture === null ? undefined : (
+              <ZfsPoolAside picture={picture} />
+            )
+          }
+        >
+          <ZfsPoolAnswer
+            view={view}
+            at={v.list.dataUpdatedAt}
+            pollFailed={pollFailed}
+            polling={v.busy}
+            onRetry={() => void refresh()}
+            onRefresh={() => void refresh()}
+            refreshing={refreshing}
+          />
+          <ZfsPoolOnThisPage />
+        </PageHeader>
+      }
+    >
       {cut ? (
         <InlineAlert
           tone="neutral"
@@ -415,6 +423,7 @@ function ZfsPool({ address }: { address: string | null }) {
           facts={<ZfsPoolFacts root={view.root} />}
           label={t("zfsPool.details.label", { pool })}
           intro={t("zfs.pages.pool.details.lead")}
+          introVisible
           text={view.text}
           failed={view.reportRead === "failed"}
           error={v.report?.error}

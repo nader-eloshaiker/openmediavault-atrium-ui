@@ -5,6 +5,9 @@ import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { Explain } from "../explain/explain";
+import { HelpContext, HelpOwnerContext } from "../help-margin/help-context";
+import { HelpNote } from "../help-margin/help-margin";
+import { useHelpOwner, withOwner } from "../help-margin/use-help-owner";
 import { useUiWords } from "../ui-provider/ui-words";
 import {
   controlClass,
@@ -18,12 +21,19 @@ import {
  * shows it, and the hint stays in the page for assistive technology, linked to the control as before.
  * A field with no `FieldLabel` (a fieldset's legend names it) keeps its hint in view, and so does a
  * hint marked `visible`: one that changes with the value, or that the reader must not miss.
+ *
+ * On a page that uses notes (the help margin pilot, `Page help`) there is no (i): the hint is the
+ * field's note, in the margin or under its label, and the label's words are its heading there. A
+ * hint of `kind="rule"` (what the control accepts) is always in view under the control.
  */
 interface HintSlot {
   hint: React.ReactNode;
   setHint: (hint: React.ReactNode) => void;
   labelled: boolean;
   setLabelled: (labelled: boolean) => void;
+  /** The label's plain words: the note's heading in the margin. */
+  labelWords: string | undefined;
+  setLabelWords: (words: string | undefined) => void;
 }
 
 const HintSlotContext = React.createContext<HintSlot | null>(null);
@@ -36,21 +46,46 @@ const HintSlotContext = React.createContext<HintSlot | null>(null);
 function Field({
   className,
   children,
+  onFocus,
+  onPointerEnter,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<typeof BaseField.Root>) {
   const [hint, setHint] = React.useState<React.ReactNode>(null);
   const [labelled, setLabelled] = React.useState(false);
+  const [labelWords, setLabelWords] = React.useState<string | undefined>();
   const slot = React.useMemo(
-    () => ({ hint, setHint, labelled, setLabelled }),
-    [hint, labelled],
+    () => ({
+      hint,
+      setHint,
+      labelled,
+      setLabelled,
+      labelWords,
+      setLabelWords,
+    }),
+    [hint, labelled, labelWords],
   );
+  // With notes, the field owns its note: focus in it, or the pointer resting on it, marks the note.
+  const helped = React.use(HelpContext) !== null;
+  const owner = useHelpOwner(true);
   return (
     <BaseField.Root
       data-slot="field"
-      className={cn("flex flex-col gap-1", className)}
+      className={cn(
+        "flex flex-col gap-1",
+        // A note stands between the label and the control, where it is read before typing.
+        helped &&
+          "[&>[data-slot=field-label]]:order-[-2] [&>[data-slot=help-note]]:order-[-1]",
+        className,
+      )}
+      onFocus={withOwner(owner.handlers.onFocus, onFocus)}
+      onPointerEnter={withOwner(owner.handlers.onPointerEnter, onPointerEnter)}
+      onPointerLeave={withOwner(owner.handlers.onPointerLeave, onPointerLeave)}
       {...props}
     >
-      <HintSlotContext value={slot}>{children}</HintSlotContext>
+      <HelpOwnerContext value={owner.context}>
+        <HintSlotContext value={slot}>{children}</HintSlotContext>
+      </HelpOwnerContext>
     </BaseField.Root>
   );
 }
@@ -82,6 +117,7 @@ function FieldLabel({
 }) {
   const words = useUiWords();
   const slot = React.use(HintSlotContext);
+  const helped = React.use(HelpContext) !== null;
   const setLabelled = slot?.setLabelled;
   React.useLayoutEffect(() => {
     if (!setLabelled) {
@@ -92,7 +128,13 @@ function FieldLabel({
       setLabelled(false);
     };
   }, [setLabelled]);
-  const hint = slot?.hint;
+  const name = explainName ?? plainWords(children);
+  const setLabelWords = slot?.setLabelWords;
+  React.useLayoutEffect(() => {
+    setLabelWords?.(name);
+  }, [setLabelWords, name]);
+  // With notes, the hint is the field's note: no (i).
+  const hint = helped ? null : slot?.hint;
   const label = (
     <BaseField.Label
       data-slot="field-label"
@@ -108,7 +150,6 @@ function FieldLabel({
   if (!hint) {
     return label;
   }
-  const name = explainName ?? plainWords(children);
   return (
     <div
       data-slot="field-label-row"
@@ -163,35 +204,59 @@ function FieldControl({
   );
 }
 
+type FieldHintProps = React.ComponentProps<typeof BaseField.Description> & {
+  /**
+   * Keep it in view below the control instead of behind the (i), or out of the notes: a "must see"
+   * hint (a warning, a consequence, a value that changes as the reader types).
+   */
+  visible?: boolean;
+  /**
+   * "note" (the default): what the setting does, behind the (i), or the field's note on a page with
+   * notes. "rule": what the control accepts (a format, a range, a separator), always in view under the
+   * control, at most one sentence.
+   */
+  kind?: "note" | "rule";
+};
+
 /**
  * What the setting does, in plain words. Tucked behind the label's (i) and kept for assistive
- * technology; `visible` keeps it in view below the control (a hint that changes with the value).
+ * technology; `visible` keeps it in view below the control (a hint that changes with the value). On a
+ * page with notes it is the field's note instead (`HelpNote`), with the label's words as its heading.
  */
 function FieldHint({
   className,
   visible = false,
+  kind = "note",
   children,
   ...props
-}: React.ComponentProps<typeof BaseField.Description> & {
-  /** Keep it in view below the control instead of behind the (i). */
-  visible?: boolean;
-}) {
+}: FieldHintProps) {
   const slot = React.use(HintSlotContext);
+  const helped = React.use(HelpContext) !== null;
   const setHint = slot?.setHint;
   const content = children as React.ReactNode;
+  const inView = visible || kind === "rule";
+  const note = helped && slot !== null && slot.labelled && !inView;
   React.useLayoutEffect(() => {
-    if (!setHint || visible) {
+    if (!setHint || inView || helped) {
       return;
     }
     setHint(content ?? null);
     return () => {
       setHint(null);
     };
-  }, [setHint, content, visible]);
-  const tucked = slot !== null && slot.labelled && !visible;
+  }, [setHint, content, inView, helped]);
+  if (note) {
+    return (
+      <HelpNote heading={slot.labelWords} className={className} {...props}>
+        {content}
+      </HelpNote>
+    );
+  }
+  const tucked = !helped && slot !== null && slot.labelled && !inView;
   return (
     <BaseField.Description
       data-slot="field-hint"
+      data-kind={kind}
       data-tucked={tucked || undefined}
       className={cn(
         tucked ? "sr-only" : "text-sm text-muted-foreground",
@@ -202,6 +267,11 @@ function FieldHint({
       {children}
     </BaseField.Description>
   );
+}
+
+/** What the control accepts, always in view under it: `FieldHint kind="rule"`. */
+function FieldRule(props: Omit<FieldHintProps, "kind" | "visible">) {
+  return <FieldHint kind="rule" {...props} />;
 }
 
 /**
@@ -270,7 +340,8 @@ export {
   FieldHint,
   FieldLabel,
   FieldRequired,
+  FieldRule,
   FormColumn,
   Input,
 };
-export type { FieldWidth, FieldWidthProps };
+export type { FieldHintProps, FieldWidth, FieldWidthProps };

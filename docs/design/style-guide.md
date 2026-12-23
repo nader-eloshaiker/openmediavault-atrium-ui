@@ -724,6 +724,19 @@ and the skip link stand.
   themselves. Keep in view what the reader must not miss: a warning, a consequence, a status, a
   count, a value that changes as they type (`FieldHint visible`, `leadVisible`). Say what the
   setting does in plain words; never require Linux knowledge to understand a field.
+- **Pilot: help is visible text with one home** (owner, 2026-12-23: "too many (i)"). This applies
+  only to the pilot pages: System > Date and time, a ZFS pool's page, and the Compose plugin's
+  settings. Every other page keeps the (i) above until the owner decides on the sweep. Sort every
+  explanation into four kinds. A **rule** (what the control accepts) stays under the control,
+  always in view (`FieldRule`, `FieldHint kind="rule"`). A **must-see** item (a warning, a
+  consequence, a status, a count, a value that changes) stays where it applies. A **note** (what a
+  setting does, what is specific to openmediavault) goes to its help home. Text that repeats its
+  label is cut. When the page has room beside its content (a region of 900px or more), the notes
+  stand in the help margin in page order, and the setting in focus or under the resting pointer
+  marks its note; hover only marks, it never shows or hides words. When there is no room, each
+  note goes under its owner, shown with **Show help**, a choice kept in the browser as a
+  preference (UI-13). No (i) is used. Each control's `aria-describedby` reads its rule, note and
+  error. A page opts in with `Page help="auto"`; see [help-margin.md](help-margin.md).
 - **Draw it where a picture says it.** A page's purpose is a picture beside its title (who
   connects, what passes, the NAS: `FlowPicture`); a page and its main sections carry their area's
   icon (`AreaTile`), which stands on the page with no tile behind it: the outline in the area's

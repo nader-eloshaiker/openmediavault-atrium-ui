@@ -57,6 +57,7 @@ export function ZfsCheckSection({
   const api = useZfsApi();
   const now = useNow(60_000);
   const reasonId = useId();
+  const costId = useId();
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const pool = view.row.path;
   const decision = checkDecision(view.state, changing);
@@ -160,7 +161,6 @@ export function ZfsCheckSection({
       id={id}
       heading={t("zfsCheck.title")}
       icon={<Icon name="check-health" size={20} motion="none" />}
-      lead={t("zfsCheck.cost")}
     >
       {/* The last check's words first (redesign-zfs 3.3). */}
       <LastCheck view={view} now={now} />
@@ -175,10 +175,11 @@ export function ZfsCheckSection({
         </p>
       ) : null}
       {decision.allowed ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {decision.action === "start" ? (
             <Button
               variant="neutral"
+              aria-describedby={costId}
               onClick={(e) => start("start", e.currentTarget)}
             >
               {t("zfsCheck.start")}
@@ -187,6 +188,7 @@ export function ZfsCheckSection({
           {decision.action === "resume" ? (
             <Button
               variant="neutral"
+              aria-describedby={costId}
               onClick={(e) => start("resume", e.currentTarget)}
             >
               {t("zfsCheck.resume")}
@@ -200,6 +202,15 @@ export function ZfsCheckSection({
               {t("zfsCheck.stop")}
             </Button>
           ) : null}
+          {/* What a scrub costs, beside the button that starts one: the reader must see it then. */}
+          {decision.action === "stop" ? null : (
+            <p
+              id={costId}
+              className="max-w-prose min-w-0 flex-[1_1_16rem] text-sm text-muted-foreground"
+            >
+              {t("zfsCheck.cost")}
+            </p>
+          )}
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
