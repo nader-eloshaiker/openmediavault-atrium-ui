@@ -30,13 +30,16 @@ const rpcFailure = (status: number) => ({
         `Failed to load resource: the server responded with a status of ${String(status)}`,
       ),
 });
-// 404: the RAID plugin is not installed on the VM, so OMV does not know MdMgmt. 500: a disk with no
-// monitoring settings saved, and the VM's virtual disks, which report no health readings.
+// 404: the RAID and ZFS plugins are not installed on the VM, so OMV knows neither MdMgmt nor Zfs (the
+// menu asks for both). 500: a disk with no monitoring settings saved, and the VM's virtual disks,
+// which report no health readings.
 test.use({ extraAllowances: { list: [rpcFailure(404), rpcFailure(500)] } });
 
 /** The failures each read may legitimately answer with on the VM. */
 const EXPECTED_FAILURES: Readonly<Record<string, number>> = {
   "MdMgmt.enumerateDevices": 404,
+  "MdMgmt.getCandidates": 404,
+  "Zfs.listCompressionTypes": 404,
   "Smart.getDeviceSettings": 500,
   "Smart.getInformation": 500,
   "Smart.getAttributes": 500,

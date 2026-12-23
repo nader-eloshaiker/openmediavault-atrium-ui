@@ -9,7 +9,7 @@
 import type { Page, Request } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { expectDashboard } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -64,6 +64,9 @@ function recordUnexpectedFailures(page: Page): string[] {
       name = `${String(field(body, "service"))}.${String(field(body, "method"))}`;
     } catch {
       // Not a JSON call: unexpected.
+    }
+    if (response.status() === 404 && isPluginProbe(name)) {
+      return;
     }
     const expectedCall =
       name === "Smart.getDeviceSettings" && response.status() === 500;

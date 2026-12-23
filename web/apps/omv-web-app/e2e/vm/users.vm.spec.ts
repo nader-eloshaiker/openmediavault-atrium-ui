@@ -20,7 +20,7 @@ import type { Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { expectDashboard, revealPendingBand } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -98,7 +98,7 @@ function watch(page: Page): Watch {
       const message = String(field(field(envelope, "error"), "message"));
       const expected =
         response.status() === 401 ||
-        (response.status() === 404 && name === "MdMgmt.enumerateDevices") ||
+        (response.status() === 404 && isPluginProbe(name)) ||
         (response.status() === 500 && name === "Smart.getDeviceSettings") ||
         // The name checks of the add flows: "does not exist" is the answer they want.
         (response.status() === 500 &&
