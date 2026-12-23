@@ -59,6 +59,32 @@ export {
 export * from "./components/flow-picture/flow-picture";
 // Network (redesign-network 1.1): the NAS's ports as sockets, this page's cable to this browser.
 export * from "./components/health-list/health-list";
+export { helpCommand } from "./components/help-margin/help-command";
+export type { HelpCommandOptions } from "./components/help-margin/help-command";
+export {
+  useHelp,
+  useHelpHome,
+  useHelpPreference,
+} from "./components/help-margin/help-context";
+export type {
+  HelpContextValue,
+  HelpHome,
+  HelpPreferenceValue,
+} from "./components/help-margin/help-context";
+export {
+  HelpGroup,
+  HelpMargin,
+  HelpNote,
+  HelpOwner,
+  HelpPreferenceProvider,
+  HelpProvider,
+  ShowHelpButton,
+} from "./components/help-margin/help-margin";
+export type {
+  HelpNoteProps,
+  HelpPreferenceProviderProps,
+  HelpProviderProps,
+} from "./components/help-margin/help-margin";
 export * from "./components/help/help";
 export * from "./components/icon/icon";
 export * from "./components/impact-line/impact-line";

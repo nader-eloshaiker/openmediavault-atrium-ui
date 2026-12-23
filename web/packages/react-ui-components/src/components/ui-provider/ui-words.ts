@@ -10,12 +10,18 @@ export interface UiWords {
   explainMore: string;
   /** The (i) beside a page's title. */
   explainPage: string;
+  /** The heading of the help margin: "Help". */
+  helpHeading: string;
+  /** The toggle that shows the notes under their owners: "Show help". */
+  helpShow: string;
 }
 
 const ENGLISH: UiWords = {
   explainAbout: "More about",
   explainMore: "More information",
   explainPage: "About this page",
+  helpHeading: "Help",
+  helpShow: "Show help",
 };
 
 export const UiWordsContext = createContext<UiWords>(ENGLISH);
