@@ -1322,8 +1322,9 @@ export function scenarioAnswers(
           },
         };
   /**
-   * A ZFS answer (zfsScenarios.ts) outside the zfs* stories: OMV's 404. In the zfs* stories the
-   * remembering ZFS answers, merged into the file-system mock's, take their place below.
+   * A ZFS answer (zfsScenarios.ts) outside the zfs* stories and the default story: OMV's 404. In
+   * those stories the remembering ZFS answers, merged into the file-system mock's, take their place
+   * below.
    */
   const zfsReply = zfsReplies();
   const zfsAnswer =
@@ -1899,8 +1900,8 @@ export function scenarioAnswers(
     mdMgmtRemove: mdPending("failed"),
     mdMgmtDelete: mdPending("deleted"),
     mdMgmtSetSyncAction: guarded("null"),
-    // The ZFS plugin (phase 5 ZFS design 14): absent by default; a captured pool in the zfs*
-    // scenarios.
+    // The ZFS plugin (phase 5 ZFS design 14): absent outside the zfs* stories and the default story,
+    // which has two pools (zfsScenarios.ts).
     zfsListCompressionTypes: zfsAnswer("zfsListCompressionTypes"),
     zfsListPools: zfsAnswer("zfsListPools"),
     zfsGetObjectDetails: zfsAnswer("zfsGetObjectDetails"),

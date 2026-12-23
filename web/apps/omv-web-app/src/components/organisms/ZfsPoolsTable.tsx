@@ -2,12 +2,13 @@
 // The ZFS list's table (redesign-zfs 2; phase 5 ZFS design 1.3, 1.7): is every pool safe, which needs
 // me, and is any nearly full. One row per pool, problems first and then by name; not paged, in its own
 // named frame. Each row: the layout's glyph and the pool's name with its layout, the status word with
-// why and any work's progress, its disks drawn small in their basin with their counts in words, its
-// space split by file system (from its own folder, D6) with how full it is (D7), what it holds, and
-// its last check. A pool whose report could not be read is Unknown; the other rows stay. No row
-// selection and no row action: a pool's actions are on its page. Narrower than 40rem it stacks
-// (style guide 5.2): the name as the title, the status word beside it, why on a line of its own, each
-// other column a labelled line.
+// why, any work's progress and ZFS's own note in short (zfsNote.ts), its disks drawn small in their
+// basin with their counts in words, its space split by file system (from its own folder, D6) with how
+// full it is (D7), what it holds, and its last scrub, marked when it is overdue (zfsScrubAge.ts). A
+// pool whose report could not be read is Unknown; the other rows stay. No row selection and no row
+// action: a pool's actions are on its page. Narrower than 40rem it stacks (style guide 5.2): the name
+// as the title, the status word beside it, why on a line of its own, each other column a labelled
+// line.
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -29,6 +30,7 @@ import {
   TableStateRow,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
+import { Info } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
@@ -49,6 +51,7 @@ import {
   type LayoutKey,
   type PoolState,
 } from "../../zfs/zfsModel.ts";
+import { noteTone, noteToShow, type ShownNote } from "../../zfs/zfsNote.ts";
 import type { PoolPictureData } from "../../zfs/zfsPages.ts";
 import {
   diskCounts,
@@ -323,7 +326,12 @@ function PoolRow({
                 {last.date}
               </span>
             )}
-            {last.old ? (
+            {last.age.kind === "overdue" ? (
+              <StatusLabel status="warning" className="self-start">
+                {t("zfsCheck.overdue")}
+              </StatusLabel>
+            ) : null}
+            {last.age.kind === "never" ? (
               <span className="max-w-40 text-muted-foreground stacked:max-w-none">
                 {t("zfs.pages.checkAdvice")}
               </span>
@@ -347,21 +355,27 @@ function StatusWord({ state, label }: { state: PoolState; label: string }) {
   );
 }
 
-/** Why a pool is not fine, and while a check or a rebuild runs, its bar. Nothing for a fine pool. */
+/**
+ * Why a pool is not fine, and while a check or a rebuild runs, its bar; then ZFS's note, marked in
+ * short. Nothing for a fine pool without a note.
+ */
 function Why({ view }: { view: PoolView }) {
   const { t } = useTranslation();
   const words = useZfsWords();
   const page = useZfsPageWords();
   const { state, report } = view;
-  if (state.kind === "ok") {
+  const note = noteToShow(report, state);
+  if (state.kind === "ok" && note === null) {
     return null;
   }
   const rebuild = state.scan?.kind === "rebuild";
   return (
     <span className="flex max-w-56 flex-col gap-pair text-sm stacked:max-w-none">
-      <span className="[overflow-wrap:anywhere]">
-        {page.poolAnswer(state, report, undefined)}
-      </span>
+      {state.kind === "ok" ? null : (
+        <span className="[overflow-wrap:anywhere]">
+          {page.poolAnswer(state, report, undefined)}
+        </span>
+      )}
       {isBusy(state) ? (
         <ProgressBar
           size="compact"
@@ -376,6 +390,23 @@ function Why({ view }: { view: PoolView }) {
           className="w-full max-w-48"
         />
       ) : null}
+      {note === null ? null : <NoteMark note={note} />}
+    </span>
+  );
+}
+
+/** ZFS's note in short: a warning where something can be at risk, else calm in the muted ink. */
+function NoteMark({ note }: { note: ShownNote }) {
+  const { t } = useTranslation();
+  const label = t(`zfs.pages.pool.note.${note.kind}.mark`);
+  return noteTone(note.kind) === "warning" ? (
+    <StatusLabel status="warning" className="self-start">
+      {label}
+    </StatusLabel>
+  ) : (
+    <span className="inline-flex items-center gap-1 self-start font-medium text-muted-foreground">
+      <Info aria-hidden="true" className="size-3.5 shrink-0" />
+      {label}
     </span>
   );
 }

@@ -204,6 +204,20 @@ describe("Storage > Disks", () => {
     );
   });
 
+  it("shows the default story's ZFS pools on disks of their own, and the VM's scratch disks empty", async () => {
+    await disks();
+    await rows();
+    for (const device of ["/dev/sde", "/dev/sdf"]) {
+      expect(await rowOf(device)).toHaveTextContent("Part of ZFS pool tank");
+    }
+    expect(await rowOf("/dev/sdg")).toHaveTextContent(
+      "Part of ZFS pool backup",
+    );
+    for (const device of ["/dev/sdb", "/dev/sdc", "/dev/sdd"]) {
+      expect(await rowOf(device)).toHaveTextContent("No file system found");
+    }
+  });
+
   it("says Not known and refuses every wipe when the file systems cannot be read (fail closed)", async () => {
     await disks({ scenario: "disksUseFails" });
     expect(
@@ -370,7 +384,8 @@ describe("Storage > Disks", () => {
       await screen.findByText("Cannot look for new disks."),
     ).toBeInTheDocument();
     expect(screen.getByText("udevadm failed.")).toBeInTheDocument();
-    expect(await rows()).toHaveLength(6);
+    // The default story: the VM's six disks and the ZFS pools' sde to sdg.
+    expect(await rows()).toHaveLength(9);
     expect(callNames().filter((c) => c === "DiskMgmt.rescan")).toHaveLength(1);
   });
 

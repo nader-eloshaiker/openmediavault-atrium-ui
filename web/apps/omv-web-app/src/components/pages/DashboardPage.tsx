@@ -124,6 +124,7 @@ import {
 import { useDashboardFirstVisit } from "../../hooks/useFirstTime.ts";
 import { useNasFrontWords } from "../../hooks/useNasFront.tsx";
 import { useNasWords } from "../../hooks/useNasWords.ts";
+import { useNow } from "../../hooks/useNow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -138,7 +139,7 @@ import {
 } from "../../shell/showAround.ts";
 import { useDensityStore } from "../../stores/useDensityStore.ts";
 import { useTipsStore } from "../../stores/useTipsStore.ts";
-import { isPoolAddress } from "../../zfs/zfsModel.ts";
+import { isPoolAddress, isPoolRow } from "../../zfs/zfsModel.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import {
   DashboardAddons,
@@ -341,6 +342,7 @@ function AdminDashboard({ username }: { username: string | null }) {
   const welcomeId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const r = useDashboardReads();
+  const now = useNow(60_000);
   const readAgain = useReadAgain();
   const compact = useDensityStore((s) => s.density === "compact");
   const showTips = useTipsStore((s) => s.show);
@@ -456,6 +458,13 @@ function AdminDashboard({ username }: { username: string | null }) {
     services: r.services.data?.data,
     pending,
     pools: r.pools.data,
+    scrubs:
+      r.zfsPlugin === "installed"
+        ? r.zfsList.data?.data
+            .filter(isPoolRow)
+            .map((p) => ({ name: p.path, lastscrub: p.lastscrub }))
+        : undefined,
+    now,
     temperatures: temperatures.flatMap((g) => g.disks),
   });
   const needs = useAttentionItems(rows);

@@ -318,6 +318,56 @@ describe("storageItems", () => {
     ]);
   });
 
+  it("gives each pool whose last scrub is overdue one Warning row, after a row by state", () => {
+    const now = Date.UTC(2027, 0, 8, 12, 0, 0);
+    const rows = attentionRows({
+      info: undefined,
+      receivedAtMs: 0,
+      now,
+      pools: [{ name: "tank", state: "DEGRADED", status: "OK" }],
+      scrubs: [
+        // 48 days before now: overdue.
+        { name: "archive", lastscrub: "Sat Nov 21 12:00:00 UTC 2026" },
+        // Overdue too, but it already has its row by state.
+        { name: "tank", lastscrub: "Sat Nov 21 12:00:00 UTC 2026" },
+        // Exactly 35 days: not yet.
+        { name: "recent", lastscrub: "Fri Dec 04 12:00:00 UTC 2026" },
+        { name: "new", lastscrub: "Never" },
+        {
+          name: "busy",
+          lastscrub: "in progress since Sat Oct 03 12:00:00 UTC 2026",
+        },
+        {
+          name: "stopped",
+          lastscrub: "canceled on Sat Oct 03 12:00:00 UTC 2026",
+        },
+        { name: "odd", lastscrub: "Sat Oct 03 12:00:00 CET 2026" },
+      ],
+    });
+    expect(
+      rows.map((r) =>
+        r.kind === "zfsScrubOverdue"
+          ? [r.kind, r.pool, r.days]
+          : r.kind === "zfsPool"
+            ? [r.kind, r.pool]
+            : r.kind,
+      ),
+    ).toEqual([
+      ["zfsPool", "tank"],
+      ["zfsScrubOverdue", "archive", 48],
+    ]);
+    // Without this computer's clock nothing is compared.
+    expect(
+      attentionRows({
+        info: undefined,
+        receivedAtMs: 0,
+        scrubs: [
+          { name: "archive", lastscrub: "Sat Nov 21 12:00:00 UTC 2026" },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
   it("finds nothing missing in a set-up where every file system is there", () => {
     const configured = CONTRACT_EXAMPLES.fileSystemMgmtGetList.configured.value
       .data as unknown as ConfiguredFilesystem[];

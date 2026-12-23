@@ -152,6 +152,7 @@
       "zfsUnusable": "Its file systems cannot be used.",
       "zfsDamaged": "Open the pool to see which files are damaged.",
       "zfsLink": "Open pool {{pool}}",
+      "zfsScrubOverdue": "Scrub it monthly to find damaged data early.",
       "diskBody": "{{reason}} ({{model}})",
       "title": {
         "fsFull": "<name></name> is full",
@@ -160,6 +161,8 @@
         "zfsDegraded": "ZFS pool <pool></pool> is missing a disk",
         "zfsUnusable": "ZFS pool <pool></pool> cannot be used",
         "zfsDamaged": "ZFS pool <pool></pool> has damaged files",
+        "zfsScrubOverdue_one": "ZFS pool <pool></pool> has not been scrubbed for {{count}} day",
+        "zfsScrubOverdue_other": "ZFS pool <pool></pool> has not been scrubbed for {{count}} days",
         "diskCritical": "Disk <device></device> can fail soon",
         "diskWarning": "Disk <device></device> reported a problem",
         "disksHot_one": "Disk <device></device> is running hot",
@@ -4653,7 +4656,7 @@
     "fsCount_other": "{{count}} file systems",
     "volCount_one": "{{count}} volume",
     "volCount_other": "{{count}} volumes",
-    "checkAdvice": "Scrub pools monthly.",
+    "checkAdvice": "Scrub it monthly.",
     "alerts": {
       "on": "The NAS emails you when a disk fails if ZFS alerts are on.",
       "onLink": "Notification events",
@@ -4871,6 +4874,34 @@
           "stepClear": "Fix the cause and then clear the error counts so that new errors show.",
           "errorsAfter": "Replace <device></device> if the errors come back."
         },
+        "note": {
+          "reports": "What ZFS reports",
+          "advises": "What ZFS advises",
+          "features": {
+            "title": "New ZFS features available",
+            "body": "ZFS on this NAS supports features that this pool does not use yet. Atrium UI does not turn them on because this cannot be undone and older ZFS versions then cannot import the pool.",
+            "mark": "New ZFS features"
+          },
+          "blockSize": {
+            "title": "Non-native block size",
+            "body": "One or more disks in this pool use a block size smaller than their native one. Writes can be slower but the pool needs no action now.",
+            "mark": "Non-native block size"
+          },
+          "hostid": {
+            "title": "Last used by another system",
+            "body": "This pool was last imported on a system with another host ID. Make sure that no other system still uses the pool.",
+            "mark": "Host ID mismatch"
+          },
+          "scrub": {
+            "title": "Scrub recommended",
+            "body": "ZFS rebuilt a disk without verifying its checksums. Scrub the pool to verify all the data.",
+            "mark": "Scrub recommended"
+          },
+          "other": {
+            "title": "ZFS has a note about this pool",
+            "mark": "Note from ZFS"
+          }
+        },
         "holds": {
           "title": "What it holds",
           "none": "This pool has no file system."
@@ -4972,7 +5003,8 @@
   "zfsCheck": {
     "last": "Last scrub {{when}}",
     "ago": "about {{duration}} ago",
-    "never": "Never scrubbed",
+    "never": "Not scrubbed yet",
+    "overdue": "Scrub overdue",
     "stopped": "The last scrub was stopped on {{date}}",
     "afterRebuild": "Not scrubbed since a disk was rebuilt on {{date}}",
     "notKnown": "Not known",

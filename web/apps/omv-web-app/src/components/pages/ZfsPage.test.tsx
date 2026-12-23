@@ -8,8 +8,12 @@ import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
+import { pinZfsClock } from "../../test/zfsClock.ts";
 
 const LONG = { timeout: 15000 };
+
+// zfsDegraded keeps the captures' time (test/zfsClock.ts).
+pinZfsClock();
 
 async function open(scenario: ScenarioName, path = "/storage/zfs") {
   const app = await renderApp({ signedIn: true, scenario, path });
@@ -19,7 +23,8 @@ const calls = (call: string) => seenCalls.filter((c) => c.call === call);
 
 describe("the ZFS menu item and the not-installed state (0.11)", () => {
   it("is not in the menu when the plugin answers 404, and the page says what to install", async () => {
-    await open("admin");
+    // The default story has the plugin (journal, 2026-12-23); zfsNoPlugin is the NAS without it.
+    await open("zfsNoPlugin");
     expect(
       await screen.findByText(
         "ZFS needs the openmediavault-zfs plugin.",
@@ -87,6 +92,9 @@ describe("the pools list (1)", () => {
       (await screen.findAllByText(/A disk is missing or failed\./, {}, LONG))
         .length,
     ).toBeGreaterThan(0);
+    // Its captured scrub ended two days before the pinned clock.
+    expect(screen.getByText("Last scrub about 2 days ago")).toBeVisible();
+    expect(screen.queryByText("Scrub overdue")).toBeNull();
   });
 
   it("says a check is under way and polls while it runs (P13)", async () => {
@@ -236,5 +244,242 @@ describe("a pool's page (2)", () => {
     expect(
       await screen.findByRole("heading", { name: "A disk is offline" }, LONG),
     ).toBeVisible();
+  });
+});
+
+describe("ZFS's note on a pool that reads ONLINE (zfsNote.ts)", () => {
+  const poolRow = async () => {
+    const table = await screen.findByRole("table", { name: "ZFS pools" }, LONG);
+    return within(table).findByRole("row", { name: /tank/ }, LONG);
+  };
+
+  it("features: own words on the page, calm, without ZFS's upgrade advice", async () => {
+    await open("zfsNoteFeatures", "/storage/zfs/pools/tank");
+    const notice = (
+      await screen.findByRole(
+        "heading",
+        { name: "New ZFS features available" },
+        LONG,
+      )
+    ).closest("section");
+    expect(notice).toHaveAttribute("data-tone", "neutral");
+    expect(notice).toHaveTextContent(
+      "Atrium UI does not turn them on because this cannot be undone and older ZFS versions then cannot import the pool.",
+    );
+    // ZFS's words are in the technical details' raw report only, not in the notice.
+    expect(notice).not.toHaveTextContent("zpool upgrade");
+    expect(notice).not.toHaveTextContent("Some supported and requested");
+  });
+
+  it("features: the list marks the row calmly and keeps the pool fine", async () => {
+    await open("zfsNoteFeatures");
+    const row = await poolRow();
+    expect(
+      (await within(row).findAllByText("New ZFS features", {}, LONG))[0],
+    ).toBeVisible();
+    const summary = await screen.findByText("1 pool.", {}, LONG);
+    expect(summary.closest("[role=status]")).toHaveTextContent(
+      "1 pool. It is working and protected.",
+    );
+  });
+
+  it("block size: own words, calm", async () => {
+    await open("zfsNoteBlockSize", "/storage/zfs/pools/tank");
+    const notice = (
+      await screen.findByRole(
+        "heading",
+        { name: "Non-native block size" },
+        LONG,
+      )
+    ).closest("section");
+    expect(notice).toHaveAttribute("data-tone", "neutral");
+    expect(notice).toHaveTextContent(
+      "Writes can be slower but the pool needs no action now.",
+    );
+  });
+
+  it("hostid: a warning in own words with ZFS's words quoted, the address not a link", async () => {
+    await open("zfsNoteHostid", "/storage/zfs/pools/tank");
+    const notice = (
+      await screen.findByRole(
+        "heading",
+        { name: "Last used by another system" },
+        LONG,
+      )
+    ).closest("section");
+    expect(notice).toHaveAttribute("data-tone", "warning");
+    expect(notice).toHaveTextContent(
+      "Mismatch between pool hostid and system hostid on imported pool. This pool was previously imported",
+    );
+    expect(notice).toHaveTextContent(
+      "Export this pool on all systems on which it is imported. Then import it to correct the mismatch.",
+    );
+    // The see: address is in the technical details' raw report only, as text, never a link (UI-3).
+    expect(notice).not.toHaveTextContent("openzfs-docs");
+    expect(document.querySelector('a[href*="openzfs"]')).toBeNull();
+  });
+
+  it("hostid: the list marks the row as a warning", async () => {
+    await open("zfsNoteHostid");
+    const row = await poolRow();
+    const mark = (
+      await within(row).findAllByText("Host ID mismatch", {}, LONG)
+    )[0];
+    expect(mark?.closest(".text-warning-label")).toBeTruthy();
+  });
+
+  it("scrub: own words and the scrub's button", async () => {
+    const { user } = await open("zfsNoteScrub", "/storage/zfs/pools/tank");
+    const notice = (
+      await screen.findByRole("heading", { name: "Scrub recommended" }, LONG)
+    ).closest("section");
+    expect(notice).not.toBeNull();
+    await user.click(
+      within(notice as HTMLElement).getByRole("button", { name: "Scrub now…" }),
+    );
+    expect(
+      await screen.findByRole(
+        "alertdialog",
+        { name: "Scrub pool tank now?" },
+        LONG,
+      ),
+    ).toBeVisible();
+  });
+
+  it("other: ZFS's status and action quoted under a heading of its own", async () => {
+    await open("zfsNoteOther", "/storage/zfs/pools/tank");
+    const notice = (
+      await screen.findByRole(
+        "heading",
+        { name: "ZFS has a note about this pool" },
+        LONG,
+      )
+    ).closest("section");
+    expect(notice).toHaveAttribute("data-tone", "warning");
+    expect(
+      within(notice as HTMLElement).getByText("What ZFS reports"),
+    ).toBeVisible();
+    expect(notice).toHaveTextContent(
+      "One or more features are enabled on the pool despite not being requested by the 'compatibility' property.",
+    );
+    expect(notice).toHaveTextContent(
+      "/etc/zfs/compatibility.d or /usr/share/zfs/compatibility.d.",
+    );
+  });
+
+  it("other: the list marks the row as a warning", async () => {
+    await open("zfsNoteOther");
+    const row = await poolRow();
+    const mark = (
+      await within(row).findAllByText("Note from ZFS", {}, LONG)
+    )[0];
+    expect(mark?.closest(".text-warning-label")).toBeTruthy();
+  });
+
+  it("a note no ZFS version writes: shown as inert text, never as markup or a link", async () => {
+    await open("zfsNoteUnknown", "/storage/zfs/pools/tank");
+    await screen.findByRole(
+      "heading",
+      { name: "ZFS has a note about this pool" },
+      LONG,
+    );
+    expect(
+      screen.getByText(
+        "A condition that no ZFS version reports <img src=x onerror=alert(1)>. It is written by hand for this mock.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        'Read <a href="javascript:alert(1)">the notes</a> first.',
+      ),
+    ).toBeVisible();
+    expect(document.querySelector("img[onerror]")).toBeNull();
+    expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+    expect(document.querySelector('a[href*="example.invalid"]')).toBeNull();
+  });
+
+  it("adds no note where the state already says it: error counts, an offline disk", async () => {
+    await open("zfsErrors", "/storage/zfs/pools/tank");
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "A disk has reported errors" },
+        LONG,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "ZFS has a note about this pool" }),
+    ).toBeNull();
+  });
+
+  it("the list row of a pool with error counts is marked a warning, with no note mark", async () => {
+    await open("zfsErrors");
+    const row = await poolRow();
+    expect(await within(row).findByText("Warning", {}, LONG)).toBeVisible();
+    expect(within(row).queryByText("Note from ZFS")).toBeNull();
+  });
+
+  it("adds no note to a degraded pool", async () => {
+    await open("zfsDegraded", "/storage/zfs/pools/tank");
+    await screen.findByRole("heading", { name: "A disk is offline" }, LONG);
+    expect(
+      screen.queryByRole("heading", { name: "ZFS has a note about this pool" }),
+    ).toBeNull();
+  });
+});
+
+describe("the last scrub's age (zfsScrubAge.ts)", () => {
+  const rowOf = async (pool: RegExp) => {
+    const table = await screen.findByRole("table", { name: "ZFS pools" }, LONG);
+    return within(table).findByRole("row", { name: pool }, LONG);
+  };
+
+  it("the list marks an overdue scrub as a warning and leaves a recent one alone", async () => {
+    await open("zfsScrubOverdue");
+    const tank = await rowOf(/tank/);
+    expect(
+      await within(tank).findByText(/^Last scrub about/, {}, LONG),
+    ).toBeVisible();
+    const mark = within(tank).getByText("Scrub overdue");
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    const backup = await rowOf(/backup/);
+    expect(within(backup).getByText(/^Last scrub about/)).toBeVisible();
+    expect(within(backup).queryByText("Scrub overdue")).toBeNull();
+  });
+
+  it("the default story's list marks backup's scrub as overdue and leaves tank's alone", async () => {
+    await open("admin");
+    const backup = await rowOf(/backup/);
+    expect(
+      await within(backup).findByText("Scrub overdue", {}, LONG),
+    ).toBeVisible();
+    const tank = await rowOf(/tank/);
+    expect(within(tank).getByText(/^Last scrub about/)).toBeVisible();
+    expect(within(tank).queryByText("Scrub overdue")).toBeNull();
+  });
+
+  it("the pool's page says the scrub is overdue beside Last scrub and Scrub now…", async () => {
+    await open("zfsScrubOverdue", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    const mark = await within(section).findByText("Scrub overdue", {}, LONG);
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    expect(section).toHaveTextContent(/Last scrub about .*Scrub overdue/);
+    expect(section).toHaveTextContent("Scrub it monthly.");
+    expect(
+      within(section).getByRole("button", { name: "Scrub now…" }),
+    ).toBeEnabled();
+  });
+
+  it("a pool never scrubbed reads neutrally, never as overdue", async () => {
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    expect(
+      await within(section).findByText("Not scrubbed yet", {}, LONG),
+    ).toBeVisible();
+    expect(within(section).queryByText("Scrub overdue")).toBeNull();
   });
 });

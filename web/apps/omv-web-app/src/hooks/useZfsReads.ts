@@ -6,8 +6,8 @@
 // plugin's reads moved the member disks' /proc/diskstats, also first after the pool was imported. So:
 // - whether the plugin is installed (the menu item) is decided by Zfs.listCompressionTypes, which runs
 //   no command, once after an administrator signs in, and kept for the session (useZfsPlugin);
-// - the pools are read on the ZFS pages, the Disks pages and the flows; the dashboard reads only
-//   getPoolStatus, once per visit (P14);
+// - the pools are read on the ZFS pages, the Disks pages and the flows; the dashboard reads
+//   getPoolStatus (P14) and the list, for each pool's last scrub, once per visit and never polled;
 // - the one poll (P13): every 30 seconds while a pool shown is being checked or rebuilt, as a
 //   background read (`updatelastaccess: false`, UI-14), stopped while the tab is hidden, never
 //   retried by itself.
@@ -93,7 +93,10 @@ export const useZfsPoolHealth = (enabled: boolean) =>
     enabled,
   });
 
-/** Pools, file systems and volumes in one flat list, on opening a page, on Refresh, after an action. */
+/**
+ * Pools, file systems and volumes in one flat list, on opening a page (the dashboard too), on Refresh,
+ * after an action. A foreground read: the reader opened the page.
+ */
 export const useZfsList = (enabled = true) =>
   useQuery({
     ...getZfsListPoolsQueryOptions(ALL_ROWS),

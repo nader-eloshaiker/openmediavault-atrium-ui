@@ -2,8 +2,10 @@
 // The ZFS plugin's (openmediavault-zfs) answers in the mock (phase 5 ZFS design 14). Development and
 // test code only (UI-11).
 //
-// ZFS is absent by default: in every story but the zfs* ones, each Zfs method answers OMV's 404 for a
-// service it does not know, as on a NAS without the plugin, so the default stories are unchanged.
+// ZFS is absent from most stories: in every story but the zfs* ones and the default one (`admin`),
+// each Zfs method answers OMV's 404 for a service it does not know, as on a NAS without the plugin.
+// The default story has the plugin with two pools on three disks of their own (sde to sdg), because
+// the owner checks visual work on it (journal, 2026-12-23).
 //
 // In the zfs* stories these answers REMEMBER what the reader did, as the RAID mock's do, so the
 // journeys of the design's sections 3 to 9 can be walked on `pnpm dev:mock` and in the browser test.
@@ -26,7 +28,7 @@
 // damaged files, a missing disk, an unusable pool, a full pool, a locked file system, a volume, a clone,
 // nested file systems, several groups, twenty pools, hostile names, the plugin broken, disks named by
 // their kernel names, a pool OMV does not know yet, a shared folder on a ZFS file system, 500
-// snapshots) are WRITTEN BY HAND and say so in their labels. No value comes from a real system: serial
+// snapshots, ZFS's notes on an ONLINE pool) are WRITTEN BY HAND and say so in their labels. No value comes from a real system: serial
 // numbers, GUIDs and UUIDs are documentation values, and the host is "nas".
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
@@ -71,7 +73,14 @@ export const ZFS_SCENARIOS = [
   "zfsShared",
   "zfsCreateFails",
   "zfsManySnapshots",
+  "zfsNoteFeatures",
+  "zfsNoteBlockSize",
+  "zfsNoteHostid",
+  "zfsNoteScrub",
+  "zfsNoteOther",
+  "zfsNoteUnknown",
   "zfsSnapshotSpace",
+  "zfsScrubOverdue",
 ] as const;
 export type ZfsScenarioName = (typeof ZFS_SCENARIOS)[number];
 
@@ -124,12 +133,34 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
   zfsCreateFails:
     "ZFS: creating a pool fails and leaves a partition table (hand-written)",
   zfsManySnapshots: "ZFS: 500 snapshots of tank/media (hand-written)",
+  zfsNoteFeatures:
+    "ZFS: the mirror with ZFS's note that features are not enabled (hand-written)",
+  zfsNoteBlockSize:
+    "ZFS: the mirror with ZFS's note on a non-native block size (hand-written)",
+  zfsNoteHostid:
+    "ZFS: the mirror with ZFS's note on a hostid mismatch (hand-written)",
+  zfsNoteScrub:
+    "ZFS: sdc replaced by sequential resilver, ZFS recommends a scrub (hand-written)",
+  zfsNoteOther:
+    "ZFS: the mirror with ZFS's note on incompatible features, shown as ZFS wrote it (hand-written)",
+  zfsNoteUnknown:
+    "ZFS: the mirror with a note no ZFS version writes, with markup (hand-written)",
   zfsSnapshotSpace:
     "ZFS: tank/media's snapshots share 1.5 GiB, with the plugin's space breakdown (hand-written)",
+  zfsScrubOverdue:
+    "ZFS: tank last scrubbed 48 days ago (overdue), backup 3 days ago (hand-written)",
 };
 
 export const isZfsScenario = (name: string): name is ZfsScenarioName =>
   (ZFS_SCENARIOS as readonly string[]).includes(name);
+
+/**
+ * Whether the remembering ZFS answers apply: the zfs* stories, and the default story (`admin`),
+ * where the owner checks visual work (2026-12-23). The default story's pools are on disks of their
+ * own (sde to sdg), so the empty sdb to sdd that the disk, file-system and RAID pages use stay empty.
+ */
+export const usesZfsMock = (name: string): boolean =>
+  name === "admin" || isZfsScenario(name);
 
 /** OMV's reply to every method of a service it does not know: the plugin is not installed. */
 export const ZFS_NOT_INSTALLED: FixedAnswer = {
@@ -176,9 +207,9 @@ type Reply<Op extends keyof typeof CONTRACT_EXAMPLES> = (
 ) => ExampleName<Op> | FixedAnswer;
 
 /**
- * The Zfs answers outside the zfs* stories: OMV's 404 for every method (the probe's as its example).
- * In the zfs* stories the remembering answers (zfsAnswers, merged into the file-system mock's) take
- * their place.
+ * The Zfs answers outside the zfs* stories and the default story: OMV's 404 for every method (the
+ * probe's as its example). In those stories the remembering answers (zfsAnswers, merged into the
+ * file-system mock's) take their place.
  */
 export interface ZfsReplies {
   zfsListCompressionTypes: Reply<"zfsListCompressionTypes">;
@@ -305,8 +336,24 @@ function scratchDisk(letter: string, serial: number): DiskDevice {
   };
 }
 
-/** The disks of a story: the VM's (sde as the ZFS captures name it), and more where it needs them. */
+/**
+ * The default story's disks for its pools, after the VM's: hard disks sde, sdf and sdg, with serial
+ * numbers past sr0's (0006), so no two disks share one.
+ */
+export const DEFAULT_STORY_ZFS_DISKS: readonly DiskDevice[] = [
+  scratchDisk("e", 7),
+  scratchDisk("f", 8),
+  scratchDisk("g", 9),
+];
+
+/**
+ * The disks of a story: the VM's (sde as the ZFS captures name it), and more where it needs them.
+ * The default story adds three hard disks of its own, sde to sdg (serials past sr0's), for its pools.
+ */
 function disksFor(name: string): DiskDevice[] {
+  if (name === "admin") {
+    return [...clone(VM_DISKS), ...clone(DEFAULT_STORY_ZFS_DISKS)];
+  }
   const disks = [...clone(VM_DISKS), scratchDisk("e", 6)];
   const extra =
     name === "zfsRaidz3"
@@ -353,6 +400,8 @@ export interface ZDev {
   resilvering?: boolean;
   /** For a missing disk: the number zpool status prints in its place. */
   guid?: string;
+  /** What zpool status prints after the counts, when nothing else is: "block size: …". */
+  note?: string;
 }
 
 type Slot = { dev: ZDev } | { replacing: [ZDev, ZDev] };
@@ -386,6 +435,11 @@ export interface ZPool {
   capacityOverride?: number;
   /** Known to OMV: its own folder has a mount entry (false: only enumerateFilesystems lists it). */
   known: boolean;
+  /**
+   * ZFS's status:, action: and see: lines for a pool that reads ONLINE, as zpool status prints them;
+   * `untilScrub`: gone once a scrub has finished.
+   */
+  note?: { lines: string[]; untilScrub?: boolean };
 }
 
 export interface ZFs {
@@ -425,7 +479,7 @@ export interface ZfsMockState {
   name: string;
   /**
    * Whether file-system and volume rows carry the usedby* fields of the plugin's pending space
-   * breakdown change (zfsSnapshotSpace only); without, the plugin as released.
+   * breakdown change (zfsSnapshotSpace and the default story); without, the plugin as released.
    */
   breakdown: boolean;
   disks: DiskDevice[];
@@ -445,6 +499,15 @@ export interface ZfsMockState {
 
 /** 2026-11-21 12:00:00 UTC, the captures' time. */
 const START = Date.UTC(2026, 10, 21, 12, 0, 0);
+
+const DAY_MS = 24 * 3600 * 1000;
+
+/**
+ * A scrub or a rebuild that ended `days` before this computer's clock, for the hand-written stories. The pages
+ * compare lastscrub with this computer's clock, not the mock's (zfsScrubAge.ts), so a story stays as
+ * overdue, or as recent, as it says. The captured stories keep the captures' time.
+ */
+const endedDaysAgo = (days: number) => Date.now() - days * DAY_MS;
 
 const diskByKernel = (state: ZfsMockState, kernel: string) =>
   state.disks.find((d) => d.canonicaldevicefile === kernel);
@@ -524,19 +587,69 @@ const MEDIA_DATA = 5372420096;
 const devsOf = (state: ZfsMockState, kernels: string[]) =>
   kernels.map((k) => dev(state, k));
 
+/**
+ * ZFS's notes on a pool that reads ONLINE, as zpool status prints them (cmd/zpool/zpool_main.c, the
+ * same words in OpenZFS 2.2, 2.3 and 2.4). `unknown` is no version's: a note this interface cannot
+ * know, with markup that must stay text (UI-2) and an address that must not become a link (UI-3).
+ */
+export const ZFS_NOTE_LINES = {
+  features: [
+    "status: Some supported and requested features are not enabled on the pool.",
+    "\tThe pool can still be used, but some features are unavailable.",
+    "action: Enable all features using 'zpool upgrade'. Once this is done,",
+    "\tthe pool may no longer be accessible by software that does not support",
+    "\tthe features. See zpool-features(7) for details.",
+  ],
+  blockSize: [
+    "status: One or more devices are configured to use a non-native block size.",
+    "\tExpect reduced performance.",
+    "action: Replace affected devices with devices that support the",
+    "\tconfigured block size, or migrate data to a properly configured",
+    "\tpool.",
+  ],
+  hostid: [
+    "status: Mismatch between pool hostid and system hostid on imported pool.",
+    "\tThis pool was previously imported into a system with a different hostid,",
+    "\tand then was verbatim imported into this system.",
+    "action: Export this pool on all systems on which it is imported.",
+    "\tThen import it to correct the mismatch.",
+    "   see: https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-EY",
+  ],
+  scrub: [
+    "status: One or more devices have been sequentially resilvered, scrubbing",
+    "\tthe pool is recommended.",
+    "action: Use 'zpool scrub' to verify all data checksums.",
+  ],
+  other: [
+    "status: One or more features are enabled on the pool despite not being",
+    "\trequested by the 'compatibility' property.",
+    "action: Consider setting 'compatibility' to an appropriate value, or",
+    "\tadding needed features to the relevant file in",
+    "\t/etc/zfs/compatibility.d or /usr/share/zfs/compatibility.d.",
+  ],
+  unknown: [
+    "status: A condition that no ZFS version reports <img src=x onerror=alert(1)>.",
+    "\tIt is written by hand for this mock.",
+    'action: Read <a href="javascript:alert(1)">the notes</a> first.',
+    "   see: https://example.invalid/msg/EXAMPLE-0001",
+  ],
+} as const;
+
 /** What a story starts with. */
 export function newZfsMockState(name: string): ZfsMockState {
   const state: ZfsMockState = {
     name,
-    breakdown: name === "zfsSnapshotSpace",
+    breakdown: name === "zfsSnapshotSpace" || name === "admin",
     disks: disksFor(name),
     pools: [],
     fss: [],
     snaps: [],
     shares: [],
     marked: [],
-    // Past the captures' own time, so a snapshot taken here never has a captured one's name.
-    clock: START + 60_000,
+    // Past the captures' own time, so a snapshot taken here never has a captured one's name. The
+    // default story has no captured snapshot: its clock is this computer's, so one taken is the newest.
+    clock:
+      name === "admin" ? Math.max(START, Date.now()) + 60_000 : START + 60_000,
     tasks: 0,
     outcomes: {},
   };
@@ -593,6 +706,38 @@ export function newZfsMockState(name: string): ZfsMockState {
           refer: 3 * GIB,
         });
       });
+      break;
+    }
+    case "admin": {
+      // The default story: tank, a mirror of sde and sdf scrubbed 4 days ago, with ZFS's calm
+      // features note and tank/media's three daily snapshots sharing 1.5 GiB (as zfsSnapshotSpace);
+      // backup, the single disk sdg, last scrubbed 48 days ago (overdue). Dates count back from this
+      // computer's clock, so neither ages on the mock.
+      withMedia(
+        mirror(
+          {
+            last: { kind: "scrub", at: endedDaysAgo(4) },
+            note: { lines: [...ZFS_NOTE_LINES.features] },
+          },
+          ["/dev/sde", "/dev/sdf"],
+        ),
+        { data: 3 * GIB, snapShared: 1.5 * GIB },
+      );
+      const day = Math.floor(Date.now() / DAY_MS) * DAY_MS - 3 * DAY_MS;
+      [12, 36, 4].forEach((mib, i) => {
+        state.snaps.push({
+          fs: "tank/media",
+          name: snapName(day + i * DAY_MS + 3 * 3600_000),
+          used: mib * 1024 ** 2,
+          refer: 3 * GIB,
+        });
+      });
+      state.pools.push(
+        pool("backup", [group("disks", devsOf(state, ["/dev/sdg"]))], {
+          last: { kind: "scrub", at: endedDaysAgo(48) },
+        }),
+      );
+      state.fss.push(fs("backup"), fs("backup/archive", { data: GIB }));
       break;
     }
     case "zfsMirror":
@@ -709,7 +854,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       );
       break;
     case "zfsErrors": {
-      const p = mirror({ last: { kind: "scrub", at } });
+      const p = mirror({ last: { kind: "scrub", at: endedDaysAgo(31) } });
       const first = p.groups[0]?.slots[0];
       if (first !== undefined && "dev" in first) {
         first.dev.errors = [3, 0, 12];
@@ -721,7 +866,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       withMedia(
         mirror({
           status: "Error",
-          last: { kind: "scrub", at },
+          last: { kind: "scrub", at: endedDaysAgo(31) },
           damaged: [
             "/tank/media/2026/holiday.jpg",
             "/tank/media/documents/report.odt",
@@ -877,6 +1022,56 @@ export function newZfsMockState(name: string): ZfsMockState {
       );
       alone(pool(long, [group("disks", devsOf(state, ["/dev/sdd"]))]));
       alone(pool("my pool", [group("disks", devsOf(state, ["/dev/sde"]))]));
+      break;
+    }
+    case "zfsNoteFeatures":
+    case "zfsNoteHostid":
+    case "zfsNoteOther":
+    case "zfsNoteUnknown": {
+      const kind = (
+        {
+          zfsNoteFeatures: "features",
+          zfsNoteHostid: "hostid",
+          zfsNoteOther: "other",
+          zfsNoteUnknown: "unknown",
+        } as const
+      )[name];
+      withMedia(
+        mirror({
+          last: { kind: "scrub", at: endedDaysAgo(31) },
+          note: { lines: [...ZFS_NOTE_LINES[kind]] },
+        }),
+      );
+      break;
+    }
+    case "zfsNoteBlockSize": {
+      const p = mirror({
+        last: { kind: "scrub", at: endedDaysAgo(31) },
+        note: { lines: [...ZFS_NOTE_LINES.blockSize] },
+      });
+      const second = p.groups[0]?.slots[1];
+      if (second !== undefined && "dev" in second) {
+        second.dev.note = "block size: 512B configured, 4096B native";
+      }
+      withMedia(p);
+      break;
+    }
+    case "zfsNoteScrub":
+      withMedia(
+        mirror({
+          last: { kind: "resilver", at: endedDaysAgo(2) },
+          note: { lines: [...ZFS_NOTE_LINES.scrub], untilScrub: true },
+        }),
+      );
+      break;
+    case "zfsScrubOverdue": {
+      withMedia(mirror({ last: { kind: "scrub", at: endedDaysAgo(48) } }));
+      state.pools.push(
+        pool("backup", [group("disks", devsOf(state, ["/dev/sdd"]))], {
+          last: { kind: "scrub", at: endedDaysAgo(3) },
+        }),
+      );
+      state.fss.push(fs("backup"), fs("backup/old", { data: GIB }));
       break;
     }
     case "zfsManySnapshots":
@@ -1148,7 +1343,7 @@ function devLine(d: ZDev, indent: number): TreeLine {
       ? `was ${d.path}`
       : d.resilvering === true
         ? "(resilvering)"
-        : undefined;
+        : d.note;
   return d.state === "AVAIL" || d.state === "INUSE"
     ? { indent, name: devName(d), state: d.state }
     : { indent, name: devName(d), state: d.state, errors: d.errors, suffix };
@@ -1343,6 +1538,13 @@ function adviceLines(p: ZPool): string[] {
       "\tusing 'zpool clear' or replace the device with 'zpool replace'.",
       "   see: https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-9P",
     ];
+  }
+  const note = p.note;
+  if (
+    note !== undefined &&
+    !(note.untilScrub === true && p.last?.kind === "scrub")
+  ) {
+    return note.lines;
   }
   return [];
 }
@@ -1763,7 +1965,8 @@ function advance(state: ZfsMockState, p: ZPool): void {
       });
     }
   }
-  p.last = { kind: w.kind, at: state.clock };
+  // Ended now: not before this computer's clock, which the pages compare it with (zfsScrubAge.ts).
+  p.last = { kind: w.kind, at: Math.max(state.clock, Date.now()) };
   p.work = null;
 }
 
@@ -1786,7 +1989,7 @@ export function zfsAnswers(
   state: ZfsMockState,
   hooks: ZfsHooks,
 ): Record<string, (call: { params: unknown }) => FixedAnswer> {
-  if (!isZfsScenario(name)) {
+  if (!usesZfsMock(name)) {
     return {};
   }
   if (name === "zfsNoPlugin") {
