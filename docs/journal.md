@@ -2360,3 +2360,18 @@ inputs and buttons read as near pills and the dock as a large rounded slab.
 - **Pictures keep their proportions.** The drawing of the NAS and the ports picture used the
   control and card radii for parts of the drawing; they now name their old values, so the drawings
   do not change with the interface.
+
+## 2026-12-23 — One question when leaving (owner)
+
+On the real server, with one unsaved change on the Proxy page, the owner confirmed the app's "Leave
+without saving?" and the browser's "Leave this page?" prompt came on top: "how many times do I have
+to click a dialog, it should be 1".
+
+- **Cause.** After an update replaces the interface's files, the next page's code is no longer
+  there. The router then reloads the whole page to fetch the new files, and the page being left
+  still held the browser's prompt. A browser test reproduces it by refusing the next page's script
+  once.
+- **Decision.** One question per leave. Once the person says "Leave" in the app's dialog, the
+  browser's prompt is off for that leave; it is on again when the page stays (another address of
+  the same page) or when the person is asked again. A leave the app cannot see (a reload, closing
+  the tab) gets the browser's prompt only. `LeaveGuard` is the only place that asks on leaving.

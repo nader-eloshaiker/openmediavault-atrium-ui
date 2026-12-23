@@ -724,6 +724,106 @@ test("saves the proxy with a stored password typed again and one removed, and sh
   expect(html).not.toContain(EXAMPLE_PASSWORD);
 });
 
+// ---- One question when leaving (owner, 2026-12-23) -------------------------------------------------
+
+/** The browser's own prompts the page raised; each is dismissed, so the page stays. */
+function nativeDialogs(page: Page): string[] {
+  const seen: string[] = [];
+  page.on("dialog", (dialog) => {
+    seen.push(dialog.type());
+    void dialog.dismiss();
+  });
+  return seen;
+}
+
+/** The proxy form with one unsaved change, typed from the keyboard. */
+async function proxyWithAChange(page: Page, rpc: { calls: string[] }) {
+  await signInWith(page, rpc, "proxySet");
+  await page.goto("/ui/network/proxy");
+  const http = page.locator("[data-proxy]").filter({
+    has: page.getByRole("heading", { name: copy.proxy.http, exact: true }),
+  });
+  await expect(http.getByText(copy.proxy.passwordSet)).toBeVisible(LONG);
+  await type(http.getByRole("textbox", { name: "Port" }), "3130");
+  await expect(saveBar(page)).toBeVisible();
+}
+
+const leaveDialog = (page: Page) =>
+  page.getByRole("alertdialog", { name: copy.leave.title });
+
+test.describe("leaving a page with an unsaved change asks once", () => {
+  test("a reload gets the browser's prompt only", async ({ page, rpc }) => {
+    await proxyWithAChange(page, rpc);
+    const natives = nativeDialogs(page);
+    // Dismissed: the reload is cancelled and the page stays.
+    void page.reload({ timeout: 5_000 }).catch(() => undefined);
+    await expect.poll(() => natives).toEqual(["beforeunload"]);
+    await page.waitForTimeout(500);
+    await expect(leaveDialog(page)).toHaveCount(0);
+    await expect(saveBar(page)).toBeVisible();
+  });
+
+  test("a move inside the app gets the app's question only", async ({
+    page,
+    rpc,
+  }) => {
+    await proxyWithAChange(page, rpc);
+    const natives = nativeDialogs(page);
+    await press(page.getByRole("link", { name: "Interfaces", exact: true }));
+    await press(
+      leaveDialog(page).getByRole("button", { name: copy.leave.confirm }),
+    );
+    await expect(page).toHaveURL(/\/ui\/network\/interfaces$/, LONG);
+    await page.waitForTimeout(500);
+    expect(natives).toEqual([]);
+  });
+
+  test.describe("when the next page's code is gone after an update", () => {
+    test.use({
+      extraAllowances: {
+        list: [
+          {
+            reason:
+              "the next page's script is refused once, as after an update replaced the files",
+            matches: (message, origin) =>
+              message.location().url.startsWith(`${origin}/ui/assets/`) &&
+              message.text().startsWith("Failed to load resource: net::ERR_"),
+          },
+        ],
+      },
+    });
+
+    test("the router reloads the page and the browser does not ask again", async ({
+      page,
+      rpc,
+    }) => {
+      await proxyWithAChange(page, rpc);
+      const natives = nativeDialogs(page);
+      await press(page.getByRole("link", { name: "Interfaces", exact: true }));
+      const leave = leaveDialog(page).getByRole("button", {
+        name: copy.leave.confirm,
+      });
+      await expect(leave).toBeVisible();
+      // The first script the page asks for after this is the next page's: refuse it once.
+      let refused = 0;
+      await page.route("**/ui/assets/*.js", async (route) => {
+        if (refused === 0) {
+          refused += 1;
+          await route.abort("failed");
+          return;
+        }
+        await route.continue();
+      });
+      const reloaded = page.waitForEvent("load", LONG);
+      await press(leave);
+      await reloaded;
+      expect(refused).toBe(1);
+      await expect(page).toHaveURL(/\/ui\/network\/interfaces$/, LONG);
+      expect(natives).toEqual([]);
+    });
+  });
+});
+
 // ---- Undo a removal (10.4) ---------------------------------------------------------------------------
 
 test("undoes a removal from the band, then applies the queued jobs and the network", async ({
