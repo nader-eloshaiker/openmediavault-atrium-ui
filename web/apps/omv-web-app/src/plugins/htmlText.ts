@@ -78,7 +78,11 @@ export function htmlLines(value: unknown): string[] {
       .replace(COMMENT, "")
       .replace(BARE_LINK, "")
       .replace(LINE_TAG, "\n")
-      .replace(TAG, ""),
+      .replace(TAG, "")
+      // A `<` that could still open a tag now is malformed markup (text carries it as `&lt;`,
+      // read below), so it goes: no piece of a tag survives the steps above in any order. A lone
+      // `<` before a space or a digit is text and stays.
+      .replace(/<(?=[A-Za-z/!?])/gu, ""),
   );
   return text
     .split(/\r?\n/u)

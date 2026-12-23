@@ -32,6 +32,17 @@ describe("htmlLines", () => {
     expect(htmlLines(value)).toEqual(lines);
   });
 
+  it.each([
+    "<scr<script></script>ipt>alert(1)</scr<b></b>ipt>",
+    "<<script>script>alert(1)<</script>/script>",
+    "<a<!-- x -->href=x>y</a>",
+    "<img src=x onerror=alert(1)",
+  ])("leaves no tag opener in %s", (value) => {
+    for (const line of htmlLines(value)) {
+      expect(line).not.toMatch(/<[A-Za-z/!?]/u);
+    }
+  });
+
   it("gives markup from a reference as its characters, never as a tag", () => {
     expect(htmlLines("&lt;img src=x onerror=alert(1)&gt;")).toEqual([
       "<img src=x onerror=alert(1)>",
