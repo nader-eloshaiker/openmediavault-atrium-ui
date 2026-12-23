@@ -130,6 +130,24 @@ describe("the answer", () => {
     expect(lists[0]?.background).toBe(false);
   });
 
+  it("in the default story, gives backup's overdue scrub the one row, and tank's note none", async () => {
+    await dashboard();
+    await waitFor(
+      () =>
+        expect(needs()).toHaveTextContent(
+          "ZFS pool backup has not been scrubbed for 48 days",
+        ),
+      LONG,
+    );
+    const rows = within(needs()!).getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent(/^Warning:/);
+    expect(
+      within(rows[0]!).getByRole("link", { name: "Open pool backup" }),
+    ).toHaveAttribute("href", "/ui/storage/zfs/pools/backup");
+    expect(answer()).toHaveAccessibleName("One issue needs attention.");
+  });
+
   it("gives a pool that was never scrubbed no row", async () => {
     await dashboard({ scenario: "zfsMirror" });
     await waitFor(() => expect(callNames()).toContain("Zfs.listPools"), LONG);

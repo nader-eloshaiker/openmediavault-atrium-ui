@@ -137,6 +137,15 @@ describe("a page only the classic interface has", () => {
   it("links to the same page there at a fixed address, calls nothing, and takes focus to its title", async () => {
     const { user } = await shell();
     await findDashboard();
+    // The dashboard's last reads are each ZFS pool's disks, after the pool list (the default story
+    // has tank and backup): they are the dashboard's, so wait for them before the jump.
+    await waitFor(
+      () =>
+        expect(
+          seenCalls.filter((c) => c.call === "Zfs.getPoolDevices"),
+        ).toHaveLength(2),
+      { timeout: 8000 },
+    );
     const before = seenCalls.length;
     openGroup("Diagnostics");
     await user.click(

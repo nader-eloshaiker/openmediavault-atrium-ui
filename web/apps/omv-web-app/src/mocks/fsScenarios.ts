@@ -31,6 +31,7 @@ import {
 import {
   isZfsScenario,
   newZfsMockState,
+  usesZfsMock,
   zfsAnswers,
   zfsFsRows,
   zfsTakenDisks,
@@ -422,7 +423,7 @@ export interface FsMockState {
   tasks: number;
   /** What the RAID answers remember (raidScenarios.ts). */
   md: RaidMockState;
-  /** What the ZFS answers remember (zfsScenarios.ts), in the zfs* stories only. */
+  /** What the ZFS answers remember (zfsScenarios.ts), in the zfs* stories and the default story. */
   zfs: ZfsMockState | undefined;
 }
 
@@ -441,7 +442,7 @@ export function newFsMockState(name: string): FsMockState {
     wiping: null,
     tasks: 0,
     md: newRaidMockState(name),
-    zfs: isZfsScenario(name) ? newZfsMockState(name) : undefined,
+    zfs: usesZfsMock(name) ? newZfsMockState(name) : undefined,
   };
   switch (name) {
     case "fsReuse": {

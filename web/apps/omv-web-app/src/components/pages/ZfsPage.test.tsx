@@ -23,7 +23,8 @@ const calls = (call: string) => seenCalls.filter((c) => c.call === call);
 
 describe("the ZFS menu item and the not-installed state (0.11)", () => {
   it("is not in the menu when the plugin answers 404, and the page says what to install", async () => {
-    await open("admin");
+    // The default story has the plugin (journal, 2026-12-23); zfsNoPlugin is the NAS without it.
+    await open("zfsNoPlugin");
     expect(
       await screen.findByText(
         "ZFS needs the openmediavault-zfs plugin.",
@@ -444,6 +445,17 @@ describe("the last scrub's age (zfsScrubAge.ts)", () => {
     const backup = await rowOf(/backup/);
     expect(within(backup).getByText(/^Last scrub about/)).toBeVisible();
     expect(within(backup).queryByText("Scrub overdue")).toBeNull();
+  });
+
+  it("the default story's list marks backup's scrub as overdue and leaves tank's alone", async () => {
+    await open("admin");
+    const backup = await rowOf(/backup/);
+    expect(
+      await within(backup).findByText("Scrub overdue", {}, LONG),
+    ).toBeVisible();
+    const tank = await rowOf(/tank/);
+    expect(within(tank).getByText(/^Last scrub about/)).toBeVisible();
+    expect(within(tank).queryByText("Scrub overdue")).toBeNull();
   });
 
   it("the pool's page says the scrub is overdue beside Last scrub and Scrub now…", async () => {

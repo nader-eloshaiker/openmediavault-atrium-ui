@@ -85,11 +85,28 @@ describe("the mock scenarios", () => {
     ).toBe(want);
   });
 
+  it("execGetOutput for the disk check answers the VM's disks, and the default story's ZFS disks too", () => {
+    const handle = CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value;
+    expect(
+      answerOf("pendingChanges", newMockSession(true), "execGetOutput", {
+        filename: handle,
+        pos: 0,
+      }),
+    ).toBe("smartDevicesFinished");
+    // The default story's pools are on sde to sdg (zfsScenarios.ts), after the VM's five.
+    const answer = answerOf("admin", newMockSession(true), "execGetOutput", {
+      filename: handle,
+      pos: 0,
+    }) as FixedAnswer;
+    const { output } = answer.value as { output: string };
+    expect(
+      (JSON.parse(output) as { data: { devicename: string }[] }).data.map(
+        (d) => d.devicename,
+      ),
+    ).toEqual(["nvme0n1", "sda", "sdb", "sdc", "sdd", "sde", "sdf", "sdg"]);
+  });
+
   it.each([
-    {
-      handle: CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value,
-      want: "smartDevicesFinished",
-    },
     {
       handle: CONTRACT_EXAMPLES.execGetOutput.appliedFinished.value.filename,
       want: "appliedFinished",
