@@ -13,10 +13,12 @@ import {
   arrayGroupBox,
   arrayOrder,
   GROUP,
-  levelBlocks,
   type LevelBlock,
+  levelBlocks,
+  needsAttention,
   type PictureMember,
   type PictureRole,
+  rowSubset,
 } from "../../raid/arrayPicture.ts";
 import type { KnownLevel } from "../../raid/raidModel.ts";
 
@@ -45,10 +47,12 @@ const GEOMETRY = {
     bracket: GROUP.bracket,
     driveTop: GROUP.driveTop,
   },
+  // A list's row (owner, 2026-12-23: "too small"): each disk 24 by 30px, the marker drawing at twice
+  // its size, so its outline is 2.2px; the marks round it keep their 1.5px or more.
   small: {
-    slot: 17,
-    spareGap: 9,
-    drive: { w: 12, h: 15 },
+    slot: 30,
+    spareGap: 12,
+    drive: { w: 24, h: 30 },
     blocksTop: 0,
     blockW: 0,
     blockH: 0,
@@ -59,6 +63,33 @@ const GEOMETRY = {
 } as const;
 
 const TEXT = "font-sans text-[11px]";
+
+/** How much larger than its own drawing the small picture draws the marker drive. */
+export const SMALL_DRIVE_SCALE = 2;
+
+/** "+3" after a row's disks when there are more than it draws; the words beside it say them all. */
+export function MoreDisks({
+  x,
+  y,
+  more,
+}: {
+  x: number;
+  y: number;
+  more: number;
+}) {
+  return more > 0 ? (
+    <text
+      x={x}
+      y={y}
+      className="fill-muted-foreground font-sans text-[12px] font-semibold"
+    >
+      {`+${String(more)}`}
+    </text>
+  ) : null;
+}
+
+/** The room "+N" takes after the last disk. */
+export const MORE_W = 26;
 const ROLE_INK: Record<PictureRole, string> = {
   working: "fill-muted-foreground",
   errors: "fill-warning-label font-semibold",
@@ -93,7 +124,7 @@ export function Drive({
         y={y + 0.75}
         width={w - 1.5}
         height={h - 1.5}
-        rx={size === "large" ? 4 : 2}
+        rx={size === "large" ? 4 : 3}
         className="fill-none stroke-tertiary-foreground stroke-[1.5] [stroke-dasharray:5_4]"
       />
     );
@@ -105,7 +136,7 @@ export function Drive({
         y={y + 0.75}
         width={w - 1.5}
         height={h - 1.5}
-        rx={size === "large" ? 4 : 2}
+        rx={size === "large" ? 4 : 3}
         className="fill-none stroke-critical-stroke stroke-[1.5] [stroke-dasharray:4_3]"
       />
     );
@@ -115,7 +146,11 @@ export function Drive({
   return (
     <g>
       <g
-        transform={`translate(${String(x)} ${String(y)})`}
+        transform={
+          size === "large"
+            ? `translate(${String(x)} ${String(y)})`
+            : `translate(${String(x)} ${String(y)}) scale(${String(SMALL_DRIVE_SCALE)})`
+        }
         opacity={failed || offline ? 0.45 : 1}
       >
         <DrivePicture
@@ -131,7 +166,7 @@ export function Drive({
             y={y - 2}
             width={w + 4}
             height={h + 4}
-            rx={size === "large" ? 5 : 3}
+            rx={size === "large" ? 5 : 4}
             className="fill-none stroke-critical-stroke stroke-[1.5]"
           />
           <path
@@ -147,7 +182,7 @@ export function Drive({
           y={y - 2}
           width={w + 4}
           height={h + 4}
-          rx={size === "large" ? 5 : 3}
+          rx={size === "large" ? 5 : 4}
           className="fill-none stroke-tertiary-foreground stroke-[1.5] [stroke-dasharray:4_3]"
         />
       ) : null}
@@ -160,7 +195,7 @@ export function Drive({
           y={y - 3}
           width={w + 6}
           height={h + 6}
-          rx={size === "large" ? 6 : 3}
+          rx={size === "large" ? 6 : 5}
           className="fill-none stroke-action-stroke stroke-[1.5] [stroke-dasharray:4_3]"
         />
       ) : null}
@@ -170,7 +205,7 @@ export function Drive({
 
 /** The warning shape at a disk's top corner: it has reported errors that ZFS repaired. */
 function ErrorsMark({ x, y, size }: { x: number; y: number; size: Size }) {
-  const r = size === "large" ? 8 : 4;
+  const r = size === "large" ? 8 : 7;
   return (
     <g transform={`translate(${String(x)} ${String(y)})`}>
       <path
@@ -178,13 +213,15 @@ function ErrorsMark({ x, y, size }: { x: number; y: number; size: Size }) {
         className="fill-surface stroke-warning-stroke stroke-[1.5]"
         strokeLinejoin="round"
       />
-      {size === "large" ? (
-        <path
-          d="M0 -3 V1.5 M0 3.6 V3.7"
-          className="stroke-warning-label stroke-[1.5]"
-          strokeLinecap="round"
-        />
-      ) : null}
+      <path
+        d={
+          size === "large"
+            ? "M0 -3 V1.5 M0 3.6 V3.7"
+            : "M0 -2.6 V1.2 M0 3.1 V3.2"
+        }
+        className="stroke-warning-label stroke-[1.5]"
+        strokeLinecap="round"
+      />
     </g>
   );
 }
@@ -315,16 +352,22 @@ export function ArrayPicture({
   className?: string;
 }) {
   const g = GEOMETRY[size];
-  const { inside, spares } = arrayOrder(members);
+  // A row draws at most five disks: past that, four and "+N", never leaving out one in trouble.
+  const subset =
+    size === "small"
+      ? rowSubset(members, needsAttention)
+      : { shown: [...members], more: 0 };
+  const { inside, spares } = arrayOrder(subset.shown);
   const insideW = inside.length * g.slot;
-  const width =
+  const drawnW =
     insideW + (spares.length > 0 ? g.spareGap + spares.length * g.slot : 0);
+  const width = drawnW + (subset.more > 0 ? MORE_W : 0);
   const centre = (i: number) => i * g.slot + g.slot / 2;
   const spareCentre = (i: number) =>
     insideW + g.spareGap + i * g.slot + g.slot / 2;
 
   if (size === "small") {
-    const height = g.drive.h + 9;
+    const height = g.drive.h + 12;
     return (
       <svg
         aria-hidden="true"
@@ -338,7 +381,7 @@ export function ArrayPicture({
       >
         {inside.length > 0 ? (
           <path
-            d={`M${String(g.slot / 2 - 4)} ${String(g.drive.h + 4)} H${String(insideW - g.slot / 2 + 4)}`}
+            d={`M${String(g.slot / 2 - 10)} ${String(g.drive.h + 5)} H${String(insideW - g.slot / 2 + 10)}`}
             className="stroke-art-line stroke-[1.5]"
             strokeLinecap="round"
           />
@@ -352,14 +395,15 @@ export function ArrayPicture({
             {m.role === "rebuilding" ? (
               <Progress
                 x={cx - g.drive.w / 2}
-                y={g.drive.h + 6}
+                y={g.drive.h + 8}
                 w={g.drive.w}
-                h={3}
+                h={4}
                 percent={m.progress ?? 0}
               />
             ) : null}
           </g>
         ))}
+        <MoreDisks x={drawnW + 6} y={g.drive.h / 2 + 4} more={subset.more} />
       </svg>
     );
   }

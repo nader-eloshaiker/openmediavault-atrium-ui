@@ -2415,3 +2415,24 @@ these segments are supposed to mean something, but I have no context."
   figures wrap under it in a narrow cell; the cell size now wraps by itself.
 - **The plugin folder field is not a meter.** Its `segments` are the parts of a folder path in the
   folder browser; nothing there changed.
+
+## 2026-12-23 — Larger disk pictures in the RAID and ZFS lists (owner)
+
+The owner, on the RAID and ZFS lists: "these images are too small and require someone with very
+good eyesight."
+
+- **The disks in a row are twice as large**: 24 by 30px (they were 12 by 15), on a phone too. The
+  drive is the library's marker drawing at twice its size, so its outline is 2.2px; the failed
+  frame and strike, the missing disk's dashed slot, the offline ring, the errors triangle (now with
+  its "!" at this size too) and the rebuilding bar keep 1.5px or more, so each state still differs
+  by shape. The bracket under the array and the pool's basin grew with them.
+- **At most five disks in a row.** Past that the row draws four and "+N"; the words beside the
+  picture say every count. A disk in trouble (failed, missing, rebuilding, offline, with errors,
+  joining) is never the one left out, and the drawn disks keep their order.
+- **The level and layout glyphs have a row size**: 40px tall, two rows of blocks with 10px letters
+  (they were 7px letters scaled to 5px). Two rows still show what the layout does: a mirror's
+  columns are identical, parity is a dashed P (and Q, R) block that moves. At most four disks, five
+  for RAID-Z3, which needs them for its three parity blocks. The choice cards keep their three rows
+  at their size.
+- **The tables keep their columns at 1280px** with the RAID6 and the ZFS mirror groups scenarios,
+  and stack under 1024px as before (`table-fit.ts` measures the larger pictures).

@@ -35,7 +35,6 @@ import { fsAddress, fsUsage } from "../../filesystems/fsModel.ts";
 import { handOffDisk } from "../../filesystems/fsSession.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
-import { glyphDiskCount } from "../../raid/arrayPicture.ts";
 import {
   arrayAddress,
   levelKey,
@@ -160,14 +159,8 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
       <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {level === null ? null : (
-            <span
-              aria-hidden="true"
-              className="flex h-[30px] flex-none items-center [&_svg]:h-[30px] [&_svg]:w-auto"
-            >
-              <LevelGlyph
-                level={level}
-                disks={glyphDiskCount(level, row.numdevices)}
-              />
+            <span aria-hidden="true" className="flex flex-none items-center">
+              <LevelGlyph level={level} disks={row.numdevices} size="row" />
             </span>
           )}
           <span className="flex min-w-0 flex-col gap-line">

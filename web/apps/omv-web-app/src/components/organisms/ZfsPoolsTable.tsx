@@ -198,14 +198,11 @@ function PoolRow({
       <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {glyph === null ? null : (
-            <span
-              aria-hidden="true"
-              className="flex h-[30px] flex-none items-center [&_svg]:h-[30px] [&_svg]:w-auto"
-            >
+            <span aria-hidden="true" className="flex flex-none items-center">
               <LayoutGlyph
                 layout={glyph.layout}
                 disks={glyph.disks}
-                scale={1}
+                size="row"
               />
             </span>
           )}

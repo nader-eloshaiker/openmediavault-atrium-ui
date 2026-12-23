@@ -12,7 +12,9 @@ import {
   arrayGroupWidth,
   GROUP,
   GROUP_DRIVE_FOOT,
+  needsAttention,
   type PictureMember,
+  rowSubset,
 } from "../../raid/arrayPicture.ts";
 import { layoutBlocks, PICTURE_ROLE } from "../../zfs/poolPicture.ts";
 import type { LayoutKey, Role } from "../../zfs/zfsModel.ts";
@@ -21,6 +23,8 @@ import {
   type ArrayPictureWords,
   Drive,
   MemberDrive,
+  MORE_W,
+  MoreDisks,
   Progress,
 } from "./ArrayPicture.tsx";
 
@@ -60,7 +64,8 @@ type Size = "large" | "small";
 
 const GROUP_GAP = 26;
 const PAD = 14;
-const SMALL = { slot: 15, groupGap: 7, pad: 4, drive: { w: 12, h: 15 } };
+/** The small picture's geometry: the array picture's row disks (24 by 30px) in their basin. */
+const SMALL = { slot: 28, groupGap: 12, pad: 6, drive: { w: 24, h: 30 } };
 
 const asPicture = (m: PoolMember, words?: PoolPictureWords): PictureMember => {
   const role = m.role === "joining" ? "joining" : PICTURE_ROLE[m.role];
@@ -239,15 +244,27 @@ function SmallPool({
     ...groups.map((g) => g.members),
     ...(spares.length > 0 ? [spares] : []),
   ];
+  // At most five disks in a row, as the array picture: past that, four and "+N", never leaving out a
+  // disk in trouble; a group none of whose disks is drawn is left out with them.
+  const flat = units.flatMap((members, unit) =>
+    members.map((m) => ({ m, unit })),
+  );
+  const subset = rowSubset(flat, ({ m }) => needsAttention(asPicture(m)));
+  const kept = units
+    .map((_, unit) =>
+      subset.shown.filter((e) => e.unit === unit).map((e) => e.m),
+    )
+    .filter((members) => members.length > 0);
   let cursor = s.pad;
-  const placed = units.map((members) => {
+  const placed = kept.map((members) => {
     const x = cursor;
     cursor += members.length * s.slot + s.groupGap;
     return { members, x };
   });
-  const width = cursor - s.groupGap + s.pad;
-  const floor = s.drive.h + 3;
-  const height = floor + 8;
+  const moreX = cursor - s.groupGap + 4;
+  const width = cursor - s.groupGap + (subset.more > 0 ? MORE_W : 0) + s.pad;
+  const floor = s.drive.h + 4;
+  const height = floor + 11;
   return (
     <svg
       aria-hidden="true"
@@ -260,7 +277,7 @@ function SmallPool({
       className={className ?? "block flex-none overflow-visible"}
     >
       <path
-        d={`M0.75 6 V${String(floor - 3)} Q0.75 ${String(floor)} 4 ${String(floor)} H${String(width - 4)} Q${String(width - 0.75)} ${String(floor)} ${String(width - 0.75)} ${String(floor - 3)} V6`}
+        d={`M0.75 10 V${String(floor - 4)} Q0.75 ${String(floor)} 5 ${String(floor)} H${String(width - 5)} Q${String(width - 0.75)} ${String(floor)} ${String(width - 0.75)} ${String(floor - 4)} V10`}
         className="fill-none stroke-art-line stroke-[1.5]"
         strokeLinejoin="round"
       />
@@ -279,9 +296,9 @@ function SmallPool({
               {member.role === "rebuilding" ? (
                 <Progress
                   x={cx - s.drive.w / 2}
-                  y={floor + 3}
+                  y={floor + 4}
                   w={s.drive.w}
-                  h={3}
+                  h={4}
                   percent={member.progress ?? 0}
                 />
               ) : null}
@@ -289,6 +306,7 @@ function SmallPool({
           );
         }),
       )}
+      <MoreDisks x={moreX} y={s.drive.h / 2 + 4} more={subset.more} />
     </svg>
   );
 }

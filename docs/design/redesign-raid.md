@@ -120,12 +120,14 @@ arrangement on the list").
 | --- | --- |
 | Array | The level's glyph, the name ("md0", the link to its page), the level beside it in small text ("Mirror, RAID1") |
 | Status | Icon and coloured word (OK, Warning, Critical, Unknown), the reason under it in body text; while synchronising, rebuilding, reshaping or checking, a filled progress bar and "45%, about 1 hour left" |
-| Disks | `ArrayPicture size="small"`, then "2 of 2 working, 1 spare" |
+| Disks | `ArrayPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px (owner, 2026-12-23), at most five, past that four and "+N", never leaving out a disk in trouble |
 | Space | The array's size; with a file system on it, its `SegmentBar` and "10%, 16.9 GiB free", as the file systems list |
 | Holds | The file system's name, linked; "Nothing yet" with the link "Add storage on it" |
 
 - On a narrow screen it stacks as every table does (style guide 5.2); the small picture stays on the
-  Disks line.
+  Disks line at the same size.
+- **The level's glyph in a row** is drawn at its row size (owner, 2026-12-23): 40px tall, two rows
+  of blocks with 10px letters, at most four disks. It is never scaled down from the choice card's.
 - **Unfinished work** (old 1.6) and **the alerts line** (old 1.5) keep their words; the alerts line
   moves under the table as one line with its link.
 - **No array yet**: the empty state draws two disks joining into one bracket (the picture with ghost

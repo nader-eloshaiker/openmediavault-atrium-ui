@@ -33,7 +33,7 @@ export function layoutBlocks(
   return scheme ? blockRows(scheme, Math.max(1, disks)) : null;
 }
 
-const GLYPH_LEAST: Readonly<Record<LayoutKey, number>> = {
+export const GLYPH_LEAST: Readonly<Record<LayoutKey, number>> = {
   mirror: 2,
   raidz1: 3,
   raidz2: 4,

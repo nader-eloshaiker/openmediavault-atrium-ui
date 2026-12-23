@@ -87,9 +87,7 @@ export function levelBlocks(
 
 /** The least number of disks each level's glyph draws, and the most. */
 export function glyphDiskCount(level: KnownLevel, chosen: number): number {
-  const least =
-    level === "raid6" || level === "raid10" ? 4 : level === "raid5" ? 3 : 2;
-  return Math.min(5, Math.max(least, chosen));
+  return Math.min(5, Math.max(levelLeast(level), chosen));
 }
 
 /** The glyph's geometry, as Add storage's way glyph (WAY_COLUMN, WAY_GAP, WAY_TALL). */
@@ -99,6 +97,34 @@ export const LEVEL_TALL = 40;
 
 export const levelWidth = (disks: number): number =>
   disks * LEVEL_COLUMN + (disks - 1) * LEVEL_GAP;
+
+/**
+ * The glyph in a list's row (owner, 2026-12-23: "these images are too small and require someone
+ * with very good eyesight"). 40px tall, two rows of blocks so the letters are 10px, and at most four
+ * disks unless the layout needs more (RAID-Z3 shows five).
+ */
+export const ROW_GLYPH = {
+  column: 14,
+  gap: 3,
+  tall: 40,
+  rows: 2,
+  top: 3,
+  blockH: 15,
+  step: 18,
+  inset: 2,
+  most: 4,
+} as const;
+
+export const rowGlyphWidth = (disks: number): number =>
+  disks * ROW_GLYPH.column + (disks - 1) * ROW_GLYPH.gap;
+
+/** How many disks a row's glyph draws: the card's count, at most four unless the least is more. */
+export const rowGlyphDisks = (cardCount: number, least: number): number =>
+  Math.max(least, Math.min(ROW_GLYPH.most, cardCount));
+
+/** The least number of disks a level's glyph draws. */
+export const levelLeast = (level: KnownLevel): number =>
+  level === "raid6" || level === "raid10" ? 4 : level === "raid5" ? 3 : 2;
 
 // ---- The array's members (1) ---------------------------------------------------------------------
 
@@ -190,3 +216,41 @@ export function arrayGroupBox(
   const top = ghost ? GROUP.bracket - 8 : 0;
   return { top, height, shown: height - top };
 }
+
+// ---- The disks in a list's row -------------------------------------------------------------------
+
+/** The most disks a row's picture draws; past it, one fewer and "+N". */
+export const ROW_DISKS_MOST = 5;
+
+/**
+ * The disks a row's picture draws when there are too many: one fewer than the most, and the count
+ * of the rest for "+N". A disk that needs attention (anything but working or waiting as a spare) is
+ * never the one left out; the rest keep their order.
+ */
+export function rowSubset<T>(
+  items: readonly T[],
+  urgent: (item: T) => boolean,
+  most: number = ROW_DISKS_MOST,
+): { shown: T[]; more: number } {
+  if (items.length <= most) {
+    return { shown: [...items], more: 0 };
+  }
+  const room = Math.max(1, most - 1);
+  const keep = new Set<number>();
+  items.forEach((item, i) => {
+    if (keep.size < room && urgent(item)) {
+      keep.add(i);
+    }
+  });
+  items.forEach((_, i) => {
+    if (keep.size < room) {
+      keep.add(i);
+    }
+  });
+  const shown = items.filter((_, i) => keep.has(i));
+  return { shown, more: items.length - shown.length };
+}
+
+/** A member the row's picture must not leave out: one that is not simply working or a spare. */
+export const needsAttention = (m: PictureMember): boolean =>
+  m.role !== "working" && m.role !== "spare";
