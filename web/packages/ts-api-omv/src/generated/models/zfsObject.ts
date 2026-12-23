@@ -77,6 +77,26 @@ export interface ZfsObject {
   compressratio?: string;
   /** Not on a pool row. Bytes it refers to itself, without what is inside it. */
   refer?: number;
+  /**
+     * Not on a pool row. Bytes the file system's or volume's own data uses. Absent with a plugin older than the space breakdown change.
+     * @minimum 0
+     */
+  usedbydataset?: number;
+  /**
+     * Not on a pool row. Bytes that only its snapshots hold, freed when all of them are deleted. Not the sum of each snapshot's used. Absent with an older plugin.
+     * @minimum 0
+     */
+  usedbysnapshots?: number;
+  /**
+     * Not on a pool row. Bytes the file systems and volumes inside it use. Absent with an older plugin.
+     * @minimum 0
+     */
+  usedbychildren?: number;
+  /**
+     * Not on a pool row. Bytes a reservation holds beyond the data. Absent with an older plugin. On a file-system row the four add up to used; on a volume row they add up to ZFS's used, not to this row's used (logicalused).
+     * @minimum 0
+     */
+  usedbyrefreservation?: number;
   /** Not on a pool row. */
   mounted?: boolean;
   /** A file system row only. True for the pool's own folder. */

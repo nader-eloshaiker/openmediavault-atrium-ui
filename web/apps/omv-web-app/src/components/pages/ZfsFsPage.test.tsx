@@ -275,3 +275,70 @@ describe("deleting a file system, then the pool (9)", () => {
     expect(callNames()).not.toContain("Zfs.deleteObjectBg");
   });
 });
+
+describe("what its snapshots hold together (journal, 2026-12-23)", () => {
+  // formatBytes joins the figure and the unit with a no-break space; Testing Library reads it as a
+  // space.
+  const RULE =
+    "Space that two or more snapshots keep is freed only when you delete all of them.";
+
+  it("states ZFS's own figure, the shared-space rule and the parts of its space, when the plugin sends them", async () => {
+    // Three daily snapshots share 1.5 GiB; each holds a few MiB alone.
+    await fsPage("zfsSnapshotSpace");
+    expect(
+      await screen.findByText(`3 snapshots hold 1.6 GiB.`, {}, LONG),
+    ).toBeVisible();
+    expect(screen.getByText(RULE)).toBeVisible();
+    // Each row keeps its own figure: what deleting it alone frees.
+    const table = screen.getByRole("table", {
+      name: "Snapshots of tank/media",
+    });
+    expect(within(table).getByText(`36.0 MiB`)).toBeVisible();
+    const parts = screen.getByLabelText("What tank/media uses");
+    expect(within(parts).getByText("Its own files")).toBeVisible();
+    expect(within(parts).getByText(`3.0 GiB`)).toBeVisible();
+    expect(within(parts).getByText("Snapshots")).toBeVisible();
+    expect(within(parts).getByText(`1.6 GiB`)).toBeVisible();
+    // Nothing inside it and no reservation: neither is listed.
+    expect(within(parts).queryByText("File systems inside")).toBeNull();
+    expect(within(parts).queryByText("Reservation")).toBeNull();
+  });
+
+  it("states only the count and the rule with an older plugin, and no breakdown", async () => {
+    await fsPage("zfsMirror");
+    expect(
+      await screen.findByText("There are 2 snapshots.", {}, LONG),
+    ).toBeVisible();
+    expect(screen.getByText(RULE)).toBeVisible();
+    expect(screen.queryByText(/snapshots? holds?/)).toBeNull();
+    expect(screen.queryByLabelText("What tank/media uses")).toBeNull();
+    expect(screen.queryByText("Its own files")).toBeNull();
+  });
+
+  it("names what all its snapshots hold in the delete dialog", async () => {
+    const { user } = await fsPage("zfsSnapshotSpace");
+    await user.click(
+      await screen.findByRole("button", { name: "Delete file system…" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      await within(dialog).findByText(
+        `Its 3 snapshots hold 1.6 GiB.`,
+        {},
+        LONG,
+      ),
+    ).toBeVisible();
+  });
+
+  it("says only how many snapshots go with it when the plugin sends no figure", async () => {
+    const { user } = await fsPage("zfsMirror");
+    await user.click(
+      await screen.findByRole("button", { name: "Delete file system…" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      await within(dialog).findByText("It has 2 snapshots.", {}, LONG),
+    ).toBeVisible();
+    expect(within(dialog).queryByText(/snapshots hold/)).toBeNull();
+  });
+});
