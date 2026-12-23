@@ -384,7 +384,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
   and the map's plate on `page`, and the area fills and washes (the navigation's thumb is the area
   fill, design language 6.2). Any other combination must be added to the audit before it ships.
 - **State layers** (hover, pressed) use the neutral steps (`muted`, `muted-strong`). Pick tonal step
-  or overlay per component and do not mix them.
+  or overlay per component and do not mix them. One exception: a row that opens something hovers
+  with its area's wash (`area-<name>-hover`) and presses to its area's fill (owner, 2026-12-23).
 - **Gradients**: superseded by [visual foundation](visual-foundation.md), section 3.4: one kind is
   left, the area under a live line, audited at its stops, beside the sign-in platter's sheen (owner,
   2026-12-20; foundation 3.4). No glow, no lit card, no gradient on a
@@ -649,8 +650,11 @@ and the skip link stand.
 - **A row that opens something is one target** (owner, 2026-12-07): its name is a `RowLink`, a
   real link stretched over the row, so pointing anywhere on the row lights it and pressing it opens
   the page. The name reads as the row's title (body ink, medium weight, no underline) and shows no
-  hover of its own; a chevron at the row's end says it opens. The hover fill sweeps in once
-  (`row-hover`, pressed `row-pressed`; foundation 7.2, "Row hover"), and the focus ring goes round the
+  hover of its own; a chevron at the row's end says it opens. Hovered, the row takes its area's wash
+  (`area-<name>-hover`, a Storage page's rows the Storage hue), its icon and chevron the area's ink,
+  the icon grows to 1.05 and the chevron moves 2px: 120ms in, 80ms out, never a sweep. Pressed it
+  takes the area's fill (foundation 7.2, "Row hover"; owner, 2026-12-23). Keyboard focus shows the
+  same colour with no movement, and the focus ring goes round the
   row, inside it. Any other control in the row (`RowControl`) stays pressable. **A row that opens
   nothing has no hover at all.** **Selected** is the `selected` tint plus a checked checkbox. A row
   is never selected by colour alone.
@@ -670,7 +674,14 @@ and the skip link stand.
   column is a line under them that says the column's word, then its value, and a line with no value
   is left out. Every table gives each cell its place (`TableCell` `narrow`, `label`), says each fact
   once, and never builds a phone layout of its own. Cell minimum widths apply only when the table
-  does not stack (`@min-[40rem]:`).
+  does not stack (`unstacked:`).
+- **A table that does not fit stacks too, and never cuts a column off** (owner, 2026-12-23: real
+  data showed tables cut off at the card's edge). The table measures itself and takes the first
+  layout that fits: the columns with each row's actions as buttons on one line; the columns with
+  the actions in one "…" menu per row (`RowActions`, the same words); the stacked blocks, whose
+  lines flow into columns in a frame 40rem or wider. Size each column from its content: a minimum
+  width for a column of sentences, one line (`nowrap`) for a device, a size or a state, at most two
+  lines for a model name. A list in a cell shows two lines and "Show N more" (`CellList`).
 
 ### 5.3 Forms and validation
 
@@ -958,7 +969,8 @@ proof that a pair is safe.
 
 - [ ] Every chromatic element names one of the five jobs (section 2); the rest is neutral.
 - [ ] Racing blue is the only interaction hue and Volt only says "do this", only as a fill; no lime
-      words in light; hover is neutral; one filled accent per region.
+      words in light; a control's hover is neutral, a row's its area's wash; one filled accent per
+      region.
 - [ ] It would not pass for the stock OMV 8 interface or for a generated page (design language 2).
 - [ ] The pending gold appears only for pending configuration; nothing else is gold or yellow.
 - [ ] Every colour has its place in the scheme of design language 3; ink on a light fill is

@@ -22,8 +22,8 @@ import { List, ListRow, RowControl, RowLink } from "./row-link";
 /**
  * A row whose name opens its page is one target (owner, 2026-12-07): the name is a real link stretched
  * over the row, so the whole row opens it and middle-click still opens a new tab. Only the row
- * answers the pointer: the fill sweeps in once from the start, the chevron at the end slides a little
- * and takes the body ink, and a press deepens the fill. A control in the row (`RowControl`) does its
+ * answers the pointer: the fill is there at once, the chevron at the end takes the body ink in place
+ * (a hover never moves, owner 2026-12-23), and a press deepens the fill. A control in the row (`RowControl`) does its
  * own job. A row that opens nothing has no hover. The links here go nowhere: `#`.
  */
 const meta = {

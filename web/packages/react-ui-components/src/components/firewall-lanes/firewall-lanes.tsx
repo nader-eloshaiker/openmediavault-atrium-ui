@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
 import { Icon } from "../icon/icon";
+import { PictureName } from "../picture-parts/picture-name";
 
 // The firewall drawn (redesign-network 1.3): up to three lanes of traffic come in from the start, pass
 // the firewall (a wall with its shield) and go on to the NAS, or stop at it. A lane is this page's
@@ -162,7 +163,11 @@ function FirewallLanes({
       >
         <Icon name="nas" size={24} motion="none" />
         <span className="max-w-full text-caption text-muted-foreground [overflow-wrap:anywhere]">
-          {nasName}
+          {typeof nasName === "string" ? (
+            <PictureName name={nasName} />
+          ) : (
+            nasName
+          )}
         </span>
       </span>
     </figure>

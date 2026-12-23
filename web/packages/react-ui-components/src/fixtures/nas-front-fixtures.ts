@@ -161,3 +161,18 @@ export function scanAreas({
     },
   ];
 }
+
+/** Two NVMe sticks on the board, as many NAS boards have (owner, 2026-12-23). */
+export const FRONT_BOARD_TWO: readonly NasFrontStick[] = [
+  ...FRONT_BOARD,
+  {
+    id: "nvme1n1",
+    device: "nvme1n1",
+    detail: createElement(
+      Fragment,
+      null,
+      `On the mainboard, NVMe SSD, 1.8${NBSP}TiB, `,
+      createElement("strong", null, "Fast pool"),
+    ),
+  },
+];

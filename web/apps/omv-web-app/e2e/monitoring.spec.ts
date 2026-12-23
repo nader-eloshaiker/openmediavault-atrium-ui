@@ -170,6 +170,8 @@ test("an administrator chooses a log by keyboard, searches it, and reads it only
   // At 320px the rows stack (#38): the message takes its row's whole width, and nothing scrolls sideways.
   await page.setViewportSize({ width: 320, height: 800 });
   const message = table.locator('tbody td [dir="auto"]').first();
+  // The table measures its frame after the resize and stacks on the next frame (table-fit).
+  await expect(table.locator("xpath=..")).toHaveAttribute("data-stacked");
   const [width, rowWidth] = await message.evaluate((el) => [
     el.getBoundingClientRect().width,
     el.closest("tr")?.getBoundingClientRect().width ?? 0,

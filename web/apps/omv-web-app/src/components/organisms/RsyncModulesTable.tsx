@@ -116,7 +116,7 @@ function ModuleRow({
   const signIn = moduleSignIn(module);
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
+      <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-start gap-2.5">
           <RowIcon>
             <Icon name="shared-folder" size={24} motion="none" />
@@ -147,7 +147,7 @@ function ModuleRow({
       </TableCell>
       <TableCell
         label={t("rsyncd.modules.col.address")}
-        className="@min-[40rem]:max-w-72"
+        className="unstacked:max-w-72"
       >
         {address === null ? (
           <Identifier className="[overflow-wrap:anywhere]">
@@ -155,7 +155,7 @@ function ModuleRow({
           </Identifier>
         ) : (
           <span className="flex min-w-0 items-center gap-1">
-            <Identifier className="min-w-0 [overflow-wrap:anywhere] @min-[40rem]:whitespace-nowrap @min-[40rem]:[&_wbr]:hidden">
+            <Identifier className="min-w-0 [overflow-wrap:anywhere] unstacked:whitespace-nowrap unstacked:[&_wbr]:hidden">
               <AddressText value={inertBidi(address)} />
             </Identifier>
             <RowControl className="inline-flex shrink-0">
@@ -174,13 +174,13 @@ function ModuleRow({
       </TableCell>
       <TableCell
         label={t("rsyncd.modules.col.may")}
-        className="@min-[40rem]:min-w-40"
+        className="unstacked:min-w-40"
       >
         {t(`rsyncd.may.${moduleMay(module)}`)}
       </TableCell>
       <TableCell
         label={t("rsyncd.modules.col.signIn")}
-        className="@min-[40rem]:max-w-64"
+        className="unstacked:max-w-64"
       >
         {signIn.kind === "none" ? (
           <span className="flex flex-col gap-0.5">
@@ -216,7 +216,7 @@ function ModuleRow({
       </TableCell>
       <TableCell
         label={t("rsyncd.modules.col.who")}
-        className="[overflow-wrap:anywhere] @min-[40rem]:max-w-64"
+        className="[overflow-wrap:anywhere] unstacked:max-w-64"
       >
         <RsyncWhoText who={moduleWho(module)} />
       </TableCell>

@@ -390,7 +390,7 @@ function PersonRow({ item, self }: { item: PersonItem; self: boolean }) {
   const email = user.email ?? "";
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-56">
+      <TableCell narrow="title" className="unstacked:min-w-56">
         <span className="flex min-w-0 items-start gap-3">
           <PersonAvatar name={user.name} />
           <span className="flex min-w-0 flex-col gap-line pt-1">
@@ -413,16 +413,10 @@ function PersonRow({ item, self }: { item: PersonItem; self: boolean }) {
           </span>
         </span>
       </TableCell>
-      <TableCell
-        label={t("users.col.groups")}
-        className="@min-[40rem]:min-w-36"
-      >
+      <TableCell label={t("users.col.groups")} className="unstacked:min-w-36">
         <GroupsCell item={item} />
       </TableCell>
-      <TableCell
-        label={t("users.col.canOpen")}
-        className="@min-[40rem]:min-w-36"
-      >
+      <TableCell label={t("users.col.canOpen")} className="unstacked:min-w-36">
         <CanOpenCell item={item} />
       </TableCell>
       <TableCell label={t("users.col.ssh")}>

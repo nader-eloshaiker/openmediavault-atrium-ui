@@ -10,22 +10,27 @@
  * link) sit above the overlay (`RowControl`, `relative z-1`) and keep working without opening the
  * row.
  *
- * Only the row answers the pointer: the link shows no hover of its own. Hover is an event, so it
- * plays once and rests (foundation 7.2, "State or event"): the fill sweeps in from the row's inline
- * start on the enter curve and the chevron at the row's end slides 4px toward the end and takes the
- * body ink. On leave the fill fades where it stands, with no sweep back. Pressed, the fill deepens
- * one step. The fill is the link's `::before`, under the row's content in the row's own stacking
- * context. Under reduced motion (the system setting, or `data-motion="reduced"`) the fill is there
- * at once and the chevron does not move. No glow, no edge, no pill, no pulse, no scale of the row.
+ * Only the row answers the pointer: the link shows no hover of its own. The hover is colour, with a
+ * little quick movement (owner, 2026-12-23: "add some excitement with colour", after a sweep that
+ * was still running two rows behind the pointer): the row takes its area's hover wash
+ * (`--area-hover`, src/areas.css: a Storage page's rows the Storage hue), its icon (RowIcon) takes
+ * the area's ink and grows to 1.05, and the chevron at its end takes the area's ink and moves 2px
+ * toward the end. All of it comes in over --duration-hover-in (120ms) on the enter curve and starts
+ * back the moment the pointer leaves, over --duration-hover-out (80ms), so a fast pass down a list
+ * lights each row briefly and leaves no trail. The fill fades in place: it never slides or sweeps.
+ * Only opacity, colour, scale and translate change, never layout. Pressed, the row takes the
+ * area's fill, a step deeper. The fill is the link's `::before`, under the row's content in the
+ * row's own stacking context. No glow, no edge, no pill, no pulse, no scale of the row itself.
  *
- * A row on a card (a table) fills with `row-hover` and presses to `row-pressed`; the sweep takes
- * `--duration-base` so it is seen. A row on the page
- * ground (`ListRow`, the pickers' rows) sets `--row-fill: var(--theme-muted-strong)` and
- * `--row-fill-pressed: var(--theme-row-pressed)`, and `--row-bleed` to let the fill and the focus
- * ring stand clear of its words. A row with no row link has no hover fill at all.
+ * Every row that opens something takes the same hover, on a card (a table) and on the page ground
+ * (`ListRow`, the pickers' rows, which set `--row-bleed` to let the fill and the focus ring stand
+ * clear of their words). A row may still set `--row-fill` and `--row-fill-pressed` of its own. A row
+ * with no row link has no hover fill at all.
  *
  * Focus: the link's own outline is off; the overlay draws the ring round the whole row, inside it,
- * so the table's edge does not clip it.
+ * so the table's edge does not clip it. Keyboard focus shows the same colour as the hover (the wash,
+ * the icon's and the chevron's ink) with no movement, so the keyboard reader sees which row it is
+ * on; the ring tells focus from hover. Under reduced motion the hover is the colour alone.
  */
 
 @layer components {
@@ -61,36 +66,53 @@
     outline-offset: -2px;
   }
 
-  /* The fill at rest: swept to nothing from the inline start. Leaving fades it where it stands,
-     then folds it away once it is invisible, so it never sweeps back. */
+  /* The fill: the area's hover wash, faded in place: in quickly, out more quickly. At rest it is
+     also folded to nothing, at once and only once it is invisible, so the row's link has the size of
+     its words and the overlay, never of a hidden fill; it never sweeps. */
   [data-slot="row-link"]::before {
     z-index: -1;
     pointer-events: none;
-    background-color: var(--row-fill, var(--theme-row-hover));
-    transform-origin: 0 50%;
-    scale: 0 1;
+    background-color: var(--row-fill, var(--area-hover));
     opacity: 0;
+    scale: 0;
     transition:
-      opacity var(--duration-fast) var(--ease-standard),
-      scale 0s linear var(--duration-fast),
+      opacity var(--duration-hover-out) var(--ease-standard),
+      scale 0s linear var(--duration-hover-out),
       background-color var(--duration-press) var(--ease-standard);
   }
-  [data-slot="row-link"]:dir(rtl)::before {
-    transform-origin: 100% 50%;
-  }
   :where([data-row]:hover) [data-slot="row-link"]::before,
-  [data-slot="row-link"]:hover::before {
-    scale: 1 1;
+  [data-slot="row-link"]:is(:hover, :focus-visible)::before {
     opacity: 1;
+    scale: 1;
     transition:
-      scale var(--duration-base) var(--ease-standard),
-      opacity 0s,
+      opacity var(--duration-hover-in) var(--ease-enter),
+      scale 0s,
       background-color var(--duration-press) var(--ease-standard);
   }
   [data-slot="row-link"]:active::before {
-    scale: 1 1;
     opacity: 1;
-    background-color: var(--row-fill-pressed, var(--theme-row-pressed));
+    scale: 1;
+    background-color: var(--row-fill-pressed, var(--area-pressed));
+  }
+
+  /* The row's icon: lit in the area's ink and a little larger under the pointer; lit only, under
+     keyboard focus. */
+  [data-row]:has([data-slot="row-link"]) [data-slot="row-icon"] > * {
+    transition:
+      scale var(--duration-hover-out) var(--ease-standard),
+      color var(--duration-hover-out) var(--ease-standard);
+  }
+  [data-row]:has([data-slot="row-link"]):hover [data-slot="row-icon"] > *,
+  [data-row]:has([data-slot="row-link"]:focus-visible)
+    [data-slot="row-icon"]
+    > * {
+    color: var(--area);
+    transition:
+      scale var(--duration-hover-in) var(--ease-enter),
+      color var(--duration-hover-in) var(--ease-enter);
+  }
+  [data-row]:has([data-slot="row-link"]):hover [data-slot="row-icon"] > * {
+    scale: 1.05;
   }
 
   /* The chevron: the at-rest sign that the row opens, at the row's inline end, centred on it. */
@@ -104,20 +126,25 @@
     color: var(--theme-muted-foreground);
     pointer-events: none;
     transition:
-      translate var(--duration-base) var(--ease-standard),
-      color var(--duration-base) var(--ease-standard);
+      translate var(--duration-hover-out) var(--ease-standard),
+      color var(--duration-hover-out) var(--ease-standard);
   }
   :where([data-row]:hover) [data-slot="row-link"] [data-part="row-chevron"],
   [data-slot="row-link"]:is(:hover, :focus-visible) [data-part="row-chevron"] {
-    translate: 0.25rem -50%;
-    color: var(--theme-foreground);
+    color: var(--area);
+    transition:
+      translate var(--duration-hover-in) var(--ease-enter),
+      color var(--duration-hover-in) var(--ease-enter);
+  }
+  :where([data-row]:hover) [data-slot="row-link"] [data-part="row-chevron"],
+  [data-slot="row-link"]:hover [data-part="row-chevron"] {
+    translate: 0.125rem -50%;
   }
   :where([data-row]:hover)
     [data-slot="row-link"]:dir(rtl)
     [data-part="row-chevron"],
-  [data-slot="row-link"]:dir(rtl):is(:hover, :focus-visible)
-    [data-part="row-chevron"] {
-    translate: -0.25rem -50%;
+  [data-slot="row-link"]:dir(rtl):hover [data-part="row-chevron"] {
+    translate: -0.125rem -50%;
   }
   [data-slot="row-link"]:dir(rtl) [data-part="row-chevron"] > svg {
     scale: -1 1;
@@ -128,7 +155,7 @@
      row, holds the link's overlay: the overlay reaches the frame's visible width from it (`100cqw`,
      the table frame is a size container), so the whole row in view opens the link. The pinned cell
      stands above the rest of the row, so a fill drawn from it would cover their words: the row and
-     the pinned cell take the fill as their background instead, at once, as under reduced motion.
+     the pinned cell take the fill as their background instead.
      The chevron stays at the pinned cell's end, always in view. Set the attribute only while the
      cell is sticky; the pinned cell's ground is `--row-pin-ground` (the card's, by default). */
   [data-row-pin] {
@@ -142,14 +169,11 @@
   }
   [data-row]:has(> [data-row-pin] [data-slot="row-link"]):hover,
   [data-row]:hover > [data-row-pin]:has([data-slot="row-link"]) {
-    background-color: var(--row-fill, var(--theme-row-hover));
+    background-color: var(--row-fill, var(--area-hover));
   }
   [data-row]:has(> [data-row-pin] [data-slot="row-link"]):active,
   [data-row]:active > [data-row-pin]:has([data-slot="row-link"]) {
-    background-color: var(--row-fill-pressed, var(--theme-row-pressed));
-  }
-  [data-row] > [data-row-pin]:has([data-slot="row-link"]) {
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    background-color: var(--row-fill-pressed, var(--area-pressed));
   }
 
   /* A control in the row stands above the overlay, so pressing it does not open the row. */
@@ -173,15 +197,18 @@
     margin-inline-start: calc(2.25rem + 0.75rem);
   }
 
-  /* Reduced motion: the fill is there at once and the chevron changes ink without moving. */
-  [data-motion="reduced"] [data-slot="row-link"]::before {
-    transition: none;
+  /* Reduced motion: the colour alone; nothing moves or grows. */
+  [data-motion="reduced"] [data-slot="row-icon"] > *,
+  [data-motion="reduced"] [data-slot="row-link"] [data-part="row-chevron"] {
+    scale: none !important;
   }
   [data-motion="reduced"] [data-slot="row-link"] [data-part="row-chevron"] {
-    transition: color var(--duration-fast) var(--ease-standard);
     translate: 0 -50% !important;
   }
   @media (prefers-reduced-motion: reduce) {
+    [data-slot="row-icon"] > * {
+      scale: none !important;
+    }
     [data-slot="row-link"] [data-part="row-chevron"] {
       translate: 0 -50% !important;
     }

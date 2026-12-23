@@ -205,6 +205,12 @@ function NavRailItem({
   return <li data-slot="nav-rail-item">{element}</li>;
 }
 
+/**
+ * How long the index plays its arrival, in ms: the last page's drop (290ms late, 360ms long) and the
+ * LED (360ms late, 240ms long) end by 650ms; the rest is slack for a busy machine.
+ */
+const ARRIVAL_MS = 900;
+
 interface NavIndexProps {
   id: string;
   /** The area's name, over its pages. */
@@ -228,6 +234,14 @@ interface NavIndexProps {
  * 2026-12-20: the old slide "seems to not have time to fully animate"): the masthead's drawing
  * draws its lines, its plane fills, its LED lights; the name and then each page drop into place one
  * after another (`nav.css`). Mounted again for each area, so each switch plays it once.
+ *
+ * The arrival is keyed on `data-arriving`, which the index wears only for its first moments
+ * (ARRIVAL_MS), never for good (owner, 2026-12-23: on a real server the index sometimes stayed a
+ * dashed sketch with no pages). A browser starts a CSS animation again whenever its element comes
+ * back into rendering (the column hidden under 1024px and shown again, a zoom, a full-page capture),
+ * and does not move it on while the page is not drawn; an animation that starts from nothing then
+ * showed its first frame: the drawing's lines as dashes and every page still transparent. Once the
+ * attribute is gone nothing can play again, so the menu is simply there.
  */
 function NavIndex({
   id,
@@ -240,12 +254,18 @@ function NavIndex({
 }: NavIndexProps) {
   const { trackRef, thumbRef, itemsRef } = useThumbTrack(current, String(area));
   const headingId = `${id}-heading`;
+  const [arriving, setArriving] = React.useState(true);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setArriving(false), ARRIVAL_MS);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <ItemsContext value={itemsRef}>
       <div
         id={id}
         data-slot="nav-index"
         data-area={area}
+        data-arriving={arriving || undefined}
         role="group"
         aria-labelledby={headingId}
         // 13rem: the rail and the index together stay near the old sidebar's width, so at 1280px a

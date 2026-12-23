@@ -91,7 +91,9 @@ The checks that follow from it:
   checked controls, the focus ring: `link`, `selected*`, `focus-ring`). Volt (`action*`, shadcn
   `primary`) means "this is the one to press": the primary button, the next step on an item that
   needs the person, the current step, the first-steps progress, an empty state's create. In-place
-  hover is the neutral `muted` step; selected is a Racing blue tint or fill; focus is the Racing blue ring, so
+  hover of a control is the neutral `muted` step; the hover of a row that opens something is its
+  area's hover wash (`area-<name>-hover`; owner, 2026-12-23); selected is a Racing blue tint or fill;
+  focus is the Racing blue ring, so
   tabbing through a form never paints the accent.
 - **The accent is scarce.** One filled per region, at most three accent elements in a viewport,
   about 2% of it by area. Never a status, pending, a link, selection, a hover, a heading, a chart
@@ -242,7 +244,7 @@ guide's numbers.
 
 - [ ] Every chromatic element names one of the five jobs; decoration is neutral.
 - [ ] Racing blue is the only interaction hue and Volt only says "do this", only as a fill; in light no
-      lime words; hover neutral; one filled accent per region.
+      lime words; a control's hover neutral, a row's hover its area's wash; one filled accent per region.
 - [ ] Every colour has its place in the scheme; inks on light fills are Racing blue's near-black; no muddy
       in-between hue, and chroma and lightness in step with the family's siblings.
 - [ ] No violet, indigo or purple; no multi-hue gradient.

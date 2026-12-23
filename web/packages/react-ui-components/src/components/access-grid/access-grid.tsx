@@ -276,7 +276,7 @@ function GridRow<V extends string>({
       <th
         scope="row"
         role="rowheader"
-        className="flex min-w-0 flex-col gap-0.5 px-3 py-2 text-start font-regular @max-[40rem]:p-0"
+        className="flex min-w-0 flex-col gap-0.5 px-3 py-2 text-start font-regular stacked:p-0"
       >
         {/* In its own direction, but at the column's start: a right-to-left name keeps its order
             without jumping to the far edge of a left-to-right table. */}
@@ -340,13 +340,13 @@ function GridRow<V extends string>({
         narrow="aside"
         // Status words and a status label wrap inside the cell, which never takes more than its share of a
         // narrow row from the name beside it.
-        className="flex @max-[40rem]:flex h-auto max-w-40 min-w-0 flex-wrap content-start items-start gap-x-2 gap-y-1 py-2 [overflow-wrap:anywhere] text-foreground @2xl:max-w-56 @2xl:content-center @2xl:items-center"
+        className="flex stacked:flex h-auto max-w-40 min-w-0 flex-wrap content-start items-start gap-x-2 gap-y-1 py-2 [overflow-wrap:anywhere] text-foreground @2xl:max-w-56 @2xl:content-center @2xl:items-center"
       >
         {row.kind}
       </TableCell>
       <TableCell
         role="cell"
-        className="col-span-2 flex @max-[40rem]:flex h-auto flex-wrap items-center gap-x-3 gap-y-1 pb-2 @2xl:col-span-1 @2xl:py-1.5"
+        className="col-span-2 flex stacked:flex h-auto flex-wrap items-center gap-x-3 gap-y-1 pb-2 @2xl:col-span-1 @2xl:py-1.5"
       >
         <RowControl className="flex min-w-0 flex-1">
           <SegmentedChoice<V>

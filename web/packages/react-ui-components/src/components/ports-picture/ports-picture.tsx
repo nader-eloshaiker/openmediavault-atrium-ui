@@ -3,6 +3,7 @@ import { Laptop } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
 import { Icon } from "../icon/icon";
+import { PictureName } from "../picture-parts/picture-name";
 
 // How the NAS is connected (redesign-network 1.1): the NAS's network ports as sockets in a row, seen
 // from the back, the hero of the Interfaces page. A cable is plugged into each port that has a link.
@@ -304,7 +305,11 @@ function PortsPicture({
                     here ? "text-area" : "text-foreground",
                   )}
                 >
-                  {port.name}
+                  {typeof port.name === "string" ? (
+                    <PictureName name={port.name} />
+                  ) : (
+                    port.name
+                  )}
                 </span>
                 <span
                   className={cn(
@@ -368,7 +373,11 @@ function PortsPicture({
                     group.pending ? "text-pending-label" : "text-foreground",
                   )}
                 >
-                  {line}
+                  {typeof line === "string" ? (
+                    <PictureName name={line} />
+                  ) : (
+                    line
+                  )}
                 </span>
               ))}
             </span>
@@ -414,7 +423,11 @@ function PortsPicture({
                       "font-mono text-foreground [overflow-wrap:anywhere] @max-[30rem]:hidden",
                     )}
                   >
-                    {line}
+                    {typeof line === "string" ? (
+                      <PictureName name={line} />
+                    ) : (
+                      line
+                    )}
                   </span>
                 ))}
               </span>

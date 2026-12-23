@@ -149,9 +149,11 @@ describe("a row that opens something", () => {
       </List>,
     );
     const [page, surface] = screen.getAllByRole("listitem");
-    expect(page?.className).toMatch(/--row-fill:var\(--theme-muted-strong\)/);
+    // Both take the area's hover wash (css-ui-style src/rows.css); the page row's fill stands clear.
+    expect(page?.className).not.toMatch(/--row-fill/);
     expect(page?.className).toMatch(/--row-bleed/);
-    expect(surface?.className).toMatch(/--row-fill:var\(--theme-row-hover\)/);
+    expect(surface?.className).not.toMatch(/--row-fill/);
+    expect(surface?.className).toMatch(/px-cell-x/);
   });
 });
 

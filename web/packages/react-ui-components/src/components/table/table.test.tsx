@@ -184,7 +184,7 @@ describe("TableGroupRow", () => {
       const [, , temperature] = screen.getAllByRole("cell");
       const label = temperature?.querySelector("[data-slot=table-cell-label]");
       expect(label).toHaveTextContent("Temperature");
-      expect(label).toHaveClass("hidden", "@max-[40rem]:block");
+      expect(label).toHaveClass("hidden", "stacked:block");
     });
 
     it("leaves out a line with no value when stacked", () => {
@@ -194,7 +194,7 @@ describe("TableGroupRow", () => {
         temperature?.querySelector("[data-slot=table-cell-value]"),
       ).toBeEmptyDOMElement();
       expect(temperature).toHaveClass(
-        "@max-[40rem]:has-[>[data-slot=table-cell-value]:empty]:hidden",
+        "stacked:has-[>[data-slot=table-cell-value]:empty]:hidden",
       );
     });
 
@@ -206,9 +206,7 @@ describe("TableGroupRow", () => {
       expect(actions).toHaveAttribute("data-narrow", "line");
       // A line with no label carries no word of its own.
       expect(actions?.querySelector("[data-slot=table-cell-label]")).toBeNull();
-      expect(document.querySelector("thead")).toHaveClass(
-        "@max-[40rem]:hidden",
-      );
+      expect(document.querySelector("thead")).toHaveClass("stacked:hidden");
     });
 
     it("keeps the table's roles when it is drawn as blocks", () => {

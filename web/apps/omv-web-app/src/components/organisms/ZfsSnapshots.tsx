@@ -391,7 +391,7 @@ export function ZfsSnapshots({
                     {/* Stacked, a long name may wrap rather than run out of its row. */}
                     <Identifier
                       dir="auto"
-                      className="whitespace-nowrap @max-[40rem]:whitespace-normal"
+                      className="whitespace-nowrap stacked:whitespace-normal"
                     >
                       {snap.name}
                     </Identifier>
