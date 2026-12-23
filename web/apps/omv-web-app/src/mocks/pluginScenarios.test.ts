@@ -38,6 +38,7 @@ describe("the plugin mock", () => {
       "k8s",
       "nut",
       "podman",
+      "qnap",
       "usbbackup",
       "wbprefs",
     ]);

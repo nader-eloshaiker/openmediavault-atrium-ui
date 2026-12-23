@@ -2232,3 +2232,46 @@ many locations and is in a consistent place to access the original interface."
   hostname"), and an Rsync job's SSH key help links to Certificates ("Open Certificates"), each in a
   new tab so the form in progress stays. Both pointed at the stock interface for things this
   interface does.
+
+
+## 2026-12-23 — Plugin page polish, slice 11 (implementer's decisions)
+
+The owner's server showed four faults on plugin pages, clearest on the QNAP plugin's overview
+(openmediavault-qnap 8.0.26): gauges at a different place in each row, "Level" said twice, rows
+titled "Entry 1", "Entry 2", and "Locate" and "Stop locate" drawn as the same triangle. Each is
+fixed in the shared renderer, so every plugin page gets it (plugin contracts, section 3.6).
+
+- **Gauges have a place of their own.** A level (`progressBar` column) was a fact in the row's
+  flowing fact list: its place moved with the width of the facts before it, and its term "Level"
+  stood before a bar that said "Level" again. Now it is a meter (style guide 5.6, the
+  `CapacityMeter` of the library) in a slot of one width in every row (20rem from 640px), after the
+  row's state and before its actions, so the levels line up down the list; under 640px it is a line
+  of its own, from the title's edge. Its column name shows once, as its caption. The figure is the
+  plugin's own text ("47 °C, full speed at 70 °C"), which the old bar dropped for a bare
+  percentage, and past the plugin's warning threshold the gauge adds a Warning label, as OMV's bar
+  turns orange. A level inside a `shapeShifter` cell stays in the facts with no caption.
+- **Row titles are read in the renderer, not written by the tool.** What names a row is in the
+  row's data, which exists only when the page reads it. Reading it in the renderer also gives the
+  titles to indexes already written on a NAS, with no rebuild and no change to the index format.
+  The order is the plugin's own row name, then the first text column with a value in the plugin's
+  order of columns, then the fields that name things (`name`, `label`, `title`, `device`,
+  `devicefile`, `description`, `id`), then the first short text, then "Disk 3" from the page's
+  title, then "Entry 3". The columns come before the name fields on purpose: QNAP's overview gives a
+  fan group's name in "What" and its sensors' names in "Sensor"; with `label` first every group
+  would be titled "Fan power".
+- **Action marks come from a fixed table, then from the verb, and one verb has one mark per page.**
+  The old table knew 56 names and drew everything else as a triangle. The new one
+  (`actionIcons.ts`) reads OMV's own icon names as the MDI names they stand for and maps 112 MDI
+  names, retrying a name without its style suffix. An action with no known icon takes the mark of
+  the verb its words start with, then of its method name. Over one table, a later action whose mark
+  another verb holds takes its own verb's mark, else a plain spare mark (a dot, a diamond, a
+  hexagon); it never falls back to "run", which would say something false. Every mark has its own
+  glyph (a test checks it), and opposite actions differ in shape. QNAP's Locate and Stop locate
+  show the plugin's own lit and unlit bulbs; md's Check, Repair and Stop, which declare no icon,
+  show a check, a wrench and a square. Over the 28 plugins read (OMV's 26, ZFS, compose and QNAP)
+  no page has two verbs on one mark.
+- **The mock has the QNAP plugin.** Its index entry is the tool's reading of the plugin's own
+  source at 8.0.26 (12 of 12 pages open), and `qnapAnswers.ts` answers its calls with the shapes of
+  its PHP and made-up readings for a four-bay NAS with an M.2 card: no serial numbers, host names
+  or addresses. The ZFS plugin's pages are not in the mock: its default story has no ZFS plugin,
+  and the ZFS pages of this interface are its own.

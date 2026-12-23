@@ -16,11 +16,12 @@ const cell = (value: unknown) =>
   render(<PluginCell column={column} row={{ value }} />);
 
 describe("a shapeShifter cell", () => {
-  it("draws a bar with the row's own words", () => {
+  it("draws a gauge with the row's own words, its name said once", () => {
     cell({ type: "progressBar", value: 42, text: "3.4 GiB of 8 GiB" });
-    const bar = screen.getByRole("progressbar", { name: "Value" });
-    expect(bar).toHaveAttribute("aria-valuenow", "42");
-    expect(bar).toHaveAttribute("aria-valuetext", "3.4 GiB of 8 GiB");
+    const gauge = screen.getByRole("meter", { name: "Value" });
+    expect(gauge).toHaveAttribute("aria-valuenow", "42");
+    expect(gauge).toHaveAttribute("aria-valuetext", "3.4 GiB of 8 GiB");
+    expect(screen.getByText("3.4 GiB of 8 GiB")).toBeVisible();
   });
 
   it("puts a dash for an empty placeholder and words for a value not there", () => {
