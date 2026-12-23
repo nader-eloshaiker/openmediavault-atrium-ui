@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type * as React from "react";
 import { cn } from "../../utils";
+import { PictureName } from "../picture-parts/picture-name";
 
 // What a page is for, drawn instead of said (owner, 2026-12-07: "where a sentence can be replaced
 // with an obvious visual, do that"): who or what is at each end, and what passes between them. The
@@ -181,11 +182,22 @@ function FlowPart({
         >
           {step.icon}
         </span>
+        {/* A little wider than the drawing, so a host name breaks at its dots, never inside a part
+            (PictureName). */}
         <span
           data-part="name"
-          className="text-sm leading-tight font-medium text-muted-foreground [overflow-wrap:anywhere]"
+          className={cn(
+            "text-sm leading-tight font-medium text-muted-foreground",
+            typeof step.name === "string"
+              ? "-mx-2.5 w-[calc(100%+1.25rem)]"
+              : "[overflow-wrap:anywhere]",
+          )}
         >
-          {step.name}
+          {typeof step.name === "string" ? (
+            <PictureName name={step.name} />
+          ) : (
+            step.name
+          )}
         </span>
         {step.sub ? (
           <span

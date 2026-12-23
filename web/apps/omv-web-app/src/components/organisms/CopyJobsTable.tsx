@@ -355,7 +355,7 @@ function JobRow({
         : "off";
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-64">
+      <TableCell narrow="title" className="unstacked:min-w-64">
         <span className="flex min-w-0 flex-col items-start gap-line">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <JobLink uuid={row.uuid} name={name} row />

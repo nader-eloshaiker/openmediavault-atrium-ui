@@ -18,7 +18,7 @@ import {
   InlineAlert,
   JobResult,
   ProgressBar,
-  RowControl,
+  RowActions,
   RowLink,
   ServerMessage,
   StatusLabel,
@@ -535,13 +535,14 @@ export function ArrayDisks({
                 </TableCell>
                 <TableCell
                   label={t("array.disks.col.model")}
-                  className="@min-[40rem]:min-w-40"
+                  className="unstacked:min-w-40"
                 >
                   {/* Nothing when there is no model, so a stacked row leaves the line out. */}
                   {model === "" ? null : (
                     <span
-                      className="block @min-[40rem]:whitespace-nowrap"
+                      className="line-clamp-2 break-words unstacked:max-w-64"
                       dir="auto"
+                      title={model}
                     >
                       {model}
                     </span>
@@ -562,7 +563,7 @@ export function ArrayDisks({
                 >
                   {size === null ? "" : formatBytes(size)}
                 </TableCell>
-                <TableCell narrow="aside" className="@min-[40rem]:min-w-32">
+                <TableCell narrow="aside" className="unstacked:min-w-32">
                   {!rolesKnown ? (
                     <span className="text-muted-foreground">
                       {t("raidRole.unknown")}
@@ -581,7 +582,7 @@ export function ArrayDisks({
                         })}
                         value={state.progress?.percent ?? null}
                         valueText={words.progressText(state.progress)}
-                        className="w-32 @max-[40rem]:hidden"
+                        className="w-32 stacked:hidden"
                       />
                     </span>
                   ) : m.role === "spare" ? (
@@ -594,7 +595,7 @@ export function ArrayDisks({
                 </TableCell>
                 <TableCell
                   label={t("array.disks.col.health")}
-                  className="@min-[40rem]:min-w-32"
+                  className="unstacked:min-w-32"
                 >
                   <DiskHealthStatus
                     checked={check.result !== undefined}
@@ -604,21 +605,24 @@ export function ArrayDisks({
                   />
                 </TableCell>
                 {/* Stacked, "Take out…" is a line of its own; with no button the line is left out. */}
-                <TableCell className="@max-[40rem]:empty:hidden">
+                <TableCell className="stacked:empty:hidden">
                   {decision?.allowed === true ? (
-                    <RowControl className="inline-flex">
-                      <Button
-                        variant="neutral"
-                        size="sm"
-                        aria-label={t("array.disks.takeOutName", {
-                          device: m.device,
-                          array: row.devicefile,
-                        })}
-                        onClick={(event) => open(m, event.currentTarget)}
-                      >
-                        {t("array.disks.takeOut")}
-                      </Button>
-                    </RowControl>
+                    <RowActions
+                      menuLabel={t("table.rowActions", {
+                        name: shortDevice(m.device),
+                      })}
+                      actions={[
+                        {
+                          id: "take-out",
+                          label: t("array.disks.takeOut"),
+                          name: t("array.disks.takeOutName", {
+                            device: m.device,
+                            array: row.devicefile,
+                          }),
+                          onSelect: (opener) => open(m, opener),
+                        },
+                      ]}
+                    />
                   ) : null}
                 </TableCell>
               </TableRow>

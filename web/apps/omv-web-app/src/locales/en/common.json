@@ -2327,7 +2327,10 @@
     "next": "Next page",
     "firstPageReason": "This is the first page.",
     "lastPageReason": "This is the last page.",
-    "pageSize": "Rows per page"
+    "pageSize": "Rows per page",
+    "rowActions": "Actions for {{name}}",
+    "showMore": "Show {{count}} more",
+    "showFewer": "Show fewer"
   },
   "logs": {
     "title": "System logs",

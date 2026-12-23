@@ -177,7 +177,7 @@ export function ChartTable<Row>({
                     "h-9 px-3 text-start align-middle font-medium tabular-nums",
                     column.mono && "font-mono text-sm",
                     // Stacked, the row's title: as a "TableCell" with narrow="title".
-                    "@max-[40rem]:col-start-1 @max-[40rem]:row-start-1 @max-[40rem]:block @max-[40rem]:h-auto @max-[40rem]:p-0",
+                    "stacked:col-start-1 stacked:row-start-1 stacked:block stacked:h-auto stacked:p-0",
                   )}
                 >
                   {column.cell(row)}

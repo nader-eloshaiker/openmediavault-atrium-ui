@@ -102,7 +102,10 @@ describe("CopyPicture, the row", () => {
         label="x"
       />,
     );
-    expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeVisible();
+    // The name is drawn in parts that break between words (PictureName); its whole text is its title.
+    expect(screen.getByTitle("<img src=x onerror=alert(1)>")).toHaveTextContent(
+      "<img src=x onerror=alert(1)>",
+    );
     expect(document.querySelector("img")).toBeNull();
   });
 });

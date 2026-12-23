@@ -9,11 +9,10 @@
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
-  Button,
   Icon,
   Identifier,
   PageSection,
-  RowControl,
+  RowActions,
   RowLink,
   ServerMessage,
   StatusLabel,
@@ -360,11 +359,15 @@ export function ZfsPoolDisks({
           </TableCell>
           <TableCell
             label={t("zfsPool.disks.col.model")}
-            className="@min-[40rem]:min-w-40"
+            className="unstacked:min-w-40"
           >
             {/* Nothing when there is no model, so a stacked row leaves the line out. */}
             {model === "" ? null : (
-              <span className="block @min-[40rem]:whitespace-nowrap" dir="auto">
+              <span
+                className="line-clamp-2 break-words unstacked:max-w-64"
+                dir="auto"
+                title={model}
+              >
                 {model}
               </span>
             )}
@@ -385,13 +388,13 @@ export function ZfsPoolDisks({
           </TableCell>
           <TableCell
             label={t("zfsPool.disks.col.role")}
-            className="@min-[40rem]:min-w-32"
+            className="unstacked:min-w-32"
           >
             <RoleCell d={d} view={view} />
           </TableCell>
           <TableCell
             label={t("zfsPool.disks.col.health")}
-            className="@min-[40rem]:min-w-32"
+            className="unstacked:min-w-32"
           >
             <DiskHealthStatus
               checked={check.result !== undefined}
@@ -402,48 +405,46 @@ export function ZfsPoolDisks({
               }
             />
           </TableCell>
-          {/* Stacked, the actions are a line of their own; with none the line is left out. */}
-          <TableCell
-            className={
-              decisions.replace.allowed ||
-              decisions.offline.allowed ||
-              decisions.online.allowed
-                ? undefined
-                : "@max-[40rem]:hidden"
-            }
-          >
-            <RowControl render={<span />} className="flex flex-wrap gap-2">
-              {decisions.replace.allowed ? (
-                <Button
-                  variant="neutral"
-                  size="sm"
-                  aria-label={t("zfsPool.disks.replaceLabel", { device, pool })}
-                  onClick={() => replace(d)}
-                >
-                  {t("zfsPool.disks.replace")}
-                </Button>
-              ) : null}
-              {decisions.offline.allowed ? (
-                <Button
-                  variant="neutral"
-                  size="sm"
-                  aria-label={t("zfsPool.disks.offlineLabel", { device, pool })}
-                  onClick={(e) => start("offline", d, e.currentTarget)}
-                >
-                  {t("zfsOffline.button")}
-                </Button>
-              ) : null}
-              {decisions.online.allowed ? (
-                <Button
-                  variant="neutral"
-                  size="sm"
-                  aria-label={t("zfsPool.disks.onlineLabel", { device, pool })}
-                  onClick={(e) => start("online", d, e.currentTarget)}
-                >
-                  {t("zfsOnline.button")}
-                </Button>
-              ) : null}
-            </RowControl>
+          {/* Stacked, the actions are a line of their own; with none the line is left out. One
+              line in the columns, or one menu when the columns are short of room (RowActions). */}
+          <TableCell className="stacked:empty:hidden">
+            <RowActions
+              menuLabel={t("table.rowActions", { name: device })}
+              actions={[
+                ...(decisions.replace.allowed
+                  ? [
+                      {
+                        id: "replace",
+                        label: t("zfsPool.disks.replace"),
+                        name: t("zfsPool.disks.replaceLabel", { device, pool }),
+                        onSelect: () => replace(d),
+                      },
+                    ]
+                  : []),
+                ...(decisions.offline.allowed
+                  ? [
+                      {
+                        id: "offline",
+                        label: t("zfsOffline.button"),
+                        name: t("zfsPool.disks.offlineLabel", { device, pool }),
+                        onSelect: (opener: HTMLButtonElement) =>
+                          start("offline", d, opener),
+                      },
+                    ]
+                  : []),
+                ...(decisions.online.allowed
+                  ? [
+                      {
+                        id: "online",
+                        label: t("zfsOnline.button"),
+                        name: t("zfsPool.disks.onlineLabel", { device, pool }),
+                        onSelect: (opener: HTMLButtonElement) =>
+                          start("online", d, opener),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </TableCell>
         </TableRow>,
       );

@@ -670,7 +670,14 @@ and the skip link stand.
   column is a line under them that says the column's word, then its value, and a line with no value
   is left out. Every table gives each cell its place (`TableCell` `narrow`, `label`), says each fact
   once, and never builds a phone layout of its own. Cell minimum widths apply only when the table
-  does not stack (`@min-[40rem]:`).
+  does not stack (`unstacked:`).
+- **A table that does not fit stacks too, and never cuts a column off** (owner, 2026-12-23: real
+  data showed tables cut off at the card's edge). The table measures itself and takes the first
+  layout that fits: the columns with each row's actions as buttons on one line; the columns with
+  the actions in one "…" menu per row (`RowActions`, the same words); the stacked blocks, whose
+  lines flow into columns in a frame 40rem or wider. Size each column from its content: a minimum
+  width for a column of sentences, one line (`nowrap`) for a device, a size or a state, at most two
+  lines for a model name. A list in a cell shows two lines and "Show N more" (`CellList`).
 
 ### 5.3 Forms and validation
 

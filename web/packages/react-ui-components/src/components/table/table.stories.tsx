@@ -7,10 +7,13 @@ import { Checkbox } from "../checkbox/checkbox";
 import { EmptyState } from "../empty-state/empty-state";
 import { Input } from "../field/field";
 import { PairStack } from "../page-layout/page-layout";
+import { RowLink } from "../row-link/row-link";
 import { StatusIcon, StatusLabel } from "../status/status";
 import type { HealthStatus } from "../status/status-kinds";
 import { Identifier } from "../text/identifier";
 import { Tooltip } from "../tooltip/tooltip";
+import { CellList } from "./cell-list";
+import { RowActions } from "./row-actions";
 import {
   Table,
   TableBody,
@@ -574,4 +577,114 @@ export const GroupRowHostileText: Story = {
       ]}
     />
   ),
+};
+
+/** The uses of a disk with many partitions, as real data has them (owner, 2026-12-23). */
+const CARD_USES = [
+  "File system boot, not used on this NAS",
+  "File system EXT4 on /dev/mmcblk0p2, not used on this NAS",
+  "File system EXT4 on /dev/mmcblk0p3, not used on this NAS",
+  "File system EXT2 on /dev/mmcblk0p4, not used on this NAS",
+  "File system EXT2 on /dev/mmcblk0p5, not used on this NAS",
+  "File system EXT4 on /dev/mmcblk0p6, not used on this NAS",
+];
+
+/** A pool's disks with their actions and a long list in one cell: the table that has to fit. */
+function FittingTable() {
+  return (
+    <Table aria-label="Disks of tank">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Disk</TableHead>
+          <TableHead>Model</TableHead>
+          <TableHead numeric>Size</TableHead>
+          <TableHead>Used for</TableHead>
+          <TableHead>Health</TableHead>
+          <TableHead>
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {DISKS.slice(0, 3).map((disk, i) => (
+          <TableRow key={disk.device}>
+            <TableCell narrow="title" nowrap>
+              <RowLink href="#disk">
+                <Identifier>{disk.device}</Identifier>
+              </RowLink>
+            </TableCell>
+            <TableCell label="Model" className="unstacked:min-w-40">
+              <span className="line-clamp-2 unstacked:max-w-64">
+                {disk.model}
+              </span>
+            </TableCell>
+            <TableCell label="Size" numeric>
+              {disk.capacity}
+            </TableCell>
+            <TableCell label="Used for" className="unstacked:min-w-56">
+              <CellList
+                items={(i === 0 ? CARD_USES : CARD_USES.slice(0, 1)).map(
+                  (use) => ({ key: use, content: use }),
+                )}
+                moreLabel={(count) => `Show ${String(count)} more`}
+                fewerLabel="Show fewer"
+              />
+            </TableCell>
+            <TableCell label="Health" nowrap>
+              <StatusLabel status={disk.status}>
+                {WORDS[disk.status]}
+              </StatusLabel>
+            </TableCell>
+            <TableCell className="stacked:empty:hidden">
+              <RowActions
+                menuLabel={`Actions for ${disk.device}`}
+                actions={[
+                  {
+                    id: "replace",
+                    label: "Replace…",
+                    onSelect: () => undefined,
+                  },
+                  {
+                    id: "offline",
+                    label: "Take offline…",
+                    onSelect: () => undefined,
+                  },
+                ]}
+              />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+/**
+ * Wide enough for its columns: the actions are buttons on one line, clear of the chevron, and a long
+ * list shows two lines and "Show 4 more".
+ */
+export const FitsWithButtons: Story = {
+  decorators: [(Story) => <div className="w-[1100px]">{Story()}</div>],
+  render: () => <FittingTable />,
+};
+
+/** A little short of room: each row's actions become one menu ("…") before the table stacks. */
+export const FitsWithMenus: Story = {
+  decorators: [(Story) => <div className="w-[880px]">{Story()}</div>],
+  render: () => <FittingTable />,
+};
+
+/**
+ * Too narrow for the columns but wider than 40rem: the table stacks, and each row's lines flow into
+ * columns, so the card is not a thin strip of words down its left edge.
+ */
+export const StacksInColumnsWhenShort: Story = {
+  decorators: [(Story) => <div className="w-[720px]">{Story()}</div>],
+  render: () => <FittingTable />,
+};
+
+/** On a phone: stacked, one line per value, the actions a line of buttons. */
+export const StacksOnAPhone: Story = {
+  decorators: [(Story) => <div className="w-[390px]">{Story()}</div>],
+  render: () => <FittingTable />,
 };

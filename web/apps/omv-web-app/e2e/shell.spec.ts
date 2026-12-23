@@ -152,3 +152,40 @@ test("at 390px the navigation is a drawer, opening on the current page's area", 
     page.getByRole("dialog", { name: copy.app.navigation }),
   ).toHaveCount(0);
 });
+
+test("the index is its menu once it has arrived, even after it leaves the screen and comes back", async ({
+  page,
+  rpc,
+}) => {
+  // owner, 2026-12-23: on a real server the index sometimes stayed a dashed sketch with no pages. The
+  // arrival played again from its first frame whenever the column came back into rendering.
+  rpc.loginWith("authenticated");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page);
+  await page.goto("/ui/storage/disks");
+  const index = navigation(page).getByRole("group", {
+    name: copy.nav.groups.storage,
+  });
+  const disks = index.getByRole("link", { name: copy.nav.items.storage.disks });
+  await expect(disks).toBeVisible();
+  // The arrival is over, and the index says so.
+  await expect(index).not.toHaveAttribute("data-arriving");
+  // The column leaves rendering (narrower than 1024px) and comes back.
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(index).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(disks).toBeVisible();
+  // At once: no arrival plays again (the current page's fill may still slide into place), and every
+  // page is fully drawn.
+  const state = await index.evaluate((element) => ({
+    running: element
+      .getAnimations({ subtree: true })
+      .filter((a) => a instanceof CSSAnimation && a.playState === "running")
+      .length,
+    opacity: [
+      ...element.querySelectorAll('[data-slot="nav-index-item"] > *'),
+    ].map((item) => getComputedStyle(item).opacity),
+  }));
+  expect(state.running).toBe(0);
+  expect(new Set(state.opacity)).toEqual(new Set(["1"]));
+});

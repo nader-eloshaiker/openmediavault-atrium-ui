@@ -120,7 +120,7 @@ function MessageCell({ message }: { message: unknown }) {
     <TableCell className="align-top">
       <div
         dir="auto"
-        className="font-mono @min-[40rem]:min-w-72 text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere]"
+        className="font-mono unstacked:min-w-72 text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere]"
       >
         {str(message)}
       </div>
@@ -166,7 +166,7 @@ function LogRowView({ row, layout }: { row: LogRow; layout: LogLayout }) {
         </TableCell>
         <TableCell
           label={t("logs.col.file")}
-          className="align-top @min-[40rem]:min-w-40"
+          className="align-top unstacked:min-w-40"
         >
           <span
             dir="auto"

@@ -317,7 +317,7 @@ function Readings({
                   <TableCell
                     label={t("disk.details.col.id")}
                     numeric
-                    className="@max-[40rem]:order-last"
+                    className="stacked:order-last"
                   >
                     {a.id}
                   </TableCell>
@@ -351,7 +351,7 @@ function Readings({
                   {/* A line, not an aside, for its reason; stacked, the first line under the name. */}
                   <TableCell
                     label={t("disk.details.col.status")}
-                    className="@max-[40rem]:order-first"
+                    className="stacked:order-first"
                   >
                     <span className="flex flex-wrap items-center gap-2">
                       <Assessment assessment={a.assessment} showOk />

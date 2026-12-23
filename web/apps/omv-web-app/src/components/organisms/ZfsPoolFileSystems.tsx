@@ -210,7 +210,7 @@ export function ZfsPoolFileSystems({
               <TableRow key={row.path}>
                 <TableCell
                   narrow="title"
-                  className="[overflow-wrap:anywhere] @min-[40rem]:min-w-40"
+                  className="[overflow-wrap:anywhere] unstacked:min-w-40"
                 >
                   <span className="flex items-start gap-2">
                     <Icon
@@ -231,7 +231,7 @@ export function ZfsPoolFileSystems({
                 {/* A line, not an aside: a locked or unmounted file system says why. */}
                 <TableCell
                   label={t("zfsPool.fs.col.state")}
-                  className="@min-[40rem]:min-w-40"
+                  className="unstacked:min-w-40"
                 >
                   <FsState row={row} />
                 </TableCell>

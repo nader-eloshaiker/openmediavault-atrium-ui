@@ -80,7 +80,21 @@
   }
 }
 
-/* ─── The shadcn vocabulary (style guide 3.2) ─────────────────────────────────────────────────── */
+/* `stacked:` and `unstacked:` for a data table (react-ui-components `Table`): its frame carries
+   `data-stacked` while the table does not fit and its rows are drawn as blocks, whatever the frame's
+   width (owner, 2026-12-23: a table never cuts its columns off). Like `compact:`, zero specificity. */
+@custom-variant stacked {
+  &:where([data-stacked], [data-stacked] *) {
+    @slot;
+  }
+}
+@custom-variant unstacked {
+  &:not(:where([data-stacked], [data-stacked] *)) {
+    @slot;
+  }
+}
+
+/* ─── The shadcn vocabulary (style guide 3.2)─────────────────────────────────────────────────── */
 /* Each semantic role is already a utility by its own name (`bg-page`, `text-warning-label`, from
    generated/tokens.css). These are the shadcn names components are written in. `primary` is the
    accent, Volt ("do this"); `accent` and `secondary` are neutral here: shadcn's `accent` is the
