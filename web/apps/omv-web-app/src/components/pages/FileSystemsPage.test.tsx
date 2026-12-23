@@ -8,6 +8,7 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { recordCreated, recordCreatedOn } from "../../filesystems/fsSession.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
@@ -161,11 +162,7 @@ describe("Storage > File systems", () => {
       within(toolbar).getByRole("link", { name: "Add storage" }),
     ).toHaveAttribute("href", "/ui/storage/filesystems/add");
     expect(screen.queryByRole("link", { name: /Combine disks/ })).toBeNull();
-    expect(
-      screen.getByRole("link", {
-        name: "File systems in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/storage/filesystems");
+    expect(classicControl()).toHaveAttribute("href", "/#/storage/filesystems");
   });
 
   it("opens a file system's menu, whose Open goes to its page", async () => {

@@ -12,6 +12,7 @@ import {
   recordCreated,
   recordSaved,
 } from "../../sharedFolders/sharesSession.ts";
+import { classicControl } from "../../test/classic.ts";
 import { findDashboard } from "../../test/dashboard.ts";
 import { openNavGroup } from "../../test/nav.ts";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -132,11 +133,10 @@ describe("the shared folders list", () => {
     expect(
       screen.getByRole("link", { name: "Add a shared folder" }),
     ).toHaveAttribute("href", "/ui/storage/shared-folders/add");
-    expect(
-      screen.getByRole("link", {
-        name: "Shared folders in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/storage/shared-folders");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/storage/shared-folders",
+    );
     // What a shared folder is: behind the title's (i), in the page for assistive technology.
     expect(
       screen.getByText(/^A shared folder is a named folder on a file system\./),

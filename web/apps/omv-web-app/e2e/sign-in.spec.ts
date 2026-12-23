@@ -150,9 +150,19 @@ test("an administrator uses the shell: menus, a classic-only page, and applying 
   await expect(page.getByRole("heading", { name: stats })).toBeFocused();
   await expect(
     page.getByRole("link", {
-      name: `${copy.classicOnly.link.replace("{{page}}", stats)} ${copy.app.newTab}`,
+      name: `${copy.classicTask.openPage.replace("{{page}}", stats)} ${copy.app.newTab}`,
     }),
   ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
+  // The top bar's "Classic" opens the same page, in a new tab.
+  const classic = page
+    .getByRole("banner")
+    .getByRole("link", { name: `${copy.classic.thisPage} ${copy.app.newTab}` });
+  await expect(classic).toHaveAttribute(
+    "href",
+    "/#/diagnostics/performance-statistics",
+  );
+  await expect(classic).toHaveAttribute("target", "_blank");
+  await expect(classic).toHaveAttribute("rel", "noopener noreferrer");
   expect(
     rpc.calls.slice(before).filter((c) => c !== "System.getInformation"),
   ).toEqual([]);

@@ -67,7 +67,7 @@ export function SshKeyList({
         <p className="text-muted-foreground">
           {admin ? (
             <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-              {t("account.noKeysAdminLink")}
+              {t("classicTask.addSshKeys")}
             </ExternalLink>
           ) : (
             t("account.noKeysUser")

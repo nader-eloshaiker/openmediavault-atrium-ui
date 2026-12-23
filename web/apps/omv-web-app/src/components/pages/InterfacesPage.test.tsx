@@ -13,6 +13,7 @@ import {
   requestRowFocus,
   rowFocusRequest,
 } from "../../network/newIfaceFocus.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, server } from "../../test/server.ts";
 
@@ -62,11 +63,7 @@ describe("3.2: the populated page", () => {
       "data-status",
       "ok",
     );
-    expect(
-      screen.getByRole("link", {
-        name: /^Interfaces in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/network/interfaces");
+    expect(classicControl()).toHaveAttribute("href", "/#/network/interfaces");
     // The answer: the status and the count, and the ports picture with this page's port.
     expect(screen.getByText("Connected")).toBeVisible();
     expect(screen.getByText("1 port with a link")).toBeVisible();

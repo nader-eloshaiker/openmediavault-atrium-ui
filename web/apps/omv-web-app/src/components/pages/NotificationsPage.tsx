@@ -34,7 +34,6 @@ import {
   CheckboxField,
   CheckboxListField,
   CheckboxOptionGroup,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -70,7 +69,6 @@ import {
   useMailSettings,
   useNotificationEvents,
 } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -232,14 +230,6 @@ function Notifications() {
         )}
       </PageHeader>
       {body}
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink
-          href={CLASSIC.notifications}
-          newTabLabel={t("app.newTab")}
-        >
-          {t("system.notifications.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

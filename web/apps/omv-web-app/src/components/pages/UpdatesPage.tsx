@@ -29,7 +29,6 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
-  ExternalLink,
   FlowPicture,
   Icon,
   InlineAlert,
@@ -57,7 +56,6 @@ import {
   useUpgradeListWait,
 } from "../../hooks/useSystemReads.ts";
 import { useUpdateTasks } from "../../hooks/useUpdateTasks.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
@@ -268,12 +266,6 @@ function Updates() {
           </div>
         )}
       </PageSection>
-
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.updates} newTabLabel={t("app.newTab")}>
-          {t("system.updates.classicLink")}
-        </ExternalLink>
-      </footer>
 
       <ConfirmDialog
         open={confirming}

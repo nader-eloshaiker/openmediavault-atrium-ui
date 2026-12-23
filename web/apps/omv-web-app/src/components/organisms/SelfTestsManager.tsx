@@ -19,7 +19,6 @@ import {
   Button,
   ConfirmDialog,
   EmptyState,
-  ExternalLink,
   InlineAlert,
   Menu,
   MenuContent,
@@ -53,7 +52,6 @@ import {
 } from "../../hooks/useDiskReads.ts";
 import { useSmartWatched, type Watch } from "../../hooks/useSmartWatched.ts";
 import { useScheduleText } from "../../hooks/useSmartWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { DevicePath } from "../atoms/DevicePath.tsx";
 import { DiskLink } from "../atoms/DiskLink.tsx";
@@ -401,13 +399,7 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
       ) : (
         table
       )}
-      {showDisk ? (
-        <p className="text-sm">
-          <ExternalLink href={CLASSIC.smartTasks} newTabLabel={t("app.newTab")}>
-            {t("smart.tests.classicLink")}
-          </ExternalLink>
-        </p>
-      ) : (
+      {showDisk ? null : (
         <>
           <PairStack>
             <div>{addButton}</div>

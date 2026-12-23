@@ -13,7 +13,6 @@ import {
   CopyButton,
   Dialog,
   DialogContent,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -41,7 +40,6 @@ import {
 } from "../../hooks/useNetworkReads.ts";
 import { useNetworkWords } from "../../hooks/useNetworkWords.ts";
 import { useNetworkWrites } from "../../hooks/useNetworkWrites.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { confirmationFor } from "../../network/changeFlow.ts";
 import {
   type Connection,
@@ -190,16 +188,6 @@ function General() {
       </PageHeader>
       {content}
       {flow}
-      <footer className="flex flex-col gap-line text-sm text-muted-foreground">
-        <p>
-          <ExternalLink
-            href={CLASSIC.networkGeneral}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("netGeneral.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
     </Page>
   );
 }

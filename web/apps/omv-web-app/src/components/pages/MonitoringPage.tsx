@@ -225,7 +225,7 @@ function Monitoring() {
           href={CLASSIC.performanceStatistics}
           newTabLabel={t("app.newTab")}
         >
-          {t("system.monitoring.graphsLink")}
+          {t("classicTask.performanceGraphs")}
         </ExternalLink>
       </footer>
     </Page>

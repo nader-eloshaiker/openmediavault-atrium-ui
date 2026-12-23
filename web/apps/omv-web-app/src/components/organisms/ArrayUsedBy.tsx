@@ -153,7 +153,7 @@ export function ArrayUsedBy({
               ? t("raidDelete.blocked.creating")
               : t("array.holds.other")}{" "}
             <ExternalLink href={CLASSIC.raid} newTabLabel={t("app.newTab")}>
-              {t("raid.classicLink")}
+              {t("classicTask.raid")}
             </ExternalLink>
           </p>
         ) : null}

@@ -16,7 +16,6 @@ import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   buttonClass,
   EmptyState,
-  ExternalLink,
   Page,
   PageHeader,
   PageSection,
@@ -26,7 +25,6 @@ import { Link } from "@tanstack/react-router";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  classicHref,
   findPage,
   findPlugin,
   itemFits,
@@ -122,7 +120,6 @@ function PluginPageView({
         {t("pluginPages.pageSetupLink")}
       </Link>
     ) : undefined;
-  const classic = classicHref(page.classicUrl);
   let body;
   switch (page.kind) {
     case "form":
@@ -174,13 +171,6 @@ function PluginPageView({
       <PageSection>
         <PluginCopyTextProvider>{body}</PluginCopyTextProvider>
       </PageSection>
-      {classic === null ? null : (
-        <footer className="text-sm text-muted-foreground">
-          <ExternalLink href={classic} newTabLabel={t("app.newTab")}>
-            {t("pluginPages.classicLink")}
-          </ExternalLink>
-        </footer>
-      )}
     </Page>
   );
 }

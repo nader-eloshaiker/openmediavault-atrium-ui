@@ -17,7 +17,6 @@ import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   buttonClass,
   CopyGhostPicture,
-  ExternalLink,
   Icon,
   Page,
   PageHeader,
@@ -35,7 +34,6 @@ import {
   useShareFileSystems,
   useSharesSystem,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   INITIAL_JOBS_VIEW,
   jobItems,
@@ -159,12 +157,7 @@ function CopyJobs() {
       </PageSection>
 
       <footer className="text-sm text-muted-foreground">
-        <p>
-          {t("jobs.footerLine")}{" "}
-          <ExternalLink href={CLASSIC.rsyncTasks} newTabLabel={t("app.newTab")}>
-            {t("jobs.classicLink")}
-          </ExternalLink>
-        </p>
+        <p>{t("jobs.footerLine")}</p>
       </footer>
     </Page>
   );

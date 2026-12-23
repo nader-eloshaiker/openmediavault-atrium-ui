@@ -14,6 +14,7 @@ import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { SERVICES_FOLDERS } from "../../mocks/servicesScenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { markupOf } from "../../test/secrets.ts";
 import { callNames, seenCalls, server } from "../../test/server.ts";
@@ -118,11 +119,10 @@ describe("the Rsync server page (redesign-services 5)", () => {
     expect(document.body).toHaveTextContent(
       "Copy over SSH instead to encrypt the files and passwords.",
     );
-    expect(
-      screen.getByRole("link", {
-        name: /^Port and other settings in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/services/rsync/server/settings");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/services/rsync/server/settings",
+    );
     noBar();
   });
 
@@ -684,7 +684,7 @@ describe("changing and stopping (services 10.2, 10.4)", () => {
     ).toBeGreaterThan(-1);
   }, 30_000);
 
-  it("opens a folder with several sign-ins read-only, with the classic link", async () => {
+  it("opens a folder with several sign-ins read-only, with the link to change it", async () => {
     const { user } = await page("modulesMany");
     expect(await table()).toHaveTextContent(
       "3 sign-ins (set in the classic interface)",
@@ -702,7 +702,7 @@ describe("changing and stopping (services 10.2, 10.4)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByRole("link", {
-        name: /^Rsync server folders in the classic interface/u,
+        name: "Change these settings (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/services/rsync/server/modules");
     expect(within(dialog).queryByRole("button", { name: "Save" })).toBeNull();

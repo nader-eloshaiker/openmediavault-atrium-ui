@@ -173,12 +173,12 @@ describe("the home folders page: states (12.7)", () => {
     ).toBeVisible();
     expect(
       screen.queryByRole("link", {
-        name: "User settings in the classic interface (opens in a new tab)",
+        name: "Move home folders (opens in a new tab)",
       }),
     ).not.toBeInTheDocument();
   });
 
-  it("is on in a folder, with its link, the move line and the classic link", async () => {
+  it("is on in a folder, with its link and the move line with its link", async () => {
     await homePage("sharesSome", { userMgmtGetSettings: onIn(PHOTOS) });
     await screen.findByText(
       /Each user has a home folder in/,
@@ -193,7 +193,7 @@ describe("the home folders page: states (12.7)", () => {
     expect(screen.getByText(/if you turn them off\.$/)).toBeVisible();
     expect(
       screen.getByRole("link", {
-        name: /User settings in the classic interface/,
+        name: "Move home folders (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/usermgmt/settings");
     // SMB is on in this story, and does not share home folders.

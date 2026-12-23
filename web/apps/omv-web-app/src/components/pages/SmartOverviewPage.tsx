@@ -12,7 +12,6 @@ import type {
 import { useEmailNotificationGet } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
-  ExternalLink,
   Icon,
   PageSection,
   Skeleton,
@@ -40,7 +39,6 @@ import {
 } from "../../hooks/useDiskReads.ts";
 import { useSmartWatched, type Watch } from "../../hooks/useSmartWatched.ts";
 import { useScheduleText } from "../../hooks/useSmartWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { DiskLink } from "../atoms/DiskLink.tsx";
 import { DiskHealthStatus } from "../molecules/DiskHealthStatus.tsx";
@@ -300,11 +298,6 @@ function Overview() {
           <TableBody>{body}</TableBody>
         </Table>
       </PageSection>
-      <footer className="text-sm">
-        <ExternalLink href={CLASSIC.smartDevices} newTabLabel={t("app.newTab")}>
-          {t("smart.overview.classicLink")}
-        </ExternalLink>
-      </footer>
     </>
   );
 }

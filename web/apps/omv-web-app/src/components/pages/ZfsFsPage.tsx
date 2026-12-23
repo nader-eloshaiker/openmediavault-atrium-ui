@@ -218,7 +218,7 @@ function FsUsedByPanel({
                   href={CLASSIC.fileSystems}
                   newTabLabel={t("app.newTab")}
                 >
-                  {t("zfsFs.usedBy.otherLink")}
+                  {t("classicTask.fileSystems")}
                 </ExternalLink>
               ),
             }
@@ -444,7 +444,7 @@ function ZfsFs({ address }: { address: string | null }) {
           <EmptyState
             action={
               <ExternalLink href={CLASSIC.zfs} newTabLabel={t("app.newTab")}>
-                {t("zfs.classicLink")}
+                {t("classicTask.zfsVolumes")}
               </ExternalLink>
             }
           >

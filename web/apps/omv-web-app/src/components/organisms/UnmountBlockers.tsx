@@ -29,7 +29,7 @@ function Line({ blocker }: { blocker: UnmountBlocker }) {
               />
             ))}
             <ExternalLink href={CLASSIC.sharedFolders} newTabLabel={newTab}>
-              {t("fsUnmount.sharedLink")}
+              {t("classicTask.moveFolders")}
             </ExternalLink>
           </p>
         </>
@@ -42,7 +42,7 @@ function Line({ blocker }: { blocker: UnmountBlocker }) {
           <p>{t("fsUnmount.blocked.other")}</p>
           <p className="text-sm">
             <ExternalLink href={CLASSIC.fileSystems} newTabLabel={newTab}>
-              {t("filesystems.classicLink")}
+              {t("classicTask.fileSystems")}
             </ExternalLink>
           </p>
         </>

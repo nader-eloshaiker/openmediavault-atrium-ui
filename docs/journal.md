@@ -2103,3 +2103,56 @@ sticks one under another, and a host name broken inside a word. Each is fixed in
 - **Mock**: the scenario "Disks: twins, long, right-to-left and markup-looking models" also has a
   second NVMe with a long model name and a memory card with six partitions, for the long "Used
   for" list and the two sticks on the dashboard's drawing. The default scenario is unchanged.
+
+## 2026-12-23 — One place for the classic interface, slice 10 (owner)
+
+The owner: "the 'open in classic interface' link is so heavily repeated in the app, that it is
+becoming white noise. Can we come up with a better way to present this that isn't appearing in so
+many locations and is in a consistent place to access the original interface."
+
+- **Decision.** "Classic" in the top bar, always right before the account menu, opens the page the
+  reader is on in the stock interface, in a new tab. A page with no stock page opens the stock start
+  page, and its name says so. The word shows from 1024px, the external mark alone from 640px; under
+  640px the account menu has the item instead ("Open this page in the classic interface"). It is a
+  `plain` control like its neighbours, with no new colour (`TopBarClassicLink`, style guide 5.1).
+- **One source of truth.** `navigation/classicPage.ts` maps the current path to the stock page: a
+  short table of precise sub-pages (SMB's settings, the Disk health tabs, the firewall rules), then
+  the menu's own `classic` path for the entry the page belongs to (an item's page takes its list's),
+  then, for a plugin page, the address the checked plugin index gives (its own, else the list it
+  belongs to by slug, else the plugin's main entry), else the start page. Its unit test holds every
+  footer link's old target, so none was lost. Certificates opens on the TLS tab, as the page does.
+- **Removed**: the footer link of 28 pages, including the services' "More settings" line
+  (Disks, Date and time, Power, Proxy, Updates, Firewall, Scheduled tasks, Plugins, Users, Groups,
+  ZFS, RAID, System logs, File systems, Shared folders, Disk health overview and self-tests, Rsync
+  jobs, Interfaces, an interface's page, General, Notifications, Web interface, Certificates, SMB,
+  NFS, the Rsync server and every plugin page), and the dashboard's welcome link and shortcut. 58
+  strings went and 28 came in (`classic.*`, `classicTask.*`). A footer line that names what is
+  missing stays as plain text.
+- **Kept inline**, each for a task this interface cannot do yet, named for the task, with the
+  external mark:
+  1. ZFS pool: "Schedule scrubs". ZFS file system: "Schedule snapshots"; a volume: "Manage ZFS
+     volumes".
+  2. File systems: "Discover ZFS file systems" when OMV does not know some.
+  3. Blockers and "used by" lines, only when this interface has no page for the thing in the way:
+     "Manage file systems", "Manage RAID arrays", "Manage ZFS pools", "Move shared folders".
+  4. Who can open a folder (shared folder, user and group pages, behind the "why"): "Set file
+     permissions".
+  5. Users and groups: "Add SSH keys", "Change their groups" (a system group gives administrator
+     control), "Open this user" and "Open this group" (a name that matches "add").
+  6. Home folders: "Move home folders". NFS with no version set: "Choose an NFS version".
+  7. Rsync server, a folder this page cannot save: "Change these settings".
+  8. System logs: "Set up remote logging". Monitoring: "See performance graphs".
+  9. Plugins, after installing one with no pages here: "Open its pages".
+  10. Dashboard, needs attention: "Restart the NAS", "Check SMB settings", "Manage ZFS pools".
+  11. A menu page only the stock interface has: "Open Performance statistics".
+  12. Sign-in, a second step this interface cannot do: "Open the classic sign-in" (no top bar
+      there).
+  13. A password field on HTTP: "Turn on HTTPS" (UI-12).
+- **Index entries keep their tag**: the menu, the command palette, plugin navigation and Page setup
+  keep "Classic" with the external mark. An Add-ons row for a plugin with no pages here now opens
+  the stock interface from its name, with the same tag, in place of "Open in the classic
+  interface".
+- **Now own pages.** "SMB allows a NAS name of at most 15 characters" links to General ("Change the
+  hostname"), and an Rsync job's SSH key help links to Certificates ("Open Certificates"), each in a
+  new tab so the form in progress stays. Both pointed at the stock interface for things this
+  interface does.

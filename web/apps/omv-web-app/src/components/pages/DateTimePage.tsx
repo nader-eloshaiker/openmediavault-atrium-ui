@@ -17,7 +17,6 @@ import {
   type TimeSettings,
 } from "@atrium-ui/react-api-omv/generated";
 import {
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -45,7 +44,6 @@ import { useTranslation } from "react-i18next";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useTimeSettings, useTimeZones } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -159,11 +157,6 @@ function DateTime() {
         )}
       </PageHeader>
       <PageSection>{body}</PageSection>
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.dateTime} newTabLabel={t("app.newTab")}>
-          {t("system.time.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

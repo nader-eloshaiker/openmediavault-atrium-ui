@@ -215,10 +215,9 @@ export function ZfsCheckSection({
           </p>
         </div>
       )}
-      <p className="text-sm text-muted-foreground">
-        {t("zfsCheck.schedules")}{" "}
+      <p className="text-sm">
         <ExternalLink href={SCRUB_JOBS} newTabLabel={t("app.newTab")}>
-          {t("zfsCheck.schedulesLink")}
+          {t("classicTask.scrubSchedules")}
         </ExternalLink>
       </p>
       <CheckedDialog

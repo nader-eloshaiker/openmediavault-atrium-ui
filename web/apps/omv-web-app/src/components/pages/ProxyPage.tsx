@@ -6,7 +6,6 @@
 // through a proxy (redesign-network 8): the status, the proxy it uses, and the proxy cable beside it.
 // A normal user who types the address gets the "only administrators" page, and nothing is called.
 import {
-  ExternalLink,
   FlowPicture,
   Icon,
   Page,
@@ -23,7 +22,6 @@ import {
   useProxySettings,
 } from "../../hooks/useNetworkReads.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { ProxySettings } from "../../network/dto.ts";
 import { networkSession } from "../../network/networkSession.ts";
 import { PROXY_KINDS } from "../../network/proxyModel.ts";
@@ -119,11 +117,6 @@ function Proxy() {
         )}
       </PageHeader>
       <PageSection>{content}</PageSection>
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.proxy} newTabLabel={t("app.newTab")}>
-          {t("proxy.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

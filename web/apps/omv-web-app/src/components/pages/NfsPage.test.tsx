@@ -12,6 +12,7 @@ import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";
+import { classicControl } from "../../test/classic.ts";
 import { nfsEntry, nfsMock, type NfsMockState } from "../../test/nfsAnswers.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls, server } from "../../test/server.ts";
@@ -380,18 +381,17 @@ describe("NFS", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("says when no folder is shared, and links what is shared now and the classic settings", async () => {
+  it("says when no folder is shared, and links what is shared now", async () => {
     await page();
     await answerSays("No folder shared yet");
     expect(screen.getByText("No folder shared yet.")).toBeVisible();
     expect(
       screen.getByRole("link", { name: "See what is shared now" }),
     ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
-    expect(
-      screen.getByRole("link", {
-        name: /^More settings in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/services/nfs/settings");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/services/nfs/settings",
+    );
   });
 
   it("says it is loading while the settings are on their way", async () => {

@@ -18,7 +18,6 @@ import {
   Button,
   Card,
   EmptyState,
-  ExternalLink,
   Identifier,
   IsolatedIdentifier,
   Page,
@@ -50,7 +49,6 @@ import {
   useInterfaceInformation,
   useNetworkDevices,
 } from "../../hooks/useNetworkReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   hasNoSettings,
   isLoopback,
@@ -621,16 +619,6 @@ function Interface({
           </div>
         </section>
       ) : null}
-      <footer className="flex flex-col gap-line text-sm text-muted-foreground">
-        <p>
-          <ExternalLink
-            href={CLASSIC.networkInterfaces}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("iface.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
     </Page>
   );
 }

@@ -86,7 +86,7 @@ export function FsUsedBy({
                     href={CLASSIC.fileSystems}
                     newTabLabel={t("app.newTab")}
                   >
-                    {t("filesystems.classicLink")}
+                    {t("classicTask.fileSystems")}
                   </ExternalLink>
                 ),
               }

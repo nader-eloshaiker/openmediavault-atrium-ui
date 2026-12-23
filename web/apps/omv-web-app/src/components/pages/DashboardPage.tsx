@@ -37,7 +37,6 @@ import {
   CardTitle,
   ConfirmDialog,
   EmptyState,
-  ExternalLink,
   FactListItem,
   FactListLabel,
   FactListSkeleton,
@@ -72,13 +71,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Cpu,
-  ExternalLink as ExternalIcon,
-  ListChecks,
-  Network,
-  Play,
-} from "lucide-react";
+import { Cpu, ListChecks, Network, Play } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -120,7 +113,6 @@ import { useDashboardFirstVisit } from "../../hooks/useFirstTime.ts";
 import { useNasFrontWords } from "../../hooks/useNasFront.tsx";
 import { useNasWords } from "../../hooks/useNasWords.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
-import { CLASSIC_HOME } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { MAIN_ID } from "../../shell/ids.ts";
@@ -838,9 +830,6 @@ function AdminDashboard({ username }: { username: string | null }) {
               {newNas ? fw.welcome.newMore : fw.welcome.existingMore(host)}
             </p>
             <p className="mt-5.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 compact:mt-3">
-              <ExternalLink href={CLASSIC_HOME} newTabLabel={t("app.newTab")}>
-                {t("dashboard.welcome.classic")}
-              </ExternalLink>
               <Button
                 variant="plain"
                 size="sm"
@@ -1016,19 +1005,6 @@ function AdminDashboard({ username }: { username: string | null }) {
               render={<Link to="/usermgmt/groups/add" />}
             >
               {t("dashboard.shortcuts.addGroup")}
-            </ShortcutsItem>
-            <ShortcutsItem
-              icon={<ExternalIcon />}
-              render={
-                <a
-                  href={CLASSIC_HOME}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              {t("dashboard.shortcuts.classic")}
-              <span className="sr-only"> {t("app.newTab")}</span>
             </ShortcutsItem>
           </Shortcuts>
         )}

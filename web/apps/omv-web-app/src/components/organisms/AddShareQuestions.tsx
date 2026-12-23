@@ -13,7 +13,6 @@ import {
   CheckboxField,
   ChoiceCard,
   ChoiceCards,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -30,7 +29,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { AccessModel } from "../../sharedFolders/accessModel.ts";
 import {
   changedOptions,
@@ -45,6 +43,7 @@ import { shownFsName } from "../../sharedFolders/shownNames.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { NewTabPageLink } from "../atoms/NewTabPageLink.tsx";
 import { GuestAccessField } from "../molecules/GuestAccessField.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ShareWayToggles } from "../molecules/ShareWayToggles.tsx";
@@ -323,12 +322,9 @@ export function AddShareQuestions({
             host: <IdentifierText value={inertBidi(smb.blocked.host)} />,
           }}
         />{" "}
-        <ExternalLink
-          href={CLASSIC.networkGeneral}
-          newTabLabel={t("app.newTab")}
-        >
+        <NewTabPageLink to="/network/general">
           {t("folderSmb.form.hostLink")}
-        </ExternalLink>
+        </NewTabPageLink>
       </span>
     );
 

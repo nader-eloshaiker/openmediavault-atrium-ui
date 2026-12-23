@@ -152,7 +152,7 @@ describe("a page only the classic interface has", () => {
     );
     // The classic interface routes by hash: its pages are at /#/<group>/<item>.
     const link = screen.getByRole("link", {
-      name: "Open Performance statistics in the classic interface (opens in a new tab)",
+      name: "Open Performance statistics (opens in a new tab)",
     });
     expect(link).toHaveAttribute(
       "href",
@@ -175,7 +175,9 @@ describe("a page only the classic interface has", () => {
       await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /classic interface/ }),
+      within(screen.getByRole("main")).queryByRole("link", {
+        name: /classic/i,
+      }),
     ).toBeNull();
   });
 });
@@ -478,7 +480,7 @@ describe("polling (UI-14)", () => {
 });
 
 describe("the user menu", () => {
-  it("names the user, sets the appearance, and links to the classic interface and About", async () => {
+  it("names the user, sets the appearance, and links to About", async () => {
     // As main.tsx does before the first render.
     const uninstall = installTheme();
     const { user } = await shell();
@@ -492,11 +494,8 @@ describe("the user menu", () => {
     useThemeStore.getState().setPreference("system");
     uninstall();
     clearStorage();
-    // Choosing keeps the menu open, as a set of options does.
-    const classic = await screen.findByRole("menuitem", {
-      name: "Open the classic interface (opens in a new tab)",
-    });
-    expect(classic).toHaveAttribute("href", "/");
+    // Choosing keeps the menu open, as a set of options does. The classic interface is in the top bar
+    // at this width, so not here (ClassicPageLink.test.tsx).
     await user.click(
       screen.getByRole("menuitem", { name: "About this interface" }),
     );

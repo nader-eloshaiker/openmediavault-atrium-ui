@@ -27,7 +27,6 @@ import {
 import {
   Button,
   ConfirmDialog,
-  ExternalLink,
   Page,
   PageHeader,
   PageSection,
@@ -57,7 +56,6 @@ import {
   useStandbyModes,
   useTimeSettings,
 } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -655,12 +653,6 @@ function PowerLoaded({
         onSave={onSave}
         onDiscard={onDiscard}
       />
-
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.power} newTabLabel={t("app.newTab")}>
-          {t("system.power.classicLink")}
-        </ExternalLink>
-      </footer>
 
       <PowerJobDialog
         target={dialog}

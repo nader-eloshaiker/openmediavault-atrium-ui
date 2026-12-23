@@ -24,7 +24,6 @@ import {
   DisclosureTrigger,
   Explain,
   ExplainText,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -42,7 +41,6 @@ import { inertBidi } from "../../format/isolate.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import type { JobFormReads } from "../../hooks/useJobFormReads.ts";
 import type { SideErrors } from "../../hooks/useJobRefusals.tsx";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   emptyRemote,
   RSYNCD_PORT,
@@ -56,6 +54,7 @@ import { folderFs, folderState } from "../../sharedFolders/shareActions.ts";
 import { shownFsName } from "../../sharedFolders/shownNames.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { NewTabPageLink } from "../atoms/NewTabPageLink.tsx";
 
 const NUMBER = /^\d+$/u;
 
@@ -553,7 +552,7 @@ function KeyHelp({
   link = true,
 }: {
   remote: RemoteChoice;
-  /** The classic link, left out where the words are for assistive technology only. */
+  /** The link to Certificates, left out where the words are for assistive technology only. */
   link?: boolean;
 }) {
   const { t } = useTranslation();
@@ -571,12 +570,9 @@ function KeyHelp({
       {link ? (
         <>
           {" "}
-          <ExternalLink
-            href={CLASSIC.sshCertificates}
-            newTabLabel={t("app.newTab")}
-          >
+          <NewTabPageLink to="/system/certificate">
             {t("addJob.keyLink")}
-          </ExternalLink>
+          </NewTabPageLink>
         </>
       ) : null}
     </>

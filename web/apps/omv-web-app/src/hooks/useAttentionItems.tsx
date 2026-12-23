@@ -104,7 +104,7 @@ export function useAttentionItems(
       return {
         kind: "classic",
         href: SERVICE_SETTINGS.samba,
-        words: t("dashboard.attention.serviceLink.samba"),
+        words: t("classicTask.smbSettings"),
       };
     }
     return {
@@ -155,7 +155,7 @@ export function useAttentionItems(
             : {
                 kind: "classic",
                 href: CLASSIC.zfs,
-                words: t("zfs.classicLink"),
+                words: t("classicTask.zfs"),
               },
         };
       case "diskCritical":
@@ -240,7 +240,7 @@ export function useAttentionItems(
           next: {
             kind: "classic",
             href: CLASSIC_HOME,
-            words: t("dashboard.attention.restartLink"),
+            words: t("classicTask.restart"),
           },
         };
       case "clock":

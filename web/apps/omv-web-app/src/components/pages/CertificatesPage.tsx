@@ -15,7 +15,6 @@
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  ExternalLink,
   FlowPicture,
   Icon,
   Page,
@@ -37,7 +36,6 @@ import { useWebPortsSettings } from "../../hooks/useNetworkReads.ts";
 import { useNow } from "../../hooks/useNow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useSslCertificates } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -368,17 +366,6 @@ function Certificates() {
           )}
         </div>
       </PageSection>
-
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink
-          href={
-            tab === "ssl" ? CLASSIC.sslCertificates : CLASSIC.sshCertificates
-          }
-          newTabLabel={t("app.newTab")}
-        >
-          {t("system.certificates.classicLink")}
-        </ExternalLink>
-      </footer>
 
       <CertificateCreateDialog
         open={creating}

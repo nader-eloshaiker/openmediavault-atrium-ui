@@ -19,7 +19,6 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
-  ExternalLink,
   Icon,
   NumberField,
   PageSection,
@@ -29,7 +28,6 @@ import { Link } from "@tanstack/react-router";
 import { useState, type Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { SmbChoice } from "../../sharedFolders/folderDraft.ts";
 import {
   hostRule,
@@ -41,6 +39,7 @@ import {
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { NewTabPageLink } from "../atoms/NewTabPageLink.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { SettingSwitch } from "../molecules/SettingSwitch.tsx";
@@ -130,12 +129,9 @@ export function FolderSmbSection({
             }}
           />
         </span>
-        <ExternalLink
-          href={CLASSIC.networkGeneral}
-          newTabLabel={t("app.newTab")}
-        >
+        <NewTabPageLink to="/network/general">
           {t("folderSmb.form.hostLink")}
-        </ExternalLink>
+        </NewTabPageLink>
       </span>
     ) : share !== undefined && !share.enable && !changed ? (
       t("sharedFolder.page.smb.disabled")

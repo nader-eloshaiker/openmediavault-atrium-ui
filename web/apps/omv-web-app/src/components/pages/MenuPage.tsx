@@ -25,7 +25,7 @@ export function MenuPage() {
     <ClassicOnlyPage
       title={title}
       body={t("classicOnly.body")}
-      link={t("classicOnly.link", { page: title })}
+      link={t("classicTask.openPage", { page: title })}
       classic={page.classic}
     />
   );

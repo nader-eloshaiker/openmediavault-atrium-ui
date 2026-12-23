@@ -6,6 +6,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { LONG } from "../../test/sharedFolderPage.ts";
 
@@ -78,9 +79,7 @@ describe("the Groups list (redesign-users 5)", () => {
       "href",
       "/ui/usermgmt/groups/add",
     );
-    expect(
-      screen.getByRole("link", { name: /Groups in the classic interface/ }),
-    ).toHaveAttribute("href", "/#/usermgmt/groups");
+    expect(classicControl()).toHaveAttribute("href", "/#/usermgmt/groups");
   });
 
   it("says which groups open nothing and which have nobody in them, and filters them", async () => {

@@ -18,7 +18,6 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
-  ExternalLink,
   Field,
   FieldControl,
   FieldError,
@@ -55,7 +54,6 @@ import {
   useUserAccounts,
   useUserGroups,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   EMPTY_SMB_DRAFT,
   notSharedFolders,
@@ -90,12 +88,12 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { NewTabPageLink } from "../atoms/NewTabPageLink.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
 import { ServiceGoLine } from "../molecules/ServiceGoLine.tsx";
 import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
@@ -518,9 +516,6 @@ function SmbView({
             </Field>
           </ServiceSettingRow>
         </div>
-        <ServiceClassicLine href={CLASSIC.smbSettings}>
-          {t("smb.settings.classic")}
-        </ServiceClassicLine>
       </PageSection>
 
       <ServiceSaveBar
@@ -564,7 +559,7 @@ function SmbView({
   );
 }
 
-/** The name rule's sentence (shares 4.4), with its link to Network in the classic interface. */
+/** The name rule's sentence (shares 4.4), with its link to Network > General in a new tab. */
 function HostTooLong({ host, length }: { host: string; length: number }) {
   const { t } = useTranslation();
   return (
@@ -574,9 +569,9 @@ function HostTooLong({ host, length }: { host: string; length: number }) {
         values={{ count: length }}
         components={{ host: <IdentifierText value={inertBidi(host)} /> }}
       />{" "}
-      <ExternalLink href={CLASSIC.networkGeneral} newTabLabel={t("app.newTab")}>
+      <NewTabPageLink to="/network/general">
         {t("folderSmb.form.hostLink")}
-      </ExternalLink>
+      </NewTabPageLink>
     </>
   );
 }

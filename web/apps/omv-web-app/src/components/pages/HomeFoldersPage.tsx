@@ -357,7 +357,7 @@ function HomeFolders() {
                     href={CLASSIC.userSettings}
                     newTabLabel={t("app.newTab")}
                   >
-                    {t("homeFolders.classicLink")}
+                    {t("classicTask.moveHomes")}
                   </ExternalLink>
                 </p>
               </>

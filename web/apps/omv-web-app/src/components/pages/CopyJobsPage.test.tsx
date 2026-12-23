@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { timeText } from "../../hooks/useJobWords.ts";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { SERVICES_JOBS } from "../../mocks/servicesScenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
@@ -191,11 +192,7 @@ describe("the table (7.2)", () => {
     expect(
       screen.getAllByRole("link", { name: "Add a job" })[0],
     ).toHaveAttribute("href", "/ui/services/rsync/jobs/add");
-    expect(
-      screen.getByRole("link", {
-        name: /Rsync tasks in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/services/rsync/tasks");
+    expect(classicControl()).toHaveAttribute("href", "/#/services/rsync/tasks");
   });
 
   it("says a job deletes there, and marks a trial-only job beside its schedule", async () => {

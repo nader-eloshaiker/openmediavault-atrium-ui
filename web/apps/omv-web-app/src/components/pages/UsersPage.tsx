@@ -15,7 +15,6 @@
 import {
   Button,
   buttonClass,
-  ExternalLink,
   Icon,
   InlineAlert,
   Page,
@@ -30,7 +29,6 @@ import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useSharedFoldersAll } from "../../hooks/useSharesReads.ts";
 import { useGroups, usePeople } from "../../hooks/useUsersReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { peopleIndex } from "../../sharedFolders/accessModel.ts";
 import { isFolderAddress } from "../../sharedFolders/folderAddress.ts";
@@ -204,11 +202,6 @@ function Users({ selfName }: { selfName: string | null }) {
       <footer className="flex flex-col gap-line text-sm">
         <p className="text-muted-foreground">{t("users.footer.admin")}</p>
         <p className="text-muted-foreground">{t("users.footer.classic")}</p>
-        <p>
-          <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("users.classicLink")}
-          </ExternalLink>
-        </p>
       </footer>
     </Page>
   );

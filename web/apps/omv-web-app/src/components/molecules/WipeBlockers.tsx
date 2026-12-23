@@ -63,7 +63,7 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
   const fsLink = (fs: FsRef) =>
     fs.address == null ? (
       <ExternalLink href={CLASSIC.fileSystems} newTabLabel={newTab}>
-        {t("wipe.fsLink")}
+        {t("classicTask.fileSystems")}
       </ExternalLink>
     ) : (
       <Link
@@ -131,7 +131,7 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
             {t("wipe.blocked.raidDo")}{" "}
             {address === null ? (
               <ExternalLink href={CLASSIC.raid} newTabLabel={newTab}>
-                {t("raid.classicLink")}
+                {t("classicTask.raid")}
               </ExternalLink>
             ) : (
               <Link
@@ -166,7 +166,7 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
             <p className="text-sm">
               {t("wipe.blocked.zfsDo")}{" "}
               <ExternalLink href={CLASSIC.zfs} newTabLabel={newTab}>
-                {t("wipe.zfsLink")}
+                {t("classicTask.zfs")}
               </ExternalLink>
             </p>
           )}

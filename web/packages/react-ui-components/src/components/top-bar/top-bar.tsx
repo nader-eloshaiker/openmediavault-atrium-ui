@@ -2,8 +2,11 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
+import { ExternalLink as ExternalMark } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
+import { buttonClass } from "../button/button-class";
+import { Tooltip } from "../tooltip/tooltip";
 
 const topBarVariants = cva(
   "sticky top-0 z-40 flex h-15 items-center gap-2 border-b border-border px-2 text-foreground sm:gap-3 sm:px-4 lg:px-5 compact:h-13",
@@ -36,6 +39,11 @@ interface TopBarProps
   pending?: React.ReactNode;
   /** The tasks menu: running and recently ended tasks. */
   tasks?: React.ReactNode;
+  /**
+   * The way to the classic interface, beside the account menu: `TopBarClassicLink`. Shown from
+   * 640px; under that the bar has no room, and the caller offers it in the account menu instead.
+   */
+  classic?: React.ReactNode;
   /** The account menu. */
   user?: React.ReactNode;
 }
@@ -56,6 +64,7 @@ function TopBar({
   density,
   pending,
   tasks,
+  classic,
   user,
   className,
   ...props
@@ -83,6 +92,7 @@ function TopBar({
             {density}
             {pending}
             {tasks}
+            {classic ? <div className="hidden sm:flex">{classic}</div> : null}
             {user}
           </div>
         </>
@@ -150,6 +160,59 @@ function TopBarBrand({
   });
 }
 
+interface TopBarClassicLinkProps extends Omit<
+  React.ComponentProps<"a">,
+  "target" | "rel" | "children" | "aria-label"
+> {
+  /** A fixed address of this server written in the app's code, never one from the URL (UI-3). */
+  href: string;
+  /** The short word shown from 1024px: "Classic". */
+  word: string;
+  /** The accessible name, which starts with the word and says where it goes and that it opens a
+   * new tab: "Classic interface: open this page (opens in a new tab)". */
+  label: string;
+  /** The tooltip: "Open this page in the classic interface". */
+  hint: string;
+}
+
+/**
+ * The top bar's way out to the stock interface, always in the same place beside the account menu.
+ * A plain control like its neighbours, the same height, never an accent: the word and the external
+ * mark from 1024px, the mark alone under that (the tooltip and the name still say it all). It opens
+ * a new tab with `rel="noopener noreferrer"`.
+ */
+function TopBarClassicLink({
+  href,
+  word,
+  label,
+  hint,
+  className,
+  ...props
+}: TopBarClassicLinkProps) {
+  return (
+    <Tooltip content={hint} side="bottom">
+      <a
+        data-slot="top-bar-classic"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={label}
+        className={cn(
+          buttonClass({ variant: "plain", size: "icon" }),
+          "no-underline lg:w-auto lg:gap-1.5 lg:px-2.5 lg:text-sm",
+          className,
+        )}
+        {...props}
+      >
+        <span aria-hidden="true" className="hidden lg:inline">
+          {word}
+        </span>
+        <ExternalMark aria-hidden="true" />
+      </a>
+    </Tooltip>
+  );
+}
+
 /** The mark: decorative, the name beside it says what it is. */
 function ProductMark({ className }: { className?: string }) {
   return (
@@ -179,5 +242,5 @@ function ProductMark({ className }: { className?: string }) {
   );
 }
 
-export { ProductMark, TopBar, TopBarBrand };
-export type { TopBarBrandProps, TopBarProps };
+export { ProductMark, TopBar, TopBarBrand, TopBarClassicLink };
+export type { TopBarBrandProps, TopBarClassicLinkProps, TopBarProps };

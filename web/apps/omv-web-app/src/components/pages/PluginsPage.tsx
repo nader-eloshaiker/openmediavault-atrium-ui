@@ -36,7 +36,7 @@ import { useTranslation } from "react-i18next";
 import { usePluginTasks } from "../../hooks/usePluginTasks.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { usePluginList } from "../../hooks/useSystemReads.ts";
-import { CLASSIC, CLASSIC_HOME } from "../../navigation/navigation.ts";
+import { CLASSIC_HOME } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import {
@@ -197,12 +197,6 @@ function Plugins() {
           </div>
         </PageSection>
       ) : null}
-
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.plugins} newTabLabel={t("app.newTab")}>
-          {t("system.plugins.classicLink")}
-        </ExternalLink>
-      </footer>
 
       <ConfirmDialog
         open={confirming?.action === "install" && confirming.open}
@@ -420,7 +414,7 @@ function AfterInstall({ name }: { name: string }) {
     <p>
       {t("system.plugins.run.classicPages")}{" "}
       <ExternalLink href={CLASSIC_HOME} newTabLabel={t("app.newTab")}>
-        {t("system.plugins.run.classicLink")}
+        {t("classicTask.pluginPages")}
       </ExternalLink>
     </p>
   );

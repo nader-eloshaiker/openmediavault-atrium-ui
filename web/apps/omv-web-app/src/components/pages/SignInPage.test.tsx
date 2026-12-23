@@ -292,7 +292,7 @@ describe("a second factor of another kind", () => {
       }),
     ).toHaveFocus();
     const link = screen.getByRole("link", {
-      name: "Open the classic interface (opens in a new tab)",
+      name: "Open the classic sign-in (opens in a new tab)",
     });
     expect(link).toHaveAttribute("href", "/");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");

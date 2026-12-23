@@ -8,6 +8,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls, server } from "../../test/server.ts";
 
@@ -179,9 +180,9 @@ describe("SMB", () => {
     );
     expect(
       screen.getByRole("link", {
-        name: /^Network settings in the classic interface/u,
+        name: "Change the hostname (opens in a new tab)",
       }),
-    ).toHaveAttribute("href", "/#/network/general");
+    ).toHaveAttribute("href", "/ui/network/general");
     await user.click(control);
     noBar();
     expect(callNames()).not.toContain("SMB.setSettings");
@@ -241,7 +242,7 @@ describe("SMB", () => {
     expect(callNames()).not.toContain("SMB.setShare");
   }, 30_000);
 
-  it("links who is connected and the classic settings", async () => {
+  it("links who is connected, and the top bar opens its settings in the classic interface", async () => {
     await page("sharesSome");
     await answerSays("On");
     expect(
@@ -249,11 +250,10 @@ describe("SMB", () => {
         name: "See which computers are connected now",
       }),
     ).toHaveAttribute("href", "/ui/diagnostics/services/smb");
-    expect(
-      screen.getByRole("link", {
-        name: /^More settings in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/services/smb/settings");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/services/smb/settings",
+    );
   });
 
   it("shows no switch and no table when the settings cannot be read", async () => {

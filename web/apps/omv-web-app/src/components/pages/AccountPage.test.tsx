@@ -277,7 +277,7 @@ describe("an administrator's account", () => {
     expect(keys).toHaveTextContent("No SSH public keys.");
     expect(
       within(keys).getByRole("link", {
-        name: "Add public keys under Users in the classic interface (opens in a new tab)",
+        name: "Add SSH keys (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/usermgmt/users");
   });

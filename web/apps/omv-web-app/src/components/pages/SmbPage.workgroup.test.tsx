@@ -38,7 +38,7 @@ const sent = () =>
     .map((c) => c.params as Record<string, unknown>);
 
 describe("the workgroup (11.2)", () => {
-  it("shows the stored workgroup with its (i) and the classic link", async () => {
+  it("shows the stored workgroup with its (i)", async () => {
     const { section } = await page();
     expect(
       within(section).getByRole("button", { name: /Workgroup$/u }),
@@ -47,10 +47,8 @@ describe("the workgroup (11.2)", () => {
       "Use the workgroup of your Windows computers. Most networks use WORKGROUP.",
     );
     expect(
-      within(section).getByRole("link", {
-        name: /^More settings in the classic interface/u,
-      }),
-    ).toBeVisible();
+      within(section).queryByRole("link", { name: /classic interface/u }),
+    ).toBeNull();
   });
 
   it.each(["BAD/NAME", "X".repeat(16), "Gruppé"])(

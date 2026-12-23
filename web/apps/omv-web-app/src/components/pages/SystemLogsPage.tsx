@@ -34,19 +34,14 @@ export function SystemLogsPage() {
         <LogViewer />
       </PageSection>
       <footer className="flex flex-col gap-pair text-sm">
-        <p>
-          {t("logs.classicNote")}{" "}
-          <ExternalLink href={CLASSIC.systemLogs} newTabLabel={t("app.newTab")}>
-            {t("logs.classicLink")}
-          </ExternalLink>
-        </p>
+        <p className="text-muted-foreground">{t("logs.classicNote")}</p>
         <p>
           {t("logs.remoteNote")}{" "}
           <ExternalLink
             href={CLASSIC.remoteLogging}
             newTabLabel={t("app.newTab")}
           >
-            {t("logs.remoteLink")}
+            {t("classicTask.remoteLogging")}
           </ExternalLink>
         </p>
       </footer>

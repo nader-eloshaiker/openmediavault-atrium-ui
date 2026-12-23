@@ -67,7 +67,7 @@ function OpenGroup({
       <span className="flex flex-col gap-1">
         <span>{t("addGroup.openNoPage", { group: isolateName(name) })}</span>
         <ExternalLink href={CLASSIC.groups} newTabLabel={t("app.newTab")}>
-          {t("groups.classicLink")}
+          {t("classicTask.openGroup")}
         </ExternalLink>
       </span>
     );

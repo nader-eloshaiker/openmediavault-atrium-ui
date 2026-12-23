@@ -11,7 +11,6 @@
 import {
   Button,
   buttonClass,
-  ExternalLink,
   Icon,
   Page,
   PageHeader,
@@ -33,7 +32,6 @@ import {
   useSharedFoldersAll,
   useUserGroups,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { GroupGhostPicture } from "../molecules/GroupGhostPicture.tsx";
@@ -152,11 +150,6 @@ function Groups() {
 
       <footer className="flex flex-col gap-line text-sm">
         <p className="text-muted-foreground">{t("groups.footer")}</p>
-        <p>
-          <ExternalLink href={CLASSIC.groups} newTabLabel={t("app.newTab")}>
-            {t("groups.classicLink")}
-          </ExternalLink>
-        </p>
       </footer>
     </Page>
   );

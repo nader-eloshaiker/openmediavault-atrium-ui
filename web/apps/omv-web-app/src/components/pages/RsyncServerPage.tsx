@@ -53,7 +53,6 @@ import {
   useShareServices,
   useSharesSystem,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   rsyncdSettingsRequest,
   rsyncdState,
@@ -84,7 +83,6 @@ import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
 import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
 import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
@@ -422,12 +420,6 @@ function RsyncServerView({
             />
           </PairStack>
         )}
-      </PageSection>
-
-      <PageSection heading={t("rsyncd.settings.title")}>
-        <ServiceClassicLine href={CLASSIC.rsyncServerSettings}>
-          {t("rsyncd.settings.classic")}
-        </ServiceClassicLine>
       </PageSection>
 
       <ServiceSaveBar

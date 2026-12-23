@@ -9,7 +9,6 @@
 // "only administrators" page, and nothing is called first (UI-4).
 import {
   buttonClass,
-  ExternalLink,
   Icon,
   InlineAlert,
   Page,
@@ -28,7 +27,6 @@ import {
   useShareCandidates,
   useShareFileSystems,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { isFolderAddress } from "../../sharedFolders/folderAddress.ts";
 import { fsChoices } from "../../sharedFolders/shareActions.ts";
@@ -157,14 +155,6 @@ function SharedFolders() {
 
       <footer className="flex flex-col gap-line text-sm">
         <p className="text-muted-foreground">{t("sharedFolders.footerLine")}</p>
-        <p>
-          <ExternalLink
-            href={CLASSIC.sharedFolders}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("sharedFolders.classicLink")}
-          </ExternalLink>
-        </p>
       </footer>
     </Page>
   );
