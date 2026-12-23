@@ -6,10 +6,12 @@
 // so a URL only selects which of these pages is shown.
 //
 // Roles, as the stock files set them: every group except Account is for administrators. Account has
-// one item here, "Your account", for everyone: the stock "Settings" (normal users) and "Password"
-// (everyone) are one page in this interface, and two items for one page would both be current
-// (phase 3 design 6.1). A normal user sees the dashboard and Account. This is presentation only; the
-// backend decides what is allowed.
+// "Your account", for everyone: the stock "Settings" (normal users) and "Password" (everyone) are one
+// page in this interface, and two items for one page would both be current (phase 3 design 6.1).
+// Its second item, "Dashboard items", is for administrators, whose dashboard has the sections and
+// add-on items it chooses (slice 12; the classic interface has it at /dashboard/settings). A normal
+// user sees the dashboard and Account. This is presentation only; the backend decides what is
+// allowed.
 //
 // The classic interface routes by hash (its router's `useHash`), so each of its pages is at
 // `/#/<group>/<item>`; a path without the hash reaches the stock 404 page.
@@ -77,6 +79,7 @@ export type BuiltRoute =
   | "/storage/zfs"
   | "/storage/filesystems"
   | "/account/settings"
+  | "/account/dashboard"
   | "/diagnostics/system-information"
   | "/diagnostics/system-logs"
   | "/diagnostics/processes"
@@ -368,6 +371,14 @@ export const NAV_PAGES = [
     classic: "/#/account/settings",
     route: "/account/settings",
     roles: EVERYONE,
+  },
+  {
+    group: "account",
+    item: "dashboard",
+    labelKey: "nav.items.account.dashboard",
+    classic: "/#/dashboard/settings",
+    route: "/account/dashboard",
+    roles: ADMIN,
   },
 ] as const satisfies readonly NavPage[];
 

@@ -10,7 +10,11 @@
 //   5. the NAS map: a row per storage with its disks and shared folders, then the ways in and the
 //      network;
 //   6. "Right now" and the disk temperatures;
-//   7. the first steps, or the Shortcuts, beside This NAS.
+//   7. the plugins' dashboard items the person turned on, a card per plugin (the Add-ons area);
+//   8. the first steps, or the Shortcuts, beside This NAS.
+//
+// The person moves and turns off 6 to 8 on the "Dashboard items" page (dashboard/boardModel.ts); a
+// notice under the answer names the plugins that offer items the person has not been shown.
 //
 // The pictures and readings sit on the page ground, parted by space and their headings, with no
 // frame; only the lists to act on keep a panel (style guide 4.7, 10). Pending changes are not repeated here: the band and the top bar say it.
@@ -73,6 +77,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Cpu, ListChecks, Network, Play } from "lucide-react";
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -81,6 +86,12 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  newOffers,
+  shownPlugins,
+  withAllSeen,
+  type Section,
+} from "../../dashboard/boardModel.ts";
 import {
   attentionRows,
   missingFileSystems,
@@ -104,6 +115,7 @@ import { addressIn } from "../../filesystems/fsModel.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useAttentionItems } from "../../hooks/useAttentionItems.tsx";
+import { useDashboardBoard } from "../../hooks/useDashboardBoard.ts";
 import { useDashboardReads } from "../../hooks/useDashboardReads.ts";
 import {
   useFirstSteps,
@@ -128,6 +140,10 @@ import { useDensityStore } from "../../stores/useDensityStore.ts";
 import { useTipsStore } from "../../stores/useTipsStore.ts";
 import { isPoolAddress } from "../../zfs/zfsModel.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import {
+  DashboardAddons,
+  NewDashboardItems,
+} from "../organisms/DashboardAddons.tsx";
 import { DashboardLive } from "../organisms/DashboardLive.tsx";
 import { DashboardTemperatures } from "../organisms/DashboardTemperatures.tsx";
 
@@ -328,6 +344,18 @@ function AdminDashboard({ username }: { username: string | null }) {
   const readAgain = useReadAgain();
   const compact = useDensityStore((s) => s.density === "compact");
   const showTips = useTipsStore((s) => s.show);
+  const board = useDashboardBoard();
+  const [dismissing, setDismissing] = useState(false);
+  const [dismissFailed, setDismissFailed] = useState(false);
+  const fresh = board.status === "ready" ? newOffers(board.board) : [];
+  const dismissNew = () => {
+    setDismissing(true);
+    setDismissFailed(false);
+    board
+      .save(withAllSeen(board.board))
+      .catch(() => setDismissFailed(true))
+      .finally(() => setDismissing(false));
+  };
 
   // The first visit in this browser (owner decision 10): the map assembles once, and the welcome and
   // the captions come for that visit. The page keeps its own copy, since the flag is set as soon as
@@ -787,6 +815,129 @@ function AdminDashboard({ username }: { username: string | null }) {
     </ShortcutsItem>
   );
 
+  // The sections the person can move and turn off, in their order (dashboard/boardModel.ts).
+  const cards = board.status === "ready" ? shownPlugins(board.board) : [];
+  const offered = board.status === "ready" && board.board.plugins.length > 0;
+  const parts: Record<Section, ReactNode> = {
+    live: (
+      <DashboardLive
+        size="large"
+        devices={r.network.data?.data}
+        stale={r.info.isRefetchError}
+        updatedAt={r.info.dataUpdatedAt}
+      />
+    ),
+    map: (
+      <div
+        id={DASHBOARD_TARGETS.map}
+        tabIndex={-1}
+        className="min-w-0 outline-none"
+      >
+        <NasMap
+          icon={<Icon name="nas" size={24} />}
+          key={replays}
+          view={view}
+          words={words.map}
+          meter={(s) => (
+            <StorageMeter
+              storage={s}
+              facts={facts.get(s.id)}
+              loading={reads.storage !== "ok"}
+            />
+          )}
+          onOpen={open}
+          captions={captions}
+          example={(showTips || replay) && newNas}
+          seen={!firstVisit.first}
+          onSeen={firstVisit.done}
+          replay={replay}
+          errors={laneErrors}
+          onRetry={(lane) => r.retry[lane]()}
+          retrying={retrying}
+          onTraced={() => tips.endTip("tip.trace")}
+          tip={
+            loading ? null : (
+              <Tip
+                id="tip.trace"
+                dismissLabel={t("dashboard.welcome.dismiss")}
+                dismissName={t("dashboard.map.traceTipName")}
+              >
+                {t("dashboard.map.traceTip")}
+              </Tip>
+            )
+          }
+          addStorage={
+            ghostAdds ? (
+              <Button
+                variant={accent === "add-storage" ? "primary" : "neutral"}
+                size="sm"
+                render={<Link to="/storage/filesystems/add" />}
+              >
+                <Icon name="file-system" mark="create" size={16} />
+                {t("dashboard.map.actions.addStorage")}
+              </Button>
+            ) : null
+          }
+          actions={mapActions.map(action)}
+        />
+      </div>
+    ),
+    temperatures: (
+      <DashboardTemperatures
+        id={DASHBOARD_TARGETS.temps}
+        className="outline-none"
+        groups={temperatures}
+        state={readStateOf(r.diskList)}
+        error={r.diskList.error}
+        readAt={r.diskList.dataUpdatedAt}
+        retrying={r.diskList.isFetching}
+        onRetry={r.retry.disks}
+      />
+    ),
+    addons: offered ? <DashboardAddons cards={cards} /> : null,
+    shortcuts: (
+      <div className="grid grid-cols-1 items-stretch gap-(--density-gutter) @min-[60rem]/page:grid-cols-2">
+        {stepsOnTop ? null : stepsShown ? (
+          <Panel>{firstSteps("list")}</Panel>
+        ) : (
+          <Shortcuts
+            title={t("dashboard.shortcuts.title")}
+            className={panelClass()}
+          >
+            {first.eligible && !showTips && !loading
+              ? first.steps.filter((s) => !s.done && !s.offers).map(shortcut)
+              : null}
+            <ShortcutsItem
+              icon={<Icon name="person" mark="create" size={20} />}
+              render={<Link to="/usermgmt/users/add" />}
+            >
+              {t("dashboard.shortcuts.addPerson")}
+            </ShortcutsItem>
+            <ShortcutsItem
+              icon={<Icon name="group" mark="create" size={20} />}
+              render={<Link to="/usermgmt/groups/add" />}
+            >
+              {t("dashboard.shortcuts.addGroup")}
+            </ShortcutsItem>
+          </Shortcuts>
+        )}
+        <ThisNas
+          className={panelClass({
+            // Alone at the foot when the first steps are at the top: the whole row.
+            className: stepsOnTop ? "@min-[60rem]/page:col-span-2" : undefined,
+          })}
+          info={info}
+          failed={info === undefined && r.info.isError}
+          error={r.info.error}
+          retrying={r.info.isFetching}
+          onRetry={readAgain}
+          layout={stepsOnTop ? "row" : "grid"}
+          onShowAround={showMeAround}
+        />
+      </div>
+    ),
+  };
+
   // Every region takes the whole row (the journal's dashboard design): what the person acts on, then
   // what they watch, then what they look up. The welcome, the answer, "Right now", the map and the
   // temperatures are pictures and readings: they stand on the page ground with no frame, parted by
@@ -911,117 +1062,20 @@ function AdminDashboard({ username }: { username: string | null }) {
         <Panel>{firstSteps("across")}</Panel>
       ) : null}
 
-      <DashboardLive
-        size="large"
-        devices={r.network.data?.data}
-        stale={r.info.isRefetchError}
-        updatedAt={r.info.dataUpdatedAt}
-      />
-
-      <div
-        id={DASHBOARD_TARGETS.map}
-        tabIndex={-1}
-        className="min-w-0 outline-none"
-      >
-        <NasMap
-          icon={<Icon name="nas" size={24} />}
-          key={replays}
-          view={view}
-          words={words.map}
-          meter={(s) => (
-            <StorageMeter
-              storage={s}
-              facts={facts.get(s.id)}
-              loading={reads.storage !== "ok"}
-            />
-          )}
-          onOpen={open}
-          captions={captions}
-          example={(showTips || replay) && newNas}
-          seen={!firstVisit.first}
-          onSeen={firstVisit.done}
-          replay={replay}
-          errors={laneErrors}
-          onRetry={(lane) => r.retry[lane]()}
-          retrying={retrying}
-          onTraced={() => tips.endTip("tip.trace")}
-          tip={
-            loading ? null : (
-              <Tip
-                id="tip.trace"
-                dismissLabel={t("dashboard.welcome.dismiss")}
-                dismissName={t("dashboard.map.traceTipName")}
-              >
-                {t("dashboard.map.traceTip")}
-              </Tip>
-            )
-          }
-          addStorage={
-            ghostAdds ? (
-              <Button
-                variant={accent === "add-storage" ? "primary" : "neutral"}
-                size="sm"
-                render={<Link to="/storage/filesystems/add" />}
-              >
-                <Icon name="file-system" mark="create" size={16} />
-                {t("dashboard.map.actions.addStorage")}
-              </Button>
-            ) : null
-          }
-          actions={mapActions.map(action)}
+      {fresh.length === 0 ? null : (
+        <NewDashboardItems
+          offers={fresh}
+          dismissing={dismissing}
+          failed={dismissFailed}
+          onDismiss={dismissNew}
         />
-      </div>
+      )}
 
-      <DashboardTemperatures
-        id={DASHBOARD_TARGETS.temps}
-        className="outline-none"
-        groups={temperatures}
-        state={readStateOf(r.diskList)}
-        error={r.diskList.error}
-        readAt={r.diskList.dataUpdatedAt}
-        retrying={r.diskList.isFetching}
-        onRetry={r.retry.disks}
-      />
-
-      <div className="grid grid-cols-1 items-stretch gap-(--density-gutter) @min-[60rem]/page:grid-cols-2">
-        {stepsOnTop ? null : stepsShown ? (
-          <Panel>{firstSteps("list")}</Panel>
-        ) : (
-          <Shortcuts
-            title={t("dashboard.shortcuts.title")}
-            className={panelClass()}
-          >
-            {first.eligible && !showTips && !loading
-              ? first.steps.filter((s) => !s.done && !s.offers).map(shortcut)
-              : null}
-            <ShortcutsItem
-              icon={<Icon name="person" mark="create" size={20} />}
-              render={<Link to="/usermgmt/users/add" />}
-            >
-              {t("dashboard.shortcuts.addPerson")}
-            </ShortcutsItem>
-            <ShortcutsItem
-              icon={<Icon name="group" mark="create" size={20} />}
-              render={<Link to="/usermgmt/groups/add" />}
-            >
-              {t("dashboard.shortcuts.addGroup")}
-            </ShortcutsItem>
-          </Shortcuts>
-        )}
-        <ThisNas
-          className={panelClass({
-            // Alone at the foot when the first steps are at the top: the whole row.
-            className: stepsOnTop ? "@min-[60rem]/page:col-span-2" : undefined,
-          })}
-          info={info}
-          failed={info === undefined && r.info.isError}
-          error={r.info.error}
-          retrying={r.info.isFetching}
-          onRetry={readAgain}
-          layout={stepsOnTop ? "row" : "grid"}
-          onShowAround={showMeAround}
-        />
-      </div>
+      {board.board.sections
+        .filter((section) => section.shown)
+        .map((section) => (
+          <Fragment key={section.id}>{parts[section.id]}</Fragment>
+        ))}
       <ConfirmDialog
         open={first.hiding.open}
         onOpenChange={(isOpen) => {

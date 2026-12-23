@@ -2226,3 +2226,69 @@ fixed in the shared renderer, so every plugin page gets it (plugin contracts, se
   its PHP and made-up readings for a four-bay NAS with an M.2 card: no serial numbers, host names
   or addresses. The ZFS plugin's pages are not in the mock: its default story has no ZFS plugin,
   and the ZFS pages of this interface are its own.
+
+## 2026-12-23 — Plugin graphs on the dashboard (owner)
+
+The plugin dashboard items include openmediavault's graph pictures (the plugins' `rrd` widgets,
+such as QNAP's temperature and fan speed histories). UI-10 allowed those pictures only on a
+plugin's graph page. Asked whether they may also show as dashboard items, the owner answered "go
+ahead".
+
+- **Decision.** UI-10 gets one sentence: the same pictures, within exactly the same limits, may
+  also show as a plugin's dashboard items. Nothing else in the rule changes: the transport module
+  alone builds the `/download.php` address, for `Rrd.getGraph` only, from a graph name the checked
+  plugin index gives (letters, digits, `-` and `_`) and a period from the fixed list.
+- **What the dashboard adds of its own.** A picture is read once a visit and never on a timer, so
+  the dashboard does not keep an idle session in use (UI-14). The pictures are for administrators,
+  as on the graph pages.
+
+## 2026-12-23 — Plugin dashboard items, slice 12 (implementer's decisions)
+
+The owner: "The Dashboard gives me no way to see any of the plugin dashboard items, nor do I have a
+way to surface dashboard items on offer." The design was decided before the slice: the tool reads
+the plugins' dashboard widgets into the index, the dashboard shows a card per plugin in an Add-ons
+area, a "Choose dashboard items" page sets what shows and in which order, the choice lives in OMV's
+per-user store, and a notice names new items. The decisions made while building it:
+
+- **Five kinds open; the rest stay classic, with the reason in the index.** Gauges (`gauge`,
+  `advanced-gauge`), tables, tiles (OMV's grid), single figures and graph pictures open. Doughnut
+  charts, `text` widgets (markup, UI-2), stores read from a file, calls that start a task or answer
+  with links, calls of another package and templates the tool does not read stay classic. Over the
+  mock's plugins, 15 items open and 3 stay classic: compose's terminal links and Kubernetes' two
+  doughnut and resource widgets. Over OMV's repository and ZFS, the golden summary gains the UPS,
+  md and ZFS items, and the page count is unchanged (151 of 175).
+- **The chooser is under Account, for administrators.** The choice is the person's own, kept in
+  their store, so it belongs with "Your account". It is for administrators only, as the dashboard's
+  sections and the plugins' reads are; a normal user's dashboard is unchanged. The classic
+  interface's own page for it is `/#/dashboard/settings`, which "Classic" opens.
+- **Atrium UI's sections join the choice.** "Live usage", the system map, the disk temperatures,
+  the Add-ons area and "Shortcuts and System" can be moved and, except the Add-ons area, turned
+  off. The answer and what needs you stay at the top and cannot be turned off: they are the
+  page's reason to exist.
+- **Moves are buttons.** Each row has Move up and Move down, which stay focusable at the ends of
+  the list, so a keyboard keeps its place. There is no drag.
+- **The stored value holds ids only.** `atriumui_dashboard` is
+  `{"v":1,"order":[…],"hide":[…],"show":[…],"seen":[…]}`: Atrium UI's section ids, `plugin:<id>`
+  and the widgets' UUIDs. No title, description, reading or backend text goes in (UI-13), and a
+  value this version cannot read is no value. Ids of a plugin that is not installed now are kept
+  when the value is written again, so a plugin taken off and put back keeps its place.
+- **The first look comes from the classic choice, in memory only.** With nothing stored, the plugin
+  items in `dashboard_widgets` are on and count as shown; every other item is new, so the notice
+  appears once. Nothing is written until Save or Dismiss (UI-4), and the disk kinds' writes keep
+  their own key.
+- **Reads.** Each item reads its call through the plugin index (the transport checks it); items
+  that read the same call share one read. An item with a reload period reads again as a background
+  read (UI-14), every 5 seconds at the most. "Try again" is a foreground read.
+- **Look.** A plugin's card takes its menu area's hue and icon and its name; the items lose the
+  plugin's name in front ("QNAP fan power" is "Fan power" in QNAP's card). Gauges stand side by side
+  as rings; a tile's state is a status label with the plugin's own words ("Running"), never a
+  coloured ground (style guide 3.10). A table shows at most 12 rows and says how many more are on
+  the add-on's page. Compose's image column shows as text through the HTML reader. A card with a
+  table or a graph takes the full row on a wide page; in half of it the table stacks and the
+  picture shrinks. A stacked table cell now breaks a long value with no space (an image name, a
+  path) at its column's edge, in the shared table, for every table.
+- **The mock.** The default story's store holds a classic choice with two of openmediavault's
+  widgets and three plugin items (QNAP's fans and temperatures, compose's containers, the UPS
+  battery), so the Add-ons area and the notice show on `pnpm dev:mock`. The mock answers
+  `Compose.getContainers` and `Nut.getVariables`, and draws QNAP's two graphs. The UPS plugin has
+  no graph widget: its dashboard items are its battery gauge and its information tiles.

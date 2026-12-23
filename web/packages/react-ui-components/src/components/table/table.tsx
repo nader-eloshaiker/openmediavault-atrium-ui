@@ -346,8 +346,9 @@ function TableCell({
       {labelled ? (
         <span
           data-slot="table-cell-value"
-          // Wide, the cell's own content; stacked, one block in the value column.
-          className="contents stacked:block stacked:min-w-0"
+          // Wide, the cell's own content; stacked, one block in the value column, where a long value
+          // with no space (an image name, a path) breaks at the column's edge rather than run past it.
+          className="contents stacked:block stacked:min-w-0 stacked:[overflow-wrap:anywhere]"
         >
           {children}
         </span>

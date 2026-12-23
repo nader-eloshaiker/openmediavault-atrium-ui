@@ -73,6 +73,7 @@ describe("classicPageFor", () => {
       ["/diagnostics/report", "/#/diagnostics/report"],
       ["/account/settings", "/#/account/settings"],
       ["/account/password", "/#/account/settings"],
+      ["/account/dashboard", "/#/dashboard/settings"],
       // A page only the classic interface has: its entry of the menu.
       [
         "/diagnostics/performance-statistics",

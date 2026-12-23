@@ -44,7 +44,16 @@ FILTERS = {
     "values": (0, 0),
     # An object's [key, value] pairs, as OMV's own `entries` filter gives them.
     "entries": (0, 0),
+    # A part of a list or a text, as OMV's own `slice` filter (it replaces Nunjucks' own):
+    # `status | slice(0, 3)`.
+    "slice": (0, 2),
+    # A number of seconds as a duration, in one of the fixed formats of DURATIONS.
+    "duration": (0, 1),
 }
+
+# The formats OMV's `duration` filter is given in the plugins' own templates, which the renderer
+# writes itself. Any other format keeps the template's page or dashboard item classic.
+DURATIONS = ("HH:mm:ss", "H:mm:ss", "mm:ss", "mmm[m]ss[s]", "mmm[m] ss[s]")
 
 
 class Unsupported(ValueError):
@@ -220,6 +229,8 @@ class _Expr:
             lo, hi = FILTERS[name]
             if not lo <= len(args) <= hi:
                 raise Unsupported(f"filter {name} with {len(args)} arguments")
+            if name == "duration" and args and args[0].get("lit") not in DURATIONS:
+                raise Unsupported("filter duration with a format Atrium UI does not write")
             if name == "map":
                 inner = args[0].get("lit")
                 if not isinstance(inner, str) or inner not in FILTERS or inner == "map":
@@ -227,6 +238,8 @@ class _Expr:
                 ilo, ihi = FILTERS[inner]
                 if not ilo <= len(args) - 1 <= ihi:
                     raise Unsupported(f"filter map of {inner} with {len(args) - 1} arguments")
+                if inner == "duration" and len(args) > 1 and args[1].get("lit") not in DURATIONS:
+                    raise Unsupported("filter duration with a format Atrium UI does not write")
             e = {"filter": name, "value": e, "args": args}
         return e
 

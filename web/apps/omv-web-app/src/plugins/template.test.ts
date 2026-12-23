@@ -3,6 +3,7 @@ import type { PluginIndexNode } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   binaryUnit,
+  durationText,
   evaluate,
   nowText,
   readPath,
@@ -243,5 +244,37 @@ describe("the template interpreter", () => {
       keep: true,
     });
     expect(valueOf(["a", 1, null])).toEqual(["a", 1, null]);
+  });
+
+  it("slices text as OMV's slice() does, for a dashboard tile's colour", () => {
+    const first3 = {
+      filter: "slice",
+      value: { path: ["status"] },
+      args: [{ lit: 0 }, { lit: 3 }],
+    } as const;
+    expect(evaluate(first3, { status: "Up 3 hours" })).toBe("Up ");
+    expect(evaluate(first3, { status: "Exited (0)" })).toBe("Exi");
+    expect(
+      evaluate({ ...first3, args: [{ lit: 1 }] }, { status: [1, 2, 3] }),
+    ).toEqual([2, 3]);
+  });
+
+  it("writes a duration in the formats OMV's duration() knows", () => {
+    expect(durationText(725, "mmm[m]ss[s]")).toBe("12m05s");
+    expect(durationText(3725, "HH:mm:ss")).toBe("01:02:05");
+    expect(durationText(3725, "H:mm:ss")).toBe("1:02:05");
+    expect(durationText("90", "mm:ss")).toBe("01:30");
+    expect(durationText(undefined, "mmm[m]ss[s]")).toBe("");
+    expect(durationText("n/a", "HH:mm:ss")).toBe("");
+    expect(
+      evaluate(
+        {
+          filter: "duration",
+          value: { path: ["t"] },
+          args: [{ lit: "mmm[m]ss[s]" }],
+        },
+        { t: 61 },
+      ),
+    ).toBe("1m01s");
   });
 });

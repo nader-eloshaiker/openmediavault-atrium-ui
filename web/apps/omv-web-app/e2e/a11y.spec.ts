@@ -52,6 +52,7 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   about: { path: "/ui/about" },
   "account/password": { path: "/ui/account/password" },
   "account/settings": { path: "/ui/account/settings" },
+  "account/dashboard": { path: "/ui/account/dashboard" },
   "add-ons/$plugin/$page/$item": {
     path: "/ui/add-ons/ftp/shares-edit/6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61",
   },

@@ -3,7 +3,9 @@
 The NAS-side tool of [plugin contracts](../../docs/design/plugin-contracts.md). It reads each
 installed plugin's own files (its workbench YAML, its `rpc.*` datamodels and its RPC services'
 PHP), builds the plugin's page setup, checks it, and writes the plugin index that Atrium UI reads:
-`/var/www/openmediavault-atrium-ui/plugins/index.json`. It never reaches the network.
+`/var/www/openmediavault-atrium-ui/plugins/index.json`. It also reads the plugin's dashboard widgets
+(`workbench/dashboard.d`) into the index as dashboard items (plugin contracts, section 3.7). It
+never reaches the network.
 
 It needs Python 3 (Debian 13 has 3.13) and PyYAML (`python3-yaml`), nothing else.
 
@@ -18,7 +20,7 @@ removed.
 | `rebuild`                               | Builds every plugin's page setup again and writes the index                                                                                                                                                                                                                                               |
 | `disable <package>`, `enable <package>` | Takes a plugin's pages out of Atrium UI, or puts them back, then rebuilds                                                                                                                                                                                                                                 |
 | `check <file>`                          | Checks a page setup file against its plugin. Publishes nothing                                                                                                                                                                                                                                            |
-| `summary`                               | Per plugin, the pages that open and the destructive calls, as JSON. The golden test compares it                                                                                                                                                                                                           |
+| `summary`                               | Per plugin, the pages that open, the destructive calls and the dashboard items, as JSON. The golden test compares it                                                                                                                                                                                      |
 | `page-setup <package>`                  | One plugin's page setup in effect. With `--json`, every call and page with where each value comes from (the plugin's own pages, its packaged page setup or a correction), and `pageSetup`, the full page setup that Atrium UI exports                                                                     |
 | `set-corrections <package> <file>`      | Checks a page setup file as a packaged one is checked and keeps it as the plugin's corrections, then publishes that plugin again. Only what differs from the packaged page setup and the tool's reading is kept, with the plugin version it was made for. A refusal gives its reasons and changes nothing |
 | `reset-corrections <package>`           | Removes the plugin's corrections, then publishes that plugin again                                                                                                                                                                                                                                        |

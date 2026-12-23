@@ -14,7 +14,7 @@ import {
 } from "./navigation.ts";
 
 describe("navFor", () => {
-  it("gives an administrator every group, in the stock order, with one account item", () => {
+  it("gives an administrator every group, in the stock order, with the account and dashboard items", () => {
     const nav = navFor("admin");
     expect(nav.map((g) => g.group)).toEqual([
       "system",
@@ -25,7 +25,10 @@ describe("navFor", () => {
       "diagnostics",
       "account",
     ]);
-    expect(nav.at(-1)?.pages.map((p) => p.item)).toEqual(["settings"]);
+    expect(nav.at(-1)?.pages.map((p) => p.item)).toEqual([
+      "settings",
+      "dashboard",
+    ]);
   });
 
   it("shows RAID only when the plugin is known to be installed, between S.M.A.R.T. and File systems", () => {
@@ -175,14 +178,17 @@ describe("the table", () => {
     for (const page of NAV_PAGES) {
       // System logs names its "Logs" sub-page: the stock group page has two. ZFS names its "Pools"
       // sub-page: the plugin's group page has eight. The Rsync server is a sub-page of Rsync there.
+      // The classic interface has the dashboard's settings under the dashboard, not under Account.
       expect(page.classic).toBe(
-        page.item === "system-logs"
-          ? "/#/diagnostics/system-logs/logs"
-          : page.item === "zfs"
-            ? "/#/storage/zfs/pools"
-            : page.item === "rsync-server"
-              ? "/#/services/rsync/server"
-              : `/#/${page.group}/${page.item}`,
+        page.item === "dashboard"
+          ? "/#/dashboard/settings"
+          : page.item === "system-logs"
+            ? "/#/diagnostics/system-logs/logs"
+            : page.item === "zfs"
+              ? "/#/storage/zfs/pools"
+              : page.item === "rsync-server"
+                ? "/#/services/rsync/server"
+                : `/#/${page.group}/${page.item}`,
       );
       expect(page.labelKey).toBe(`nav.items.${page.group}.${page.item}`);
     }
@@ -228,6 +234,7 @@ describe("the table", () => {
       "/diagnostics/services",
       "/diagnostics/report",
       "/account/settings",
+      "/account/dashboard",
     ]);
   });
 

@@ -463,6 +463,54 @@ mark.
 
 The plugin pages that open do not change: the golden summary is the same (151 of 175 pages).
 
+### 3.7 Slice 12: dashboard items
+
+openmediavault's dashboard is built from widgets that the core and the plugins install as
+`workbench/dashboard.d/*.yaml` (`type: dashboard-widget`). The owner, on the real NAS: "The
+Dashboard gives me no way to see any of the plugin dashboard items, nor do I have a way to surface
+dashboard items on offer." The tool now reads a plugin's widgets into its index entry, and the
+dashboard shows the ones the person turns on, one card per plugin in an Add-ons area.
+
+**What the tool reads.** For each widget: its id (OMV's UUID, which is also the classic
+interface's key for it), title, description, roles, reload period and kind. Five kinds open:
+
+| OMV widget                                  | Dashboard item | What it keeps                                                                                                                                                                                       |
+| ------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chart` of type `gauge` or `advanced-gauge` | `gauge`        | one read call and its fixed parameters, the fixed `min` and `max`, up to four parts (label, reply field), the plugin's figure template (`formatterConfig`)                                          |
+| `datatable`                                 | `table`        | the store (one read call), the columns as a table page has them, the sorters, the store's filters as constraints                                                                                    |
+| `grid`                                      | `tiles`        | the store or the plugin's rows made from one reply (`itemTemplates`), the filters, the tile's title, up to six lines (the content split at `<br>` and line breaks), the tooltip, the class template |
+| `value`                                     | `value`        | one read call, the title and value templates                                                                                                                                                        |
+| `rrd`                                       | `graph`        | the graph's name (`[A-Za-z0-9_-]`) and the period, for administrators only                                                                                                                          |
+
+The reload period becomes whole seconds from 5 to 3600 (0 reads once). Colours, sizes and
+`maxHeight` are not kept: the interface draws the item in its own style. A tile's class template is
+kept as text, and the renderer only looks its words up in a fixed table of OMV's colour classes
+(success, warning, error); anything else is no state. A tile's `url` is dropped with a note (UI-3).
+
+**What stays classic, with the reason in the index (`dashboard.classic`) and in the plugin's
+status:** a `text` widget (it shows markup, UI-2); a doughnut chart (`doughnut`,
+`advanced-doughnut`); a widget whose call is not a read, starts a task, is in another package, is a
+picker, or answers with links (a PHP method whose body writes `<a ` or `href=`, such as compose's
+terminal links: UI-3, UI-5); a store read from a file (`store.url`); a template the tool does not
+read (Kubernetes' resource widget); literal parameters that do not match the call's request; an id
+that openmediavault's own widgets or another plugin's item already have. A widget's call that no
+page makes joins the index's calls with `usedBy: []`; every call an item makes lists the item in
+`dashboardItems`. A widget never adds a page, so the golden page count is unchanged (151 of 175).
+
+**The template filters** `slice(start, end)` and `duration(format)` join the interpreter (compose's
+grid, the UPS plugin's runtime). `duration` takes only OMV's fixed formats.
+
+**Graph pictures** follow the graph page's rule (UI-10, owner 2026-12-23): the transport builds the
+`/download.php` address for `Rrd.getGraph` from the index-checked name and the fixed period, and
+nothing else enters it. On the dashboard a picture is read once a visit, never on a timer, since
+each picture read would keep the session in use (UI-14).
+
+**What the person chooses** (Account > Dashboard items, administrators) is kept in OMV's per-user
+store under `atriumui_dashboard`, as ids and their order only (UI-13). With nothing stored, the
+first look is every section of Atrium UI and the plugin items the classic interface's own choice
+(`dashboard_widgets`) holds; nothing is written until the person saves or dismisses the notice of
+new items (UI-4). An item the person has not been shown in the chooser or the notice is new.
+
 ## 4. What a packaged fragment adds
 
 A fragment is one small JSON file in the plugin's package, at
@@ -585,7 +633,12 @@ a missing index is a plain 404, never the interface's `index.html` (built in sli
 The tool writes it whole or not at all (a temporary file in the same folder, then a rename), with
 mode 0644. Its format is `web/packages/spec-api-omv/src/plugin-index/plugin-index.schema.json`;
 the spec package owns it, and the interface's types are generated from it. The tool checks every
-plugin's entry against it before it writes, and leaves out an entry that does not match. The
+plugin's entry against it before it writes, and leaves out an entry that does not match. An entry may have
+`dashboard` (since slice 12, section 3.7): `items`, the dashboard items that open, each with `id`,
+`title`, `description`, `roles`, `reloadSeconds`, `kind` (`gauge`, `table`, `tiles`, `value`,
+`graph`) and its `config`, and `classic`, the ones that stay in the classic interface with the
+reasons; a call may list the items that read it in `dashboardItems`. The format stays 1: both are
+optional, and an index without them has no dashboard items. The
 package installs both schemas in `/usr/share/openmediavault-atrium-ui/plugin-index/`, where the
 tool reads them.
 

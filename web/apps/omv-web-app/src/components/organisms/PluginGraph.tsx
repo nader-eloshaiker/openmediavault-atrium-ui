@@ -156,8 +156,11 @@ export function PluginGraph({
   );
 }
 
-/** One graph picture: a placeholder of its size while it loads; "No graph yet" when it fails. */
-function GraphPicture({ src, alt }: { src: string; alt: string }) {
+/**
+ * One graph picture: a placeholder of its size while it loads; "No graph yet" when it fails. Also a
+ * dashboard item's picture (DashboardAddons.tsx).
+ */
+export function GraphPicture({ src, alt }: { src: string; alt: string }) {
   const [state, setState] = useState<"loading" | "shown" | "failed">("loading");
   if (state === "failed") {
     return <NoGraph />;

@@ -65,11 +65,16 @@ describe("the navigation: the rail and its index", () => {
       "Services",
       "Users",
       "Diagnostics",
+      "Account",
     ]);
-    // Account holds one page, so it is a link of its own, not a group.
+    // An administrator's Account holds two pages: the account and the dashboard items.
+    openGroup("Account");
     expect(
       within(nav()).getByRole("link", { name: "Account" }),
     ).toHaveAttribute("href", "/ui/account/settings");
+    expect(
+      within(nav()).getByRole("link", { name: "Dashboard items" }),
+    ).toHaveAttribute("href", "/ui/account/dashboard");
     expect(
       within(nav()).getByRole("link", { name: /Add-ons/ }),
     ).toBeInTheDocument();
@@ -88,11 +93,10 @@ describe("the navigation: the rail and its index", () => {
     for (const [group, name, path] of [
       ["Services", "SSH", "/ui/services/ssh"],
       ["Storage", "Shared folders", "/ui/storage/shared-folders"],
-      [null, "Account", "/ui/account/settings"],
+      ["Account", "Account", "/ui/account/settings"],
+      ["Account", "Dashboard items", "/ui/account/dashboard"],
     ] as const) {
-      if (group !== null) {
-        openGroup(group);
-      }
+      openGroup(group);
       const link = within(nav()).getByRole("link", { name });
       expect(link).toHaveAttribute("href", path);
       await user.click(link);

@@ -20,6 +20,7 @@ class Workbench:
         self.components = {}  # name -> {"type", "config", "file"}
         self.routes = []  # {"url", "title", "component", "editing", "notificationTitle", "file"}
         self.navigation = []  # {"path", "text", "icon", "url", "position", "roles", "hidden", "file"}
+        self.widgets = []  # {"data", "file"}: the plugin's dashboard widgets, read by widgets.py
         self.problems = []  # files that cannot be read, in words
 
 
@@ -112,6 +113,10 @@ def load(package):
                 "file": rel,
             }
         )
+    for rel in package.list(f"{WORKBENCH}/dashboard.d", ".yaml"):
+        data = _load(package, rel, "dashboard-widget", wb)
+        if data is not None:
+            wb.widgets.append({"data": data, "file": rel})
     wb.routes.sort(key=lambda r: r["url"])
     wb.navigation.sort(key=lambda n: n["path"])
     return wb

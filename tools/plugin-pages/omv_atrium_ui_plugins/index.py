@@ -23,9 +23,11 @@ def make(ctx, results):
     schema = jsonschema.load("plugin-index.schema.json")
     plugin_schema = {"$ref": "#/$defs/plugin"}
     plugins = []
+    taken = set()
     for r in results:
         if r.entry is None:
             continue
+        _unique_items(r.entry, taken)
         errs = jsonschema.errors(plugin_schema, r.entry, root=schema)
         if errs:
             r.fail(4, "the tool built an entry that does not match the index format: " + errs[0])
@@ -42,6 +44,22 @@ def make(ctx, results):
     if errs:
         raise ValueError("the index does not match its format: " + "; ".join(errs))
     return doc
+
+
+def _unique_items(entry, taken):
+    """A dashboard item's id is unique over every plugin: a later plugin's item with an id already
+    taken stays in the classic interface."""
+    board = entry.get("dashboard")
+    if not board:
+        return
+    kept = []
+    for item in board["items"]:
+        if item["id"] in taken:
+            board["classic"].append({"id": item["id"], "title": item["title"], "why": ["its id is taken by another plugin's dashboard item"]})
+            continue
+        taken.add(item["id"])
+        kept.append(item)
+    board["items"] = kept
 
 
 def dumps(doc):
@@ -65,6 +83,11 @@ pages is left out."""
             "opens": sorted(p.slug for p in r.pages if p.opens),
             "destructive": {k: c["destructive"]["kind"] for k, c in sorted(r.calls.items()) if c.get("destructive")},
         }
+        if r.items or r.classic_items:
+            out[r.package]["dashboard"] = {
+                "opens": sorted(f"{i['kind']}: {i['title']}" for i in r.items),
+                "classic": sorted(c["title"] for c in r.classic_items),
+            }
     return out
 
 

@@ -601,6 +601,32 @@
       "unused": "add storage on {{device}}",
       "unreached": "share {{folder}} over SMB or NFS",
       "or": ", or "
+    },
+    "addons": {
+      "title": "Add-ons",
+      "choose": "Choose dashboard items",
+      "open": "Open {{plugin}}",
+      "none": {
+        "title": "No add-on items on the dashboard",
+        "text": "Your add-ons offer items for the dashboard. Choose the items to show here."
+      },
+      "new": {
+        "title": "New dashboard items: {{names}}",
+        "text_one": "This add-on offers items that you can show on the dashboard.",
+        "text_other": "These add-ons offer items that you can show on the dashboard.",
+        "dismiss": "Dismiss",
+        "dismissName": "Dismiss the notice about new dashboard items"
+      },
+      "saveFailed": "The notice was not dismissed. Try again.",
+      "readFailed": "Cannot read this item.",
+      "noReading": "No reading",
+      "part": "{{label}}: {{figure}}",
+      "empty": "Nothing to show at the moment.",
+      "moreRows_one": "{{count}} more row is on the add-on's page.",
+      "moreRows_other": "{{count}} more rows are on the add-on's page.",
+      "moreTiles_one": "{{count}} more is on the add-on's page.",
+      "moreTiles_other": "{{count}} more are on the add-on's page.",
+      "graphOff": "openmediavault draws this graph only while it collects performance statistics."
     }
   },
   "nav": {
@@ -663,7 +689,8 @@
         "report": "Report"
       },
       "account": {
-        "settings": "Account"
+        "settings": "Account",
+        "dashboard": "Dashboard items"
       }
     }
   },
@@ -10046,5 +10073,62 @@
     "restart": "Restart the NAS",
     "smbSettings": "Check SMB settings",
     "signIn": "Open the classic sign-in"
+  },
+  "dashboardItems": {
+    "title": "Dashboard items",
+    "about": "Choose what the dashboard shows and in which order. The choice is kept for your account on this NAS, so it is the same in every browser.",
+    "loadFailed": "Cannot read your dashboard choice.",
+    "atrium": {
+      "title": "Dashboard sections",
+      "text": "The status at the top always shows. Move the other sections, or turn them off."
+    },
+    "sections": {
+      "live": {
+        "name": "Live usage",
+        "text": "Processor, memory and network traffic now."
+      },
+      "map": {
+        "name": "System map",
+        "text": "Storage, disks, shared folders and the ways in."
+      },
+      "temperatures": {
+        "name": "Disk temperatures",
+        "text": "Each disk's temperature against its alert limit."
+      },
+      "addons": {
+        "name": "Add-ons",
+        "text": "Holds the add-on items you turn on, a card for each add-on."
+      },
+      "shortcuts": {
+        "name": "Shortcuts and System",
+        "text": "The first steps or the shortcuts, beside the facts about this NAS."
+      }
+    },
+    "addons": {
+      "title": "Add-on items",
+      "text": "Each add-on's items show in its card in the Add-ons section, in this order.",
+      "none": "No installed add-on offers dashboard items.",
+      "noneLink": "Open Plugins",
+      "count": "{{shown}} of {{count}} shown",
+      "listName": "Items of {{plugin}}",
+      "classic_one": "Only on the classic dashboard: {{names}}.",
+      "classic_other": "Only on the classic dashboard: {{names}}."
+    },
+    "kinds": {
+      "gauge": "Gauge",
+      "table": "Table",
+      "tiles": "Tiles",
+      "value": "Figure",
+      "graph": "Graph"
+    },
+    "new": "New",
+    "show": "Show {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "unsaved": "Your dashboard changes are not saved.",
+    "dock": "Unsaved dashboard changes",
+    "saveFailed": "The dashboard choice was not saved.",
+    "saved": "Dashboard choice saved.",
+    "toDashboard": "Open the dashboard"
   }
 }
