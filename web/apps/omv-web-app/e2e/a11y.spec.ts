@@ -188,6 +188,8 @@ const PLUGIN_PAGES: Readonly<Record<string, PageCheck>> = {
   },
   "plugin usbbackup home": { path: "/ui/add-ons/usbbackup/home" },
   "plugin clamav settings": { path: "/ui/add-ons/clamav/settings" },
+  // The help margin pilot's long plugin page: at 1280 its notes stand in the margin.
+  "plugin compose settings": { path: "/ui/add-ons/compose/settings" },
   "plugin podman images": { path: "/ui/add-ons/podman/images" },
   "plugin qnap overview": { path: "/ui/add-ons/qnap/overview" },
   "plugin qnap disks": { path: "/ui/add-ons/qnap/disks" },
@@ -324,6 +326,28 @@ for (const theme of THEMES) {
         if (SHOTS !== "") {
           await saveShots(page, `${slug(route)}-${theme}`);
         }
+      });
+    }
+
+    // The help margin pilot in its other home: under 900px the notes stand under their owners, here
+    // with "Show help" pressed, so axe reads them in view (1280 above checks the margin).
+    for (const path of [
+      "/ui/system/date-time",
+      "/ui/add-ons/compose/settings",
+    ]) {
+      test(`help notes inline, ${path} (${theme})`, async ({ page, rpc }) => {
+        rpc.loginWith("authenticated");
+        await signIn(page);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(path);
+        await expectLoaded(page);
+        const show = page.getByRole("button", { name: copy.help.show });
+        await show.click();
+        await expect(show).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator("[data-slot=help-margin]")).toHaveCount(0);
+        expect((await violations(page)).join("\n"), "axe, WCAG 2.2 AA").toBe(
+          "",
+        );
       });
     }
   });
