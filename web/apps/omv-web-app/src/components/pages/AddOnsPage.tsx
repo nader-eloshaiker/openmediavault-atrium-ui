@@ -11,7 +11,6 @@ import type {
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   EmptyState,
-  ExternalLink,
   List,
   ListRow,
   Page,
@@ -23,7 +22,7 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { Puzzle } from "lucide-react";
+import { ExternalLink as ExternalMark, Puzzle } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePluginList } from "../../hooks/useSystemReads.ts";
@@ -226,19 +225,18 @@ function AddOnRowView({ row }: { row: AddOnRow }) {
     );
     answer = <span className="text-sm text-foreground">{t("addOns.own")}</span>;
   } else {
+    // Its pages are only in the classic interface: the row opens it, with the menu's "Classic" tag.
     link = (
-      <span className="font-medium text-foreground">
+      <RowLink href={CLASSIC_HOME} target="_blank" rel="noopener noreferrer">
         <bdi dir="auto">{title}</bdi>
-      </span>
+        <span className="sr-only"> {t("app.newTab")}</span>
+      </RowLink>
     );
     answer = (
-      <ExternalLink
-        href={CLASSIC_HOME}
-        newTabLabel={t("app.newTab")}
-        className="text-sm"
-      >
-        {t("addOns.classic")}
-      </ExternalLink>
+      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+        {t("nav.classic")}
+        <ExternalMark aria-hidden="true" className="size-3.5" />
+      </span>
     );
   }
   return (

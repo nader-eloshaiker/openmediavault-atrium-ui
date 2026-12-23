@@ -39,7 +39,7 @@ export function PersonLink({
         <span className="text-sm text-muted-foreground">
           {t("users.addNameNoPage")}{" "}
           <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("users.classicLink")}
+            {t("classicTask.openUser")}
           </ExternalLink>
         </span>
       </span>

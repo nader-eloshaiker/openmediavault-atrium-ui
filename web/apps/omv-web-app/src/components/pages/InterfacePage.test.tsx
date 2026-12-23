@@ -10,6 +10,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import {
   EXAMPLE_PASSWORD,
   NETWORK_IFACES,
@@ -122,11 +123,7 @@ describe("4.2: this page's port", () => {
     expect(
       screen.getByRole("button", { name: "Blink its LED…" }),
     ).toBeVisible();
-    expect(
-      screen.getByRole("link", {
-        name: /^Interfaces in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/network/interfaces");
+    expect(classicControl()).toHaveAttribute("href", "/#/network/interfaces");
     const info = seenCalls.find((c) => c.call === "Network.getInformation");
     expect(info?.params).toEqual({ devicename: "enp2s0" });
   });

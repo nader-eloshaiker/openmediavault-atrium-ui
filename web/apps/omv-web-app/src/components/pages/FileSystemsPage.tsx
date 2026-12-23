@@ -268,22 +268,12 @@ function FileSystems() {
           <p className="max-w-prose">
             {t("filesystems.zfsUnknown", { count: zfsUnknown })}{" "}
             <ExternalLink href={CLASSIC.zfs} newTabLabel={t("app.newTab")}>
-              {t("filesystems.zfsUnknownLink")}
+              {t("classicTask.zfsDiscover")}
             </ExternalLink>
           </p>
         ) : null}
 
-        <div className="flex flex-col gap-line">
-          <p className="text-muted-foreground">{t("filesystems.footerLine")}</p>
-          <p>
-            <ExternalLink
-              href={CLASSIC.fileSystems}
-              newTabLabel={t("app.newTab")}
-            >
-              {t("filesystems.classicLink")}
-            </ExternalLink>
-          </p>
-        </div>
+        <p className="text-muted-foreground">{t("filesystems.footerLine")}</p>
       </footer>
 
       <p role="status" className="sr-only">

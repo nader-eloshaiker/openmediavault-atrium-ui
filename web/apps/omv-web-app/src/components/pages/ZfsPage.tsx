@@ -11,7 +11,6 @@
 import { useEmailNotificationGet } from "@atrium-ui/react-api-omv/generated";
 import {
   buttonClass,
-  ExternalLink,
   Icon,
   InlineAlert,
   Page,
@@ -30,7 +29,6 @@ import { ON_OPEN, useDiskList } from "../../hooks/useDiskReads.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useZfsPoolPicture } from "../../hooks/useZfsPoolPicture.ts";
 import { useZfsListView } from "../../hooks/useZfsView.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
@@ -236,11 +234,6 @@ function Zfs() {
 
       <footer className="flex flex-col gap-line text-sm">
         <p className="text-muted-foreground">{t("zfs.footerLine")}</p>
-        <p>
-          <ExternalLink href={CLASSIC.zfs} newTabLabel={t("app.newTab")}>
-            {t("zfs.classicLink")}
-          </ExternalLink>
-        </p>
       </footer>
     </Page>
   );

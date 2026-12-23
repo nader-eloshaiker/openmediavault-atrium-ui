@@ -90,7 +90,7 @@ describe("the answer", () => {
       expect.stringMatching(/^\/ui\/storage\/filesystems\//),
     );
     const restart = within(rows[1]!).getByRole("link", {
-      name: /Restart from the classic interface/,
+      name: "Restart the NAS (opens in a new tab)",
     });
     expect(restart).toHaveAttribute("target", "_blank");
     expect(restart).toHaveAttribute("rel", "noopener noreferrer");

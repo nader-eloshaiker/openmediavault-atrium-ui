@@ -105,7 +105,6 @@ import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
-import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
 import { ServiceGoLine } from "../molecules/ServiceGoLine.tsx";
 import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
@@ -582,7 +581,7 @@ function NfsView({
                   href={CLASSIC.nfsSettings}
                   newTabLabel={t("app.newTab")}
                 >
-                  {t("nfs.noVersionsLink")}
+                  {t("classicTask.nfsVersion")}
                 </ExternalLink>
               </>
             ) : undefined
@@ -680,9 +679,6 @@ function NfsView({
             </StatementRow>
           )}
         </div>
-        <ServiceClassicLine href={CLASSIC.nfsSettings}>
-          {t("nfs.settings.classic")}
-        </ServiceClassicLine>
       </PageSection>
 
       <ServiceSaveBar

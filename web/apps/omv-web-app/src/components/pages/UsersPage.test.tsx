@@ -6,6 +6,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { LONG } from "../../test/sharedFolderPage.ts";
 
@@ -110,9 +111,7 @@ describe("the Users list (redesign-users 2)", () => {
       "/ui/usermgmt/users/add",
     );
     expect(screen.getByText(/The admin account is not listed/)).toBeVisible();
-    expect(
-      screen.getByRole("link", { name: /Users in the classic interface/ }),
-    ).toHaveAttribute("href", "/#/usermgmt/users");
+    expect(classicControl()).toHaveAttribute("href", "/#/usermgmt/users");
   });
 
   it("shows the email address at once, with no Technical columns switch", async () => {

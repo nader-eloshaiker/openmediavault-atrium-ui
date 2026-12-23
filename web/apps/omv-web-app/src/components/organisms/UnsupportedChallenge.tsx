@@ -36,7 +36,7 @@ export function UnsupportedChallenge({ onCancel }: { onCancel: () => void }) {
           newTabLabel={t("app.newTab")}
           className="self-center py-2"
         >
-          {t("unsupported.link")}
+          {t("classicTask.signIn")}
         </ExternalLink>
         <Button
           type="button"

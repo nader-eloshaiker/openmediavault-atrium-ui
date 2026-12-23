@@ -13,7 +13,6 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
-  ExternalLink,
   Icon,
   InlineAlert,
   Page,
@@ -34,7 +33,6 @@ import { ON_OPEN, useDiskList } from "../../hooks/useDiskReads.ts";
 import { useRaidDriveKinds } from "../../hooks/useRaidDriveKinds.ts";
 import { useRaidList } from "../../hooks/useRaidView.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { raidSummary, type SummaryFact } from "../../raid/raidPages.ts";
 import { forgetChanged, raidSession } from "../../raid/raidSession.ts";
@@ -260,14 +258,7 @@ function Raid() {
           </p>
         )}
 
-        <div className="flex flex-col gap-line">
-          <p className="text-muted-foreground">{t("raid.footerLine")}</p>
-          <p>
-            <ExternalLink href={CLASSIC.raid} newTabLabel={t("app.newTab")}>
-              {t("raid.classicLink")}
-            </ExternalLink>
-          </p>
-        </div>
+        <p className="text-muted-foreground">{t("raid.footerLine")}</p>
       </footer>
     </Page>
   );

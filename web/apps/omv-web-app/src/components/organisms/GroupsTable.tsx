@@ -232,7 +232,7 @@ export function GroupsTable({
             {": "}
             {t("groups.addNameNoPage")}{" "}
             <ExternalLink href={CLASSIC.groups} newTabLabel={t("app.newTab")}>
-              {t("groups.classicLink")}
+              {t("classicTask.openGroup")}
             </ExternalLink>
           </p>
         </InlineAlert>

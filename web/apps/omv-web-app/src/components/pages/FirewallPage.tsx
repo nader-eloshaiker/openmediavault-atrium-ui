@@ -8,7 +8,6 @@
 // change the page does not read again on focus, and leaving it asks first. A normal user who types
 // the address gets the "only administrators" page, and nothing is called.
 import {
-  ExternalLink,
   FirewallLanes,
   Page,
   PageHeader,
@@ -30,7 +29,6 @@ import {
   useFirewallRules6,
 } from "../../hooks/useNetworkReads.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { FirewallRule } from "../../network/dto.ts";
 import { checkList, type ListCheck } from "../../network/firewallCheck.ts";
 import {
@@ -164,11 +162,6 @@ function Firewall() {
         </div>
       </PageSection>
       <LeaveGuard when={unsaved} />
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.firewall} newTabLabel={t("app.newTab")}>
-          {t("firewall.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

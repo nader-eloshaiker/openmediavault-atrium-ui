@@ -14,7 +14,6 @@
 import {
   Button,
   EmptyState,
-  ExternalLink,
   Icon,
   IsolatedIdentifier,
   Menu,
@@ -53,7 +52,6 @@ import {
   useNetworkDevices,
 } from "../../hooks/useNetworkReads.ts";
 import { useWiderThanFrame } from "../../hooks/useWiderThanFrame.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { Connection } from "../../network/connection.ts";
 import type { DeviceRow } from "../../network/dto.ts";
 import {
@@ -235,17 +233,6 @@ function Interfaces() {
           ) : null}
         </PairStack>
       </PageSection>
-      {/* The page's footer, a section step under the list as on the other list pages. */}
-      <footer className="text-sm">
-        <p>
-          <ExternalLink
-            href={CLASSIC.networkInterfaces}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("interfaces.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
     </Page>
   );
 }

@@ -105,7 +105,7 @@ export function useAttentionItems(
       return {
         kind: "classic",
         href: SERVICE_SETTINGS.samba,
-        words: t("dashboard.attention.serviceLink.samba"),
+        words: t("classicTask.smbSettings"),
       };
     }
     return {
@@ -122,7 +122,7 @@ export function useAttentionItems(
           link: <Link to="/storage/zfs/pools/$pool" params={{ pool }} />,
           words: t("dashboard.attention.zfsLink", { pool }),
         }
-      : { kind: "classic", href: CLASSIC.zfs, words: t("zfs.classicLink") };
+      : { kind: "classic", href: CLASSIC.zfs, words: t("classicTask.zfs") };
 
   const partsOf = (row: AttentionRow): Parts => {
     switch (row.kind) {
@@ -241,7 +241,7 @@ export function useAttentionItems(
           next: {
             kind: "classic",
             href: CLASSIC_HOME,
-            words: t("dashboard.attention.restartLink"),
+            words: t("classicTask.restart"),
           },
         };
       case "clock":

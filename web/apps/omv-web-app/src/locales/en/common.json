@@ -27,7 +27,6 @@
     "copy": "Copy",
     "copied": "Copied",
     "copySelected": "Selected. Press Ctrl+C to copy.",
-    "inClassic": "{{page}} in the classic interface",
     "savedPending": "Saved. Apply the changes to use them."
   },
   "leave": {
@@ -105,7 +104,6 @@
   "unsupported": {
     "title": "Use the classic sign-in",
     "body": "Your password is correct. This interface cannot do the second sign-in step of your account.",
-    "link": "Open the classic interface",
     "cancel": "Use a different account"
   },
   "signOut": {
@@ -132,7 +130,6 @@
     "loadFailed": "Cannot read the system information.",
     "attention": {
       "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
-      "restartLink": "Restart from the classic interface",
       "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
       "clockLink": "Check Date and time",
       "fsFull": "Delete or move files to make space.",
@@ -146,7 +143,6 @@
       "serviceDown_one": "Computers cannot connect to it because it has stopped.",
       "serviceDown_other": "Computers cannot connect to {{list}} because they have stopped.",
       "serviceLink": {
-        "samba": "Open SMB settings in the classic interface",
         "nfs": "Open NFS settings",
         "rsyncd": "Open the Rsync server",
         "ssh": "Open SSH settings"
@@ -246,7 +242,6 @@
     },
     "welcome": {
       "dismiss": "Hide tip",
-      "classic": "Open the classic interface",
       "title": "{{host}}",
       "existingLead": "This NAS has {{disks}}, {{drives}} and {{folders}}.",
       "existingMore": "Point at one to see what it holds or press / to go anywhere.",
@@ -696,8 +691,7 @@
     "off": "Compact rows: off"
   },
   "classicOnly": {
-    "body": "This page is only in the classic interface.",
-    "link": "Open {{page}} in the classic interface"
+    "body": "This page is only in the classic interface."
   },
   "adminOnly": {
     "body": "Only administrators can open this page.",
@@ -839,7 +833,6 @@
     "menuNoName": "Account",
     "signedInAs": "Signed in as {{name}}",
     "signedIn": "Signed in",
-    "classic": "Open the classic interface",
     "about": "About this interface",
     "signOut": "Sign out"
   },
@@ -897,7 +890,6 @@
       "doneOnHttp": "HTTPS is on but this page was opened without it.",
       "secureNoLink": "Open this page with an address that starts with https://.",
       "securePort": "The secure connection uses port <port></port>.",
-      "link": "Open Web interface settings in the classic interface",
       "readFailed": "Cannot read the web interface settings.",
       "notDoneShort": "HTTPS is off.",
       "notDoneWhy": "HTTPS needs a certificate. The classic interface can create one."
@@ -907,7 +899,6 @@
       "done": "Notifications go to {{address}}.",
       "incomplete": "No email is sent until the missing notification settings are filled in.",
       "applyHint": "Apply the changes after saving there. Then send a test email.",
-      "link": "Open Notifications in the classic interface",
       "readFailed": "Cannot read the notification settings.",
       "offShort": "Notifications are off.",
       "offWhy": "The NAS emails you about failing disks, full file systems and updates. It needs an SMTP account to send from."
@@ -916,7 +907,6 @@
       "title": "Install updates",
       "available_one": "{{count}} update is available.",
       "available_other": "{{count}} updates are available.",
-      "link": "Open Updates in the classic interface",
       "noneShort": "No updates at the last check.",
       "noneWhy": "The time of that check is not known. Check again to be sure."
     },
@@ -931,7 +921,6 @@
       "body": "Time zone: <zone></zone>.",
       "ntpOn": "NTP sets the clock.",
       "ntpOff": "NTP is off. The clock is not set automatically.",
-      "link": "Change it in the classic interface",
       "readFailed": "Cannot read the date and time settings.",
       "why": "Schedules, logs and the clock use it."
     },
@@ -1087,7 +1076,6 @@
     "smbOff": "SMB clients cannot open any folder because SMB is turned off.",
     "smbOffLink": "Open SMB settings",
     "footerLine": "File permissions and advanced SMB options are in the classic interface.",
-    "classicLink": "Shared folders in the classic interface",
     "unfinished": {
       "notSaved": "Apply the changes to use <folder></folder>.",
       "notShared": "<folder></folder> is not shared over SMB.",
@@ -1607,7 +1595,6 @@
     "changedElsewhere": "Someone else changed access to <folder></folder>.",
     "showCurrent": "Show the current access",
     "network": "File permissions on the NAS can also keep users out. Folders made here let in everyone given access.",
-    "networkLink": "File permissions in the classic interface",
     "loading": "Loading users and groups…",
     "loadFailed": "Cannot read the users and groups.",
     "empty": "Only admin can sign in. Add users and then give them access here.",
@@ -1695,8 +1682,8 @@
       "guestMode": "Guests can see this folder but not open it. Change its file permissions in the classic interface to let them in.",
       "guestOnly": "Guests only is set in the classic interface. Saving also lets in users who sign in.",
       "smbOff": "Sharing this folder turns on SMB for the NAS.",
-      "hostTooLong": "SMB allows a NAS name of at most 15 characters and <host></host> has {{count}}. Change it under Network in the classic interface.",
-      "hostLink": "Network settings in the classic interface",
+      "hostTooLong": "SMB allows a NAS name of at most 15 characters and <host></host> has {{count}}.",
+      "hostLink": "Change the hostname",
       "share": "Share",
       "save": "Save",
       "cancel": "Cancel",
@@ -1810,8 +1797,7 @@
       "title": "Settings",
       "workgroup": "Workgroup",
       "workgroupAbout": "Use the workgroup of your Windows computers. Most networks use WORKGROUP.",
-      "workgroupErr": "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~.",
-      "classic": "More settings in the classic interface"
+      "workgroupErr": "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~."
     },
     "save": {
       "on": "SMB turned on",
@@ -1846,7 +1832,6 @@
     },
     "switch": "Sharing",
     "noVersions": "Choose an NFS version in the classic interface to turn it on.",
-    "noVersionsLink": "NFS settings in the classic interface",
     "shared": {
       "title": "Shared folders",
       "loadFailed": "Cannot read the NFS shares.",
@@ -1873,8 +1858,7 @@
     "settings": {
       "title": "Settings",
       "versions": "NFS versions offered: {{versions}}.",
-      "noVersions": "No NFS version is chosen.",
-      "classic": "More settings in the classic interface"
+      "noVersions": "No NFS version is chosen."
     },
     "save": {
       "on": "NFS turned on",
@@ -2310,7 +2294,6 @@
     "copyKey": "Copy key",
     "noKeys": "No SSH public keys.",
     "noKeysUser": "An administrator adds them under Users.",
-    "noKeysAdminLink": "Add public keys under Users in the classic interface",
     "loadFailed": "Cannot read your account."
   },
   "health": {
@@ -2398,9 +2381,7 @@
     },
     "filteredEmpty": "No entries match \"{{search}}\".",
     "classicNote": "Use the classic interface to download or clear a log.",
-    "classicLink": "System logs in the classic interface",
-    "remoteNote": "Remote logging sends the logs to another server.",
-    "remoteLink": "Remote logging in the classic interface"
+    "remoteNote": "Remote logging sends the logs to another server."
   },
   "processes": {
     "title": "Processes",
@@ -2625,7 +2606,6 @@
       "intro": "Health not checked yet. Checking wakes any disk that is sleeping.",
       "checkedAt": "Checked at {{time}}."
     },
-    "classicLink": "Disks in the classic interface",
     "documentTitle": "Disks"
   },
   "disk": {
@@ -2879,9 +2859,7 @@
       "unchecked": "Cannot read what this disk holds.",
       "zfsDoPool": "First replace it or delete the pool."
     },
-    "fsLink": "File systems in the classic interface",
     "raidLink": "Open RAID {{array}}",
-    "zfsLink": "ZFS in the classic interface",
     "checking": "Checking the disk…",
     "refusedTitle": "Cannot wipe this disk",
     "changedTitle": "This disk changed",
@@ -2986,8 +2964,7 @@
       "moreTests_one": "and {{count}} more",
       "moreTests_other": "and {{count}} more",
       "none": "None",
-      "settingsFailed": "Cannot read the monitoring settings.",
-      "classicLink": "S.M.A.R.T. in the classic interface"
+      "settingsFailed": "Cannot read the monitoring settings."
     },
     "settings": {
       "watch": "Monitor disks",
@@ -3053,7 +3030,6 @@
       "delete": "Delete",
       "runNowNotConnected": "The disk is not connected.",
       "runNowNotWatched": "Watch this disk first.",
-      "classicLink": "Scheduled tests in the classic interface",
       "type": {
         "S": "Short self-test",
         "L": "Long self-test",
@@ -3323,12 +3299,10 @@
       "howToShare": "Share a folder on it"
     },
     "footerLine": "Quotas and other file system types are in the classic interface.",
-    "classicLink": "File systems in the classic interface",
     "zfsLineClassic": "Part of ZFS pool {{pool}}. Manage it in the classic interface.",
     "zfsOn": "ZFS pool <pool></pool>",
     "zfsUnknown_one": "{{count}} ZFS file system is unknown to OMV. Add it with Discover.",
     "zfsUnknown_other": "{{count}} ZFS file systems are unknown to OMV. Add them with Discover.",
-    "zfsUnknownLink": "ZFS in the classic interface",
     "openZfs": "Open ZFS file system {{name}}",
     "summary": {
       "reading": "Reading the file systems…",
@@ -3554,7 +3528,6 @@
       "noFstab": "This kind of file system cannot be unmounted here.",
       "busy": "It is being changed."
     },
-    "sharedLink": "Shared folders in the classic interface",
     "checking": "Checking…",
     "refusedTitle": "Cannot unmount this file system",
     "goneBody": "This file system is not set up on this NAS.",
@@ -4034,7 +4007,6 @@
       "notWritten": "Apply the changes so RAID {{device}} starts the same way after a restart."
     },
     "footerLine": "Use the classic interface to repair an array after a check.",
-    "classicLink": "RAID in the classic interface",
     "notInstalled": {
       "title": "RAID needs the openmediavault-md plugin.",
       "body": "Install openmediavault-md on the Plugins page.",
@@ -4670,7 +4642,6 @@
       "notSaved": "Apply the changes so the file systems of pool <pool></pool> can be shared and monitored."
     },
     "footerLine": "Import, export, adding disks, encryption, volumes and schedules are in the classic interface.",
-    "classicLink": "ZFS in the classic interface",
     "notInstalled": {
       "title": "ZFS needs the openmediavault-zfs plugin.",
       "body": "Install openmediavault-zfs on the Plugins page. It is in the list once the OMV-Extras package source is installed.",
@@ -5022,8 +4993,6 @@
       "critical": "Replace the missing disk first. A scrub strains the disks that are left.",
       "rebuilding": "A check cannot start during a rebuild."
     },
-    "schedules": "Scheduled scrubs:",
-    "schedulesLink": "Scrub schedules in the classic interface",
     "startTitle": "Scrub pool {{pool}} now?",
     "startBody": "It takes hours. You can use the pool meanwhile.",
     "startConfirm": "Scrub now",
@@ -5576,8 +5545,7 @@
       "clone": "<fs></fs> is a clone of its snapshot <snapshot></snapshot>.",
       "cloneKind": "Clone of a snapshot",
       "sharedUnnamed": "A shared folder uses it but this page cannot find which one.",
-      "other": "Used by a plugin or setting not shown here.",
-      "otherLink": "File systems in the classic interface"
+      "other": "Used by a plugin or setting not shown here."
     },
     "details": {
       "readsPool": "This reads the settings from the pool and can wake its disks.",
@@ -5626,8 +5594,6 @@
       "unknown": "No snapshot can be taken because the pool's state cannot be read.",
       "unusable": "No snapshot can be taken because the pool cannot be used."
     },
-    "schedules": "Scheduled snapshots:",
-    "schedulesLink": "Snapshot schedules in the classic interface",
     "tableLabel": "Snapshots of {{fs}}",
     "col": {
       "snapshot": "Snapshot",
@@ -6020,7 +5986,6 @@
       "admin": "The admin account is not listed. Sign in as admin and open Account to change its password.",
       "classic": "Import, quotas and SSH keys are in the classic interface."
     },
-    "classicLink": "Users in the classic interface",
     "unfinished": {
       "access": "<name></name> is added but their access is not saved.",
       "notDeleted": "<name></name> is still on this NAS. Deleting them did not finish.",
@@ -6419,7 +6384,6 @@
       "actions": "Actions"
     },
     "footer": "System groups are not listed. Import is in the classic interface.",
-    "classicLink": "Groups in the classic interface",
     "loading": "Loading groups…",
     "loadFailed": "Cannot read the groups.",
     "filtered": "No groups match \"{{search}}\".",
@@ -6724,7 +6688,6 @@
     "turnOff": "Turn off home folders…",
     "onLine": "The files stay in <folder></folder> if you turn them off.",
     "move": "Use the classic interface to move home folders to another shared folder.",
-    "classicLink": "User settings in the classic interface",
     "smbYes": "SMB clients can open home folders. Change this in the classic interface (advanced SMB options).",
     "smbNo": "SMB clients cannot open home folders. Change this in the classic interface (advanced SMB options).",
     "on": {
@@ -6834,10 +6797,6 @@
       "one": "The computer at <client></client>",
       "network": "Computers on <client></client>",
       "classic": "<client></client> (set in the classic interface)"
-    },
-    "settings": {
-      "title": "Settings",
-      "classic": "Port and other settings in the classic interface"
     }
   },
   "module": {
@@ -6891,7 +6850,6 @@
     },
     "many": "This folder has {{count}} sign-ins set in the classic interface. Change it there.",
     "classicValues": "This page cannot save some settings from the classic interface. Change them there.",
-    "classicLink": "Rsync server folders in the classic interface",
     "serverOff": "The Rsync server is off. Offering a folder does not turn it on.",
     "offer": "Offer folder",
     "save": "Save",
@@ -7033,7 +6991,6 @@
     "logLine": "This page cannot tell whether a job's last run worked. Each run's output is in the Rsync jobs log.",
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",
-    "classicLink": "Rsync tasks in the classic interface",
     "loading": "Loading Rsync jobs…",
     "loadFailed": "Cannot read the Rsync jobs.",
     "empty": "No Rsync jobs yet.",
@@ -7304,8 +7261,8 @@
     "key": "Key",
     "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
     "showKey": "Show the public key",
-    "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from the classic interface (System > Certificates > SSH) if the trial fails with \"Host key verification failed\".",
-    "keyLink": "SSH keys in the classic interface",
+    "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from System > Certificates > SSH if the trial fails with \"Host key verification failed\".",
+    "keyLink": "Open Certificates",
     "copyKey": "Copy the public key",
     "password": "Password",
     "passwordAgain": "Type the password again. The NAS does not show it.",
@@ -7761,7 +7718,6 @@
     "loadFailed": "Cannot read the network interfaces.",
     "settingsFailed": "Cannot read the network settings.",
     "empty": "No physical network ports. There are only virtual interfaces.",
-    "classicLink": "Interfaces in the classic interface",
     "reading": "Reading the interfaces…",
     "status": {
       "connected": "Connected",
@@ -7921,7 +7877,6 @@
     "noRule": "No rule",
     "empty": "This list has no rules. Every computer that can reach the NAS can use all its services.",
     "loadFailed": "Cannot read the firewall rules.",
-    "classicLink": "Firewall in the classic interface",
     "position": "Position {{n}}",
     "answer": {
       "notChecked": "Not affected by this list",
@@ -8065,7 +8020,6 @@
       "local": "Clients use .local for mDNS. Choose another domain such as internal.",
       "reserved": "<value></value> cannot be a domain."
     },
-    "classicLink": "Hostname in the classic interface",
     "foundAsLabel": "Found as",
     "copyName": "Copy {{name}}"
   },
@@ -8167,7 +8121,6 @@
     "blinkOpen": "Blink its LED…",
     "loadNowFailed": "Cannot read the state of <iface></iface>.",
     "loadSettingsFailed": "Cannot read the settings of <iface></iface>.",
-    "classicLink": "Interfaces in the classic interface",
     "nowValue": "Now: {{value}}",
     "reviewDialog": "Review the change",
     "path": {
@@ -8239,7 +8192,6 @@
       "host": "Write the name or address of the proxy such as proxy.example.org.",
       "port": "Write a port from 1 to 65535."
     },
-    "classicLink": "Proxy in the classic interface",
     "answer": {
       "on": "On for {{list}}",
       "off": "Off",
@@ -8733,8 +8685,7 @@
         "more": "{{first}} and {{count}} more",
         "labelOn": "{{nas}} sets its clock from time servers.",
         "labelOff": "{{nas}} does not use time servers."
-      },
-      "classicLink": "Date and time in the classic interface"
+      }
     },
     "monitoring": {
       "title": "Monitoring",
@@ -8757,8 +8708,7 @@
         "on": "Performance statistics turned on.",
         "off": "Performance statistics turned off.",
         "offCut": "After you apply, the NAS stops collecting performance statistics. The graphs keep what is already collected."
-      },
-      "graphsLink": "Performance statistics in the classic interface"
+      }
     },
     "power": {
       "title": "Power",
@@ -8925,8 +8875,7 @@
         "noon": "Noon",
         "more_one": "And {{count}} more job",
         "more_other": "And {{count}} more jobs"
-      },
-      "classicLink": "Power in the classic interface"
+      }
     },
     "web": {
       "title": "Web interface",
@@ -9012,8 +8961,7 @@
       "after": "After",
       "setting": "Setting",
       "unchanged": "Unchanged",
-      "tableName": "The change",
-      "classicLink": "Web interface in the classic interface"
+      "tableName": "The change"
     },
     "plugins": {
       "title": "Plugins",
@@ -9051,7 +8999,6 @@
         "removing": "Removing {{name}}… Services can restart while it runs.",
         "installed": "{{name}} is installed.",
         "classicPages": "Its pages are in the classic interface.",
-        "classicLink": "Open the classic interface",
         "openHere": "Open {{page}}",
         "removed": "{{name}} is removed, with its settings.",
         "installFailed": "{{name}} did not install.",
@@ -9104,15 +9051,13 @@
           "typePrompt": "Type {{name}} to confirm.",
           "confirm": "Remove plugin"
         }
-      },
-      "classicLink": "Plugins in the classic interface"
+      }
     },
     "cron": {
       "title": "Scheduled tasks",
       "about": "A scheduled task runs a command on the NAS at set times, or each time it starts, as the account you choose. openmediavault writes the tasks into cron's table when you apply the changes.",
       "loading": "Reading the scheduled tasks…",
       "loadFailed": "Cannot read the scheduled tasks.",
-      "classicLink": "Open Scheduled tasks in the classic interface",
       "add": "Add a scheduled task",
       "addTitle": "Add a scheduled task",
       "list": "Scheduled tasks",
@@ -9541,8 +9486,7 @@
           "done": "SSH key deleted. Apply the changes to remove it from the system.",
           "failed": "The key was not deleted."
         }
-      },
-      "classicLink": "Certificates in the classic interface"
+      }
     },
     "notifications": {
       "title": "Notifications",
@@ -9653,8 +9597,7 @@
         "labelOn": "{{nas}} sends email through {{server}} to {{to}}.",
         "labelOff": "{{nas}} sends no email.",
         "labelSent": "{{nas}} sent a test message through {{server}} to {{to}}."
-      },
-      "classicLink": "Notifications in the classic interface"
+      }
     },
     "updates": {
       "title": "Updates",
@@ -9754,8 +9697,7 @@
         "atOnce": "The package sources change at once when you save and do not wait for Apply. Then the NAS checks for updates.",
         "unattendedOffCut": "After you apply, security updates do not install by themselves. Install them here.",
         "savedAtOnce": "Saved. The NAS uses the new package sources now."
-      },
-      "classicLink": "Updates in the classic interface"
+      }
     }
   },
   "language": {
@@ -9769,7 +9711,6 @@
     "list": "Installed plugins",
     "here": "Opens here",
     "own": "Its own pages",
-    "classic": "Open in the classic interface",
     "empty": {
       "title": "No plugins installed",
       "text": "Plugins add features such as more file systems, services and backups.",
@@ -9781,7 +9722,6 @@
   },
   "pluginPages": {
     "builtFrom": "Built from this plugin's own settings pages.",
-    "classicLink": "Open this page in the classic interface",
     "breadcrumb": "Plugin pages",
     "loading": "Reading this page…",
     "loadFailed": "Cannot read this page's settings.",
@@ -10103,5 +10043,37 @@
       "done": "The page setup of {{plugin}} is back to the plugin's own.",
       "failed": "The page setup was not reset."
     }
+  },
+  "classic": {
+    "word": "Classic",
+    "thisPage": "Classic interface: open this page",
+    "startPage": "Classic interface: open the start page",
+    "thisPageHint": "Open this page in the classic interface",
+    "startPageHint": "Open the classic interface"
+  },
+  "classicTask": {
+    "openPage": "Open {{page}}",
+    "addSshKeys": "Add SSH keys",
+    "fileSystems": "Manage file systems",
+    "raid": "Manage RAID arrays",
+    "zfs": "Manage ZFS pools",
+    "zfsVolumes": "Manage ZFS volumes",
+    "zfsDiscover": "Discover ZFS file systems",
+    "moveFolders": "Move shared folders",
+    "filePermissions": "Set file permissions",
+    "openUser": "Open this user",
+    "openGroup": "Open this group",
+    "userGroups": "Change their groups",
+    "remoteLogging": "Set up remote logging",
+    "nfsVersion": "Choose an NFS version",
+    "moveHomes": "Move home folders",
+    "pluginPages": "Open its pages",
+    "performanceGraphs": "See performance graphs",
+    "rsyncModule": "Change these settings",
+    "snapshotSchedules": "Schedule snapshots",
+    "scrubSchedules": "Schedule scrubs",
+    "restart": "Restart the NAS",
+    "smbSettings": "Check SMB settings",
+    "signIn": "Open the classic sign-in"
   }
 }

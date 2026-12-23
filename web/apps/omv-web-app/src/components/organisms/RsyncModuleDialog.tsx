@@ -330,7 +330,7 @@ function ReadOnlyModule({
           href={CLASSIC.rsyncServerModules}
           newTabLabel={t("app.newTab")}
         >
-          {t("module.classicLink")}
+          {t("classicTask.rsyncModule")}
         </ExternalLink>
       </p>
       <DialogFooter>

@@ -7,6 +7,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { NEW_OBJECT_UUID } from "../../disks/diskWords.ts";
 import { hourText } from "../../hooks/useSmartWords.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 import { rowValues } from "../../test/tableText.ts";
@@ -55,11 +56,7 @@ describe("Scheduled self-tests", () => {
     expect(
       screen.getByRole("link", { name: "Set up monitoring" }),
     ).toHaveAttribute("href", "/ui/storage/smart/set-up");
-    expect(
-      screen.getByRole("link", {
-        name: "Scheduled tests in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/storage/smart/tasks");
+    expect(classicControl()).toHaveAttribute("href", "/#/storage/smart/tasks");
     expect(document.title).toBe("Self-tests – S.M.A.R.T. – openmediavault");
   });
 

@@ -6,6 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 import { rowValues } from "../../test/tableText.ts";
@@ -43,14 +44,13 @@ describe("System logs", () => {
     expect(refresh).toHaveAttribute("aria-disabled", "true");
     expect(refresh).toHaveAccessibleDescription("Choose a log first");
     expect(callNames()).not.toContain("LogFile.getList");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/diagnostics/system-logs/logs",
+    );
     expect(
       screen.getByRole("link", {
-        name: "System logs in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/diagnostics/system-logs/logs");
-    expect(
-      screen.getByRole("link", {
-        name: "Remote logging in the classic interface (opens in a new tab)",
+        name: "Set up remote logging (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/diagnostics/system-logs/remote");
   });

@@ -112,9 +112,9 @@ describe("sharing a folder (3.4, 7.3)", () => {
     expect(within(section()).getByText("nas-living-room1")).toBeVisible();
     expect(
       within(section()).getByRole("link", {
-        name: /Network settings in the classic interface/,
+        name: "Change the hostname (opens in a new tab)",
       }),
-    ).toBeVisible();
+    ).toHaveAttribute("href", "/ui/network/general");
     expect(toggle(SHARE)).toHaveAttribute("aria-disabled", "true");
     expect(toggle(SHARE)).toHaveAccessibleDescription(
       /at most 15 characters and .?nas-living-room1.? has 16\./u,

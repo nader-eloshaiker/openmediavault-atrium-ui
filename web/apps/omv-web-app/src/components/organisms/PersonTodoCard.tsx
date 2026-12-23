@@ -44,7 +44,7 @@ export function PersonTodoCard({
             components={slot}
           />{" "}
           <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("users.classicLink")}
+            {t("classicTask.userGroups")}
           </ExternalLink>
         </p>
       );

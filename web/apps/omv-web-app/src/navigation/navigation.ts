@@ -15,7 +15,7 @@
 // `/#/<group>/<item>`; a path without the hash reaches the stock 404 page.
 //
 // A page built in this interface names its own route in `route`: the menu then links there as to any
-// in-app page. It keeps its `classic` path for anything that still links out. Items that installed
+// in-app page. Its `classic` path is where the top bar's "Classic" control opens it (classicPage.ts). Items that installed
 // plugins add are not listed: they exist only at run time, and the "Add-ons" entry sends the reader to
 // the classic interface for them.
 import type { Role } from "@atrium-ui/react-api-omv/generated";
@@ -490,18 +490,16 @@ export const CLASSIC_HOME = "/";
 /** The page with OMV's HTTPS setting (UI-12). */
 export const CLASSIC_HTTPS_SETTINGS = "/#/system/workbench/settings";
 
-/** Other pages of the classic interface the new pages link to: literal paths, in the hash form. */
+/**
+ * Other pages of the classic interface, as literal paths in the hash form: the sub-pages the top bar's
+ * "Classic" control opens (classicPage.ts), and the ones a page links to for a task this interface
+ * cannot do yet (style guide 7.3).
+ */
 export const CLASSIC = {
-  systemInformation: "/#/diagnostics/system-information",
   updates: "/#/system/updatemgmt/updates",
-  dateTime: "/#/system/date-time",
-  power: "/#/system/powermgmt",
   performanceStatistics: "/#/diagnostics/performance-statistics",
   notifications: "/#/system/notification/settings",
-  networkGeneral: "/#/network/general",
-  addSharedFolder: "/#/storage/shared-folders/create",
   sharedFolders: "/#/storage/shared-folders",
-  smbAddShare: "/#/services/smb/shares/create",
   users: "/#/usermgmt/users",
   groups: "/#/usermgmt/groups",
   userSettings: "/#/usermgmt/settings",
@@ -509,22 +507,14 @@ export const CLASSIC = {
   smartSettings: "/#/storage/smart/settings",
   smartDevices: "/#/storage/smart/devices",
   smartTasks: "/#/storage/smart/tasks",
-  disks: "/#/storage/disks",
   raid: "/#/storage/md",
   zfs: "/#/storage/zfs/pools",
-  notificationEvents: "/#/system/notification/events",
-  networkInterfaces: "/#/network/interfaces",
   firewall: "/#/network/firewall/rules",
-  proxy: "/#/network/proxy",
   smbSettings: "/#/services/smb/settings",
   nfsSettings: "/#/services/nfs/settings",
   rsyncServerSettings: "/#/services/rsync/server/settings",
   rsyncTasks: "/#/services/rsync/tasks",
-  sshCertificates: "/#/system/certificate/ssh",
   sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
-  systemLogs: "/#/diagnostics/system-logs/logs",
   remoteLogging: "/#/diagnostics/system-logs/remote",
-  plugins: "/#/system/plugins",
-  cron: "/#/system/cron",
 } as const satisfies Record<string, `/#/${string}`>;

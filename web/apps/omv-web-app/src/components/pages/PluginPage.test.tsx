@@ -63,8 +63,9 @@ describe("Add-ons", () => {
     ).toHaveAttribute("href", "/ui/add-ons/nut/home");
     const wol = within(list).getByText("wol").closest("li") as HTMLElement;
     expect(
-      within(wol).getByRole("link", { name: /Open in the classic interface/u }),
+      within(wol).getByRole("link", { name: "wol (opens in a new tab)" }),
     ).toHaveAttribute("href", "/");
+    expect(wol).toHaveTextContent("Classic");
     expect(writes()).toEqual([]);
   });
 
@@ -90,7 +91,7 @@ describe("Add-ons", () => {
     );
     const ftp = within(list).getByText("ftp").closest("li") as HTMLElement;
     expect(
-      within(ftp).getByRole("link", { name: /Open in the classic interface/u }),
+      within(ftp).getByRole("link", { name: "ftp (opens in a new tab)" }),
     ).toHaveAttribute("href", "/");
     expect(within(list).queryByText("Opens here")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();

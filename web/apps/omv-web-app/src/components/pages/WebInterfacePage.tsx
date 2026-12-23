@@ -56,7 +56,6 @@ import { useWebPortsSettings } from "../../hooks/useNetworkReads.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useSslCertificates } from "../../hooks/useSystemReads.ts";
-import { CLASSIC_HTTPS_SETTINGS } from "../../navigation/navigation.ts";
 import { readPageLocation } from "../../network/pageLocation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -177,14 +176,6 @@ function WebInterface() {
         )}
       </PageHeader>
       <PageSection>{body}</PageSection>
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink
-          href={CLASSIC_HTTPS_SETTINGS}
-          newTabLabel={t("app.newTab")}
-        >
-          {t("system.web.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

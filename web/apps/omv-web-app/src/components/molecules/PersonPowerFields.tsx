@@ -192,7 +192,7 @@ export function SshSetting({
         <>
           <Trans i18nKey="personCan.sshKeysOnly" components={slot} />{" "}
           <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("users.classicLink")}
+            {t("classicTask.addSshKeys")}
           </ExternalLink>
         </>
       );

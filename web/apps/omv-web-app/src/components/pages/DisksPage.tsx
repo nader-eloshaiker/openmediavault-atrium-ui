@@ -20,7 +20,6 @@ import {
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  ExternalLink,
   InlineAlert,
   Page,
   PageHeader,
@@ -39,7 +38,6 @@ import {
   ALL_CONFIGURED,
   useForegroundRead,
 } from "../../hooks/useMonitoringReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
@@ -234,12 +232,6 @@ function Disks() {
         refreshing={refreshing}
         onRetry={() => void refresh()}
       />
-
-      <footer className="text-sm">
-        <ExternalLink href={CLASSIC.disks} newTabLabel={t("app.newTab")}>
-          {t("disks.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

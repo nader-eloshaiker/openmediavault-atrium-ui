@@ -427,7 +427,7 @@ export function GroupAccessSection({
                 href={CLASSIC.sharedFolders}
                 newTabLabel={t("app.newTab")}
               >
-                {t("access.networkLink")}
+                {t("classicTask.filePermissions")}
               </ExternalLink>
             </p>
           </DisclosurePanel>

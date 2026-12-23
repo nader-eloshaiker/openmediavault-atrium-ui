@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The user menu: who is signed in, the appearance preference (UI-13: a preference only), the classic
-// interface at its fixed address, About, and Sign out.
+// The user menu: who is signed in, the appearance preference (UI-13: a preference only), About, and
+// Sign out. On a phone, where the top bar has no room for "Classic", it also opens this page in the
+// classic interface (hooks/useClassicPage.ts).
 import {
   Button,
   Dialog,
@@ -29,7 +30,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink as ExternalIcon, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CLASSIC_HOME } from "../../navigation/navigation.ts";
+import { useClassicPage } from "../../hooks/useClassicPage.ts";
+import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useSignOut } from "../../session/useSignOut.ts";
 import { askShowAround } from "../../shell/showAround.ts";
@@ -57,6 +59,9 @@ export function UserMenu({ username }: { username: string | null }) {
   const setLanguage = useLanguageStore((s) => s.setLanguage);
   const { signOut, failure } = useSignOut();
   const [failureShown, setFailureShown] = useState(false);
+  // One place at each width: the top bar's control from 640px, this item under it.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const classic = useClassicPage();
 
   return (
     <>
@@ -138,15 +143,21 @@ export function UserMenu({ username }: { username: string | null }) {
               {t("dashboard.facts.showAround")}
             </MenuItem>
           ) : null}
-          <MenuLinkItem
-            href={CLASSIC_HOME}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("user.classic")}
-            <ExternalIcon aria-hidden="true" />
-            <span className="sr-only">{t("app.newTab")}</span>
-          </MenuLinkItem>
+          {phone ? (
+            <MenuLinkItem
+              href={classic.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t(
+                classic.thisPage
+                  ? "classic.thisPageHint"
+                  : "classic.startPageHint",
+              )}
+              <ExternalIcon aria-hidden="true" />
+              <span className="sr-only">{t("app.newTab")}</span>
+            </MenuLinkItem>
+          ) : null}
           <MenuItem onClick={() => void navigate({ to: "/about" })}>
             {t("user.about")}
           </MenuItem>

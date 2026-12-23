@@ -96,7 +96,8 @@ test("the Disks list from the menu, by keyboard, with no waking read", async ({
     );
     at = next;
   }
-  expect(reached.at(-1)).toContain(copy.disks.classicLink);
+  // The page has no link of its own to the classic interface: the top bar's "Classic" opens it.
+  expect(reached.join("\n")).not.toContain("classic interface");
 
   await page.getByRole("button", { name: copy.disks.refresh }).click();
   await expect(

@@ -149,7 +149,7 @@ async function expectClassicOnlyPage(page: Page) {
   // The classic interface routes by hash: its pages are at /#/<group>/<item>.
   await expect(
     page.getByRole("link", {
-      name: `${copy.classicOnly.link.replace("{{page}}", CLASSIC_ONLY)} ${copy.app.newTab}`,
+      name: `${copy.classicTask.openPage.replace("{{page}}", CLASSIC_ONLY)} ${copy.app.newTab}`,
     }),
   ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
 }

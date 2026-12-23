@@ -10,6 +10,7 @@ import {
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ALL_DISKS } from "../../hooks/useDiskReads.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
@@ -128,11 +129,7 @@ describe("Storage > Disks", () => {
         .querySelector('[aria-current="page"]'),
     ).toHaveTextContent("Disks");
     expect(app.router.state.location.pathname).toBe("/storage/disks");
-    expect(
-      screen.getByRole("link", {
-        name: "Disks in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/storage/disks");
+    expect(classicControl()).toHaveAttribute("href", "/#/storage/disks");
   });
 
   it("shows the test VM's disks with what each holds, the RAID plugin not installed being no failure", async () => {

@@ -13,7 +13,6 @@ import type { CronJobStored } from "@atrium-ui/react-api-omv/generated";
 import {
   buttonClass,
   EmptyState,
-  ExternalLink,
   FlowPicture,
   Icon,
   List,
@@ -32,7 +31,6 @@ import { useTranslation } from "react-i18next";
 import { useCronWords } from "../../hooks/useCronWords.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useCronJobs, useTimeSettings } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -192,11 +190,6 @@ function Cron() {
         )}
       </PageHeader>
       <PageSection>{body}</PageSection>
-      <footer className="text-sm text-muted-foreground">
-        <ExternalLink href={CLASSIC.cron} newTabLabel={t("app.newTab")}>
-          {t("system.cron.classicLink")}
-        </ExternalLink>
-      </footer>
     </Page>
   );
 }

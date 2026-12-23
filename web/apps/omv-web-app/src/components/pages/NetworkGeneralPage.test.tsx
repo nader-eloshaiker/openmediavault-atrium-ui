@@ -10,6 +10,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls, server } from "../../test/server.ts";
 
@@ -53,9 +54,7 @@ describe("2.2: the name card", () => {
     expect(
       screen.queryByRole("region", { name: "Changes not saved" }),
     ).toBeNull();
-    expect(
-      screen.getByRole("link", { name: /^Hostname in the classic interface/u }),
-    ).toHaveAttribute("href", "/#/network/general");
+    expect(classicControl()).toHaveAttribute("href", "/#/network/general");
   });
 
   it("lists what a new name changes for other computers while it differs", async () => {

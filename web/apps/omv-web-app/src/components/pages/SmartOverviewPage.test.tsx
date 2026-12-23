@@ -6,6 +6,7 @@
 import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { classicControl } from "../../test/classic.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
@@ -115,11 +116,10 @@ describe("S.M.A.R.T. overview", () => {
     for (const call of WAKING) {
       expect(callNames()).not.toContain(call);
     }
-    expect(
-      screen.getByRole("link", {
-        name: "S.M.A.R.T. in the classic interface (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/storage/smart/devices");
+    expect(classicControl()).toHaveAttribute(
+      "href",
+      "/#/storage/smart/devices",
+    );
 
     await user.click(screen.getByRole("button", { name: "Check disk health" }));
     await waitFor(() => expect(nvme).toHaveTextContent("OK"), {

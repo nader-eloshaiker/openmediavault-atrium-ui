@@ -579,10 +579,9 @@ export function ZfsSnapshots({
       {/* Getting one file back, in body text (5.2). */}
       <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>
       {body}
-      <p className="text-sm text-muted-foreground">
-        {t("zfsSnap.schedules")}{" "}
+      <p className="text-sm">
         <ExternalLink href={SNAPSHOT_JOBS} newTabLabel={t("app.newTab")}>
-          {t("zfsSnap.schedulesLink")}
+          {t("classicTask.snapshotSchedules")}
         </ExternalLink>
       </p>
 

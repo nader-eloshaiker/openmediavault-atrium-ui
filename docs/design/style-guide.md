@@ -602,8 +602,22 @@ and the skip link stand.
 
 - **Top bar** on the solid page ground with a hairline under it (no identity bar, no frosted blur):
   the product mark and name, the host name as plain text, the pending-changes indicator,
-  notifications, and the user menu. Nothing on the bar looks like a filled button; its controls are
-  the `plain` variant.
+  notifications, "Classic", and the user menu. Nothing on the bar looks like a filled button; its
+  controls are the `plain` variant.
+- **One place for the classic interface** (owner, 2026-12-23: the repeated "… in the classic
+  interface" links had become white noise). "Classic" in the top bar, always right before the
+  account menu, opens the page the reader is on in the stock interface, in a new tab
+  (`TopBarClassicLink`; the targets are in `navigation/classicPage.ts`); a page with no stock page
+  opens the stock start page. It is a `plain` control of the bar's height: the word and the
+  external mark from 1024px, the mark alone from 640px. Under 640px the account menu has the same
+  item instead. Its name says where it goes: "Classic interface: open this page (opens in a new
+  tab)".
+- **No page links to its own stock page.** A page keeps an inline link to the classic interface
+  only for a task this interface cannot do yet, and then the link names the task ("Schedule
+  scrubs", "Set file permissions"), never "… in the classic interface", with the external mark. A
+  footer line that names what is missing ("Import, quotas and SSH keys are in the classic
+  interface.") stays as plain text, with no link. A menu or index entry that opens in the stock
+  interface keeps its "Classic" tag and the external mark.
 - **A rail and an index** (design language 6), in one `nav` named "Main navigation", grouped as OMV groups
   it (System, Network, Storage, Services, Users, Diagnostics) so existing users find things, with
   the dashboard first and Account and Add-ons after. The **rail** is a dark graphite panel in both
@@ -910,7 +924,9 @@ The rules below are the ones that shape components; where the two differ, that d
 3. **No navigation to a target supplied by the server or by the URL** (UI-3). No open
    redirects, no `returnUrl` parameter of any kind (after login the app goes to a fixed route), no
    `window.open` of an API-supplied address. External links are fixed in the code, open with
-   `rel="noopener noreferrer"`, and are visibly external.
+   `rel="noopener noreferrer"`, and are visibly external. The classic interface's pages are
+   literal paths in the hash form (`navigation.ts`); a plugin page's comes from the checked plugin
+   index and is kept only as a plain path of this server (`classicHref`).
 4. **No route may derive an API call from URL parameters.** A URL selects a view; it never names an
    operation, a method or its arguments. Every state-changing request follows an explicit user
    action on the page.
