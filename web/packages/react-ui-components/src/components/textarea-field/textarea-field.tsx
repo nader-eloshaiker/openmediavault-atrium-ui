@@ -7,6 +7,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  type FieldHintKind,
 } from "../field/field";
 
 const textareaClass = cva(
@@ -31,6 +32,11 @@ type TextareaFieldProps = Omit<
   label: React.ReactNode;
   /** What the lines do, in plain words, below the control. */
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   /** The message for a refused value; marks the field invalid. */
   error?: React.ReactNode;
   /** Configuration lines, keys or other text a program reads: mono, no spell check or autocorrect. */
@@ -67,6 +73,7 @@ function verticalChrome(style: CSSStyleDeclaration) {
 function TextareaField({
   label,
   hint,
+  hintKind,
   error,
   mono = false,
   code = false,
@@ -177,7 +184,7 @@ function TextareaField({
           />
         }
       />
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind={hintKind}>{hint}</FieldHint> : null}
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );

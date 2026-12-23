@@ -144,6 +144,7 @@ export function FolderNfsSection({
                 : t("sharedFolder.page.nfs.shareHintOff")
               : undefined
           }
+          hintKind="must-see"
           unavailable={on ? undefined : unavailable}
           checked={on}
           onCheckedChange={(next) =>

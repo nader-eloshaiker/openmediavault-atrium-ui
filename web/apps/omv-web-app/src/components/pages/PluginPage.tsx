@@ -45,13 +45,6 @@ import { PluginTabs } from "../organisms/PluginTabs.tsx";
 import { PluginText } from "../organisms/PluginText.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
-/**
- * The plugin pages in the help margin pilot (owner, 2026-12-23: "too many (i)"): the plugin's hints
- * are notes, in the margin beside the form or behind "Show help". Compose's settings are the long
- * case the owner judges the pilot on. Every other plugin page keeps the (i) until the sweep.
- */
-const HELP_PILOT = new Set(["compose/settings"]);
-
 export function PluginRoutePage({
   plugin,
   page,
@@ -172,13 +165,11 @@ function PluginPageView({
     default:
       body = <PluginNavigation place={place} />;
   }
-  const pilot = HELP_PILOT.has(`${place.plugin.id}/${page.slug}`);
   return (
     <Page
-      help={pilot ? "auto" : undefined}
-      helpLabel={
-        pilot ? t("help.landmark", { page: place.pageName }) : undefined
-      }
+      // The plugin's hints are notes: in the margin beside a form, or behind "Show help".
+      help="auto"
+      helpLabel={t("help.landmark", { page: place.pageName })}
       header={<PluginPageHeader place={place} aside={setup} />}
     >
       <PageSection>

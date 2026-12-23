@@ -276,7 +276,7 @@ describe("the help margin", () => {
     expect(screen.queryByRole("complementary")).toBeNull();
   });
 
-  it("keeps the (i) on a page without notes, and draws plugin words as text", () => {
+  it("shows a hint in view outside a page, with no (i), and draws plugin words as text", () => {
     render(
       <>
         <Field>
@@ -287,9 +287,8 @@ describe("the help margin", () => {
         <HelpNote>{"<b>not bold</b>"}</HelpNote>
       </>,
     );
-    expect(
-      screen.getByRole("button", { name: "More about Port" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText("The port the server listens on.")).toBeVisible();
     expect(screen.getByText("<b>not bold</b>")).toBeVisible();
     expect(document.querySelector("b")).toBeNull();
   });

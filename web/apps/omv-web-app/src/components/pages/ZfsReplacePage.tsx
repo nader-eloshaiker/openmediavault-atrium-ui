@@ -170,7 +170,8 @@ function ZfsReplace({ address }: { address: string | null }) {
         : t("zfsReplace.line.working", { device: oldName, pool });
 
   return (
-    <Page>
+    // A create form: its questions are answered once, so its notes start in view.
+    <Page helpStartShown>
       <div className="flex flex-col gap-8">
         <FormHeader
           parent={<ZfsFormCrumbs pool={address} />}

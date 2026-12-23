@@ -18,6 +18,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  FieldRule,
   InlineAlert,
   IsolatedIdentifier,
   Page,
@@ -174,18 +175,23 @@ function General() {
     );
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("netGeneral.title")}</PageTitle>}
-        about={t("network.term.hostname")}
-      >
-        {general.data === undefined ? null : (
-          <NameAnswer
-            stored={general.data}
-            pending={memory.nameSaved && pending.includes("hostname")}
-          />
-        )}
-      </PageHeader>
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("netGeneral.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("netGeneral.title")}</PageTitle>}
+          about={t("network.term.hostname")}
+        >
+          {general.data === undefined ? null : (
+            <NameAnswer
+              stored={general.data}
+              pending={memory.nameSaved && pending.includes("hostname")}
+            />
+          )}
+        </PageHeader>
+      }
+    >
       {content}
       {flow}
     </Page>
@@ -444,10 +450,7 @@ function NameCard({
           void save();
         }}
       >
-        <ServiceSettingRow
-          label={t("netGeneral.name")}
-          about={t("netGeneral.nameHint")}
-        >
+        <ServiceSettingRow label={t("netGeneral.name")}>
           <Field invalid={nameError !== null ? true : undefined}>
             <FieldLabel className="sr-only">{t("netGeneral.name")}</FieldLabel>
             <FieldControl
@@ -462,9 +465,10 @@ function NameCard({
               onChange={(event) => edit({ hostname: event.target.value })}
               onBlur={() => setChecked((c) => ({ ...c, hostname: true }))}
             />
+            <FieldRule>{t("netGeneral.nameHint")}</FieldRule>
             {changed.hostname ? (
               <FieldHint
-                visible
+                kind="must-see"
                 className="text-caption [overflow-wrap:anywhere]"
               >
                 {t("iface.nowValue", { value: inertBidi(stored.hostname) })}
@@ -475,12 +479,7 @@ function NameCard({
         </ServiceSettingRow>
         <ServiceSettingRow
           label={t("netGeneral.domain")}
-          about={
-            <>
-              {t("network.term.domain", { host: now.host })}{" "}
-              {t("netGeneral.domainHint")}
-            </>
-          }
+          about={t("network.term.domain", { host: now.host })}
         >
           <Field invalid={domainError !== null ? true : undefined}>
             <FieldLabel className="sr-only">
@@ -499,9 +498,10 @@ function NameCard({
               onChange={(event) => edit({ domainname: event.target.value })}
               onBlur={() => setChecked((c) => ({ ...c, domainname: true }))}
             />
+            <FieldRule>{t("netGeneral.domainHint")}</FieldRule>
             {changed.domainname ? (
               <FieldHint
-                visible
+                kind="must-see"
                 className="text-caption [overflow-wrap:anywhere]"
               >
                 {t("iface.nowValue", {

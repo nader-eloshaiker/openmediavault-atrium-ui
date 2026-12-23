@@ -28,7 +28,7 @@ export function SystemLogsPage() {
     <Page>
       <PageHeader
         title={<PageTitle>{t("logs.title")}</PageTitle>}
-        about={t("logs.intro")}
+        subtitle={t("logs.intro")}
       />
       <PageSection>
         <LogViewer />

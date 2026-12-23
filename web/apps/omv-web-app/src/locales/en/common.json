@@ -965,7 +965,6 @@
   },
   "ssh": {
     "title": "SSH",
-    "about": "Users sign in over SSH only when their user page allows it. Changes take effect when you apply them.",
     "loading": "Loading the SSH settings…",
     "unread": "Cannot read the SSH settings.",
     "state": {
@@ -1768,7 +1767,7 @@
   },
   "smb": {
     "title": "SMB",
-    "about": "Turn on SMB here, and then share each shared folder over SMB from this page or from the folder's page. Changes take effect when you apply them.",
+    "about": "You can also share a shared folder over SMB on the folder's own page.",
     "loading": "Loading the SMB settings…",
     "unread": "Cannot read the SMB settings.",
     "state": {
@@ -2412,7 +2411,6 @@
   },
   "processes": {
     "title": "Processes",
-    "intro": "The programs on the NAS with the processor and memory each one uses.",
     "summary": "Summary",
     "count": "Processes",
     "countValue": "{{total}}: {{running}} running, {{sleeping}} sleeping",
@@ -2460,7 +2458,7 @@
   },
   "systemInformation": {
     "title": "System information",
-    "intro": "What the NAS is, what it runs and how busy it is now. Copy the facts as text to paste them into a forum post or a support request.",
+    "intro": "Copy the facts as text to paste them into a forum post or a support request.",
     "group": {
       "nas": "This NAS",
       "hardware": "Hardware",
@@ -2500,7 +2498,6 @@
   },
   "serviceDetails": {
     "title": "Services",
-    "intro": "The status of SMB, NFS and SSH.",
     "tabs": "Services",
     "name": {
       "smb": "SMB",
@@ -2950,7 +2947,6 @@
   },
   "smart": {
     "title": "S.M.A.R.T.",
-    "intro": "Monitoring, self-tests and alerts for your disks.",
     "tabs": "S.M.A.R.T.",
     "tab": {
       "overview": "Overview",
@@ -3903,7 +3899,7 @@
   },
   "raid": {
     "title": "RAID",
-    "intro": "Software RAID arrays. RAID is not a backup.",
+    "intro": "RAID is not a backup.",
     "create": "Create array",
     "toolbar": "RAID actions",
     "refresh": "Refresh",
@@ -4681,7 +4677,7 @@
       "snapshot": "A snapshot uses more space as the files change."
     },
     "pages": {
-      "intro": "ZFS pools, their file systems and snapshots. A pool is not a backup.",
+      "intro": "A pool is not a backup.",
       "toolbar": "ZFS actions",
       "col": {
         "pool": "Pool",
@@ -5928,7 +5924,7 @@
   "users": {
     "title": "Users",
     "term": {
-      "person": "A user signs in with a name and password to open shared folders. They can also sign in here to change their password.",
+      "person": "A user signs in with a name and password to open shared folders, and can sign in here to change their password.",
       "email": "The NAS sends notifications for this user to this address.",
       "home": "A home folder for each user. All home folders are in one shared folder.",
       "keys": "Public keys that let the user sign in over SSH without a password.",
@@ -6435,7 +6431,6 @@
       "body": "The name cannot change because access lists use it. Add a new group with the same members and access instead."
     },
     "description": {
-      "hint": "Shown in lists.",
       "label": "Description"
     },
     "members": {
@@ -6758,7 +6753,7 @@
     "server": "Rsync server"
   },
   "rsyncd": {
-    "about": "Turn on the Rsync server and offer each shared folder here. Copy over SSH instead to encrypt the files and passwords.",
+    "about": "The Rsync server does not encrypt. Copy over SSH to encrypt the files and passwords.",
     "loading": "Loading the Rsync server settings…",
     "unread": "Cannot read the Rsync server settings.",
     "state": {
@@ -7519,7 +7514,6 @@
       "otherWay": "Connect through another interface first. Then change <iface></iface>."
     },
     "term": {
-      "interface": "The Ethernet ports, Wi-Fi, bonds, VLANs and bridges that openmediavault manages.",
       "mtu": "Use jumbo frames only if every switch and client on this network supports them.",
       "altmacaddress": "The DHCP server then sees a new client and can give the NAS a new IP address.",
       "hostname": "Other computers find the NAS by this name.",
@@ -8726,7 +8720,7 @@
     },
     "monitoring": {
       "title": "Monitoring",
-      "about": "Whether the NAS collects performance statistics: the data behind the graphs in Diagnostics, such as CPU, memory, network and disk use over days and weeks. The live figures on the dashboard do not depend on it.",
+      "about": "The statistics are the data behind the graphs in Diagnostics: CPU, memory, network and disk use over days and weeks. The live figures on the dashboard do not depend on them.",
       "loading": "Reading the monitoring setting…",
       "loadFailed": "Cannot read the monitoring setting.",
       "switch": "Collect performance statistics",
@@ -8749,7 +8743,6 @@
     },
     "power": {
       "title": "Power",
-      "about": "Restart, shut down or put the NAS in standby, and set what the power button and standby do. Scheduled jobs do the same at set times.",
       "loading": "Reading the power settings…",
       "loadFailed": "Cannot read the power settings.",
       "settings": "Power settings",
@@ -8821,14 +8814,13 @@
         }
       },
       "powerButton": "Power button",
-      "powerButtonAbout": "What the NAS does when someone presses its power button.",
       "powerButtonOption": {
         "nothing": "Nothing",
         "shutdown": "Shut down",
         "standby": "Standby"
       },
       "standby": "Standby means",
-      "standbyAbout": "What standby does, from this page, the power button or a scheduled job. The list holds only what this NAS can do.",
+      "standbyAbout": "Applies to standby from this page, the power button and scheduled jobs. The list holds only what this NAS can do.",
       "standbyMode": {
         "poweroff": "Shut down",
         "suspend": "Suspend",
@@ -8843,7 +8835,7 @@
       "cpuNone": "This NAS does not offer CPU frequency scaling.",
       "jobs": {
         "heading": "Scheduled",
-        "lead": "Jobs that restart, shut down or put the NAS in standby at set times, by the NAS's clock. A job starts to run after you save and apply.",
+        "lead": "Times are by the clock of the NAS. A new or changed job runs only after you save and apply.",
         "loading": "Reading the scheduled jobs…",
         "loadFailed": "Cannot read the scheduled jobs.",
         "none": "Nothing scheduled.",
@@ -8916,7 +8908,7 @@
     },
     "web": {
       "title": "Web interface",
-      "about": "The web server that serves this interface and the classic one. Its ports, HTTPS and the idle sign-out apply to both, and a change takes effect when you apply it.",
+      "about": "These settings apply to this interface and to the classic one.",
       "loading": "Reading the web interface settings…",
       "loadFailed": "Cannot read the web interface settings.",
       "answer": {
@@ -8935,7 +8927,7 @@
       "sslport": "Port (HTTPS)",
       "sslportAbout": "The default is 443.",
       "certificate": "Certificate",
-      "certificateAbout": "The certificate the NAS shows to browsers. Browsers warn about a self-signed certificate until you trust it.",
+      "certificateAbout": "Browsers warn about a self-signed certificate until you trust it.",
       "certificateNone": "No certificate",
       "certificateUnnamed": "Certificate without a description",
       "validUntil": "valid until {{date}}",
@@ -9002,7 +8994,7 @@
     },
     "plugins": {
       "title": "Plugins",
-      "about": "Plugins add features to openmediavault, such as more file systems, services and backups. The NAS gets them from openmediavault's package sources. A plugin's pages are on the Add-ons page: some open here, the others in the classic interface.",
+      "about": "The NAS gets plugins from openmediavault's package sources. A plugin's pages are on the Add-ons page.",
       "loading": "Reading the plugins…",
       "loadFailed": "Cannot read the plugins.",
       "busy": "Wait until the work on {{name}} has finished.",
@@ -9092,7 +9084,7 @@
     },
     "cron": {
       "title": "Scheduled tasks",
-      "about": "A scheduled task runs a command on the NAS at set times, or each time it starts, as the account you choose. openmediavault writes the tasks into cron's table when you apply the changes.",
+      "about": "A scheduled task runs a command on the NAS at set times, or each time it starts, as the account you choose.",
       "loading": "Reading the scheduled tasks…",
       "loadFailed": "Cannot read the scheduled tasks.",
       "add": "Add a scheduled task",
@@ -9333,7 +9325,7 @@
     },
     "certificates": {
       "title": "Certificates",
-      "about": "HTTPS certificates let browsers check that they are connected to this NAS. SSH keys let the NAS sign in to other computers, for example for an Rsync job. A new or deleted certificate or key reaches the system when you apply the changes.",
+      "about": "The SSH keys here let the NAS sign in to other computers, for example for an Rsync job.",
       "loading": "Reading the certificates…",
       "tabs": "Kind of certificate",
       "tab": {
@@ -9527,7 +9519,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "about": "The NAS sends email through your SMTP server about the events ticked under Events. OMV replaces all the email settings with each save, so every save with sign-in on needs the email password again. A change takes effect when you apply it.",
+      "about": "The NAS sends email through your SMTP server about the events ticked under Events.",
       "loading": "Reading the email settings…",
       "loadFailed": "Cannot read the email settings.",
       "answer": {
@@ -9549,14 +9541,12 @@
         "notApplied": "Apply the pending changes first, because the test uses the applied settings."
       },
       "enable": "Email notifications",
-      "enableAbout": "Sends email about the events ticked under Events.",
       "offWarn": "Disk health, update and sign-in warnings reach nobody.",
       "server": "SMTP server",
-      "serverAbout": "The host name or IP address of the SMTP server.",
       "port": "Port",
       "portAbout": "Usually 587 with STARTTLS, 465 with SSL/TLS and 25 without encryption.",
       "tls": "Encryption",
-      "tlsAbout": "How the NAS encrypts its connection to the SMTP server. Automatic uses SSL/TLS on port 465 and STARTTLS on other ports.",
+      "tlsAbout": "Automatic uses SSL/TLS on port 465 and STARTTLS on other ports.",
       "tlsOption": {
         "none": "None",
         "ssl": "SSL/TLS",
@@ -9564,7 +9554,6 @@
         "auto": "Automatic"
       },
       "auth": "Sign in to the server",
-      "authAbout": "Signs in to the SMTP server with a user name and password.",
       "username": "User name",
       "password": "Password",
       "passwordSet": "Set",
@@ -9575,11 +9564,9 @@
       "passwordEverySave": "Each save asks for it again.",
       "passwordOnSave": "Type it when you save.",
       "sender": "From",
-      "senderAbout": "The sender address of every message. Many SMTP servers accept only their own addresses.",
+      "senderAbout": "Many SMTP servers accept only their own addresses as the sender.",
       "to": "To",
-      "toAbout": "The address that gets the notifications.",
       "also": "Also to",
-      "alsoAbout": "A second address that gets them too. Leave it empty for none.",
       "events": {
         "heading": "Events",
         "lead": "The NAS sends email about each event ticked here, in the groups and words OMV gives them.",
@@ -9638,7 +9625,7 @@
     },
     "updates": {
       "title": "Updates",
-      "about": "Install the updates of openmediavault, Debian and the installed plugins. openmediavault installs all available updates together. The NAS also checks for updates once a day by itself.",
+      "about": "openmediavault installs all available updates together, for itself, Debian and the plugins. The NAS also checks for updates once a day by itself.",
       "loading": "Reading the available updates…",
       "loadFailed": "Cannot read the available updates.",
       "answer": {
@@ -9712,7 +9699,7 @@
         "unattended": "Install security updates automatically",
         "unattendedAbout": "The NAS installs Debian security updates by itself each day. Other updates wait until you install them here.",
         "schedule": "Email about updates",
-        "scheduleAbout": "How often the NAS emails the list of available updates. It sends email only when notifications are set up.",
+        "scheduleAbout": "The NAS sends the list of available updates only when notifications are set up.",
         "daily": "Daily",
         "weekly": "Weekly",
         "proposed": "Offer pre-release updates",
@@ -9742,7 +9729,7 @@
   },
   "addOns": {
     "title": "Add-ons",
-    "about": "The pages of the plugins installed on this NAS. A plugin with its page setup opens here. The other plugins open in the classic interface.",
+    "about": "A plugin with its page setup opens here. The other plugins open in the classic interface.",
     "loading": "Reading the installed plugins…",
     "loadFailed": "Cannot read the installed plugins.",
     "list": "Installed plugins",
@@ -9948,7 +9935,7 @@
   },
   "pageSetup": {
     "title": "Page setup",
-    "lead": "How Atrium UI shows the pages of {{plugin}} and how it asks before a change. Your corrections take precedence over the plugin's own setup and stay until you reset them.",
+    "lead": "Your corrections take precedence over the setup of {{plugin}} and stay until you reset them.",
     "loading": "Reading the page setup…",
     "loadFailed": "Cannot read the page setup of this plugin.",
     "notInstalled": "This plugin is not installed, so it has no page setup.",
@@ -10118,7 +10105,7 @@
   },
   "dashboardItems": {
     "title": "Dashboard items",
-    "about": "Choose what the dashboard shows and in which order. The choice is kept for your account on this NAS, so it is the same in every browser.",
+    "about": "The choice is kept for your account on this NAS, so it is the same in every browser.",
     "loadFailed": "Cannot read your dashboard choice.",
     "atrium": {
       "title": "Dashboard sections",

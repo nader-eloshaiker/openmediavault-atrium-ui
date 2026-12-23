@@ -217,10 +217,7 @@ function Interfaces() {
 
   return (
     <Page>
-      <PageHeader
-        title={<PageTitle>{t("interfaces.title")}</PageTitle>}
-        about={t("network.term.interface")}
-      >
+      <PageHeader title={<PageTitle>{t("interfaces.title")}</PageTitle>}>
         {answer}
       </PageHeader>
       <PageSection>

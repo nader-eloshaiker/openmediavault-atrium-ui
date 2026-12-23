@@ -149,6 +149,7 @@ export function FolderSmbSection({
           switchRef={shareRef}
           label={t("sharedFolder.page.smb.share")}
           hint={cannotTurnOn ? undefined : line}
+          hintKind="must-see"
           unavailable={cannotTurnOn ? line : undefined}
           checked={shared}
           onCheckedChange={(on) =>
@@ -273,6 +274,7 @@ export function FolderSmbSection({
                       components={folderSlot}
                     />
                   }
+                  hintKind="rule"
                   error={
                     daysShown && recycleDaysOf(recycle.days) === null
                       ? t("folderSmb.form.recycleDaysErr")

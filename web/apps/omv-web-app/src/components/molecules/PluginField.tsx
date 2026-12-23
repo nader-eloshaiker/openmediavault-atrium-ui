@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// One field of a plugin's form (plugin contracts, section 3), as a settings row: its label and the
-// plugin's hint behind the (i) in the first column, the control beside it, sized to what it holds.
+// One field of a plugin's form (plugin contracts, section 3), as a settings row: its label in the
+// first column, the control beside it, sized to what it holds, and the plugin's hint as the row's note
+// (in the help margin, or under the label behind "Show help").
 // A switch for a checkbox, a select for a list (written out, read from the plugin, or one of the
 // interface's own lists through the contract's own call), a text, number, tag or secret field, a
 // path with the interface's own folder list (folderBrowser), or a file's text in a tall code box
@@ -239,6 +240,7 @@ function Control({
           label={<span className="sr-only">{label}</span>}
           revealLabel={t("pluginPages.form.reveal")}
           hint={editing ? t("pluginPages.form.secretKeep") : undefined}
+          hintKind="rule"
           onChange={(event) => onChange(event.target.value)}
           error={error}
           disabled={disabled}

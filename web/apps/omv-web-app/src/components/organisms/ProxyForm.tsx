@@ -359,6 +359,7 @@ export function ProxyForm({
                     <NumberField
                       label={t("proxy.port")}
                       hint={t("proxy.portHint")}
+                      hintKind="rule"
                       value={card.port}
                       onValueChange={(port) => editCard(kind, { port })}
                       onBlur={() => blur(`${kind}.port`)}
@@ -390,6 +391,7 @@ export function ProxyForm({
                         key={`${kind}-${String(secretsKey)}`}
                         label={t("proxy.password")}
                         hint={t("proxy.passwordHint")}
+                        hintKind="rule"
                         revealLabel={t("password.show")}
                         disabled={saving}
                         className="w-[16rem] max-w-full"

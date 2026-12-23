@@ -256,6 +256,8 @@ function MonitoringForm({
       <CheckboxField
         label={t("disk.monitoring.watch")}
         hint={watchHint}
+        // A reason the box cannot change stays in view; what it does alone is a note.
+        hintKind={locked || notInCheck ? "must-see" : "note"}
         checked={values.enable}
         // Unavailable but focusable, so its reason can be reached (style guide 5.3).
         readOnly={saving || locked}
@@ -310,6 +312,7 @@ function MonitoringForm({
                           alert: format.celsius(limit + ALERT_MARGIN),
                         })
                   }
+                  hintKind="must-see"
                   error={
                     limitError ? t("disk.monitoring.tempRange") : undefined
                   }

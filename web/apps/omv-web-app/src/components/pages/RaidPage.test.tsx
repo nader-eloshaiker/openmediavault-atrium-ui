@@ -71,9 +71,11 @@ describe("Storage > RAID", () => {
     expect(summary()).toHaveTextContent(
       "1 array. It is working and protected.",
     );
+    // The page's note waits behind "Show help".
+    expect(screen.getByText("RAID is not a backup.")).not.toBeVisible();
     expect(
-      screen.getByText("Software RAID arrays. RAID is not a backup."),
-    ).toBeVisible();
+      screen.getByRole("button", { name: "Show help" }),
+    ).toBeInTheDocument();
     // Nothing polls an idle NAS.
     expect(
       screen.queryByText("Updated every 30 seconds while an array is busy."),

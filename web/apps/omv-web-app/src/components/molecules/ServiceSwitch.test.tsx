@@ -42,7 +42,7 @@ describe("ServiceSwitch", () => {
 });
 
 describe("ServiceSettingRow", () => {
-  it("names its (i) after the label and keeps the warning in view", () => {
+  it("describes its control with its note, with no (i), and keeps the warning in view", () => {
     render(
       <ServiceSettingRow
         label="Workgroup"
@@ -52,9 +52,10 @@ describe("ServiceSettingRow", () => {
         <input aria-label="Workgroup" />
       </ServiceSettingRow>,
     );
+    expect(screen.queryByRole("button")).toBeNull();
     expect(
-      screen.getByRole("button", { name: /Workgroup$/u }),
-    ).toBeInTheDocument();
+      screen.getByText("Use the workgroup of your Windows computers."),
+    ).toHaveAttribute("data-slot", "help-note");
     expect(screen.getByText("Guests can open it.")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Workgroup" })).toBeVisible();
   });

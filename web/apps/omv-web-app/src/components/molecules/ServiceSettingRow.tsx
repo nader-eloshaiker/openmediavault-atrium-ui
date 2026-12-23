@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A settings row (docs/design/redesign-services.md 2.3; foundation 11): the label and its (i) in a
-// first column, SETTING_COLUMNS wide, and the control beside it from one left edge, so every control
-// of a form stands on the same line and close to its label, whatever the page's width. A warning that
-// holds while the setting is on stays in view under the control. What the setting does waits behind
-// the (i) and stays in the page for assistive technology. Rows stack with a rule between them. On a
+// A settings row (docs/design/redesign-services.md 2.3; foundation 11): the label in a first column,
+// SETTING_COLUMNS wide, and the control beside it from one left edge, so every control of a form
+// stands on the same line and close to its label, whatever the page's width. A warning that holds
+// while the setting is on stays in view under the control. Rows stack with a rule between them. On a
 // phone (below 640px) a small control (a switch, a port) stays at the end of its label's line and a
-// wide one goes under the label. A form of these rows is capped at SETTING_FORM, so its rules are
-// not wider than its content.
+// wide one goes under the label. A form of these rows is capped at SETTING_FORM, so its rules are not
+// wider than its content.
 //
 // The control names itself: a field carries its own label for assistive technology (`labelFor`
 // unset), a native control points here with `labelFor`.
@@ -14,20 +13,12 @@
 // SETTING_COLUMNS is exported for a form's other parts (the schedule grids of a scheduled task) to
 // stand on the same edge.
 //
-// On a page with notes (the help margin pilot, `Page help`) the row has no (i): what it does is the
-// row's note, in the help margin or under the label behind "Show help". The row is a `Field`, so the
-// note describes the row's control through `aria-describedby`, and focus or the pointer resting on
-// the row marks its note.
-import {
-  cn,
-  Explain,
-  ExplainText,
-  Field,
-  FitHeight,
-  HelpNote,
-  useHelpHome,
-} from "@atrium-ui/react-ui-components";
-import { useId, type ReactNode } from "react";
+// What the setting does is the row's note (style guide 5.3): in the help margin beside the page, or
+// under the label while "Show help" is pressed. The row is a `Field`, so the note describes the row's
+// control through `aria-describedby`, and focus or the pointer resting on the row marks its note. What
+// the control accepts is a rule under the control (`FieldRule`), always in view.
+import { cn, Field, FitHeight, HelpNote } from "@atrium-ui/react-ui-components";
+import type { ReactNode } from "react";
 import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
 
 /** The two columns of a row: the label, then the control from one left edge. */
@@ -66,7 +57,7 @@ export function ServiceSettingRow({
   children,
 }: {
   label: string;
-  /** What it does, behind the (i). */
+  /** What it does: the row's note. */
   about?: ReactNode;
   /** The id of a native control the label names. */
   labelFor?: string;
@@ -75,89 +66,8 @@ export function ServiceSettingRow({
   /** The control. */
   children: ReactNode;
 }) {
-  const labelId = useId();
-  const helped = useHelpHome() !== null;
   const labelClass = "font-medium text-foreground";
-  if (helped) {
-    return (
-      <NotedRow
-        label={label}
-        about={about}
-        labelFor={labelFor}
-        warning={warning}
-      >
-        {children}
-      </NotedRow>
-    );
-  }
-  // The (i) stays with the label's last word: the label keeps room for it at the end of its last
-  // line, and the (i) sits in that room (placed where the text ends, out of the flow, so the line
-  // never breaks between the two). The flex box keeps a one-line label centred on the control's
-  // height.
-  const name = (
-    <span className="flex min-h-control items-center">
-      <span className="relative">
-        {labelFor === undefined ? (
-          <span
-            id={labelId}
-            className={cn(labelClass, about !== undefined && "pe-7")}
-          >
-            {label}
-          </span>
-        ) : (
-          <label
-            id={labelId}
-            htmlFor={labelFor}
-            className={cn(labelClass, about !== undefined && "pe-7")}
-          >
-            {label}
-          </label>
-        )}
-        {about === undefined ? null : (
-          <Explain nameId={labelId} className="absolute -ms-6 -mt-0.5">
-            {about}
-          </Explain>
-        )}
-      </span>
-    </span>
-  );
   // The warning comes and goes with the setting: the row's height glides and the warning fades in.
-  return (
-    <FitHeight className={ROW_FRAME} contentClassName={ROW_LAYOUT}>
-      <div className={`${SETTING_LABEL} flex flex-col gap-line`}>
-        {name}
-        {about === undefined ? null : <ExplainText>{about}</ExplainText>}
-      </div>
-      <div
-        className={`${SETTING_CONTROL} flex min-h-control flex-col items-start justify-center gap-line`}
-      >
-        {children}
-      </div>
-      {/* Its own line under the label and the control on a phone, under the control from 640px. */}
-      {warning === undefined ? null : (
-        <div className="min-w-0 basis-full sm:col-start-2 sm:-mt-1.5">
-          <ServiceWarnLine>{warning}</ServiceWarnLine>
-        </div>
-      )}
-    </FitHeight>
-  );
-}
-
-/** The row on a page with notes: the label alone in its column, the note under it. */
-function NotedRow({
-  label,
-  about,
-  labelFor,
-  warning,
-  children,
-}: {
-  label: string;
-  about?: ReactNode;
-  labelFor?: string;
-  warning?: ReactNode;
-  children: ReactNode;
-}) {
-  const labelClass = "font-medium text-foreground";
   return (
     <Field className={cn(ROW_FRAME, "gap-0")}>
       <FitHeight contentClassName={ROW_LAYOUT}>
@@ -180,6 +90,7 @@ function NotedRow({
         >
           {children}
         </div>
+        {/* Its own line under the label and the control on a phone, under the control from 640px. */}
         {warning === undefined ? null : (
           <div className="min-w-0 basis-full sm:col-start-2 sm:-mt-1.5">
             <ServiceWarnLine>{warning}</ServiceWarnLine>

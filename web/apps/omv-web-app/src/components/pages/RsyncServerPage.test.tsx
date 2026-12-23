@@ -112,12 +112,10 @@ describe("the Rsync server page (redesign-services 5)", () => {
       "Files and passwords cross the network without encryption. Use it only on a network you trust.",
     );
     expect(serverSwitch()).toBeChecked();
-    // What the page is for, and the way to copy encrypted, wait behind the title's (i).
-    expect(
-      screen.getByRole("button", { name: "About this page" }),
-    ).toBeVisible();
+    // The way to copy encrypted is the page's note, behind "Show help".
+    expect(screen.getByRole("button", { name: "Show help" })).toBeVisible();
     expect(document.body).toHaveTextContent(
-      "Copy over SSH instead to encrypt the files and passwords.",
+      "Copy over SSH to encrypt the files and passwords.",
     );
     expect(classicControl()).toHaveAttribute(
       "href",

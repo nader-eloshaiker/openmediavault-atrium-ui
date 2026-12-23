@@ -7,6 +7,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  type FieldHintKind,
   type FieldWidth,
 } from "../field/field";
 import {
@@ -56,6 +57,11 @@ type SecretFieldProps = Omit<
   width?: FieldWidth;
   label: React.ReactNode;
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   /** The message for a refused value; marks the field invalid. */
   error?: React.ReactNode;
   /** The accessible name of the reveal toggle: "Show password". It is a toggle (`aria-pressed`). */
@@ -87,6 +93,7 @@ type SecretFieldProps = Omit<
 function SecretField({
   label,
   hint,
+  hintKind,
   error,
   revealLabel,
   stored,
@@ -258,7 +265,7 @@ function SecretField({
           </Button>
         ) : null}
       </div>
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind={hintKind}>{hint}</FieldHint> : null}
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );

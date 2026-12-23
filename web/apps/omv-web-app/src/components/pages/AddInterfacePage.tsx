@@ -72,7 +72,8 @@ function AddInterface({ kind }: { kind: InterfaceKind }) {
   const title = t(TITLE[kind]);
   const toList = () => void navigate({ to: "/network/interfaces" });
   return (
-    <Page>
+    // A create form: its questions are answered once, so its notes start in view.
+    <Page helpStartShown>
       <div className="flex flex-col gap-8">
         <FormHeader
           parent={

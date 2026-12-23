@@ -118,7 +118,6 @@ function Ssh() {
       return (
         <ServiceUnreadPage
           title={t("ssh.title")}
-          about={t("ssh.about")}
           service="ssh"
           error={ssh.error}
           onRetry={() => void ssh.refetch()}
@@ -330,22 +329,22 @@ function SshView({
   const portBad = checked && problem !== null;
 
   return (
-    <Page className="pb-section">
-      <ServiceHeader
-        title={t("ssh.title")}
-        about={t("ssh.about")}
-        service="ssh"
-        picture={picture}
-      >
-        {answer}
-        <ServiceSwitch
-          label={t("ssh.switch")}
-          checked={values.enable}
-          changed={changed.includes("enable")}
-          onCheckedChange={(enable) => edit({ enable })}
-        />
-      </ServiceHeader>
-
+    <Page
+      className="pb-section"
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("ssh.title") })}
+      header={
+        <ServiceHeader title={t("ssh.title")} service="ssh" picture={picture}>
+          {answer}
+          <ServiceSwitch
+            label={t("ssh.switch")}
+            checked={values.enable}
+            changed={changed.includes("enable")}
+            onCheckedChange={(enable) => edit({ enable })}
+          />
+        </ServiceHeader>
+      }
+    >
       {state.kind === "down" ? (
         <NowNotice tone="critical" heading={t("ssh.down.title")}>
           <p>
@@ -508,6 +507,7 @@ function SshView({
             <TextareaField
               label={t("ssh.settings.extra")}
               hint={t("ssh.settings.extraHint")}
+              hintKind="must-see"
               mono
               rows={4}
               maxRows={12}

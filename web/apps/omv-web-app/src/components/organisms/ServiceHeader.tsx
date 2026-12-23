@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The top of a service page (docs/design/redesign-services.md 2.1, with style guide 11.0): the
 // service's icon on the services area tile and its standard name as the title ("SMB", "NFS"), what
-// the page is for behind the (i), the cable picture to the right at wide widths and under the words on
+// the page is for as the page's note (style guide 5.3), the cable picture to the right at wide widths and under the words on
 // a narrow page, and under the title the answer and the switch. The title is the page's one h1, names
 // the tab and takes focus after a navigation (PageTitle).
 import { PageHeader } from "@atrium-ui/react-ui-components";
@@ -22,7 +22,7 @@ export function ServiceHeader({
 }: {
   /** The service's standard name: "SMB". */
   title: string;
-  /** What the page is for, behind the (i). */
+  /** What the page is for: the page's note. */
   about?: ReactNode;
   service: PictureService;
   /** How the cable picture stands; left out while it is not known (loading, unread). */

@@ -7,6 +7,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  type FieldHintKind,
 } from "../field/field";
 import {
   Select,
@@ -39,6 +40,11 @@ interface SizeFieldProps {
   unitLabel: string;
   /** What the setting does, in plain words, below the field. */
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   /** How to fix the value, in words; marks the number invalid and describes it. */
   error?: React.ReactNode;
   disabled?: boolean;
@@ -68,6 +74,7 @@ function SizeField({
   onUnitChange,
   unitLabel,
   hint,
+  hintKind,
   error,
   disabled,
   readOnly,
@@ -122,7 +129,7 @@ function SizeField({
           </Select>
         </Field>
       </div>
-      {hint ? <FieldHint>{hint}</FieldHint> : null}
+      {hint ? <FieldHint kind={hintKind}>{hint}</FieldHint> : null}
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );

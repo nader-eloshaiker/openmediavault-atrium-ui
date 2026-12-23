@@ -8,6 +8,7 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  type FieldHintKind,
 } from "../field/field";
 import {
   Select,
@@ -58,6 +59,11 @@ interface PortFieldProps {
   labels: PortFieldLabels;
   /** What the port decides, under the label. */
   hint?: React.ReactNode;
+  /**
+   * The hint's kind (style guide 5.3): a "note" (the default) stands in the page's help home; a
+   * "rule" (what the field accepts) or a "must-see" item stays in view under the control.
+   */
+  hintKind?: FieldHintKind;
   value: PortFieldValue;
   onValueChange: (value: PortFieldValue) => void;
   /** The known ports, in the caller's order. */
@@ -90,6 +96,7 @@ interface PortFieldProps {
 function PortField({
   labels,
   hint,
+  hintKind,
   value,
   onValueChange,
   knownPorts,
@@ -166,7 +173,11 @@ function PortField({
             ))}
           </SelectContent>
         </Select>
-        {hint ? <FieldHint id={hintId}>{hint}</FieldHint> : null}
+        {hint ? (
+          <FieldHint kind={hintKind} id={hintId}>
+            {hint}
+          </FieldHint>
+        ) : null}
       </Field>
       {value.choice === PORT_OTHER ? (
         <Field

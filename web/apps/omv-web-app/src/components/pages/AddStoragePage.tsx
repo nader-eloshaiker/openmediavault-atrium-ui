@@ -87,7 +87,8 @@ function AddStorage({ requested }: { requested: FlowKind }) {
   }
 
   return (
-    <Page>
+    // A create form: its questions are answered once, so its notes start in view.
+    <Page helpStartShown>
       <div className="flex flex-col gap-8">
         <FormHeader
           parent={

@@ -386,32 +386,37 @@ function SmbView({
     fsRows === undefined ? undefined : folderFs(folder, fsRows);
 
   return (
-    <Page className="pb-section">
-      <ServiceHeader
-        title={t("smb.title")}
-        about={t("smb.about")}
-        service="smb"
-        picture={PICTURE[state.kind]}
-      >
-        {answer}
-        <ServiceSwitch
-          label={t("smb.switch")}
-          checked={enable}
-          changed={changes.enable !== undefined}
-          onCheckedChange={(next) =>
-            edit((d) => ({
-              ...d,
-              enable: next === stored.enable ? null : next,
-            }))
-          }
-          unavailable={
-            blocked && host !== null ? (
-              <HostTooLong host={host.host} length={host.length} />
-            ) : undefined
-          }
-        />
-      </ServiceHeader>
-
+    <Page
+      className="pb-section"
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("smb.title") })}
+      header={
+        <ServiceHeader
+          title={t("smb.title")}
+          about={t("smb.about")}
+          service="smb"
+          picture={PICTURE[state.kind]}
+        >
+          {answer}
+          <ServiceSwitch
+            label={t("smb.switch")}
+            checked={enable}
+            changed={changes.enable !== undefined}
+            onCheckedChange={(next) =>
+              edit((d) => ({
+                ...d,
+                enable: next === stored.enable ? null : next,
+              }))
+            }
+            unavailable={
+              blocked && host !== null ? (
+                <HostTooLong host={host.host} length={host.length} />
+              ) : undefined
+            }
+          />
+        </ServiceHeader>
+      }
+    >
       {state.kind === "down" ? (
         <NowNotice tone="critical" heading={t("smb.down.title")}>
           <p>

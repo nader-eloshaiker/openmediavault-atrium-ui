@@ -228,6 +228,7 @@ export function ZfsFsSettings({
               hint={t("zfs.pages.settings.amountHint", {
                 used: formatBytes(row.used),
               })}
+              hintKind="must-see"
               value={amount}
               onValueChange={(next) => {
                 setAmount(next);

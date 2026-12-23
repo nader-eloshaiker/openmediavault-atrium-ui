@@ -395,6 +395,7 @@ function PowerForm({
       <CheckboxField
         label={t("disk.power.writeCache")}
         hint={t("disk.power.writeCacheHint")}
+        hintKind="must-see"
         checked={values.writecache}
         readOnly={saving}
         onCheckedChange={(checked: boolean) => edit({ writecache: checked })}

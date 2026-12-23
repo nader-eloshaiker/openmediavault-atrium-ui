@@ -23,7 +23,7 @@ import {
   HelpGroup,
   InlineAlert,
   Skeleton,
-  useHelpHome,
+  useHelp,
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useEffectEvent, useId, useState } from "react";
@@ -135,7 +135,7 @@ function FormBody({
   onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const help = useHelpHome();
+  const help = useHelp();
   const wordsOf = useProblemWords();
   const toast = useToast();
   const formId = useId();
@@ -330,9 +330,11 @@ function FormBody({
   const busy = save.running;
   const groups = fieldGroups(fields, values);
   // A form of more than one section stands in two columns on a wide screen, each section whole, so
-  // a long form does not leave half the page empty. Below 1280px it is one column, as before. On a
-  // page with notes the help margin takes that width instead, so the form keeps one column.
-  const twoColumns = groups.length > 1 && help === null;
+  // a long form does not leave half the page empty. Below 1280px it is one column, as before. Where
+  // the help margin stands beside it, the margin takes that width instead, so the form keeps one
+  // column.
+  const twoColumns =
+    groups.length > 1 && !(help?.home === "margin" && help.hasNotes);
 
   return (
     <div className="flex flex-col gap-section">

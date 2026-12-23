@@ -38,7 +38,7 @@ export const TuckedHint: Story = {
       <Field>
         <FieldLabel>Name</FieldLabel>
         <FieldControl width="name" defaultValue="media" />
-        <FieldHint visible>3 of 20 characters.</FieldHint>
+        <FieldHint kind="must-see">3 of 20 characters.</FieldHint>
       </Field>
     </div>
   ),

@@ -16,7 +16,6 @@ import {
   Field,
   FieldControl,
   FieldError,
-  FieldHint,
   FieldLabel,
   PageSection,
 } from "@atrium-ui/react-ui-components";
@@ -74,7 +73,6 @@ export function GroupDetails({
               onDescriptionChange(next === stored ? null : next)
             }
           />
-          <FieldHint>{t("group.description.hint")}</FieldHint>
           {problem === null ? null : (
             <FieldError match>
               {problem.key === "tooLong"

@@ -303,6 +303,7 @@ function PluginsSection({
         <SearchField
           label={t("system.plugins.list.search")}
           hint={t("system.plugins.list.searchHint")}
+          hintKind="rule"
           clearLabel={t("system.plugins.list.clear")}
           value={search}
           onValueChange={setSearch}

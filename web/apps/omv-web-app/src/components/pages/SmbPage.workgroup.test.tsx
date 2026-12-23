@@ -38,11 +38,11 @@ const sent = () =>
     .map((c) => c.params as Record<string, unknown>);
 
 describe("the workgroup (11.2)", () => {
-  it("shows the stored workgroup with its (i)", async () => {
+  it("shows the stored workgroup with its note, and no (i)", async () => {
     const { section } = await page();
     expect(
-      within(section).getByRole("button", { name: /Workgroup$/u }),
-    ).toBeInTheDocument();
+      within(section).queryByRole("button", { name: /Workgroup$/u }),
+    ).toBeNull();
     expect(section).toHaveTextContent(
       "Use the workgroup of your Windows computers. Most networks use WORKGROUP.",
     );

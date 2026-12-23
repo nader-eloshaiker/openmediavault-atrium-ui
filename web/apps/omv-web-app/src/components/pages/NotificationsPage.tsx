@@ -201,34 +201,39 @@ function Notifications() {
     stored === undefined ? null : testBlock(stored, dirty, pendingList);
 
   return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("system.notifications.title")}</PageTitle>}
-        about={t("system.notifications.about")}
-        aside={
-          stored === undefined ? null : (
-            <MailPicture
-              key={sent}
-              stored={stored}
-              nasName={nasName}
-              sent={sent > 0}
-              to={recipients(stored, and)}
-            />
-          )
-        }
-      >
-        {stored === undefined ? null : (
-          <div className="flex flex-col gap-5">
-            <MailAnswer stored={stored} pending={pending} />
-            <TestMail
-              key={block ?? "ready"}
-              block={block}
-              to={recipients(stored, and)}
-              onSent={() => setSent((n) => n + 1)}
-            />
-          </div>
-        )}
-      </PageHeader>
+    <Page
+      help="auto"
+      helpLabel={t("help.landmark", { page: t("system.notifications.title") })}
+      header={
+        <PageHeader
+          title={<PageTitle>{t("system.notifications.title")}</PageTitle>}
+          about={t("system.notifications.about")}
+          aside={
+            stored === undefined ? null : (
+              <MailPicture
+                key={sent}
+                stored={stored}
+                nasName={nasName}
+                sent={sent > 0}
+                to={recipients(stored, and)}
+              />
+            )
+          }
+        >
+          {stored === undefined ? null : (
+            <div className="flex flex-col gap-5">
+              <MailAnswer stored={stored} pending={pending} />
+              <TestMail
+                key={block ?? "ready"}
+                block={block}
+                to={recipients(stored, and)}
+                onSent={() => setSent((n) => n + 1)}
+              />
+            </div>
+          )}
+        </PageHeader>
+      }
+    >
       {body}
     </Page>
   );
@@ -762,6 +767,7 @@ function NotificationsForm({
             ? t("system.notifications.save.passwordAgainHint")
             : undefined
         }
+        hintKind="must-see"
         revealLabel={t("password.show")}
         error={passwordError}
         disabled={save.running}
@@ -815,7 +821,6 @@ function NotificationsForm({
         <FitHeight contentClassName={SETTING_FORM}>
           <ServiceSettingRow
             label={t("system.notifications.enable")}
-            about={t("system.notifications.enableAbout")}
             labelFor={ids.enable}
             warning={
               values.enable ? undefined : t("system.notifications.offWarn")
@@ -828,10 +833,7 @@ function NotificationsForm({
               onCheckedChange={(enable) => edit({ enable })}
             />
           </ServiceSettingRow>
-          <ServiceSettingRow
-            label={t("system.notifications.server")}
-            about={t("system.notifications.serverAbout")}
-          >
+          <ServiceSettingRow label={t("system.notifications.server")}>
             <RowText
               id={ids.server}
               label={t("system.notifications.server")}
@@ -903,7 +905,6 @@ function NotificationsForm({
           </ServiceSettingRow>
           <ServiceSettingRow
             label={t("system.notifications.auth")}
-            about={t("system.notifications.authAbout")}
             labelFor={ids.authenable}
           >
             <Switch
@@ -954,10 +955,7 @@ function NotificationsForm({
               onBlur={() => touch("sender")}
             />
           </ServiceSettingRow>
-          <ServiceSettingRow
-            label={t("system.notifications.to")}
-            about={t("system.notifications.toAbout")}
-          >
+          <ServiceSettingRow label={t("system.notifications.to")}>
             <RowText
               id={ids.primaryemail}
               label={t("system.notifications.to")}
@@ -970,10 +968,7 @@ function NotificationsForm({
               onBlur={() => touch("primaryemail")}
             />
           </ServiceSettingRow>
-          <ServiceSettingRow
-            label={t("system.notifications.also")}
-            about={t("system.notifications.alsoAbout")}
-          >
+          <ServiceSettingRow label={t("system.notifications.also")}>
             <RowText
               id={ids.secondaryemail}
               label={t("system.notifications.also")}

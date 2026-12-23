@@ -112,9 +112,7 @@ export function AddGroupQuestions({
               value={draft.comment}
               onChange={(event) => onChange({ comment: event.target.value })}
             />
-            {commentError === null ? (
-              <FieldHint>{t("group.description.hint")}</FieldHint>
-            ) : (
+            {commentError === null ? null : (
               <FieldError key={attempt} match>
                 {commentError}
               </FieldError>

@@ -232,7 +232,7 @@ function AddressInput({
       {hint ? <FieldHint>{hint}</FieldHint> : null}
       {readout ? (
         <FieldHint
-          visible
+          kind="must-see"
           data-slot="address-readout"
           className="text-foreground tabular-nums [overflow-wrap:anywhere]"
         >
@@ -241,7 +241,7 @@ function AddressInput({
       ) : null}
       {now ? (
         <FieldHint
-          visible
+          kind="must-see"
           data-slot="address-now"
           className="text-caption [overflow-wrap:anywhere]"
         >

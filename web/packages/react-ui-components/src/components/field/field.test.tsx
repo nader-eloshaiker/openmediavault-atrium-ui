@@ -38,9 +38,8 @@ describe("Field", () => {
   });
 });
 
-describe("a tucked hint", () => {
-  it("sits behind the label's (i), named after the label, and stays linked to the control", async () => {
-    const user = userEvent.setup();
+describe("a field's hint", () => {
+  it("is in view and linked to the control outside a page, with no (i)", () => {
     render(
       <Field>
         <FieldLabel>Port</FieldLabel>
@@ -49,26 +48,22 @@ describe("a tucked hint", () => {
       </Field>,
     );
     const hint = screen.getByText("SSH programs connect to this port.");
-    expect(hint).toHaveClass("sr-only");
+    expect(hint).toBeVisible();
     expect(
       screen
         .getByRole("textbox", { name: "Port" })
         .getAttribute("aria-describedby"),
     ).toContain(hint.id);
-    const button = screen.getByRole("button", { name: "More about Port" });
-    await user.click(button);
-    expect(
-      await screen.findAllByText("SSH programs connect to this port."),
-    ).toHaveLength(2);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("stays in view when marked visible, and with no label to sit beside", () => {
+  it("stays in view when it is a must-see item, and with no label to sit beside", () => {
     render(
       <>
         <Field>
           <FieldLabel>Port</FieldLabel>
           <FieldControl defaultValue="22" />
-          <FieldHint visible>Changes with the value.</FieldHint>
+          <FieldHint kind="must-see">Changes with the value.</FieldHint>
         </Field>
         <Field>
           <FieldControl aria-label="Name" defaultValue="" />
