@@ -91,7 +91,7 @@ describe("the NAS map's motions", () => {
     }
   });
 
-  it("show one target in the row in focus: a plate on each thing, the fill swept in once (foundation 7.2)", () => {
+  it("show one target in the row in focus: a plate on each thing, the fill there at once (foundation 7.2)", () => {
     assert.match(
       css,
       /\[data-slot="nas-map-row"\]\[data-focus="in"\] \[data-plate\]::before/,
@@ -100,20 +100,14 @@ describe("the NAS map's motions", () => {
       /\[data-plate\]\[data-target\]::after \{([^}]*)\}/,
     )?.[1];
     assert.ok(target, "the target fill");
-    assert.match(target, /scale: 1 1/);
-    assert.match(target, /scale var\(--duration-base\) var\(--ease-standard\)/);
-    // At rest it is folded to the inline start, and leaving fades it with no sweep back.
-    assert.match(source, /transform-origin: 0 50%;\s*scale: 0 1;/);
-    assert.match(source, /scale 0s linear var\(--duration-fast\)/);
-    // Under reduced motion the fill is there at once and the chevron does not move.
-    assert.match(
-      source,
-      /prefers-reduced-motion: reduce\)[\s\S]*\[data-plate\]::after \{\s*transition: none;/,
-    );
-    assert.match(
-      source,
-      /\[data-motion="reduced"\] \[data-slot="nas-map"\] \[data-plate\]::after/,
-    );
+    assert.match(target, /opacity: 1;/);
+    // owner, 2026-12-23: a hover never moves. The fill and the chevron appear at once, in place.
+    assert.doesNotMatch(target, /scale|transition/);
+    const chevron = source.match(
+      /\[data-plate\][^{]*> \[data-part="target-chevron"\] \{([^}]*)\}/,
+    )?.[1];
+    assert.ok(chevron, "the chevron");
+    assert.doesNotMatch(chevron, /transition|translate: -?0\.25rem/);
     // No glow, blur, edge or colour of its own: the selected tint, from the tokens.
     assert.match(source, /background-color: var\(--theme-selected\);/);
     assert.doesNotMatch(source, /blur|box-shadow/);

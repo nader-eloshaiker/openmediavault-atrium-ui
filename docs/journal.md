@@ -2079,6 +2079,27 @@ sticks one under another, and a host name broken inside a word. Each is fixed in
   `@` or `:`; a part too long for its line ends in an ellipsis, with the whole name as the title.
   Used in the flow, copy, delete, ports and firewall pictures. The flow picture's name is 1.25rem
   wider than its drawing, so "nas.localdomain" breaks as "nas." over "localdomain".
+- **A picture's name never widens the page.** The flow picture's name is as wide as its words, up
+  to 1.25rem wider than the drawing. The last thing's name grows back over the cable only, so it
+  never passes the picture's end. A first version widened every name both ways, and at 320px the
+  NAS's name pushed the page 6px past the screen (CI: two network specs).
+- **A row's hover is its area's colour, quick and small** (owner, 2026-12-23, on the real server:
+  the sweep was still running two rows after the pointer had left it; then: "add some excitement
+  with colour", quick, subtle movement and scaling). Every row that opens something (every table,
+  list row and picker row, `src/rows.css`) now takes its page's area wash under the pointer: new
+  tokens `area-<name>-hover` (13% of the area's ink in light, 17% in dark), audited in both themes
+  for the title, the line, a link, the area's ink and a caption, on the page and on a card (all
+  text pairs 4.70:1 or more). Pressed, the row takes the area's fill. The row's icon takes the
+  area's ink and grows to 1.05; the chevron takes the area's ink and moves 2px. New motion tokens:
+  `duration-hover-in` 120ms on the enter curve and `duration-hover-out` 80ms, both 0 under reduced
+  motion, where the hover is the colour alone. The fill only fades, in place; nothing changes
+  layout. Keyboard focus shows the same colour (wash, icon and chevron ink) with no movement; the
+  ring tells it from hover. Selected keeps its Racing blue tint and a checked box, so hover,
+  selected and focus stay three different looks. A fast pointer pass in the browser (25ms a row)
+  never lit more than 2 rows at once on Disks, Users or Shared folders. The System map's target
+  fill and chevron now appear at once (no sweep, no slide); its wire trace is the row in focus and
+  stays as it was. Rules: visual foundation 7.1 and 7.2, style guide 3 and 5.2, design language,
+  colour-theory skill.
 - **Mock**: the scenario "Disks: twins, long, right-to-left and markup-looking models" also has a
   second NVMe with a long model name and a memory card with six partitions, for the long "Used
   for" list and the two sticks on the dashboard's drawing. The default scenario is unchanged.

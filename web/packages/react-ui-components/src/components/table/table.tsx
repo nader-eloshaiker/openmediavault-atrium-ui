@@ -150,7 +150,7 @@ interface TableRowProps extends React.ComponentProps<"tr"> {
  * from the next (spacing rule, style guide 4.7).
  *
  * A row that opens something holds a "RowLink" in its title cell: the whole row is then the link's
- * target, fills on hover (the fill sweeps in once) and shows the chevron at its end, with room kept
+ * target, fills on hover (at once, never swept) and shows the chevron at its end, with room kept
  * for it after the last cell. Any other control in the row goes in a "RowControl". A row with no
  * "RowLink" opens nothing and has no hover at all (owner, 2026-12-07).
  */

@@ -42,7 +42,7 @@
 @import "./src/segments.css";
 /* The navigation's drawings (the palette splash, the LED) and the index's arrival. */
 @import "./src/nav.css";
-/* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
+/* Rows that open something: the stretched link, its hover fill, its chevron (foundation 7.2). */
 @import "./src/rows.css";
 
 /* IBM Plex Sans and IBM Plex Mono, bundled (UI-7; design language 4). Each subset is a separate file

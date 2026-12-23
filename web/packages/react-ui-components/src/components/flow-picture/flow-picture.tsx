@@ -182,15 +182,18 @@ function FlowPart({
         >
           {step.icon}
         </span>
-        {/* A little wider than the drawing, so a host name breaks at its dots, never inside a part
-            (PictureName). */}
+        {/* As wide as its words, and up to 1.25rem wider than the drawing, so a host name breaks at
+            its dots, never inside a part (PictureName). A short name takes no room beside it. The
+            last thing's name grows back over the cable only, never past the picture's end. */}
         <span
           data-part="name"
           className={cn(
             "text-sm leading-tight font-medium text-muted-foreground",
-            typeof step.name === "string"
-              ? "-mx-2.5 w-[calc(100%+1.25rem)]"
-              : "[overflow-wrap:anywhere]",
+            typeof step.name !== "string"
+              ? "[overflow-wrap:anywhere]"
+              : join === undefined
+                ? "w-max max-w-[calc(100%+1.25rem)] min-w-full self-end"
+                : "w-max max-w-[calc(100%+1.25rem)]",
           )}
         >
           {typeof step.name === "string" ? (

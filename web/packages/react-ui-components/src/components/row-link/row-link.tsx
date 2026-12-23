@@ -12,7 +12,8 @@ import { cn } from "../../utils";
 
 /**
  * The sign at rest that a row opens: lucide's chevron at the row's inline end, in the secondary ink.
- * On hover it slides 4px toward the end and takes the body ink. `RowLink` draws it; use it alone only
+ * On hover it takes the area's ink and moves 2px toward the end; on keyboard focus it takes the ink
+ * only. `RowLink` draws it; use it alone only
  * inside a link that an API builds for you (`AccessGrid`'s `nameLink`).
  */
 function RowChevron({ className, ...props }: React.ComponentProps<"span">) {
@@ -107,21 +108,20 @@ function List({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 /*
- * The fill and its press, by the ground the row stands on (foundation 3.1): on the page ground the
- * hover is muted-strong and the press the row-pressed step; on a card they are row-hover and
- * row-pressed, as a table's rows (foundation 7.2: a clear step off the card; muted is 1.07:1 off it,
- * too faint to see). The fill reaches 10px past the row's inline edges with a small radius on the
- * page, so it stands clear of the icon and the words (owner, 2026-12-07: hover fills had no padding);
- * on a card the row's own inline padding gives that room.
+ * The fill by the ground the row stands on (foundation 3.1): on both grounds the hover is the area's
+ * hover wash and the press the area's fill (css-ui-style src/rows.css; owner, 2026-12-23). The fill
+ * reaches 10px past the row's inline edges with a small radius on the page, so it stands clear of the
+ * icon and the words (owner, 2026-12-07: hover fills had no padding); on a card the row's own inline
+ * padding gives that room.
  */
 const listRowVariants = cva(
   "flex min-w-0 items-center gap-x-3 border-t border-border py-row first:border-t-0 [--row-chevron-end:0px] has-[[data-slot=row-link]]:pe-6",
   {
     variants: {
       ground: {
-        page: "[--row-bleed:--spacing(2.5)] [--row-fill-pressed:var(--theme-row-pressed)] [--row-fill:var(--theme-muted-strong)] [--row-radius:var(--radius-sm)]",
+        page: "[--row-bleed:--spacing(2.5)] [--row-radius:var(--radius-sm)]",
         surface:
-          "px-cell-x [--row-fill-pressed:var(--theme-row-pressed)] [--row-fill:var(--theme-row-hover)] has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)] [--row-chevron-end:var(--density-cell-x)]",
+          "px-cell-x has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)] [--row-chevron-end:var(--density-cell-x)]",
       },
     },
     defaultVariants: { ground: "page" },
