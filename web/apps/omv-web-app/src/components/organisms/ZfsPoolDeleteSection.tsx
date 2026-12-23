@@ -299,7 +299,7 @@ export function ZfsPoolDeleteSection({
       details: (
         <div className="flex flex-col gap-2">
           {/* What is left to lose (redesign-zfs 3.4): its own folder struck through, beside the pool. */}
-          <div className="flex justify-center rounded-md bg-muted px-3 pt-4 pb-3">
+          <div className="flex justify-center rounded-control bg-muted px-3 pt-4 pb-3">
             <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
               <DeletePicture
                 item={t("zfs.pages.pool.delete.item", { pool })}

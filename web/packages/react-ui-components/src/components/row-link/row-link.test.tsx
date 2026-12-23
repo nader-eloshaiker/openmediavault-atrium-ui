@@ -152,6 +152,8 @@ describe("a row that opens something", () => {
     // Both take the area's hover wash (css-ui-style src/rows.css); the page row's fill stands clear.
     expect(page?.className).not.toMatch(/--row-fill/);
     expect(page?.className).toMatch(/--row-bleed/);
+    // On the page the hovered title takes the area's deep ink: the ink alone is under 4.5:1 there.
+    expect(page?.className).toMatch(/--row-ink-lit:var\(--area-title\)/);
     expect(surface?.className).not.toMatch(/--row-fill/);
     expect(surface?.className).toMatch(/px-cell-x/);
   });

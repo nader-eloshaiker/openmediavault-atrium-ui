@@ -10,7 +10,6 @@ import {
   Button,
   EmptyState,
   Identifier,
-  RowControl,
   Table,
   TableBody,
   TableCell,
@@ -105,9 +104,14 @@ function DiskRow({
         {size === null ? "" : formatBytes(size)}
       </TableCell>
       <TableCell label={t("disks.col.use")} className="unstacked:min-w-56">
-        <RowControl className="w-fit max-w-full">
-          <DisksUseLines uses={use?.uses} loading={usesLoading} shown={2} />
-        </RowControl>
+        {/* Text, not links: the row opens the disk, whose page links each use (style guide 5.2). The
+            list's "Show 2 more" is its own row control. */}
+        <DisksUseLines
+          uses={use?.uses}
+          loading={usesLoading}
+          shown={2}
+          linked={false}
+        />
       </TableCell>
       <TableCell label={t("disks.col.health")} className="unstacked:min-w-36">
         <span className="flex flex-col items-start gap-1">

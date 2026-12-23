@@ -168,7 +168,7 @@ function Loading() {
           <Skeleton className="w-40" />
           <Skeleton className="mt-4 h-6 w-80 max-w-full" />
         </div>
-        <Skeleton shape="block" className="h-44 w-full max-w-md rounded-lg" />
+        <Skeleton shape="block" className="h-44 w-full max-w-md rounded-card" />
       </div>
       {["members", "access"].map((part) => (
         <div key={part} aria-hidden="true" className="flex flex-col gap-pair">

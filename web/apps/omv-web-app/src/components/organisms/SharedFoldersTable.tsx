@@ -105,9 +105,8 @@ const store = sharedFoldersTable;
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
 const STACKED_ONLY = "unstacked:hidden";
 
-/** Stacked, the space bar's figures go under it: beside it they need more than a phone has. */
-const SPACE_CELL =
-  "unstacked:min-w-24 [&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
+/** The storage cell keeps room for the usage bar; the bar's figures wrap under it when they must. */
+const SPACE_CELL = "unstacked:min-w-24";
 
 /** Full paths are cut in their middle past this many characters. */
 const PATH_CHARS = 22;

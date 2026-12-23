@@ -582,7 +582,7 @@ function ZfsFs({ address }: { address: string | null }) {
       details: (
         <div className="flex flex-col gap-pair">
           {/* What goes with it (redesign-zfs 5.3): its snapshots struck through with it. */}
-          <div className="flex justify-center rounded-md bg-muted px-3 pt-4 pb-3">
+          <div className="flex justify-center rounded-control bg-muted px-3 pt-4 pb-3">
             <DeletePicture
               item={<span dir="auto">{now.path}</span>}
               dependents={[

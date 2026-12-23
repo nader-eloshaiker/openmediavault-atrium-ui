@@ -35,7 +35,6 @@ import { fsAddress, fsUsage } from "../../filesystems/fsModel.ts";
 import { handOffDisk } from "../../filesystems/fsSession.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
-import { glyphDiskCount } from "../../raid/arrayPicture.ts";
 import {
   arrayAddress,
   levelKey,
@@ -61,10 +60,6 @@ const COLUMNS = 6;
 
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
 const STACKED_ONLY = "unstacked:hidden";
-
-/** Stacked, the meter's figures go under its bar: beside it they need more than a phone has. */
-const SPACE_CELL =
-  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
 
 export interface RaidRowView {
   row: MdArray;
@@ -164,14 +159,8 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
       <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {level === null ? null : (
-            <span
-              aria-hidden="true"
-              className="flex h-[30px] flex-none items-center [&_svg]:h-[30px] [&_svg]:w-auto"
-            >
-              <LevelGlyph
-                level={level}
-                disks={glyphDiskCount(level, row.numdevices)}
-              />
+            <span aria-hidden="true" className="flex flex-none items-center">
+              <LevelGlyph level={level} disks={row.numdevices} size="row" />
             </span>
           )}
           <span className="flex min-w-0 flex-col gap-line">
@@ -222,10 +211,7 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
           </ArrayDisksLine>
         )}
       </TableCell>
-      <TableCell
-        label={t("raid.col.space")}
-        className={`${SPACE_CELL} unstacked:align-top`}
-      >
+      <TableCell label={t("raid.col.space")} className="unstacked:align-top">
         <span className="block tabular-nums">{words.sizeText(row.size)}</span>
         <SpaceOnIt used={used} />
       </TableCell>
@@ -297,7 +283,9 @@ function HoldsCell({ view }: { view: RaidRowView }) {
                 size={16}
                 className="shrink-0 text-muted-foreground"
               />
-              {address === null ? (
+              {/* A name, not a link, in a row that opens the array: the array's page links its
+                  file system (style guide 5.2). */}
+              {address === null || arrayAddress(row) !== null ? (
                 <span dir="auto">{name}</span>
               ) : (
                 <RowControl
@@ -334,21 +322,25 @@ function HoldsCell({ view }: { view: RaidRowView }) {
         {t("raid.holds.none")}
       </span>
       {refused || arrayAddress(row) === null ? null : (
-        <RowControl
-          render={
-            <Link
-              to="/storage/filesystems/add"
-              // Handed over in memory, never in the address (D22).
-              onClick={() => handOffDisk(row.devicefile)}
-            />
-          }
-          // The visible words first, then which array (WCAG 2.5.3): every such row has this link.
-          aria-label={t("raid.holds.addStorageName", {
-            device: shortDevice(row.devicefile),
-          })}
-          className={`${routerLinkClass} text-start`}
-        >
-          {t("raid.holds.addStorage")}
+        // An action, so a button: the row holds no link but its own (style guide 5.2).
+        <RowControl render={<span />} className="inline-flex">
+          <Button
+            variant="neutral"
+            size="sm"
+            render={
+              <Link
+                to="/storage/filesystems/add"
+                // Handed over in memory, never in the address (D22).
+                onClick={() => handOffDisk(row.devicefile)}
+              />
+            }
+            // The visible words first, then which array (WCAG 2.5.3): every such row has this action.
+            aria-label={t("raid.holds.addStorageName", {
+              device: shortDevice(row.devicefile),
+            })}
+          >
+            {t("raid.holds.addStorage")}
+          </Button>
         </RowControl>
       )}
     </span>

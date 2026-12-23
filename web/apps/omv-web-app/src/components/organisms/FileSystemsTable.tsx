@@ -73,13 +73,6 @@ import { FsUsageView } from "../molecules/FsStatus.tsx";
 const COLUMNS = 7;
 
 /**
- * The space cell. Stacked, the meter's figures go under its bar: beside it they need more than a
- * phone's value column has.
- */
-const SPACE_CELL =
-  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
-
-/**
  * A name is one line, wide: past 12rem it is cut with an ellipsis and its whole text is the tooltip
  * (rethink 4.8), so one long label cannot squeeze every other row. Stacked, it is the item's title
  * and wraps.
@@ -347,13 +340,13 @@ function FsRow({
       : null;
 
   const reason = <Reason state={item.state} level={item.level} />;
+  // An action, so a button: a row holds no link but its own (style guide 5.2).
   const progressLink =
     progress === null ? null : (
-      <RowControl
-        render={<Link to={progress} />}
-        className={`${routerLinkClass} text-sm`}
-      >
-        {t("filesystems.showProgress")}
+      <RowControl render={<span />} className="inline-flex">
+        <Button variant="neutral" size="sm" render={<Link to={progress} />}>
+          {t("filesystems.showProgress")}
+        </Button>
       </RowControl>
     );
 
@@ -388,6 +381,9 @@ function FsRow({
 
   const nameView =
     name === null ? <span>{nameText}</span> : <FsNameView name={name} />;
+  // A row that opens a page holds no other link: what it is on and its shared folders are text
+  // here and links on that page (style guide 5.2, owner 2026-12-23).
+  const opens = zfsPage !== null || address !== null;
   const nameEl =
     zfsPage !== null ? (
       <RowLink
@@ -452,15 +448,15 @@ function FsRow({
         {item.state.reason === null ? null : <span>{reason}</span>}
         {progressLink}
       </TableCell>
-      <TableCell label={t("filesystems.col.space")} className={SPACE_CELL}>
+      <TableCell label={t("filesystems.col.space")}>
         <SpaceCell item={item} name={nameText} />
       </TableCell>
       <TableCell label={t("filesystems.col.folders")}>
-        <FoldersCell used={used} name={nameText} />
+        <FoldersCell used={used} name={nameText} linked={!opens} />
       </TableCell>
       <TableCell label={t("filesystems.col.on")}>
         {item.kind === "system" ? (
-          <RowControl render={<span />} className="block w-fit max-w-full">
+          <OnPlace linked={!opens} className="block w-fit max-w-full">
             <FsOnDisks
               fs={{
                 parentdevicefile: item.fs.parentdevicefile ?? "",
@@ -470,11 +466,12 @@ function FsRow({
               }}
               disks={disks}
               kinds={kinds}
+              linked={!opens}
             />
-          </RowControl>
+          </OnPlace>
         ) : zfs && zfsPlugin ? (
-          <RowControl
-            render={<span />}
+          <OnPlace
+            linked={!opens}
             className="inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Icon
@@ -484,13 +481,20 @@ function FsRow({
             />
             <Trans
               i18nKey="filesystems.zfsOn"
-              components={{ pool: <PoolLink pool={zfsPool(fs)} /> }}
+              components={{
+                pool: <PoolLink pool={zfsPool(fs)} linked={!opens} />,
+              }}
             />
-          </RowControl>
+          </OnPlace>
         ) : (
-          <RowControl render={<span />} className="block w-fit max-w-full">
-            <FsOnDisks fs={item.fs} disks={disks} kinds={kinds} />
-          </RowControl>
+          <OnPlace linked={!opens} className="block w-fit max-w-full">
+            <FsOnDisks
+              fs={item.fs}
+              disks={disks}
+              kinds={kinds}
+              linked={!opens}
+            />
+          </OnPlace>
         )}
       </TableCell>
       <TableCell className="text-end stacked:text-end">
@@ -624,7 +628,38 @@ function SpaceCell({
  * needs; "In use by other settings" when OMV says it is used and no folder accounts for it (2). A
  * failed read of the folders says so here and leaves the rest of the row alone.
  */
-function FoldersCell({ used, name }: { used: UsedBy; name: string }) {
+/**
+ * The "On" cell's content: above the row's link when it holds links (a row that opens nothing), and
+ * plain text under it otherwise, so a press anywhere on the row opens the row's page.
+ */
+function OnPlace({
+  linked,
+  className,
+  children,
+}: {
+  linked: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  return linked ? (
+    <RowControl render={<span />} className={className}>
+      {children}
+    </RowControl>
+  ) : (
+    <span className={className}>{children}</span>
+  );
+}
+
+function FoldersCell({
+  used,
+  name,
+  linked,
+}: {
+  used: UsedBy;
+  name: string;
+  /** False when the row opens the file system's page, which lists the folders. */
+  linked: boolean;
+}) {
   const { t } = useTranslation();
   switch (used.kind) {
     case "loading":
@@ -648,7 +683,11 @@ function FoldersCell({ used, name }: { used: UsedBy; name: string }) {
         </Muted>
       );
     case "shares":
-      return (
+      return !linked ? (
+        <span className="whitespace-nowrap">
+          {t("filesystems.folders.count", { count: used.folders.length })}
+        </span>
+      ) : (
         <RowControl
           render={<Link to="/storage/shared-folders" />}
           // The visible words first, then which file system (WCAG 2.5.3): every row has such a link.

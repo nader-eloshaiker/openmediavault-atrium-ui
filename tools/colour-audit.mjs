@@ -378,17 +378,23 @@ const PAIRS = [
     // page (the wide menu) and a surface (the drawer).
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", `the current ${a} page's words in the menu, over its wash`]),
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
-    // A row that opens something, under the pointer (owner, 2026-12-23): the area's hover wash on the
-    // page (a list) and a card (a table); its words, its link, and its icon and chevron in the area's
-    // ink. Pressed, the row takes the area's fill.
+    // A row that opens something, under the pointer (owner, 2026-12-23, made livelier the same day):
+    // the area's hover wash on the page (a list) and a card (a table); its words, its link, and its
+    // title, icon and chevron in the area's ink. Pressed, the row takes the area's pressed step.
+    // The title takes the area's ink on a card (a table) and the area's deep ink on the page (a
+    // list), where the ink alone would fall under 4.5:1 in light; pressed, the deep ink on both.
+    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-hover`), "text", `a hovered row's title on a card, the area's ink (${a})`],
     ...["theme-page", "theme-surface"].flatMap((g) => [
       ["theme-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's title (${a})`],
       ["theme-muted-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's line (${a})`],
       ["theme-link", on(g, `theme-area-${a}-hover`), "text", `a link in a hovered row (${a})`],
-      [`theme-area-${a}`, on(g, `theme-area-${a}-hover`), "text", `a hovered row's icon and chevron, the area's ink (${a})`],
+      [`theme-area-${a}-title`, on(g, `theme-area-${a}-hover`), "text", `a hovered row's title, in the area's deep ink (${a})`],
+      [`theme-area-${a}`, on(g, `theme-area-${a}-hover`), "ui", `a hovered row's icon and chevron, the area's ink (${a})`],
       ["theme-tertiary-foreground", on(g, `theme-area-${a}-hover`), "deco", `a caption on a hovered row (${a})`],
-      ["theme-foreground", on(g, `theme-area-${a}-fill`), "text", `a pressed row's title (${a})`],
-      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "text", `a pressed row's line (${a})`],
+      ["theme-foreground", on(g, `theme-area-${a}-pressed`), "text", `a pressed row's words (${a})`],
+      [`theme-area-${a}-title`, on(g, `theme-area-${a}-pressed`), "text", `a pressed row's title, in the area's deep ink (${a})`],
+      [`theme-area-${a}`, on(g, `theme-area-${a}-pressed`), "ui", `a pressed row's icon and chevron (${a})`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-pressed`), "text", `a pressed row's line (${a})`],
     ]),
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [
@@ -403,6 +409,12 @@ const PAIRS = [
   ["theme-usage", "theme-usage-empty", "ui", "the amount against the rest: meter, waffle, progress, ring"],
   ["theme-warning-stroke", "theme-usage-empty", "ui", "the amount past a warning threshold, against the rest"],
   ["theme-critical-stroke", "theme-usage-empty", "ui", "the amount past a critical threshold, against the rest"],
+  // The usage bar's warning level (owner, 2026-12-23): a thin tick in the body ink across the track
+  // that reaches past it above and below, so it is read on its ground whatever it crosses.
+  ...onGrounds("theme-foreground", "ui", "the usage bar's warning tick, where it reaches past the track", GROUNDS.slice(0, 2)),
+  ["theme-foreground", "theme-usage-empty", "ui", "the usage bar's warning tick on the rest"],
+  ["theme-foreground", "theme-usage", "deco", "the warning tick where it crosses the amount (read by its reach past the track; under 3:1 in dark)"],
+  ["theme-foreground", "theme-warning-stroke", "deco", "the warning tick on the amount past it (it stands at the amount's start)"],
   ["theme-warning", "theme-usage-empty", "deco", "the warning fill on the rest (not used: under 3:1 in light)"],
   ["theme-critical", "theme-usage-empty", "deco", "the critical fill on the rest (not used: under 3:1 in dark)"],
   ...onGrounds("theme-usage-empty", "deco", "the rest of a meter or waffle on its ground (the amount is read against the rest)"),

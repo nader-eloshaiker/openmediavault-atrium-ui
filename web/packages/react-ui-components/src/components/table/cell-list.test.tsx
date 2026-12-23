@@ -32,6 +32,17 @@ describe("CellList", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("draws its button as a disclosure, never as a link (one row, one destination)", () => {
+    // owner, 2026-12-23: in a row that opens a page, nothing else may look like a link.
+    render(<CellList items={lines(6)} {...labels} />);
+    const more = screen.getByRole("button", { name: "Show 4 more" });
+    const classes = (more.getAttribute("class") ?? "").split(/\s+/u);
+    expect(classes).not.toContain("underline");
+    expect(classes).not.toContain("text-link");
+    expect(classes).toContain("text-muted-foreground");
+    expect(more.querySelector("svg[aria-hidden=true]")).not.toBeNull();
+  });
+
   it("shows one line more than it keeps, rather than a button in its place", () => {
     render(<CellList items={lines(3)} {...labels} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);

@@ -38,7 +38,7 @@
     --area-fill: var(--theme-area-brand-fill);
     --area-wash: var(--theme-area-brand-wash);
     --area-hover: var(--theme-area-brand-hover);
-    --area-pressed: var(--theme-area-brand-fill);
+    --area-pressed: var(--theme-area-brand-pressed);
     --area-title: var(--theme-area-brand-title);
   }
   [data-area="storage"] {
@@ -46,7 +46,7 @@
     --area-fill: var(--theme-area-storage-fill);
     --area-wash: var(--theme-area-storage-wash);
     --area-hover: var(--theme-area-storage-hover);
-    --area-pressed: var(--theme-area-storage-fill);
+    --area-pressed: var(--theme-area-storage-pressed);
     --area-title: var(--theme-area-storage-title);
   }
   [data-area="network"] {
@@ -54,7 +54,7 @@
     --area-fill: var(--theme-area-network-fill);
     --area-wash: var(--theme-area-network-wash);
     --area-hover: var(--theme-area-network-hover);
-    --area-pressed: var(--theme-area-network-fill);
+    --area-pressed: var(--theme-area-network-pressed);
     --area-title: var(--theme-area-network-title);
   }
   [data-area="users"] {
@@ -62,7 +62,7 @@
     --area-fill: var(--theme-area-users-fill);
     --area-wash: var(--theme-area-users-wash);
     --area-hover: var(--theme-area-users-hover);
-    --area-pressed: var(--theme-area-users-fill);
+    --area-pressed: var(--theme-area-users-pressed);
     --area-title: var(--theme-area-users-title);
   }
   [data-area="services"] {
@@ -70,7 +70,7 @@
     --area-fill: var(--theme-area-services-fill);
     --area-wash: var(--theme-area-services-wash);
     --area-hover: var(--theme-area-services-hover);
-    --area-pressed: var(--theme-area-services-fill);
+    --area-pressed: var(--theme-area-services-pressed);
     --area-title: var(--theme-area-services-title);
   }
   /* Not where the reader is: the menu's other groups draw their icons in the secondary ink, with
@@ -88,7 +88,7 @@
     --area-fill: var(--theme-area-system-fill);
     --area-wash: var(--theme-area-system-wash);
     --area-hover: var(--theme-area-system-hover);
-    --area-pressed: var(--theme-area-system-fill);
+    --area-pressed: var(--theme-area-system-pressed);
     --area-title: var(--theme-area-system-title);
   }
 }

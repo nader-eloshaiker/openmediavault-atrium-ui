@@ -193,7 +193,10 @@ function HomeFolders() {
             <Skeleton className="w-40" />
             <Skeleton className="mt-4 h-6 w-80 max-w-full" />
           </div>
-          <Skeleton shape="block" className="h-40 w-full max-w-md rounded-lg" />
+          <Skeleton
+            shape="block"
+            className="h-40 w-full max-w-md rounded-card"
+          />
         </div>
         <div aria-hidden="true" className="flex flex-col gap-pair">
           <Skeleton shape="block" className="h-6 w-64" />

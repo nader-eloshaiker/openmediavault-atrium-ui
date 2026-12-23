@@ -435,7 +435,7 @@ export function HomeFoldersTurnOn({
         onConfirm={() => void (unknown ? checkAgain() : confirm())}
       >
         {folder === undefined ? null : (
-          <div className="rounded-md bg-muted px-3 pt-4 pb-2">
+          <div className="rounded-control bg-muted px-3 pt-4 pb-2">
             <HomesPicture {...picture(folder)} />
           </div>
         )}

@@ -108,7 +108,7 @@ function TakeOutPicture({
   return (
     <div
       aria-hidden="true"
-      className="flex flex-wrap items-end gap-x-8 gap-y-pair rounded-md bg-muted px-5 pt-4 pb-3"
+      className="flex flex-wrap items-end gap-x-8 gap-y-pair rounded-control bg-muted px-5 pt-4 pb-3"
     >
       <ArrayPicture level={level} members={withoutMember(members, id)} />
       <span className="-translate-y-3">

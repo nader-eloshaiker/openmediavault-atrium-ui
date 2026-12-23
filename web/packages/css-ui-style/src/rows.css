@@ -12,15 +12,18 @@
  *
  * Only the row answers the pointer: the link shows no hover of its own. The hover is colour, with a
  * little quick movement (owner, 2026-12-23: "add some excitement with colour", after a sweep that
- * was still running two rows behind the pointer): the row takes its area's hover wash
- * (`--area-hover`, src/areas.css: a Storage page's rows the Storage hue), its icon (RowIcon) takes
- * the area's ink and grows to 1.05, and the chevron at its end takes the area's ink and moves 2px
- * toward the end. All of it comes in over --duration-hover-in (120ms) on the enter curve and starts
- * back the moment the pointer leaves, over --duration-hover-out (80ms), so a fast pass down a list
- * lights each row briefly and leaves no trail. The fill fades in place: it never slides or sweeps.
- * Only opacity, colour, scale and translate change, never layout. Pressed, the row takes the
- * area's fill, a step deeper. The fill is the link's `::before`, under the row's content in the
- * row's own stacking context. No glow, no edge, no pill, no pulse, no scale of the row itself.
+ * was still running two rows behind the pointer; then, the same day, "the UI/UX equivalent of
+ * valium", so the colour is clearly stronger): the row takes its area's hover wash (`--area-hover`,
+ * src/areas.css: a Storage page's rows the Storage hue, 22% of the ink in light and 26% in dark), its
+ * title the area's ink (on the page its deep ink, `--area-title`), its icon (RowIcon) takes the area's ink and grows
+ * to 1.08, and the chevron at its end takes the area's ink and moves 3px toward the end. All of it
+ * comes in over --duration-hover-in (120ms) on the enter curve and starts back the moment the pointer
+ * leaves, over --duration-hover-out (80ms), so a fast pass down a list lights each row briefly and
+ * leaves no trail. The fill fades in place: it never slides or sweeps. Only opacity, colour, scale
+ * and translate change, never layout. Pressed, the row takes the area's pressed step, a step deeper.
+ * The fill is the link's `::before`, under the row's content in the row's own stacking context. No
+ * glow, no edge or bar on the leading side (style guide 10, item 13), no pill, no pulse, no scale of
+ * the row itself.
  *
  * Every row that opens something takes the same hover, on a card (a table) and on the page ground
  * (`ListRow`, the pickers' rows, which set `--row-bleed` to let the fill and the focus ring stand
@@ -29,7 +32,7 @@
  *
  * Focus: the link's own outline is off; the overlay draws the ring round the whole row, inside it,
  * so the table's edge does not clip it. Keyboard focus shows the same colour as the hover (the wash,
- * the icon's and the chevron's ink) with no movement, so the keyboard reader sees which row it is
+ * the title's, the icon's and the chevron's ink) with no movement, so the keyboard reader sees which row it is
  * on; the ring tells focus from hover. Under reduced motion the hover is the colour alone.
  */
 
@@ -39,13 +42,30 @@
     isolation: isolate;
   }
 
-  /* The link at rest: the row's title, not a link look. */
+  /* The link at rest: the row's title, not a link look. RowLink draws its words in `--row-ink`, the
+     body ink at rest. The row under the pointer or in focus sets it to the area's ink on a card (a
+     table), or to `--row-ink-lit` where a row sets one: the area's deep ink, on the page ground (a
+     list, a picker), where the ink alone falls under 4.5:1 on the wash in light. Pressed, the deep
+     ink on both. */
   [data-slot="row-link"] {
     color: inherit;
     text-decoration-line: none;
+    transition: color var(--duration-hover-out) var(--ease-standard);
   }
   [data-slot="row-link"]:focus-visible {
     outline-style: none;
+  }
+  [data-row]:hover,
+  [data-row]:has([data-slot="row-link"]:focus-visible) {
+    --row-ink: var(--row-ink-lit, var(--area));
+  }
+  [data-row]:has([data-slot="row-link"]:active) {
+    --row-ink: var(--area-title);
+  }
+  :where([data-row]:hover) [data-slot="row-link"],
+  [data-slot="row-link"]:focus-visible {
+    transition-duration: var(--duration-hover-in);
+    transition-timing-function: var(--ease-enter);
   }
 
   /* The overlay that makes the whole row the target, and the fill under the row's content. Both
@@ -112,7 +132,7 @@
       color var(--duration-hover-in) var(--ease-enter);
   }
   [data-row]:has([data-slot="row-link"]):hover [data-slot="row-icon"] > * {
-    scale: 1.05;
+    scale: 1.08;
   }
 
   /* The chevron: the at-rest sign that the row opens, at the row's inline end, centred on it. */
@@ -138,13 +158,13 @@
   }
   :where([data-row]:hover) [data-slot="row-link"] [data-part="row-chevron"],
   [data-slot="row-link"]:hover [data-part="row-chevron"] {
-    translate: 0.125rem -50%;
+    translate: 0.1875rem -50%;
   }
   :where([data-row]:hover)
     [data-slot="row-link"]:dir(rtl)
     [data-part="row-chevron"],
   [data-slot="row-link"]:dir(rtl):hover [data-part="row-chevron"] {
-    translate: -0.125rem -50%;
+    translate: -0.1875rem -50%;
   }
   [data-slot="row-link"]:dir(rtl) [data-part="row-chevron"] > svg {
     scale: -1 1;

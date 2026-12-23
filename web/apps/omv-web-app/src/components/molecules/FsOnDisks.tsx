@@ -46,6 +46,7 @@ export function FsOnDisks({
   disks,
   perLine = false,
   kinds,
+  linked = true,
 }: {
   fs: Placed;
   disks: readonly DiskDevice[] | undefined;
@@ -53,6 +54,8 @@ export function FsOnDisks({
   perLine?: boolean;
   /** Each disk's kind by its kernel name: draws its icon before it. */
   kinds?: ReadonlyMap<string, DrivePictureKind | null>;
+  /** False inside a row that opens a page: the devices as text, the links are on that page. */
+  linked?: boolean;
 }) {
   const { t } = useTranslation();
   const raidPlugin = useRaidPlugin(true) === "installed";
@@ -96,10 +99,11 @@ export function FsOnDisks({
               <DiskLink
                 devicename={disk.devicename}
                 device={disk.canonicaldevicefile}
+                linked={linked}
               />
             ) : ARRAY.test(device) ? (
               // The array's page when the plugin is known to be installed (RAID design 9.2).
-              <ArrayLink devicefile={device} linked={raidPlugin} />
+              <ArrayLink devicefile={device} linked={raidPlugin && linked} />
             ) : (
               <Identifier>{device}</Identifier>
             )}

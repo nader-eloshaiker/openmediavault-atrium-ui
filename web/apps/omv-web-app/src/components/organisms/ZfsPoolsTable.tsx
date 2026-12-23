@@ -198,14 +198,11 @@ function PoolRow({
       <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-center gap-3">
           {glyph === null ? null : (
-            <span
-              aria-hidden="true"
-              className="flex h-[30px] flex-none items-center [&_svg]:h-[30px] [&_svg]:w-auto"
-            >
+            <span aria-hidden="true" className="flex flex-none items-center">
               <LayoutGlyph
                 layout={glyph.layout}
                 disks={glyph.disks}
-                scale={1}
+                size="row"
               />
             </span>
           )}
@@ -437,15 +434,19 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
           {t("zfs.pages.holds.none")}
         </span>
         {allowed ? (
-          <RowControl
-            render={
-              <Link to="/storage/zfs/pools/$pool/add" params={{ pool }} />
-            }
-            // The visible words first, then which pool (WCAG 2.5.3).
-            aria-label={t("zfs.pages.holds.addLabel", { pool })}
-            className={`${routerLinkClass} text-start`}
-          >
-            {t("zfs.pages.holds.add")}
+          // An action, so a button: the row holds no link but its own (style guide 5.2).
+          <RowControl render={<span />} className="inline-flex">
+            <Button
+              variant="neutral"
+              size="sm"
+              render={
+                <Link to="/storage/zfs/pools/$pool/add" params={{ pool }} />
+              }
+              // The visible words first, then which pool (WCAG 2.5.3).
+              aria-label={t("zfs.pages.holds.addLabel", { pool })}
+            >
+              {t("zfs.pages.holds.add")}
+            </Button>
           </RowControl>
         ) : null}
         {volumeLine}
@@ -466,7 +467,9 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
                 : ", ";
           return (
             <Fragment key={fs.path}>
-              {hasPage(fs) ? (
+              {/* A name, not a link, in a row that opens the pool: the pool's page lists its
+                  file systems, each one a link (style guide 5.2). */}
+              {hasPage(fs) && !isPoolAddress(pool) ? (
                 <RowControl
                   render={
                     <Link to="/storage/zfs/fs/$" params={{ _splat: fs.path }} />

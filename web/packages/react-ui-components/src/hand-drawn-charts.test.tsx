@@ -24,7 +24,6 @@ import {
 
 const SOURCES = [
   "components/segment-bar/segment-bar.tsx",
-  "components/segment-bar/segment-bar-model.ts",
   "components/drive-picture/drive-picture.tsx",
   "components/drive-picture/drive-picture-model.ts",
   "components/live-pair/live-pair.tsx",

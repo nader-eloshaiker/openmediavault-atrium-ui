@@ -59,7 +59,7 @@ type NasFrontSize = "large" | "small";
 const PICTURE = { large: "large", small: "tile" } as const;
 
 const rootVariants = cva(
-  "group/nasfront m-0 flex min-w-0 flex-col [--nf-caddy-radius:calc(var(--radius-md)_-_4px)]",
+  "group/nasfront m-0 flex min-w-0 flex-col [--nf-caddy-radius:8px]",
   {
     variants: {
       size: {
@@ -160,7 +160,7 @@ const baysVariants = cva(cn("m-0 list-none p-0", columns), {
 // with the page; small, it is a fixed height beside an answer.
 const slotVariants = cva(
   cn(
-    "relative grid w-full overflow-hidden rounded-md bg-art-chassis-bottom shadow-[inset_0_2px_3px_color-mix(in_srgb,var(--theme-art-line)_35%,transparent)]",
+    "relative grid w-full overflow-hidden rounded-[0.75rem] bg-art-chassis-bottom shadow-[inset_0_2px_3px_color-mix(in_srgb,var(--theme-art-line)_35%,transparent)]",
     "before:absolute before:inset-y-[12%] before:start-px before:w-0.5 before:rounded-full before:bg-art-faint",
     "after:absolute after:inset-y-[12%] after:end-px after:w-0.5 after:rounded-full after:bg-art-faint",
   ),

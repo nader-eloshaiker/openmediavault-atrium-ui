@@ -173,13 +173,16 @@ The question: is every pool safe, which needs me, and is any nearly full.
 | --- | --- |
 | Pool | The layout's glyph, the name (the link to its page), the layout beside it in small text ("Mirror, 2 disks"; "2 groups, 4 disks") |
 | Status | Icon and coloured word, 0.3's reason under it; while checking or rebuilding, the filled bar and "27%, about 10 minutes left" |
-| Disks | `PoolPicture size="small"`, then "2 of 2 working, 1 spare" |
+| Disks | `PoolPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px in the basin (owner, 2026-12-23), at most five, past that four and "+N", never leaving out a disk in trouble |
 | Space | `PoolSpaceBar` compact (the segments, no legend) and "17% full, 6.8 TiB free"; the Warning or Critical word beside it at 80% and 95% |
-| Holds | The file systems by name, linked, up to three, then "and 2 more"; "Nothing yet" with the link "Add a file system" |
+| Holds | The file systems by name as text, up to three, then "and 2 more" (the pool's page links each; style guide 5.2, one row, one destination); "Nothing yet" with the small neutral button "Add a file system" |
 | Last check | 0.2's words; over 35 days or never, "Check it about once a month." under it in muted text |
 
 - On a narrow screen it stacks as every table does (style guide 5.2); the small picture stays on the
-  Disks line.
+  Disks line at the same size.
+- **The layout's glyph in a row** is the RAID list's row glyph (owner, 2026-12-23): 40px tall, two
+  rows of blocks with 10px letters, so a mirror reads as two identical columns and RAID-Z as its
+  data blocks with a dashed parity block; at most four disks, five for RAID-Z3.
 - **Unfinished work** (old 1.6) and **the alerts line** (old 1.5) keep their words; the alerts line
   moves under the table as one line with its link. The classic-interface footer stays.
 - **No pool yet**: the empty state draws a basin with two ghost disks in it, "No ZFS pools yet. A pool

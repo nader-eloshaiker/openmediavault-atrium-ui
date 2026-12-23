@@ -174,11 +174,13 @@ describe("Storage > Disks", () => {
     // Named by its device, never mdadm's "host:name", and linked to the array's page (RAID 9.2).
     expect(await rowOf("/dev/sde")).toHaveTextContent("Part of RAID /dev/md0");
     expect(await rowOf("/dev/sdf")).toHaveTextContent("Part of RAID /dev/md0");
+    // One row, one destination (style guide 5.2): the array is named, not linked; its link is on
+    // the disk's page.
     expect(
-      within(await rowOf("/dev/sde")).getByRole("link", {
-        name: "Open RAID /dev/md0",
-      }),
-    ).toHaveAttribute("href", "/ui/storage/md/md0");
+      within(await rowOf("/dev/sde"))
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/ui/storage/disks/sde"]);
     const system = await rowOf("/dev/nvme0n1");
     expect(within(system).getAllByRole("listitem")[0]).toHaveTextContent(
       "System disk",

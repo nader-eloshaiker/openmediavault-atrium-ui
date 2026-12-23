@@ -385,7 +385,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
   fill, design language 6.2). Any other combination must be added to the audit before it ships.
 - **State layers** (hover, pressed) use the neutral steps (`muted`, `muted-strong`). Pick tonal step
   or overlay per component and do not mix them. One exception: a row that opens something hovers
-  with its area's wash (`area-<name>-hover`) and presses to its area's fill (owner, 2026-12-23).
+  with its area's wash (`area-<name>-hover`) and presses to its area's pressed step
+  (`area-<name>-pressed`; owner, 2026-12-23).
 - **Gradients**: superseded by [visual foundation](visual-foundation.md), section 3.4: one kind is
   left, the area under a live line, audited at its stops, beside the sign-in platter's sheen (owner,
   2026-12-20; foundation 3.4). No glow, no lit card, no gradient on a
@@ -470,8 +471,8 @@ A 4px base (`--spacing`). Use the steps 4, 8, 12, 16, 24, 32, 48; nothing off th
 ### 4.3 Radius, borders and elevation
 
 **Superseded** for the radii and for elevation by [visual foundation](visual-foundation.md), section
-6: controls 12px (16px squircle), cards 20px (30px squircle), and raised and floating surfaces with
-soft shadows. The squircle rules (native CSS only, meters and count badges stay round, nothing
+6: controls 8px (11px squircle) and cards 12px (18px squircle) since the subtler corners of
+2026-12-23, and raised and floating surfaces with soft shadows. The squircle rules (native CSS only, meters and count badges stay round, nothing
 depends on the difference) stand.
 
 - Radius: 6px for controls, 8px for cards and dialogs, full for meters, rings, count badges and
@@ -665,13 +666,28 @@ and the skip link stand.
   real link stretched over the row, so pointing anywhere on the row lights it and pressing it opens
   the page. The name reads as the row's title (body ink, medium weight, no underline) and shows no
   hover of its own; a chevron at the row's end says it opens. Hovered, the row takes its area's wash
-  (`area-<name>-hover`, a Storage page's rows the Storage hue), its icon and chevron the area's ink,
-  the icon grows to 1.05 and the chevron moves 2px: 120ms in, 80ms out, never a sweep. Pressed it
-  takes the area's fill (foundation 7.2, "Row hover"; owner, 2026-12-23). Keyboard focus shows the
+  (`area-<name>-hover`, 22% of the ink in light and 26% in dark, a Storage page's rows the Storage
+  hue), its title the area's ink on a card and its deep ink (`area-<name>-title`) on the page, its
+  icon and chevron the area's ink,
+  the icon grows to 1.08 and the chevron moves 3px: 120ms in, 80ms out, never a sweep. Pressed it
+  takes the area's pressed step (`area-<name>-pressed`; foundation 7.2, "Row hover"; owner,
+  2026-12-23, then "the UI/UX equivalent of valium" the same day). No bar or edge on the leading
+  side (10, item 13). A row that opens nothing has no hover, even with buttons in it, so a hover
+  never promises a click. Keyboard focus shows the
   same colour with no movement, and the focus ring goes round the
   row, inside it. Any other control in the row (`RowControl`) stays pressable. **A row that opens
   nothing has no hover at all.** **Selected** is the `selected` tint plus a checked checkbox. A row
   is never selected by colour alone.
+- **One row, one destination** (owner, 2026-12-23: "the row is linked to a page except for the 4th
+  column"). A row that opens a page holds no other link and no link-styled text. The names in it (a
+  pool, a file system, an array, a disk, a folder, a user, a group) are plain text, in the mono or
+  name face where they have one, never the link colour or an underline. The cross-links are on the
+  page the row opens: a disk's "Used for" names its pool, array or file system as text in the Disks
+  list, and links each on the disk's page. The row's actions stay, as buttons: neutral buttons, a
+  "…" menu, and an action that goes to a page drawn as a small neutral button ("Add a file system").
+  A list's "Show 4 more" (`CellList`) is a disclosure in the secondary ink with a chevron, not a
+  link. A row that opens nothing may keep links in running text. The app's tests fail on a second
+  link or link-styled text in a row that opens a page (`src/test/rowLinkGuard.ts`, after every test).
 - A row's icon stands on the row with no tile (`RowIcon`), as an area's icon does: the outline in the
   row's ink, the closed shapes in the area's fill.
 - Numbers right-aligned with tabular numerals; identifiers in mono; status as its icon and word in
@@ -801,8 +817,16 @@ gauge. A level with no whole (a temperature column on a chart) is a filled bar w
 - **No reading** is not empty: a dashed outline in `unknown-stroke` with the Unknown icon, never an
   empty track. **Loading** is the still `muted-strong` skeleton step. The Unknown grey fill is close
   to the rest (5.0 apart), so it never stands for one.
-- In compact density the bar is counted out in cells: used cells in the amount's colour, empty
-  cells in `usage-empty`, with gaps between them and no edge.
+- In compact density the capacity meter is counted out in cells: used cells in the amount's colour,
+  empty cells in `usage-empty`, with gaps between them and no edge.
+- **Space used is one plain meter** (owner, 2026-12-23: "I'm sure these segments are supposed to
+  mean something, but I have no context"). `SegmentBar` draws what the capacity meter draws: one
+  rounded track, one fill in the usage blue, and the administrator's warning level as a thin tick
+  in the body ink across the track, reaching past it so it reads on its ground (in dark the body ink
+  is 2.11:1 on the fill, so the reach carries it). Each size keeps one fixed width, so a list's
+  values and ticks line up. A value above 0 always shows at least 4px of fill. The warning level is
+  written above the tick in a row and on a page, is the tick's tooltip in a cell, and is in the
+  meter's words everywhere. The twenty segments of 5% (journal 2026-11-27) are gone.
 - It is exposed as a `meter` (or `progressbar`) with `aria-valuenow`, `aria-valuemin`,
   `aria-valuemax` and a text alternative.
 

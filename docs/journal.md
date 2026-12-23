@@ -2233,7 +2233,6 @@ many locations and is in a consistent place to access the original interface."
   new tab so the form in progress stays. Both pointed at the stock interface for things this
   interface does.
 
-
 ## 2026-12-23 — Plugin page polish, slice 11 (implementer's decisions)
 
 The owner's server showed four faults on plugin pages, clearest on the QNAP plugin's overview
@@ -2341,3 +2340,124 @@ per-user store, and a notice names new items. The decisions made while building 
   battery), so the Add-ons area and the notice show on `pnpm dev:mock`. The mock answers
   `Compose.getContainers` and `Nut.getVariables`, and draws QNAP's two graphs. The UPS plugin has
   no graph widget: its dashboard items are its battery gauge and its information tiles.
+
+## 2026-12-23 — Subtler corners (owner)
+
+The owner, showing the Proxy form with a change waiting (switches, Host, Port, User name and
+Password, and the "1 change not saved" dock): "can you make corner radii a little more subtle". The
+inputs and buttons read as near pills and the dock as a large rounded slab.
+
+- **Decision.** A little more subtle, not square. `--radius-sm` 6 to 4px (checkboxes, inner marks),
+  `--radius-md` 12 to 8px (controls), `--radius-lg` 20 to 12px (cards, dialogs, the save dock,
+  menus, popovers, toasts, tiles). The squircles keep the 2026-11-24 proportion: 16 to 11px and
+  30 to 18px. Switches, meters, rings and count badges stay round.
+- **Chrome follows the utilities.** The save dock, the scan line, the copy job's sticky panel, the
+  drive card, the empty-state pictures' grounds and their skeletons took `rounded-lg` (round, no
+  squircle) and now take `rounded-card`; picture insets and icon tiles took `rounded-md` and now
+  take `rounded-control`. `rounded-e-control` (a field's end button) and `rounded-e-card` (the
+  drawer) drew nothing, because Tailwind's edge utilities only read `--radius-*` keys; css-ui-style
+  now defines them.
+- **Pictures keep their proportions.** The drawing of the NAS and the ports picture used the
+  control and card radii for parts of the drawing; they now name their old values, so the drawings
+  do not change with the interface.
+
+## 2026-12-23 — One question when leaving (owner)
+
+On the real server, with one unsaved change on the Proxy page, the owner confirmed the app's "Leave
+without saving?" and the browser's "Leave this page?" prompt came on top: "how many times do I have
+to click a dialog, it should be 1".
+
+- **Cause.** After an update replaces the interface's files, the next page's code is no longer
+  there. The router then reloads the whole page to fetch the new files, and the page being left
+  still held the browser's prompt. A browser test reproduces it by refusing the next page's script
+  once.
+- **Decision.** One question per leave. Once the person says "Leave" in the app's dialog, the
+  browser's prompt is off for that leave; it is on again when the page stays (another address of
+  the same page) or when the person is asked again. A leave the app cannot see (a reload, closing
+  the tab) gets the browser's prompt only. `LeaveGuard` is the only place that asks on leaving.
+
+## 2026-12-23 — Livelier row hover (owner)
+
+The owner, about the new row hover on the real server: "the UI/UX equivalent of valium". The wash
+was too faint and the row too calm; earlier the same day they asked for "excitement with colour",
+quick, with subtle movement and scaling.
+
+- **Colour.** The area's hover wash rises from 13% to 22% of the area's ink in light and from 17%
+  to 26% in dark. The title takes the area's ink on a card and its deep ink on the page, where the
+  ink alone is 4.1 to 4.3:1 on the wash in light. Pressed is a new step, `area-<name>-pressed`
+  (25% and 28%): the most that keeps a row's secondary words at 4.5:1. Every pair is in the audit.
+- **Motion.** The row's icon grows to 1.08 (from 1.05) and the chevron moves 3px (from 2px). The
+  timing stays 120ms in and 80ms out, transform and opacity only; reduced motion keeps the colour.
+- **No leading bar.** The proposed 3px bar on the row's leading edge is item 13 of the owner's list
+  of generated-look habits (style guide 10: "a coloured left edge … on rows"), so it is not drawn.
+  The stronger wash and the coloured title carry the change instead.
+- **Coverage.** Every row that opens something already uses `RowLink`. The pickers' rows had their
+  own neutral fill and now take the area's wash too. Rows that open nothing (QNAP's bays, the
+  plugins list, the updates list, the dashboard's plugin tables) keep no hover, even with buttons in
+  them, so a hover never promises a click.
+
+## 2026-12-23 — One plain usage meter (owner)
+
+The owner, on a real file system row at 8% full (two thin slivers and then grey blocks): "I'm sure
+these segments are supposed to mean something, but I have no context."
+
+- **Decision.** The twenty segments of 5% (2026-11-27) go. `SegmentBar` keeps its name, its props
+  and its words, so no caller changes, and draws what the capacity meter draws: one rounded track,
+  one fill in the usage blue, the status stroke only on the part past a crossed warning level, with
+  its word. The warning level is a thin tick in the body ink across the track that reaches past it
+  above and below; in a row and on a page its value is written above it, in a cell it is the tick's
+  tooltip, and the meter's words carry it everywhere. A value above 0 shows at least 4px.
+- **The two meters stay two components.** They now draw the same thing, but `SegmentBar` is one
+  percentage against a warning level at one fixed width per size, so the rows of a table line up,
+  while `CapacityMeter` takes any amount of any maximum and has the "no reading" and loading forms.
+  Merging them would change every caller of both.
+- **The tables' overrides went.** The File systems, RAID and Shared folders tables made the bar's
+  figures wrap under it in a narrow cell; the cell size now wraps by itself.
+- **The plugin folder field is not a meter.** Its `segments` are the parts of a folder path in the
+  folder browser; nothing there changed.
+
+## 2026-12-23 — Larger disk pictures in the RAID and ZFS lists (owner)
+
+The owner, on the RAID and ZFS lists: "these images are too small and require someone with very
+good eyesight."
+
+- **The disks in a row are twice as large**: 24 by 30px (they were 12 by 15), on a phone too. The
+  drive is the library's marker drawing at twice its size, so its outline is 2.2px; the failed
+  frame and strike, the missing disk's dashed slot, the offline ring, the errors triangle (now with
+  its "!" at this size too) and the rebuilding bar keep 1.5px or more, so each state still differs
+  by shape. The bracket under the array and the pool's basin grew with them.
+- **At most five disks in a row.** Past that the row draws four and "+N"; the words beside the
+  picture say every count. A disk in trouble (failed, missing, rebuilding, offline, with errors,
+  joining) is never the one left out, and the drawn disks keep their order.
+- **The level and layout glyphs have a row size**: 40px tall, two rows of blocks with 10px letters
+  (they were 7px letters scaled to 5px). Two rows still show what the layout does: a mirror's
+  columns are identical, parity is a dashed P (and Q, R) block that moves. At most four disks, five
+  for RAID-Z3, which needs them for its three parity blocks. The choice cards keep their three rows
+  at their size.
+- **The tables keep their columns at 1280px** with the RAID6 and the ZFS mirror groups scenarios,
+  and stack under 1024px as before (`table-fit.ts` measures the larger pictures).
+
+## 2026-12-23 — One row, one destination (owner)
+
+The owner, on the Disks list: "This UI/UX experience is confusing, the row is linked to a page except
+for the 4th column." A press on the row opened the disk, a press on "EXT4 on /dev/sda1" in the same
+row opened the file system.
+
+- **Rule (style guide 5.2).** A row that opens a page holds no other link and no link-styled text.
+  Names in it are plain text (mono where they have the mono face). The row's actions stay as
+  buttons. Rows that open nothing may keep links in running text.
+- **What changed.** Disks: "Used for" names the file system, array or pool as text. File systems:
+  "On" (the disk, the array, the ZFS pool) and the shared folders count are text in a row with a
+  page. RAID and ZFS lists: "Holds" names the file systems as text. "Add storage on it", "Add a
+  file system" and "Show progress" are small neutral buttons, which still go to their page.
+  Add-ons: "Page setup" left the rows that open the plugin's page (the plugin's home page has it);
+  a plugin whose pages are only in the classic interface keeps it, as a small neutral button.
+  `CellList`'s "Show 4 more" is a disclosure in the secondary ink with a chevron, not a link.
+- **Every cross-link is on the destination page**, checked on the mock: the disk's page links its
+  file system, array or pool; the array's page links its file system; a file system's page links
+  its disk or array and its shared folders; a pool's page lists its file systems as links. None had
+  to be added.
+- **The text sits under the row's link**, not in a `RowControl`, so a press on it opens the row.
+- **Guard.** The app's test setup checks, after every test, that no row with a `RowLink` holds an
+  other link or link-styled text (a button drawn as a link, `data-slot="button"`, is allowed), and
+  fails the test that rendered it (`src/test/rowLinkGuard.ts`, with its own tests).

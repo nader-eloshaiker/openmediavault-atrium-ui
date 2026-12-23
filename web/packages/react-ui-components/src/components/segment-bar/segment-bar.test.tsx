@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The segment bar as a page meets it: a meter with its value, range, name and words; the warning
-// stroke only on the used part past a crossed mark and only with the status word; every segment
-// filled and none outlined; the mark's value written where there is room.
+// The usage bar as a page meets it (owner, 2026-12-23: one plain meter, not twenty segments): a meter
+// with its value, range, name and words; one track and one fill; the warning level as a tick; the
+// warning stroke only on the used part past a crossed mark and only with the status word; a small
+// value still visible; the mark's value written where there is room.
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FILE_SYSTEMS, segmentBarArgs } from "../../fixtures/chart-fixtures";
 import { SegmentBar } from "./segment-bar";
 
 /** The pages' words keep a number and its unit together with a non-breaking space. */
-const nb = (words: string) => words.replace(/(\d) (?=[%A-Za-z°])/gu, "$1 ");
+const nb = (words: string) =>
+  words.replace(/(\d) (?=[%A-Za-z°])/gu, "$1\u00a0");
+
+const SIZES = ["row", "cell", "narrow", "page"] as const;
 
 describe("SegmentBar", () => {
   it("is a meter with its value, range, name and text alternative", () => {
@@ -24,71 +28,84 @@ describe("SegmentBar", () => {
     expect(meter.textContent).toBe(nb("85 %"));
   });
 
-  it("draws twenty segments at every size", () => {
+  it("draws one track and one fill at every size, never segments", () => {
     const { container } = render(
       <>
-        {(["row", "cell", "narrow", "page"] as const).map((size) => (
+        {SIZES.map((size) => (
           <SegmentBar key={size} {...segmentBarArgs(FILE_SYSTEMS.data, size)} />
         ))}
       </>,
     );
     for (const bar of container.querySelectorAll("[data-slot=segment-bar]")) {
-      const segments = new Set(
-        [...bar.querySelectorAll("[data-segment]")].map((g) =>
-          g.getAttribute("data-segment"),
-        ),
-      );
-      expect(segments.size).toBe(20);
+      expect(
+        bar.querySelectorAll("[data-slot=segment-bar-track]"),
+      ).toHaveLength(1);
+      const used = bar.querySelectorAll("[data-part=used]");
+      expect(used).toHaveLength(1);
+      expect(used[0]?.getAttribute("class")).toContain("bg-usage");
+      expect((used[0] as HTMLElement).style.width).toBe("max(62%, 4px)");
+      expect(bar.querySelector("[data-segment]")).toBeNull();
+      expect(bar.querySelector("svg")).toBeNull();
     }
+  });
+
+  it("puts the warning level as a tick at its exact value, with its words as the tooltip", () => {
+    const { container } = render(
+      <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.backup, "cell")} />,
+    );
+    const tick = container.querySelector<HTMLElement>("[data-part=mark]");
+    expect(tick?.style.insetInlineStart).toBe("88%");
+    expect(tick).toHaveAttribute("title", nb("88 %"));
+    expect(tick?.getAttribute("class")).toContain("bg-foreground");
   });
 
   it("gives the used part past the mark the warning stroke only with the word", () => {
     const { container, rerender } = render(
       <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.media, "row")} />,
     );
-    // Media is at 91 % past 85 %: the 18th segment whole and the 19th a fifth.
-    const over = () =>
-      container.querySelectorAll("[data-over] [data-part=used]");
-    expect(over()).toHaveLength(2);
-    for (const used of over()) {
-      expect(used.getAttribute("class")).toContain("fill-warning-stroke");
-    }
-    for (const used of container.querySelectorAll(
-      "g:not([data-over]) [data-part=used]",
-    )) {
-      expect(used.getAttribute("class")).toBe("fill-usage");
-    }
+    // Media is at 91 % past 85 %: the part from 85 % to 91 % in the warning stroke.
+    const over = () => container.querySelector<HTMLElement>("[data-part=over]");
+    expect(over()?.getAttribute("class")).toContain("bg-warning-stroke");
+    expect(over()?.style.insetInlineStart).toBe("85%");
+    expect(over()?.style.width).toBe("6%");
+    expect(
+      container.querySelector("[data-part=used]")?.getAttribute("class"),
+    ).toContain("bg-usage");
     expect(screen.getByText("Almost full")).toBeInTheDocument();
-    rerender(<SegmentBar {...segmentBarArgs(FILE_SYSTEMS.media, "cell")} />);
-    expect(over()).toHaveLength(2);
-    // The same reading with no word: the segments stay blue.
+    // The same reading with no word: the fill stays blue.
     rerender(
       <SegmentBar
         {...segmentBarArgs(FILE_SYSTEMS.media, "row")}
         threshold={undefined}
       />,
     );
-    expect(container.querySelector("[data-over]")).toBeNull();
-    expect(container.querySelector(".fill-warning-stroke")).toBeNull();
+    expect(over()).toBeNull();
+    expect(container.querySelector(".bg-warning-stroke")).toBeNull();
   });
 
-  it("splits the segment a mark falls inside, with one straight rule", () => {
-    const { container } = render(
-      <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.backup, "row")} />,
+  it("shows a few pixels of fill for a small value, and none for 0", () => {
+    const small = { ...FILE_SYSTEMS.data, percentage: 1 };
+    const { container, rerender } = render(
+      <SegmentBar {...segmentBarArgs(small, "cell")} />,
     );
-    expect(container.querySelectorAll("[data-segment='17']")).toHaveLength(2);
-    const rule = container.querySelector("[data-part=mark]");
-    expect(rule?.getAttribute("d")).toMatch(/^M[\d.]+ 0V[\d.]+$/u);
+    expect(
+      container.querySelector<HTMLElement>("[data-part=used]")?.style.width,
+    ).toBe("max(1%, 4px)");
+    rerender(
+      <SegmentBar
+        {...segmentBarArgs({ ...FILE_SYSTEMS.data, percentage: 0 }, "cell")}
+      />,
+    );
+    expect(container.querySelector("[data-part=used]")).toBeNull();
   });
 
-  it("draws no gap, rule or mark value when no mark is set", () => {
+  it("draws no tick or mark value when no mark is set", () => {
     const { container } = render(
       <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.tank, "page")} />,
     );
     expect(container.querySelector("[data-part=mark]")).toBeNull();
     expect(container.querySelector("[data-slot=segment-bar-mark]")).toBeNull();
-    expect(container.querySelector("[data-past]")).toBeNull();
-    expect(screen.getByText(/no warning mark is set\.$/u)).toBeInTheDocument();
+    expect(screen.getByText("No warning level is set.")).toBeInTheDocument();
   });
 
   it("writes the mark's value on a page and in a row, but not in a cell", () => {
@@ -101,10 +118,10 @@ describe("SegmentBar", () => {
     expect(screen.queryByText("85 %")).toBeNull();
   });
 
-  it("fills every segment and outlines none", () => {
+  it("fills and outlines nothing: no edge round the track or the fill", () => {
     const { container } = render(
       <>
-        {(["row", "cell", "narrow", "page"] as const).map((size) => (
+        {SIZES.map((size) => (
           <SegmentBar
             key={size}
             {...segmentBarArgs(FILE_SYSTEMS.media, size)}
@@ -112,20 +129,14 @@ describe("SegmentBar", () => {
         ))}
       </>,
     );
-    expect(container.querySelectorAll("[data-part=empty]")).toHaveLength(80);
     const parts = container.querySelectorAll(
-      "[data-part=empty], [data-part=used]",
+      "[data-slot=segment-bar-track], [data-part=used], [data-part=over]",
     );
+    expect(parts.length).toBe(12);
     for (const part of parts) {
-      expect(part.getAttribute("stroke")).toBeNull();
-      expect(part.getAttribute("style")).toBeNull();
-      // A utility that draws round it, not a token whose name says "stroke" (fill-warning-stroke).
       for (const utility of (part.getAttribute("class") ?? "").split(/\s+/u)) {
-        expect(utility).not.toMatch(/^(stroke|border|outline|ring|shadow)/u);
+        expect(utility).not.toMatch(/^(border|outline|ring|shadow)/u);
       }
-    }
-    for (const empty of container.querySelectorAll("[data-part=empty]")) {
-      expect(empty.getAttribute("class")).toBe("fill-usage-empty");
     }
   });
 
@@ -147,7 +158,7 @@ describe("SegmentBar", () => {
     expect(widths).toEqual(["198px", "198px", "198px"]);
   });
 
-  it("draws the narrow size 59px wide, the figures beside it, the rule without its value", () => {
+  it("draws the narrow size 60px wide, the figures beside it, the tick without its value", () => {
     const { container } = render(
       <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.media, "narrow")} />,
     );
@@ -157,7 +168,7 @@ describe("SegmentBar", () => {
     expect(
       container.querySelector<HTMLElement>("[data-slot=segment-bar-segments]")
         ?.style.width,
-    ).toBe("59px");
+    ).toBe("60px");
     expect(container.querySelector("[data-part=mark]")).not.toBeNull();
     expect(container.querySelector("[data-slot=segment-bar-mark]")).toBeNull();
     // No room for the status word: the row beside it says it.

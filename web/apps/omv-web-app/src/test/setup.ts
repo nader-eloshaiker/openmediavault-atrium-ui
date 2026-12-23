@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Runs before every test file: Testing Library's matchers and clean-up, the MSW server on the
-// contract's examples, and the network guard that fails any test whose request nothing answered.
+// contract's examples, the network guard that fails any test whose request nothing answered, and the
+// row guard that fails any test that rendered a row with a second destination (rowLinkGuard.ts).
 import { forgetPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { failOnLeakedRequests, installNetworkGuard } from "./networkGuard.ts";
+import { rowLinkOffences } from "./rowLinkGuard.ts";
 import { pluginLayer, seenCalls, server } from "./server.ts";
 
 configure({ asyncUtilTimeout: 3000 });
@@ -41,6 +43,8 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+  // Read before the clean-up empties the document; reported after it, so the next test starts clean.
+  const offences = rowLinkOffences();
   cleanup();
   server.resetHandlers();
   seenCalls.length = 0;
@@ -50,6 +54,11 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   failOnLeakedRequests();
+  if (offences.length > 0) {
+    throw new Error(
+      `A row that opens a page holds another link (style guide 5.2):\n  ${offences.join("\n  ")}`,
+    );
+  }
 });
 
 afterAll(() => {

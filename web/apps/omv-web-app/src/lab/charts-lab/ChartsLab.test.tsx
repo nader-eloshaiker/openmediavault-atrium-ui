@@ -100,18 +100,18 @@ describe("the chart lab", () => {
     expect(screen.getByText("Warning at 85 %")).toBeInTheDocument();
   });
 
-  it("gives the used segments past the mark the warning fill only where the drive is almost full", () => {
+  it("gives the used part past the mark the warning stroke only where the drive is almost full", () => {
     const { container } = open("still=1");
-    const overSegments = container.querySelectorAll(
-      "[data-slot=segment-bar] [data-over] [data-part=used]",
+    const over = container.querySelectorAll(
+      "[data-slot=segment-bar] [data-part=over]",
     );
-    // Media is at 91 % past its mark of 85 % in the map row and in the table: in each, the 18th
-    // segment and a fifth of the 19th.
-    expect(overSegments).toHaveLength(4);
+    // Media is at 91 % past its mark of 85 %, in the map row and in the table: the part from the
+    // tick to its value.
+    expect(over).toHaveLength(2);
     const data = screen.getAllByRole("meter", {
       name: "Data drive: space used",
     })[0];
-    expect(data?.querySelector("[data-over]")).toBeNull();
+    expect(data?.querySelector("[data-part=over]")).toBeNull();
   });
 
   it("gives each live chart its value now and the range seen, and each network half its own scale", () => {
@@ -363,18 +363,20 @@ describe("the chart lab", () => {
     // The empty part is the system's slate token, in both themes.
     expect(chartsCss).toMatch(/--ch-empty: var\(--theme-usage-empty\);/u);
     expect(chartsCss).not.toMatch(/dashed var\(--theme-usage-track-edge\)/u);
-    // The markup: no stroke on a segment, no element drawn round a bar.
-    const segments = container.querySelectorAll(
-      "[data-slot=segment-bar] [data-part=empty], [data-slot=segment-bar] [data-part=used]",
+    // The markup: one track and its fill per usage bar, neither with an edge.
+    const parts = container.querySelectorAll(
+      "[data-slot=segment-bar-track], [data-slot=segment-bar] [data-part=used]",
     );
-    expect(segments.length).toBeGreaterThan(100);
-    for (const segment of segments) {
-      expect(segment.getAttribute("stroke")).toBeNull();
+    expect(parts.length).toBeGreaterThan(4);
+    for (const part of parts) {
+      expect(part.getAttribute("class") ?? "").not.toMatch(
+        /(^|\s)(border|outline|ring|shadow)/u,
+      );
     }
-    for (const empty of container.querySelectorAll(
-      "[data-slot=segment-bar] [data-part=empty]",
+    for (const track of container.querySelectorAll(
+      "[data-slot=segment-bar-track]",
     )) {
-      expect(empty.getAttribute("class")).toBe("fill-usage-empty");
+      expect(track.getAttribute("class")).toContain("bg-usage-empty");
     }
     for (const bar of container.querySelectorAll(".ch-kt-bar")) {
       expect(

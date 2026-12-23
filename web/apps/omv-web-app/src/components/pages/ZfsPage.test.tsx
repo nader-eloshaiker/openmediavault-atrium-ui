@@ -67,10 +67,13 @@ describe("the pools list (1)", () => {
     expect(
       await within(row).findAllByText("Mirror, 2 disks", {}, LONG),
     ).not.toHaveLength(0);
-    // What it holds, by name and linked (redesign-zfs 2).
+    // What it holds, by name; the row opens the pool, whose page links each (style guide 5.2).
+    expect(row).toHaveTextContent("media");
     expect(
-      within(row).getByRole("link", { name: "Open file system tank/media" }),
-    ).toHaveAttribute("href", "/ui/storage/zfs/fs/tank/media");
+      within(row)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/ui/storage/zfs/pools/tank"]);
     expect(screen.queryByText(/Updated every 30 seconds/)).toBeNull();
     // The summary answers first: one pool, and it is fine.
     const summary = await screen.findByText("1 pool.", {}, LONG);

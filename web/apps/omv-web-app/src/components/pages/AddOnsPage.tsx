@@ -10,6 +10,7 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
+  Button,
   EmptyState,
   List,
   ListRow,
@@ -185,18 +186,23 @@ function AddOnRowView({ row }: { row: AddOnRow }) {
   const summary = row.summary.trim();
   // A plugin in the index has a Page setup, for administrators as this page is: how its pages open
   // and how they ask before a change. The plugins whose pages the interface draws itself have none.
+  // A row that opens the plugin's page holds no other link (style guide 5.2, owner 2026-12-23): its
+  // home page leads to Page setup. A row that opens the classic interface keeps it, as a button.
   const setup =
-    plugin === undefined ? null : (
-      <RowControl
-        render={
-          <Link
-            to="/add-ons/$plugin/page-setup"
-            params={{ plugin: plugin.id }}
-          />
-        }
-        className="text-sm text-action-label underline underline-offset-2"
-      >
-        {t("addOns.pageSetup")}
+    plugin === undefined || top?.page != null ? null : (
+      <RowControl render={<span />} className="inline-flex">
+        <Button
+          variant="neutral"
+          size="sm"
+          render={
+            <Link
+              to="/add-ons/$plugin/page-setup"
+              params={{ plugin: plugin.id }}
+            />
+          }
+        >
+          {t("addOns.pageSetup")}
+        </Button>
       </RowControl>
     );
   let link: ReactNode;

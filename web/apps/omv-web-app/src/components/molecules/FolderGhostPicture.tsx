@@ -11,7 +11,7 @@ export function FolderGhostPicture({ muted = false }: { muted?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`max-w-full flex-none rounded-lg bg-muted px-8 pt-6 pb-5 ${muted ? "opacity-60" : ""}`}
+      className={`max-w-full flex-none rounded-card bg-muted px-8 pt-6 pb-5 ${muted ? "opacity-60" : ""}`}
     >
       <svg
         width="168"

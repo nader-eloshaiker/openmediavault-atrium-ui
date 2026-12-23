@@ -5,13 +5,13 @@ import { BothDensities, Phone } from "../../fixtures/story-frames";
 import { CapacityMeter } from "./capacity-meter";
 
 /**
- * The capacity meter stays beside the `SegmentBar` (journal 2026-11-26 and 2026-11-27) and should not
- * become a segment bar variant. The segment bar is one reading only, the share of a whole in percent
- * against the admin's warning mark, which it draws as a rule in a wider gap. This meter takes any
- * amount out of any `max`, and it has the "no reading" and loading forms, which the segment bar
- * lacks. Space used on a file system is the segment bar's job. When the file system pages move to
- * it, this meter's compact cells (the `cells` prop in compact density) do the same work as
- * `SegmentBar size="cell"`, and are the part to retire.
+ * The capacity meter stays beside the `SegmentBar` (journal 2026-11-26, 2026-11-27 and 2026-12-23).
+ * Since 2026-12-23 both draw the same thing, one rounded track and one fill in the usage blue, and
+ * keep different jobs. The segment bar is one reading only, the share of a whole in percent against
+ * the admin's warning level, drawn as a tick, at one fixed width per size so a list's rows line up.
+ * This meter takes any amount out of any `max`, and it has the "no reading" and loading forms, which
+ * the segment bar lacks. Its compact cells (the `cells` prop in compact density) are the part to
+ * retire.
  */
 const meta = {
   title: "Components/Capacity meter",

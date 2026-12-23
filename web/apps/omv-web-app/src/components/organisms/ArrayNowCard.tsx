@@ -39,7 +39,7 @@ function NamedDisk({
 }) {
   return (
     <div className="flow-root max-w-prose">
-      <span className="float-start me-4 mb-1 flex rounded-md bg-surface p-1.5">
+      <span className="float-start me-4 mb-1 flex rounded-control bg-surface p-1.5">
         <MemberDrive member={member} />
       </span>
       <p className="[&_strong]:font-bold [&_strong]:whitespace-nowrap [&_strong]:text-foreground">
