@@ -4,14 +4,28 @@ import { cva } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../../utils";
 import type { CapacityThreshold } from "../capacity-meter/capacity-meter";
-import { useGlide } from "../motion/motion";
 import { StatusLabel } from "../status/status";
-import {
-  SEGMENT_BAR_SIZES,
-  segmentBarDrawing,
-  segmentBarOf,
-  type SegmentBarSizeName,
-} from "./segment-bar-model";
+
+/**
+ * The four sizes a bar is drawn at: a row of a map or list, a table cell, a narrow table column, a
+ * page of its own.
+ */
+type SegmentBarSizeName = "row" | "cell" | "narrow" | "page";
+
+/**
+ * Each size is one fixed width, so the same value and the same mark sit at the same place on every
+ * row of a list or table: `row` 198px, `cell` 148px, `narrow` 60px, `page` 636px. Narrower columns
+ * scale the bar down.
+ */
+const SEGMENT_BAR_WIDTHS: Readonly<Record<SegmentBarSizeName, number>> = {
+  row: 198,
+  cell: 148,
+  narrow: 60,
+  page: 636,
+};
+
+/** The smallest fill drawn for a value above 0, so 1 % still shows. */
+const MIN_FILL_PX = 4;
 
 interface SegmentBarProps extends Omit<
   React.ComponentProps<"div">,
@@ -22,15 +36,15 @@ interface SegmentBarProps extends Omit<
   /** How much of the whole is used, in percent (FileSystemMgmt.getList `percentage`). Clamped to 0 to 100. */
   value: number;
   /**
-   * The warning mark, in percent (FileSystemMgmt.getList `usagewarnthreshold`), drawn as a straight
-   * rule at its exact value in a wider gap. Leave it out (or pass null) when none is set; OMV's 0
+   * The warning level, in percent (FileSystemMgmt.getList `usagewarnthreshold`), drawn as a thin
+   * tick across the track at its exact value. Leave it out (or pass null) when none is set; OMV's 0
    * means "never warn".
    */
   mark?: number | null;
   /**
-   * The mark's value written above its rule, formatted by the caller: "85 %" in a row, "Warning at
-   * 85 %" on a page. Not drawn in a cell or a narrow column, which have no room. Leave it out to
-   * draw the rule alone.
+   * The mark's value, formatted by the caller: "85 %" in a row, "Warning at 85 %" on a page. Written
+   * above the tick in a row and on a page; a cell or a narrow column has no room, so there it is the
+   * tick's tooltip, and the meter's words (`valueText`) carry it for everyone.
    */
   markLabel?: React.ReactNode;
   /**
@@ -50,13 +64,13 @@ interface SegmentBarProps extends Omit<
   figures: React.ReactNode;
   /** The page size's headline above the bar: "62 % used". Ignored at the other sizes. */
   headline?: React.ReactNode;
-  /** The page size's line under the bar: what a segment stands for and where the mark is. */
+  /** The page size's line under the bar: where the warning level is, for one. */
   note?: React.ReactNode;
   /**
-   * Twenty segments of 5 % at every size, each size one fixed width.
+   * One continuous bar at every size, each size one fixed width.
    * `row`: a row of a map or a list, 198px wide, the figures under it.
-   * `cell`: a table cell in a 36 to 44px row, 148.5px wide, the figures beside it.
-   * `narrow`: under a name in a narrow table column, 59px wide, the figures beside it.
+   * `cell`: a table cell, 148px wide, the figures beside it, under it when the column is narrow.
+   * `narrow`: under a name in a narrow table column, 60px wide, the figures beside it.
    * `page`: the file system's own page, 636px wide under a headline.
    */
   size?: SegmentBarSizeName;
@@ -66,28 +80,80 @@ const rootClass = cva("flex min-w-0", {
   variants: {
     size: {
       row: "flex-col items-start gap-1.5",
-      cell: "flex-row items-center gap-2.5",
-      narrow: "flex-row items-center gap-2",
+      cell: "flex-row flex-wrap items-center gap-x-2.5 gap-y-1",
+      narrow: "flex-row flex-wrap items-center gap-x-2 gap-y-1",
       page: "flex-col items-start gap-2",
     },
   },
   defaultVariants: { size: "row" },
 });
 
-// Room above the bar for the mark's value, when it is written.
+// Room above the bar for the mark's value, when it is written; room for the tick's reach always.
 const barClass = cva("relative block max-w-full flex-none", {
   variants: {
-    size: { row: "", cell: "", narrow: "", page: "" },
+    size: { row: "py-1", cell: "py-1", narrow: "py-1", page: "py-1.5" },
     marked: { true: "", false: "" },
   },
   compoundVariants: [
-    { size: "row", marked: true, className: "pt-4" },
-    { size: "page", marked: true, className: "pt-6" },
+    { size: "row", marked: true, className: "pt-5" },
+    { size: "page", marked: true, className: "pt-7" },
   ],
 });
 
+// Filled, never outlined (style guide 5.6), as the capacity meter: one rounded track in the
+// `usage-empty` slate and one fill in the usage blue.
+const trackClass = cva("relative block w-full rounded-full bg-usage-empty", {
+  variants: {
+    size: { row: "h-2", cell: "h-2", narrow: "h-1.5", page: "h-3" },
+  },
+});
+
+// The fill glides to a new reading; nothing moves on load, and reduced motion lands it at once (the
+// glide duration is 0 there).
+const fillClass = cva(
+  "absolute inset-y-0 start-0 block rounded-full transition-[width] duration-glide ease-standard",
+  {
+    variants: {
+      tone: {
+        usage: "bg-usage",
+        warning: "bg-warning-stroke",
+        critical: "bg-critical-stroke",
+      },
+    },
+    defaultVariants: { tone: "usage" },
+  },
+);
+
+// The used part past a crossed mark: the status stroke, square where it meets the blue.
+const overClass = cva(
+  "absolute inset-y-0 block rounded-e-full transition-[width] duration-glide ease-standard",
+  {
+    variants: {
+      tone: {
+        warning: "bg-warning-stroke",
+        critical: "bg-critical-stroke",
+      },
+    },
+  },
+);
+
+// The warning level: a thin tick in the body ink across the track, reaching past it a little.
+const tickClass = cva(
+  "absolute block w-0.5 -translate-x-1/2 rounded-full bg-foreground rtl:translate-x-1/2",
+  {
+    variants: {
+      size: {
+        row: "-inset-y-1",
+        cell: "-inset-y-1",
+        narrow: "-inset-y-1",
+        page: "-inset-y-1.5",
+      },
+    },
+  },
+);
+
 const markClass = cva(
-  "absolute top-0 -translate-x-1/2 whitespace-nowrap text-muted-foreground tabular-nums",
+  "absolute top-0 -translate-x-1/2 whitespace-nowrap text-muted-foreground tabular-nums rtl:translate-x-1/2",
   {
     variants: {
       size: {
@@ -114,60 +180,7 @@ const figuresClass = cva(
   },
 );
 
-// Filled, never outlined (style guide 5.6): the empty segments in the `usage-empty` slate, the used
-// part in the usage blue, and past the crossed mark in the status stroke. No stroke on any segment.
-const usedClass = cva("", {
-  variants: {
-    tone: {
-      usage: "fill-usage",
-      warning: "fill-warning-stroke",
-      critical: "fill-critical-stroke",
-    },
-  },
-  defaultVariants: { tone: "usage" },
-});
-
-const ruleClass = cva("fill-none stroke-foreground", {
-  variants: {
-    size: {
-      row: "stroke-[1.5]",
-      cell: "stroke-[1.25]",
-      narrow: "stroke-1",
-      page: "stroke-2",
-    },
-  },
-});
-
-const f2 = (n: number) => (Math.round(n * 100) / 100).toString();
-
-/**
- * The used part of a piece: its corners rounded as the piece's at the left, and at the right only
- * when the piece is full, so a piece filled in part ends square inside its slate.
- */
-function usedPath(
-  x: number,
-  y: number,
-  filled: number,
-  w: number,
-  h: number,
-  r: number,
-): string {
-  const left = Math.min(r, w / 2, filled);
-  const right = filled >= w - 0.01 ? left : 0;
-  const end = x + filled;
-  return (
-    `M${f2(x + left)} ${f2(y)}H${f2(end - right)}` +
-    (right > 0
-      ? `A${f2(right)} ${f2(right)} 0 0 1 ${f2(end)} ${f2(y + right)}`
-      : "") +
-    `V${f2(y + h - right)}` +
-    (right > 0
-      ? `A${f2(right)} ${f2(right)} 0 0 1 ${f2(end - right)} ${f2(y + h)}`
-      : "") +
-    `H${f2(x + left)}A${f2(left)} ${f2(left)} 0 0 1 ${f2(x)} ${f2(y + h - left)}` +
-    `V${f2(y + left)}A${f2(left)} ${f2(left)} 0 0 1 ${f2(x + left)} ${f2(y)}Z`
-  );
-}
+const percent = (n: number) => `${String(Math.round(n * 100) / 100)}%`;
 
 /**
  * The status label. It fades in over the base duration only when a new reading brings it; when the
@@ -191,14 +204,13 @@ function ThresholdWord({
 }
 
 /**
- * Space used as one row of segments (owner, 2026-11-27): twenty segments of 5 % each, filled from
- * the left, the last used one in part, with the warning mark as a straight rule at its exact value in
- * a wider gap, so the room left before the warning can be counted. Each size has one fixed width, so
- * the same value and the same mark sit at the same place on every row of a list or table. A `meter`
- * with its value, range, name and text alternative, on Base UI's Meter; the figures are always
- * written beside it. Only with a status word does the used part past the mark take the status
- * colour. A new reading glides the fill over the glide duration; under reduced motion it is drawn at
- * its value at once. Nothing moves on load.
+ * Space used, read at a glance (owner, 2026-12-23: the twenty segments of 2026-11-27 had no meaning
+ * to the reader): one rounded track and one fill in the usage blue, as the capacity meter draws it,
+ * with the warning level as a thin tick across the track. Each size has one fixed width, so the same
+ * value and the same mark sit at the same place on every row of a list or table. A value above 0
+ * always shows a few pixels of fill. A `meter` with its value, range, name and text alternative, on
+ * Base UI's Meter; the figures are always written beside it. Only with a status word does the used
+ * part past the mark take the status colour. A new reading glides the fill; nothing moves on load.
  */
 function SegmentBar({
   value,
@@ -215,16 +227,20 @@ function SegmentBar({
   ...props
 }: SegmentBarProps) {
   const used = Math.min(100, Math.max(0, value));
-  const shown = useGlide(used) ?? used;
-  const box = SEGMENT_BAR_SIZES[size];
-  const model = segmentBarOf(shown, mark);
-  const drawing = segmentBarDrawing(model, box);
-  // A cell and a narrow column have no room for the mark's value: the rule alone.
+  const level = mark === null ? null : Math.min(100, Math.max(0, mark));
+  const width = SEGMENT_BAR_WIDTHS[size];
+  // A cell and a narrow column have no room for the mark's value: the tick alone, with its tooltip.
   const showMark =
     markLabel !== undefined &&
-    (size === "row" || size === "page") &&
-    drawing.ruleX !== null;
+    level !== null &&
+    (size === "row" || size === "page");
   const tone = threshold?.status ?? "usage";
+  const crossed = threshold !== undefined;
+  // Past a crossed mark, the part beyond it in the status stroke; with no mark, the whole fill.
+  const over =
+    crossed && level !== null && used > level
+      ? { from: level, to: used, tone: threshold.status }
+      : null;
   const [initialStatus] = React.useState(threshold?.status);
   const statusWord = threshold ? (
     <ThresholdWord
@@ -232,8 +248,10 @@ function SegmentBar({
       arrived={threshold.status !== initialStatus}
     />
   ) : null;
-  const r = box.radius;
-  const y = box.ext;
+  const tickTitle =
+    typeof markLabel === "string" || typeof markLabel === "number"
+      ? String(markLabel)
+      : undefined;
 
   const bar = (
     <Meter.Root
@@ -249,70 +267,54 @@ function SegmentBar({
           {...meterProps}
           data-slot="segment-bar-segments"
           className={barClass({ size, marked: showMark })}
-          // The drawing at its own pixel size, scaled down only where the column is narrower.
-          style={{ width: `${String(drawing.width)}px` }}
+          // One fixed width per size, scaled down only where the column is narrower.
+          style={{ width: `${String(width)}px` }}
         >
-          {showMark && drawing.ruleX !== null ? (
+          {showMark && level !== null ? (
             <span
               aria-hidden="true"
               data-slot="segment-bar-mark"
               className={markClass({ size })}
-              style={{
-                left: `${String((drawing.ruleX / drawing.width) * 100)}%`,
-              }}
+              style={{ insetInlineStart: percent(level) }}
             >
               {markLabel}
             </span>
           ) : null}
-          <svg
+          <span
             aria-hidden="true"
-            focusable="false"
-            className="block h-auto w-full"
-            viewBox={`0 0 ${String(drawing.width)} ${String(drawing.height)}`}
+            data-slot="segment-bar-track"
+            className={trackClass({ size })}
           >
-            {model.pieces.map((p, i) => {
-              const at = drawing.at[i] ?? { x: 0, w: 0, filled: 0 };
-              if (at.w <= 0) {
-                return null;
-              }
-              const crossed =
-                threshold !== undefined && (mark === null || p.past);
-              return (
-                <g
-                  key={`${String(p.segment)}:${String(p.from)}`}
-                  data-segment={p.segment}
-                  data-past={p.past || undefined}
-                  data-over={(crossed && at.filled > 0) || undefined}
-                >
-                  <rect
-                    data-part="empty"
-                    className="fill-usage-empty"
-                    x={at.x}
-                    y={y}
-                    width={at.w}
-                    height={box.height}
-                    rx={Math.min(r, at.w / 2)}
-                  />
-                  {at.filled > 0 ? (
-                    <path
-                      data-part="used"
-                      className={usedClass({ tone: crossed ? tone : "usage" })}
-                      d={usedPath(at.x, y, at.filled, at.w, box.height, r)}
-                    />
-                  ) : null}
-                </g>
-              );
-            })}
-            {drawing.rule === null ? null : (
-              // The mark: a straight rule in the body ink down the wider gap. A mark on the scale,
-              // not an outline.
-              <path
-                data-part="mark"
-                d={drawing.rule}
-                className={ruleClass({ size })}
+            {used > 0 ? (
+              <span
+                data-part="used"
+                className={fillClass({
+                  tone: crossed && level === null ? tone : "usage",
+                })}
+                style={{
+                  width: `max(${percent(used)}, ${String(MIN_FILL_PX)}px)`,
+                }}
+              />
+            ) : null}
+            {over === null ? null : (
+              <span
+                data-part="over"
+                className={overClass({ tone: over.tone })}
+                style={{
+                  insetInlineStart: percent(over.from),
+                  width: percent(over.to - over.from),
+                }}
               />
             )}
-          </svg>
+            {level === null ? null : (
+              <span
+                data-part="mark"
+                title={tickTitle}
+                className={tickClass({ size })}
+                style={{ insetInlineStart: percent(level) }}
+              />
+            )}
+          </span>
         </span>
       )}
     />
@@ -357,4 +359,4 @@ function SegmentBar({
 }
 
 export { SegmentBar };
-export type { SegmentBarProps };
+export type { SegmentBarProps, SegmentBarSizeName };

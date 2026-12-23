@@ -2395,3 +2395,23 @@ quick, with subtle movement and scaling.
   own neutral fill and now take the area's wash too. Rows that open nothing (QNAP's bays, the
   plugins list, the updates list, the dashboard's plugin tables) keep no hover, even with buttons in
   them, so a hover never promises a click.
+
+## 2026-12-23 — One plain usage meter (owner)
+
+The owner, on a real file system row at 8% full (two thin slivers and then grey blocks): "I'm sure
+these segments are supposed to mean something, but I have no context."
+
+- **Decision.** The twenty segments of 5% (2026-11-27) go. `SegmentBar` keeps its name, its props
+  and its words, so no caller changes, and draws what the capacity meter draws: one rounded track,
+  one fill in the usage blue, the status stroke only on the part past a crossed warning level, with
+  its word. The warning level is a thin tick in the body ink across the track that reaches past it
+  above and below; in a row and on a page its value is written above it, in a cell it is the tick's
+  tooltip, and the meter's words carry it everywhere. A value above 0 shows at least 4px.
+- **The two meters stay two components.** They now draw the same thing, but `SegmentBar` is one
+  percentage against a warning level at one fixed width per size, so the rows of a table line up,
+  while `CapacityMeter` takes any amount of any maximum and has the "no reading" and loading forms.
+  Merging them would change every caller of both.
+- **The tables' overrides went.** The File systems, RAID and Shared folders tables made the bar's
+  figures wrap under it in a narrow cell; the cell size now wraps by itself.
+- **The plugin folder field is not a meter.** Its `segments` are the parts of a folder path in the
+  folder browser; nothing there changed.

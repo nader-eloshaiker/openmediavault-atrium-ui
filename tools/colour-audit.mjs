@@ -409,6 +409,12 @@ const PAIRS = [
   ["theme-usage", "theme-usage-empty", "ui", "the amount against the rest: meter, waffle, progress, ring"],
   ["theme-warning-stroke", "theme-usage-empty", "ui", "the amount past a warning threshold, against the rest"],
   ["theme-critical-stroke", "theme-usage-empty", "ui", "the amount past a critical threshold, against the rest"],
+  // The usage bar's warning level (owner, 2026-12-23): a thin tick in the body ink across the track
+  // that reaches past it above and below, so it is read on its ground whatever it crosses.
+  ...onGrounds("theme-foreground", "ui", "the usage bar's warning tick, where it reaches past the track", GROUNDS.slice(0, 2)),
+  ["theme-foreground", "theme-usage-empty", "ui", "the usage bar's warning tick on the rest"],
+  ["theme-foreground", "theme-usage", "deco", "the warning tick where it crosses the amount (read by its reach past the track; under 3:1 in dark)"],
+  ["theme-foreground", "theme-warning-stroke", "deco", "the warning tick on the amount past it (it stands at the amount's start)"],
   ["theme-warning", "theme-usage-empty", "deco", "the warning fill on the rest (not used: under 3:1 in light)"],
   ["theme-critical", "theme-usage-empty", "deco", "the critical fill on the rest (not used: under 3:1 in dark)"],
   ...onGrounds("theme-usage-empty", "deco", "the rest of a meter or waffle on its ground (the amount is read against the rest)"),

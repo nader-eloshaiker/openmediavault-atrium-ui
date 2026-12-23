@@ -73,13 +73,6 @@ import { FsUsageView } from "../molecules/FsStatus.tsx";
 const COLUMNS = 7;
 
 /**
- * The space cell. Stacked, the meter's figures go under its bar: beside it they need more than a
- * phone's value column has.
- */
-const SPACE_CELL =
-  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
-
-/**
  * A name is one line, wide: past 12rem it is cut with an ellipsis and its whole text is the tooltip
  * (rethink 4.8), so one long label cannot squeeze every other row. Stacked, it is the item's title
  * and wraps.
@@ -452,7 +445,7 @@ function FsRow({
         {item.state.reason === null ? null : <span>{reason}</span>}
         {progressLink}
       </TableCell>
-      <TableCell label={t("filesystems.col.space")} className={SPACE_CELL}>
+      <TableCell label={t("filesystems.col.space")}>
         <SpaceCell item={item} name={nameText} />
       </TableCell>
       <TableCell label={t("filesystems.col.folders")}>

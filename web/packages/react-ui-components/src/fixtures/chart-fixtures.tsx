@@ -33,7 +33,6 @@ import {
   type LiveSummary,
 } from "../components/live-pair/live-pair-model";
 import type { SegmentBarProps } from "../components/segment-bar/segment-bar";
-import { SEGMENT_SHARE } from "../components/segment-bar/segment-bar-model";
 
 export const NBSP = " ";
 
@@ -72,7 +71,7 @@ export function clock(t: number): string {
 
 // ─── Space: FileSystemMgmt.getList ───────────────────────────────────────────────────────────────
 
-/** The fields of a FileSystemMgmt.getList row a segment bar reads. */
+/** The fields of a FileSystemMgmt.getList row a usage bar reads. */
 export interface FileSystemRow {
   devicename: string;
   label: string | null;
@@ -83,8 +82,8 @@ export interface FileSystemRow {
 }
 
 /**
- * The stories' file systems: the dashboard's drives, one past its mark, one with the mark moved
- * inside a segment, and one whose admin turned the mark off (0, never warn), as OMV allows.
+ * The stories' file systems: the dashboard's drives, one past its mark, one with the mark moved to
+ * 88 %, and one whose admin turned the mark off (0, never warn), as OMV allows.
  */
 export const FILE_SYSTEMS = {
   data: {
@@ -121,7 +120,7 @@ export const FILE_SYSTEMS = {
   },
 } as const satisfies Record<string, FileSystemRow>;
 
-/** The segment bar's props for one row at one size, with the words a page would pass in. */
+/** The usage bar's props for one row at one size, with the words a page would pass in. */
 export function segmentBarArgs(
   row: FileSystemRow,
   size: NonNullable<SegmentBarProps["size"]>,
@@ -141,7 +140,6 @@ export function segmentBarArgs(
   if (over) {
     words.push("almost full");
   }
-  const share = String(SEGMENT_SHARE);
   return {
     "aria-label": `${name}: space used`,
     value: used,
@@ -161,8 +159,8 @@ export function segmentBarArgs(
           figures: `${free} free of ${total}`,
           note:
             mark === null
-              ? `Each segment is ${share}${NBSP}% of the drive, and no warning mark is set.`
-              : `Each segment is ${share}${NBSP}% of the drive, and the rule is the warning mark at ${pct(mark)}.`,
+              ? "No warning level is set."
+              : `The tick across the bar is the warning level, ${pct(mark)}.`,
         }
       : size === "narrow"
         ? // A narrow column says only what is left, as the shared folders list does.

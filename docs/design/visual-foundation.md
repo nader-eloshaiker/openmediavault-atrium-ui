@@ -650,6 +650,8 @@ words.
   (style guide 5.6). Racing blue until an administrator's threshold; then the warning stroke _with_ a status
   label ("Almost full"). Instrument segments it (24 or 40 cells) so the amount can be counted; numbers
   always beside it. Every other picture of progress or of an amount of a whole is drawn the same way.
+  Space used on a file system (`SegmentBar`) is the same plain bar with the warning level as a thin
+  tick across it (owner, 2026-12-23): the twenty segments it had told the reader nothing.
 - **Ring**: for a few capacities side by side (Sky) and for roll-ups (the health ring: one segment
   per area in its status fill, Unknown dashed). Always with the figure inside and the words beside.
 - **Disk**: drawn as a slot in a NAS front panel (section 9). Temperature as a number; no light of

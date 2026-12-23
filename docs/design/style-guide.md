@@ -807,8 +807,16 @@ gauge. A level with no whole (a temperature column on a chart) is a filled bar w
 - **No reading** is not empty: a dashed outline in `unknown-stroke` with the Unknown icon, never an
   empty track. **Loading** is the still `muted-strong` skeleton step. The Unknown grey fill is close
   to the rest (5.0 apart), so it never stands for one.
-- In compact density the bar is counted out in cells: used cells in the amount's colour, empty
-  cells in `usage-empty`, with gaps between them and no edge.
+- In compact density the capacity meter is counted out in cells: used cells in the amount's colour,
+  empty cells in `usage-empty`, with gaps between them and no edge.
+- **Space used is one plain meter** (owner, 2026-12-23: "I'm sure these segments are supposed to
+  mean something, but I have no context"). `SegmentBar` draws what the capacity meter draws: one
+  rounded track, one fill in the usage blue, and the administrator's warning level as a thin tick
+  in the body ink across the track, reaching past it so it reads on its ground (in dark the body ink
+  is 2.11:1 on the fill, so the reach carries it). Each size keeps one fixed width, so a list's
+  values and ticks line up. A value above 0 always shows at least 4px of fill. The warning level is
+  written above the tick in a row and on a page, is the tick's tooltip in a cell, and is in the
+  meter's words everywhere. The twenty segments of 5% (journal 2026-11-27) are gone.
 - It is exposed as a `meter` (or `progressbar`) with `aria-valuenow`, `aria-valuemin`,
   `aria-valuemax` and a text alternative.
 

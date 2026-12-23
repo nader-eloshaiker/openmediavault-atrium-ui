@@ -21,22 +21,51 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Data drive in a row of the NAS map: 62 % used, OMV's default mark of 85 % between two segments. */
+/** The Data drive in a row of the NAS map: 62 % used, OMV's default warning level of 85 % as a tick. */
 export const Normal: Story = {};
 
-/** Media, past its mark: only the used part past the rule takes the warning stroke, with the word. */
+/** Media, past its mark: only the used part past the tick takes the warning stroke, with the word. */
 export const PastTheMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.media, "row"),
 };
 
-/** tank, whose admin set the mark to 0 (never warn): no wide gap and no rule. */
+/** tank, whose admin set the mark to 0 (never warn): no tick. */
 export const NoMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.tank, "row"),
 };
 
-/** Backup, whose admin moved the mark to 88 %: it falls inside the 18th segment, which it splits. */
-export const MarkInsideASegment: Story = {
+/** Backup, whose admin moved the mark to 88 %: the tick stands at its exact value. */
+export const MovedMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.backup, "row"),
+};
+
+/**
+ * A large, nearly empty file system (the owner's 8 %, and 1 %): a value above 0 always shows a few
+ * pixels of fill, so a small amount never reads as nothing.
+ */
+export const SmallValues: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {[8, 1].map((percentage) => (
+        <SegmentBar
+          key={percentage}
+          {...segmentBarArgs(
+            {
+              ...FILE_SYSTEMS.data,
+              label: `Archive at ${String(percentage)} %`,
+              available: String(
+                Math.round(
+                  (Number(FILE_SYSTEMS.data.size) * (100 - percentage)) / 100,
+                ),
+              ),
+              percentage,
+            },
+            "cell",
+          )}
+        />
+      ))}
+    </div>
+  ),
 };
 
 /** The ends: a drive just made (0 %), and a full one past its mark. */
@@ -78,7 +107,7 @@ const ROWS: readonly FileSystemRow[] = [
 
 /**
  * Rows of a list, one bar under another: each size has one fixed width, so the same value and the
- * same mark sit at the same place on every row, and the 85 % rules of Data and Media line up.
+ * same mark sit at the same place on every row, and the 85 % ticks of Data and Media line up.
  */
 export const RowsLineUp: Story = {
   render: () => (
@@ -229,7 +258,7 @@ export const NarrowColumn: Story = {
   render: () => <StorageColumn />,
 };
 
-/** The narrow size past its mark: the used part past the rule in the warning stroke. */
+/** The narrow size past its mark: the used part past the tick in the warning stroke. */
 export const NarrowPastTheMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.media, "narrow"),
 };
@@ -239,8 +268,8 @@ export const PagePastTheMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.media, "page"),
 };
 
-/** The page size with the mark inside a segment. */
-export const PageMarkInsideASegment: Story = {
+/** The page size with the mark moved to 88 %. */
+export const PageMovedMark: Story = {
   args: segmentBarArgs(FILE_SYSTEMS.backup, "page"),
 };
 

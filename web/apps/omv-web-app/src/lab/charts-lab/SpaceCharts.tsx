@@ -10,12 +10,11 @@
 // it, do the used segments past the mark take the warning colour.
 import {
   SegmentBar as LibrarySegmentBar,
-  SEGMENT_SHARE,
   StatusLabel,
 } from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import type { Space } from "./model.ts";
-import { NBSP, OVER_WORD, pct } from "./model.ts";
+import { OVER_WORD, pct } from "./model.ts";
 
 export type SpaceSize = "map" | "cell" | "page";
 
@@ -46,7 +45,6 @@ const SIZE = { map: "row", cell: "cell", page: "page" } as const;
 
 /** The segment bar at one of the lab's sizes, with the lab's words. */
 export function SegmentBar({ space, size }: { space: Space; size: SpaceSize }) {
-  const share = String(SEGMENT_SHARE);
   return (
     <LibrarySegmentBar
       aria-label={space.label}
@@ -80,8 +78,8 @@ export function SegmentBar({ space, size }: { space: Space; size: SpaceSize }) {
       }
       note={
         space.mark === null
-          ? `Each segment is ${share}${NBSP}% of the drive, and no warning mark is set.`
-          : `Each segment is ${share}${NBSP}% of the drive, and the rule is the warning mark at ${pct(space.mark)}.`
+          ? "No warning level is set."
+          : `The tick across the bar is the warning level, ${pct(space.mark)}.`
       }
     />
   );

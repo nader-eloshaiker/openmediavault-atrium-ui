@@ -62,10 +62,6 @@ const COLUMNS = 6;
 /** Shown only when the table stacks: wide, the reason sits under the status word. */
 const STACKED_ONLY = "unstacked:hidden";
 
-/** Stacked, the meter's figures go under its bar: beside it they need more than a phone has. */
-const SPACE_CELL =
-  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
-
 export interface RaidRowView {
   row: MdArray;
   state: ArrayState;
@@ -222,10 +218,7 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
           </ArrayDisksLine>
         )}
       </TableCell>
-      <TableCell
-        label={t("raid.col.space")}
-        className={`${SPACE_CELL} unstacked:align-top`}
-      >
+      <TableCell label={t("raid.col.space")} className="unstacked:align-top">
         <span className="block tabular-nums">{words.sizeText(row.size)}</span>
         <SpaceOnIt used={used} />
       </TableCell>
