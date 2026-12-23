@@ -316,6 +316,12 @@ export type PluginIndexRequest = {
   readonly reload?: boolean;
   /** In a dialog: send only the parameters the request names that are also the dialog's fields, filled in from them (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters. */
   readonly intersect?: boolean;
+  /** What this one request does, when it passes a literal command to a general call (compose's doCommand with command "logs"): read or run asks nothing beyond a question the plugin declares; service asks a plain question with `lost`; data asks for the typed name. The call's own destructive reading stays the worst case. */
+  readonly effect?: {
+    readonly kind: "read" | "run" | "service" | "data";
+    readonly command: string;
+    readonly lost: null | PluginIndexText;
+  };
   /** The text of the answer that the plugin copies (successCopyToClipboard). The renderer shows it as text in a dialog, with a button that copies it; the template may read _response, the call's answer. */
   readonly copy?: PluginIndexTemplated;
 };

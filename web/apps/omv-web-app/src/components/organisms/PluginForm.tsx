@@ -283,6 +283,7 @@ function FormBody({
       null,
       "",
       place.pluginName,
+      execute.request,
     );
     const label = textOf(button.label, scope);
     if (confirmation.kind === "none") {

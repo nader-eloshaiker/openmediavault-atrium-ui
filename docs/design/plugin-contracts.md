@@ -187,8 +187,8 @@ of three results.
   starts a background process (`execBgProc`) and a page runs it from an action, a button or a
   save. A list that a page only reads in the background (Podman's `imageListBg`) is not
   destructive. Nor is a job whose method name says that it adds or reads: pull, add, create,
-  install, download, build, scan, check, refresh, import or backup, at the start or the end of the
-  name (Podman's `imagePullBg`), or that it reads: find, get, list, enumerate, show, inspect,
+  install, download, build, scan, check, refresh, import, backup, enable, push or tag, at the
+  start or the end of the name (Podman's `imagePullBg`, compose's `doHubPush`), or that it reads: find, get, list, enumerate, show, inspect,
   stats, logs or preview, at the start of the name only (a list at the end is a noun:
   `doCommandList` runs a command on a list of files). A leading `do` is read past
   (`doFindFreePorts` reads as `findFreePorts`, `doImportExistingFolder` as `importExistingFolder`).
@@ -199,6 +199,10 @@ of three results.
   when the same method names the tool (docker, podman, nerdctl, kubectl, crictl, ctr or buildah).
   A job's settings that list `prune` as one of its options (compose's `getJob`, `setJob`) erase
   nothing themselves.
+- A call named `clearCache` or `clearCacheFiles` whose PHP erases nothing itself and calls only
+  code named for that cache is not destructive: it removes the plugin's own copy of its lists,
+  which the next read builds again (compose's `clearCacheFiles`). `clearCacheStatistic` and any
+  other `clear` name stay destructive.
 
 **2. Which kind?**
 
@@ -206,12 +210,37 @@ of three results.
   read and delete configuration objects, and notify. This is the common delete of a plugin's
   settings entry (an FTP share, a ban rule). The confirmation names the row and says: "Only its
   settings are removed."
+- **`service`, stops things and erases nothing:** the call is destructive by another signal (a
+  declared confirmation, a background job), its name starts, after a leading `do`, with stop,
+  down, kill, pause, restart or shutdown, and its PHP erases nothing the tool can see. The
+  confirmation is a plain question that says what stops ("The container engine restarts. Every
+  container stops, and those without a restart policy stay stopped. Nothing is erased."). Compose's
+  `restartDocker` and `doDownAll`.
 - **`data`, in every other case:** the method erases, calls other code that the tool cannot follow,
   or anything else. The confirmation names the row, says "This may erase data that cannot be
   recovered.", and asks the user to type the row's name.
 
 So when the tool is not sure, it takes the strictest kind. A wrong guess costs one typed name, never
 a lost file.
+
+**Per request: a literal command.** Some calls run whatever command a page passes them as a
+literal parameter (compose's `doCommand` with `command: "logs"`; the parameters named `command`,
+`cmd`, `action`, `subcommand` or `args`, with a number or not). For a call that is `service` or
+`data`, each request that passes only literals there gets the reading of its own command in the
+index (`effect`), and the confirmation follows it:
+
+| The command's words                                                                                                          | Reads as  | Confirmation                                             |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------- |
+| Any of rm, rmi, prune, delete, remove, destroy, wipe, purge, erase, `-v`, `--volumes`, `--rmi`                               | `data`    | The typed name                                           |
+| First verb logs, inspect, ps, config, diff..., stats, top, ls, list, images, port, version, show, cat, events, history, info | read      | None, unless the plugin declares one                     |
+| First verb up, start, restart, pull, build, init, create, tag, push, unpause                                                 | run       | None, unless the plugin declares one; never a typed name |
+| First verb stop, down, kill, pause; or a run with `--remove-orphans`                                                         | `service` | A plain question that says what stops                    |
+
+The first verb is the first word that is not a flag and not a noun such as `container`, `image`
+or `compose` (`image prune` reads as prune). A command that is not a literal (a template, a
+field's value), or whose verb is not in the table (`exec`), keeps the call's reading. The call's
+own reading stays the worst case, and Page setup shows it for the call. A question that the
+plugin declares (`confirmationDialogConfig`) always shows, but a typed name only for `data`.
 
 **3. Who may call it?** The PHP method's own role check (`validateMethodContext`) gives the role, and
 the parameter check (`validateMethodParams`) names the datamodel of its request.
@@ -357,9 +386,21 @@ The example page stays classic: `getExampleList` answers `/assets/composeImages/
 picture that the plugin downloads from the network at run time into OMV's web root. It is not a
 fixed packaged file, and an address from a backend answer is never followed (UI-3).
 
-Compose's pages make 27 destructive calls: 1 `access` (`deleteJob`) and 26 `data`, among them
-`doCommand`, `doCommandList` (up, stop, down on a list of files), `doDownAll`, `doPrune`,
-`doDockerVolumeCmd` and the deletes of files, configs, Dockerfiles and backups. With slice 8's
+Compose's pages make 23 destructive calls: 1 `access` (`deleteJob`), 2 `service` (`restartDocker`,
+`doDownAll`) and 20 `data`, among them the general command calls (`doCommand`, `doCommandList`,
+`doContainerCommand`, `doServiceCommand`, `doDockerCmd` and the image, network and volume
+commands), `doGit`, `doJob` (a job can run the plugin's prune script), `doPrune`, `doRestore`,
+`importChanges`, `reinstallDocker` and the deletes of files, configs, Dockerfiles and backups.
+`reinstallDocker` stays `data`: it purges the Docker packages with `apt-get --autoremove`, and
+what a package's purge removes is in its own scripts, which the tool does not read.
+`enableDockerRepo`, `doHubPush`, `doTag` (names that add) and `clearCacheFiles` (its own cache) are
+not destructive.
+
+Their pages pass a literal command in 48 requests: 19 read (logs, inspect, ps, config, diff), 13
+run (up, start, restart, pull, build, init), 6 `service` (stop, down, and `up -d
+--remove-orphans`) and 10 `data` (rm and the prunes). So Logs and Inspect run with no question,
+Stop asks a plain question ("The service's containers stop. Nothing is erased, and they can be
+started again."), and Remove asks for the typed name. With slice 8's
 reading, `doFindFreePorts`, `doImportExistingFolder`, `doImportExistingOne`,
 `doImportPortainerStacks`, `doPreviewImportFolder` (read past `do`: find, import, preview) and
 `getJob`, `setJob` (the lone `'prune'`) are not destructive. Before slice 8, when most pages were

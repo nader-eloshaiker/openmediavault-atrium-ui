@@ -331,6 +331,7 @@ export function PluginTable({
       row === null ? null : scopeOf(row),
       name,
       place.pluginName,
+      execute_.request,
     );
     if (confirmation.kind === "none") {
       void execute(action, row).catch((error: unknown) => {

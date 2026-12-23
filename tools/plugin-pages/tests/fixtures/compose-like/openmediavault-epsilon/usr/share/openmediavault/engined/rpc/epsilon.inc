@@ -13,6 +13,10 @@ class OMVRpcServiceEpsilon extends \OMV\Rpc\ServiceAbstract {
 		$this->registerMethod("doCommandList");
 		$this->registerMethod("doImportFolder");
 		$this->registerMethod("doPull");
+		$this->registerMethod("doContainerCommand");
+		$this->registerMethod("restartEngine");
+		$this->registerMethod("clearCacheFiles");
+		$this->registerMethod("doTag");
 	}
 
 	public function getStackListBg($params, $context) {
@@ -66,6 +70,33 @@ class OMVRpcServiceEpsilon extends \OMV\Rpc\ServiceAbstract {
 		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
 		return $this->execBgProc(function($bgStatusFilename, $bgOutputFilename) {
 			$cmd = new \OMV\System\Process(['docker', 'image', 'prune', '-f']);
+			return "";
+		});
+	}
+
+	public function doContainerCommand($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		return $this->execBgProc(function($bgStatusFilename, $bgOutputFilename) use ($params) {
+			$cmd = new \OMV\System\Process(['docker', 'container', $params['command'], $params['command2'], $params['id']]);
+			return "";
+		});
+	}
+
+	public function restartEngine($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		$systemCtl = new \OMV\System\SystemCtl("docker");
+		$systemCtl->restart();
+	}
+
+	public function clearCacheFiles($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		$this->clearCache('all');
+	}
+
+	public function doTag($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		return $this->execBgProc(function($bgStatusFilename, $bgOutputFilename) use ($params) {
+			$cmd = new \OMV\System\Process(['docker', 'tag', $params['src'], $params['tgt']]);
 			return "";
 		});
 	}

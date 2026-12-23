@@ -2005,6 +2005,24 @@ before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
   new pages make, `doImportExistingFolder`, `doImportExistingOne`, `doImportPortainerStacks`,
   `doPreviewImportFolder`, `getJob` and `setJob` read as not destructive. `doDockerVolumeCmd`
   stays `data`. No call at OMV's pinned refs changed kind.
+- **Per request, after review.** Compose runs most buttons through general calls that take the
+  command as a literal, so Logs and Inspect asked for a typed name. Now a request that passes a
+  literal command to a `service` or `data` call carries its command's reading in the index
+  (`effect`: read, run, `service` or `data`), and the confirmation follows it. The call keeps
+  the worst case for Page setup. Compose: 48 such requests, 19 read, 13 run, 6 `service`, 10
+  `data`. `up -d --remove-orphans` reads as `service`, not run: it removes the containers that
+  are no longer in the file (their volumes stay). A declared question always shows; a typed
+  name only for `data`. Rule and table: `docs/design/plugin-contracts.md` section 3.2.
+- **Whole calls re-read, after review.** `restartDocker` and `doDownAll` are `service` (a new
+  rule: named for stop, down, kill, pause, restart or shutdown, and no erase seen).
+  `enableDockerRepo`, `doHubPush` and `doTag` are not destructive (enable, push and tag join the
+  names that add). `clearCacheFiles` is not destructive: it removes the plugin's own list cache,
+  rebuilt on the next read; the rule is narrow, so bcache's `clearCacheStatistic` stays `data`.
+  `reinstallDocker` stays `data`: it purges the Docker packages, and a purge runs the packages'
+  own scripts, which the tool does not read. `doJob` stays `data`: a job can run the plugin's
+  prune script. `doGit`, `importChanges`, `doRestore`, `doPrune` and the deletes stay `data`.
+  Compose: 23 destructive calls (27 before): 1 `access`, 2 `service`, 20 `data`. The golden file
+  at OMV's pinned refs did not change.
 - **The example page stays classic.** Its image column's address comes from the answer
   (`/assets/composeImages/<name>`, downloaded at run time into OMV's web root), not a fixed
   packaged file (UI-3).

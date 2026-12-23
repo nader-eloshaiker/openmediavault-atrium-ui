@@ -694,4 +694,49 @@ describe("the compose plugin's pages (slice 8)", () => {
       path: "srv/compose/",
     });
   });
+
+  it("shows a container's logs with no question: a read of a general call", async () => {
+    const { user } = await open("/add-ons/compose/containers");
+    await screen.findByRole("list", { name: "Containers" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: "logs: web-nginx" }, LONG),
+    );
+    await waitFor(() =>
+      expect(callNames()).toContain("Compose.doContainerCommand"),
+    );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(lastParams("Compose.doContainerCommand")).toMatchObject({
+      command: "logs",
+    });
+  });
+
+  it("asks plainly before a stop, saying what stops and that nothing is erased", async () => {
+    const { user } = await open("/add-ons/compose/services");
+    await screen.findByRole("list", { name: "Services" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: "stop: web-nginx" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Stop the Services entry web-nginx?");
+    expect(dialog).toHaveTextContent(
+      "The service's containers stop. Nothing is erased, and they can be started again.",
+    );
+    expect(within(dialog).getByRole("button", { name: "Stop" })).toBeVisible();
+    expect(within(dialog).queryByRole("textbox")).toBeNull();
+    expect(callNames()).not.toContain("Compose.doServiceCommand");
+  });
+
+  it("asks for the typed name before a volume is removed", async () => {
+    const { user } = await open("/add-ons/compose/volumes");
+    await screen.findByRole("list", { name: "Volumes" }, LONG);
+    await user.click(
+      await screen.findByRole("button", { name: "Delete: media_cache" }, LONG),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent(
+      "This may erase data that cannot be recovered.",
+    );
+    expect(within(dialog).getByRole("textbox")).toBeVisible();
+    expect(callNames()).not.toContain("Compose.doDockerVolumeCmd");
+  });
 });

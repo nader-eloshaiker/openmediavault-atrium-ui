@@ -2317,16 +2317,7 @@
     {
       "calls": {
         "Compose.clearCacheFiles": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": [
-              "its name says \"clear\"",
-              "its PHP calls code the tool cannot follow (clearCache)"
-            ],
-            "typeField": null,
-            "typeName": null
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "clearCacheFiles",
           "picker": null,
@@ -2762,12 +2753,12 @@
         },
         "Compose.doDownAll": {
           "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
+            "kind": "service",
+            "lost": "The containers of every compose file stop and are removed, with their networks. Volumes and the files on the NAS stay.",
             "reasons": [
               "a page asks for confirmation before it runs",
-              "a page runs it as a background job",
-              "a background job can erase where it works, through code the tool cannot see"
+              "its name says \"down\"",
+              "its PHP erases nothing the tool can see"
             ],
             "typeField": null,
             "typeName": null
@@ -2832,16 +2823,7 @@
           "usedBy": ["configs", "files"]
         },
         "Compose.doHubPush": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": [
-              "a page runs it as a background job",
-              "a background job can erase where it works, through code the tool cannot see"
-            ],
-            "typeField": null,
-            "typeName": null
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "doHubPush",
           "picker": null,
@@ -3086,16 +3068,7 @@
           "usedBy": ["services"]
         },
         "Compose.doTag": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": [
-              "its PHP starts a background job",
-              "a background job can erase where it works, through code the tool cannot see"
-            ],
-            "typeField": null,
-            "typeName": null
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "doTag",
           "picker": null,
@@ -3121,16 +3094,7 @@
           "usedBy": ["dockerfiles", "images"]
         },
         "Compose.enableDockerRepo": {
-          "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
-            "reasons": [
-              "a page runs it as a background job",
-              "a background job can erase where it works, through code the tool cannot see"
-            ],
-            "typeField": null,
-            "typeName": null
-          },
+          "destructive": null,
           "from": { "destructive": "reading", "readonly": "reading" },
           "method": "enableDockerRepo",
           "picker": null,
@@ -3737,11 +3701,12 @@
         },
         "Compose.restartDocker": {
           "destructive": {
-            "kind": "data",
-            "lost": "This may erase data that cannot be recovered.",
+            "kind": "service",
+            "lost": "The container engine restarts. Every container stops, and those without a restart policy stay stopped. Nothing is erased.",
             "reasons": [
               "a page asks for confirmation before it runs",
-              "its PHP calls code the tool cannot follow (SystemCtl, getPodman, restart)"
+              "its name says \"restart\"",
+              "its PHP erases nothing the tool can see"
             ],
             "typeField": null,
             "typeName": null
@@ -4594,6 +4559,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doGit",
+                    "effect": {
+                      "command": "diffc",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "diffc",
                       "uuid": {
@@ -4838,6 +4808,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doContainerCommand",
+                    "effect": {
+                      "command": "restart",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "restart",
                       "command2": "",
@@ -4862,6 +4837,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doContainerCommand",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "inspect",
                       "command2": "",
@@ -4886,6 +4866,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doContainerCommand",
+                    "effect": {
+                      "command": "logs",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "logs",
                       "command2": "",
@@ -4910,6 +4895,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doContainerCommand",
+                    "effect": {
+                      "command": "logs --follow",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "logs",
                       "command2": "--follow",
@@ -5907,6 +5897,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommand",
+                    "effect": {
+                      "command": "config",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "config",
                       "uuid": {
@@ -5930,6 +5925,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommandList",
+                    "effect": {
+                      "command": "up -d",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "up -d",
                       "uuids": {
@@ -5963,6 +5963,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommand",
+                    "effect": {
+                      "command": "stop",
+                      "kind": "service",
+                      "lost": "Its containers stop. Nothing is erased, and they can be started again."
+                    },
                     "params": {
                       "command": "stop",
                       "uuid": {
@@ -5986,6 +5991,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommandList",
+                    "effect": {
+                      "command": "down",
+                      "kind": "service",
+                      "lost": "Its containers stop and are removed, with their networks. Volumes and the files on the NAS stay."
+                    },
                     "params": {
                       "command": "down",
                       "uuids": {
@@ -6019,6 +6029,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommandList",
+                    "effect": {
+                      "command": "pull",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "pull",
                       "uuids": {
@@ -6052,6 +6067,7 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doCommand",
+                    "effect": { "command": "ps", "kind": "read", "lost": null },
                     "params": {
                       "command": "ps",
                       "uuid": {
@@ -6085,6 +6101,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doPrune",
+                        "effect": {
+                          "command": "system prune",
+                          "kind": "data",
+                          "lost": null
+                        },
                         "params": { "command": "system prune" }
                       },
                       "startOnInit": true,
@@ -6100,6 +6121,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doPrune",
+                        "effect": {
+                          "command": "container prune",
+                          "kind": "data",
+                          "lost": null
+                        },
                         "params": { "command": "container prune" }
                       },
                       "startOnInit": true,
@@ -6115,6 +6141,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doPrune",
+                        "effect": {
+                          "command": "image prune",
+                          "kind": "data",
+                          "lost": null
+                        },
                         "params": { "command": "image prune" }
                       },
                       "startOnInit": true,
@@ -6130,6 +6161,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doPrune",
+                        "effect": {
+                          "command": "network prune",
+                          "kind": "data",
+                          "lost": null
+                        },
                         "params": { "command": "network prune" }
                       },
                       "startOnInit": true,
@@ -6145,6 +6181,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doPrune",
+                        "effect": {
+                          "command": "volume prune",
+                          "kind": "data",
+                          "lost": null
+                        },
                         "params": { "command": "volume prune" }
                       },
                       "startOnInit": true,
@@ -6168,6 +6209,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "logs",
+                          "kind": "read",
+                          "lost": null
+                        },
                         "params": {
                           "command": "logs",
                           "command2": "",
@@ -6192,6 +6238,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "logs --follow",
+                          "kind": "read",
+                          "lost": null
+                        },
                         "params": {
                           "command": "logs",
                           "command2": "--follow",
@@ -6222,6 +6273,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "build",
+                          "kind": "run",
+                          "lost": null
+                        },
                         "params": {
                           "command": "build",
                           "uuid": {
@@ -6251,6 +6307,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "build --pull",
+                          "kind": "run",
+                          "lost": null
+                        },
                         "params": {
                           "command": "build --pull",
                           "uuid": {
@@ -6280,6 +6341,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "build --no-cache",
+                          "kind": "run",
+                          "lost": null
+                        },
                         "params": {
                           "command": "build --no-cache",
                           "uuid": {
@@ -6303,6 +6369,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "up -d --remove-orphans",
+                          "kind": "service",
+                          "lost": "Containers that are no longer in the file stop and are removed. Volumes and the files on the NAS stay."
+                        },
                         "params": {
                           "command": "up -d --remove-orphans",
                           "uuid": {
@@ -6326,6 +6397,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doCommand",
+                        "effect": {
+                          "command": "down --remove-orphans",
+                          "kind": "service",
+                          "lost": "Its containers stop and are removed, with their networks. Volumes and the files on the NAS stay."
+                        },
                         "params": {
                           "command": "down --remove-orphans",
                           "uuid": {
@@ -6368,6 +6444,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doGit",
+                        "effect": {
+                          "command": "init",
+                          "kind": "run",
+                          "lost": null
+                        },
                         "params": { "command": "init", "uuid": "" }
                       },
                       "startOnInit": true,
@@ -6384,6 +6465,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doGit",
+                        "effect": {
+                          "command": "diff",
+                          "kind": "read",
+                          "lost": null
+                        },
                         "params": {
                           "command": "diff",
                           "uuid": {
@@ -6406,6 +6492,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doGit",
+                        "effect": {
+                          "command": "diffg",
+                          "kind": "read",
+                          "lost": null
+                        },
                         "params": { "command": "diffg", "uuid": "" }
                       },
                       "startOnInit": true,
@@ -6887,6 +6978,7 @@
                 "execute": {
                   "request": {
                     "call": "Compose.doDockerImageCmd",
+                    "effect": { "command": "rm", "kind": "data", "lost": null },
                     "params": {
                       "command": "rm",
                       "id": { "template": [{ "out": { "path": ["ref"] } }] }
@@ -6907,6 +6999,11 @@
                   "canStop": false,
                   "request": {
                     "call": "Compose.doDockerImageCmd",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "inspect",
                       "id": {
@@ -6930,6 +7027,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doDockerImageCmd",
+                    "effect": {
+                      "command": "pull",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "pull",
                       "id": {
@@ -6998,6 +7100,11 @@
                       "canStop": true,
                       "request": {
                         "call": "Compose.doDockerImageCmd",
+                        "effect": {
+                          "command": "pull",
+                          "kind": "run",
+                          "lost": null
+                        },
                         "params": {
                           "command": "pull",
                           "id": {
@@ -7131,6 +7238,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doPrune",
+                    "effect": {
+                      "command": "image prune",
+                      "kind": "data",
+                      "lost": null
+                    },
                     "params": { "command": "image prune" }
                   },
                   "startOnInit": true,
@@ -7146,6 +7258,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doPrune",
+                    "effect": {
+                      "command": "image prune --all",
+                      "kind": "data",
+                      "lost": null
+                    },
                     "params": { "command": "image prune --all" }
                   },
                   "startOnInit": true,
@@ -7316,6 +7433,7 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doDockerNetworkCmd",
+                    "effect": { "command": "rm", "kind": "data", "lost": null },
                     "params": {
                       "command": "rm",
                       "name": {
@@ -7339,6 +7457,11 @@
                   "canStop": false,
                   "request": {
                     "call": "Compose.doDockerNetworkCmd",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "inspect",
                       "name": {
@@ -10762,6 +10885,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "pull",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "pull",
                       "command2": "",
@@ -10803,6 +10931,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "up -d",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "up -d",
                       "command2": "",
@@ -10844,6 +10977,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "stop",
+                      "kind": "service",
+                      "lost": "The service's containers stop. Nothing is erased, and they can be started again."
+                    },
                     "params": {
                       "command": "stop",
                       "command2": "",
@@ -10885,6 +11023,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "down",
+                      "kind": "service",
+                      "lost": "The service's containers stop and are removed, with their networks. Volumes and the files on the NAS stay."
+                    },
                     "params": {
                       "command": "down",
                       "command2": "",
@@ -10926,6 +11069,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "restart",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "command": "restart",
                       "command2": "",
@@ -10967,6 +11115,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doContainerCommand",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "inspect",
                       "command2": "",
@@ -10991,6 +11144,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "logs",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "logs",
                       "command2": "",
@@ -11032,6 +11190,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doServiceCommand",
+                    "effect": {
+                      "command": "logs --follow",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "logs",
                       "command2": "--follow",
@@ -11883,6 +12046,11 @@
                   "canStop": false,
                   "request": {
                     "call": "Compose.doDockerCmd",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "cmd": "inspect",
                       "cmd2": "",
@@ -11907,6 +12075,11 @@
                   "canStop": false,
                   "request": {
                     "call": "Compose.doDockerCmd",
+                    "effect": {
+                      "command": "logs",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "cmd": "logs",
                       "cmd2": "",
@@ -11931,6 +12104,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doDockerCmd",
+                    "effect": {
+                      "command": "logs --follow",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "cmd": "logs",
                       "cmd2": "--follow",
@@ -11955,6 +12133,11 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doDockerCmd",
+                    "effect": {
+                      "command": "restart",
+                      "kind": "run",
+                      "lost": null
+                    },
                     "params": {
                       "cmd": "restart",
                       "cmd2": "",
@@ -12242,6 +12425,7 @@
                   "canStop": true,
                   "request": {
                     "call": "Compose.doDockerVolumeCmd",
+                    "effect": { "command": "rm", "kind": "data", "lost": null },
                     "params": {
                       "command": "rm",
                       "name": {
@@ -12265,6 +12449,11 @@
                   "canStop": false,
                   "request": {
                     "call": "Compose.doDockerVolumeCmd",
+                    "effect": {
+                      "command": "inspect",
+                      "kind": "read",
+                      "lost": null
+                    },
                     "params": {
                       "command": "inspect",
                       "name": {

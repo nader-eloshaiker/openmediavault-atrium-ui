@@ -156,3 +156,75 @@ class ReadingTest(ComposeBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommandTest(ComposeBase):
+    """A general call that runs the command a page passes as a literal: each request gets that
+    command's own reading (`effect`), and the call keeps the worst case."""
+
+    def effects(self):
+        out = {}
+
+        def walk(node, label):
+            if isinstance(node, dict):
+                label = node.get("tooltip", node.get("label", label))
+                if "effect" in node:
+                    out[label] = node["effect"]
+                for v in node.values():
+                    walk(v, label)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v, label)
+
+        walk(self.page("stacks")["config"], None)
+        return out
+
+    def test_the_call_keeps_the_worst_case(self):
+        self.assertEqual(self.entry["calls"]["Epsilon.doContainerCommand"]["destructive"]["kind"], "data")
+
+    def test_each_literal_command_reads_as_what_it_does(self):
+        e = self.effects()
+        self.assertEqual((e["logs"]["kind"], e["logs"]["command"], e["logs"]["lost"]), ("read", "logs --follow", None))
+        self.assertEqual(e["restart"]["kind"], "run")
+        self.assertEqual(e["init"]["kind"], "run")
+        self.assertEqual(e["stop"]["kind"], "service")
+        self.assertEqual(e["stop"]["lost"], "The container stops. Nothing is erased, and it can be started again.")
+        self.assertEqual(e["remove"]["kind"], "data")
+        self.assertEqual(e["down with volumes"]["kind"], "data")
+        # A list of stacks taken down: service, and its words say what stops.
+        self.assertEqual(e["down"]["kind"], "service")
+        self.assertIn("Volumes and the files on the NAS stay.", e["down"]["lost"])
+
+    def test_a_command_the_tool_does_not_know_or_a_value_keeps_the_call_kind(self):
+        e = self.effects()
+        self.assertNotIn("exec", e)
+        self.assertNotIn("typed", e)
+
+    def test_a_job_that_only_reads_gets_no_effect(self):
+        # doFindFreePorts is not destructive: there is nothing to make milder.
+        self.assertNotIn("Find free ports", self.effects())
+
+
+class CallKindTest(ComposeBase):
+    def kind(self, key):
+        dz = self.entry["calls"][key]["destructive"]
+        return None if dz is None else dz["kind"]
+
+    def test_a_restart_is_service_even_with_a_question(self):
+        self.assertEqual(self.kind("Epsilon.restartEngine"), "service")
+        self.assertIn("Nothing is erased", self.entry["calls"]["Epsilon.restartEngine"]["destructive"]["lost"])
+
+    def test_clearing_a_cache_and_a_tag_job_are_not_destructive(self):
+        self.assertIsNone(self.kind("Epsilon.clearCacheFiles"))
+        self.assertIsNone(self.kind("Epsilon.doTag"))
+
+    def test_service_words(self):
+        self.assertEqual(classify.service_verb("doDownAll"), "down")
+        self.assertEqual(classify.service_verb("restartDocker"), "restart")
+        self.assertIsNone(classify.service_verb("containerRestart"))
+        self.assertEqual(
+            classify.command_effect(["image", "prune", "--all"], "doPrune")[0], "data"
+        )
+        self.assertEqual(classify.command_effect(["up", "-d", "--remove-orphans"], "doCommand")[0], "service")
+        self.assertEqual(classify.command_effect(["diffc"], "doGit")[0], "read")
+        self.assertIsNone(classify.command_effect(["exec"], "doCommand"))

@@ -3,13 +3,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.clearCacheFiles",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": [
-        "its name says \"clear\"",
-        "its PHP calls code the tool cannot follow (clearCache)"
-      ],
+      "reasons": [],
       "task": false,
       "typeField": null,
       "typeFields": [],
@@ -347,13 +344,13 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.doDownAll",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "service",
+      "lost": "The containers of every compose file stop and are removed, with their networks. Volumes and the files on the NAS stay.",
       "readonly": false,
       "reasons": [
         "a page asks for confirmation before it runs",
-        "a page runs it as a background job",
-        "a background job can erase where it works, through code the tool cannot see"
+        "its name says \"down\"",
+        "its PHP erases nothing the tool can see"
       ],
       "task": true,
       "typeField": null,
@@ -421,13 +418,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.doHubPush",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": [
-        "a page runs it as a background job",
-        "a background job can erase where it works, through code the tool cannot see"
-      ],
+      "reasons": [],
       "task": true,
       "typeField": null,
       "typeFields": [
@@ -664,13 +658,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.doTag",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": [
-        "its PHP starts a background job",
-        "a background job can erase where it works, through code the tool cannot see"
-      ],
+      "reasons": [],
       "task": true,
       "typeField": null,
       "typeFields": [
@@ -695,13 +686,10 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.enableDockerRepo",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "none",
+      "lost": null,
       "readonly": false,
-      "reasons": [
-        "a page runs it as a background job",
-        "a background job can erase where it works, through code the tool cannot see"
-      ],
+      "reasons": [],
       "task": true,
       "typeField": null,
       "typeFields": [],
@@ -1191,12 +1179,13 @@
     {
       "from": { "kind": "reading", "readonly": "reading" },
       "key": "Compose.restartDocker",
-      "kind": "data",
-      "lost": "This may erase data that cannot be recovered.",
+      "kind": "service",
+      "lost": "The container engine restarts. Every container stops, and those without a restart policy stay stopped. Nothing is erased.",
       "readonly": false,
       "reasons": [
         "a page asks for confirmation before it runs",
-        "its PHP calls code the tool cannot follow (SystemCtl, getPodman, restart)"
+        "its name says \"restart\"",
+        "its PHP erases nothing the tool can see"
       ],
       "task": false,
       "typeField": null,
@@ -1370,10 +1359,7 @@
   "pageSetup": {
     "calls": {
       "Compose.clearCacheFiles": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
+        "destructive": { "kind": "none" },
         "readonly": false
       },
       "Compose.createBindPath": {
@@ -1474,8 +1460,8 @@
       },
       "Compose.doDownAll": {
         "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
+          "kind": "service",
+          "lost": "The containers of every compose file stop and are removed, with their networks. Volumes and the files on the NAS stay."
         },
         "readonly": false
       },
@@ -1491,10 +1477,7 @@
         "readonly": false
       },
       "Compose.doHubPush": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
+        "destructive": { "kind": "none" },
         "readonly": false
       },
       "Compose.doImportExistingFolder": {
@@ -1545,18 +1528,9 @@
         },
         "readonly": false
       },
-      "Compose.doTag": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
-        "readonly": false
-      },
+      "Compose.doTag": { "destructive": { "kind": "none" }, "readonly": false },
       "Compose.enableDockerRepo": {
-        "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
-        },
+        "destructive": { "kind": "none" },
         "readonly": false
       },
       "Compose.enumerateComposeNames": {
@@ -1684,8 +1658,8 @@
       },
       "Compose.restartDocker": {
         "destructive": {
-          "kind": "data",
-          "lost": "This may erase data that cannot be recovered."
+          "kind": "service",
+          "lost": "The container engine restarts. Every container stops, and those without a restart policy stay stopped. Nothing is erased."
         },
         "readonly": false
       },
