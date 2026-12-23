@@ -2375,3 +2375,23 @@ to click a dialog, it should be 1".
   browser's prompt is off for that leave; it is on again when the page stays (another address of
   the same page) or when the person is asked again. A leave the app cannot see (a reload, closing
   the tab) gets the browser's prompt only. `LeaveGuard` is the only place that asks on leaving.
+
+## 2026-12-23 — Livelier row hover (owner)
+
+The owner, about the new row hover on the real server: "the UI/UX equivalent of valium". The wash
+was too faint and the row too calm; earlier the same day they asked for "excitement with colour",
+quick, with subtle movement and scaling.
+
+- **Colour.** The area's hover wash rises from 13% to 22% of the area's ink in light and from 17%
+  to 26% in dark. The title takes the area's ink on a card and its deep ink on the page, where the
+  ink alone is 4.1 to 4.3:1 on the wash in light. Pressed is a new step, `area-<name>-pressed`
+  (25% and 28%): the most that keeps a row's secondary words at 4.5:1. Every pair is in the audit.
+- **Motion.** The row's icon grows to 1.08 (from 1.05) and the chevron moves 3px (from 2px). The
+  timing stays 120ms in and 80ms out, transform and opacity only; reduced motion keeps the colour.
+- **No leading bar.** The proposed 3px bar on the row's leading edge is item 13 of the owner's list
+  of generated-look habits (style guide 10: "a coloured left edge … on rows"), so it is not drawn.
+  The stronger wash and the coloured title carry the change instead.
+- **Coverage.** Every row that opens something already uses `RowLink`. The pickers' rows had their
+  own neutral fill and now take the area's wash too. Rows that open nothing (QNAP's bays, the
+  plugins list, the updates list, the dashboard's plugin tables) keep no hover, even with buttons in
+  them, so a hover never promises a click.

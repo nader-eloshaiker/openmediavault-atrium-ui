@@ -102,13 +102,15 @@ describe("a row that opens something", () => {
     assert.doesNotMatch(hover, /scale var\(|translate|infinite/);
   });
 
-  it("moves only a little and only by transform: the icon grows to 1.05, the chevron 2px", () => {
+  it("moves only a little and only by transform: the icon grows to 1.08, the chevron 3px", () => {
     assert.match(
       block(
         String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\):hover \[data-slot="row-icon"\] > \*`,
       ),
-      /scale: 1\.05;/,
+      /scale: 1\.08;/,
     );
+    assert.match(css, /translate: 0\.1875rem -50%;/);
+    assert.match(css, /translate: -0\.1875rem -50%;/);
     const rows = css.slice(css.indexOf('[data-slot="row-link"]'));
     for (const [, body] of rows.matchAll(/:hover[^{]*\{([^}]*)\}/g)) {
       // Never a layout property, and never longer than the hover's own durations.
@@ -128,14 +130,31 @@ describe("a row that opens something", () => {
     assert.match(css, /--duration-hover-in: 0ms;/);
   });
 
-  it("deepens the fill to the area's fill while pressed", () => {
+  it("turns the hovered or focused row's title the area's deep ink (owner, 2026-12-23)", () => {
+    assert.match(
+      block(
+        String.raw`\[data-row\]:hover,\s*\[data-row\]:has\(\[data-slot="row-link"\]:focus-visible\)`,
+      ),
+      /--row-ink: var\(--row-ink-lit, var\(--area\)\);/,
+    );
+    assert.match(
+      block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]:active\)`),
+      /--row-ink: var\(--area-title\);/,
+    );
+    assert.match(
+      block(String.raw`\[data-slot="row-link"\]`),
+      /transition: color var\(--duration-hover-out\) var\(--ease-standard\);/,
+    );
+  });
+
+  it("deepens the fill to the area's pressed step while pressed", () => {
     assert.match(
       block(String.raw`\[data-slot="row-link"\]:active::before`),
       /background-color: var\(--row-fill-pressed, var\(--area-pressed\)\);/,
     );
   });
 
-  it("gives the chevron the area's ink on hover and focus, and moves it 2px only on hover", () => {
+  it("gives the chevron the area's ink on hover and focus, and moves it 3px only on hover", () => {
     const lit = block(
       String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\] \[data-part="row-chevron"\],\s*\[data-slot="row-link"\]:is\(:hover, :focus-visible\) \[data-part="row-chevron"\]`,
     );
@@ -145,7 +164,7 @@ describe("a row that opens something", () => {
       block(
         String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\] \[data-part="row-chevron"\],\s*\[data-slot="row-link"\]:hover \[data-part="row-chevron"\]`,
       ),
-      /translate: 0\.125rem -50%;/,
+      /translate: 0\.1875rem -50%;/,
     );
   });
 

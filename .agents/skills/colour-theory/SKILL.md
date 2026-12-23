@@ -92,7 +92,11 @@ The checks that follow from it:
   `primary`) means "this is the one to press": the primary button, the next step on an item that
   needs the person, the current step, the first-steps progress, an empty state's create. In-place
   hover of a control is the neutral `muted` step; the hover of a row that opens something is its
-  area's hover wash (`area-<name>-hover`; owner, 2026-12-23); selected is a Racing blue tint or fill;
+  area's hover wash (`area-<name>-hover`, 22% of the area's ink in light and 26% in dark; owner,
+  2026-12-23, made clearly stronger the same day), with its title in the area's ink on a card and
+  its deep ink on the page (the ink alone is 4.1 to 4.3:1 there in light), and a
+  pressed step `area-<name>-pressed` (25% and 28%, the most a row's secondary words allow at 4.5:1);
+  selected is a Racing blue tint or fill;
   focus is the Racing blue ring, so
   tabbing through a form never paints the accent.
 - **The accent is scarce.** One filled per region, at most three accent elements in a viewport,
