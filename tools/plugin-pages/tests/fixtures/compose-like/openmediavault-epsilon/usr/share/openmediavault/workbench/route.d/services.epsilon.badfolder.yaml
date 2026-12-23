@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/epsilon/badfolder"
+  title: _("Bad folder")
+  component: omv-services-epsilon-badfolder-form-page

@@ -1,0 +1,16 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-epsilon-badfolder-form-page
+  type: formPage
+  config:
+    request:
+      service: Epsilon
+      post:
+        method: setStack
+    fields:
+      - type: folderBrowser
+        name: path
+        label: _("Path")
+        dirType: mntent
+        dirRefIdField: nowhere

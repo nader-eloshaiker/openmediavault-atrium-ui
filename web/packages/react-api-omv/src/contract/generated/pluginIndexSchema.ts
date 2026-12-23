@@ -64,6 +64,8 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         "sshCertificate",
         "user",
         "networkInterface",
+        "group",
+        "folder",
       ],
     },
     classicUrl: {
@@ -799,6 +801,8 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "binaryUnitInput",
             "slider",
             "paragraph",
+            "codeEditor",
+            "folderBrowser",
           ],
         },
         name: { $ref: "#/$defs/name" },
@@ -830,6 +834,21 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         valueType: { type: "string", maxLength: 64 },
         separator: { type: "string", maxLength: 64 },
         wrap: { type: "string", maxLength: 64 },
+        language: {
+          description:
+            "A codeEditor field: the language of its text, named beside the box. The text is edited as it is, never highlighted, run or rendered (UI-2).",
+          enum: ["json", "python", "shell", "xml", "yaml", "none"],
+        },
+        dirType: {
+          description:
+            "A folderBrowser field: what dirRefIdField's value is the uuid of, a mount point (mntent) or a shared folder. The field's value is a path below it.",
+          enum: ["mntent", "sharedfolder"],
+        },
+        dirRefIdField: {
+          description:
+            "A folderBrowser field: the field of the same form whose value is the uuid of the place its path is below.",
+          $ref: "#/$defs/name",
+        },
         hintType: { enum: ["info", "warning", "tip", "error", "success"] },
         secret: {
           description: "x-omv-secret: masked, never stored (UI-5, UI-6).",
@@ -920,6 +939,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "unsortedList",
             "template",
             "shapeShifter",
+            "html",
           ],
         },
         sortable: { type: "boolean" },

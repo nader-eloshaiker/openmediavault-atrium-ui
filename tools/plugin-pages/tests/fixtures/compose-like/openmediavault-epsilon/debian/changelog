@@ -1,0 +1,5 @@
+openmediavault-epsilon (5.0.0-1) stable; urgency=low
+
+  * A synthetic plugin for the tests, with the parts slice 8 opens (compose's pages).
+
+ -- Test <test@example.org>  Wed, 23 Dec 2026 00:00:00 +0000

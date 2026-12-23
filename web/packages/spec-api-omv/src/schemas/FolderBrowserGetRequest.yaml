@@ -1,0 +1,16 @@
+type: object
+description: >-
+  Which folder to list (rpc.folderbrowser.get): the uuid of a mount point (`mntent`) or shared
+  folder (`sharedfolder`), and a path relative to it. OMV refuses `..` in the path.
+additionalProperties: false
+required: [uuid, type, path]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  type:
+    type: string
+    enum: [mntent, sharedfolder]
+  path:
+    type: string
+    description: A path relative to the mount point or shared folder; "" or "/" is its root.
+    pattern: '^(?!.*\.\.)'

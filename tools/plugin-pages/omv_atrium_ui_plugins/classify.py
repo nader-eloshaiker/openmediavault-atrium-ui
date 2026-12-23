@@ -17,6 +17,9 @@ VERBS = ("delete", "remove", "destroy", "wipe", "purge", "format", "reset", "cle
 
 # A background job named with one of these adds or reads; it erases nothing by being a job.
 CREATING = ("pull", "add", "create", "install", "download", "build", "scan", "check", "refresh", "import", "backup")
+# A background job whose name starts with one of these only reads and shows (compose's
+# doFindFreePorts).
+READING = ("find", "get", "list", "enumerate", "show", "inspect", "stats", "logs", "preview")
 
 LOST = {
     "access": "Only its settings are removed.",
@@ -32,8 +35,11 @@ def name_words(method):
 
 
 def name_verb(method):
-    """The destructive verb at the start or the end of a method name, or None."""
+    """The destructive verb at the start or the end of a method name, or None. A leading `do` is
+    read past, as for the creating verbs (`doPrune`, `doDeleteBackup`)."""
     words = name_words(method)
+    if len(words) > 1 and words[0] == "do":
+        words = words[1:]
     if not words:
         return None
     for w in (words[0], words[-1]):
@@ -43,10 +49,17 @@ def name_verb(method):
 
 
 def creating_verb(method):
-    """The creating or reading verb at the start or the end of a method name, or None."""
+    """The creating or reading verb at the start or the end of a method name, or None. A leading
+    `do` is read past: compose's `doFindFreePorts` finds, its `doImportExistingOne` imports."""
     words = name_words(method)
+    if len(words) > 1 and words[0] == "do":
+        words = words[1:]
     if not words:
         return None
+    if words[0] in READING:
+        # A reading verb only where a verb stands: first. At the end it is a noun
+        # (`doCommandList` runs a command on a list of files).
+        return words[0]
     for w in (words[0], words[-1]):
         if w in CREATING:
             return w

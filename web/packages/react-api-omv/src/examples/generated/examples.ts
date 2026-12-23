@@ -2165,6 +2165,43 @@ export const CONTRACT_EXAMPLES = {
       ],
     },
   },
+  userMgmtEnumerateAllGroups: {
+    some: {
+      status: 200,
+      value: [
+        {
+          name: "root",
+          gid: 0,
+          members: [],
+          system: true,
+        },
+        {
+          name: "users",
+          gid: 100,
+          members: ["alex"],
+          system: true,
+        },
+        {
+          name: "docker",
+          gid: 991,
+          members: [],
+          system: true,
+        },
+        {
+          name: "www-data",
+          gid: 33,
+          members: [],
+          system: true,
+        },
+        {
+          name: "family",
+          gid: 1001,
+          members: ["alex", "sam"],
+          system: false,
+        },
+      ],
+    },
+  },
   smbGetSettings: {
     off: {
       status: 200,
@@ -12022,6 +12059,16 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  folderBrowserGet: {
+    some: {
+      status: 200,
+      value: ["srv", "etc", "home", "opt", "var"],
+    },
+    none: {
+      status: 200,
+      value: [],
+    },
+  },
   zfsListCompressionTypes: {
     list: {
       status: 200,
@@ -17428,6 +17475,7 @@ export const DEFAULT_EXAMPLE = {
   userMgmtGetSettings: "off",
   userMgmtSetSettings: "turnedOn",
   userMgmtEnumerateAllUsers: "some",
+  userMgmtEnumerateAllGroups: "some",
   smbGetSettings: "off",
   smbSetSettings: "turnedOn",
   smbGetShareList: "one",
@@ -17544,6 +17592,7 @@ export const DEFAULT_EXAMPLE = {
   fileSystemMgmtGetDetails: "ext4",
   fsTabGetByFsName: "entry",
   fsTabSet: "saved",
+  folderBrowserGet: "some",
   zfsListCompressionTypes: "list",
   zfsListPools: "mirror",
   zfsGetObjectDetails: "mirror",

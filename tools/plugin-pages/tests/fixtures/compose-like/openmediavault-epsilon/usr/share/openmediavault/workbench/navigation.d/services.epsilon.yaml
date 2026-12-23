@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.epsilon"
+  position: 9
+  text: _("Epsilon")
+  icon: "mdi:docker"
+  url: "/services/epsilon/stacks"

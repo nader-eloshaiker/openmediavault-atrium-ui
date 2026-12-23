@@ -1,0 +1,23 @@
+summary: "Read from source (OMV 8.6.1), not captured: root, three system groups and one group of people"
+x-omv-status: 200
+value:
+  - name: root
+    gid: 0
+    members: []
+    system: true
+  - name: users
+    gid: 100
+    members: [alex]
+    system: true
+  - name: docker
+    gid: 991
+    members: []
+    system: true
+  - name: www-data
+    gid: 33
+    members: []
+    system: true
+  - name: family
+    gid: 1001
+    members: [alex, sam]
+    system: false

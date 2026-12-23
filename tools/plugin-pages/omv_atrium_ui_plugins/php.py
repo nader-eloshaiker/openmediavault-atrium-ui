@@ -47,6 +47,13 @@ ERASING = [
     (re.compile(r"\bshred\b"), "shred"),
 ]
 
+# A container tool's remove written as one quoted word ('prune', 'rmi') is an argument of that
+# tool only when the method names the tool too; alone it is a settings key or a list of options
+# (compose's job settings list 'backup', 'update', 'prune').
+_LONE_TOOL_WORD = re.compile(r"[\"']\s*(?:rmi|prune)[\"']")
+_TOOL = re.compile(r"[\"'](?:/usr/bin/)?(?:docker|podman|nerdctl|kubectl|crictl|ctr|buildah)(?:[\"']|\s)")
+_CONTAINER_REMOVE = "a container tool's remove"
+
 _UNLINK = re.compile(r"(?<![>:$\w])unlink\s*\(\s*(\$\w+)\s*\)")
 # dpkg-divert's arguments, up to the end of the array or call that holds them.
 _DIVERT = re.compile(r"[\"']dpkg-divert[\"']\s*,\s*(?:\[([^\]]*)\]|([^)]*)\))")
@@ -70,6 +77,11 @@ def _erases(body):
     other unlink is."""
     found = set()
     for rx, word in ERASING:
+        if word == _CONTAINER_REMOVE:
+            tool = _TOOL.search(body) is not None
+            if any(tool or not _LONE_TOOL_WORD.match(body, m.start()) for m in rx.finditer(body)):
+                found.add(word)
+            continue
         if word != "unlink":
             if rx.search(body):
                 found.add(word)

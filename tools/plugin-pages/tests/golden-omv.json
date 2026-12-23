@@ -33,13 +33,15 @@
     "destructive": {
       "bcache.clearBackingStatistic": "data",
       "bcache.clearCacheStatistic": "data",
-      "bcache.deleteBacking": "data"
+      "bcache.deleteBacking": "data",
+      "bcache.deleteCache": "data"
     },
     "opens": [
       "backing",
       "backing-configuration",
       "backing-details",
       "backing-edit",
+      "cache",
       "cache-configuration",
       "cache-details",
       "home"

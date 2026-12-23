@@ -7,6 +7,7 @@ import type {
   HomeFolderSettings,
   RpcErrorDetail,
   SystemAccountList,
+  SystemGroupList,
   UserAccount,
   UserAccountList,
   UserByContext,
@@ -1657,6 +1658,172 @@ export function useUserMgmtEnumerateAllUsers<
     userMgmtEnumerateRequest,
     options,
   );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
+ * @summary Every group on the NAS
+ */
+export const userMgmtEnumerateAllGroups = (
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<SystemGroupList>(
+    { url: `/rpc/UserMgmt/enumerateAllGroups`, method: "POST", signal },
+    options,
+  );
+};
+
+export const getUserMgmtEnumerateAllGroupsQueryKey = () => {
+  return ["POST", `/rpc/UserMgmt/enumerateAllGroups`] as const;
+};
+
+export const getUserMgmtEnumerateAllGroupsQueryOptions = <
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getUserMgmtEnumerateAllGroupsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>
+  > = ({ signal }) => userMgmtEnumerateAllGroups(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type UserMgmtEnumerateAllGroupsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>
+>;
+export type UserMgmtEnumerateAllGroupsQueryError = ErrorType<unknown>;
+
+/**
+ * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
+ * @summary Every group on the NAS
+ */
+export function useUserMgmtEnumerateAllGroups<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+          TError,
+          Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
+ * @summary Every group on the NAS
+ */
+export function useUserMgmtEnumerateAllGroups<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+          TError,
+          Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
+ * @summary Every group on the NAS
+ */
+export function useUserMgmtEnumerateAllGroups<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
+ * @summary Every group on the NAS
+ */
+export function useUserMgmtEnumerateAllGroups<
+  TData = Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getUserMgmtEnumerateAllGroupsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

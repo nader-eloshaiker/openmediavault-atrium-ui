@@ -72,7 +72,9 @@
         "sslCertificate",
         "sshCertificate",
         "user",
-        "networkInterface"
+        "networkInterface",
+        "group",
+        "folder"
       ]
     },
     "classicUrl": {
@@ -1155,7 +1157,9 @@
             "hint",
             "binaryUnitInput",
             "slider",
-            "paragraph"
+            "paragraph",
+            "codeEditor",
+            "folderBrowser"
           ]
         },
         "name": {
@@ -1257,6 +1261,18 @@
         "wrap": {
           "type": "string",
           "maxLength": 64
+        },
+        "language": {
+          "description": "A codeEditor field: the language of its text, named beside the box. The text is edited as it is, never highlighted, run or rendered (UI-2).",
+          "enum": ["json", "python", "shell", "xml", "yaml", "none"]
+        },
+        "dirType": {
+          "description": "A folderBrowser field: what dirRefIdField's value is the uuid of, a mount point (mntent) or a shared folder. The field's value is a path below it.",
+          "enum": ["mntent", "sharedfolder"]
+        },
+        "dirRefIdField": {
+          "description": "A folderBrowser field: the field of the same form whose value is the uuid of the place its path is below.",
+          "$ref": "#/$defs/name"
         },
         "hintType": {
           "enum": ["info", "warning", "tip", "error", "success"]
@@ -1398,7 +1414,8 @@
             "progressBar",
             "unsortedList",
             "template",
-            "shapeShifter"
+            "shapeShifter",
+            "html"
           ]
         },
         "sortable": {

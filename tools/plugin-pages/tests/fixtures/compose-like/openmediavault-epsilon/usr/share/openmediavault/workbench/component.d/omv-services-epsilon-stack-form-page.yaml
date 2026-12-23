@@ -1,0 +1,66 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-epsilon-stack-form-page
+  type: formPage
+  config:
+    request:
+      service: Epsilon
+      get:
+        method: getStack
+        params:
+          uuid: "{{ _routeParams.uuid }}"
+      post:
+        method: setStack
+    fields:
+      - type: confObjUuid
+      - type: codeEditor
+        name: body
+        label: _("File")
+        value: ""
+        language: "yaml"
+        lineNumbers: true
+        validators:
+          required: true
+      - type: hidden
+        name: rootfsref
+        value: "79684322-3eac-11ea-a974-63a080abab18"
+        submitValue: false
+      - type: folderBrowser
+        name: path
+        label: _("Path")
+        value: ""
+        dirType: mntent
+        dirRefIdField: rootfsref
+      - type: select
+        name: group
+        label: _("Group")
+        valueField: name
+        textField: name
+        store:
+          proxy:
+            service: UserMgmt
+            get:
+              method: enumerateAllGroups
+      - type: container
+        modifiers:
+        fields:
+          - type: checkbox
+            name: podman
+            label: _("Podman")
+            value: false
+            modifiers:
+              - type: visible
+                constraint:
+                  operator: truty
+                  arg0:
+                    prop: podman
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: "/services/epsilon/stacks"
+      - template: cancel
+        execute:
+          type: url
+          url: "/services/epsilon/stacks"

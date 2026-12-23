@@ -1,0 +1,4 @@
+type: array
+description: Every group on the NAS, system groups and root included, as OMV enumerates them.
+items:
+  $ref: ./SystemGroup.yaml

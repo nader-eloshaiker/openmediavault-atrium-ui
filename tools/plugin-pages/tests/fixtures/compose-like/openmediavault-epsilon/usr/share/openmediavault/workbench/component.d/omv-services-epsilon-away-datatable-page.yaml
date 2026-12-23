@@ -1,0 +1,28 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-epsilon-away-datatable-page
+  type: datatablePage
+  config:
+    store:
+      proxy:
+        service: Epsilon
+        get:
+          method: getStackListBg
+          task: true
+    columns:
+      - name: _("Name")
+        prop: name
+    actions:
+      - type: iconButton
+        icon: mdi:file-import
+        tooltip: _("Import")
+        execute:
+          type: taskDialog
+          taskDialog:
+            successUrl: "/services/epsilon/badfolder"
+            config:
+              title: _("Import ...")
+              request:
+                service: Epsilon
+                method: doImportFolder

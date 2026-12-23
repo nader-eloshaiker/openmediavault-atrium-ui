@@ -38,6 +38,7 @@ tags:
   - name: MdMgmt
   - name: FsTab
   - name: Zfs
+  - name: FolderBrowser
   - name: PowerMgmt
   - name: Cron
   - name: PerfStats
@@ -103,6 +104,8 @@ paths:
     $ref: ./operations/UserMgmt/setSettings.yaml
   /rpc/UserMgmt/enumerateAllUsers:
     $ref: ./operations/UserMgmt/enumerateAllUsers.yaml
+  /rpc/UserMgmt/enumerateAllGroups:
+    $ref: ./operations/UserMgmt/enumerateAllGroups.yaml
   /rpc/SMB/getSettings:
     $ref: ./operations/SMB/getSettings.yaml
   /rpc/SMB/setSettings:
@@ -335,6 +338,8 @@ paths:
     $ref: ./operations/FsTab/getByFsName.yaml
   /rpc/FsTab/set:
     $ref: ./operations/FsTab/set.yaml
+  /rpc/FolderBrowser/get:
+    $ref: ./operations/FolderBrowser/get.yaml
   /rpc/Zfs/listCompressionTypes:
     $ref: ./operations/Zfs/listCompressionTypes.yaml
   /rpc/Zfs/listPools:
