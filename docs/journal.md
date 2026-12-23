@@ -2031,3 +2031,23 @@ before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
   configs, a Dockerfile, two scheduled jobs, backups and the settings. Up, stop and down change a
   file's status. `FolderBrowser.get` answers a small tree on the mock, so the chooser can go down
   and up.
+
+## 2026-12-23 — ZFS slice C, scrub overdue (implementer's decisions)
+
+- **The rule** is one pure module, `zfs/zfsScrubAge.ts`, used by the ZFS list, a pool's page and
+  the dashboard. Overdue: the last scan that ended is older than `SCRUB_OVERDUE_DAYS` (35): Debian's
+  zfsutils-linux cron, which the plugin imports as a scrub job, runs on the second Sunday of each
+  month, and 35 days allows one missed weekend. `lastscrub`'s date can be the end of a rebuild
+  (contract, `ZfsObject`); the last scrub is then older still, so the rule holds. A running or
+  paused scrub, a canceled one (the plugin gives only the date it stopped), "Never" and a date this
+  page cannot read are never overdue. "Never" reads "Not scrubbed yet": the plugin gives no
+  creation time, so a new pool cannot be told from a neglected one.
+- **The dashboard reads `Zfs.listPools` once per visit** when the plugin is installed, on the ZFS
+  pages' own cache entry, never polled. This widens P14, which allowed the dashboard only
+  `getPoolStatus`; on the test VM none of the plugin's reads moved the member disks' I/O counters
+  (2026-11-22). A pool with a row by state gets no scrub row: that is the worse news, and a scrub
+  can be refused until it is fixed. A failed list read adds no row and does not change the answer.
+- **The mock** shows `zfsScrubOverdue` (tank 48 days, backup 3 days). The hand-written stories'
+  scrub dates are counted back from this computer's clock, and a scrub finished in the mock ends
+  now, so they stay as old as they say. The captured stories keep the captures' time
+  (2026-11-21): from 2026-12-26 on, `zfsDegraded` and `zfsReplaced` read as overdue.

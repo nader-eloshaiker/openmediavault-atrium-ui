@@ -77,6 +77,7 @@ export const ZFS_SCENARIOS = [
   "zfsNoteScrub",
   "zfsNoteOther",
   "zfsNoteUnknown",
+  "zfsScrubOverdue",
 ] as const;
 export type ZfsScenarioName = (typeof ZFS_SCENARIOS)[number];
 
@@ -141,6 +142,8 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
     "ZFS: the mirror with ZFS's note on incompatible features, shown as ZFS wrote it (hand-written)",
   zfsNoteUnknown:
     "ZFS: the mirror with a note no ZFS version writes, with markup (hand-written)",
+  zfsScrubOverdue:
+    "ZFS: tank last scrubbed 48 days ago (overdue), backup 3 days ago (hand-written)",
 };
 
 export const isZfsScenario = (name: string): name is ZfsScenarioName =>
@@ -458,6 +461,15 @@ export interface ZfsMockState {
 /** 2026-11-21 12:00:00 UTC, the captures' time. */
 const START = Date.UTC(2026, 10, 21, 12, 0, 0);
 
+const DAY_MS = 24 * 3600 * 1000;
+
+/**
+ * A scrub or a rebuild that ended `days` before this computer's clock, for the hand-written stories. The pages
+ * compare lastscrub with this computer's clock, not the mock's (zfsScrubAge.ts), so a story stays as
+ * overdue, or as recent, as it says. The captured stories keep the captures' time.
+ */
+const endedDaysAgo = (days: number) => Date.now() - days * DAY_MS;
+
 const diskByKernel = (state: ZfsMockState, kernel: string) =>
   state.disks.find((d) => d.canonicaldevicefile === kernel);
 
@@ -745,7 +757,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       );
       break;
     case "zfsErrors": {
-      const p = mirror({ last: { kind: "scrub", at } });
+      const p = mirror({ last: { kind: "scrub", at: endedDaysAgo(31) } });
       const first = p.groups[0]?.slots[0];
       if (first !== undefined && "dev" in first) {
         first.dev.errors = [3, 0, 12];
@@ -757,7 +769,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       withMedia(
         mirror({
           status: "Error",
-          last: { kind: "scrub", at },
+          last: { kind: "scrub", at: endedDaysAgo(31) },
           damaged: [
             "/tank/media/2026/holiday.jpg",
             "/tank/media/documents/report.odt",
@@ -929,7 +941,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       )[name];
       withMedia(
         mirror({
-          last: { kind: "scrub", at },
+          last: { kind: "scrub", at: endedDaysAgo(31) },
           note: { lines: [...ZFS_NOTE_LINES[kind]] },
         }),
       );
@@ -937,7 +949,7 @@ export function newZfsMockState(name: string): ZfsMockState {
     }
     case "zfsNoteBlockSize": {
       const p = mirror({
-        last: { kind: "scrub", at },
+        last: { kind: "scrub", at: endedDaysAgo(31) },
         note: { lines: [...ZFS_NOTE_LINES.blockSize] },
       });
       const second = p.groups[0]?.slots[1];
@@ -950,11 +962,21 @@ export function newZfsMockState(name: string): ZfsMockState {
     case "zfsNoteScrub":
       withMedia(
         mirror({
-          last: { kind: "resilver", at },
+          last: { kind: "resilver", at: endedDaysAgo(2) },
           note: { lines: [...ZFS_NOTE_LINES.scrub], untilScrub: true },
         }),
       );
       break;
+    case "zfsScrubOverdue": {
+      withMedia(mirror({ last: { kind: "scrub", at: endedDaysAgo(48) } }));
+      state.pools.push(
+        pool("backup", [group("disks", devsOf(state, ["/dev/sdd"]))], {
+          last: { kind: "scrub", at: endedDaysAgo(3) },
+        }),
+      );
+      state.fss.push(fs("backup"), fs("backup/old", { data: GIB }));
+      break;
+    }
     case "zfsManySnapshots":
       withMedia(mirror());
       for (let i = 0; i < 500; i += 1) {
@@ -1821,7 +1843,8 @@ function advance(state: ZfsMockState, p: ZPool): void {
       });
     }
   }
-  p.last = { kind: w.kind, at: state.clock };
+  // Ended now: not before this computer's clock, which the pages compare it with (zfsScrubAge.ts).
+  p.last = { kind: w.kind, at: Math.max(state.clock, Date.now()) };
   p.work = null;
 }
 

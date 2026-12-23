@@ -2,12 +2,13 @@
 // The ZFS list's table (redesign-zfs 2; phase 5 ZFS design 1.3, 1.7): is every pool safe, which needs
 // me, and is any nearly full. One row per pool, problems first and then by name; not paged, in its own
 // named frame. Each row: the layout's glyph and the pool's name with its layout, the status word with
-// why, any work's progress and ZFS's own note in short (zfsNote.ts), its disks drawn small in their basin with their counts in words, its
-// space split by file system (from its own folder, D6) with how full it is (D7), what it holds, and
-// its last check. A pool whose report could not be read is Unknown; the other rows stay. No row
-// selection and no row action: a pool's actions are on its page. Narrower than 40rem it stacks
-// (style guide 5.2): the name as the title, the status word beside it, why on a line of its own, each
-// other column a labelled line.
+// why, any work's progress and ZFS's own note in short (zfsNote.ts), its disks drawn small in their
+// basin with their counts in words, its space split by file system (from its own folder, D6) with how
+// full it is (D7), what it holds, and its last scrub, marked when it is overdue (zfsScrubAge.ts). A
+// pool whose report could not be read is Unknown; the other rows stay. No row selection and no row
+// action: a pool's actions are on its page. Narrower than 40rem it stacks (style guide 5.2): the name
+// as the title, the status word beside it, why on a line of its own, each other column a labelled
+// line.
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -327,7 +328,12 @@ function PoolRow({
                 {last.date}
               </span>
             )}
-            {last.old ? (
+            {last.age.kind === "overdue" ? (
+              <StatusLabel status="warning" className="self-start">
+                {t("zfsCheck.overdue")}
+              </StatusLabel>
+            ) : null}
+            {last.age.kind === "never" ? (
               <span className="max-w-40 text-muted-foreground @max-[40rem]:max-w-none">
                 {t("zfs.pages.checkAdvice")}
               </span>

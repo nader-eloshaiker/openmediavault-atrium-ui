@@ -245,7 +245,8 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "zfsDegraded");
-  // The dashboard reads getPoolStatus once, and names the degraded pool with its page (10.1, P14).
+  // The dashboard reads getPoolStatus and the list once each, the list for each pool's last scrub
+  // (zfsScrubAge.ts), and names the degraded pool with its page (10.1, P14).
   const needs = page
     .getByRole("region", { name: copy.dashboard.needs.label })
     .getByRole("listitem")
@@ -254,7 +255,9 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   await expect(
     needs.getByRole("link", { name: say(copy.zfs.open, { pool: "tank" }) }),
   ).toHaveAttribute("href", "/ui/storage/zfs/pools/tank");
-  expect(calls).not.toContain("Zfs.listPools");
+  await expect
+    .poll(() => calls.filter((c) => c === "Zfs.listPools").length)
+    .toBe(1);
   await openNavGroup(page, "storage");
   await page
     .getByRole("navigation", { name: copy.app.navigation })

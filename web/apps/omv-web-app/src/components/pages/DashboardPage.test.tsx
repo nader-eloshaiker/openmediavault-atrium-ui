@@ -104,6 +104,39 @@ describe("the answer", () => {
     expect(needs()).toHaveTextContent(/Disk \/dev\/sdb reported a problem/);
   });
 
+  it("gives a pool whose last scrub is overdue a Warning row with its page, from one list read", async () => {
+    await dashboard({ scenario: "zfsScrubOverdue" });
+    await waitFor(
+      () =>
+        expect(needs()).toHaveTextContent(
+          "ZFS pool tank has not been scrubbed for 48 days",
+        ),
+      LONG,
+    );
+    const rows = within(needs()!).getAllByRole("listitem");
+    const tank = rows.find((r) => /scrubbed for 48 days/.test(r.textContent));
+    expect(tank).toHaveTextContent(/^Warning:/);
+    expect(tank).toHaveTextContent(
+      "Scrub it monthly to find damaged data early.",
+    );
+    expect(
+      within(tank!).getByRole("link", { name: "Open pool tank" }),
+    ).toHaveAttribute("href", "/ui/storage/zfs/pools/tank");
+    // backup was scrubbed 3 days ago.
+    expect(needs()).not.toHaveTextContent(/backup/);
+    // Read in the foreground once on opening, never polled (UI-14).
+    const lists = seenCalls.filter((c) => c.call === "Zfs.listPools");
+    expect(lists).toHaveLength(1);
+    expect(lists[0]?.background).toBe(false);
+  });
+
+  it("gives a pool that was never scrubbed no row", async () => {
+    await dashboard({ scenario: "zfsMirror" });
+    await waitFor(() => expect(callNames()).toContain("Zfs.listPools"), LONG);
+    await waitFor(() => expect(answer()).not.toHaveAccessibleName(/Reading/));
+    expect(needs()?.textContent ?? "").not.toMatch(/scrubbed/);
+  });
+
   it("names the list of what needs attention by its one heading, inside the region", async () => {
     await dashboard({ scenario: "dashboardNeedsYou" });
     await waitFor(() => expect(needs()).not.toBeNull());
@@ -548,6 +581,7 @@ describe("a normal user's dashboard", () => {
       "Smart.getListBg",
       "ShareMgmt.getList",
       "Zfs.getPoolStatus",
+      "Zfs.listPools",
     ]) {
       expect(callNames()).not.toContain(call);
     }

@@ -419,3 +419,48 @@ describe("ZFS's note on a pool that reads ONLINE (zfsNote.ts)", () => {
     ).toBeNull();
   });
 });
+
+describe("the last scrub's age (zfsScrubAge.ts)", () => {
+  const rowOf = async (pool: RegExp) => {
+    const table = await screen.findByRole("table", { name: "ZFS pools" }, LONG);
+    return within(table).findByRole("row", { name: pool }, LONG);
+  };
+
+  it("the list marks an overdue scrub as a warning and leaves a recent one alone", async () => {
+    await open("zfsScrubOverdue");
+    const tank = await rowOf(/tank/);
+    expect(
+      await within(tank).findByText(/^Last scrub about/, {}, LONG),
+    ).toBeVisible();
+    const mark = within(tank).getByText("Scrub overdue");
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    const backup = await rowOf(/backup/);
+    expect(within(backup).getByText(/^Last scrub about/)).toBeVisible();
+    expect(within(backup).queryByText("Scrub overdue")).toBeNull();
+  });
+
+  it("the pool's page says the scrub is overdue beside Last scrub and Scrub now…", async () => {
+    await open("zfsScrubOverdue", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    const mark = await within(section).findByText("Scrub overdue", {}, LONG);
+    expect(mark.closest(".text-warning-label")).toBeTruthy();
+    expect(section).toHaveTextContent(/Last scrub about .*Scrub overdue/);
+    expect(section).toHaveTextContent("Scrub it monthly.");
+    expect(
+      within(section).getByRole("button", { name: "Scrub now…" }),
+    ).toBeEnabled();
+  });
+
+  it("a pool never scrubbed reads neutrally, never as overdue", async () => {
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const section = (
+      await screen.findByRole("heading", { name: "Scrub this pool" }, LONG)
+    ).closest("section") as HTMLElement;
+    expect(
+      await within(section).findByText("Not scrubbed yet", {}, LONG),
+    ).toBeVisible();
+    expect(within(section).queryByText("Scrub overdue")).toBeNull();
+  });
+});
