@@ -2050,4 +2050,7 @@ before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
 - **The mock** shows `zfsScrubOverdue` (tank 48 days, backup 3 days). The hand-written stories'
   scrub dates are counted back from this computer's clock, and a scrub finished in the mock ends
   now, so they stay as old as they say. The captured stories keep the captures' time
-  (2026-11-21): from 2026-12-26 on, `zfsDegraded` and `zfsReplaced` read as overdue.
+  (2026-11-21): from 2026-12-26 on, `zfsDegraded` and `zfsReplaced` read as overdue on the mock.
+  The tests that render them pin the clock to 2026-11-23 (`src/test/zfsClock.ts`, and Playwright's
+  clock in `e2e/zfs.spec.ts`), so they mean the same on any day. A run with the clock on 2027-03-01
+  passed; without the pin it failed.

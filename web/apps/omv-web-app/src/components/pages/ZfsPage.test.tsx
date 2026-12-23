@@ -8,8 +8,12 @@ import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
+import { pinZfsClock } from "../../test/zfsClock.ts";
 
 const LONG = { timeout: 15000 };
+
+// zfsDegraded keeps the captures' time (test/zfsClock.ts).
+pinZfsClock();
 
 async function open(scenario: ScenarioName, path = "/storage/zfs") {
   const app = await renderApp({ signedIn: true, scenario, path });
@@ -87,6 +91,9 @@ describe("the pools list (1)", () => {
       (await screen.findAllByText(/A disk is missing or failed\./, {}, LONG))
         .length,
     ).toBeGreaterThan(0);
+    // Its captured scrub ended two days before the pinned clock.
+    expect(screen.getByText("Last scrub about 2 days ago")).toBeVisible();
+    expect(screen.queryByText("Scrub overdue")).toBeNull();
   });
 
   it("says a check is under way and polls while it runs (P13)", async () => {

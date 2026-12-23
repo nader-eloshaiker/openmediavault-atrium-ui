@@ -244,6 +244,9 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   page,
   rpc,
 }) => {
+  // zfsDegraded keeps the captures' time (2026-11-21), and the pages compare its last scrub with the
+  // browser's clock: pinned two days later, so the test means the same on any day.
+  await page.clock.setFixedTime(new Date("2026-11-23T12:00:00Z"));
   const calls = await signInWith(page, rpc, "zfsDegraded");
   // The dashboard reads getPoolStatus and the list once each, the list for each pool's last scrub
   // (zfsScrubAge.ts), and names the degraded pool with its page (10.1, P14).
@@ -287,6 +290,7 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   await expect(
     page.getByRole("heading", { name: copy.zfsPool.todo.offlineTitle }),
   ).toBeVisible();
+  await expect(page.getByText(copy.zfsCheck.overdue)).toHaveCount(0);
   await expectNoSidewaysScroll(page);
   for (const call of ZFS_CHANGES) {
     expect(calls).not.toContain(call);
