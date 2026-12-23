@@ -1,10 +1,13 @@
 # Release notes
 
-## 8.0.0 (not released yet)
+## 8.0.0
+
+Release date: 2026-12-24 (pending the owner's sign-off).
 
 The first release of Atrium UI, a new web interface for openmediavault 8. It installs beside the
-classic interface and uses OMV's own backend, users, login and settings. The
-[user guide](user-guide.md) tells how to install, open and remove it.
+classic interface and uses OMV's own backend, users, login and settings. A change you make in one
+interface shows in the other. The [user guide](user-guide.md) tells how to install, open and remove
+it.
 
 This release is cut only when the release gate in
 [docs/08](08-test-and-verification.md#release-gate) passes. The
@@ -12,24 +15,23 @@ This release is cut only when the release gate in
 
 ### Supported openmediavault versions
 
-| Version       | State                                                                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 8.6           | Supported. The package needs `openmediavault (>= 8.6)`. Tested on 8.6.1.                                                                                                              |
-| 8.7           | Not declared yet. The package installed and served its pages on 8.7.0, but the contract drift check and the integration suite have not run against it.                                |
-| 8.8 and 8.9   | Not declared yet. The contract drift check is clean against 8.9.4, and the SSH key dialog offers the key types that 8.8.4 introduced. The integration suite has not run against them. |
-| 7 and earlier | Not supported.                                                                                                                                                                        |
+| Version       | State                                                                                                                                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8.6           | Supported: the package needs `openmediavault (>= 8.6)`. The contract drift check is clean against 8.6.2. Tested on a VM at 8.6.1 during development. The release gate's VM runs could not use 8.6, because OMV's repository now offers only 8.9.4. |
+| 8.7 and 8.8   | Supported. The package served its pages on 8.7.0 during development. The SSH key dialog offers the key types that 8.8.4 introduced. Not tested on a VM for this release.                                                                           |
+| 8.9           | Supported. The package test passes on a VM at 8.9.1, at 8.9.4 and across the upgrade between them. The contract drift check is clean against 8.9.4. The VM browser suite is not green yet: see row 2 of the release checklist.                     |
+| 7 and earlier | Not supported.                                                                                                                                                                                                                                     |
 
-### What is in it
+### What the new interface does
 
-Every page that comes with openmediavault, except Diagnostics > Performance statistics, which opens
-in the classic interface. Pages that other plugins add open here too, when they pass the checks of
-the plugin pages tool; the others open in the classic interface from **Add-ons**.
+Every page that comes with openmediavault opens in Atrium UI, except Diagnostics > Performance
+statistics. An administrator sees every page; another user sees only their own account pages.
 
-- **Dashboard:** the NAS front with disk activity, storage use, disk temperatures, services and a
-  set-up checklist for a new NAS.
+- **Dashboard:** what needs you at the top, then live disk activity and storage use, a map of the
+  system, disk temperatures, services, shortcuts, and a set-up checklist for a new NAS.
 - **Storage:** disks and their health (S.M.A.R.T. overview, self-tests, set-up and settings), file
-  systems and Add storage, RAID, ZFS (when the ZFS plugin is installed) and shared folders with
-  their permissions.
+  systems and Add storage, RAID, ZFS (when the ZFS plugin is installed) with real snapshot space and
+  an overdue scrub, and shared folders with their permissions.
 - **Users and groups:** users, groups and their settings, drawn as the access each one has.
 - **Services:** SMB, NFS, SSH, the Rsync server and Rsync jobs.
 - **Network:** general settings, interfaces (with Add for bond, bridge, VLAN, Wi-Fi and port),
@@ -38,14 +40,60 @@ the plugin pages tool; the others open in the classic interface from **Add-ons**
   updates, power, plugins and scheduled tasks.
 - **Diagnostics:** system information, the report, system logs, processes and service status.
 - **Your account:** password and settings, for every user.
-- **Other plugins' pages:** whenever a plugin is installed, upgraded or removed, the tool
-  `omv-atrium-ui-plugins` reads the plugin's own settings pages and publishes the pages that pass
-  its checks. **Add-ons** opens them here, in the same design, with the same confirmations. An
-  administrator can correct how a plugin's pages ask before an action, on the plugin's **Page
-  setup** page.
 - **Pending changes:** a banner after you save, with Apply and Undo, shared with the classic
   interface.
 - **Light and dark themes**, a compact-rows choice, and pages that work on a phone.
+
+### Other plugins' pages
+
+When a plugin is installed, upgraded or removed, the tool `omv-atrium-ui-plugins` reads the
+plugin's own settings pages and publishes the pages that pass its checks. **Add-ons** opens them in
+Atrium UI, in the same design and with the same confirmations. The tool reads from the plugin's own
+files which actions delete or stop something, and how much each one loses.
+
+- **Page setup:** an administrator opens **Add-ons >** the plugin **> Page setup** to see how the
+  plugin's pages ask before an action, and to correct it. A correction holds for every user of the
+  NAS and stays when the package is removed; a purge deletes it. Export saves the page setup to a
+  file, and Import reads one back.
+- **Graphs:** a plugin's graph pages show OMV's own graph pictures, one graph and one period at a
+  time.
+- **Status:** as root, `omv-atrium-ui-plugins status` lists each plugin, its checks, and why a page
+  stays in the classic interface.
+
+### Dashboard items
+
+The dashboard shows the dashboard items of your plugins, one card per plugin, in an Add-ons area:
+gauges, tables, tiles, single figures and graph pictures. **Your account > Choose dashboard items**
+sets which items show and in which order, for Atrium UI's own sections too. The first time, the
+choice comes from the dashboard of the classic interface. A notice names items that are new since
+your last visit. This is for administrators; the choice is kept per user on the NAS.
+
+### The Classic link
+
+**Classic** in the top bar opens the page you are on in the classic interface, in a new tab. A page
+that the classic interface does not have opens its start page. On a phone, the item is in the
+account menu. A page keeps its own link to the classic interface only for a task that Atrium UI
+cannot do yet, named for that task.
+
+### The help margin
+
+Notes about a setting stand beside it, in the help margin, on a settings page that is wide enough
+(a window of about 1280 pixels with the menu open). On a narrower window, and on list pages, the
+notes are behind **Show help** in the title line. Rules and warnings that you must see stay in view
+all the time. Create forms and dialogs start with their help shown. The choice is kept in your
+browser.
+
+### What stays in the classic interface
+
+- Diagnostics > Performance statistics. OMV keeps that history only as images, and showing them
+  here would loosen the content security policy.
+- Plugin pages that do not pass the checks of `omv-atrium-ui-plugins` (see the known limits below).
+  They open from **Add-ons** in a new tab.
+- Some tasks inside pages that Atrium UI has. Each page links to the task by name: schedule ZFS
+  scrubs and snapshots, manage ZFS volumes, discover ZFS file systems, set file permissions on a
+  shared folder, add SSH keys to a user, put a user in a system group, move home folders and shared
+  folders, choose an NFS version, set up remote logging, and a second sign-in step that Atrium UI
+  does not offer.
 
 ### Security
 
@@ -62,12 +110,15 @@ the plugin pages tool; the others open in the classic interface from **Add-ons**
 
 ### Known limits
 
-- Diagnostics > Performance statistics stays in the classic interface. OMV keeps that history only
-  as images, and showing them here would loosen the content security policy.
+- Diagnostics > Performance statistics stays in the classic interface (see above).
 - A page of another plugin opens here only when Atrium UI can draw every part of it and it calls
-  only that plugin's own services. Any other page opens in the classic interface: graphs, links to
-  other sites or to another part of the interface, pages that call another package's service, a
-  file to upload, a picture from the plugin (such as a QR code) and markdown text.
-  `omv-atrium-ui-plugins status` says why, for each page.
+  only that plugin's own services. Any other page opens in the classic interface: links to other
+  sites or to a classic page that Atrium UI does not have, pages that call another package's
+  service, a file to upload, a picture from the plugin (such as a QR code), markdown text, and
+  graphs whose names come from the server's answer. A link in a table to another site or to a log
+  download is left out of the page; the page itself opens. `omv-atrium-ui-plugins status` says why,
+  for each page.
+- Plugin dashboard items that are doughnut charts, text with markup, or that start a task or call
+  another package stay on the classic dashboard.
 - The words of other plugins' pages are in English, whatever their translations.
 - The interface is in English only.
