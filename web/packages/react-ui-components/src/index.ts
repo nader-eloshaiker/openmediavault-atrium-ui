@@ -18,6 +18,7 @@ export * from "./components/checkbox-list-field/checkbox-list-field";
 export * from "./components/checkbox/checkbox";
 export * from "./components/checklist/checklist";
 export * from "./components/client-field/client-field";
+export * from "./components/code-field/code-field";
 export * from "./components/command-palette/command-palette";
 export * from "./components/command-palette/use-command-keys";
 export * from "./components/confirm-dialog/confirm-dialog";
