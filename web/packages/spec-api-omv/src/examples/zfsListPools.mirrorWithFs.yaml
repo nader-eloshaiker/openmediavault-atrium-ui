@@ -1,4 +1,4 @@
-summary: "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: the mirror with the file system tank/media, holding 5 GiB."
+summary: "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: the mirror with the file system tank/media, holding 5 GiB. The usedby* fields are added by hand, as the pending space breakdown change of openmediavault-zfs sends them; on each file-system row they add up to used."
 x-omv-status: 200
 value:
   total: 3
@@ -59,6 +59,10 @@ value:
       compression: lz4
       compressratio: "1.00"
       refer: 98304
+      usedbydataset: 98304
+      usedbysnapshots: 0
+      usedbychildren: 5372960768
+      usedbyrefreservation: 0
       mounted: true
       poolroot: true
       haschildren: true
@@ -89,6 +93,10 @@ value:
       compression: lz4
       compressratio: "1.00"
       refer: 5372420096
+      usedbydataset: 5372420096
+      usedbysnapshots: 0
+      usedbychildren: 0
+      usedbyrefreservation: 0
       mounted: true
       poolroot: false
       haschildren: false

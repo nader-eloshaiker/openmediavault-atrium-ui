@@ -157,6 +157,31 @@ properties:
   refer:
     type: integer
     description: Not on a pool row. Bytes it refers to itself, without what is inside it.
+  usedbydataset:
+    type: integer
+    minimum: 0
+    description: >-
+      Not on a pool row. Bytes the file system's or volume's own data uses. Absent with a
+      plugin older than the space breakdown change.
+  usedbysnapshots:
+    type: integer
+    minimum: 0
+    description: >-
+      Not on a pool row. Bytes that only its snapshots hold, freed when all of them are deleted.
+      Not the sum of each snapshot's used. Absent with an older plugin.
+  usedbychildren:
+    type: integer
+    minimum: 0
+    description: >-
+      Not on a pool row. Bytes the file systems and volumes inside it use. Absent with an older
+      plugin.
+  usedbyrefreservation:
+    type: integer
+    minimum: 0
+    description: >-
+      Not on a pool row. Bytes a reservation holds beyond the data. Absent with an older
+      plugin. On a file-system row the four add up to used; on a volume row they add up to
+      ZFS's used, not to this row's used (logicalused).
   mounted:
     type: boolean
     description: Not on a pool row.
