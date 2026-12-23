@@ -28,8 +28,14 @@ PICKERS = {
         ("Network", "enumerateConfiguredDevices"),
         ("Network", "enumerateDevicesList"),
     ),
+    "group": (("UserMgmt", "enumerateAllGroups"),),
 }
 PICKER_OF_CALL = {f"{s}.{m}".lower(): (kind, s, m) for kind, calls in PICKERS.items() for s, m in calls}
+# The folder chooser of a folderBrowser field: the interface's own control, which lists the folders
+# under a mount point or shared folder with this core call (admin only, read-only). A plugin's own
+# list never calls it; only the field does.
+FOLDER_PICKER = ("folder", "FolderBrowser", "get")
+FOLDER_TYPES = ("mntent", "sharedfolder")
 PICKER_FIELDS = {"sharedFolderSelect": "sharedFolder", "sslCertSelect": "sslCertificate", "sshCertSelect": "sshCertificate"}
 
 PAGE_KINDS = {
@@ -51,10 +57,17 @@ FIELD_TYPES = {
     "checkbox", "textInput", "numberInput", "select", "passwordInput", "textarea", "tagInput",
     "sharedFolderSelect", "sslCertSelect", "sshCertSelect", "hidden", "confObjUuid", "container",
     "divider", "hint", "binaryUnitInput", "slider", "paragraph",
+    # Text in a language, edited as it is in a monospace box: never highlighted, run or rendered (UI-2).
+    "codeEditor",
+    # A path below a mount point or shared folder: typed, or chosen with the interface's own chooser.
+    "folderBrowser",
 }
 CELLS = {
     "text", "checkIcon", "chip", "binaryUnit", "relativeTime", "localeDateTime", "copyToClipboard",
     "progressBar", "unsortedList", "template",
+    # The row's value is HTML: the renderer shows its text only, one line per break, its tags
+    # dropped and its links' words kept without their addresses (UI-2, UI-3). Never markup.
+    "html",
     # The row's value names its own kind ({type, value, text}); its `html` kind is drawn as the
     # characters it is, never as markup (UI-2).
     "shapeShifter",
@@ -167,6 +180,9 @@ CORE_LINKS = {
 LEAVE_BUTTONS = ("cancel", "back")
 # The page that sends to another site (`/externalRedirect/<address>`): never a core page (UI-7).
 EXTERNAL_REDIRECT = "/externalRedirect"
+# openmediavault's download page (`/download?service=...&method=...`): a plugin page never uses it;
+# the download endpoint is only for the built contract's fixed list (UI-4).
+DOWNLOAD = "/download"
 
 # A graph name, as the transport checks it again (UI-10): letters, digits, `-` and `_` only.
 _GRAPH = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -627,6 +643,11 @@ class Deriver:
     def _constraint(self, c):
         if isinstance(c, dict) and "operator" in c:
             op = OPERATORS.get(c["operator"])
+            if op is None and isinstance(c["operator"], str) and re.match(r"^[A-Za-z]{1,32}$", c["operator"]):
+                # openmediavault's form reads an operator it does not know (a misspelt `truty`) as
+                # never true, whatever its arguments: so does Atrium UI.
+                self.cur.left_out.append(f'its condition "{c["operator"]}" is read as never true, as openmediavault reads it')
+                return {"op": "not", "args": [{"value": True}]}
             if op is None:
                 raise Unsupported(f"the condition {c['operator']}")
             self._only(c, {"operator", "arg0", "arg1"}, "condition")
@@ -753,7 +774,13 @@ class Deriver:
         if t == "taskDialog":
             self._only(ex, {"type", "taskDialog"}, "task action")
             td = ex.get("taskDialog") or {}
-            self._only(td, {"config"}, "task action")
+            self._only(td, {"config", "successUrl"}, "task action")
+            if "successUrl" in td:
+                # A job that goes back to its own page when it ends: the page is read again once
+                # the job ends, so there is nothing more to do. Any other page keeps it classic.
+                to = self._link(td["successUrl"])
+                if to.get("page") != self.cur.slug or to.get("item") is not None or to.get("query"):
+                    raise Unsupported("a background job that goes to another page when it ends")
             cfg = td.get("config") or {}
             self._only(cfg, {"title", "startOnInit", "request", "showCompletion", "buttons", "autoScroll"}, "task action")
             out, u = self._request(cfg.get("request") or {}, where, row_name=row_name)
@@ -779,7 +806,7 @@ class Deriver:
         out = {"type": "dialog", "title": self._tpl(fd.get("title", ""), "title")}
         if "subTitle" in fd:
             out["subtitle"] = self._tpl(fd["subTitle"], "message")
-        out["fields"] = self._fields(fd.get("fields"))
+        out["fields"] = self._folder_refs(self._fields(fd.get("fields")))
         if not out["fields"]:
             raise Unsupported("a dialog without fields")
         buttons = fd.get("buttons") or {}
@@ -823,6 +850,42 @@ class Deriver:
             out["constraint"] = [self._constraint(c) for c in cons]
         return out
 
+    def _left_out(self, a):
+        """The words for a table action that is only a link the interface never follows: one to
+        another site (`/externalRedirect`, UI-3, UI-7) or to openmediavault's download page (UI-4).
+        The page opens without it, as it does without a Cancel to a page it does not have. None for
+        any other action."""
+        ex = a.get("execute") if isinstance(a, dict) else None
+        if a.get("template") is not None or not isinstance(ex, dict) or ex.get("type") != "url":
+            return None
+        url = ex.get("url")
+        if not isinstance(url, str) or a.get("confirmationDialogConfig") is not None:
+            return None
+        label = text.plain(a.get("text") or a.get("tooltip") or "") or "Open"
+        if url == EXTERNAL_REDIRECT or url.startswith(EXTERNAL_REDIRECT + "/"):
+            return f'its action "{label}" is left out: it leads to another site (UI-3, UI-7)'
+        if url == DOWNLOAD or url.startswith(DOWNLOAD + "?"):
+            return f'its action "{label}" is left out: it downloads through openmediavault\'s download page, which a plugin page does not use (UI-4)'
+        return None
+
+    def _actions(self, actions, row_name, in_menu=False):
+        """A table's actions, or a menu's, without those it is left without (_left_out). A menu
+        left with no action is left out too."""
+        if not isinstance(actions, list):
+            raise Unsupported("actions that are not a list" if not in_menu else "a menu that is not a list")
+        out = []
+        for a in actions:
+            words = self._left_out(a) if isinstance(a, dict) else None
+            if words is not None:
+                self.cur.left_out.append(words)
+                continue
+            x = self._action(a, row_name, in_menu=in_menu)
+            if x is not None:
+                out.append(x)
+        while out and out[-1]["kind"] == "divider":
+            out.pop()
+        return out
+
     def _action(self, a, row_name, in_menu=False):
         if not isinstance(a, dict):
             raise Unsupported("an action that is not a map")
@@ -855,11 +918,8 @@ class Deriver:
         if confirm:
             out["confirm"] = confirm
         if kind == "menu":
-            subs = a.get("actions") or []
-            if not isinstance(subs, list):
-                raise Unsupported("a menu that is not a list")
-            out["actions"] = [self._action(s, row_name, in_menu=True) for s in subs]
-            return out
+            out["actions"] = self._actions(a.get("actions") or [], row_name, in_menu=True)
+            return out if any(x["kind"] != "divider" for x in out["actions"]) else None
         if kind == "divider":
             return out
         if "execute" not in a:
@@ -918,7 +978,13 @@ class Deriver:
         "disabled", "submitValue", "multiple", "rows", "hintType", "validators", "modifiers", "store",
         "valueField", "textField", "hasEmptyOption", "emptyOptionText", "fields", "defaultUnit",
         "fractionDigits", "valueType", "hasCopyToClipboardButton", "suggestions", "dismissible", "min",
-        "max", "step", "separator", "wrap", "trim", "hasCreateButton",
+        "max", "step", "separator", "wrap", "trim", "hasCreateButton", "language", "lineNumbers",
+        "dirType", "dirRefIdField", "dirVisible",
+    }
+    # The settings that only one field type reads.
+    _ONLY_FOR = {
+        "language": "codeEditor", "lineNumbers": "codeEditor", "dirType": "folderBrowser",
+        "dirRefIdField": "folderBrowser", "dirVisible": "folderBrowser",
     }
 
     def _fields(self, fields):
@@ -935,6 +1001,9 @@ class Deriver:
         if t not in FIELD_TYPES:
             raise Unsupported(f"it uses the field type {t}, which Atrium UI does not draw")
         self._only(f, self._FIELD_KEYS, f"{t} field")
+        for k, owner in self._ONLY_FOR.items():
+            if k in f and t != owner:
+                raise Unsupported(f"it uses the setting {k} in a {t} field, which Atrium UI does not know")
         out = {"type": t}
         if "name" in f:
             if not isinstance(f["name"], str) or not _NAME.match(f["name"]):
@@ -971,6 +1040,16 @@ class Deriver:
             out["hintType"] = f["hintType"]
         if t == "passwordInput":
             out["secret"] = True
+        if t == "codeEditor":
+            # The language is only named beside the box; line numbers only change looks.
+            lang = f.get("language", "none")
+            if lang not in CODE_LANGUAGES:
+                raise Unsupported(f"it edits code in the language {lang}, which Atrium UI does not know")
+            out["language"] = lang
+            if "lineNumbers" in f:
+                self._bool(f["lineNumbers"], "a line numbers setting")
+        if t == "folderBrowser":
+            out.update(self._folder(f))
         if t in PICKER_FIELDS:
             out["picker"] = PICKER_FIELDS[t]
             self._picker(out["picker"], f"the field {f.get('name')}")
@@ -981,12 +1060,41 @@ class Deriver:
         if "validators" in f:
             out["validators"] = self._validators(f["validators"])
         if "modifiers" in f:
-            out["modifiers"] = self._modifiers(f["modifiers"])
+            mods = self._modifiers(f["modifiers"])
+            if mods:
+                out["modifiers"] = mods
         if t == "container":
             out["fields"] = self._fields(f.get("fields"))
         elif "fields" in f:
             raise Unsupported(f"fields inside a {t} field")
         return out
+
+    def _folder(self, f):
+        """A folderBrowser field: a path relative to the mount point or shared folder whose uuid is
+        the value of another field of the same form (`dirRefIdField`, checked by _folder_refs). The
+        renderer offers its own folder chooser, which reads FolderBrowser.get through the contract;
+        the field stays a text field the reader may type in."""
+        typ = f.get("dirType")
+        if typ not in FOLDER_TYPES:
+            raise Unsupported("a folder field that does not say where it browses")
+        ref = f.get("dirRefIdField")
+        if not isinstance(ref, str) or not _NAME.match(ref):
+            raise Unsupported("a folder field that does not say where it browses")
+        if "dirVisible" in f:
+            self._bool(f["dirVisible"], "a dirVisible setting")
+        kind, svc, meth = FOLDER_PICKER
+        u = Usage(svc, meth, "read", self.cur.slug, f"the field {f.get('name')}")
+        u.picker = kind
+        self.cur.usages.append(u)
+        return {"dirType": typ, "dirRefIdField": ref, "picker": kind}
+
+    def _folder_refs(self, fields):
+        """Each folder field's `dirRefIdField` names a field of the same form."""
+        names = {x.get("name") for x in _flat(fields)}
+        for x in _flat(fields):
+            if x["type"] == "folderBrowser" and x["dirRefIdField"] not in names:
+                raise Unsupported("a folder field whose place is not a field of its form")
+        return fields
 
     def _validators(self, v):
         if not isinstance(v, dict):
@@ -1029,6 +1137,9 @@ class Deriver:
         return out
 
     def _modifiers(self, mods):
+        if mods is None:
+            # `modifiers:` with nothing after it: YAML reads it as null, and OMV as no modifiers.
+            return []
         if not isinstance(mods, list):
             raise Unsupported("modifiers that are not a list")
         out = []
@@ -1183,7 +1294,7 @@ class Deriver:
                 if p.get("task") is True:
                     u.task = True
                     out["post"]["task"] = True
-        out["fields"] = self._fields(cfg.get("fields"))
+        out["fields"] = self._folder_refs(self._fields(cfg.get("fields")))
         post = out.get("post")
         if post:
             # A save sends the form's fields: name them, for a method that checks nothing.
@@ -1221,10 +1332,7 @@ class Deriver:
             raise Unsupported("a table without a data source")
         out["store"] = self._store(cfg["store"], "the table's rows")
         out["columns"] = self._columns(cfg.get("columns") or [])
-        actions = cfg.get("actions") or []
-        if not isinstance(actions, list):
-            raise Unsupported("actions that are not a list")
-        out["actions"] = [self._action(a, row_name) for a in actions]
+        out["actions"] = self._actions(cfg.get("actions") or [], row_name)
         if "sorters" in cfg:
             out["sorters"] = self._sorters(cfg["sorters"])
         if "rowId" in cfg:

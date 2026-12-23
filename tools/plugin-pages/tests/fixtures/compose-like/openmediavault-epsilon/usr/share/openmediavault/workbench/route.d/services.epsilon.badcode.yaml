@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/epsilon/badcode"
+  title: _("Bad code")
+  component: omv-services-epsilon-badcode-form-page

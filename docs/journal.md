@@ -1941,3 +1941,93 @@ plugin pages show OMV's graph images, read-only, and link to Atrium UI's own pag
 - **The mock** shows the UPS and wallpaper plugins in the default scenario. Its `download.php`
   answers only `Rrd.getGraph`, with a picture it draws in the browser (no third-party address), and
   a 1x1 picture in the tests.
+
+## 2026-12-23 — The release candidate on the owner's server, row 9 (owner)
+
+The owner asked on 2026-12-23 to install the release candidate on their own server for row 9 of
+the release checklist: an owner exception to ground rule 2 of `docs/07-implementation-plan.md`,
+so that the check runs on real hardware with the owner's own plugins and data. The result there,
+before slice 8: 7 of 14 plugins and 54 of 88 pages open in Atrium UI.
+
+## 2026-12-23 — Compose plugin pages, slice 8 (implementer's decisions)
+
+- **Source.** openmediavault-compose 8.2.10 from its public repository, commit
+  `2c45df80e102fd532e8e24a321274c7c7b58415b` (the repository has no tags), read only.
+- **Measured.** Compose: 28 of 29 pages open (8 before). At the pinned `OMV_REF` and
+  `OMV_ZFS_REF`: 151 of 175 pages (150 before) and 40 destructive calls (39 before); bcache's
+  `cache` page opens, and its `bcache.deleteCache` is `data`. 18 plugins published, as before.
+  `docs/design/plugin-contracts.md` section 3.5 has the table.
+- **HTML columns are text.** A pure function (`plugins/htmlText.ts`) takes the characters out:
+  tags dropped, the content of `script`, `style`, `template` and `noscript` dropped, a line for
+  each break or block, named and numeric character references read (control characters dropped).
+  It never parses markup into a document, so the Trusted Types policy is not touched. The cell
+  draws each line as text. A link's words stay and its address goes, so compose's port links read
+  `8080:80/tcp`. A link whose words only say that it is a link (compose's terminal `link`) goes
+  whole: without its address the word promises something that is not there, and an empty cell
+  is not shown. Compose's action icons (up, down, pull, logs, build and others) are mapped to
+  the interface's own icons, and a `chip` column's `map` now gives the plugin's own words for a
+  value ("Up" for `UP`); before, the renderer showed the raw value. No markup is mapped to a chip: compose's HTML
+  holds only breaks and links, so there is nothing to map.
+- **The code field** is a new `CodeField` in react-ui-components, on `TextareaField` (new `code`
+  and `aside` props): mono, `wrap="off"` so indentation reads and a long line scrolls sideways,
+  14 lines tall, growing to 32. Its language is named beside the label in words ("YAML",
+  "Shell"); `none` names nothing. It takes the whole row, label above, in a form and a dialog.
+  The Tab key is not captured, so the keyboard is never trapped. OMV's syntax check runs on save
+  in the plugin's PHP, as before (the mock does not run it).
+- **The folder chooser** is built, because `FolderBrowser.get` exists in OMV (admin only,
+  read-only, it refuses `..`). It is added to the contract with its datamodel, and the request
+  schema refuses `..` too. The chooser is a panel under the field, not a dialog, because compose's
+  folder fields are inside dialogs. It reads one folder at a time and builds the path only from
+  names it listed, as OMV's field writes it (`srv/compose/`). The path stays a text field too.
+- **Groups.** `UserMgmt.enumerateAllGroups` is a core picker and is added to the contract,
+  removed from `EXCLUDED.md`'s "not needed" row: `getGroupList` lists only the groups that are
+  not system groups, and compose defaults to `root` and asks for `users`. The owner reviews this
+  change of `EXCLUDED.md`.
+- **A table link to another site or to OMV's download page is left out, not the page.** Compose's
+  Download log actions and its wiki and documentation links would have kept 5 pages classic. A
+  table action whose only run is a link to `/externalRedirect` or `/download?...` is dropped with
+  a note, and a menu left empty goes too. This follows UI-3 as written ("a link it cannot match is
+  dropped, never followed"), and the rule text does not change. It changes the slice 7 decision
+  that every `/externalRedirect` keeps its page classic; it opens bcache's `cache` page as well.
+  The home pages of filebrowser, owntone, photoprism and wetty stay classic: their link to the
+  service's own web page is a form's button, not a table action. ZFS `pools` stays classic for its
+  link to `details`, whose address holds two values.
+- **A task's `successUrl` back to its own page** opens: when the task ends, the page reads its
+  rows again, which is what the link does on OMV. Any other `successUrl` keeps the page classic.
+- **An operator OMV does not know is never true.** Compose's settings write `truty`; OMV's
+  constraint service gives `undefined` for it, so the field's condition never holds. The tool
+  reads it the same way and adds a note.
+- **Destructive reading.** A leading `do` is read past, and a job whose name starts with a
+  reading verb (find, get, list, enumerate, show, inspect, stats, logs, preview) is not
+  destructive by being a job; a reading verb counts only first, so `doCommandList` stays `data`.
+  A lone quoted `'prune'` or `'rmi'` counts as an erase only when the method names a container
+  tool. Compose calls whose kind changed: `doFindFreePorts` (was `data`), and, among the calls the
+  new pages make, `doImportExistingFolder`, `doImportExistingOne`, `doImportPortainerStacks`,
+  `doPreviewImportFolder`, `getJob` and `setJob` read as not destructive. `doDockerVolumeCmd`
+  stays `data`. No call at OMV's pinned refs changed kind.
+- **Per request, after review.** Compose runs most buttons through general calls that take the
+  command as a literal, so Logs and Inspect asked for a typed name. Now a request that passes a
+  literal command to a `service` or `data` call carries its command's reading in the index
+  (`effect`: read, run, `service` or `data`), and the confirmation follows it. The call keeps
+  the worst case for Page setup. Compose: 48 such requests, 19 read, 13 run, 6 `service`, 10
+  `data`. `up -d --remove-orphans` reads as `service`, not run: it removes the containers that
+  are no longer in the file (their volumes stay). A declared question always shows; a typed
+  name only for `data`. Rule and table: `docs/design/plugin-contracts.md` section 3.2.
+- **Whole calls re-read, after review.** `restartDocker` and `doDownAll` are `service` (a new
+  rule: named for stop, down, kill, pause, restart or shutdown, and no erase seen).
+  `enableDockerRepo`, `doHubPush` and `doTag` are not destructive (enable, push and tag join the
+  names that add). `clearCacheFiles` is not destructive: it removes the plugin's own list cache,
+  rebuilt on the next read; the rule is narrow, so bcache's `clearCacheStatistic` stays `data`.
+  `reinstallDocker` stays `data`: it purges the Docker packages, and a purge runs the packages'
+  own scripts, which the tool does not read. `doJob` stays `data`: a job can run the plugin's
+  prune script. `doGit`, `importChanges`, `doRestore`, `doPrune` and the deletes stay `data`.
+  Compose: 23 destructive calls (27 before): 1 `access`, 2 `service`, 20 `data`. The golden file
+  at OMV's pinned refs did not change.
+- **The example page stays classic.** Its image column's address comes from the answer
+  (`/assets/composeImages/<name>`, downloaded at run time into OMV's web root), not a fixed
+  packaged file (UI-3).
+- **The mock** shows compose in the default scenario with scrubbed answers (`composeAnswers.ts`):
+  four compose files, their containers, services, images, networks, volumes, stats, ports,
+  configs, a Dockerfile, two scheduled jobs, backups and the settings. Up, stop and down change a
+  file's status. `FolderBrowser.get` answers a small tree on the mock, so the chooser can go down
+  and up.

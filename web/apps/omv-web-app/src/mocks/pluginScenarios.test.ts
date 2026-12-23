@@ -3,7 +3,8 @@
 // transport's check, and the answers remember what is written, page and sort lists as OMV's
 // rpc.common.getlist does, answer Exec only for the backup task's handle and Podman's, and leave a
 // write's module pending. Podman reads its lists as background tasks and pulls an image as one.
-// Kubernetes answers kubectl's lists, text and manifests, and its pages open in the index.
+// Kubernetes answers kubectl's lists, text and manifests, and its pages open in the index. Compose
+// reads its lists in the background with its HTML columns, and a stop changes the file's status.
 import { checkPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 import {
@@ -32,6 +33,7 @@ describe("the plugin mock", () => {
     expect(() => checkPluginIndex(PLUGIN_INDEX)).not.toThrow();
     expect(PLUGIN_INDEX.plugins.map((p) => p.id).sort()).toEqual([
       "clamav",
+      "compose",
       "ftp",
       "k8s",
       "nut",
@@ -386,5 +388,107 @@ describe("the plugin mock", () => {
         }),
       ),
     ).toContain("1.27-alpine");
+  });
+
+  it("opens 28 of compose's 29 pages, and leaves the example page classic", () => {
+    const compose = PLUGIN_INDEX.plugins.find((p) => p.id === "compose");
+    const pages = compose?.pages ?? [];
+    expect(pages).toHaveLength(29);
+    expect(pages.filter((p) => !p.opensHere).map((p) => p.slug)).toEqual([
+      "files-example",
+    ]);
+  });
+
+  const compose = (
+    state: ReturnType<typeof newPluginMockState>,
+    method: string,
+    params: unknown = {},
+  ) => {
+    const handle = valueOf(pluginAnswer(state, "Compose", method, params));
+    expect(handle).toMatch(/^\/tmp\/bgstatus-compose-/u);
+    let output = "";
+    for (let i = 0; i < 20; i += 1) {
+      const poll = valueOf(
+        pluginAnswer(state, "Exec", "getOutput", {
+          filename: handle,
+          pos: output.length,
+        }),
+      ) as { output: string; running: boolean };
+      output += poll.output;
+      if (!poll.running) {
+        return output;
+      }
+    }
+    throw new Error("the task did not end");
+  };
+
+  it("reads compose's files in the background, with the plugin's HTML in the ports column", () => {
+    const state = newPluginMockState();
+    const list = JSON.parse(compose(state, "getFileListBg")) as {
+      total: number;
+      data: { name: string; status: string; ports: string; body?: unknown }[];
+    };
+    expect(list.total).toBe(state.compose.files.length);
+    const web = list.data.find((r) => r.name === "web");
+    expect(web?.status).toBe("UP");
+    expect(web?.ports).toContain("<br/>");
+    expect(web?.ports).toMatch(/^<a href="http:\/\/192\.0\.2\.10:8080"/u);
+    expect(web).not.toHaveProperty("body");
+  });
+
+  it("stops a compose file, which then lists as stopped with no ports", () => {
+    const state = newPluginMockState();
+    const web = state.compose.files.find((f) => f.name === "web");
+    expect(
+      compose(state, "doCommand", {
+        uuid: web?.uuid,
+        command: "stop",
+        command2: "",
+      }),
+    ).toContain("Container web-nginx  Stopped");
+    const list = JSON.parse(compose(state, "getFileListBg")) as {
+      data: { name: string; status: string; ports: string }[];
+    };
+    expect(list.data.find((r) => r.name === "web")).toMatchObject({
+      status: "STOPPED",
+      ports: "",
+    });
+  });
+
+  it("saves a compose file's text and reads it back", () => {
+    const state = newPluginMockState();
+    const web = state.compose.files.find((f) => f.name === "web");
+    valueOf(
+      pluginAnswer(state, "Compose", "setFile", {
+        ...web,
+        body: "services: {}\n",
+      }),
+    );
+    expect(
+      valueOf(pluginAnswer(state, "Compose", "getFile", { uuid: web?.uuid })),
+    ).toMatchObject({
+      body: "services: {}\n",
+    });
+  });
+
+  it("lists the folders below a path of the system drive, and none for '..'", () => {
+    const state = newPluginMockState();
+    const root = "79684322-3eac-11ea-a974-63a080abab18";
+    expect(
+      valueOf(
+        pluginAnswer(state, "FolderBrowser", "get", {
+          uuid: root,
+          type: "mntent",
+          path: "srv/compose/",
+        }),
+      ),
+    ).toContain("portainer-old");
+    expect(
+      pluginAnswer(state, "FolderBrowser", "get", {
+        uuid: root,
+        type: "mntent",
+        path: "srv/../etc/",
+      })?.status,
+    ).toBe(400);
   });
 });

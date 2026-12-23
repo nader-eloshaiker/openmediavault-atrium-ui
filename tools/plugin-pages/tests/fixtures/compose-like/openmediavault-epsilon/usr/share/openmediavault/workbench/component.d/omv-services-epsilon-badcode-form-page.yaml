@@ -1,0 +1,15 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-epsilon-badcode-form-page
+  type: formPage
+  config:
+    request:
+      service: Epsilon
+      post:
+        method: setStack
+    fields:
+      - type: codeEditor
+        name: script
+        label: _("Script")
+        language: "lua"

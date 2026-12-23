@@ -1,5 +1,5 @@
 <?php
-// A synthetic core: two services, as the tests need them.
+// A synthetic core: the services the tests need.
 class OMVRpcServiceShareMgmt extends \OMV\Rpc\ServiceAbstract {
 	public function getName() {
 		return "ShareMgmt";
@@ -22,10 +22,32 @@ class OMVRpcServiceUserMgmt extends \OMV\Rpc\ServiceAbstract {
 
 	public function initialize() {
 		$this->registerMethod("enumerateAllUsers");
+		$this->registerMethod("enumerateAllGroups");
+	}
+
+	public function enumerateAllGroups($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		return [];
 	}
 
 	public function enumerateAllUsers($params, $context) {
 		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		return [];
+	}
+}
+
+class OMVRpcServiceFolderBrowser extends \OMV\Rpc\ServiceAbstract {
+	public function getName() {
+		return "FolderBrowser";
+	}
+
+	public function initialize() {
+		$this->registerMethod("get");
+	}
+
+	public function get($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
+		$this->validateMethodParams($params, "rpc.folderbrowser.get");
 		return [];
 	}
 }

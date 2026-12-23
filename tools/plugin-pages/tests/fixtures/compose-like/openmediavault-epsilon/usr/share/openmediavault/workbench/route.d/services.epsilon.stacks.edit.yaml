@@ -1,0 +1,7 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/epsilon/stacks/edit/:uuid"
+  title: _("Edit")
+  component: omv-services-epsilon-stack-form-page
+  editing: true

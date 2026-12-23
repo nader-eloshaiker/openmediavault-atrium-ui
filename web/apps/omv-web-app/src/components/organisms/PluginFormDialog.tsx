@@ -197,6 +197,7 @@ function DialogForm({
       row === null ? null : scope,
       open.rowName,
       place.pluginName,
+      run.request,
     );
     if (confirmation.kind === "none") {
       void go(params);

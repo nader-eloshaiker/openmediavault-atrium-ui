@@ -333,7 +333,7 @@ def entry(res):
                 e["query"] = list(p.query)
             if p.fixed:
                 e["fixed"] = dict(p.fixed)
-            e["config"] = p.config
+            e["config"] = classify.with_effects(p.config, res.calls)
         else:
             e["why"] = list(p.problems)
         pages.append(e)

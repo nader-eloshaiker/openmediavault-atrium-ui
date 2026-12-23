@@ -2337,6 +2337,8 @@ export function scenarioAnswers(
       ),
     ),
     userMgmtEnumerateAllUsers: guarded("some"),
+    userMgmtEnumerateAllGroups: guarded("some"),
+    folderBrowserGet: guarded("some"),
     // Plugins (systemScenarios.ts): the index remembers what the install and removal tasks changed.
     pluginGetList: sharesRead(() => pluginListAnswer(pluginsState)),
     pluginInstall: sharesRead(({ params }) =>

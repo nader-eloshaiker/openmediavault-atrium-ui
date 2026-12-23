@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: userMgmtEnumerateAllGroups
+  tags:
+    - UserMgmt
+  summary: Every group on the NAS
+  description: >-
+    Every group the NAS knows, system groups and root included, with its id and members: the groups
+    a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes
+    nothing.
+  x-omv-rpc:
+    service: UserMgmt
+    method: enumerateAllGroups
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SystemGroupList.yaml
+          examples:
+            some:
+              $ref: ../../examples/userMgmtEnumerateAllGroups.some.yaml

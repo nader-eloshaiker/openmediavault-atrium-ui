@@ -106,14 +106,18 @@ class DialogTest(unittest.TestCase):
         # A task sends only its own parameters, not the dialog's fields.
         self.assertEqual(sorted(c["request"]["properties"]), ["source"])
 
+    def test_a_dialog_with_a_code_field_opens(self):
+        # Slice 8: a codeEditor field is drawn, in a dialog as in a form.
+        editor = next(p for p in self.r.pages if p.slug == "editor")
+        self.assertTrue(editor.opens, editor.problems)
+        self.assertEqual(self.r.calls["Gamma.importItems"]["usedBy"], ["editor", "items"])
+
     def test_what_keeps_a_page_classic(self):
         why = {p.slug: p.problems for p in self.r.pages if not p.opens}
-        self.assertEqual(sorted(why), ["editor", "settings", "silent"])
-        self.assertIn("codeEditor", why["editor"][0])
+        self.assertEqual(sorted(why), ["settings", "silent"])
         self.assertEqual(why["silent"], ["a dialog whose button runs nothing"])
         self.assertIn("only from a table's actions", why["settings"][0])
         # The calls of pages that stay classic do not reach the index.
-        self.assertEqual(self.r.calls["Gamma.importItems"]["usedBy"], ["items"])
         self.assertNotIn("Gamma.setSettings", self.r.calls)
 
 

@@ -1,0 +1,16 @@
+type: object
+description: >-
+  A group on the NAS (UserMgmt.enumerateAllGroups): its name, id, member accounts and whether it is
+  a system group. The interface shows only the name.
+required: [name]
+properties:
+  name:
+    type: string
+  gid:
+    type: integer
+  members:
+    type: array
+    items:
+      type: string
+  system:
+    type: boolean

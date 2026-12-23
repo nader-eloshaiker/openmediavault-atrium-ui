@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: folderBrowserGet
+  tags:
+    - FolderBrowser
+  summary: The folders in a folder of a mount point or shared folder
+  description: >-
+    The names of the folders (only folders, no files) directly in `path`, which is relative to the
+    mount point or shared folder that `uuid` and `type` name. OMV refuses a path with `..` in it, so
+    the list never leaves that place; a path that does not exist gives an empty list. Behind a
+    plugin page's folder chooser (folderBrowser field). Changes nothing.
+  x-omv-rpc:
+    service: FolderBrowser
+    method: get
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.folderbrowser.get
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/FolderBrowserGetRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/FolderNameList.yaml
+          examples:
+            some:
+              $ref: ../../examples/folderBrowserGet.some.yaml
+            none:
+              $ref: ../../examples/folderBrowserGet.none.yaml

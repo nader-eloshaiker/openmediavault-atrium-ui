@@ -16,8 +16,11 @@ const textareaClass = cva(
     variants: {
       // Lines a program reads (configuration, keys): the mono face, no spelling marks.
       mono: { true: "font-mono text-sm", false: "" },
+      // A file's text (CodeField): its lines as written, never wrapped, so indentation reads; a
+      // long line scrolls sideways. Tabs at four columns.
+      code: { true: "overflow-x-auto whitespace-pre [tab-size:4]", false: "" },
     },
-    defaultVariants: { mono: false },
+    defaultVariants: { mono: false, code: false },
   },
 );
 
@@ -32,6 +35,10 @@ type TextareaFieldProps = Omit<
   error?: React.ReactNode;
   /** Configuration lines, keys or other text a program reads: mono, no spell check or autocorrect. */
   mono?: boolean;
+  /** A file's text (CodeField): mono, lines never wrapped, a long line scrolls sideways. */
+  code?: boolean;
+  /** Shown at the end of the label's line, outside the label (CodeField's language). */
+  aside?: React.ReactNode;
   /** The height it starts at, in lines. */
   rows?: number;
   /** It grows with its content up to this many lines, then scrolls. The reader can still resize it. */
@@ -62,6 +69,8 @@ function TextareaField({
   hint,
   error,
   mono = false,
+  code = false,
+  aside,
   rows = 4,
   maxRows = 12,
   className,
@@ -138,19 +147,27 @@ function TextareaField({
       disabled={disabled}
       className={className}
     >
-      <FieldLabel>{label}</FieldLabel>
+      {aside === undefined ? (
+        <FieldLabel>{label}</FieldLabel>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <FieldLabel>{label}</FieldLabel>
+          {aside}
+        </div>
+      )}
       <FieldControl
         {...controlProps}
         ref={setRefs}
         disabled={disabled}
         // Lines of free text take the column (the field's `className` can narrow it).
         width="full"
-        className={textareaClass({ mono })}
+        className={textareaClass({ mono: mono || code, code })}
         render={
           <textarea
             rows={rows}
             onInput={fit}
-            {...(mono
+            {...(code ? { wrap: "off" } : {})}
+            {...(mono || code
               ? {
                   spellCheck: false,
                   autoCapitalize: "off",

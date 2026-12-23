@@ -34,7 +34,9 @@ export type PluginIndexPicker =
   | "sslCertificate"
   | "sshCertificate"
   | "user"
-  | "networkInterface";
+  | "networkInterface"
+  | "group"
+  | "folder";
 
 /** A literal relative path of the classic interface, with no value in it. */
 export type PluginIndexClassicUrl = string | null;
@@ -314,6 +316,12 @@ export type PluginIndexRequest = {
   readonly reload?: boolean;
   /** In a dialog: send only the parameters the request names that are also the dialog's fields, filled in from them (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters. */
   readonly intersect?: boolean;
+  /** What this one request does, when it passes a literal command to a general call (compose's doCommand with command "logs"): read or run asks nothing beyond a question the plugin declares; service asks a plain question with `lost`; data asks for the typed name. The call's own destructive reading stays the worst case. */
+  readonly effect?: {
+    readonly kind: "read" | "run" | "service" | "data";
+    readonly command: string;
+    readonly lost: null | PluginIndexText;
+  };
   /** The text of the answer that the plugin copies (successCopyToClipboard). The renderer shows it as text in a dialog, with a button that copies it; the template may read _response, the call's answer. */
   readonly copy?: PluginIndexTemplated;
 };
@@ -400,7 +408,9 @@ export type PluginIndexField = {
     | "hint"
     | "binaryUnitInput"
     | "slider"
-    | "paragraph";
+    | "paragraph"
+    | "codeEditor"
+    | "folderBrowser";
   readonly name?: PluginIndexName;
   readonly label?: PluginIndexText;
   readonly placeholder?: PluginIndexText;
@@ -430,6 +440,12 @@ export type PluginIndexField = {
   readonly valueType?: string;
   readonly separator?: string;
   readonly wrap?: string;
+  /** A codeEditor field: the language of its text, named beside the box. The text is edited as it is, never highlighted, run or rendered (UI-2). */
+  readonly language?: "json" | "python" | "shell" | "xml" | "yaml" | "none";
+  /** A folderBrowser field: what dirRefIdField's value is the uuid of, a mount point (mntent) or a shared folder. The field's value is a path below it. */
+  readonly dirType?: "mntent" | "sharedfolder";
+  /** A folderBrowser field: the field of the same form whose value is the uuid of the place its path is below. */
+  readonly dirRefIdField?: PluginIndexName;
   readonly hintType?: "info" | "warning" | "tip" | "error" | "success";
   /** x-omv-secret: masked, never stored (UI-5, UI-6). */
   readonly secret?: true;
@@ -484,7 +500,8 @@ export type PluginIndexColumn = {
     | "progressBar"
     | "unsortedList"
     | "template"
-    | "shapeShifter";
+    | "shapeShifter"
+    | "html";
   readonly sortable?: boolean;
   readonly hidden?: boolean;
   readonly cellConfig?: {

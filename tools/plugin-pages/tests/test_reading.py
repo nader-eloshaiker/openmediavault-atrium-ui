@@ -213,7 +213,9 @@ class NameTest(unittest.TestCase):
         self.assertEqual(classify.creating_verb("importItems"), "import")
         self.assertEqual(classify.creating_verb("scanBg"), "scan")
         self.assertIsNone(classify.creating_verb("execute"))
-        self.assertIsNone(classify.creating_verb("getAddressList"))
+        # A reading verb counts first only (slice 8): "list" at the end is a noun.
+        self.assertEqual(classify.creating_verb("getAddressList"), "get")
+        self.assertIsNone(classify.creating_verb("runCommandList"))
 
 
 class ClassifyTest(unittest.TestCase):

@@ -88,6 +88,9 @@
       "name": "Zfs"
     },
     {
+      "name": "FolderBrowser"
+    },
+    {
       "name": "PowerMgmt"
     },
     {
@@ -1767,6 +1770,37 @@
                 "examples": {
                   "some": {
                     "$ref": "#/components/examples/userMgmtEnumerateAllUsers.some"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/UserMgmt/enumerateAllGroups": {
+      "post": {
+        "operationId": "userMgmtEnumerateAllGroups",
+        "tags": ["UserMgmt"],
+        "summary": "Every group on the NAS",
+        "description": "Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.",
+        "x-omv-rpc": {
+          "service": "UserMgmt",
+          "method": "enumerateAllGroups"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemGroupList"
+                },
+                "examples": {
+                  "some": {
+                    "$ref": "#/components/examples/userMgmtEnumerateAllGroups.some"
                   }
                 }
               }
@@ -7468,6 +7502,54 @@
         }
       }
     },
+    "/rpc/FolderBrowser/get": {
+      "post": {
+        "operationId": "folderBrowserGet",
+        "tags": ["FolderBrowser"],
+        "summary": "The folders in a folder of a mount point or shared folder",
+        "description": "The names of the folders (only folders, no files) directly in `path`, which is relative to the mount point or shared folder that `uuid` and `type` name. OMV refuses a path with `..` in it, so the list never leaves that place; a path that does not exist gives an empty list. Behind a plugin page's folder chooser (folderBrowser field). Changes nothing.",
+        "x-omv-rpc": {
+          "service": "FolderBrowser",
+          "method": "get"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.folderbrowser.get",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderBrowserGetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderNameList"
+                },
+                "examples": {
+                  "some": {
+                    "$ref": "#/components/examples/folderBrowserGet.some"
+                  },
+                  "none": {
+                    "$ref": "#/components/examples/folderBrowserGet.none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/rpc/Zfs/listCompressionTypes": {
       "post": {
         "operationId": "zfsListCompressionTypes",
@@ -11749,6 +11831,35 @@
         "description": "Every account on the NAS, system accounts and root included, as OMV enumerates them.",
         "items": {
           "$ref": "#/components/schemas/SystemAccount"
+        }
+      },
+      "SystemGroup": {
+        "type": "object",
+        "description": "A group on the NAS (UserMgmt.enumerateAllGroups): its name, id, member accounts and whether it is a system group. The interface shows only the name.",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "gid": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "system": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SystemGroupList": {
+        "type": "array",
+        "description": "Every group on the NAS, system groups and root included, as OMV enumerates them.",
+        "items": {
+          "$ref": "#/components/schemas/SystemGroup"
         }
       },
       "SmbSettings": {
@@ -18595,6 +18706,33 @@
         },
         "additionalProperties": false
       },
+      "FolderBrowserGetRequest": {
+        "type": "object",
+        "description": "Which folder to list (rpc.folderbrowser.get): the uuid of a mount point (`mntent`) or shared folder (`sharedfolder`), and a path relative to it. OMV refuses `..` in the path.",
+        "additionalProperties": false,
+        "required": ["uuid", "type", "path"],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["mntent", "sharedfolder"]
+          },
+          "path": {
+            "type": "string",
+            "description": "A path relative to the mount point or shared folder; \"\" or \"/\" is its root.",
+            "pattern": "^(?!.*\\.\\.)"
+          }
+        }
+      },
+      "FolderNameList": {
+        "type": "array",
+        "description": "The names of the folders in a folder, in the order the file system gives them.",
+        "items": {
+          "type": "string"
+        }
+      },
       "ZfsCompressionTypeList": {
         "type": "array",
         "description": "The compression names the plugin's classic forms offer (\"gzip\", \"gzip-1\" … \"zstd-fast-1000\"), a fixed list in its source. \"off\", \"on\" and \"lz4\" are not all among them; the interface does not use the list.",
@@ -23791,6 +23929,42 @@
             "dir": "/home/sam",
             "shell": "/usr/sbin/nologin",
             "groups": ["users"],
+            "system": false
+          }
+        ]
+      },
+      "userMgmtEnumerateAllGroups.some": {
+        "summary": "Read from source (OMV 8.6.1), not captured: root, three system groups and one group of people",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "name": "root",
+            "gid": 0,
+            "members": [],
+            "system": true
+          },
+          {
+            "name": "users",
+            "gid": 100,
+            "members": ["alex"],
+            "system": true
+          },
+          {
+            "name": "docker",
+            "gid": 991,
+            "members": [],
+            "system": true
+          },
+          {
+            "name": "www-data",
+            "gid": 33,
+            "members": [],
+            "system": true
+          },
+          {
+            "name": "family",
+            "gid": 1001,
+            "members": ["alex", "sam"],
             "system": false
           }
         ]
@@ -33503,6 +33677,16 @@
           "usagewarnthreshold": 90,
           "comment": "Media,Photos,Backups"
         }
+      },
+      "folderBrowserGet.some": {
+        "summary": "Read from source (OMV 8.6.1), not captured: the folders at the root of the system drive",
+        "x-omv-status": 200,
+        "value": ["srv", "etc", "home", "opt", "var"]
+      },
+      "folderBrowserGet.none": {
+        "summary": "Read from source (OMV 8.6.1), not captured: a folder with no folders in it, or a path that does not exist",
+        "x-omv-status": 200,
+        "value": []
       },
       "zfsListCompressionTypes.list": {
         "summary": "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: the fixed list of compression names.",

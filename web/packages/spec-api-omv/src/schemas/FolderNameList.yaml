@@ -1,0 +1,4 @@
+type: array
+description: The names of the folders in a folder, in the order the file system gives them.
+items:
+  type: string

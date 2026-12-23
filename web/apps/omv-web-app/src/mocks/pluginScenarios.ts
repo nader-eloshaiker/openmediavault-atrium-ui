@@ -1,25 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
 // seven plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut) and
-// wallpaper (wbprefs), with the UPS plugin's graph pictures (graphPictures.ts), so their
-// generated pages can be seen and walked on `pnpm dev:mock`, in the app's tests and in the browser
-// test. The answers remember what is written: a share added, a ban rule deleted, a backup job changed
-// or an image pulled reads back as stored, and every write of the first three leaves the plugin's
-// module pending, as OMV does. Podman's backend is in podmanAnswers.ts and Kubernetes' in
-// k8sAnswers.ts. Example names and documentation addresses only. Development and test code only
+// wallpaper (wbprefs), and of omv-extras' compose plugin, with the UPS plugin's graph pictures
+// (graphPictures.ts), so their generated pages can be seen and walked on `pnpm dev:mock`, in the
+// app's tests and in the browser test. The answers remember what is written: a share added, a ban
+// rule deleted, a backup job changed, an image pulled or a compose file stopped reads back as
+// stored, and every write of the first three leaves the plugin's module pending, as OMV does.
+// Podman's backend is in podmanAnswers.ts, Kubernetes' in k8sAnswers.ts and Compose's in
+// composeAnswers.ts. Example names and documentation addresses only. Development and test code only
 // (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these seven
-// plugins at the pinned OMV_REF (.github/workflows/ci.yml). It is never edited by hand. To write it
-// again, from the repository root, with a Python that has PyYAML:
+// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these eight plugins:
+// the seven at the pinned OMV_REF (.github/workflows/ci.yml) and openmediavault-compose 8.2.10 at
+// commit 2c45df80e102fd532e8e24a321274c7c7b58415b of github.com/OpenMediaVault-Plugin-Developers/
+// openmediavault-compose. It is never edited by hand. To write it again, from the repository root,
+// with a Python that has PyYAML and a clone of compose in $COMPOSE_SOURCE_DIR:
 //
 //   ref=$(sed -n 's/^  OMV_REF: //p' .github/workflows/ci.yml)
-//   tree=$(mktemp -d)
+//   tree=$(mktemp -d) compose=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
 //       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs | tar -x -C "$tree"
+//   git -C "$COMPOSE_SOURCE_DIR" archive 2c45df80e102fd532e8e24a321274c7c7b58415b \
+//       | tar -x -C "$compose"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
-//       --state "$(mktemp -d)" \
+//       --tree "$compose" --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
 //   (cd web && pnpm exec prettier --write apps/omv-web-app/src/mocks/plugins/pluginIndex.json)
 //
@@ -28,6 +33,14 @@ import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { PluginIndex } from "@atrium-ui/react-api-omv/generated";
 import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { http, HttpResponse } from "msw";
+import {
+  composeAnswer,
+  composeExecAnswer,
+  folderBrowserAnswer,
+  isComposeHandle,
+  newComposeMockState,
+  type ComposeMockState,
+} from "./composeAnswers.ts";
 import { graphPicture } from "./graphPictures.ts";
 import {
   K8S_SERVICES,
@@ -80,6 +93,7 @@ export const PLUGIN_MODULES = {
 const PLUGIN_SERVICES: ReadonlySet<string> = new Set([
   ...Object.keys(PLUGIN_MODULES),
   "Podman",
+  "Compose",
   "WbPrefs",
   ...K8S_SERVICES,
 ]);
@@ -106,6 +120,7 @@ export interface PluginMockState {
     stats: string;
   };
   podman: PodmanMockState;
+  compose: ComposeMockState;
   k8s: K8sMockState;
   nut: { settings: Row; stats: string };
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
@@ -391,6 +406,7 @@ export function newPluginMockState(): PluginMockState {
       stats: CLAMAV_STATS,
     },
     podman: newPodmanMockState(),
+    compose: newComposeMockState(),
     k8s: newK8sMockState(),
     nut: {
       settings: {
@@ -811,6 +827,12 @@ export function pluginAnswer(
       return clamavAnswer(state, method, params) ?? unknownMethod();
     case "Podman":
       return podmanAnswer(state.podman, method, params) ?? unknownMethod();
+    case "Compose":
+      return composeAnswer(state.compose, method, params) ?? unknownMethod();
+    case "FolderBrowser":
+      // A core call; the mock answers it here with a small tree, so the compose import dialogs'
+      // folder chooser can go down and up (the contract's example lists the same folders anywhere).
+      return method === "get" ? folderBrowserAnswer(params) : undefined;
     case "Nut":
       return nutAnswer(state, method, params) ?? unknownMethod();
     case "WbPrefs":
@@ -823,7 +845,9 @@ export function pluginAnswer(
     case "Exec":
       return isPodmanHandle(state.podman, paramsOf(params).filename)
         ? podmanExecAnswer(state.podman, method, params)
-        : execAnswer(state, method, params);
+        : isComposeHandle(state.compose, paramsOf(params).filename)
+          ? composeExecAnswer(state.compose, method, params)
+          : execAnswer(state, method, params);
     case "AtriumUi":
       return atriumUiAnswer(state, method, params) ?? unknownMethod();
     default:
@@ -899,10 +923,12 @@ export const isPluginCall = (
 ): boolean =>
   PLUGIN_SERVICES.has(service) ||
   service === "AtriumUi" ||
+  (service === "FolderBrowser" && paramsOf(params).type === "mntent") ||
   (service === "Exec" &&
     (paramsOf(params).filename === USB_BACKUP_HANDLE ||
       paramsOf(params).filename === CLAMAV_SCAN_HANDLE ||
-      isPodmanHandle(state.podman, paramsOf(params).filename)));
+      isPodmanHandle(state.podman, paramsOf(params).filename) ||
+      isComposeHandle(state.compose, paramsOf(params).filename)));
 
 export interface PluginHandlerOptions {
   /** Whether the mock session is signed in; every plugin call answers 401 while it is not. */

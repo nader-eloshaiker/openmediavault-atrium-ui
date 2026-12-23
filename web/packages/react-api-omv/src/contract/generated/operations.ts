@@ -319,6 +319,17 @@ export const OPERATIONS = {
       $ref: "SystemAccountList",
     },
   },
+  "/rpc/UserMgmt/enumerateAllGroups": {
+    operationId: "userMgmtEnumerateAllGroups",
+    service: "UserMgmt",
+    method: "enumerateAllGroups",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SystemGroupList",
+    },
+  },
   "/rpc/SMB/getSettings": {
     operationId: "smbGetSettings",
     service: "SMB",
@@ -1642,6 +1653,17 @@ export const OPERATIONS = {
     dirty: true,
     response: {
       $ref: "MountEntry",
+    },
+  },
+  "/rpc/FolderBrowser/get": {
+    operationId: "folderBrowserGet",
+    service: "FolderBrowser",
+    method: "get",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "FolderNameList",
     },
   },
   "/rpc/Zfs/listCompressionTypes": {
@@ -3219,6 +3241,12 @@ export const SCHEMAS: SchemaTable = {
   },
   FilesystemDetails: {
     type: "string",
+  },
+  FolderNameList: {
+    type: "array",
+    items: {
+      type: "string",
+    },
   },
   FsTabEntryOrNone: {
     oneOf: [
@@ -7408,6 +7436,33 @@ export const SCHEMAS: SchemaTable = {
     type: "array",
     items: {
       type: "string",
+    },
+  },
+  SystemGroup: {
+    type: "object",
+    required: ["name"],
+    properties: {
+      name: {
+        type: "string",
+      },
+      gid: {
+        type: "integer",
+      },
+      members: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+      system: {
+        type: "boolean",
+      },
+    },
+  },
+  SystemGroupList: {
+    type: "array",
+    items: {
+      $ref: "SystemGroup",
     },
   },
   SystemInformation: {

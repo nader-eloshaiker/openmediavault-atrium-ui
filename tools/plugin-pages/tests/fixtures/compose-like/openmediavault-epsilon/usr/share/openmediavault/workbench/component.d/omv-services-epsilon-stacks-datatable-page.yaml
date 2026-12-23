@@ -1,0 +1,276 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-epsilon-stacks-datatable-page
+  type: datatablePage
+  config:
+    rowId: name
+    store:
+      proxy:
+        service: Epsilon
+        get:
+          method: getStackListBg
+          task: true
+    columns:
+      - name: _("Name")
+        prop: name
+      - name: _("Ports")
+        prop: ports
+        cellTemplateName: html
+    actions:
+      - template: edit
+        execute:
+          type: url
+          url: "/services/epsilon/stacks/edit/{{ _selected[0].uuid }}"
+      - template: delete
+        execute:
+          type: request
+          request:
+            service: Epsilon
+            method: deleteStack
+            params:
+              uuid: "{{ _selected[0].uuid }}"
+      - type: iconButton
+        icon: mdi:magnify
+        tooltip: _("Find free ports")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Free ports ...")
+              request:
+                service: Epsilon
+                method: doFindFreePorts
+      - type: iconButton
+        icon: mdi:arrow-down-circle-outline
+        tooltip: _("down")
+        enabledConstraints:
+          minSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("docker compose down ...")
+              request:
+                service: Epsilon
+                method: doCommandList
+                params:
+                  uuids: "{{ _selected | map('get', 'uuid') | join(',') }}"
+                  command: "down"
+      - type: iconButton
+        icon: mdi:download
+        tooltip: _("pull")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Pull ...")
+              request:
+                service: Epsilon
+                method: doPull
+      - type: iconButton
+        icon: mdi:file-import
+        tooltip: _("Import")
+        execute:
+          type: taskDialog
+          taskDialog:
+            successUrl: "/services/epsilon/stacks"
+            config:
+              title: _("Import ...")
+              request:
+                service: Epsilon
+                method: doImportFolder
+      - type: iconButton
+        icon: mdi:file-document-outline
+        tooltip: _("logs")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("logs ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "logs"
+                  command2: "--follow"
+      - type: iconButton
+        icon: stop
+        tooltip: _("stop")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("stop ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "stop"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:delete
+        tooltip: _("remove")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("remove ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "rm"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:arrow-down
+        tooltip: _("down with volumes")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("down with volumes ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "down"
+                  command2: "-v"
+      - type: iconButton
+        icon: mdi:restart
+        tooltip: _("restart")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("restart ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "restart"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:git
+        tooltip: _("init")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Run init?")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("init ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "init"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:run
+        tooltip: _("exec")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("exec ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "exec"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:console
+        tooltip: _("typed")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("typed ...")
+              request:
+                service: Epsilon
+                method: doContainerCommand
+                params:
+                  id: "{{ _selected[0].name }}"
+                  command: "{{ _selected[0].command }}"
+                  command2: ""
+      - type: iconButton
+        icon: mdi:restart
+        tooltip: _("Restart Docker")
+        confirmationDialogConfig:
+          template: confirmation
+          message: _("Restart Docker?")
+        execute:
+          type: request
+          request:
+            service: Epsilon
+            method: restartEngine
+      - type: iconButton
+        icon: mdi:broom
+        tooltip: _("Clear cache")
+        execute:
+          type: request
+          request:
+            service: Epsilon
+            method: clearCacheFiles
+      - type: iconButton
+        icon: mdi:tag
+        tooltip: _("Tag")
+        execute:
+          type: taskDialog
+          taskDialog:
+            config:
+              title: _("Tag ...")
+              request:
+                service: Epsilon
+                method: doTag
+      - type: iconButton
+        icon: download
+        tooltip: _("Download log")
+        enabledConstraints:
+          minSelected: 1
+          maxSelected: 1
+        execute:
+          type: url
+          url: '/download?service=Epsilon&method=getLog&params={"name":"{{ _selected[0].name }}"}'
+      - type: menu
+        icon: mdi:link
+        tooltip: _("Docs")
+        actions:
+          - text: _("Wiki")
+            execute:
+              type: url
+              url: "/externalRedirect/https%3A%2F%2Fexample.org%2Fwiki"

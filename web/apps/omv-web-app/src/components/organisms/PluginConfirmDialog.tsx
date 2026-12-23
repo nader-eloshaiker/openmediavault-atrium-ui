@@ -42,12 +42,17 @@ export function PluginConfirmDialog({
   const { t } = useTranslation();
   const c = pending?.confirmation;
   const name = c?.object ?? "";
+  // A plugin's own words can start in lower case (compose's "stop"); a title and a button do not.
+  const action =
+    pending === null
+      ? ""
+      : pending.action.charAt(0).toLocaleUpperCase() + pending.action.slice(1);
   const title =
     pending === null
       ? ""
       : !pending.onRow
         ? t("pluginPages.confirm.pluginTitle", {
-            action: pending.action,
+            action,
             plugin: pending.pluginName,
           })
         : pending.deleting
@@ -56,7 +61,7 @@ export function PluginConfirmDialog({
               name,
             })
           : t("pluginPages.confirm.actionTitle", {
-              action: pending.action,
+              action,
               page: pending.pageName,
               name,
             });
@@ -97,7 +102,7 @@ export function PluginConfirmDialog({
     confirmLabel:
       pending?.deleting === true
         ? t("pluginPages.confirm.confirmDelete")
-        : (pending?.action ?? ""),
+        : action,
     cancelLabel: t("pluginPages.confirm.cancel"),
     pending: running,
     error: failure,

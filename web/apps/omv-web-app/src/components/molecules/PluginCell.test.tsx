@@ -80,3 +80,56 @@ describe("a date cell", () => {
     expect(container.textContent).not.toMatch(/2026/u);
   });
 });
+
+describe("an html cell", () => {
+  const html: PluginIndexColumn = {
+    prop: "ports",
+    name: "Ports",
+    cell: "html",
+  };
+  it("draws the text of each line, a link's words without a link", () => {
+    const { container } = render(
+      <PluginCell
+        column={html}
+        row={{
+          ports:
+            '<a href="http://192.0.2.10:8080" target="_blank">8080:80/tcp</a><br/>8443:443/tcp',
+        }}
+      />,
+    );
+    expect(container.querySelector("a, br")).toBeNull();
+    expect(screen.getByText("8080:80/tcp")).toBeVisible();
+    expect(screen.getByText("8443:443/tcp")).toBeVisible();
+  });
+
+  it("never turns a value into markup", () => {
+    const { container } = render(
+      <PluginCell
+        column={html}
+        row={{
+          ports: "&lt;img src=x onerror=alert(1)&gt;<script>x()</script>",
+        }}
+      />,
+    );
+    expect(container.querySelector("img, script")).toBeNull();
+    expect(container.textContent).toBe("<img src=x onerror=alert(1)>");
+  });
+});
+
+describe("a chip cell", () => {
+  it("shows the plugin's own words for a value it maps, and any other value as it is", () => {
+    const status: PluginIndexColumn = {
+      prop: "status",
+      name: "Status",
+      cell: "chip",
+      cellConfig: {
+        separator: ",",
+        map: { UP: { value: "Up" }, DOWN: { value: "Down" } },
+      },
+    };
+    render(<PluginCell column={status} row={{ status: "UP,MIXED" }} />);
+    expect(screen.getByText("Up")).toBeVisible();
+    expect(screen.getByText("MIXED")).toBeVisible();
+    expect(screen.queryByText("UP")).toBeNull();
+  });
+});

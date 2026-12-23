@@ -64,6 +64,8 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         "sshCertificate",
         "user",
         "networkInterface",
+        "group",
+        "folder",
       ],
     },
     classicUrl: {
@@ -653,6 +655,18 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "In a dialog: send only the parameters the request names that are also the dialog's fields, filled in from them (OMV's intersectParams). Otherwise a dialog's request sends its fields' values with its own parameters.",
           type: "boolean",
         },
+        effect: {
+          description:
+            "What this one request does, when it passes a literal command to a general call (compose's doCommand with command \"logs\"): read or run asks nothing beyond a question the plugin declares; service asks a plain question with `lost`; data asks for the typed name. The call's own destructive reading stays the worst case.",
+          type: "object",
+          additionalProperties: false,
+          required: ["kind", "command", "lost"],
+          properties: {
+            kind: { enum: ["read", "run", "service", "data"] },
+            command: { type: "string", maxLength: 200 },
+            lost: { anyOf: [{ type: "null" }, { $ref: "#/$defs/text" }] },
+          },
+        },
         copy: {
           description:
             "The text of the answer that the plugin copies (successCopyToClipboard). The renderer shows it as text in a dialog, with a button that copies it; the template may read _response, the call's answer.",
@@ -799,6 +813,8 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "binaryUnitInput",
             "slider",
             "paragraph",
+            "codeEditor",
+            "folderBrowser",
           ],
         },
         name: { $ref: "#/$defs/name" },
@@ -830,6 +846,21 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         valueType: { type: "string", maxLength: 64 },
         separator: { type: "string", maxLength: 64 },
         wrap: { type: "string", maxLength: 64 },
+        language: {
+          description:
+            "A codeEditor field: the language of its text, named beside the box. The text is edited as it is, never highlighted, run or rendered (UI-2).",
+          enum: ["json", "python", "shell", "xml", "yaml", "none"],
+        },
+        dirType: {
+          description:
+            "A folderBrowser field: what dirRefIdField's value is the uuid of, a mount point (mntent) or a shared folder. The field's value is a path below it.",
+          enum: ["mntent", "sharedfolder"],
+        },
+        dirRefIdField: {
+          description:
+            "A folderBrowser field: the field of the same form whose value is the uuid of the place its path is below.",
+          $ref: "#/$defs/name",
+        },
         hintType: { enum: ["info", "warning", "tip", "error", "success"] },
         secret: {
           description: "x-omv-secret: masked, never stored (UI-5, UI-6).",
@@ -920,6 +951,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
             "unsortedList",
             "template",
             "shapeShifter",
+            "html",
           ],
         },
         sortable: { type: "boolean" },

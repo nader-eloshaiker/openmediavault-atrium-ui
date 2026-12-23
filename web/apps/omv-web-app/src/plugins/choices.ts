@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The choices of a plugin's select (plugin contracts, section 3): a list the plugin's page writes
 // out, the rows of one of its own calls, or one of the interface's own lists (a picker: the shared
-// folders, certificates, SSH keys, accounts or network interfaces), each read through the contract's
-// own call. Every value and text is shown as text. Pure.
+// folders, certificates, SSH keys, accounts, groups or network interfaces), each read through the
+// contract's own call. Every value and text is shown as text. Pure.
 import type { PluginIndexPicker } from "@atrium-ui/react-api-omv/generated";
 import { readPath, textOfValue } from "./template.ts";
 import { isObject, rowsOf } from "./values.ts";
@@ -43,22 +43,23 @@ export function choicesOf(
   return out;
 }
 
+/** The pickers that are a list to choose from; `folder` is the folder chooser of a folderBrowser field. */
+export type ListPicker = Exclude<PluginIndexPicker, "folder">;
+
 /** How each picker reads its list's reply: the value field and the words the reader sees. */
 const PICKERS: Readonly<
-  Record<PluginIndexPicker, { value: string; label: readonly string[] }>
+  Record<ListPicker, { value: string; label: readonly string[] }>
 > = {
   sharedFolder: { value: "uuid", label: ["name"] },
   sslCertificate: { value: "uuid", label: ["comment", "name"] },
   sshCertificate: { value: "uuid", label: ["comment"] },
   user: { value: "name", label: ["name"] },
   networkInterface: { value: "devicename", label: ["devicename"] },
+  group: { value: "name", label: ["name"] },
 };
 
 /** The choices of a picker from its contract read's reply (a list, or `{ total, data }`). */
-export function pickerChoices(
-  picker: PluginIndexPicker,
-  reply: unknown,
-): Choice[] {
+export function pickerChoices(picker: ListPicker, reply: unknown): Choice[] {
   const how = PICKERS[picker];
   return (rowsOf(reply) ?? [])
     .map((row): Choice => {
