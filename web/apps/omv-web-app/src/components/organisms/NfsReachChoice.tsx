@@ -31,6 +31,7 @@ export function NfsReachChoice({
   errorKey,
   computerRef,
   fieldName,
+  disabled = false,
 }: {
   value: NfsReachAnswer;
   onChange: (patch: Partial<NfsReachAnswer>) => void;
@@ -46,6 +47,11 @@ export function NfsReachChoice({
   computerRef?: Ref<HTMLInputElement>;
   /** The computer's field as the page's error summary finds it (`data-field`). */
   fieldName?: string;
+  /**
+   * NFS is off (a switch only switches, owner 2026-12-24): the question in view, every part of it
+   * disabled and in the disabled ink. The line that says why stands under the switch.
+   */
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const hasError = error !== undefined && error !== null && error !== false;
@@ -55,13 +61,25 @@ export function NfsReachChoice({
   ];
 
   return (
-    <div className="flex min-w-0 flex-col gap-group">
+    <div
+      // Disabled, the question is a disabled group: its words are part of an inactive control.
+      role={disabled ? "group" : undefined}
+      aria-disabled={disabled || undefined}
+      className="flex min-w-0 flex-col gap-group"
+    >
       <FitHeight contentClassName="flex flex-col gap-2">
-        <p className="font-semibold text-foreground">
+        <p
+          className={
+            disabled
+              ? "font-semibold text-subtle-foreground"
+              : "font-semibold text-foreground"
+          }
+        >
           {t("nfsReach.question")}
         </p>
         <ChoiceCards<NfsReach>
           aria-label={t("nfsReach.cards")}
+          disabled={disabled}
           value={value.reach}
           invalid={hasError && value.reach !== "one"}
           onValueChange={(reach) => {
@@ -99,7 +117,7 @@ export function NfsReachChoice({
             title={t("nfsReach.any")}
             line={t("nfsReach.anyLine")}
             warning={
-              value.reach === "any" ? (
+              value.reach === "any" && !disabled ? (
                 <Trans
                   i18nKey="folderNfs.form.anyWarn"
                   components={{ folder }}
@@ -114,6 +132,7 @@ export function NfsReachChoice({
             <FieldLabel>{t("folderNfs.form.oneField")}</FieldLabel>
             <FieldControl
               ref={computerRef}
+              disabled={disabled}
               data-field={fieldName}
               value={value.text}
               onValueChange={(text) => {
@@ -150,11 +169,18 @@ export function NfsReachChoice({
         ) : null}
       </FitHeight>
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-foreground">
+        <span
+          className={
+            disabled
+              ? "text-sm font-medium text-subtle-foreground"
+              : "text-sm font-medium text-foreground"
+          }
+        >
           {t("nfsReach.access")}
         </span>
         <SegmentedChoice<AccessChoice>
           size="sm"
+          disabled={disabled}
           aria-label={t("nfsReach.access")}
           options={accessOptions}
           value={value.access}
@@ -162,7 +188,13 @@ export function NfsReachChoice({
             onChange({ access });
           }}
         />
-        <span className="text-sm text-muted-foreground">
+        <span
+          className={
+            disabled
+              ? "text-sm text-subtle-foreground"
+              : "text-sm text-muted-foreground"
+          }
+        >
           {t("folderNfs.form.accessHint")}
         </span>
       </div>

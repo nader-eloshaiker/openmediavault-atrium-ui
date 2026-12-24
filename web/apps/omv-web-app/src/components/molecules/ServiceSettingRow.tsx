@@ -19,7 +19,7 @@
 // the control accepts is a rule under the control (`FieldRule`), always in view.
 //
 // A switch only switches (owner, 2026-12-24). Rows that depend on a switch stand directly under its
-// row in `SettingDependents` and stay in view: while the switch is off their words take the secondary
+// row in `SettingDependents` and stay in view: while the switch is off their words take the disabled
 // ink and their controls are disabled (each control takes `disabled` from the page), and the switch's
 // row says why in one line under the switch (`reason`). Only the label steps in; every control keeps
 // the one column edge, and every rule spans the form.
@@ -88,11 +88,16 @@ export function ServiceSettingRow({
   const { dependent, disabled } = useSettingDependents();
   const labelClass = cn(
     "font-medium",
-    disabled ? "text-muted-foreground" : "text-foreground",
+    disabled ? "text-subtle-foreground" : "text-foreground",
   );
   // The warning comes and goes with the setting: the row's height glides and the warning fades in.
   return (
-    <Field className={cn(ROW_FRAME, "gap-0")}>
+    <Field
+      // Disabled, the row is a disabled group: its words are part of an inactive control (1.4.3).
+      role={disabled ? "group" : undefined}
+      aria-disabled={disabled || undefined}
+      className={cn(ROW_FRAME, "gap-0")}
+    >
       <FitHeight contentClassName={ROW_LAYOUT}>
         <div
           data-depth={dependent ? "dependent" : undefined}

@@ -62,6 +62,10 @@ function Field({
   return (
     <BaseField.Root
       data-slot="field"
+      // Disabled, the field is a disabled group: its label and hint are part of an inactive control,
+      // so their disabled ink is exempt from the contrast minimum (WCAG 1.4.3), and a checker knows.
+      role={props.disabled ? "group" : undefined}
+      aria-disabled={props.disabled || undefined}
       className={cn(
         "flex flex-col gap-1",
         // A note stands between the label and the control, where it is read before typing.
@@ -126,7 +130,7 @@ function FieldLabel({
     <BaseField.Label
       data-slot="field-label"
       className={cn(
-        "text-base font-medium text-foreground data-disabled:text-muted-foreground",
+        "text-base font-medium text-foreground data-disabled:text-subtle-foreground",
         className,
       )}
       {...props}
@@ -212,7 +216,10 @@ function FieldHint({
     <BaseField.Description
       data-slot="field-hint"
       data-kind={kind}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-muted-foreground data-disabled:text-subtle-foreground",
+        className,
+      )}
       {...props}
     >
       {children}

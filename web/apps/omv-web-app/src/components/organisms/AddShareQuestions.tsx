@@ -250,7 +250,7 @@ export function AddShareQuestions({
   }
 
   // ---- 4. How: Linux's own questions --------------------------------------------------------------
-  // A switch only switches (owner, 2026-12-24): NFS's question stays under its row, inert while NFS
+  // A switch only switches (owner, 2026-12-24): NFS's question stays under its row, disabled while NFS
   // is off, with one line that says why.
   const nfsAfter = (off: boolean): ReactNode => {
     if (nfs.state === "loading") {
@@ -286,35 +286,27 @@ export function AddShareQuestions({
         ) : !nfs.enabled && nfs.versionsOk ? (
           <p className="max-w-prose text-sm">{t("addShare.how.nfsOff")}</p>
         ) : null}
-        <div
-          inert={off || undefined}
-          className={
-            off
-              ? "flex flex-col gap-group opacity-60"
-              : "flex flex-col gap-group"
+        <NfsReachChoice
+          value={form.linux}
+          onChange={(patch) => {
+            onChange({ linux: { ...form.linux, ...patch } });
+          }}
+          homeNetwork={home}
+          folder={
+            name === "" ? (
+              <span>{t("addShare.pic.folderNew")}</span>
+            ) : (
+              <FolderNameText value={form.name} />
+            )
           }
-        >
-          <NfsReachChoice
-            value={form.linux}
-            onChange={(patch) => {
-              onChange({ linux: { ...form.linux, ...patch } });
-            }}
-            homeNetwork={home}
-            folder={
-              name === "" ? (
-                <span>{t("addShare.pic.folderNew")}</span>
-              ) : (
-                <FolderNameText value={form.name} />
-              )
-            }
-            error={computerError ? t("folderNfs.err.address") : undefined}
-            errorKey={attempt}
-            computerRef={refs.computer}
-          />
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {t("folderNfs.noPassword")} {t("folderNfs.accessNotUsed")}
-          </p>
-        </div>
+          error={computerError ? t("folderNfs.err.address") : undefined}
+          errorKey={attempt}
+          computerRef={refs.computer}
+          disabled={off}
+        />
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("folderNfs.noPassword")} {t("folderNfs.accessNotUsed")}
+        </p>
       </div>
     );
   };

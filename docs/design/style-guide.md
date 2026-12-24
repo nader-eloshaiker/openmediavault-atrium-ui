@@ -773,7 +773,10 @@ help="auto"`, whose region is 900px or wider), the notes stand in the help margi
   the other turns off/on)"). A switch or a tick changes one setting. It never opens, shows or hides
   anything: settings that depend on it stay in view, directly under it, and are disabled while it is
   off (`SettingDependents`), with one short line under the switch that says why ("Turn on Share over
-  SMB to change these.", `SettingReason`), never one line per row. They keep their values. Show more
+  SMB to change these.", `SettingReason`), never one line per row. They keep their values, and they
+  read as unavailable (owner, 2026-12-24): words in the disabled ink, a switch that is on shows a
+  neutral track with no Racing blue, fields and selects flat on the muted ground, and a chosen radio
+  or segment keeps a neutral mark or fill, never the selection wash. Show more
   and advanced are disclosures with a chevron (`Disclosure`, `MoreOptions`), never a switch. A whole
   protocol's options that mean nothing while it is off are still shown, disabled and compact; a
   question that only an entry asks (NFS's "Which computers?") stands in view, inert, until the
@@ -792,8 +795,8 @@ help="auto"`, whose region is 900px or wider), the notes stand in the help margi
 - **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
   seven to a row: the weekdays in one row (short words, each named in full), the days of a month
   laid out like a month's page with no month named. Under 17rem it is five to a row. The chosen day
-  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays
-  in the disabled ink. How often and
+  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays,
+  neutral and unlit. How often and
   the time stay lists. A time takes only the precision the setting is stored with: whole hours for
   disk self-tests.
 - **Group selectors have no gap** (owner, 2026-12-20): the segmented choice, the day choice, the

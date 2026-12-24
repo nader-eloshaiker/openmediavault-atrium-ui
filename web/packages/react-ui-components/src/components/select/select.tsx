@@ -59,7 +59,10 @@ function SelectTrigger({
       className={cn(
         controlClass,
         fieldWidthClass({ width }),
-        "flex items-center justify-between gap-2 text-start shadow-control hover:bg-muted-strong data-popup-open:bg-muted-strong",
+        "flex items-center justify-between gap-2 text-start shadow-control hover:not-data-disabled:bg-muted-strong data-popup-open:bg-muted-strong",
+        // Disabled reads as unavailable, as a disabled input does: flat, its words and chevron in the
+        // disabled ink (owner, 2026-12-24).
+        "data-disabled:shadow-none",
         className,
       )}
       {...props}
@@ -68,10 +71,10 @@ function SelectTrigger({
           read ("Choose a log"), so it takes the caption ink that clears 4.5:1, not the placeholder
           one an input's hint may use (WCAG 1.4.3). */}
       <BaseSelect.Value
-        className="truncate data-placeholder:text-tertiary-foreground"
+        className="truncate data-placeholder:text-tertiary-foreground in-data-disabled:text-subtle-foreground in-data-disabled:data-placeholder:text-subtle-foreground"
         placeholder={placeholder}
       />
-      <BaseSelect.Icon className="flex text-muted-foreground">
+      <BaseSelect.Icon className="flex text-muted-foreground in-data-disabled:text-subtle-foreground">
         <ChevronsUpDown aria-hidden="true" className="size-4" />
       </BaseSelect.Icon>
     </BaseSelect.Trigger>

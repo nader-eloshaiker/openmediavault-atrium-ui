@@ -133,16 +133,22 @@ function SettingRow({
       data-slot="setting-row"
       data-depth={depth}
       data-disabled={disabled || undefined}
+      // Disabled, the row is a disabled group: assistive technology hears its parts as unavailable,
+      // and a checker knows its words are part of an inactive control (exempt from 1.4.3).
+      role={disabled ? "group" : undefined}
+      aria-disabled={disabled || undefined}
       className={cn(
         "grid min-w-0 items-start gap-x-6 py-3.5 first:pt-0",
         hasControl ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-1",
-        // A disabled row keeps its words readable (still 4.5:1), in the secondary ink.
-        "data-disabled:[&_[data-slot=setting-label]]:text-muted-foreground",
+        // A disabled row reads as unavailable (owner, 2026-12-24): every word of it in the disabled
+        // ink, which WCAG exempts from the contrast minimum for an inactive control.
+        "data-disabled:[&_[data-setting-words]_*]:text-subtle-foreground data-disabled:[&_[data-setting-words]]:text-subtle-foreground",
         className,
       )}
       {...props}
     >
       <FitHeight
+        data-setting-words=""
         className={cn(wordsClass({ depth }), wordsClassName)}
         contentClassName="flex flex-col gap-0.5"
       >

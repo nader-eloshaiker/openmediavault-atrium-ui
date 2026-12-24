@@ -6,7 +6,7 @@
 //
 // A switch only switches (owner, 2026-12-24): nothing under it is shown or hidden by it. Off with no
 // entry, the first entry's question (NfsReachChoice, on the NAS's own network when it is known, 7.4)
-// stands in view and inert, with one line under the switch that says why; turning the switch on makes
+// stands in view and disabled, with one line under the switch that says why; turning the switch on makes
 // that same question live in place. "Let in more computers…" is disabled while it is off. Every rule
 // spans the group, and the switch stands on the same edge as the SMB section's.
 // Every change is the page's draft (folderDraft.NfsDraft); the save bar saves it (3.7). A value or
@@ -135,7 +135,7 @@ export function FolderNfsSection({
         : undefined;
     // Entries set up while NFS is off for the NAS: nothing on this page turns it on unless asked.
     const shareLabel = t("sharedFolder.page.nfs.share");
-    // Off with nothing stored or added: the first entry's question stands in view, inert.
+    // Off with nothing stored or added: the first entry's question stands in view, disabled.
     const ghost = entries.length === 0 && draft.added.length === 0;
     const nasOffAsk =
       !nfsOn && kept.length > 0 && draft.added.length === 0 && !nasOnChosen;
@@ -242,18 +242,17 @@ export function FolderNfsSection({
           />
         ))}
         {ghost ? (
-          // Off, and nothing let in yet: the question turning it on asks, in view and inert, so the
+          // Off, and nothing let in yet: the question turning it on asks, in view and disabled, so the
           // switch only switches and nothing moves when it goes on (owner, 2026-12-24).
-          <div inert className="opacity-60">
-            <NewEntry
-              entry={newNfsEntry("new-1", homeNetwork)}
-              folderSlot={folderSlot}
-              homeNetwork={homeNetwork}
-              problem={undefined}
-              onChange={() => undefined}
-              onDrop={() => undefined}
-            />
-          </div>
+          <NewEntry
+            entry={newNfsEntry("new-1", homeNetwork)}
+            folderSlot={folderSlot}
+            homeNetwork={homeNetwork}
+            problem={undefined}
+            onChange={() => undefined}
+            onDrop={() => undefined}
+            disabled
+          />
         ) : null}
         <div className="py-3.5">
           <Button variant="neutral" size="sm" disabled={!on} onClick={addEntry}>
@@ -301,6 +300,7 @@ function NewEntry({
   problem,
   onChange,
   onDrop,
+  disabled = false,
 }: {
   entry: NfsNewEntry;
   folderSlot: { folder: ReactElement };
@@ -308,6 +308,8 @@ function NewEntry({
   problem: DraftProblem | undefined;
   onChange: (patch: Partial<NfsNewEntry>) => void;
   onDrop: () => void;
+  /** NFS is off: the question in view, every part disabled. */
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const error =
@@ -333,9 +335,15 @@ function NewEntry({
         folder={folderSlot.folder}
         error={error}
         fieldName={`nfs-${entry.key}`}
+        disabled={disabled}
       />
       <div>
-        <Button variant="neutral" size="sm" onClick={onDrop}>
+        <Button
+          variant="neutral"
+          size="sm"
+          disabled={disabled}
+          onClick={onDrop}
+        >
           {t("sharedFolder.page.nfs.notAdd")}
         </Button>
       </div>

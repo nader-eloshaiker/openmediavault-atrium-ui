@@ -29,7 +29,8 @@ function geometryOf(region: Locator): Promise<Geometry> {
   return region.evaluate((root) => {
     const inControl = (el: Element) =>
       el.closest(
-        "[data-slot=switch], button, input, select, textarea, [role=radiogroup], [role=group], table, [data-slot=choice-card], [inert]",
+        // A disabled settings row is a group too (aria-disabled), but a row, not a control.
+        "[data-slot=switch], button, input, select, textarea, [role=radiogroup], [role=group]:not([data-slot=setting-row], [data-slot=field]), table, [data-slot=choice-card], [inert]",
       ) !== null;
     const switchRights = [...root.querySelectorAll("[data-slot=switch]")]
       .filter((el) => !inControl(el.parentElement ?? el))

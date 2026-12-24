@@ -188,7 +188,7 @@ function ValuesChoice({
               // semibold, plus aria-pressed.
               "data-pressed:bg-selected-fill data-pressed:ring-1 data-pressed:ring-selected-edge data-pressed:ring-inset data-pressed:shadow-selected data-pressed:font-semibold data-pressed:text-selected-fill-foreground data-pressed:hover:bg-selected-fill",
               unavailable &&
-                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:bg-subtle-foreground data-pressed:ring-subtle-foreground data-pressed:shadow-none data-pressed:text-surface data-pressed:hover:bg-subtle-foreground",
+                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-pressed:bg-muted-strong data-pressed:ring-border data-pressed:shadow-none data-pressed:text-muted-foreground data-pressed:hover:bg-muted-strong",
             )}
           >
             {/* The bold copy, hidden, holds the width, so choosing a value never shifts its neighbours. */}

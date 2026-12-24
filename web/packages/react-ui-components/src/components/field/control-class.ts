@@ -9,7 +9,7 @@ export const controlClass =
   "h-control w-full min-w-0 rounded-control border border-input bg-surface px-3 text-base text-foreground " +
   "transition-[border-color,background-color] duration-fast ease-standard hover:not-data-disabled:border-muted-foreground " +
   "placeholder:text-subtle-foreground data-invalid:border-critical-stroke aria-invalid:border-critical-stroke " +
-  "data-disabled:cursor-not-allowed data-disabled:bg-muted data-disabled:text-subtle-foreground";
+  "data-disabled:cursor-not-allowed data-disabled:border-border data-disabled:bg-muted data-disabled:text-subtle-foreground";
 
 // Fields are sized to what they hold (owner, 2026-11-25: no long input for a short string). Each
 // step is the width of its content in `ch` of the control's own font, plus its padding and edge

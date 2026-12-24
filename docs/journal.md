@@ -2714,7 +2714,7 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   so their switches stand on one edge too.
 - **Converted** (each hid or showed content by a switch's live value): the shared folder's SMB
   options and the recycle bin's days; its NFS section (off with no entry, the first entry's question
-  is in view and inert); the add form's NFS question and SMB options; the web interface's HTTPS port,
+  is in view and disabled); the add form's NFS question and SMB options; the web interface's HTTPS port,
   certificate and HTTPS only; the notification server's sign-in; the time servers; the proxies; the
   root sign-in notice's button; the rsync module's name and password and its "with the name and
   password" choice; the S.M.A.R.T. temperature limits; moving a shared folder's path; and plugin Page
@@ -2723,3 +2723,12 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **Also in the slice.** The CI build job may take 30 minutes (one run took 19 of 20). A fresh load
   of a page other than the dashboard said "Opening the dashboard"; the loading screen now takes its
   landing from the address.
+- **Disabled must read as disabled** (review before merge). Dependents under an off switch looked
+  live: an on switch kept its Racing blue fill, labels stood near full ink, and the NFS question
+  kept its selection wash and lit segment. Now, in the library: a disabled switch has a neutral track
+  in either state; a disabled row's words, a disabled field's label, hint and unit, and a disabled
+  select's value take the disabled ink; fields and selects are flat on the muted ground; a disabled
+  choice (`ChoiceCards disabled`) has no wash, its chosen mark neutral; a disabled segment, day or
+  value keeps a neutral fill, never lit. A disabled row or field is a disabled group
+  (`role="group"`, `aria-disabled`), so its words count as part of an inactive control (WCAG 1.4.3
+  exempts them) and axe agrees.
