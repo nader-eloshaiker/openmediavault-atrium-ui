@@ -2642,3 +2642,50 @@ output is shown". Decisions taken without questions, as the owner asked.
   the NVMe one.
 - **Default mock.** SMB's status in the default scenario answers its connections (the page shows
   SMB running there), so the tables show without switching scenario.
+
+## 2026-12-24 — Row highlight: no lift, inner outline and glow (owner)
+
+The owner, on the slice 16 row hover: "hover on tables seems to offset the content which looks odd
+... the border highlight needs to be inside the row perhaps and can you give the row a small inward
+glow around the border". The outline was already drawn inside the row; the offset was the 2px lift,
+which moved the row's words up against its neighbours' cells. Decision: the row no longer moves. It
+stands on the raised shadow with the 2px outline in its area's ink inside it and a small glow of
+that ink reaching inward from the outline (`--row-glow`, 45% of the area ink over about 14px, so the
+middle of the row, where its words and controls are, keeps its own ground). Pressed, the shadow goes
+and the outline and glow stay. Under reduced motion: outline, glow and ink, no shadow. The inward
+glow is the one row glow; an outer glow, a leading bar and a fill stay out (style guide 10).
+
+## 2026-12-24 — Plugin pages and the contract's calls (owner)
+
+- **Q:** the plugin call guard refused contract services by exact name, but the ZFS plugin's pages
+  call `zfs.*` and the contract names the service `Zfs`. OMV finds a service whatever its case, so
+  those pages could call `Zfs` methods, including the ones the contract owns (`addPool`,
+  `deviceReplace`, `deviceOffline`, `deviceOnline` and others). Slice 16 put the plugin's jobs,
+  reports and settings on the ZFS page, and they rely on that. **Decision (owner):** a plugin page
+  never makes a call the contract owns: each call the contract has, in any case, and each service
+  it has except the plugin's own (its id, as `zfs`). The plugin's other calls stay allowed. A page
+  that makes such a call does not open here.
+- **Effect.** 8 of the ZFS plugin's 41 calls are refused. Its jobs, ARC report, settings, history,
+  scrub and removal status and snapshot diff open here. Its pool pages that create a pool or change
+  its devices (create, add special device, attach, detach, offline, online, replace, expand) do
+  not; they were reached only from its Pools page, which already opens in the classic interface.
+- **How.** `contractOwnsCall` in the transport module tests the names in lower case;
+  `pageMakesContractCall` gives the app a yes or no per page without a service or method name
+  (AGENTS rule 6), and `findPage` leaves such a page out. Plugin contracts, section 8.
+
+## 2026-12-24 — Disk health not watched on the dashboard (owner)
+
+- **Q:** should the dashboard say when nothing watches disk health? It was the last item of the
+  confined WebZFS scope ("flag neglect"). **Decision (owner):** yes, both levels, in this slice.
+- **Monitoring off** (`Smart.getSettings` `enable` false, OMV's default) is one Warning row with the
+  monitoring set-up as its next step. The dashboard read that setting already.
+- **Data disks not watched.** `Smart.enumerateMonitoredDevices` was rejected: it calls
+  `enumerateDevices`, which runs smartctl on every disk without `--nocheck` and so wakes sleeping
+  disks (OMV source, `engined/rpc/smart.inc`). The row instead reads `Smart.getDeviceSettings` for
+  each data disk, once per visit and only while monitoring is on, as the S.M.A.R.T. page does
+  (`useSmartWatched`). It reads configuration only. A data disk is in a pool, a RAID array (by
+  `israid`) or a file system other than the system's; a disk with only the system, often a USB
+  stick with no S.M.A.R.T., is left out.
+- **Mock.** The default story keeps OMV's default, monitoring off, so it shows the first row. The
+  dashboard stories answer each disk's setting; `dashboard24Disks` leaves tank's mirror (sdd, sde)
+  unwatched, so it shows the second.

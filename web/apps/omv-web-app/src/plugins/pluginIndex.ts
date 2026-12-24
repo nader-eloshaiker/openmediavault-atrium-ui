@@ -14,6 +14,7 @@ import type {
   PluginIndexPlugin,
   PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
+import { pageMakesContractCall } from "@atrium-ui/react-api-omv/plugins";
 import {
   textOf,
   textOfValue,
@@ -65,7 +66,11 @@ export function readPageQuery(search: Record<string, unknown>): PageQuery {
   return out;
 }
 
-/** The page a `$page` segment selects in a plugin, when it opens here; or undefined. */
+/**
+ * The page a `$page` segment selects in a plugin, when it opens here; or undefined. A page that makes
+ * a call of the built contract does not open here (owner, 2026-12-24): the transport would refuse
+ * the call, and the interface's own page or the classic one does that work.
+ */
 export function findPage(
   plugin: PluginIndexPlugin | undefined,
   slug: string,
@@ -74,7 +79,11 @@ export function findPage(
     return undefined;
   }
   return plugin.pages.find(
-    (p) => p.slug === slug && p.opensHere && p.config !== undefined,
+    (p) =>
+      p.slug === slug &&
+      p.opensHere &&
+      p.config !== undefined &&
+      !pageMakesContractCall(plugin, p),
   );
 }
 

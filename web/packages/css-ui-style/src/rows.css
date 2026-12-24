@@ -12,19 +12,19 @@
  *
  * Only the row answers the pointer, and it highlights by form, never by a ground of colour (owner,
  * 2026-12-24: "I want the row to highlight, shading it causes confusion with other items in rows
- * that also have shading on hover"). Under the pointer the row lifts 2px and stands on the raised
- * shadow, a 2px outline in the area's ink goes round it (inside it, at the row's radius, so the
- * table's edge never clips it), its title, icon (RowIcon) and chevron take the area's ink, the icon
+ * that also have shading on hover"). Under the pointer the row stands on the raised shadow, with no
+ * movement (owner, 2026-12-24: a 2px lift offset the row's words), a 2px outline in the area's ink goes round it (inside it, at the row's radius, so the
+ * table's edge never clips it) with a soft glow of the same ink reaching inward from it, its title, icon (RowIcon) and chevron take the area's ink, the icon
  * grows to 1.12 and the chevron moves 4px toward the end. All of it comes in over
  * --duration-hover-in (120ms) on the enter curve and starts back the moment the pointer leaves, over
  * --duration-hover-out (80ms), so a fast pass down a list lights each row briefly and leaves no
- * trail. Only translate, scale, opacity, colour, the shadow and the outline change, never layout:
- * the neighbours do not move. The lifted card is the link's `::before`, under the row's content in
+ * trail. Only scale, opacity, colour, the shadow and the outline change, never layout or position:
+ * the row's words and its neighbours do not move. The lifted card is the link's `::before`, under the row's content in
  * the row's own stacking context, on the ground the row stands on (`--row-ground`), so the row is
- * never shaded. While lifted, the overlay reaches 2px further down, so the pointer at the row's foot
- * does not drop it again. Pressed, the row settles back down and its title takes the deep ink. Hover
- * fills stay for the controls in a row (buttons, menus) and for selection. No glow, no edge or bar
- * on the leading side (style guide 10, item 13), no pill, no pulse.
+ * never shaded. Pressed, the shadow goes and the title takes the deep ink. Hover
+ * fills stay for the controls in a row (buttons, menus) and for selection. The inward glow is the one
+ * glow (owner, 2026-12-24); no outer glow, no edge or bar on the leading side (style guide 10,
+ * item 13), no pill, no pulse.
  *
  * Every row that opens something takes the same highlight, on a card (a table) and on the page
  * ground (`ListRow`, the pickers' rows, which set `--row-bleed` to let the card and the focus ring
@@ -33,25 +33,24 @@
  * Focus: the link's own outline is off; the overlay draws the ring round the whole row, inside it,
  * so the table's edge does not clip it. Keyboard focus shows the same ink as the hover (the title's,
  * the icon's and the chevron's) with no movement, so the keyboard reader sees which row it is on; the
- * ring tells focus from hover. Under reduced motion the hover is the outline and the ink alone:
- * nothing lifts, grows or moves, and there is no shadow.
+ * ring tells focus from hover. Under reduced motion the hover is the outline, the glow and the ink
+ * alone: nothing grows or moves, and there is no shadow.
  */
 
 @layer components {
   [data-row]:has([data-slot="row-link"]) {
     position: relative;
     isolation: isolate;
-    transition: translate var(--duration-hover-out) var(--ease-standard);
+    /* The inward glow: the area's ink, strongest at the outline and gone a little way in, so the
+       row's middle, where its words and controls are, keeps its own ground. */
+    --row-glow: inset 0 0 0.875rem 0.125rem
+      color-mix(in srgb, var(--area) 45%, transparent);
   }
-  /* The lift: the whole row, its words with it, above its neighbours while it is up. */
+  /* The row under the pointer stands above its neighbours, so its shadow falls on them. Nothing
+     moves: the row's words stay exactly where they were (owner, 2026-12-24: a lift offset the
+     content). */
   [data-row]:has([data-slot="row-link"]):hover {
     z-index: 1;
-    translate: 0 -2px;
-    transition: translate var(--duration-hover-in) var(--ease-enter);
-  }
-  [data-row]:has([data-slot="row-link"]:active) {
-    translate: none;
-    transition: translate var(--duration-press) var(--ease-standard);
   }
 
   /* The link at rest: the row's title, not a link look. RowLink draws its words in `--row-ink`, the
@@ -91,10 +90,6 @@
   [data-slot="row-link"]::after {
     z-index: 0;
   }
-  /* While the row is up, its target keeps its foot where it was. */
-  :where([data-row]:hover) [data-slot="row-link"]::after {
-    inset-block-end: -2px;
-  }
   [data-slot="row-link"]:focus-visible::after {
     outline: 2px solid var(--theme-focus-ring);
     outline-offset: -2px;
@@ -107,7 +102,7 @@
     z-index: -1;
     pointer-events: none;
     background-color: var(--row-ground, var(--theme-surface));
-    box-shadow: var(--theme-shadow-raised);
+    box-shadow: var(--row-glow), var(--theme-shadow-raised);
     outline: 2px solid var(--area);
     outline-offset: -2px;
     opacity: 0;
@@ -124,9 +119,9 @@
       opacity var(--duration-hover-in) var(--ease-enter),
       scale 0s;
   }
-  /* Pressed, the card settles onto the row's ground: the outline stays, the shadow goes. */
+  /* Pressed, the card settles onto the row's ground: the outline and the glow stay, the shadow goes. */
   [data-slot="row-link"]:active::before {
-    box-shadow: none;
+    box-shadow: var(--row-glow);
   }
 
   /* The row's icon: lit in the area's ink and larger under the pointer; lit only, under keyboard
@@ -202,9 +197,9 @@
     content: none;
   }
   [data-row]:has(> [data-row-pin] [data-slot="row-link"]):hover {
-    translate: none;
     outline: 2px solid var(--area);
     outline-offset: -2px;
+    box-shadow: var(--row-glow);
   }
 
   /* A row at the edge of its table's frame: the frame clips its content to its own large corners
@@ -301,12 +296,9 @@
     margin-inline-start: calc(2.25rem + 0.75rem);
   }
 
-  /* Reduced motion: the outline and the ink alone; nothing lifts, grows or moves, and no shadow. */
-  [data-motion="reduced"] [data-row]:has([data-slot="row-link"]) {
-    translate: none !important;
-  }
+  /* Reduced motion: the outline, the glow and the ink alone; nothing grows or moves, and no shadow. */
   [data-motion="reduced"] [data-slot="row-link"]::before {
-    box-shadow: none !important;
+    box-shadow: var(--row-glow) !important;
   }
   [data-motion="reduced"] [data-slot="row-icon"] > *,
   [data-motion="reduced"] [data-slot="row-link"] [data-part="row-chevron"] {
@@ -316,11 +308,8 @@
     translate: 0 -50% !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-row]:has([data-slot="row-link"]) {
-      translate: none !important;
-    }
     [data-slot="row-link"]::before {
-      box-shadow: none !important;
+      box-shadow: var(--row-glow) !important;
     }
     [data-slot="row-icon"] > * {
       scale: none !important;

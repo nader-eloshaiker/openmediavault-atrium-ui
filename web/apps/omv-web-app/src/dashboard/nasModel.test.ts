@@ -12,6 +12,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import type { SystemSample, TrafficSample } from "../live/liveSamples.ts";
 import {
+  dataDisksOf,
   isAwake,
   liveInterface,
   liveSeries,
@@ -437,5 +438,50 @@ describe("the live charts", () => {
       ]),
     ).toBe("enp2s0");
     expect(liveInterface([dev("enp1s0", false)])).toBeNull();
+  });
+});
+
+describe("the data disks (owner, 2026-12-24)", () => {
+  const listed = ["sda", "sdb", "sdc", "sdd", "sde"].map((n) => disk(n));
+  const nasDisk = (id: string, storage: string[], raidMember?: boolean) =>
+    ({
+      id,
+      device: id,
+      storage,
+      ...(raidMember ? { raidMember } : {}),
+    }) as never;
+
+  it("are the disks in a pool, an array or a file system other than the system's, in list order", () => {
+    const map = {
+      disks: [
+        nasDisk("sde", ["tank"]),
+        nasDisk("sda", ["fs:root"]),
+        nasDisk("sdb", ["fs:data"]),
+        nasDisk("sdc", [], true),
+        nasDisk("sdd", []),
+      ],
+      storage: [
+        { id: "fs:root", system: true },
+        { id: "fs:data" },
+        { id: "tank" },
+      ] as never,
+    };
+    expect(dataDisksOf(listed, map).map((d) => d.devicename)).toEqual([
+      "sdb",
+      "sdc",
+      "sde",
+    ]);
+  });
+
+  it("count a disk with the system and a data file system as a data disk", () => {
+    const map = {
+      disks: [nasDisk("sda", ["fs:root", "fs:data"])],
+      storage: [{ id: "fs:root", system: true }, { id: "fs:data" }] as never,
+    };
+    expect(dataDisksOf(listed, map).map((d) => d.devicename)).toEqual(["sda"]);
+  });
+
+  it("are none before the disks are read", () => {
+    expect(dataDisksOf(undefined, { disks: [], storage: [] })).toEqual([]);
   });
 });

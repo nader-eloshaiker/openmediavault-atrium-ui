@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A row that opens something highlights by form, with a real pointer (owner, 2026-12-24; style guide
-// 5.2, foundation 7.2 "Row hover"): it lifts 2px and an outline in its area's ink goes round it,
-// quickly in and more quickly out; its neighbours never move; a fast sweep down the list leaves no
-// row lifted; under reduced motion it is the outline alone. Measured from the computed style over
+// 5.2, foundation 7.2 "Row hover"): it stands on the raised shadow with an outline in its area's ink
+// inside it and a glow of that ink reaching inward, quickly in and more quickly out; nothing moves,
+// neither the row's words nor its neighbours (owner, 2026-12-24: a 2px lift offset the content); a
+// fast sweep down the list leaves no row lit; under reduced motion it is the outline and glow alone. Measured from the computed style over
 // time in the production build, under the snippet's headers (support/fixtures.ts).
 import type { Locator, Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
@@ -102,7 +103,7 @@ const centre = async (row: Locator) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-test("a hovered row lifts 2px inside an outline of its area's ink, in about 120ms, out faster, and its neighbours stay put", async ({
+test("a hovered row lights with an inner outline and glow of its area's ink, in about 120ms, out faster, and nothing moves", async ({
   page,
   rpc: _rpc,
 }) => {
@@ -123,15 +124,18 @@ test("a hovered row lifts 2px inside an outline of its area's ink, in about 120m
   await page.mouse.move(at.x, at.y);
   const into = await sample(hovered, 260);
   const lit = await lookOf(hovered);
-  expect(lit.translate).toBe("0px -2px");
+  expect(lit.translate).toBe("none");
   expect(lit.opacity).toBe(1);
   expect(lit.outline).toBe("solid 2px");
-  expect(lit.shadow).not.toBe("none");
-  // The lift arrives over the enter time, not at once and not slowly.
-  const done = into.find((s) => s.y <= -1.99 && s.opacity >= 0.99);
-  expect(done, "the row is fully lifted within 260ms").toBeDefined();
+  // The inward glow, then the raised shadow.
+  expect(lit.shadow).toContain("inset");
+  // The highlight arrives over the enter time, not at once and not slowly.
+  const done = into.find((s) => s.opacity >= 0.99);
+  expect(done, "the row is fully lit within 260ms").toBeDefined();
   expect(done?.t ?? 0).toBeLessThan(220);
-  // The neighbours did not move: only the hovered row's own transform changed.
+  expect(into.every((s) => s.y === 0)).toBe(true);
+  // Nothing moved: not the row, not its neighbours.
+  expect(lit.top).toBe(before.hovered.top);
   expect((await lookOf(above)).top).toBe(before.above.top);
   expect((await lookOf(below)).top).toBe(before.below.top);
   expect((await lookOf(below)).translate).toBe("none");
@@ -144,7 +148,7 @@ test("a hovered row lifts 2px inside an outline of its area's ink, in about 120m
     .evaluate((link) => getComputedStyle(link).color);
   expect(ink).not.toBe(rest);
 
-  // Off the table: back down within the leave time.
+  // Off the table: back to rest within the leave time.
   await page.mouse.move(at.x, 5);
   const out = await sample(hovered, 200);
   const back = out.find((s) => s.y === 0 && s.opacity === 0);
@@ -152,7 +156,7 @@ test("a hovered row lifts 2px inside an outline of its area's ink, in about 120m
   expect(back?.t ?? 999).toBeLessThan(160);
 });
 
-test("a fast sweep down the list leaves no row lifted or outlined", async ({
+test("a fast sweep down the list leaves no row lit or outlined", async ({
   page,
   rpc: _rpc,
 }) => {
@@ -192,7 +196,7 @@ test("a fast sweep down the list leaves no row lifted or outlined", async ({
   }
 });
 
-test("under reduced motion the hovered row keeps the outline and nothing moves", async ({
+test("under reduced motion the hovered row keeps the outline and the glow, and nothing moves", async ({
   page,
   rpc: _rpc,
 }) => {
@@ -205,7 +209,9 @@ test("under reduced motion the hovered row keeps the outline and nothing moves",
   const look = await lookOf(hovered);
   expect(look.translate).toBe("none");
   expect(look.outline).toBe("solid 2px");
-  expect(look.shadow).toBe("none");
+  // The inward glow alone: no raised shadow.
+  expect(look.shadow).toContain("inset");
+  expect(look.shadow).not.toContain("28px");
 });
 
 test("the last row's card and outline take the frame's bottom corners, so the frame does not cut them", async ({
