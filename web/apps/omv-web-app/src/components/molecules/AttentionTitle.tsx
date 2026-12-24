@@ -82,6 +82,22 @@ export function AttentionTitle({ row }: { row: AttentionRow }) {
           components={{ device: <IdentifierText value={row.device} /> }}
         />
       );
+    case "smartOff":
+      return t("dashboard.attention.title.smartOff");
+    case "disksUnwatched": {
+      const [only] = row.disks;
+      return row.disks.length === 1 && only !== undefined ? (
+        <Trans
+          i18nKey="dashboard.attention.title.disksUnwatched"
+          count={1}
+          components={{ device: <IdentifierText value={only} /> }}
+        />
+      ) : (
+        t("dashboard.attention.title.disksUnwatched", {
+          count: row.disks.length,
+        })
+      );
+    }
     case "disksHot": {
       const [only] = row.disks;
       return row.disks.length === 1 && only !== undefined ? (

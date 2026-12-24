@@ -104,6 +104,7 @@ import {
   scanAreas,
 } from "../../dashboard/nasFront.ts";
 import {
+  dataDisksOf,
   nasModel,
   readStateOf,
   temperatureGroups,
@@ -125,6 +126,7 @@ import { useDashboardFirstVisit } from "../../hooks/useFirstTime.ts";
 import { useNasFrontWords } from "../../hooks/useNasFront.tsx";
 import { useNasWords } from "../../hooks/useNasWords.ts";
 import { useNow } from "../../hooks/useNow.ts";
+import { useSmartWatched } from "../../hooks/useSmartWatched.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -439,6 +441,16 @@ function AdminDashboard({ username }: { username: string | null }) {
     configured.map((f) => ({ devicename: f.devicename, label: f.label })),
   );
 
+  // Disk monitoring (owner, 2026-12-24): off is one row; on, the disks that hold data are read once
+  // for whether they are watched. Configuration only: these reads wake no disk.
+  const monitoring = r.smart.data?.enable;
+  const dataDisks =
+    monitoring === true ? dataDisksOf(r.diskList.data?.data, input) : [];
+  const watch = useSmartWatched(dataDisks);
+  const unwatched = dataDisks
+    .filter((d) => watch.of(d.devicefile).state === "notWatched")
+    .map((d) => d.devicename);
+
   const storage =
     r.mounted.data === undefined
       ? undefined
@@ -465,6 +477,8 @@ function AdminDashboard({ username }: { username: string | null }) {
             .map((p) => ({ name: p.path, lastscrub: p.lastscrub }))
         : undefined,
     now,
+    smartMonitoring: monitoring,
+    unwatched,
     temperatures: temperatures.flatMap((g) => g.disks),
   });
   const needs = useAttentionItems(rows);

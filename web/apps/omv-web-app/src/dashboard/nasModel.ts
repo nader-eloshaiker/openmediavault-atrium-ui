@@ -617,6 +617,29 @@ export function nasModel(input: NasInput, words: NasModelWords): NasModel {
   };
 }
 
+/**
+ * The disks that hold data, as the map places them (owner, 2026-12-24): in a pool, a RAID array (by
+ * DiskMgmt.getList `israid`, since the dashboard does not read the arrays) or a file system other
+ * than the system's. A disk that holds only the system, often a USB stick with no S.M.A.R.T., is not
+ * one; nor is an unused disk. In DiskMgmt.getList order.
+ */
+export function dataDisksOf(
+  disks: readonly DiskDevice[] | undefined,
+  map: Pick<NasMapInput, "disks" | "storage">,
+): DiskDevice[] {
+  const system = new Set(
+    map.storage.filter((s) => s.system === true).map((s) => s.id),
+  );
+  const holding = new Set(
+    map.disks
+      .filter(
+        (d) => d.raidMember === true || d.storage.some((id) => !system.has(id)),
+      )
+      .map((d) => d.id),
+  );
+  return (disks ?? []).filter((d) => holding.has(d.devicename));
+}
+
 /** Whether a disk was read awake, so Smart.getInformation may be read for its kind (journal 2026-11-27). */
 export const isAwake = (disk: Pick<DiskDevice, "powermode">): boolean =>
   !isAsleep(disk.powermode);

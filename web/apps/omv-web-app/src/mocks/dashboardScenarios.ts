@@ -289,6 +289,8 @@ interface NasPlan {
   /** Each disk's health once checked, by name: GOOD unless listed. */
   health: Record<string, string>;
   tempmax: number;
+  /** The disks with no monitoring set, by name; every other disk is watched. */
+  unwatched?: string[];
 }
 
 const SERVICES_ON: ServiceStatus[] = [
@@ -497,6 +499,8 @@ function twentyFourNas(): NasPlan {
     ],
     health: {},
     tempmax: 45,
+    // tank's mirror was added after monitoring was set up: the dashboard names both disks.
+    unwatched: ["sdd", "sde"],
   };
 }
 
@@ -566,6 +570,27 @@ export function dashboardAnswers(
       rotation === undefined ? info : { ...info, rotationrate: rotation },
     );
   };
+  // Smart.getDeviceSettings: OMV's reply for a disk with no settings saved, else a watched disk.
+  const deviceSettingsOf = ({ params }: { params: unknown }): FixedAnswer => {
+    const devicefile = (params as { devicefile?: unknown } | null)?.devicefile;
+    const i = disks.findIndex((d) => d.devicefile === devicefile);
+    const d = disks[i];
+    if (d === undefined || (plan.unwatched ?? []).includes(d.devicename)) {
+      return {
+        status: 500,
+        message: `The XPath query './/services/smart/monitor/device[(devicefile='${String(devicefile)}')]' does not return the requested number of 1 object(s).`,
+        code: 0,
+      };
+    }
+    return ok({
+      uuid: `5f8e3c2a-1d4b-4e6f-9a7c-${String(i + 1).padStart(12, "0")}`,
+      enable: true,
+      devicefile: d.devicefile,
+      devicetype: "",
+      tempdiff: 0,
+      tempmax: 0,
+    });
+  };
   const devicesOf = ({ params }: { params: unknown }): FixedAnswer => {
     const pool = (params as { name?: unknown } | null)?.name;
     const found = plan.pools?.find((p) => p.status.name === pool);
@@ -595,6 +620,7 @@ export function dashboardAnswers(
       tempdiff: 0,
       tempmax: plan.tempmax,
     }),
+    smartGetDeviceSettings: deviceSettingsOf,
     fileSystemMgmtEnumerateMountedFilesystems: ok(mounted),
     fileSystemMgmtGetList: list(
       mounted.filter((m) => m.mountpoint !== "/").map(configuredOf),
