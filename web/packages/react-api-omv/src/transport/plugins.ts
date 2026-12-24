@@ -9,6 +9,7 @@
 import type {
   PluginIndex,
   PluginIndexCall,
+  PluginIndexPage,
   PluginIndexPlugin,
 } from "@atrium-ui/ts-api-omv";
 import { PLUGIN_INDEX_SCHEMA } from "../contract/generated/pluginIndexSchema.ts";
@@ -18,6 +19,7 @@ import { withoutOmitted } from "./omit.ts";
 import { withPresence } from "./presence.ts";
 import { mapAtPath, parseReplyPath } from "./replyPath.ts";
 import {
+  CONTRACT_CALLS,
   CONTRACT_SERVICES,
   sendCall,
   type RpcRequestOptions,
@@ -195,6 +197,56 @@ function fixNumbers(value: unknown, call: PluginIndexCall): unknown {
   return out;
 }
 
+/**
+ * Whether a plugin call belongs to the built contract, so a plugin page may not make it (owner,
+ * 2026-12-24). OMV finds a service and a method whatever their case, so the test ignores case. A
+ * call the contract has is always the contract's: its role, confirmation and reply checks apply.
+ * A service of the contract is the contract's too, except the plugin's own service (named by its
+ * id, as the ZFS plugin's "zfs"), whose calls the contract does not have: its jobs, reports and
+ * settings stay on the plugin's pages.
+ */
+export function contractOwnsCall(
+  plugin: string,
+  service: string,
+  method: string,
+): boolean {
+  const name = service.toLowerCase();
+  if (CONTRACT_CALLS.has(`${name}.${method.toLowerCase()}`)) {
+    return true;
+  }
+  return CONTRACT_SERVICES.has(name) && name !== plugin.toLowerCase();
+}
+
+const contractCallKeys = new WeakMap<PluginIndexPlugin, readonly string[]>();
+
+/**
+ * Whether a plugin page makes a call that belongs to the built contract (contractOwnsCall), so it
+ * does not open here: the interface's own page or the classic one does that work. A picker's core
+ * call is not counted; the renderer's own pickers make it. The page names its calls by the index's
+ * call keys, so the page's setup is searched for each refused key as a whole string.
+ */
+export function pageMakesContractCall(
+  plugin: PluginIndexPlugin,
+  page: PluginIndexPage,
+): boolean {
+  let keys = contractCallKeys.get(plugin);
+  if (keys === undefined) {
+    keys = Object.entries(plugin.calls)
+      .filter(
+        ([, call]) =>
+          call.picker === null &&
+          contractOwnsCall(plugin.id, call.service, call.method),
+      )
+      .map(([key]) => key);
+    contractCallKeys.set(plugin, keys);
+  }
+  if (keys.length === 0 || page.config === undefined) {
+    return false;
+  }
+  const setup = JSON.stringify(page.config);
+  return keys.some((key) => setup.includes(JSON.stringify(key)));
+}
+
 /** The checked index entry of a call, or the reason it is refused. */
 export async function pluginCallEntry(
   plugin: string,
@@ -212,7 +264,7 @@ export async function pluginCallEntry(
   if (call.picker !== null) {
     return { refused: "picker" };
   }
-  if (CONTRACT_SERVICES.has(call.service)) {
+  if (contractOwnsCall(plugin, call.service, call.method)) {
     return { refused: "core" };
   }
   return { call };

@@ -2586,3 +2586,21 @@ The owner's list after the real-hardware install. Decided by the implementer, as
   has no connection band, so the stage drops by the band's height once the script runs.
 - **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
   for none, so the commit carries the sign-off only.
+
+## 2026-12-24 — Plugin pages and the contract's calls (owner)
+
+- **Q:** the plugin call guard refused contract services by exact name, but the ZFS plugin's pages
+  call `zfs.*` and the contract names the service `Zfs`. OMV finds a service whatever its case, so
+  those pages could call `Zfs` methods, including the ones the contract owns (`addPool`,
+  `deviceReplace`, `deviceOffline`, `deviceOnline` and others). Slice 16 put the plugin's jobs,
+  reports and settings on the ZFS page, and they rely on that. **Decision (owner):** a plugin page
+  never makes a call the contract owns: each call the contract has, in any case, and each service
+  it has except the plugin's own (its id, as `zfs`). The plugin's other calls stay allowed. A page
+  that makes such a call does not open here.
+- **Effect.** 8 of the ZFS plugin's 41 calls are refused. Its jobs, ARC report, settings, history,
+  scrub and removal status and snapshot diff open here. Its pool pages that create a pool or change
+  its devices (create, add special device, attach, detach, offline, online, replace, expand) do
+  not; they were reached only from its Pools page, which already opens in the classic interface.
+- **How.** `contractOwnsCall` in the transport module tests the names in lower case;
+  `pageMakesContractCall` gives the app a yes or no per page without a service or method name
+  (AGENTS rule 6), and `findPage` leaves such a page out. Plugin contracts, section 8.

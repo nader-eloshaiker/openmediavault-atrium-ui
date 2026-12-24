@@ -3,7 +3,11 @@
 // once with GET from its fixed path; a missing or invalid one means no plugin pages; a call is sent
 // only when it is in the index, is not a picker's core call, and matches its request schema; the
 // service and method come from the index; and a write is followed by OMV's pending changes.
-import type { PluginIndex, PluginIndexCall } from "@atrium-ui/ts-api-omv";
+import type {
+  PluginIndex,
+  PluginIndexCall,
+  PluginIndexPage,
+} from "@atrium-ui/ts-api-omv";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import {
@@ -20,6 +24,7 @@ import {
   checkPluginIndex,
   forgetPluginIndex,
   loadPluginIndex,
+  pageMakesContractCall,
   PLUGIN_INDEX_PATH,
   pluginCall,
   PluginCallRefused,
@@ -89,6 +94,24 @@ const INDEX: PluginIndex = {
           { picker: "sharedFolder" },
         ),
         "Config.applyChanges": call("Config", "applyChanges"),
+        "config.applyChanges": call("config", "applyChanges"),
+        "CONFIG.applyChanges": call("CONFIG", "applyChanges"),
+        "zfs.getScrubJobList": call("zfs", "getScrubJobList"),
+      },
+    },
+    {
+      id: "zfs",
+      package: "openmediavault-zfs",
+      version: "8.1.7",
+      source: "generated",
+      corrected: false,
+      menu: [],
+      pages: [],
+      serviceStatus: null,
+      calls: {
+        "zfs.getPoolStatus": call("zfs", "getPoolStatus"),
+        "ZFS.GETPOOLSTATUS": call("ZFS", "GETPOOLSTATUS"),
+        "zfs.getScrubJobList": call("zfs", "getScrubJobList"),
       },
     },
   ],
@@ -233,6 +256,38 @@ describe("plugin calls", () => {
       "Config.applyChanges",
       "core",
     ],
+    // OMV finds a service whatever its case, so another case is the same service.
+    [
+      "a service of the built contract in lower case",
+      "example",
+      "config.applyChanges",
+      "core",
+    ],
+    [
+      "a service of the built contract in upper case",
+      "example",
+      "CONFIG.applyChanges",
+      "core",
+    ],
+    // The plugin's own service: a call the contract has stays the contract's, in any case.
+    [
+      "a call of the built contract on the plugin's own service",
+      "zfs",
+      "zfs.getPoolStatus",
+      "core",
+    ],
+    [
+      "a call of the built contract in another case",
+      "zfs",
+      "ZFS.GETPOOLSTATUS",
+      "core",
+    ],
+    [
+      "another plugin's call to a service of the built contract",
+      "example",
+      "zfs.getScrubJobList",
+      "core",
+    ],
   ])(
     "refuses %s before sending anything (UI-4)",
     async (_name, plugin, key, refusal) => {
@@ -243,6 +298,19 @@ describe("plugin calls", () => {
       expect(seen.filter((s) => s.method === "POST")).toEqual([]);
     },
   );
+
+  it("sends a call of the plugin's own service that the contract does not have", async () => {
+    replies.set("zfs.getScrubJobList", { ok: true });
+    await expect(pluginCall("zfs", "zfs.getScrubJobList", {})).resolves.toEqual(
+      { ok: true },
+    );
+    await settle();
+    expect(seen.at(-1)?.body).toEqual({
+      service: "zfs",
+      method: "getScrubJobList",
+      params: {},
+    });
+  });
 
   it("refuses parameters that do not match the call's request schema", async () => {
     const error = await pluginCall("example", "Example.setSettings", {
@@ -326,5 +394,45 @@ describe("plugin calls", () => {
     await expect(
       pluginTaskReply("example", "Example.notThere", "{}"),
     ).rejects.toBeInstanceOf(PluginCallRefused);
+  });
+});
+
+describe("pageMakesContractCall", () => {
+  const zfs = INDEX.plugins[1] as PluginIndex["plugins"][number];
+  const page = (config: unknown) =>
+    ({ slug: "p", opensHere: true, config }) as unknown as PluginIndexPage;
+
+  it("is true for a page that makes a call of the built contract, in any case", () => {
+    expect(
+      pageMakesContractCall(
+        zfs,
+        page({ fields: [{ options: { call: "zfs.getPoolStatus" } }] }),
+      ),
+    ).toBe(true);
+    expect(
+      pageMakesContractCall(zfs, page({ store: { get: "ZFS.GETPOOLSTATUS" } })),
+    ).toBe(true);
+  });
+
+  it("is false for the plugin's own calls, a picker's call and a longer name", () => {
+    expect(
+      pageMakesContractCall(
+        zfs,
+        page({ store: { get: "zfs.getScrubJobList" } }),
+      ),
+    ).toBe(false);
+    const example = INDEX.plugins[0] as PluginIndex["plugins"][number];
+    expect(
+      pageMakesContractCall(
+        example,
+        page({
+          fields: [{ options: { call: "ShareMgmt.enumerateSharedFolders" } }],
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      pageMakesContractCall(zfs, page({ text: "zfs.getPoolStatusLater" })),
+    ).toBe(false);
+    expect(pageMakesContractCall(zfs, page(undefined))).toBe(false);
   });
 });
