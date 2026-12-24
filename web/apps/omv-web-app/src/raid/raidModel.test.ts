@@ -329,6 +329,32 @@ describe("an array's state (0.2)", () => {
     expect(state.status).toBe(status);
   });
 
+  it.each<[string, string]>([
+    ["clean, degraded", "idle"],
+    ["active, degraded", ""],
+  ])(
+    "reads %s (%s) with a disk rebuilding in the report as a rebuild, so the page polls",
+    (state, syncaction) => {
+      // Right after a disk is added back, before the kernel says "recovering".
+      const { row, detail, report } = read("mirrorRebuilding");
+      const now = arrayState({ ...row, state, syncaction }, report, detail);
+      expect(now.kind).toBe("rebuilding");
+      expect(now.rebuildingOnto).toBe("/dev/sdd");
+      expect(isBusy(now.kind)).toBe(true);
+    },
+  );
+
+  it("reads a degraded array with no disk rebuilding as degraded, not busy", () => {
+    const { row, detail, report } = read("mirrorDegraded");
+    const now = arrayState(
+      { ...row, state: "clean, degraded", syncaction: "idle" },
+      report,
+      detail,
+    );
+    expect(now.kind).toBe("degraded");
+    expect(isBusy(now.kind)).toBe(false);
+  });
+
   it("takes a reshape's and a check's progress from the report", () => {
     expect(read("raid5Reshaping").state.progress).toEqual({
       percent: 6,

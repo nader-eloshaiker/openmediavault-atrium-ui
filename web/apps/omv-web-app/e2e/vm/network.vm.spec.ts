@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The network slice on the test VM (phase 5 network design 18.2). The VM has three ports: enp2s0
-// carries this page and SSH and is NEVER changed here; enp3s0 and enp26s0 are extra ports on another
-// network, without settings. Each journey saves through the pages, applies from the band and reads the
-// real result back:
-// - read only: the Interfaces page shows enp2s0 with "This page uses it" and the connection line in
-//   its Known form; the General page shows the name;
-// - enp3s0 set up with DHCP (its row then shows an address), its packet size changed, a VLAN added on
-//   it and removed, its light blinked for 5 seconds, its settings removed (back to "Not set up here");
-// - a bond of enp3s0 and enp26s0 (Active-backup (failover), main port enp3s0), its page listing
+// The network slice on the test VM (phase 5 network design 18.2). The port names are the VM's own,
+// read when the file starts: this page's port (the one holding the address the page was opened at)
+// carries this page and SSH and is NEVER changed here; the extra ports are the other Ethernet ports
+// with no settings and in no bond, on another network with its own DHCP server (tools/vm-provision
+// gives the VM two). Each journey saves through the pages, applies from the band and reads the real
+// result back:
+// - read only: the Interfaces page shows this page's port with "This page uses it" and the connection
+//   line in its Known form; the General page shows the name;
+// - the first extra port set up with DHCP (its row then shows an address), its packet size changed, a
+//   VLAN added on it and removed, its LED blinked for 5 seconds (or, on a port that has no LED to
+//   blink, as a virtual one, the dialog saying so in OMV's words), its settings removed (back to "Not
+//   set up here");
+// - a bond of the two extra ports (Active-backup (failover), main port the first), its page listing
 //   both ports, then removed;
-// - enp3s0's settings removed and the removal undone from the band: 10.4's line in the Undo
-//   confirmation and the forced apply of the queued jobs and the network; then removed for good;
+// - the first extra port's settings removed and the removal undone from the band: 10.4's line in the
+//   Undo confirmation and the forced apply of the queued jobs and the network; then removed for good;
 // - the firewall: Allow TCP 22, then this page's port and the other web port (80 and 443) at the top,
 //   Block everything else, applied, the page still loads; then every rule deleted and applied;
 // - the proxy: a web proxy at a documentation address with a user and password, applied, "Password:
@@ -21,8 +25,9 @@
 //   and run by hand last (design 18.2 #5).
 //
 // It refuses to start (beforeAll fails, and nothing is changed or cleaned) unless nothing is pending,
-// this page reaches the NAS through enp2s0, enp3s0 and enp26s0 exist without settings, no bond, VLAN
-// or bridge of this test exists, no firewall rule exists (IPv4 or IPv6) and no proxy is set. Whatever
+// the connection line names this page's port, no bond, VLAN or bridge of this test exists, no firewall
+// rule exists (IPv4 or IPv6) and no proxy is set. A journey that needs an extra port the VM does not
+// have is skipped and says so. Whatever
 // happens, afterAll puts the VM back through the same pages: pending changes undone, the VLAN, the
 // bond and the two ports' settings removed, every firewall rule deleted, the proxy off and empty, the
 // name as it was, all applied. Host names, addresses and passwords come from the VM or are made for the
@@ -31,7 +36,8 @@ import type { Browser, Locator, Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { expectDashboard } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { openBandConfirmation } from "./support/pendingBand.ts";
+import { expect, staySignedIn, target, test } from "./support/vmFixtures.ts";
 import type { Account, VmTarget } from "./support/vmTarget.ts";
 
 test.skip(
@@ -39,16 +45,50 @@ test.skip(
   "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
-/** The port this page and SSH use: never changed here. */
-const PAGE_PORT = "enp2s0";
-/** The two extra ports, on another network. */
-const PORT = "enp3s0";
-const OTHER_PORT = "enp26s0";
 const BOND = "bond0";
 const VLAN_ID = "10";
-const VLAN = `${PORT}.${VLAN_ID}`;
-/** Interfaces this test makes; none may have settings when it starts. */
-const OURS = [PORT, OTHER_PORT, BOND, VLAN, `${OTHER_PORT}.${VLAN_ID}`];
+
+/** The VM's ports, read from the VM when the file starts (beforeAll). */
+interface Ports {
+  /** The port this page and SSH use: never changed here. */
+  page: string;
+  /** The other Ethernet ports, with no settings and in no bond, by name. */
+  extra: readonly string[];
+}
+
+let ports: Ports | null = null;
+
+function known(): Ports {
+  if (ports === null) {
+    throw new Error("The VM's ports were not read.");
+  }
+  return ports;
+}
+
+/** This page's port. */
+const pagePort = () => known().page;
+/** The `n`th extra port (0 or 1); a journey checks `needsExtraPorts` first. */
+function extraPort(n: 0 | 1): string {
+  const name = known().extra[n];
+  if (name === undefined) {
+    throw new Error("The VM has too few extra ports.");
+  }
+  return name;
+}
+const firstPort = () => extraPort(0);
+const secondPort = () => extraPort(1);
+const vlanOf = (port: string) => `${port}.${VLAN_ID}`;
+
+/** Skip a journey the VM's extra ports cannot carry, saying why. */
+function needsExtraPorts(count: 1 | 2) {
+  test.skip(
+    (ports?.extra.length ?? 0) < count,
+    `The VM has fewer than ${String(count)} Ethernet port(s) without settings besides this page's (tools/vm-provision adds two).`,
+  );
+}
+
+/** An address, as the page's origin may be opened at. */
+const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 /** A packet size the extra port takes. */
 const MTU = "1400";
 /** A documentation address for the proxy; nothing answers there. */
@@ -61,11 +101,16 @@ const TEST_NAME = "nas-webui-test";
 const SLOW = { timeout: 60_000 };
 const APPLY = { timeout: 240_000 };
 
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A name that starts with `text`, as typed: "Active-backup (failover)" holds parentheses. */
+const startsWith = (text: string) => new RegExp(`^${escapeRegExp(text)}`);
+
 /** A sentence with names inside it, each optionally isolated (FSI and PDI) as the pages show them. */
 const sentence = (text: string) =>
   new RegExp(
-    `^${text
-      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    `^${escapeRegExp(text)
       .replace(/\\\{\\\{(\w+)\\\}\\\}/g, "\\u2068?.+?\\u2069?")
       .replace(/<(\w+)><\/\1>/g, "\\u2068?.+?\\u2069?")}$`,
   );
@@ -97,17 +142,31 @@ const withoutPasswords = (value: unknown): unknown =>
       )
     : value;
 
+/** The calls of the blink's background task: the start and the reads of its output. */
+const BLINK_TASK = new Set([
+  "Network.identify",
+  "Exec.getOutput",
+  "Exec.isRunning",
+]);
+
 interface Watch {
   /** Every call, in order, by name. */
   calls: string[];
   /** The parameters of each Config.applyChangesBg, in order (modules and force only). */
   applies: unknown[];
   replies: Map<string, unknown>;
+  /** The calls rpc.php answered with a 5xx error, by name, in order. */
+  failed: string[];
 }
 
 /** The calls the page makes and the last reply of each kept read. Nothing here is ever printed. */
 function watch(page: Page): Watch {
-  const seen: Watch = { calls: [], applies: [], replies: new Map() };
+  const seen: Watch = {
+    calls: [],
+    applies: [],
+    replies: new Map(),
+    failed: [],
+  };
   page.on("request", (request) => {
     if (!request.url().endsWith("/rpc.php")) {
       return;
@@ -129,6 +188,14 @@ function watch(page: Page): Watch {
     }
   });
   page.on("response", async (response: Response) => {
+    if (response.url().endsWith("/rpc.php") && response.status() >= 500) {
+      try {
+        seen.failed.push(callOf(response.request().postDataJSON()));
+      } catch {
+        seen.failed.push("(not an RPC call)");
+      }
+      return;
+    }
     if (!response.url().endsWith("/rpc.php") || response.status() !== 200) {
       return;
     }
@@ -193,6 +260,8 @@ async function openPage(browser: Browser, vm: VmTarget) {
     ignoreHTTPSErrors: vm.origin.startsWith("https:"),
   });
   const page = await context.newPage();
+  // The test fixture's person at the screen, here too: the clean-up waits on several applies.
+  await staySignedIn(page);
   return { page, close: () => context.close() };
 }
 
@@ -203,28 +272,33 @@ const band = (page: Page) =>
 
 /**
  * Apply what is pending through the band's ordinary confirmation, and wait until the band has gone.
- * A typed confirmation means the network check sees a risk to this page: the test stops there rather
+ * The band shrinks to the top bar's pill on a scrolled page; the helper opens it as a person would. A
+ * typed confirmation means the network check sees a risk to this page: the test stops there rather
  * than type it.
  */
 async function applyPending(page: Page) {
   await expect(band(page)).toBeVisible(SLOW);
-  const apply = band(page).getByRole("button", {
-    name: /^Apply \d+ changes?$/,
-  });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  const dialog = page.getByRole("alertdialog", { name: `${label}?` });
+  const { dialog, confirm } = await openBandConfirmation(page, "Apply");
   await expect(dialog.getByText(copy.netApply.checking)).toHaveCount(0, SLOW);
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
-  await dialog.getByRole("button", { name: label }).click();
+  // The confirm stays disabled when the network check cannot answer: fail on it, do not wait.
+  await expect(confirm).toBeEnabled(SLOW);
+  await confirm.click();
   await expect(band(page)).toHaveCount(0, APPLY);
 }
 
 // ---- Interfaces ----------------------------------------------------------------------------------------
 
-/** The connection line (0.4): the first status in the page's main region. */
+/**
+ * The connection line (0.4): the sentence in the first status of the page's main region, which also
+ * holds the connection's state and how many ports have a link.
+ */
 const connectionLine = (page: Page) =>
-  page.getByRole("main").getByRole("status").first();
+  page
+    .getByRole("main")
+    .getByRole("status")
+    .first()
+    .getByText(/^This page uses /);
 
 const table = (page: Page) =>
   page.getByRole("region", { name: copy.interfaces.title }).getByRole("table");
@@ -238,7 +312,7 @@ const rowOf = (page: Page, name: string) =>
 
 async function openInterfaces(page: Page) {
   await page.goto("/ui/network/interfaces");
-  await expect(rowOf(page, PAGE_PORT)).toBeVisible(SLOW);
+  await expect(rowOf(page, pagePort())).toBeVisible(SLOW);
 }
 
 /** Set up a port with the classic defaults (DHCP for IPv4), saved to the band. */
@@ -262,7 +336,7 @@ async function setUpPort(page: Page, port: string) {
   }
   // Another interface than this page's: Not affected (VM fact 22 #2).
   await expect(page.getByText("This page keeps working.")).toBeVisible();
-  // The action bar of Add an interface: "Add enp3s0" (redesign-network 5).
+  // The action bar of Add an interface: "Add <port>" (redesign-network 5).
   await page.getByRole("button", { name: /^Add / }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
@@ -338,7 +412,11 @@ async function choosePort(page: Page, dialog: Locator, port: number) {
  * Save the page's draft from its save bar (redesign-network 2.4): to the band, or through the change
  * flow when the bar asks for the review.
  */
-async function saveDraft(page: Page) {
+/**
+ * Save the firewall's draft. A change that touches this page goes through the change flow, which
+ * applies it ("applied"); any other goes to the band ("saved"), to be applied from there.
+ */
+async function saveDraft(page: Page): Promise<"applied" | "saved"> {
   const save = page
     .getByRole("region", { name: copy.services.save.region })
     .getByRole("button", {
@@ -348,10 +426,11 @@ async function saveDraft(page: Page) {
   if ((await save.textContent())?.trim() === copy.netChange.review) {
     await save.click();
     await throughFirewallFlow(page);
-    return;
+    return "applied";
   }
   await save.click();
   await expect(page.getByText(copy.firewall.saved).first()).toBeVisible(SLOW);
+  return "saved";
 }
 
 /** Add "Allow TCP to `port` from any address", at the top or at the end, and save it. */
@@ -414,7 +493,10 @@ async function deleteEveryRule(page: Page) {
       .click();
   }
   if (count > 0) {
-    await saveDraft(page);
+    // A saved draft is on the band once the save answers: wait for it rather than look once.
+    if ((await saveDraft(page)) === "saved") {
+      await applyPending(page);
+    }
     await expect.poll(() => ruleCount(page), SLOW).toBe(0);
   }
   if (await band(page).isVisible()) {
@@ -424,10 +506,11 @@ async function deleteEveryRule(page: Page) {
 
 // ---- Proxy ---------------------------------------------------------------------------------------------
 
+/** A proxy's card by its heading, exactly: "HTTP" is also the start of "HTTPS". */
 const proxyCard = (page: Page, kind: string) =>
   page
     .locator("[data-proxy]")
-    .filter({ has: page.getByRole("heading", { name: kind }) });
+    .filter({ has: page.getByRole("heading", { name: kind, exact: true }) });
 
 const proxyBar = (page: Page) =>
   page.getByRole("region", { name: copy.services.save.region });
@@ -468,29 +551,70 @@ interface Before {
 
 let before: Before | null = null;
 
+/**
+ * The VM's ports from its replies: this page's port is the Ethernet port holding the address the page
+ * was opened at ("" when it was opened by name); the extra ports are the other Ethernet ports with no
+ * stored settings, not in a bond, in name order.
+ */
+function portsOf(devices: unknown, stored: unknown, host: string): Ports {
+  const ethernet = rows(devices).filter(
+    (row) => field(row, "type") === "ethernet",
+  );
+  const holder = IPV4.test(host)
+    ? ethernet.find((row) => field(row, "address") === host)
+    : undefined;
+  if (IPV4.test(host) && holder === undefined) {
+    throw new Error(
+      "No Ethernet port holds the address the page was opened at.",
+    );
+  }
+  const page = holder === undefined ? "" : String(field(holder, "devicename"));
+  const set = new Set(devicenames(stored));
+  const enslaved = new Set(
+    rows(stored).flatMap((row) => {
+      const slaves = field(row, "slaves");
+      return Array.isArray(slaves) ? slaves.map(String) : [];
+    }),
+  );
+  const extra = ethernet
+    .map((row) => String(field(row, "devicename")))
+    .filter((name) => name !== page && !set.has(name) && !enslaved.has(name))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  return { page, extra };
+}
+
 /** Read the VM's state through the pages; refuse when it is not the state this test starts from. */
-async function readPreconditions(page: Page): Promise<Before> {
+async function readPreconditions(page: Page, vm: VmTarget): Promise<Before> {
   const seen = watch(page);
-  await openInterfaces(page);
+  await page.goto("/ui/network/interfaces");
   await expect(connectionLine(page)).toHaveText(
     sentence(copy.network.connection.known),
     SLOW,
   );
-  await expect(
-    connectionLine(page).getByText(PAGE_PORT, { exact: true }),
-  ).toBeVisible();
   const info = await reply(seen, "System.getInformation");
   expect(pendingModules(info), "nothing is pending").toEqual([]);
-  const devices = devicenames(
+  ports = portsOf(
     await reply(seen, "Network.enumerateDevicesList"),
+    await reply(seen, "Network.getInterfaceList"),
+    new URL(vm.origin).hostname,
   );
-  expect(devices, "the VM has both extra ports").toEqual(
-    expect.arrayContaining([PAGE_PORT, PORT, OTHER_PORT]),
-  );
+  if (ports.page === "") {
+    // Opened by name: this page's port is the one the connection line names.
+    const row = table(page)
+      .getByRole("row")
+      .filter({ hasText: copy.interfaces.thisPage })
+      .first();
+    ports = {
+      ...ports,
+      page: ((await row.getByRole("link").first().textContent()) ?? "").trim(),
+    };
+  }
+  await expect(connectionLine(page)).toContainText(pagePort());
+  const ours = [BOND, ...ports.extra.map(vlanOf), ...ports.extra];
   const stored = devicenames(await reply(seen, "Network.getInterfaceList"));
   expect(
-    stored.filter((name) => OURS.includes(name) || /^(bond|br)\d+$/.test(name)),
-    "no settings for the extra ports, and no bond, VLAN or bridge of this test",
+    stored.filter((name) => ours.includes(name) || /^(bond|br)\d+$/.test(name)),
+    "no bond, VLAN or bridge of this test",
   ).toEqual([]);
 
   await openFirewall(page);
@@ -537,19 +661,11 @@ async function restore(page: Page, was: Before): Promise<string[]> {
 
   await step("undo what is pending", async () => {
     await page.goto("/ui/network/interfaces");
-    await expect(rowOf(page, PAGE_PORT)).toBeVisible(SLOW);
+    await expect(rowOf(page, pagePort())).toBeVisible(SLOW);
     if (!(await band(page).isVisible())) {
       return;
     }
-    const undo = band(page).getByRole("button", {
-      name: /^Undo \d+ changes?$/,
-    });
-    const label = ((await undo.textContent()) ?? "").trim();
-    await undo.click();
-    await page
-      .getByRole("alertdialog", { name: `${label}?` })
-      .getByRole("button", { name: label })
-      .click();
+    await (await openBandConfirmation(page, "Undo")).confirm.click();
     // A removal this page did not see: 10.4's line offers the forced apply; one it saw runs it.
     const queued = page.getByRole("button", {
       name: copy.netApply.applyQueued,
@@ -564,16 +680,11 @@ async function restore(page: Page, was: Before): Promise<string[]> {
 
   await step("remove the interfaces of this test", async () => {
     await page.goto("/ui/network/interfaces");
-    await expect(rowOf(page, PAGE_PORT)).toBeVisible(SLOW);
+    await expect(rowOf(page, pagePort())).toBeVisible(SLOW);
     const stored = devicenames(await reply(seen, "Network.getInterfaceList"));
     // VLANs first, then the bond, then the ports.
-    for (const name of [
-      VLAN,
-      `${OTHER_PORT}.${VLAN_ID}`,
-      BOND,
-      PORT,
-      OTHER_PORT,
-    ]) {
+    const extra = known().extra.slice(0, 2);
+    for (const name of [...extra.map(vlanOf), BOND, ...extra]) {
       if (stored.includes(name)) {
         await removeSettings(page, name);
       }
@@ -644,7 +755,7 @@ async function restore(page: Page, was: Before): Promise<string[]> {
 
   await step("apply what is left", async () => {
     await page.goto("/ui/network/interfaces");
-    await expect(rowOf(page, PAGE_PORT)).toBeVisible(SLOW);
+    await expect(rowOf(page, pagePort())).toBeVisible(SLOW);
     if (await band(page).isVisible()) {
       await applyPending(page);
     }
@@ -660,7 +771,7 @@ test.describe.serial("network on the VM", () => {
     const { page, close } = await openPage(browser, vm);
     try {
       await signIn(page, vm.admin);
-      before = await readPreconditions(page);
+      before = await readPreconditions(page, vm);
     } finally {
       await close();
     }
@@ -682,20 +793,24 @@ test.describe.serial("network on the VM", () => {
     }
   });
 
-  test("shows enp2s0 as this page's port, Known, and the NAS's name", async ({
+  test("shows this page's port as its own, Known, and the NAS's name", async ({
     page,
     vm,
   }) => {
     const seen = watch(page);
     await signIn(page, vm.admin);
     await openInterfaces(page);
-    await expect(rowOf(page, PAGE_PORT)).toContainText(
+    await expect(rowOf(page, pagePort())).toContainText(
       copy.interfaces.thisPage,
     );
     await expect(connectionLine(page)).toHaveText(
       sentence(copy.network.connection.known),
     );
-    await expect(rowOf(page, PORT)).toContainText(copy.interfaces.how.notSetUp);
+    for (const name of known().extra) {
+      await expect(rowOf(page, name)).toContainText(
+        copy.interfaces.how.notSetUp,
+      );
+    }
 
     await page.goto("/ui/network/general");
     const name = page.getByRole("textbox", {
@@ -714,125 +829,177 @@ test.describe.serial("network on the VM", () => {
     ).toEqual([]);
   });
 
-  test("sets up enp3s0 with DHCP, changes its packet size, adds and removes a VLAN, blinks it, removes its settings", async ({
-    page,
-    vm,
-  }) => {
-    test.setTimeout(900_000);
-    const seen = watch(page);
-    await signIn(page, vm.admin);
+  // A port with no LED (a virtual one) cannot blink: OMV's background task fails, and its reply is a
+  // 500, which the browser logs as a console error. The test lets that line through and checks below
+  // that every failed reply is that task's, and only when the dialog says the port has no LED.
+  test.describe("an extra port", () => {
+    test.use({
+      extraAllowances: {
+        list: [
+          {
+            reason: "a blink on a port with no LED fails (checked in the test)",
+            matches: (message, origin) =>
+              message.location().url === `${origin}/rpc.php` &&
+              message
+                .text()
+                .startsWith(
+                  "Failed to load resource: the server responded with a status of 500",
+                ),
+          },
+        ],
+      },
+    });
 
-    // Set up with DHCP: after apply, its row shows the address the router gave.
-    await setUpPort(page, PORT);
-    await applyPending(page);
-    await openInterfaces(page);
-    await expect(rowOf(page, PORT)).toContainText(copy.interfaces.how.dhcp);
-    await expectAddress(page, PORT);
+    test("sets up an extra port with DHCP, changes its packet size, adds and removes a VLAN, blinks it, removes its settings", async ({
+      page,
+      vm,
+    }) => {
+      needsExtraPorts(1);
+      test.setTimeout(900_000);
+      const port = firstPort();
+      const vlan = vlanOf(port);
+      const seen = watch(page);
+      await signIn(page, vm.admin);
 
-    // The packet size.
-    await page.goto(`/ui/network/interfaces/${PORT}`);
-    // The settings are edited in place (redesign-network 4).
-    await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(SLOW);
-    await page.getByRole("button", { name: copy.ifaceForm.advanced }).click();
-    await page.getByRole("radio", { name: copy.ifaceForm.mtu.other }).click();
-    await page
-      .getByRole("textbox", { name: new RegExp(`^${copy.ifaceForm.mtu.size}`) })
-      .fill(MTU);
-    await page
-      .getByRole("region", { name: copy.services.save.region })
-      .getByRole("button", { name: copy.services.save.save_one, exact: true })
-      .click();
-    await expect(
-      page.getByText(sentence(copy.ifaceForm.saved)).first(),
-    ).toBeVisible(SLOW);
-    await applyPending(page);
-    await page.goto(`/ui/network/interfaces/${PORT}`);
-    await expect(
-      page.getByRole("region", { name: copy.iface.now }),
-    ).toContainText(`${MTU} bytes`, SLOW);
+      // Set up with DHCP: after apply, its row shows the address the router gave.
+      await setUpPort(page, port);
+      await applyPending(page);
+      await openInterfaces(page);
+      await expect(rowOf(page, port)).toContainText(copy.interfaces.how.dhcp);
+      await expectAddress(page, port);
 
-    // A VLAN on it: another interface than this page's, so not affected.
-    await page.goto("/ui/network/interfaces/add/vlan");
-    await page
-      .getByRole("radiogroup", { name: "Runs on" })
-      .getByRole("radio", { name: new RegExp(`^${PORT}\\b`) })
-      .click();
-    await page.getByRole("textbox", { name: "VLAN ID" }).fill(VLAN_ID);
-    await expect(page.getByText(/^The NAS names it/)).toHaveText(
-      sentence(`The NAS names it ${VLAN}.`),
-    );
-    await page
-      .getByRole("group", { name: copy.ifaceForm.ipv4.label })
-      .getByRole("radio", { name: copy.ifaceForm.ipv4.dhcp })
-      .click();
-    await expect(page.getByText("This page keeps working.")).toBeVisible();
-    await page.getByRole("button", { name: /^Add / }).click();
-    await expect(
-      page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
-    ).toBeVisible(SLOW);
-    expect(seen.calls).toContain("Network.setVlanIface");
-    await applyPending(page);
-    await openInterfaces(page);
-    await expect(rowOf(page, VLAN)).toBeVisible(SLOW);
-    await removeSettings(page, VLAN);
-    await applyPending(page);
-    await openInterfaces(page);
-    await expect(
-      table(page).getByRole("link", { name: VLAN, exact: true }),
-    ).toHaveCount(0, SLOW);
+      // The packet size.
+      await page.goto(`/ui/network/interfaces/${port}`);
+      // The settings are edited in place (redesign-network 4).
+      await expect(page.getByRole("group", { name: "IPv4" })).toBeVisible(SLOW);
+      await page.getByRole("button", { name: copy.ifaceForm.advanced }).click();
+      await page.getByRole("radio", { name: copy.ifaceForm.mtu.other }).click();
+      await page
+        .getByRole("textbox", {
+          name: startsWith(copy.ifaceForm.mtu.size),
+        })
+        .fill(MTU);
+      await page
+        .getByRole("region", { name: copy.services.save.region })
+        .getByRole("button", { name: copy.services.save.save_one, exact: true })
+        .click();
+      await expect(
+        page.getByText(sentence(copy.ifaceForm.saved)).first(),
+      ).toBeVisible(SLOW);
+      await applyPending(page);
+      await page.goto(`/ui/network/interfaces/${port}`);
+      // The Now line gives the MTU as a number under its own label.
+      await expect(
+        page.getByRole("region", { name: copy.iface.now }),
+      ).toContainText(`${copy.iface.fact.mtu}${MTU}`, SLOW);
 
-    // Blink its light for 5 seconds.
-    await page.goto(`/ui/network/interfaces/${PORT}`);
-    await page.getByRole("button", { name: "Blink its LED…" }).click();
-    const blink = page.getByRole("dialog");
-    await blink.getByRole("radio", { name: "5 seconds", exact: true }).click();
-    await blink.getByRole("button", { name: "Blink", exact: true }).click();
-    await expect(blink.getByText(/^Blinking for/)).toBeVisible(SLOW);
-    await expect(blink.getByText("The LED stopped blinking.")).toBeVisible(
-      SLOW,
-    );
-    await blink.getByRole("button", { name: "Close" }).click();
-    expect(seen.calls).toContain("Network.identify");
-    expect(await page.content()).not.toContain("/tmp/bgstatus");
+      // A VLAN on it: another interface than this page's, so not affected.
+      await page.goto("/ui/network/interfaces/add/vlan");
+      await page
+        .getByRole("radiogroup", { name: "Runs on" })
+        .getByRole("radio", { name: new RegExp(`^${port}\\b`) })
+        .click();
+      await page.getByRole("textbox", { name: "VLAN ID" }).fill(VLAN_ID);
+      await expect(page.getByText(/^The NAS names it/)).toHaveText(
+        sentence(`The NAS names it ${vlan}.`),
+      );
+      await page
+        .getByRole("group", { name: copy.ifaceForm.ipv4.label })
+        .getByRole("radio", { name: copy.ifaceForm.ipv4.dhcp })
+        .click();
+      await expect(page.getByText("This page keeps working.")).toBeVisible();
+      await page.getByRole("button", { name: /^Add / }).click();
+      await expect(
+        page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
+      ).toBeVisible(SLOW);
+      expect(seen.calls).toContain("Network.setVlanIface");
+      await applyPending(page);
+      await openInterfaces(page);
+      await expect(rowOf(page, vlan)).toBeVisible(SLOW);
+      await removeSettings(page, vlan);
+      await applyPending(page);
+      await openInterfaces(page);
+      await expect(
+        table(page).getByRole("link", { name: vlan, exact: true }),
+      ).toHaveCount(0, SLOW);
 
-    // Remove its settings: back to Not set up here.
-    await removeSettings(page, PORT);
-    await applyPending(page);
-    await openInterfaces(page);
-    await expect(rowOf(page, PORT)).toContainText(
-      copy.interfaces.how.notSetUp,
-      SLOW,
-    );
+      // Blink its light for 5 seconds.
+      await page.goto(`/ui/network/interfaces/${port}`);
+      await page.getByRole("button", { name: "Blink its LED…" }).click();
+      const blink = page.getByRole("dialog");
+      await blink
+        .getByRole("radio", { name: "5 seconds", exact: true })
+        .click();
+      await blink.getByRole("button", { name: "Blink", exact: true }).click();
+      // A port with an LED blinks it; one with none, such as a virtual port, cannot, and the dialog
+      // says so with OMV's reason ("Operation not supported").
+      const blinked = blink.getByText(copy.ifaceBlink.done);
+      const cannot = blink.getByText(
+        new RegExp(
+          `^${escapeRegExp(copy.ifaceBlink.failed.split("<message>")[0] ?? "")}.*not supported`,
+          "i",
+        ),
+      );
+      await expect(blinked.or(cannot)).toBeVisible(SLOW);
+      const ledBlinked = await blinked.isVisible();
+      test.info().annotations.push({
+        type: "LED",
+        description: ledBlinked ? "blinked" : "the port has no LED to blink",
+      });
+      await blink.getByRole("button", { name: "Close" }).click();
+      expect(seen.calls).toContain("Network.identify");
+      expect(await page.content()).not.toContain("/tmp/bgstatus");
+
+      // Remove its settings: back to Not set up here.
+      await removeSettings(page, port);
+      await applyPending(page);
+      await openInterfaces(page);
+      await expect(rowOf(page, port)).toContainText(
+        copy.interfaces.how.notSetUp,
+        SLOW,
+      );
+
+      // The console let a 500 through: only the blink's task may have failed, and only without an LED.
+      expect(
+        seen.failed.filter((name) => ledBlinked || !BLINK_TASK.has(name)),
+        "no failed reply but a blink's on a port with no LED",
+      ).toEqual([]);
+    });
   });
 
-  test("makes a bond of enp3s0 and enp26s0, shows both ports, and removes it", async ({
+  test("makes a bond of the two extra ports, shows both ports, and removes it", async ({
     page,
     vm,
   }) => {
+    needsExtraPorts(2);
     test.setTimeout(600_000);
+    const port = firstPort();
+    const otherPort = secondPort();
     const seen = watch(page);
     await signIn(page, vm.admin);
     await page.goto("/ui/network/interfaces/add/bond");
-    const ports = page.getByRole("group", { name: "Ports in the bond" });
+    const members = page.getByRole("group", { name: "Ports in the bond" });
     await expect(
-      ports.getByRole("checkbox", { name: new RegExp(`^${PAGE_PORT}\\b`) }),
+      members.getByRole("checkbox", {
+        name: new RegExp(`^${pagePort()}\\b`),
+      }),
     ).toHaveAttribute("aria-disabled", "true", SLOW);
-    await ports
-      .getByRole("checkbox", { name: new RegExp(`^${PORT}\\b`) })
+    await members
+      .getByRole("checkbox", { name: new RegExp(`^${port}\\b`) })
       .click();
-    await ports
-      .getByRole("checkbox", { name: new RegExp(`^${OTHER_PORT}\\b`) })
+    await members
+      .getByRole("checkbox", { name: new RegExp(`^${otherPort}\\b`) })
       .click();
     await expect(page.getByText(/^The NAS names it/)).toHaveText(
       sentence(`The NAS names it ${BOND}.`),
     );
     await page
       .getByRole("radio", {
-        name: new RegExp(`^${copy.iface.set.mode.backup}`),
+        name: startsWith(copy.iface.set.mode.backup),
       })
       .click();
     await page.getByRole("combobox", { name: "Primary port" }).click();
-    await page.getByRole("option", { name: new RegExp(`^${PORT}$`) }).click();
+    await page.getByRole("option", { name: new RegExp(`^${port}$`) }).click();
     await page.getByRole("button", { name: /^Add / }).click();
     await expect(
       page.getByText("Saved. Apply the changes to use them.").first(),
@@ -843,10 +1010,10 @@ test.describe.serial("network on the VM", () => {
     await page.goto(`/ui/network/interfaces/${BOND}`);
     const now = page.getByRole("region", { name: copy.iface.now });
     await expect(
-      now.getByRole("link", { name: PORT, exact: true }),
+      now.getByRole("link", { name: port, exact: true }),
     ).toBeVisible(SLOW);
     await expect(
-      now.getByRole("link", { name: OTHER_PORT, exact: true }),
+      now.getByRole("link", { name: otherPort, exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("region", { name: copy.iface.settings, exact: true }),
@@ -861,33 +1028,30 @@ test.describe.serial("network on the VM", () => {
     await expect(
       table(page).getByRole("link", { name: BOND, exact: true }),
     ).toHaveCount(0, SLOW);
-    await expect(rowOf(page, PORT)).toContainText(copy.interfaces.how.notSetUp);
-    await expect(rowOf(page, OTHER_PORT)).toContainText(
+    await expect(rowOf(page, port)).toContainText(copy.interfaces.how.notSetUp);
+    await expect(rowOf(page, otherPort)).toContainText(
       copy.interfaces.how.notSetUp,
     );
   });
 
-  test("undoes the removal of enp3s0's settings from the band: 10.4's line and the forced apply", async ({
+  test("undoes the removal of an extra port's settings from the band: 10.4's line and the forced apply", async ({
     page,
     vm,
   }) => {
+    needsExtraPorts(1);
     test.setTimeout(600_000);
+    const port = firstPort();
     const seen = watch(page);
     await signIn(page, vm.admin);
-    await setUpPort(page, PORT);
+    await setUpPort(page, port);
     await applyPending(page);
 
-    await removeSettings(page, PORT);
+    await removeSettings(page, port);
     await expect(band(page)).toBeVisible(SLOW);
-    const undo = band(page).getByRole("button", {
-      name: /^Undo \d+ changes?$/,
-    });
-    const label = ((await undo.textContent()) ?? "").trim();
-    await undo.click();
-    const dialog = page.getByRole("alertdialog", { name: `${label}?` });
+    const { dialog, confirm } = await openBandConfirmation(page, "Undo");
     await expect(dialog).toContainText(/A queued job still turns/);
     const applies = seen.applies.length;
-    await dialog.getByRole("button", { name: label }).click();
+    await confirm.click();
     // The queued jobs and the network are applied at once, forced (10.4).
     await expect
       .poll(() => seen.applies.length, { timeout: 60_000 })
@@ -901,16 +1065,16 @@ test.describe.serial("network on the VM", () => {
     );
     await expect(band(page)).toHaveCount(0, APPLY);
     await openInterfaces(page);
-    await expect(rowOf(page, PORT)).toContainText(
+    await expect(rowOf(page, port)).toContainText(
       copy.interfaces.how.dhcp,
       SLOW,
     );
 
     // Then removed for good.
-    await removeSettings(page, PORT);
+    await removeSettings(page, port);
     await applyPending(page);
     await openInterfaces(page);
-    await expect(rowOf(page, PORT)).toContainText(
+    await expect(rowOf(page, port)).toContainText(
       copy.interfaces.how.notSetUp,
       SLOW,
     );
@@ -941,8 +1105,7 @@ test.describe.serial("network on the VM", () => {
     });
     await block.getByRole("button", { name: "Add the three rules" }).click();
     await expect(ruleRows(page)).toHaveCount(6, SLOW);
-    await saveDraft(page);
-    if (await band(page).isVisible()) {
+    if ((await saveDraft(page)) === "saved" || (await band(page).isVisible())) {
       await applyPending(page);
     }
     expect(seen.calls).toContain("Config.applyChangesBg");
@@ -959,6 +1122,8 @@ test.describe.serial("network on the VM", () => {
     await expect(page.getByText(copy.firewall.empty)).toBeVisible(SLOW);
     const rules = await reply(seen, "Iptables.getRules");
     expect(rows(rules)).toHaveLength(0);
+    // Nothing of the firewall is left pending for the next journey.
+    await expect(band(page)).toHaveCount(0);
   });
 
   test("sets a web proxy with a password, shows it as set, then turns it off with the password removed", async ({
@@ -1066,7 +1231,7 @@ test.describe.serial("network on the VM", () => {
   test("moves this page's own port through the change flow (by hand, design 18.2 #5)", () => {
     test.skip(
       process.env.ATRIUM_UI_VM_NETWORK_MOVE !== "yes",
-      "Changes enp2s0, which carries this page and SSH: run by hand, last (design 18.2 #5).",
+      "Changes this page's own port, which carries SSH too: run by hand, last (design 18.2 #5).",
     );
     test.skip(
       true,

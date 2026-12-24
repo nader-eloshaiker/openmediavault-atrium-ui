@@ -8,10 +8,15 @@
 //   passwords and codes.
 // - `observed` (per test, automatic): the shared violation observer (../../support/observer.ts),
 //   with only the console errors listed in VM_ALLOWANCES let through.
+// - `staySignedIn` (per test, automatic, an option): a person at the screen. OMV ends a session some
+//   minutes after the last call it counted, and a RAID's synchronisation or rebuild is watched with
+//   background calls only (UI-14), so the idle warning opens in the middle of a long wait; the person
+//   presses "Stay signed in", as a reader would. The idle warning's own test turns it off.
 // - `storageState`: the browser starts as one that has seen the dashboard's first visit, as in the
 //   mocked suite (../../support/fixtures.ts). Each test gets a new browser, so without it every
 //   sign-in lands on the welcome, whose h1 is the host name and not "Dashboard".
 import { test as base, expect, type Page } from "@playwright/test";
+import copy from "../../../src/locales/en/common.json" with { type: "json" };
 import {
   COOP_IGNORED_OVER_HTTP,
   expectNothingObserved,
@@ -125,6 +130,18 @@ export class RpcLog {
   }
 }
 
+/** Press "Stay signed in" whenever the idle warning opens on `page`, as a person at the screen would. */
+export async function staySignedIn(page: Page): Promise<void> {
+  const warning = page.getByRole("dialog", { name: copy.idle.title });
+  await page.addLocatorHandler(
+    warning,
+    async () => {
+      await warning.getByRole("button", { name: copy.idle.stay }).click();
+    },
+    { noWaitAfter: true },
+  );
+}
+
 interface WorkerFixtures {
   vm: VmTarget;
 }
@@ -140,6 +157,8 @@ interface TestFixtures {
    * `[value, options]` tuple, so a bare list of two allowances would reach the fixture as its first.
    */
   extraAllowances: { readonly list: readonly ConsoleAllowance[] };
+  /** Whether a person answers the idle warning (`staySignedIn`); on by default. */
+  staySignedIn: boolean;
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -182,6 +201,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   ],
 
   extraAllowances: [{ list: [] }, { option: true }],
+
+  staySignedIn: [true, { option: true }],
+
+  page: async ({ page, staySignedIn: stay }, provide) => {
+    if (stay) {
+      await staySignedIn(page);
+    }
+    await provide(page);
+  },
 
   observed: [
     async ({ page, vm, extraAllowances, rpcLog }, provide) => {

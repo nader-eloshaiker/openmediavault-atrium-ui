@@ -25,7 +25,8 @@
 import type { Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { expectDashboard, revealPendingBand } from "../support/shell.ts";
+import { expectDashboard } from "../support/shell.ts";
+import { applyFromBand as applyPending } from "./support/pendingBand.ts";
 import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -179,21 +180,6 @@ const pendingCount = (seen: Watch) => {
       ? dirty.length
       : -1;
 };
-
-/** Apply what is pending through the band, and wait until it has gone. */
-async function applyPending(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
 
 /** A sentence with names inside it, each optionally isolated (FSI and PDI) as the pages show them. */
 const sentence = (text: string) =>

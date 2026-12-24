@@ -17,11 +17,9 @@
 // fails a test (support/vmFixtures.ts).
 import type { Page, Response } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import {
-  expectDashboard,
-  openNavGroup,
-  revealPendingBand,
-} from "../support/shell.ts";
+import { expectDashboard, openNavGroup } from "../support/shell.ts";
+import { applyFromBand as applyPending } from "./support/pendingBand.ts";
+import { everyDiskOffered } from "./support/scratchDisks.ts";
 import { expect, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -155,21 +153,6 @@ const pendingCount = (seen: Watch) => {
       ? Object.keys(dirty).length
       : -1;
 };
-
-/** Apply what is pending through the band, and wait until it has gone. */
-async function applyPending(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
 
 /** A locale string with its {{tokens}} filled, as i18next would. */
 function say(template: string, values: Record<string, string | number>) {
@@ -342,13 +325,14 @@ async function readyOrSkip(page: Page, seen: Watch, disks: readonly string[]) {
     "Changes are pending on the VM; the RAID flows do not start, and nothing is created.",
   );
   const empty = page.getByRole("group", { name: copy.addStorage.drives.empty });
-  for (const disk of disks) {
-    test.skip(
-      (await empty.getByRole("checkbox", { name: driveName(disk) }).count()) ===
-        0,
-      "The create form does not offer every scratch disk as empty; nothing is created.",
-    );
-  }
+  // The levels can show before every disk's card has taken its place: give the cards a moment.
+  const offered = await everyDiskOffered(disks, (disk) =>
+    empty.getByRole("checkbox", { name: driveName(disk) }),
+  );
+  test.skip(
+    !offered,
+    "The create form does not offer every scratch disk as empty; nothing is created.",
+  );
   expect(count(seen, "MdMgmt.create")).toBe(0);
 }
 
@@ -672,7 +656,7 @@ test.describe("RAID on the VM", () => {
     await page.getByRole("checkbox", { name: driveName(d3) }).click();
     await expect(
       page.getByRole("list", { name: copy.addStorage.summaryLabel }).first(),
-    ).toContainText(/Reshaping .* cannot be undone/);
+    ).toContainText(new RegExp(`${short(md)} grows from .* cannot be undone`));
     const grow = say(copy.raidAdd.primary.bigger, {
       device: short(d3),
       name: short(md),

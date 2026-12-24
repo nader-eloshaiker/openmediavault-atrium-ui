@@ -19,7 +19,8 @@
 import type { Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { expectDashboard, revealPendingBand } from "../support/shell.ts";
+import { expectDashboard } from "../support/shell.ts";
+import { applyFromBand as applyPending } from "./support/pendingBand.ts";
 import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -137,24 +138,18 @@ const pendingCount = (seen: Watch) => {
       : -1;
 };
 
-/** Apply what is pending through the band, and wait until it has gone. */
-async function applyPending(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
-
 /** A name inside a label or sentence, isolated (FSI and PDI) as the pages show it. */
 const named = (before: string, name: string, after = "") =>
   new RegExp(`^${before}\\u2068?${name}\\u2069?${after}$`);
+
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A message with its one `{{name}}` filled with `name`, isolated or not, as a pattern. */
+function namedIn(template: string, name: string) {
+  const [before = "", after = ""] = template.split("{{name}}");
+  return named(escapeRegExp(before), name, escapeRegExp(after));
+}
 
 test.describe("users and groups on the VM", () => {
   test("lists the people, and opens the reader's own page, writing nothing", async ({
@@ -315,13 +310,10 @@ test.describe("users and groups on the VM", () => {
     await dialog.getByLabel(copy.password.new, { exact: true }).fill(next);
     await dialog.getByLabel(copy.password.again, { exact: true }).fill(next);
     await dialog.getByRole("button", { name: copy.password.set }).click();
-    await expect(
-      page
-        .getByText(
-          named("The password of ", PERSON, " is changed\\. It works now\\."),
-        )
-        .first(),
-    ).toBeVisible({ timeout: 30_000 });
+    const passwordDone = namedIn(copy.password.done, PERSON);
+    await expect(page.getByText(passwordDone).first()).toBeVisible({
+      timeout: 30_000,
+    });
     expect(await page.content()).not.toContain(next);
 
     // SSH given, then taken away: each through the save bar, confirmed in users 3.5's words first.

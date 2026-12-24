@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Storage > Disks and a disk's health details on the test VM, read-only: the list shows the VM's disks
-// as DiskMgmt.getList reports them, with the system disk named; a disk's page opens; no read that runs
-// smartctl is made on opening either page; and "Read S.M.A.R.T. data" reads that disk only, by the
-// device file the list reported. Nothing here changes anything on the VM: every call made is a read.
+// as DiskMgmt.getList reports them, with the system disk named; the list reads each disk's kind on the
+// dashboard's terms (journal, 2026-11-28): Smart.getInformation, at most once a disk and only for a
+// disk the list reports awake, and no other read that runs smartctl; a disk's page opens with no such
+// read; and "Read S.M.A.R.T. data" reads that disk only, by the device file the list reported. The one
+// write is the drive-kind cache in OMV's per-user store (UI-4), when a kind was learned.
 // Any CSP or Trusted Types report, page error or request to another origin fails a test; the console
 // errors Chromium logs for the two expected failure replies are allowed, and each failed reply is
 // checked to be one of them (support/vmFixtures.ts).
@@ -30,7 +32,7 @@ const rpcFailure = (status: number) => ({
         `Failed to load resource: the server responded with a status of ${String(status)}`,
       ),
 });
-// 404: the RAID and ZFS plugins are not installed on the VM, so OMV knows neither MdMgmt nor Zfs (the
+// 404: when the RAID or ZFS plugin is not installed on the VM, OMV knows neither MdMgmt nor Zfs (the
 // menu asks for both). 500: a disk with no monitoring settings saved, and the VM's virtual disks,
 // which report no health readings.
 test.use({ extraAllowances: { list: [rpcFailure(404), rpcFailure(500)] } });
@@ -68,6 +70,14 @@ interface Seen {
   name: string;
   params: unknown;
 }
+
+/** Awake as the interface reads it (src/disks/diskWords.ts): neither in standby nor asleep. */
+const isAwake = (disk: unknown) => {
+  const mode = String(field(disk, "powermode") ?? "")
+    .trim()
+    .toUpperCase();
+  return !mode.startsWith("STANDBY") && mode !== "SLEEP";
+};
 
 /** Every rpc.php call, the last 200 reply of each, and every failed reply, by name. */
 function record(page: Page) {
@@ -148,7 +158,25 @@ test.describe("an administrator", () => {
     await expect(
       page.getByText(copy.disks.useFailed, { exact: true }),
     ).toHaveCount(0);
-    expect(seen.calls.filter((c) => WAKING.has(c.name))).toEqual([]);
+    // The kinds: only Smart.getInformation, once at most for each disk, each one the list reports
+    // awake, by the device file it reported. A sleeping disk is never asked.
+    await page.waitForLoadState("networkidle");
+    const listReads = seen.calls.filter((c) => WAKING.has(c.name));
+    expect(
+      listReads.filter((c) => c.name !== "Smart.getInformation"),
+      "no other waking read on the list",
+    ).toEqual([]);
+    const awake = new Set(
+      rows.filter(isAwake).map((d) => String(field(d, "devicefile"))),
+    );
+    const asked = listReads.map((c) => String(field(c.params, "devicefile")));
+    expect(new Set(asked).size, "each disk asked once at most").toBe(
+      asked.length,
+    );
+    expect(
+      asked.filter((devicefile) => !awake.has(devicefile)),
+      "only awake disks are asked their kind",
+    ).toEqual([]);
 
     // A disk's page, opened from its link: still no waking read.
     const disk =
@@ -165,14 +193,18 @@ test.describe("an administrator", () => {
       new RegExp(`/ui/storage/disks/${String(field(disk, "devicename"))}$`),
     );
     await page.waitForLoadState("networkidle");
-    expect(seen.calls.filter((c) => WAKING.has(c.name))).toEqual([]);
+    expect(
+      seen.calls.filter((c) => WAKING.has(c.name)).length,
+      "no waking read on opening the disk's page",
+    ).toBe(listReads.length);
 
     // The press reads this disk only, by the stable device file the list reported.
+    const pressedAt = seen.calls.length;
     await details.getByRole("button", { name: copy.disk.details.read }).click();
     await expect(
       details.getByRole("button", { name: copy.disk.details.readAgain }),
     ).toBeVisible({ timeout: 60_000 });
-    const woke = seen.calls.filter((c) => WAKING.has(c.name));
+    const woke = seen.calls.slice(pressedAt).filter((c) => WAKING.has(c.name));
     expect(woke.map((c) => c.name).sort()).toEqual([
       "Smart.getAttributes",
       "Smart.getInformation",

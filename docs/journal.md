@@ -2611,3 +2611,42 @@ the same repository: apt upgrades openmediavault when it installs the plugin.
   the select offers the same choices without the search box. A select in the synthetic plugin
   epsilon has it, with a test. The golden summary is unchanged, and the tool's 158 tests pass at
   the new pin (locally with PyYAML 6.0.5; Python 3.15 has no wheel of the pinned 6.0.2).
+
+## 2026-12-24 — Release gate row 2: the VM browser suite green at 8.9.1 and 8.9.4
+
+The VM suite now runs from a snapshot of a fresh install to the end with nothing failed, at the
+lowest supported version and at the newest. What it needed, and what it found:
+
+- **Provisioning.** `tools/vm-provision` (`make vm-provision NAS=<vm>`) makes the state the suite
+  needs on a disposable VM, and refuses to run without `VM_PROVISION_DISPOSABLE=yes`: the RAID and
+  ZFS plugins (with the newest kernel and its headers when Debian no longer offers the running
+  kernel's), a mounted EXT4 data file system with a shared folder, SMB on, two extra Ethernet ports
+  on a network of their own with a DHCP server, the apt timers off, and, when the caller's
+  environment has one, an administrator with a second factor made up for the run (its password and
+  secret reach the VM on standard input and are kept in no file). A second pass makes a ZFS pool by
+  hand and a two-minute session timeout for the three tests that cannot share a run with the rest.
+  docs/08 describes it, with both snapshots.
+- **The specs read the VM's facts** (this page's port, the extra ports, the scratch disks) instead
+  of the earlier VM's names, and checks that predated later changes now read the copy: the rail
+  and index menu, the drive kind on Disks, the shrunk pending band, the save bar's and the done
+  pages' sentences, the RAID grow summary. A long RAID wait is watched with background calls only
+  (UI-14), so OMV ends the session; the fixtures answer the idle warning as a person would, except
+  in its own test.
+- **A fault in the interface, fixed.** Right after a disk is added back to a mirror, the kernel can
+  still say `clean, degraded` with nothing in progress while mdadm's report already lists the disk
+  as rebuilding. The page read that as "a disk is missing", did not poll, and stood at "Replace the
+  disk" until it was opened again. A disk the report lists as rebuilding now makes it a rebuild, so
+  the page polls and sees it end (`raidModel`, with tests; design phase-5-raid 0.2).
+- **On the VM.** For 30 seconds after a boot monit does not answer, and each reload restarts the
+  wait, so an apply then fails every retry: provisioning waits for monit. The first start of Samba
+  after it is turned on raced with its own restart once: provisioning turns SMB on and restarts it
+  once when it did not settle.
+- **Results.** Run 1, OMV 8.9.1 (snapshot `fresh`): package test 141 checks; first pass 49 passed,
+  0 failed, 4 skipped; second pass 3 passed. Its first second pass failed once, because another
+  client on the VM restarted OMV's engine during the idle test; it was repeated on the same VM.
+  Run 2, the same start upgraded to 8.9.4 with the package installed (`omv-upgrade`, 73 checks):
+  first pass 49 passed, 0 failed, 4 skipped; second pass 3 passed. Its first attempt had one
+  failure when the host slept, and was repeated in full with the host kept awake. The four skips:
+  the move of this page's own port, by hand (design 18.2 #5), and the three second-pass tests.
+- **Snapshots.** The VM keeps `fresh` (8.9.1, the lowest supported) and now `fresh-8.9.4` (the
+  same with only openmediavault upgraded to 8.9.4); `fresh` is restored after the runs.
