@@ -203,9 +203,18 @@ export const rpcClient = async <T>(
   return sendCall<T>(entry, config.data, config.signal, options);
 };
 
-/** The contract's services: a plugin call never names one (plugins.ts). */
+/**
+ * The contract's services and its calls ("zfs.getpoolstatus"), in lower case: OMV finds a service
+ * and a method whatever their case ("zfs" reaches Zfs), so a plugin call is tested in lower case
+ * too (plugins.ts, contractOwnsCall).
+ */
 export const CONTRACT_SERVICES: ReadonlySet<string> = new Set(
-  Object.values(OPERATIONS).map((e: OperationEntry) => e.service),
+  Object.values(OPERATIONS).map((e: OperationEntry) => e.service.toLowerCase()),
+);
+export const CONTRACT_CALLS: ReadonlySet<string> = new Set(
+  Object.values(OPERATIONS).map((e: OperationEntry) =>
+    `${e.service}.${e.method}`.toLowerCase(),
+  ),
 );
 
 /**
