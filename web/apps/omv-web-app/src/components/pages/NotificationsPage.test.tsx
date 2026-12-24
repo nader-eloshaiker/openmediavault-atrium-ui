@@ -178,10 +178,15 @@ describe("Notifications", () => {
 
   it("turned sign-in off: no password is asked or sent, and the bar says the stored one goes", async () => {
     const { user, mock } = await notificationsPage();
+    const reason = "Turn on Sign in to the server to change these.";
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByRole("textbox", { name: "User name" })).toBeEnabled();
     await user.click(
       screen.getByRole("switch", { name: "Sign in to the server" }),
     );
-    expect(screen.queryByRole("textbox", { name: "User name" })).toBeNull();
+    // A switch only switches: the sign-in rows stay, disabled, with one line that says why.
+    expect(screen.getByRole("textbox", { name: "User name" })).toBeDisabled();
+    expect(screen.getAllByText(reason)).toHaveLength(1);
     expect(bar()).toHaveTextContent("Sign-in turned off.");
     expect(bar()).toHaveTextContent("The stored email password is removed.");
     expect(within(bar()).queryByLabelText(/password/iu)).toBeNull();

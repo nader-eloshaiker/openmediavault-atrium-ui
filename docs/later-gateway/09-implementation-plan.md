@@ -9,7 +9,7 @@ Written for hand-off. Each phase has a goal, tasks, the requirements it must sat
 3. **Never test against a production NAS.** Use a disposable OMV 8 virtual machine. Agents do not type passwords; the owner provisions test credentials through environment variables on the test machine.
 4. **Stop and ask** when: a requirement cannot be met as written; a Phase 0 assumption turns out false; a backend method behaves differently from the source reading; a dependency seems necessary; anything would widen the gateway user's access.
 5. Keep a short `docs/journal.md`: dated entries for each verified assumption, each deviation approved by the owner, and each surprise. This is the memory between sessions.
-6. One phase per branch, small commits, no AI attribution anywhere.
+6. One phase per branch, small commits, AI attribution as in AGENTS.md rule 1.
 7. Do not start a later phase's work early "because it is easy". The order is a security property: for example no HTTP route may exist before the guard stages exist.
 
 ## Phase 0 — Verify the ground

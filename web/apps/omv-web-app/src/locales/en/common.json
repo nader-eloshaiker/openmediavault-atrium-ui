@@ -12,6 +12,24 @@
     "breadcrumb": "Breadcrumb",
     "documentTitleJob": "{{job}} – Rsync jobs"
   },
+  "boot": {
+    "title": "Opening the interface",
+    "connecting": "Connecting to the NAS",
+    "nas": "NAS:",
+    "stepsLabel": "Steps of opening the interface",
+    "steps": {
+      "session": "Checking your session",
+      "system": "Reading the system",
+      "dashboard": "Opening the dashboard",
+      "page": "Opening the page"
+    },
+    "state": {
+      "waiting": "Waiting",
+      "running": "Working",
+      "done": "Done",
+      "failed": "Failed"
+    }
+  },
   "common": {
     "tryAgain": "Try again",
     "readAt": "Read at {{time}}.",
@@ -28,6 +46,11 @@
     "copied": "Copied",
     "copySelected": "Selected. Press Ctrl+C to copy.",
     "savedPending": "Saved. Apply the changes to use them."
+  },
+  "settings": {
+    "dependentsOff": "Turn on {{name}} to change these.",
+    "dependentOff": "Turn on {{name}} to change this.",
+    "dependentsOn": "Turn off {{name}} to change these."
   },
   "leave": {
     "title": "Leave without saving?",
@@ -153,6 +176,10 @@
       "zfsDamaged": "Open the pool to see which files are damaged.",
       "zfsLink": "Open pool {{pool}}",
       "zfsScrubOverdue": "Scrub it monthly to find damaged data early.",
+      "smartOff": "You get no warning when a disk starts to fail.",
+      "disksUnwatched_one": "You get no warning when it starts to fail.",
+      "disksUnwatched_other": "Not watched: {{disks}}. You get no warning when one of them starts to fail.",
+      "smartLink": "Set up monitoring",
       "diskBody": "{{reason}} ({{model}})",
       "title": {
         "fsFull": "<name></name> is full",
@@ -163,6 +190,9 @@
         "zfsDamaged": "ZFS pool <pool></pool> has damaged files",
         "zfsScrubOverdue_one": "ZFS pool <pool></pool> has not been scrubbed for {{count}} day",
         "zfsScrubOverdue_other": "ZFS pool <pool></pool> has not been scrubbed for {{count}} days",
+        "smartOff": "Disk health is not being watched",
+        "disksUnwatched_one": "Disk <device></device> holds data but is not watched",
+        "disksUnwatched_other": "{{count}} disks that hold data are not watched",
         "diskCritical": "Disk <device></device> can fail soon",
         "diskWarning": "Disk <device></device> reported a problem",
         "disksHot_one": "Disk <device></device> is running hot",
@@ -1715,6 +1745,7 @@
       "recycle": "Keep deleted files in a recycle bin",
       "recycleHint": "Files deleted over SMB go to the hidden folder .recycle in <folder></folder>.",
       "recycleDays": "Delete files from it after",
+      "recycleDaysOff": "Turn on the recycle bin to change the days.",
       "recycleDaysUnit": "days",
       "recycleDaysHint": "0 keeps them until you empty it. They still use space.",
       "recycleOffWarn": "Files in the recycle bin stay and use space. Empty it before you turn it off.",
@@ -1760,7 +1791,8 @@
       "nothing": "Nothing was deleted: the recycle bin was empty or being emptied.",
       "failed": "The recycle bin of {{folder}} is not emptied.",
       "stopped": "Emptying the recycle bin of {{folder}} stopped. Files already deleted stay deleted.",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "unsaved": "Save or discard the changes on this page first."
     }
   },
   "smb": {
@@ -2599,6 +2631,16 @@
       "power": "Power"
     },
     "openDisk": "Open disk {{device}}",
+    "kind": {
+      "hdd": "Hard disk",
+      "ssd": "SSD",
+      "nvme": "NVMe SSD",
+      "emmc": "eMMC"
+    },
+    "temperature": {
+      "warning": "{{value}}, hot",
+      "critical": "{{value}}, too hot"
+    },
     "noModel": "Model not reported",
     "notChecked": "Not checked",
     "notReported": "Not reported",
@@ -4661,7 +4703,11 @@
       "addFs": "Add a file system",
       "notSaved": "Apply the changes so the file systems of pool <pool></pool> can be shared and monitored."
     },
-    "footerLine": "Import, export, adding disks, encryption, volumes and schedules are in the classic interface.",
+    "footerLine": "Import, export, adding disks, encryption and volumes are in the classic interface.",
+    "pluginPages": {
+      "heading": "Jobs, reports and settings",
+      "text": "The ZFS plugin's scheduled jobs, its reports and its settings. Each opens on its own page."
+    },
     "notInstalled": {
       "title": "ZFS needs the openmediavault-zfs plugin.",
       "body": "Install openmediavault-zfs on the Plugins page. It is in the list once the OMV-Extras package source is installed.",
@@ -6865,7 +6911,8 @@
       "prefix": "Use a size from /8 to /32 for an IPv4 network or /16 to /128 for IPv6.",
       "zero": "A network of /0 is every computer. Choose one computer or one network.",
       "start": "{{value}} is not the start of a network. Did you mean {{suggestion}}?",
-      "anyWithPasswordHint": "The name and password decide."
+      "anyWithPasswordHint": "The name and password decide.",
+      "anyWithPasswordOff": "Turn on Ask for a name and password to choose this."
     },
     "many": "This folder has {{count}} sign-ins set in the classic interface. Change it there.",
     "classicValues": "This page cannot save some settings from the classic interface. Change them there.",
@@ -8197,6 +8244,7 @@
     "password": "Password",
     "passwordHint": "Optional.",
     "passwordSet": "Password: set",
+    "offReason": "Turn on the {{kind}} proxy to change these.",
     "needPasswords": "Type the stored password again or remove it for: <list></list>.",
     "needPassword": "Type the stored password again or remove it.",
     "saved": "Saved. Apply the changes to use them.",
@@ -9813,6 +9861,10 @@
     "table": {
       "add": "Add",
       "empty": "Nothing here yet.",
+      "emptyNamed": "No {{things}} yet.",
+      "emptyFirst": "Add the first {{thing}} to see it here.",
+      "emptyAddOne": "Add the first one to see it here.",
+      "emptyNothing": "The {{plugin}} plugin has nothing to list here.",
       "rows_one": "{{count}} entry",
       "rows_other": "{{count}} entries",
       "on": "On",
@@ -9841,6 +9893,8 @@
       "copySelected": "Selected. Press Ctrl+C to copy.",
       "empty": "Nothing to show.",
       "output": "{{page}} output",
+      "report": "{{page}} report",
+      "showText": "Show as text",
       "code": "{{page}}, {{language}} text",
       "languages": {
         "json": "JSON",
@@ -10146,5 +10200,25 @@
     "saveFailed": "The dashboard choice was not saved.",
     "saved": "Dashboard choice saved.",
     "toDashboard": "Open the dashboard"
+  },
+  "consoleReport": {
+    "showText": "Show as text",
+    "copy": "Copy",
+    "column": "Column {{n}}",
+    "tableOf": "{{label}}: table of {{columns}}",
+    "lines": "{{label}}: lines as printed",
+    "who": {
+      "user": "User",
+      "terminal": "Terminal",
+      "signedIn": "Signed in",
+      "idle": "Idle",
+      "process": "Process",
+      "from": "From"
+    },
+    "exports": {
+      "folder": "Folder",
+      "client": "Client",
+      "options": "Options"
+    }
   }
 }

@@ -469,6 +469,8 @@ export function shareAddresses(
 export type EmptyBlocker =
   /** "Apply the pending changes first." (OMV refuses while `samba` is pending.) */
   | "pending"
+  /** The page holds changes to how the folder is shared that are not saved. */
+  | "unsaved"
   /** The recycle bin this session saved is not applied yet. */
   | "notApplied"
   /** "Windows and Mac sharing is off, so the NAS cannot empty it now." */
@@ -487,9 +489,14 @@ export function emptyBlocker(input: {
   savedHere: boolean;
   /** An emptying of this share runs in this session. */
   running: boolean;
+  /** The page holds unsaved changes to the folder's SMB share. */
+  unsaved?: boolean;
 }): EmptyBlocker | null {
   if (input.running) {
     return "running";
+  }
+  if (input.unsaved === true) {
+    return "unsaved";
   }
   if (input.pending === undefined || input.smbOn === undefined) {
     return "unread";

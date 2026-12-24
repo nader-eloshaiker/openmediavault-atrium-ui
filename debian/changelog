@@ -13,6 +13,9 @@ openmediavault-atrium-ui (8.0.0) stable; urgency=low
   * Classic in the top bar opens the current page in the classic
     interface. Notes stand beside a setting in the help margin, or
     behind Show help on a narrow window.
+  * Command output (S.M.A.R.T., RAID, ZFS, file system, the diagnostic
+    report, certificates, service status) shows as a report, with the
+    raw text one click away.
   * See docs/release-notes.md for the supported versions and known
     limits.
 

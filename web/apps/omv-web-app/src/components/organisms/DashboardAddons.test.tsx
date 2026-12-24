@@ -66,7 +66,7 @@ describe("the dashboard's Add-ons area", () => {
     const view = await openDashboard();
     const notice = await screen.findByRole(
       "region",
-      { name: "New dashboard items: Compose, QNAP, and UPS" },
+      { name: "New dashboard items: Compose, QNAP, UPS, and ZFS" },
       LONG,
     );
     expect(
@@ -166,7 +166,7 @@ describe("the Dashboard items page", () => {
     const names = screen
       .getAllByRole("heading", { level: 3 })
       .map((h) => h.textContent);
-    expect(names).toEqual(["UPS", "Compose", "QNAP"]);
+    expect(names).toEqual(["UPS", "Compose", "QNAP", "ZFS"]);
     // At the top, Move up stays focusable but does nothing.
     expect(
       within(ups).getByRole("button", { name: "Move UPS up" }),

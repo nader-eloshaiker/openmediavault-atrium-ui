@@ -411,3 +411,42 @@ export const InertText: Story = {
     );
   },
 };
+
+/**
+ * The whole choice disabled, as under a parent switch that is off (owner, 2026-12-24): every card in
+ * the disabled ink, the chosen one with no selection fill and its mark in the disabled ink.
+ */
+export const Disabled: Story = {
+  render: function DisabledStory() {
+    const [value, setValue] = React.useState<"home" | "one" | "any">("home");
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">
+          Turn on Share over NFS to change these.
+        </p>
+        <ChoiceCards
+          aria-label="Which computers"
+          disabled
+          value={value}
+          onValueChange={setValue}
+        >
+          <ChoiceCard
+            value="home"
+            title="My home network (192.0.2.0/24)"
+            line="Every computer on the NAS's network."
+          />
+          <ChoiceCard
+            value="one"
+            title="One computer"
+            line="Only the address you type."
+          />
+          <ChoiceCard
+            value="any"
+            title="Any computer"
+            line="Every computer that can connect to the NAS."
+          />
+        </ChoiceCards>
+      </div>
+    );
+  },
+};

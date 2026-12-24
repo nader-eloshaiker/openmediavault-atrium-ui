@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Disks list's table (phase 5 disks design 1.3, 1.6): every disk, not paged, with its model and
 // serial number, size, what it holds, its health from the session's check, and its power state as a
-// word. No row is selectable and there is no row action: each disk's actions are on its page. The rows
+// word. Each row draws what it says (owner, 2026-12-24: "boring to look at"): the disk's kind as its
+// glyph and a word, each use that is a thing as a chip with its icon, a moon beside a disk that is spun down,
+// and a hot disk's temperature in the warning or critical ink with its icon and word, never colour
+// alone; a temperature that is fine stays in the secondary ink. No row is selectable and there is no row action: each disk's actions are on its page. The rows
 // keep the device order unless the reader sorts by Disk or Size. A narrow table stacks: the disk's name
 // on top, each other column a line under it after its word.
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
@@ -9,7 +12,10 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
+  Icon,
   Identifier,
+  RowIcon,
+  StatusIcon,
   Table,
   TableBody,
   TableCell,
@@ -19,8 +25,15 @@ import {
   TableSkeletonRows,
   TableStateRow,
 } from "@atrium-ui/react-ui-components";
+import { Thermometer } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  diskRowKind,
+  hotness,
+  KIND_ICON,
+  type DiskRowKind,
+} from "../../disks/diskRowLook.ts";
 import {
   DEVICE_ORDER,
   nextDiskSort,
@@ -33,6 +46,8 @@ import { degrees, powerWord } from "../../disks/diskWords.ts";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useDiskCheck } from "../../hooks/useDiskCheck.ts";
+import { useSmartSettings } from "../../hooks/useDiskReads.ts";
+import { useDriveKinds } from "../../hooks/useDriveKinds.ts";
 import { DiskLink } from "../atoms/DiskLink.tsx";
 import { DiskHealthStatus } from "../molecules/DiskHealthStatus.tsx";
 import { DisksUseLines } from "../molecules/DisksUseLines.tsx";
@@ -51,32 +66,75 @@ interface Props {
   onRetry: () => void;
 }
 
-function DiskRow({
-  disk,
-  use,
-  usesLoading,
-}: {
-  disk: DiskDevice;
-  use: DiskUseResult | undefined;
-  usesLoading: boolean;
-}) {
+/** A disk's temperature: the secondary ink while fine; hot, the status's ink, icon and word. */
+function Temperature({ celsius, limit }: { celsius: number; limit: number }) {
   const { t } = useTranslation();
   const format = useFormat();
+  const hot = hotness(celsius, limit);
+  if (hot === null) {
+    return (
+      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
+        <Thermometer aria-hidden="true" className="size-3.5 shrink-0" />
+        {format.celsius(celsius)}
+      </span>
+    );
+  }
+  return (
+    <span
+      className={
+        "inline-flex items-center gap-1 text-sm font-medium tabular-nums " +
+        (hot === "critical" ? "text-critical-label" : "text-warning-label")
+      }
+    >
+      <StatusIcon status={hot} />
+      {t(`disks.temperature.${hot}`, { value: format.celsius(celsius) })}
+    </span>
+  );
+}
+
+function DiskRow({
+  disk,
+  kind,
+  use,
+  usesLoading,
+  limit,
+}: {
+  disk: DiskDevice;
+  kind: DiskRowKind;
+  use: DiskUseResult | undefined;
+  usesLoading: boolean;
+  /** The NAS-wide temperature limit (Smart.getSettings `tempmax`), 0 for none. */
+  limit: number;
+}) {
+  const { t } = useTranslation();
   const check = useDiskCheck();
   const reading = check.reading(disk.canonicaldevicefile);
   const size = parseByteCount(disk.size);
   const temperature =
     degrees(reading?.temperature) ?? degrees(disk.temperature);
   const power = powerWord(disk.powermode);
+  const asleep = power === "standby" || power === "sleep";
   const model = disk.model.trim();
   return (
     <TableRow>
       <TableCell narrow="title" className="whitespace-nowrap">
-        <DiskLink
-          devicename={disk.devicename}
-          device={disk.canonicaldevicefile}
-          row
-        />
+        <span className="flex items-center gap-2.5">
+          <RowIcon>
+            <Icon name={KIND_ICON[kind]} size={24} motion="none" />
+          </RowIcon>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <DiskLink
+              devicename={disk.devicename}
+              device={disk.canonicaldevicefile}
+              row
+            />
+            {kind === "other" ? null : (
+              <span className="text-sm text-muted-foreground">
+                {t(`disks.kind.${kind}`)}
+              </span>
+            )}
+          </span>
+        </span>
       </TableCell>
       <TableCell label={t("disks.col.model")} className="unstacked:min-w-44">
         {model === "" ? (
@@ -111,6 +169,7 @@ function DiskRow({
           loading={usesLoading}
           shown={2}
           linked={false}
+          chips
         />
       </TableCell>
       <TableCell label={t("disks.col.health")} className="unstacked:min-w-36">
@@ -120,9 +179,7 @@ function DiskRow({
             reading={reading}
           />
           {temperature === null ? null : (
-            <span className="text-sm tabular-nums">
-              {format.celsius(temperature)}
-            </span>
+            <Temperature celsius={temperature} limit={limit} />
           )}
         </span>
       </TableCell>
@@ -130,6 +187,16 @@ function DiskRow({
         {power === "unknown" ? (
           <span className="text-muted-foreground">
             {t("disks.power.unknown")}
+          </span>
+        ) : asleep ? (
+          <span className="inline-flex items-center gap-1.5">
+            <Icon
+              name="sleep"
+              size={16}
+              motion="none"
+              className="text-muted-foreground"
+            />
+            {t(`disks.power.${power}`)}
           </span>
         ) : (
           t(`disks.power.${power}`)
@@ -171,6 +238,9 @@ export function DisksTable({
         : "descending"
       : "none";
 
+  // The kinds the page already reads for its temperatures (useDiskTemperatureGroups): no read here.
+  const kinds = useDriveKinds(disks, true, { read: false });
+  const limit = useSmartSettings().data?.tempmax ?? 0;
   const firstLoad = disks === undefined && !failed;
   let body;
   if (firstLoad) {
@@ -206,8 +276,10 @@ export function DisksTable({
       <DiskRow
         key={disk.devicefile || disk.canonicaldevicefile}
         disk={disk}
+        kind={diskRowKind(disk.devicename, kinds.get(disk.devicename))}
         use={uses.get(disk.devicename)}
         usesLoading={usesLoading}
+        limit={limit}
       />
     ));
   }

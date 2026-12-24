@@ -1336,6 +1336,14 @@ class Deriver:
         if "store" not in cfg:
             raise Unsupported("a table without a data source")
         out["store"] = self._store(cfg["store"], "the table's rows")
+        call = out["store"].get("call")
+        if call is not None and not out["store"].get("picker"):
+            # OMV's datatable page always sends `start: 0, limit: -1` with its store's own
+            # parameters (workbench datatable-page applyLoadParams): name them, for a method that
+            # checks nothing, so the renderer may send them as the classic page does.
+            for u in self.cur.usages:
+                if u.key == call and u.use == "read":
+                    u.params |= {"start", "limit"}
         out["columns"] = self._columns(cfg.get("columns") or [])
         out["actions"] = self._actions(cfg.get("actions") or [], row_name)
         if "sorters" in cfg:

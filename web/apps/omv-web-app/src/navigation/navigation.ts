@@ -478,6 +478,23 @@ export const isCurrentPage = (pathname: string, page: NavPage): boolean =>
     : isCurrent(pathname, page.route);
 
 /**
+ * The interface's own page that a plugin's top menu entry stands for, in the same group (owner,
+ * 2026-12-24: one ZFS entry): the ZFS plugin (id "zfs") is the interface's ZFS page. Matched on the
+ * plugin's id against the page's item, case aside; a plugin page's words never decide it, so a
+ * plugin's own "Disks" page stays listed. The plugin's pages are then reached from that page, and
+ * its own entry is not listed beside it.
+ */
+export function builtInPageFor<P extends Pick<NavPage, "group" | "item">>(
+  entry: { readonly plugin: string; readonly group: string },
+  pages: readonly P[],
+): P | undefined {
+  const id = entry.plugin.toLowerCase();
+  return pages.find(
+    (p) => p.group === entry.group && p.item.toLowerCase() === id,
+  );
+}
+
+/**
  * The jump keys (foundation 13): `g` then the letter goes to the page from anywhere, and the command
  * palette shows the pair beside the page so it teaches them. Only the pages people reach most often;
  * a letter is never reused. "/" is the dashboard.

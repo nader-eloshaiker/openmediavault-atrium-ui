@@ -2650,3 +2650,211 @@ lowest supported version and at the newest. What it needed, and what it found:
   the move of this page's own port, by hand (design 18.2 #5), and the three second-pass tests.
 - **Snapshots.** The VM keeps `fresh` (8.9.1, the lowest supported) and now `fresh-8.9.4` (the
   same with only openmediavault upgraded to 8.9.4); `fresh` is restored after the runs.
+
+## 2026-12-24 — Slice 16: row highlight, richer Disks, plugin lists and reports, one ZFS, loading screen
+
+The owner's list after the real-hardware install. Decided by the implementer, as delegated.
+
+- **Rows highlight by form, never by a shade** (owner: shading "causes confusion with other items in
+  rows that also have shading on hover"). The hovered row lifts 2px onto `shadow-raised`, a 2px
+  outline in the area's ink goes round it inside its radius, its title, icon and chevron take the
+  area's ink, the icon grows to 1.12 and the chevron moves 4px; 120ms in, 80ms out, by transform,
+  opacity, shadow and outline only. Pressed, it settles and the title takes the deep ink. Reduced
+  motion: the outline and the ink alone. The card is the link's `::before` on the row's own ground
+  (`--row-ground`; `ListRow` sets the page). The `area-<name>-hover` and `-pressed` tokens and
+  `row-hover`/`row-pressed` are deleted, with their audit pairs (990 pairs down to 754, 0 failed).
+  A pinned first cell does not lift; the outline goes on the row. Style guide 3.10, 5.2 and 9 and
+  foundation 7.2 are updated. `e2e/row-hover.spec.ts` checks it with a real pointer: the computed
+  `translate` and the card's opacity frame by frame, the neighbours' positions, a fast sweep
+  leaving nothing lifted, and reduced motion.
+- **The Disks rows draw what they say.** Each row leads with its kind's glyph and names the kind
+  under the device (Hard disk, SSD, NVMe SSD, eMMC by the `mmcblk` name; an unknown kind shows the
+  plain disk and no word). The kind is what the page already reads for its temperatures
+  (`useDriveKinds` with `read: false`), so no extra call and no waking read. Each use that is a thing
+  (the system, a file system, an array, a pool) is a chip with its icon, as text; "No file system
+  found" and "Not known" stay words. A spun-down disk has a moon beside "Standby (spun down)". A
+  temperature at or past Smart.getSettings `tempmax` reads "46 °C, hot" (critical at the limit plus
+  5: "too hot") in the status ink with its icon; a fine one stays in the secondary ink with a
+  thermometer. The row's only link is its own. Pure rules in `disks/diskRowLook.ts`.
+- **Plugin list pages send what the classic page sends.** The workbench's datatable page always
+  sends `start: 0, limit: -1`. Where the tool could not read a method's datamodel, it built the
+  call's schema from the pages, with no properties, so `{}` passed the transport's check and a
+  backend that requires the paging refused it. The page-setup tool
+  now names `start` and `limit` in a table store's read schema (`derive.py`, `_table`), and the
+  renderer decides a list read from the schema (`getlist` datamodel, or both fields named) and
+  sends `start: 0, limit: -1`, the sort only when the page sorts or the schema requires it. An
+  empty list says so from the page title ("No snapshot jobs yet.") with "Add the first snapshot
+  job to see it here." and Create, or "The ZFS plugin has nothing to list here." with no Create.
+- **The ZFS plugin in the mock.** openmediavault-zfs 8.1.4 (public source) joins the mock plugin
+  index and page setup, with synthetic answers (`mocks/zfsPluginAnswers.ts`): no snapshot jobs,
+  one scrub job, ARC statistics. Its list reads fail as OMV does without `start` and `limit`.
+- **Structured text reports.** A plugin text page that reads as a report (`plugins/textReport.ts`:
+  underlined, ruled or ALL-CAPS headings, `label:  value` and `name = value` rows; at least two
+  headed sections and four rows, three quarters of the lines rows) is drawn as sections of aligned
+  figures, a lone percentage with a small usage-blue meter. "Show as text" shows it as it came; Copy
+  copies the text. ARC Stats and ClamAV's statistics read as reports; logs and command output stay
+  in the code block. Style guide 5.7.
+- **One ZFS entry.** A plugin's main entry whose id names a built-in page of the same group
+  (`builtInPageFor`, by id, never by text) is not listed again in the Storage index, the rail or
+  the palette. The built-in ZFS page lists the plugin's pages under "Jobs, reports and settings",
+  and a plugin page's first breadcrumb is the built-in page. A plugin whose main entry is only its
+  short id in lower case is named in capitals ("ZFS").
+- **The loading screen is the sign-in stage.** The form's place holds the steps (Checking your
+  session, Reading the system, Opening the dashboard or Opening the page), each ticked only from a
+  real reply: the session probe or the login reply, `System.getInformation` in the cache (which
+  also names the NAS), then the landing page drawn and its reads in. The card's light loops while
+  loading (the sign-in picture is the opened disk, so there are no bay lights to blink) and the
+  head seeks one track per step. After sign-in the form changes into the steps in place. One cap,
+  which ticks nothing: once the landing page is drawn the screen waits at most 2.5s for its reads,
+  because the transport has no timeout. While it fades the screen is hidden from assistive
+  technology and the page under it is usable. `index.html` draws a static first frame with classes
+  only (no inline style or script). Known limits: the first frame is always dark, and on HTTP it
+  has no connection band, so the stage drops by the band's height once the script runs.
+- **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
+  for none, so the commit carries the sign-off only.
+
+## 2026-12-24 — Loading screen: no flash of the page
+
+Owner, on real hardware (a fresh load of the Disks page): "something very odd is happening on the
+loading screen, for a split second, a table appears and then disappears". The page's table, in its
+loading state, showed over the screen's card while the card still said "Working".
+
+- **Cause.** The router runs a change of page in a view transition (foundation 7.2), and a view
+  transition's pictures paint in the top layer, above any z-index. The redirect on arrival ran one
+  while the loading screen was up, so the page's snapshot showed over the screen. A browser test
+  (`e2e/boot-screen.spec.ts`) saw it before the fix: one transition ran while the screen was in the
+  page.
+- **No transition behind the screen.** The wrapper round `document.startViewTransition`
+  (`shell/viewTransitions.ts`) skips every transition started while the screen is up or fading
+  (`bootProgress` not done): the page changes at once, nothing is captured or animated.
+- **Nothing of the app above the screen.** `#boot` comes before `#root` in the document, so a layer
+  of the app at the screen's z-index (dialogs and drawers at `z-50`) would paint over it. The screen
+  and `index.html`'s first frame now stand at `z-[200]`, above the pending flight (`z-[100]`). No
+  other top-layer use exists (no `showModal`, popover or full screen).
+- **The fade reveals a ready page.** The screen waits up to 6s (was 2.5s) for the landing page's
+  reads, so a disk list with sleeping disks answers behind the screen and the fade shows rows, not
+  skeleton bars. A read slower still shows in the page's own loading state, as designed. Checked
+  with the disk list delayed by 3s: the screen stayed until the rows were in, then faded, with no
+  view transition in any frame.
+
+## 2026-12-24 — Slice 17: console output as reports
+
+Owner: "what you did for ARC stats is awesome, can you apply this to anywhere else where a console
+output is shown". Decisions taken without questions, as the owner asked.
+
+- **Where.** Every view of a command's finished output: the S.M.A.R.T. full report, RAID details,
+  a ZFS pool and a ZFS file system, file system details, the diagnostic report, a certificate's
+  details, and the SMB, SSH and NFS status. One wrapper (`ConsoleReport`) gives each the report, with
+  "Show as text", Copy and (the diagnostic report) Save; text that does not read as a report shows
+  in the terminal block alone, as before. "Show as text" holds per kind of output for the visit, in
+  memory only (`useConsoleViewStore`, a fixed view name as key, UI-13).
+- **What stays raw.** Live streams (task output, running jobs, cron runs, a wipe, the recycle bin,
+  a self-test, logs, plugin copy output, server messages): their lines arrive one by one. SSH with
+  nobody signed in is one line, and stays text.
+- **The reading** (`src/console/`, pure and unit-tested on the contract's examples). Column tables
+  are read from the positions blank in every line (`columns.ts`), so a cell keeps its spaces
+  ("Sat Nov 21 10:15:02 AM 2026 UTC"); a name over a wider cell goes to the cells beside it. A
+  right-aligned key column (mdadm, zpool) is one depth. Chapter headings hold their sections as
+  parts. `zfs get`'s NAME PROPERTY VALUE SOURCE table becomes properties, the source a note.
+  omv-sysinfo's ruled titles are sections, its underlined parts are parts, and a part that does not
+  read as values or a table stays as its lines. `who -u` and `exportfs -v` have readers of their own
+  (`serviceStats.ts`), with column names from the catalogue. State words map to status labels
+  (`statusWords.ts`). Text goes through the terminal block's `stripControl` first.
+- **Tables on a phone.** A console table does not stack as the data tables do: it is read across,
+  column by column, so it keeps its columns and scrolls sideways in its own frame. The page never
+  scrolls sideways.
+- **Contract.** A synthetic `smartctl --xall` report of a SATA disk (`smartGetExtendedInformation`
+  example `ata`) joins the NVMe one, so both shapes are tested; the mock gives it to every disk but
+  the NVMe one.
+- **Default mock.** SMB's status in the default scenario answers its connections (the page shows
+  SMB running there), so the tables show without switching scenario.
+
+## 2026-12-24 — Row highlight: no lift, inner outline and glow (owner)
+
+The owner, on the slice 16 row hover: "hover on tables seems to offset the content which looks odd
+... the border highlight needs to be inside the row perhaps and can you give the row a small inward
+glow around the border". The outline was already drawn inside the row; the offset was the 2px lift,
+which moved the row's words up against its neighbours' cells. Decision: the row no longer moves. It
+stands on the raised shadow with the 2px outline in its area's ink inside it and a small glow of
+that ink reaching inward from the outline (`--row-glow`, 45% of the area ink over about 14px, so the
+middle of the row, where its words and controls are, keeps its own ground). Pressed, the shadow goes
+and the outline and glow stay. Under reduced motion: outline, glow and ink, no shadow. The inward
+glow is the one row glow; an outer glow, a leading bar and a fill stay out (style guide 10).
+
+## 2026-12-24 — Plugin pages and the contract's calls (owner)
+
+- **Q:** the plugin call guard refused contract services by exact name, but the ZFS plugin's pages
+  call `zfs.*` and the contract names the service `Zfs`. OMV finds a service whatever its case, so
+  those pages could call `Zfs` methods, including the ones the contract owns (`addPool`,
+  `deviceReplace`, `deviceOffline`, `deviceOnline` and others). Slice 16 put the plugin's jobs,
+  reports and settings on the ZFS page, and they rely on that. **Decision (owner):** a plugin page
+  never makes a call the contract owns: each call the contract has, in any case, and each service
+  it has except the plugin's own (its id, as `zfs`). The plugin's other calls stay allowed. A page
+  that makes such a call does not open here.
+- **Effect.** 8 of the ZFS plugin's 41 calls are refused. Its jobs, ARC report, settings, history,
+  scrub and removal status and snapshot diff open here. Its pool pages that create a pool or change
+  its devices (create, add special device, attach, detach, offline, online, replace, expand) do
+  not; they were reached only from its Pools page, which already opens in the classic interface.
+- **How.** `contractOwnsCall` in the transport module tests the names in lower case;
+  `pageMakesContractCall` gives the app a yes or no per page without a service or method name
+  (AGENTS rule 6), and `findPage` leaves such a page out. Plugin contracts, section 8.
+
+## 2026-12-24 — Disk health not watched on the dashboard (owner)
+
+- **Q:** should the dashboard say when nothing watches disk health? It was the last item of the
+  confined WebZFS scope ("flag neglect"). **Decision (owner):** yes, both levels, in this slice.
+- **Monitoring off** (`Smart.getSettings` `enable` false, OMV's default) is one Warning row with the
+  monitoring set-up as its next step. The dashboard read that setting already.
+- **Data disks not watched.** `Smart.enumerateMonitoredDevices` was rejected: it calls
+  `enumerateDevices`, which runs smartctl on every disk without `--nocheck` and so wakes sleeping
+  disks (OMV source, `engined/rpc/smart.inc`). The row instead reads `Smart.getDeviceSettings` for
+  each data disk, once per visit and only while monitoring is on, as the S.M.A.R.T. page does
+  (`useSmartWatched`). It reads configuration only. A data disk is in a pool, a RAID array (by
+  `israid`) or a file system other than the system's; a disk with only the system, often a USB
+  stick with no S.M.A.R.T., is left out.
+- **Mock.** The default story keeps OMV's default, monitoring off, so it shows the first row. The
+  dashboard stories answer each disk's setting; `dashboard24Disks` leaves tank's mirror (sdd, sde)
+  unwatched, so it shows the second.
+
+## 2026-12-24 — Switches only switch (owner)
+
+- **Owner (on the real server, a shared folder's SMB section):** "separators that are inconsistent
+  lengths, toggles that don't align and seem overloaded in function (one expands, the other turns
+  off/on and appears to occur throughout the app)." Three rules follow, binding from now on (style
+  guide 5.3).
+- **A switch only switches.** It never opens, shows or hides a group. Settings that depend on a
+  switch stay in view and are disabled while it is off, with one short line under the switch that
+  says why ("Turn on Share over SMB to change these."), never one per row. Show more or advanced is
+  a disclosure with a chevron, never a switch. A whole protocol's options that mean nothing while it
+  is off are still shown, disabled, and kept compact.
+- **One right edge.** Every switch in a group stands in one control column at the group's inline
+  end, parent and dependents alike. A dependent shows its dependence by its place under the parent
+  and an inset of its label only; no vertical rule, no indent that moves the control.
+- **One divider.** Only the group draws the rules between its rows, so every rule starts and ends at
+  the same x. The long rule under "Read-only for everyone" was a wrapper round the guest row with a
+  rule of its own, as wide as the section, while the rows were capped narrower.
+- **How.** The library has `SettingGroup`, `SettingRow`, `SettingDependents`, `SettingReason` and
+  `SettingLabel` (`react-ui-components`, `setting-group/`); the app's `SettingSwitch` stands on them
+  and its `dependentsReason` gives a parent its line, and `ServiceSettingRow` takes the dependents'
+  inset and ink from `SettingDependents`. The shared folder's SMB and NFS sections share one measure,
+  so their switches stand on one edge too.
+- **Converted** (each hid or showed content by a switch's live value): the shared folder's SMB
+  options and the recycle bin's days; its NFS section (off with no entry, the first entry's question
+  is in view and disabled); the add form's NFS question and SMB options; the web interface's HTTPS port,
+  certificate and HTTPS only; the notification server's sign-in; the time servers; the proxies; the
+  root sign-in notice's button; the rsync module's name and password and its "with the name and
+  password" choice; the S.M.A.R.T. temperature limits; moving a shared folder's path; and plugin Page
+  setup fields whose OMV `visible` or `hidden` modifier depends on a checkbox only (they are now
+  disabled; a modifier on a select still hides, as that is not a switch).
+- **Also in the slice.** The CI build job may take 30 minutes (one run took 19 of 20). A fresh load
+  of a page other than the dashboard said "Opening the dashboard"; the loading screen now takes its
+  landing from the address.
+- **Disabled must read as disabled** (review before merge). Dependents under an off switch looked
+  live: an on switch kept its Racing blue fill, labels stood near full ink, and the NFS question
+  kept its selection wash and lit segment. Now, in the library: a disabled switch has a neutral track
+  in either state; a disabled row's words, a disabled field's label, hint and unit, and a disabled
+  select's value take the disabled ink; fields and selects are flat on the muted ground; a disabled
+  choice (`ChoiceCards disabled`) has no wash, its chosen mark neutral; a disabled segment, day or
+  value keeps a neutral fill, never lit. A disabled row or field is a disabled group
+  (`role="group"`, `aria-disabled`), so its words count as part of an inactive control (WCAG 1.4.3
+  exempts them) and axe agrees.

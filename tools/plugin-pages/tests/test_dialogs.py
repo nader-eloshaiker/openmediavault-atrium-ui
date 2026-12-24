@@ -112,6 +112,21 @@ class DialogTest(unittest.TestCase):
         self.assertTrue(editor.opens, editor.problems)
         self.assertEqual(self.r.calls["Gamma.importItems"]["usedBy"], ["editor", "items"])
 
+    def test_a_table_names_the_paging_the_classic_page_sends(self):
+        # OMV's datatable page always sends start and limit: a list method that checks nothing
+        # takes them in its request, and the store's own parameters stay as the page wrote them.
+        events = next(p for p in self.r.pages if p.slug == "events")
+        self.assertTrue(events.opens, events.problems)
+        self.assertEqual(events.config["store"]["params"], {})
+        req = self.r.calls["Gamma.getEventList"]["request"]
+        self.assertIsNone(req["x-omv-datamodel"])
+        self.assertEqual(sorted(req["properties"]), ["limit", "start"])
+        self.assertFalse(req["additionalProperties"])
+        # A list method that checks its parameters keeps its datamodel's schema.
+        listed = self.r.calls["Gamma.getItemList"]["request"]
+        self.assertEqual(listed["x-omv-datamodel"], "rpc.common.getlist")
+        self.assertEqual(sorted(listed["required"]), ["limit", "start"])
+
     def test_what_keeps_a_page_classic(self):
         why = {p.slug: p.problems for p in self.r.pages if not p.opens}
         self.assertEqual(sorted(why), ["settings", "silent"])

@@ -12,7 +12,7 @@ import { cn } from "../../utils";
 
 /**
  * The sign at rest that a row opens: lucide's chevron at the row's inline end, in the secondary ink.
- * On hover it takes the area's ink and moves 3px toward the end; on keyboard focus it takes the ink
+ * On hover it takes the area's ink and moves 4px toward the end; on keyboard focus it takes the ink
  * only. `RowLink` draws it; use it alone only
  * inside a link that an API builds for you (`AccessGrid`'s `nameLink`).
  */
@@ -41,10 +41,10 @@ interface RowLinkProps extends useRender.ComponentProps<"a"> {
  * The row's main link, stretched over its whole row: a real `<a>`, so middle-click, a modified click
  * and its accessible name all work, while pointing anywhere on the row lights the row and pressing it
  * opens the link. It reads as the row's title (body ink, medium weight, no underline); under the
- * pointer or in focus its row turns it the area's deep ink, and it shows no hover of its own.
+ * pointer or in focus its row turns it the area's ink, and it shows no hover of its own.
  *
  * Put it in a `TableRow`, a `ListRow` or a row of the pickers: each marks itself with `data-row`, so
- * the row turns `relative` and takes the hover fill. Nothing between the row and the link may be
+ * the row turns `relative` and takes the highlight. Nothing between the row and the link may be
  * positioned. Any other control in the row goes in a `RowControl`, so it stays pressable above the
  * link. One `RowLink` per row, and no other link or link-styled text in it (style guide 5.2, "One row,
  * one destination"): names are text, cross-links live on the page it opens, and an action that goes
@@ -110,19 +110,19 @@ function List({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 /*
- * The fill by the ground the row stands on (foundation 3.1): on both grounds the hover is the area's
- * hover wash and the press the area's pressed step, and the title takes the area's ink, on the page
- * its deep ink (css-ui-style src/rows.css; owner, 2026-12-23). The fill
- * reaches 10px past the row's inline edges with a small radius on the page, so it stands clear of the
- * icon and the words (owner, 2026-12-07: hover fills had no padding); on a card the row's own inline
- * padding gives that room.
+ * The highlight by the ground the row stands on (foundation 3.1): under the pointer the row stands, unmoved, on
+ * its own ground (`--row-ground`, the page's or the card's: never a shade of colour) with the raised
+ * shadow, a 2px outline in the area's ink with a small inward glow, and its title takes the area's ink (css-ui-style
+ * src/rows.css; owner, 2026-12-24). On the page the card reaches 10px past the row's inline edges
+ * with a small radius, so it stands clear of the icon and the words (owner, 2026-12-07); on a card
+ * the row's own inline padding gives that room.
  */
 const listRowVariants = cva(
   "flex min-w-0 items-center gap-x-3 border-t border-border py-row first:border-t-0 [--row-chevron-end:0px] has-[[data-slot=row-link]]:pe-6",
   {
     variants: {
       ground: {
-        page: "[--row-bleed:--spacing(2.5)] [--row-ink-lit:var(--area-title)] [--row-radius:var(--radius-sm)]",
+        page: "[--row-bleed:--spacing(2.5)] [--row-ground:var(--theme-page)] [--row-radius:var(--radius-sm)]",
         surface:
           "px-cell-x has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)] [--row-chevron-end:var(--density-cell-x)]",
       },
@@ -135,7 +135,7 @@ interface ListRowProps
   extends React.ComponentProps<"li">, VariantProps<typeof listRowVariants> {}
 
 /**
- * One row of a `List`. With a `RowLink` in it the whole row opens the link, fills on hover and shows
+ * One row of a `List`. With a `RowLink` in it the whole row opens the link, highlights on hover and shows
  * the chevron at its end; without one it has no hover at all. Lead with a `RowIcon`, then the words
  * (`min-w-0 flex-1`), then any `RowControl`. `ground`: what the list stands on, `page` (the default)
  * or `surface` (inside a card).

@@ -7,7 +7,8 @@
 // A needed restart is a Warning, not pending gold: the band's Apply cannot fix it. One row stands for
 // every service that is on but not running, because the fix is the same. A disk row says when it was
 // read, since disk readings do not update by themselves. A pool whose last scrub is overdue is a
-// Warning, with the pool's page as the next step, where "Scrub now…" is. The disks at or over their
+// Warning, with the pool's page as the next step, where "Scrub now…" is. Disk health not watched,
+// and data disks not watched, are Warnings with the monitoring set-up as the next step. The disks at or over their
 // temperature alert limit are one Warning row, in the temperatures' own sentence, with the Disks page
 // as the next step. A clock difference is advice with no health to report, so it is Unknown.
 import type { AttentionItem } from "@atrium-ui/react-ui-components";
@@ -124,6 +125,14 @@ export function useAttentionItems(
         }
       : { kind: "classic", href: CLASSIC.zfs, words: t("classicTask.zfs") };
 
+  // Monitoring off and disks not watched have one fix: the set-up flow, which turns monitoring on
+  // and chooses the disks.
+  const smartNext: Next = {
+    kind: "route",
+    link: <Link to="/storage/smart/set-up" />,
+    words: t("dashboard.attention.smartLink"),
+  };
+
   const partsOf = (row: AttentionRow): Parts => {
     switch (row.kind) {
       case "fsFull":
@@ -158,6 +167,23 @@ export function useAttentionItems(
           health: "warning",
           body: t("dashboard.attention.zfsScrubOverdue"),
           next: poolNext(row.pool),
+        };
+      case "smartOff":
+        return {
+          health: "warning",
+          body: t("dashboard.attention.smartOff"),
+          next: smartNext,
+        };
+      case "disksUnwatched":
+        return {
+          health: "warning",
+          body: t("dashboard.attention.disksUnwatched", {
+            count: row.disks.length,
+            disks: new Intl.ListFormat(undefined, {
+              type: "conjunction",
+            }).format(row.disks),
+          }),
+          next: smartNext,
         };
       case "diskCritical":
       case "diskWarning": {

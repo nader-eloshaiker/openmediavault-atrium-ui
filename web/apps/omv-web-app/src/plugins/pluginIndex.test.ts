@@ -47,6 +47,28 @@ describe("the plugin routes", () => {
     expect(findPlugin(index, "unknown")).toBeUndefined();
   });
 
+  it("leave out a plugin page that makes a call of the built contract (owner, 2026-12-24)", () => {
+    const zfs = findPlugin(index, "zfs");
+    // The ZFS plugin's jobs, reports and settings make only its own calls.
+    for (const slug of [
+      "arcstats",
+      "scrubjobs",
+      "snapshotjobs-create",
+      "settings",
+    ]) {
+      expect(findPage(zfs, slug)?.slug).toBe(slug);
+    }
+    // Its pool pages make calls the contract has (zfs.addPool, zfs.deviceReplace, ...).
+    for (const slug of [
+      "pools-create",
+      "pools-device-replace",
+      "pools-device-offline",
+      "pools-expand",
+    ]) {
+      expect(findPage(zfs, slug)).toBeUndefined();
+    }
+  });
+
   it("never look up a segment that is not an id", () => {
     expect(findPlugin(index, "../ftp")).toBeUndefined();
     expect(findPlugin(index, "FTP")).toBeUndefined();
@@ -272,8 +294,9 @@ describe("the plugin tables and confirmations", () => {
     expect(
       storeParams(config.store, ftp?.calls["FTP.getShareList"], config.sorters),
     ).toEqual({
+      // What the classic datatable page sends: every row (slice 16).
       start: 0,
-      limit: null,
+      limit: -1,
       sortfield: "sharedfoldername",
       sortdir: "asc",
     });

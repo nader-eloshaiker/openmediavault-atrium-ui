@@ -6,7 +6,12 @@
 // it, which blinks once for each key typed, as a disk's light does when it writes. The cues are small
 // and in the picture's faint ink, so the form leads. Decorative: everything but the content is
 // `aria-hidden`. The blink is an event (foundation 7.2) and is still under reduced motion.
-import type { ReactNode } from "react";
+//
+// While the interface loads (slice 16, the loading screen on the same stage), the card is `busy`: the
+// light blinks on and off as a disk's does while it reads, for as long as the loading lasts (a state,
+// so it loops), and stops when the screen goes. Under reduced motion it is lit, steady.
+import { cn } from "@atrium-ui/react-ui-components";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 /** The pins of one plug, as ticks along it. */
 function Pins({ x, count }: { x: number; count: number }) {
@@ -60,19 +65,35 @@ function Screw({ className }: { className: string }) {
 
 export function DriveCard({
   activity,
+  busy = false,
   onInput,
+  className,
+  style,
+  ref,
   children,
 }: {
   /** Counts the keys typed in the card: each new value blinks the activity light once. */
   activity: number;
+  /** The interface is loading: the light blinks in a loop (lit and still under reduced motion). */
+  busy?: boolean;
   /** Called on each key typed in the card. */
   onInput?: () => void;
+  /** For the card's own size: the loading screen keeps the sign-in card's height. */
+  className?: string;
+  /** Geometry only, through the CSSOM (UI-1): the card's height carried over from sign-in. */
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
   return (
     <div
       data-slot="sign-in-card"
-      className="relative flex w-full flex-col gap-6 rounded-card border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8"
+      className={cn(
+        "relative flex w-full flex-col gap-6 rounded-card border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8",
+        className,
+      )}
+      ref={ref}
+      style={style}
       onInput={onInput}
     >
       <Screw className="start-3 top-3" />
@@ -89,7 +110,11 @@ export function DriveCard({
           key={activity}
           data-slot="drive-led"
           data-active={activity > 0 ? "" : undefined}
-          className="size-2 rounded-full border border-art-line bg-art-metal-shade"
+          data-busy={busy ? "" : undefined}
+          className={cn(
+            "size-2 rounded-full border border-art-line bg-art-metal-shade",
+            busy && "motion-reduce:bg-brand in-data-[motion=reduced]:bg-brand",
+          )}
         />
       </div>
       {children}

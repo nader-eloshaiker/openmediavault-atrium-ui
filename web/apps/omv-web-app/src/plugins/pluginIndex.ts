@@ -14,6 +14,7 @@ import type {
   PluginIndexPlugin,
   PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
+import { pageMakesContractCall } from "@atrium-ui/react-api-omv/plugins";
 import {
   textOf,
   textOfValue,
@@ -65,7 +66,11 @@ export function readPageQuery(search: Record<string, unknown>): PageQuery {
   return out;
 }
 
-/** The page a `$page` segment selects in a plugin, when it opens here; or undefined. */
+/**
+ * The page a `$page` segment selects in a plugin, when it opens here; or undefined. A page that makes
+ * a call of the built contract does not open here (owner, 2026-12-24): the transport would refuse
+ * the call, and the interface's own page or the classic one does that work.
+ */
 export function findPage(
   plugin: PluginIndexPlugin | undefined,
   slug: string,
@@ -74,7 +79,11 @@ export function findPage(
     return undefined;
   }
   return plugin.pages.find(
-    (p) => p.slug === slug && p.opensHere && p.config !== undefined,
+    (p) =>
+      p.slug === slug &&
+      p.opensHere &&
+      p.config !== undefined &&
+      !pageMakesContractCall(plugin, p),
   );
 }
 
@@ -318,9 +327,19 @@ export const primaryEntry = (
     (a, b) => a.path.split(".").length - b.path.split(".").length,
   )[0];
 
-/** The name a plugin goes by: its main entry's text ("FTP"), else its package name. */
+/**
+ * The name a plugin goes by: its main entry's text ("FTP"), else its package name. A main entry
+ * that is only the plugin's own short id in lower case ("zfs", for openmediavault-zfs) is the
+ * acronym the reader knows, so it reads in capitals ("ZFS", slice 16).
+ */
 export function pluginTitle(plugin: PluginIndexPlugin): string {
-  return primaryEntry(plugin)?.text ?? plugin.package;
+  const text = primaryEntry(plugin)?.text;
+  if (text === undefined) {
+    return plugin.package;
+  }
+  return text === plugin.id && /^[a-z]{2,4}$/.test(text)
+    ? text.toUpperCase()
+    : text;
 }
 
 /** Where a link of a plugin's page goes: one of its pages here, one of the interface's own, or nowhere. */

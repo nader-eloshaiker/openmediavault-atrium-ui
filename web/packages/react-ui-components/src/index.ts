@@ -150,6 +150,8 @@ export * from "./components/secret-field/secret-field";
 export * from "./components/segmented-choice/segment-thumb";
 export * from "./components/segmented-choice/segmented-choice";
 export * from "./components/select/select";
+export * from "./components/setting-group/setting-group";
+export * from "./components/setting-group/setting-group-context";
 export * from "./components/shell/shell";
 export * from "./components/side-nav/side-nav";
 export * from "./components/size-field/size-field";

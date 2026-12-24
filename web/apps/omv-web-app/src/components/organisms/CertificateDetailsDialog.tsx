@@ -2,14 +2,14 @@
 // A certificate's details (docs/design/redesign-system.md 7): OMV's own text of it (OpenSSL's report
 // and the fingerprints), read when the dialog opens. OMV reads it from the certificate files written at
 // the last apply and refuses while certificates are pending, so then the dialog says to apply first
-// and reads nothing. The report is shown as text (UI-2), in OpenSSL's own layout.
+// and reads nothing. The report is drawn by its labels and values (slice 17), with OpenSSL's own
+// layout a press away; everything is text (UI-2).
 import {
   useCertificateMgmtGetDetail,
   type SslCertificate,
 } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
-  CopyButton,
   Dialog,
   DialogContent,
   DialogFooter,
@@ -19,6 +19,7 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 
 export function CertificateDetailsDialog({
@@ -96,27 +97,15 @@ function Report({ uuid, name }: { uuid: string; name: string }) {
       </div>
     );
   }
-  const label = t("system.certificates.details.report", { name });
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex justify-end">
-        <CopyButton
-          text={report.data}
-          label={t("system.certificates.details.copy")}
-          copiedLabel={t("common.copied")}
-          selectedLabel={t("common.copySelected")}
-          size="sm"
-        >
-          {t("system.certificates.details.copy")}
-        </CopyButton>
-      </div>
-      <pre
-        aria-label={label}
-        tabIndex={0}
-        className="max-h-[50vh] overflow-auto rounded-control border border-border bg-muted p-3 font-mono text-sm break-words whitespace-pre-wrap text-foreground"
-      >
-        {report.data}
-      </pre>
-    </div>
+    <ConsoleReport
+      view="certificate"
+      text={report.data}
+      label={t("system.certificates.details.report", { name })}
+      copyLabel={t("system.certificates.details.copy")}
+      copiedLabel={t("common.copied")}
+      selectedLabel={t("common.copySelected")}
+      busy={report.isFetching}
+    />
   );
 }

@@ -76,9 +76,10 @@ describe("the SSH page", () => {
       screen.getByRole("button", { name: "Turn off root sign-in" }),
     );
     expect(toggle("Root sign-in")).not.toBeChecked();
+    // It stays in view, disabled: root sign-in is already off in the draft.
     expect(
-      screen.queryByRole("button", { name: "Turn off root sign-in" }),
-    ).toBeNull();
+      screen.getByRole("button", { name: "Turn off root sign-in" }),
+    ).toBeDisabled();
     expect(bar()).toHaveTextContent("1 change not saved");
     expect(bar()).toHaveTextContent("Root sign-in turned off.");
     expect(callNames()).not.toContain("SSH.set");

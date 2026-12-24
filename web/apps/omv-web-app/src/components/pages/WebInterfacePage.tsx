@@ -3,7 +3,8 @@
 // that serves this interface and the classic one. The header says once how it is served (HTTPS and
 // its port, plain HTTP and its port) and when an idle session ends, and draws this browser and the
 // NAS, the cable with a lock while this page is on HTTPS. Then the settings rows: the HTTP port, HTTPS
-// with its port, its certificate and HTTPS only, and the idle sign-out.
+// with its port, its certificate and HTTPS only, and the idle sign-out. HTTPS only switches: its
+// port, certificate and HTTPS only stay in view, disabled while it is off, with one line that says why.
 //
 // One save bar counts the changes. A setting that is refused (the two ports the same, HTTPS with no
 // certificate, HTTPS only with HTTPS off) says why on its row, and the bar's button stays off. A change
@@ -42,6 +43,7 @@ import {
   SelectTrigger,
   selectWidthFor,
   ServerMessage,
+  SettingDependents,
   Skeleton,
   Switch,
   useToast,
@@ -574,8 +576,11 @@ function WebForm({
   const sslportProblem = problemOf("sslport");
   const certificateProblem = problemOf("sslcertificateref");
   const httpsOnlyProblem = problemOf("forcesslonly");
-  // HTTPS only stays in view with HTTPS off while it is on: the refusal must be reachable to fix.
-  const showHttpsOnly = values.enablessl || values.forcesslonly;
+  // A switch only switches (owner, 2026-12-24): HTTPS's port, certificate and HTTPS only stay in
+  // view and are disabled while HTTPS is off. HTTPS only stays usable with HTTPS off while it is on:
+  // its refusal must be reachable to fix.
+  const httpsOff = !values.enablessl;
+  const httpsOnlyOff = httpsOff && !values.forcesslonly;
 
   return (
     <>
@@ -624,6 +629,11 @@ function WebForm({
             label={t("system.web.https")}
             about={t("system.web.httpsAbout")}
             labelFor={httpsId}
+            reason={
+              httpsOff
+                ? t("settings.dependentsOff", { name: t("system.web.https") })
+                : undefined
+            }
           >
             <Switch
               id={httpsId}
@@ -632,104 +642,104 @@ function WebForm({
               onCheckedChange={(enablessl) => edit({ enablessl })}
             />
           </ServiceSettingRow>
-          {values.enablessl ? (
-            <>
-              <ServiceSettingRow
-                label={t("system.web.sslport")}
-                about={t("system.web.sslportAbout")}
+          <SettingDependents disabled={httpsOff}>
+            <ServiceSettingRow
+              label={t("system.web.sslport")}
+              about={t("system.web.sslportAbout")}
+            >
+              <Field
+                disabled={httpsOff}
+                invalid={sslportProblem === undefined ? undefined : true}
               >
-                <Field
-                  invalid={sslportProblem === undefined ? undefined : true}
-                >
-                  <FieldLabel className="sr-only">
-                    {t("system.web.sslport")}
-                  </FieldLabel>
-                  <FieldControl
-                    id={sslportId}
-                    width="number"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    readOnly={busy}
-                    value={values.sslport}
-                    className="tabular-nums"
-                    onChange={(event) => edit({ sslport: event.target.value })}
-                  />
-                  {sslportProblem === undefined ? null : (
-                    <FieldError>{sslportProblem}</FieldError>
-                  )}
-                </Field>
-              </ServiceSettingRow>
-              <ServiceSettingRow
-                label={t("system.web.certificate")}
-                about={t("system.web.certificateAbout")}
-              >
-                <div className="flex max-w-full flex-col items-start gap-1.5">
-                  <Select
-                    items={certificateItems}
-                    value={
-                      values.sslcertificateref === ""
-                        ? null
-                        : values.sslcertificateref
+                <FieldLabel className="sr-only">
+                  {t("system.web.sslport")}
+                </FieldLabel>
+                <FieldControl
+                  id={sslportId}
+                  width="number"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  readOnly={busy}
+                  value={values.sslport}
+                  className="tabular-nums"
+                  onChange={(event) => edit({ sslport: event.target.value })}
+                />
+                {sslportProblem === undefined ? null : (
+                  <FieldError>{sslportProblem}</FieldError>
+                )}
+              </Field>
+            </ServiceSettingRow>
+            <ServiceSettingRow
+              label={t("system.web.certificate")}
+              about={t("system.web.certificateAbout")}
+            >
+              <div className="flex max-w-full flex-col items-start gap-1.5">
+                <Select
+                  items={certificateItems}
+                  value={
+                    values.sslcertificateref === ""
+                      ? null
+                      : values.sslcertificateref
+                  }
+                  readOnly={busy}
+                  disabled={httpsOff}
+                  onValueChange={(ref) => {
+                    if (typeof ref === "string") {
+                      edit({ sslcertificateref: ref });
                     }
-                    readOnly={busy}
-                    onValueChange={(ref) => {
-                      if (typeof ref === "string") {
-                        edit({ sslcertificateref: ref });
-                      }
-                    }}
-                  >
-                    <SelectTrigger
-                      id={certificateId}
-                      aria-label={t("system.web.certificate")}
-                      aria-invalid={
-                        certificateProblem === undefined ? undefined : true
-                      }
-                      aria-describedby={
-                        certificateProblem === undefined
-                          ? undefined
-                          : certificateProblemId
-                      }
-                      placeholder={t("system.web.certificateNone")}
-                      width="wide"
-                      className="max-w-full"
-                    />
-                    <SelectContent>
-                      {certificateItems.map((item) => (
-                        <SelectItem
-                          key={item.value}
-                          value={item.value}
-                          label={item.label}
-                        >
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {certificateProblem === undefined ? null : (
-                    <RowRefusal id={certificateProblemId}>
-                      {certificateProblem}
-                    </RowRefusal>
-                  )}
-                  {certificates.isError ? (
-                    <RowRefusal id={`${certificateProblemId}-read`}>
-                      {t("system.web.certificatesFailed")}
-                    </RowRefusal>
-                  ) : certificates.data !== undefined && list.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      {t("system.web.noCertificates")}
-                    </p>
-                  ) : null}
-                  <Link
-                    to="/system/certificate"
-                    className="text-sm text-link underline underline-offset-3"
-                  >
-                    {t("system.web.manageCertificates")}
-                  </Link>
-                </div>
-              </ServiceSettingRow>
-            </>
-          ) : null}
-          {showHttpsOnly ? (
+                  }}
+                >
+                  <SelectTrigger
+                    id={certificateId}
+                    aria-label={t("system.web.certificate")}
+                    aria-invalid={
+                      certificateProblem === undefined ? undefined : true
+                    }
+                    aria-describedby={
+                      certificateProblem === undefined
+                        ? undefined
+                        : certificateProblemId
+                    }
+                    placeholder={t("system.web.certificateNone")}
+                    width="wide"
+                    className="max-w-full"
+                  />
+                  <SelectContent>
+                    {certificateItems.map((item) => (
+                      <SelectItem
+                        key={item.value}
+                        value={item.value}
+                        label={item.label}
+                      >
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {certificateProblem === undefined ? null : (
+                  <RowRefusal id={certificateProblemId}>
+                    {certificateProblem}
+                  </RowRefusal>
+                )}
+                {certificates.isError ? (
+                  <RowRefusal id={`${certificateProblemId}-read`}>
+                    {t("system.web.certificatesFailed")}
+                  </RowRefusal>
+                ) : certificates.data !== undefined && list.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("system.web.noCertificates")}
+                  </p>
+                ) : null}
+                <Link
+                  to="/system/certificate"
+                  className="text-sm text-link underline underline-offset-3"
+                >
+                  {t("system.web.manageCertificates")}
+                </Link>
+              </div>
+            </ServiceSettingRow>
+          </SettingDependents>
+          <SettingDependents disabled={httpsOnlyOff}>
             <ServiceSettingRow
               label={t("system.web.httpsOnly")}
               about={t("system.web.httpsOnlyAbout")}
@@ -740,6 +750,7 @@ function WebForm({
                   id={httpsOnlyId}
                   checked={values.forcesslonly}
                   readOnly={busy}
+                  disabled={httpsOnlyOff}
                   aria-describedby={
                     httpsOnlyProblem === undefined
                       ? undefined
@@ -754,7 +765,7 @@ function WebForm({
                 )}
               </div>
             </ServiceSettingRow>
-          ) : null}
+          </SettingDependents>
           <ServiceSettingRow
             label={t("system.web.timeout")}
             about={t("system.web.timeoutAbout")}

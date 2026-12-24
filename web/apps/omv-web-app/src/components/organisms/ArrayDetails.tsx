@@ -2,9 +2,9 @@
 // An array's technical details (redesign-raid 3.3; phase 5 RAID design 2.3, 2.7), behind one
 // disclosure: its names (device name, its own name when it has one, never the host part, and the RAID
 // UUID with a copy button, which is what a support forum asks for) and mdadm's report, already read for
-// the roles, as text on the terminal pair with a copy button. The host part of the array's name is
-// taken out before the report is shown or copied (journal 2026-11-21); the report stays in the
-// session's memory only (UI-13).
+// the roles, drawn as the report it prints (slice 17), with its text on the terminal pair a press away
+// and a copy button. The host part of the array's name is taken out before the report is drawn, shown
+// or copied (journal 2026-11-21); the report stays in the session's memory only (UI-13).
 import type { MdArray } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -21,13 +21,13 @@ import {
   InlineAlert,
   PageSection,
   ServerMessage,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";
 import { ownName, withoutHost } from "../../raid/raidModel.ts";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 
 export function ArrayDetails({
   row,
@@ -47,6 +47,8 @@ export function ArrayDetails({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const name = ownName(row.name);
+  // The host part of the array's name is taken out before the report is drawn, shown or copied.
+  const report = withoutHost(detail ?? "");
   return (
     <PageSection
       id="array-details"
@@ -110,14 +112,14 @@ export function ArrayDetails({
               </p>
             </InlineAlert>
           ) : (
-            <TaskLog
-              lines={taskLines(withoutHost(detail ?? ""))}
+            <ConsoleReport
+              view="md"
+              text={report}
+              lines={taskLines(report)}
               label={t("array.details.label", { device: row.devicefile })}
               copyLabel={t("array.details.copy")}
               copiedLabel={t("tasks.copied")}
               selectedLabel={t("tasks.selected")}
-              size="page"
-              wrap={false}
             />
           )}
         </DisclosurePanel>

@@ -42,6 +42,10 @@ statistics. An administrator sees every page; another user sees only their own a
 - **Pending changes:** a banner after you save, with Apply and Undo, shared with the classic
   interface.
 - **Light and dark themes**, a compact-rows choice, and pages that work on a phone.
+- **Reports, not console dumps:** the S.M.A.R.T. report, RAID and ZFS details, file system
+  details, the diagnostic report, certificate details, service status and plugin text pages show as
+  sections, tables and value rows, with Show as text and Copy.
+- **A loading screen** in the sign-in page's look, with the steps it waits for.
 
 ### Other plugins' pages
 

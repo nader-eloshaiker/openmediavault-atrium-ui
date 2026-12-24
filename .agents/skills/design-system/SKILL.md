@@ -99,6 +99,11 @@ Rules:
   `TableRow`, `ListRow` or picker row; other controls in the row in `RowControl`; the row icon is
   `RowIcon`, with no tile. The hover (a fill that sweeps in once) is css-ui-style `src/rows.css`. A
   row with no `RowLink` has no hover.
+- **Settings rows** are `SettingRow`s in a `SettingGroup` (style guide 5.3, owner 2026-12-24): the
+  group draws every rule, so all rules share one start and end; every control stands in the row's
+  end column, so all switches share one edge. A switch only switches: its dependents stay in view
+  in `SettingDependents`, disabled while it is off, with one `SettingReason` under it. No component
+  may hide or show rows by a switch's value, indent a control, or draw a rule of its own in a group.
 - **Radii** (subtle, owner 2026-12-23): `rounded-control` (8px, 11px squircle) and `rounded-card`
   (12px, 18px squircle), with `rounded-e-control` and `rounded-e-card` for the inline-end corners
   alone; `rounded-sm` (4px) for checkboxes and inner marks; switches, meters, rings, count badges and

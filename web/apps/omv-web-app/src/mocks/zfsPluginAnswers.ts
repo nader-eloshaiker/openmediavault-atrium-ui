@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The ZFS plugin's own pages on the mock (openmediavault-zfs, its `zfs` service as the plugin index
+// names it): the scheduled snapshot, scrub and replication jobs, the ARC report and the settings, so
+// the pages the plugin index opens here can be seen and walked on `pnpm dev:mock`. The interface's
+// own ZFS pages read the contract's `Zfs` operations, answered by scenarios.ts; this file answers
+// only the plugin's other calls. The list calls check their parameters as OMV's rpc.common.getlist
+// does: a read without `start` and `limit` fails with OMV's message, as it did on a real NAS.
+// Example names only. Development and test code only (UI-11).
+import { ARC_SUMMARY_TEXT } from "./arcSummaryText.ts";
+
+type Row = Record<string, unknown>;
+
+export interface ZfsPluginMockState {
+  snapshotJobs: Row[];
+  scrubJobs: Row[];
+  replicationJobs: Row[];
+  settings: Row;
+}
+
+/** The plugin's service, as the index writes it. */
+export const ZFS_PLUGIN_SERVICE = "zfs";
+
+const NEW_OBJECT_UUID = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+const SCHEDULE = ["minute", "hour", "dayofmonth", "month", "dayofweek"];
+
+/** No snapshot jobs yet (the empty state), one scrub job, no replication jobs. */
+export function newZfsPluginMockState(): ZfsPluginMockState {
+  return {
+    snapshotJobs: [],
+    scrubJobs: [
+      {
+        uuid: "00000000-0000-4000-8000-0000000005c1",
+        enable: true,
+        pool: "tank",
+        execution: "monthly",
+        minute: "0",
+        hour: "3",
+        dayofmonth: "1",
+        month: "*",
+        dayofweek: "*",
+        everynminute: false,
+        everynhour: false,
+        everyndayofmonth: false,
+        emailonerror: true,
+        comment: "Monthly check of tank",
+      },
+    ],
+    replicationJobs: [],
+    settings: { arcmax: 0, arcmin: 0, extraoptions: "" },
+  };
+}
+
+export type ZfsPluginAnswer =
+  { status: 200; value: unknown } | { status: number; message: string };
+
+const ok = (value: unknown): ZfsPluginAnswer => ({ status: 200, value });
+const paramsOf = (params: unknown): Row =>
+  typeof params === "object" && params !== null && !Array.isArray(params)
+    ? (params as Row)
+    : {};
+
+/** OMV's rpc.common.getlist: `start` and `limit` are required; limit -1 or null is every row. */
+function listOf(rows: readonly Row[], params: unknown): ZfsPluginAnswer {
+  const p = paramsOf(params);
+  for (const name of ["start", "limit"]) {
+    if (!(name in p)) {
+      return {
+        status: 500,
+        message: `Failed to validate JSON. Errors:\n: Missing 'required' attribute '${name}'.`,
+      };
+    }
+  }
+  const start = typeof p.start === "number" ? p.start : 0;
+  const limit = typeof p.limit === "number" && p.limit > 0 ? p.limit : null;
+  const data = structuredClone(rows as Row[]);
+  return ok({
+    total: data.length,
+    data: limit === null ? data.slice(start) : data.slice(start, start + limit),
+  });
+}
+
+/** A job as its edit form reads it: the schedule's parts as lists. */
+const jobForm = (row: Row): Row => ({
+  ...row,
+  ...Object.fromEntries(
+    SCHEDULE.map((f) => [f, String(row[f] ?? "*").split(",")]),
+  ),
+});
+
+/** A job as the list stores it: the schedule's parts joined. */
+const jobRow = (params: Row): Row => ({
+  ...params,
+  ...Object.fromEntries(
+    SCHEDULE.map((f) => [
+      f,
+      Array.isArray(params[f]) ? params[f].join(",") : String(params[f] ?? "*"),
+    ]),
+  ),
+});
+
+function getJob(rows: readonly Row[], params: unknown): ZfsPluginAnswer {
+  const uuid = paramsOf(params).uuid;
+  const row = rows.find((r) => r.uuid === uuid);
+  return row === undefined
+    ? {
+        status: 500,
+        message: `Failed to execute XPath query '//*[uuid='${String(uuid)}']'.`,
+      }
+    : ok(jobForm(row));
+}
+
+let next = 0x5d0;
+function setJob(rows: Row[], params: unknown): ZfsPluginAnswer {
+  const p = paramsOf(params);
+  if (p.uuid === NEW_OBJECT_UUID) {
+    next += 1;
+    const uuid = `00000000-0000-4000-8000-${next.toString(16).padStart(12, "0")}`;
+    const row = jobRow({ ...p, uuid });
+    rows.push(row);
+    return ok(row);
+  }
+  const at = rows.findIndex((r) => r.uuid === p.uuid);
+  if (at < 0) {
+    return getJob(rows, params);
+  }
+  rows[at] = jobRow(p);
+  return ok(rows[at]);
+}
+
+function deleteJob(rows: Row[], params: unknown): ZfsPluginAnswer {
+  const at = rows.findIndex((r) => r.uuid === paramsOf(params).uuid);
+  if (at < 0) {
+    return getJob(rows, params);
+  }
+  rows.splice(at, 1);
+  return ok(null);
+}
+
+const DATASETS = ["backup", "backup/archive", "tank", "tank/media"];
+const POOLS = [
+  {
+    name: "backup",
+    health: "ONLINE",
+    state: "ONLINE",
+    status: "OK",
+    capacity: 41,
+  },
+  {
+    name: "tank",
+    health: "ONLINE",
+    state: "ONLINE",
+    status: "OK",
+    capacity: 63,
+  },
+];
+
+/** What a call of the plugin's `zfs` service answers, or undefined for one this mock does not know. */
+export function zfsPluginAnswer(
+  state: ZfsPluginMockState,
+  method: string,
+  params: unknown,
+): ZfsPluginAnswer | undefined {
+  switch (method) {
+    case "getSnapshotJobList":
+      return listOf(state.snapshotJobs, params);
+    case "getSnapshotJob":
+      return getJob(state.snapshotJobs, params);
+    case "setSnapshotJob":
+      return setJob(state.snapshotJobs, params);
+    case "deleteSnapshotJob":
+      return deleteJob(state.snapshotJobs, params);
+    case "getScrubJobList":
+      return listOf(state.scrubJobs, params);
+    case "getScrubJob":
+      return getJob(state.scrubJobs, params);
+    case "setScrubJob":
+      return setJob(state.scrubJobs, params);
+    case "deleteScrubJob":
+      return deleteJob(state.scrubJobs, params);
+    case "runScrubJob":
+      return ok(null);
+    case "getReplicationJobList":
+      return listOf(state.replicationJobs, params);
+    case "getReplicationJob":
+      return getJob(state.replicationJobs, params);
+    case "setReplicationJob":
+      return setJob(state.replicationJobs, params);
+    case "deleteReplicationJob":
+      return deleteJob(state.replicationJobs, params);
+    case "getDatasetNames":
+      return ok(DATASETS.map((name) => ({ name })));
+    case "getScrubPoolNames":
+      return ok(POOLS.map(({ name }) => ({ name })));
+    case "getSshCertificates":
+      return ok([]);
+    case "getPoolHealth":
+      return ok(POOLS.map(({ name, health }) => ({ name, health })));
+    case "getPoolStatus":
+      return ok(POOLS.map(({ health: _health, ...pool }) => pool));
+    case "getArcStats":
+      // The plugin joins arc_summary's lines with "\n\r".
+      return ok(ARC_SUMMARY_TEXT.split("\n").join("\n\r"));
+    case "getSettings":
+      return ok(structuredClone(state.settings));
+    case "setSettings": {
+      const p = paramsOf(params);
+      state.settings = {
+        arcmax: p.arcmax,
+        arcmin: p.arcmin,
+        extraoptions: p.extraoptions ?? "",
+      };
+      return ok(structuredClone(state.settings));
+    }
+    default:
+      return undefined;
+  }
+}

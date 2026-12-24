@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/gamma/events"
+  title: _("Events")
+  component: omv-services-gamma-events-datatable-page

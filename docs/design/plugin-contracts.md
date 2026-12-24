@@ -658,6 +658,13 @@ tool reads them.
 - A plugin call goes through the transport module by its entry in the index. The transport module
   checks the request against its schema before it sends it. The backend checks it again against its
   datamodel, as it does for every call.
+- **A plugin page never makes a call that the built contract owns** (owner, 2026-12-24). The
+  contract owns each call it has, and each service it has, except the plugin's own service when the
+  contract holds a few of its calls (the ZFS plugin's `zfs` beside the contract's `Zfs`). OMV finds
+  a service and a method whatever their case, so the transport module tests the names in lower case
+  and refuses such a call before sending it. A page that makes one does not open here: the
+  interface's own page or the classic one does that work. So the ZFS plugin's jobs, reports and
+  settings open here, and its pool pages (create, replace, attach, offline, expand) do not.
 - Every text is drawn as text (UI-2). Secret fields are masked and never stored (UI-5, UI-6).
   Destructive calls get the same confirmations as OMV's own (UI-8), whether their kind comes from a
   fragment or from the tool's reading.

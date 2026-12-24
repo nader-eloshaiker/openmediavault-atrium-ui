@@ -310,30 +310,32 @@ export function RepointDialog({
           disabled={saving}
           onCheckedChange={setWhole}
         />
-        {whole ? null : (
-          <Field
-            invalid={touched && pathFault !== null ? true : undefined}
-            className="max-w-[40rem]"
-          >
-            <FieldLabel>{t("addShare.path.label")}</FieldLabel>
-            <FieldControl
-              width="full"
-              autoComplete="off"
-              dir="auto"
-              readOnly={saving}
-              value={path}
-              onChange={(event) => setPath(event.target.value)}
-            />
-            <FieldHint>{t("addShare.path.hint")}</FieldHint>
-            {touched && pathFault !== null ? (
-              <FieldError match>
-                {t(pathFault.key, {
-                  other: "other" in pathFault ? pathFault.other : "",
-                })}
-              </FieldError>
-            ) : null}
-          </Field>
-        )}
+        {/* A tick only ticks (owner, 2026-12-24): the path stays in view, disabled and "/" while the
+            whole file system is chosen, as on the add form. */}
+        <Field
+          invalid={!whole && touched && pathFault !== null ? true : undefined}
+          disabled={whole}
+          className="max-w-[40rem]"
+        >
+          <FieldLabel>{t("addShare.path.label")}</FieldLabel>
+          <FieldControl
+            width="full"
+            autoComplete="off"
+            dir="auto"
+            readOnly={saving}
+            disabled={whole}
+            value={whole ? "/" : path}
+            onChange={(event) => setPath(event.target.value)}
+          />
+          <FieldHint>{t("addShare.path.hint")}</FieldHint>
+          {!whole && touched && pathFault !== null ? (
+            <FieldError match>
+              {t(pathFault.key, {
+                other: "other" in pathFault ? pathFault.other : "",
+              })}
+            </FieldError>
+          ) : null}
+        </Field>
         {users.length > 0 ? (
           <p className="text-sm">
             {t("repoint.users", { list: users.join(", ") })}

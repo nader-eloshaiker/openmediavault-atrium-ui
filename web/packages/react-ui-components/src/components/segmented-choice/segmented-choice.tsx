@@ -48,7 +48,7 @@ const segmentClass = cva(
     // the words in the fill's ink and semibold, plus aria-checked. The segment itself stays clear.
     "data-checked:font-semibold data-checked:text-selected-fill-foreground data-checked:hover:bg-transparent " +
     "data-disabled:cursor-not-allowed data-disabled:text-subtle-foreground data-disabled:hover:bg-transparent " +
-    "data-checked:data-disabled:text-surface",
+    "data-checked:data-disabled:text-muted-foreground",
   {
     variants: {
       size: {

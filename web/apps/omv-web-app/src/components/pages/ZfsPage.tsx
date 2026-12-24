@@ -43,6 +43,7 @@ import { Slotted } from "../atoms/Slotted.tsx";
 import { ZfsGhostPicture } from "../molecules/ZfsGhostPicture.tsx";
 import { ZfsNotInstalled } from "../molecules/ZfsNotInstalled.tsx";
 import { ZfsReadAt } from "../molecules/ZfsReadAt.tsx";
+import { ZfsPluginPages } from "../organisms/ZfsPluginPages.tsx";
 import { ZfsPoolsTable } from "../organisms/ZfsPoolsTable.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -231,6 +232,8 @@ function Zfs() {
           </PairStack>
         </PageSection>
       )}
+
+      <ZfsPluginPages />
 
       <footer className="flex flex-col gap-line text-sm">
         <p className="text-muted-foreground">{t("zfs.footerLine")}</p>

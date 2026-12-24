@@ -308,9 +308,52 @@ describe("Storage > Disks", () => {
     expect(await rowOf("/dev/sdf")).toHaveTextContent("Model not reported");
   });
 
-  it("says a sleeping disk is asleep, as a word", async () => {
+  it("says a sleeping disk is asleep, as a word with the moon beside it", async () => {
     await disks({ scenario: "disksAsleep" });
-    expect(await rowOf("/dev/sdb")).toHaveTextContent("Standby (spun down)");
+    const row = await rowOf("/dev/sdb");
+    expect(row).toHaveTextContent("Standby (spun down)");
+    const power = within(row).getByText("Standby (spun down)");
+    expect(power.parentElement?.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("draws each disk's kind, its uses as chips with no link, and a hot temperature in words (slice 16)", async () => {
+    const { user } = await disks({ scenario: "disksNas" });
+    await rows();
+    // The row names the disk's kind once it is known; its only link is the row's own.
+    await waitFor(async () => {
+      expect(
+        within(await rowOf("/dev/sda")).getByText(/^(Hard disk|SSD)$/),
+      ).toBeInTheDocument();
+    });
+    for (const row of await rows()) {
+      expect(within(row).getAllByRole("link")).toHaveLength(1);
+    }
+    // Each use is a chip with its thing's icon, as text.
+    const sdb = await rowOf("/dev/sdb");
+    expect(sdb.querySelector('[class*="border-border"] svg')).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Check disk health" }));
+    await screen.findByText("1 of 6 disks: Warning", {}, { timeout: 5000 });
+    // 41 °C is under the NAS-wide limit: the figure, in the secondary ink, with no status word.
+    expect(
+      within(await rowOf("/dev/sdb")).getByText("41 °C"),
+    ).toBeInTheDocument();
+    expect(await rowOf("/dev/sdb")).not.toHaveTextContent(/hot/);
+  });
+
+  it("marks a disk past the NAS-wide limit hot, in words and an icon, and leaves the rest plain (slice 16)", async () => {
+    await disks({ scenario: "dashboard24Disks" });
+    const hot = await rowOf("/dev/sdk");
+    expect(await within(hot).findByText("46 °C, hot")).toHaveClass(
+      "text-warning-label",
+    );
+    const nvme = await rowOf("/dev/nvme1n1");
+    expect(within(nvme).getByText("NVMe SSD")).toBeInTheDocument();
+    expect(within(nvme).getByText("47 °C, hot")).toBeInTheDocument();
+    const cool = await rowOf("/dev/sda");
+    expect(cool).not.toHaveTextContent(/hot/);
   });
 
   it("checks disk health only when asked, and shows each disk's state and temperature", async () => {

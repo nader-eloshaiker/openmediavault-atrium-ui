@@ -1,0 +1,15 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-gamma-events-datatable-page
+  type: datatablePage
+  config:
+    stateId: 00000000-0000-4000-8000-000000000034
+    store:
+      proxy:
+        service: Gamma
+        get:
+          method: getEventList
+    columns:
+      - name: _("Event")
+        prop: name

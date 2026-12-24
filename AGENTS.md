@@ -8,7 +8,7 @@ The design is in `docs/` (start at `README.md` for the reading order). The phase
 
 ## Rules that always apply
 
-1. **No AI attribution anywhere**: no `Co-Authored-By`, session links or "generated with" lines in commits, pull requests, code or docs.
+1. **AI attribution is welcome** (owner, 2026-12-17), in the form upstream openmediavault's AI policy asks for: an `Assisted-by: Claude Code (<model id>)` trailer before `Signed-off-by:` in each commit Claude helped with, and the AI box ticked in pull request templates that have one. No session links or "Generated with" lines.
 2. **No personal data in the repo**: no IP addresses, host names, user names or serial numbers from a real system. Use `NAS_HOST` and documentation addresses. Captured example responses are scrubbed before commit.
 3. **No exploit detail for unfixed upstream issues.** Some weaknesses of OMV's web layer are known privately and not yet disclosed upstream. Refer to them by class and review ID only (`H1`, `M9`, ...). Never add reproduction steps, payloads or request sequences.
 4. **Do not modify openmediavault.** The plugin installs beside it: no patching of files owned by another package, no direct edits to `config.xml`.

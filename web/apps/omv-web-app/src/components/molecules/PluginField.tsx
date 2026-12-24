@@ -7,7 +7,8 @@
 // path with the interface's own folder list (folderBrowser), or a file's text in a tall code box
 // across the whole row, its language named beside its label (codeEditor; never highlighted or run).
 // A secret is masked and opens empty; it never takes a value from a reply (UI-6). The plugin's words
-// are shown as text (UI-2).
+// are shown as text (UI-2). A switch that keeps other fields disabled while it is off (a modifier
+// the classic form would hide them by) says why once, under itself (`reason`).
 import type {
   PluginIndexField,
   PluginIndexPicker,
@@ -64,6 +65,8 @@ interface FieldProps {
   /** The words for a refused value, shown once the reader tried to save or left the field. */
   error?: string;
   disabled: boolean;
+  /** A switch: why the fields it holds are disabled ("Turn on … to change these."), while it is off. */
+  reason?: string;
   busy: boolean;
   /** The field holds a stored secret: say that empty keeps it. */
   editing: boolean;
@@ -116,6 +119,7 @@ export function PluginField(props: FieldProps) {
       label={label}
       about={about}
       labelFor={switchy ? id : undefined}
+      reason={props.reason}
     >
       <Control {...props} label={label} />
     </ServiceSettingRow>

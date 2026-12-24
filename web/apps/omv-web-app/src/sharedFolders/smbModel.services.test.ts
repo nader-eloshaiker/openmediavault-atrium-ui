@@ -239,6 +239,17 @@ describe("emptying a recycle bin (11.4)", () => {
       blocker: "running",
     },
     {
+      why: "changes on the page not saved",
+      input: {
+        pending: [],
+        smbOn: true,
+        savedHere: false,
+        running: false,
+        unsaved: true,
+      },
+      blocker: "unsaved",
+    },
+    {
       why: "the pending modules not read",
       input: {
         pending: undefined,

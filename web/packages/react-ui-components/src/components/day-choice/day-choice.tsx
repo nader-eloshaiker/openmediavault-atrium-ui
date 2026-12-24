@@ -192,7 +192,7 @@ function DayChoice({
               // thumb), the words in the fill's ink and semibold, plus aria-checked.
               "data-checked:font-semibold data-checked:text-selected-fill-foreground data-checked:hover:bg-transparent",
               unavailable &&
-                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-checked:text-surface",
+                "cursor-not-allowed text-subtle-foreground hover:bg-transparent data-checked:text-muted-foreground",
             )}
           >
             {/* The bold copy, hidden, holds the width, so choosing a day never shifts its neighbours. */}

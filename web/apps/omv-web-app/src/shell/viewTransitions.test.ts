@@ -2,6 +2,23 @@
 import { describe, expect, it, vi } from "vitest";
 import { quietSkippedTransitions } from "./viewTransitions.ts";
 
+/** A document whose transitions run: `skipTransition` counts the skips. */
+function runningDocument() {
+  const skip = vi.fn();
+  const doc = {
+    startViewTransition: (cb?: () => void) => {
+      cb?.();
+      return {
+        ready: Promise.resolve(),
+        finished: Promise.resolve(),
+        updateCallbackDone: Promise.resolve(),
+        skipTransition: skip,
+      };
+    },
+  } as unknown as Document;
+  return { doc, skip };
+}
+
 /** A document whose transitions are skipped: `ready` and `finished` reject. */
 function skippingDocument() {
   const update = vi.fn();
@@ -48,5 +65,19 @@ describe("quietSkippedTransitions", () => {
     const bare = {} as Document;
     quietSkippedTransitions(bare);
     expect(bare.startViewTransition).toBeUndefined();
+  });
+
+  it("skips every transition started while a screen covers the page, and the page still changes", () => {
+    const { doc, skip } = runningDocument();
+    let covered = true;
+    quietSkippedTransitions(doc, () => covered);
+    const changed = vi.fn();
+    doc.startViewTransition(changed);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(skip).toHaveBeenCalledOnce();
+    covered = false;
+    doc.startViewTransition(changed);
+    expect(changed).toHaveBeenCalledTimes(2);
+    expect(skip).toHaveBeenCalledOnce();
   });
 });

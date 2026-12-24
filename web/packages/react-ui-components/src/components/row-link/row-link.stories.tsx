@@ -22,9 +22,10 @@ import { List, ListRow, RowControl, RowLink } from "./row-link";
 /**
  * A row whose name opens its page is one target (owner, 2026-12-07): the name is a real link stretched
  * over the row, so the whole row opens it and middle-click still opens a new tab. Only the row
- * answers the pointer: the fill is there at once, the chevron at the end takes the body ink in place
- * (a hover never moves, owner 2026-12-23), and a press deepens the fill. A control in the row (`RowControl`) does its
- * own job. A row that opens nothing has no hover. The links here go nowhere: `#`.
+ * answers the pointer, and it highlights by form, never by a shade (owner, 2026-12-24): it stands,
+ * unmoved, on the raised shadow inside a 2px outline in the area's ink with an inward glow, its title, icon and chevron take the
+ * ink, the icon grows and the chevron moves 4px; pressed, the shadow goes. A control in the row
+ * (`RowControl`) does its own job. A row that opens nothing has no hover. The links here go nowhere: `#`.
  */
 const meta = {
   title: "Components/RowLink",
@@ -241,7 +242,7 @@ export const ActionRows: Story = {
   ),
 };
 
-/** Under "Animations: Reduced" the fill is there at once and the chevron does not move. */
+/** Under "Animations: Reduced" the outline and the ink come at once; nothing lifts, grows or moves. */
 export const ReducedMotion: Story = {
   render: () => (
     <MotionScope reduced>

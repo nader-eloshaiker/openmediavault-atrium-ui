@@ -18,6 +18,7 @@ import {
   ExternalLink,
   FitHeight,
   ServerMessage,
+  SettingGroup,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { ShieldUser } from "lucide-react";
@@ -202,25 +203,27 @@ export function SshSetting({
   }
 
   return (
-    <SettingSwitch
-      label={t("personCan.ssh")}
-      hint={<Trans i18nKey="personCan.sshHint" components={slot} />}
-      warning={
-        ssh && !initialSsh ? (
-          <Trans i18nKey="personCan.sshWarn" components={slot} />
-        ) : undefined
-      }
-      checked={ssh}
-      onCheckedChange={onChange}
-      unavailable={unavailable === undefined ? undefined : unavailable}
-    >
-      {line === null ? null : <p className="mt-1 text-sm">{line}</p>}
-      {inRoot && !ssh ? (
-        <p className="mt-1 text-sm">
-          <Trans i18nKey="personCan.sshRoot" components={slot} />
-        </p>
-      ) : null}
-      <CheckFailed check={sshGroup} />
-    </SettingSwitch>
+    <SettingGroup>
+      <SettingSwitch
+        label={t("personCan.ssh")}
+        hint={<Trans i18nKey="personCan.sshHint" components={slot} />}
+        warning={
+          ssh && !initialSsh ? (
+            <Trans i18nKey="personCan.sshWarn" components={slot} />
+          ) : undefined
+        }
+        checked={ssh}
+        onCheckedChange={onChange}
+        unavailable={unavailable === undefined ? undefined : unavailable}
+      >
+        {line === null ? null : <p className="mt-1 text-sm">{line}</p>}
+        {inRoot && !ssh ? (
+          <p className="mt-1 text-sm">
+            <Trans i18nKey="personCan.sshRoot" components={slot} />
+          </p>
+        ) : null}
+        <CheckFailed check={sshGroup} />
+      </SettingSwitch>
+    </SettingGroup>
   );
 }

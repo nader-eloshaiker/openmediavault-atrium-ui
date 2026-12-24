@@ -25,6 +25,7 @@ import {
 } from "../transport/plugins.ts";
 
 export {
+  pageMakesContractCall,
   PLUGIN_INDEX_PATH,
   PluginCallRefused,
   type PluginCallRefusal,

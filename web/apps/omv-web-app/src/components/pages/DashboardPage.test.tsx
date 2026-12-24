@@ -130,7 +130,7 @@ describe("the answer", () => {
     expect(lists[0]?.background).toBe(false);
   });
 
-  it("in the default story, gives backup's overdue scrub the one row, and tank's note none", async () => {
+  it("in the default story, gives backup's overdue scrub a row, tank's note none, and monitoring off a row", async () => {
     await dashboard();
     await waitFor(
       () =>
@@ -139,13 +139,46 @@ describe("the answer", () => {
         ),
       LONG,
     );
+    await waitFor(() =>
+      expect(needs()).toHaveTextContent("Disk health is not being watched"),
+    );
     const rows = within(needs()!).getAllByRole("listitem");
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveTextContent(/^Warning:/);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/^Warning:ZFS pool backup/);
     expect(
       within(rows[0]!).getByRole("link", { name: "Open pool backup" }),
     ).toHaveAttribute("href", "/ui/storage/zfs/pools/backup");
-    expect(answer()).toHaveAccessibleName("One issue needs attention.");
+    // Monitoring off (OMV's default): one row, whose next step is the set-up.
+    expect(rows[1]).toHaveTextContent(
+      /^Warning:Disk health is not being watched.*You get no warning when a disk starts to fail\./,
+    );
+    expect(
+      within(rows[1]!).getByRole("link", { name: "Set up monitoring" }),
+    ).toHaveAttribute("href", "/ui/storage/smart/set-up");
+    expect(answer()).toHaveAccessibleName("Two issues need attention.");
+    // With monitoring off, no disk's own setting is read.
+    expect(callNames()).not.toContain("Smart.getDeviceSettings");
+  });
+
+  it("names the data disks that are not watched, once monitoring is on", async () => {
+    await dashboard({ scenario: "dashboard24Disks" });
+    await waitFor(
+      () =>
+        expect(needs()).toHaveTextContent(
+          "2 disks that hold data are not watched",
+        ),
+      LONG,
+    );
+    const row = within(needs()!)
+      .getAllByRole("listitem")
+      .find((r) => /not watched/.test(r.textContent ?? ""));
+    expect(row).toHaveTextContent(
+      /Not watched: sdd and sde\. You get no warning when one of them starts to fail\./,
+    );
+    expect(
+      within(row!).getByRole("link", { name: "Set up monitoring" }),
+    ).toHaveAttribute("href", "/ui/storage/smart/set-up");
+    expect(needs()).not.toHaveTextContent("Disk health is not being watched");
   });
 
   it("gives a pool that was never scrubbed no row", async () => {

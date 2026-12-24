@@ -945,7 +945,16 @@ export function diskAnswers(
     },
     smartGetAttributes: detail(() => "ataHealthy", "ataFailing", "nvme"),
     smartGetSelfTestLogs: detail(() => PASSED_LOG, "withFailure", "nvme"),
-    smartGetExtendedInformation: detail(() => "nvme", LONG_REPORT, "nvme"),
+    // The full report: smartctl's for a SATA disk on every disk but the NVMe one, whose report is
+    // its own (the test VM's capture); the failing disk's is long, with a line that looks like markup.
+    smartGetExtendedInformation: (call: Params): Reply =>
+      !onNas &&
+      name !== "disksHostile" &&
+      name !== "disksMany" &&
+      name !== "smartDetailsFail" &&
+      !deviceOf(call.params).includes("nvme")
+        ? "ata"
+        : detail(() => "ata", LONG_REPORT, "nvme")(call),
     diskMgmtWipe: (call: Params) => {
       const secure = (call.params as { secure?: unknown } | null)?.secure;
       state.wipe = { secure: secure === true, polls: 0 };

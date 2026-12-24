@@ -34,10 +34,31 @@ const propertiesOf = (
     : {};
 };
 
+const requiredOf = (call: PluginIndexCall | undefined): readonly unknown[] => {
+  const required = call?.request.required;
+  return Array.isArray(required) ? required : [];
+};
+
 /**
- * The parameters of a store's read. A list read of OMV's (`rpc.common.getlist`) takes the paging
- * and order fields; the table asks for every row (`limit: null`) and orders them itself, as the
- * app's own lists do. Only fields that the call's request names are added.
+ * Whether a store's call is a list read of OMV's: its request is OMV's `rpc.common.getlist` (or a
+ * plugin's own `*.getlist` datamodel), or it names the paging fields `start` and `limit`, as the tool
+ * writes them for a list method that checks nothing (OMV's datatable page always sends them).
+ */
+export function isListRead(call: PluginIndexCall | undefined): boolean {
+  const datamodel = call?.request["x-omv-datamodel"];
+  const props = propertiesOf(call);
+  return (
+    (typeof datamodel === "string" && /(^|\.)getlist$/i.test(datamodel)) ||
+    ("start" in props && "limit" in props)
+  );
+}
+
+/**
+ * The parameters of a store's read. A list read (`isListRead`) asks for every row from the first,
+ * `start: 0, limit: -1`, as OMV's datatable page does, and the table orders the rows itself. The
+ * order fields go only where there is an order to give or the request requires them, and only
+ * fields that the call's request names are added: the transport checks the request against it.
+ * The store's own parameters win.
  */
 export function storeParams(
   store: PluginIndexStore,
@@ -47,29 +68,26 @@ export function storeParams(
 ): Record<string, unknown> {
   const own = paramsOf(store.params, scope);
   const props = propertiesOf(call);
+  const required = requiredOf(call);
   const first = (store.sorters ?? sorters ?? [])[0];
   const paging: Record<string, unknown> = {};
-  if ("start" in props && !("start" in own)) {
-    paging.start = 0;
-  }
-  if ("limit" in props && !("limit" in own)) {
-    paging.limit = null;
-  }
-  if ("sortfield" in props && !("sortfield" in own)) {
-    paging.sortfield = first?.prop ?? null;
-  }
-  if ("sortdir" in props && !("sortdir" in own)) {
-    paging.sortdir = first?.dir ?? null;
-  }
-  if (
-    "search" in props &&
-    !("search" in own) &&
-    call?.request.required !== undefined
-  ) {
-    const required = call.request.required;
-    if (Array.isArray(required) && required.includes("search")) {
-      paging.search = null;
+  const add = (name: string, value: unknown) => {
+    if (name in props && !(name in own)) {
+      paging[name] = value;
     }
+  };
+  if (isListRead(call)) {
+    add("start", 0);
+    add("limit", -1);
+  }
+  if (first !== undefined || required.includes("sortfield")) {
+    add("sortfield", first?.prop ?? null);
+  }
+  if (first !== undefined || required.includes("sortdir")) {
+    add("sortdir", first?.dir ?? null);
+  }
+  if (required.includes("search")) {
+    add("search", null);
   }
   return { ...paging, ...own };
 }
@@ -225,6 +243,23 @@ export function rowNounOf(pageName: string): string | null {
   }
   return one === null ? null : [...words.slice(0, -1), one].join(" ");
 }
+
+/**
+ * The page's title as the words of its empty state, "No snapshot jobs yet." for "Snapshot Jobs": a
+ * word in title case goes to lower case, a name in capitals ("SMB") stays. Null when the title is
+ * not a plural noun (rowNounOf), so the empty state says it in general words.
+ */
+export function emptyNounOf(pageName: string): string | null {
+  return rowNounOf(pageName) === null ? null : inRunningText(pageName);
+}
+
+/** A title's words as they read in a sentence: "Snapshot Job" -> "snapshot job", "SMB" stays. */
+export const inRunningText = (title: string): string =>
+  title
+    .trim()
+    .split(/\s+/u)
+    .map((word) => (/^\p{Lu}\p{Ll}+$/u.test(word) ? word.toLowerCase() : word))
+    .join(" ");
 
 /** What a gauge shows (a `progressBar` cell, as OMV's progress bar reads it). */
 export interface Gauge {

@@ -546,7 +546,7 @@ describe("the warning level and tags (2.6)", () => {
 });
 
 describe("the technical details (2.5)", () => {
-  it("reads the report only when asked, and shows it as text", async () => {
+  it("reads the report only when asked, and shows it as labels and values", async () => {
     const { user, app } = await page(SDA1.uuid);
     const details = await section("Technical details");
     await settled(app);
@@ -557,10 +557,12 @@ describe("the technical details (2.5)", () => {
     await user.click(
       within(details).getByRole("button", { name: "Show technical details" }),
     );
-    const report = await within(details).findByRole("region", {
+    const report = await within(details).findByRole("group", {
       name: "Technical details of EXT4 on /dev/sda1",
     });
-    expect(report).toHaveTextContent("Filesystem magic number: 0xEF53");
+    const magic = within(report).getByText("Filesystem magic number");
+    expect(magic.tagName).toBe("DT");
+    expect(magic.nextElementSibling).toHaveTextContent("0xEF53");
     expect(calls("FileSystemMgmt.getDetails")[0]?.params).toEqual({
       devicefile: "/dev/sda1",
     });

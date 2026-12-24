@@ -131,8 +131,18 @@ describe("Date and time", () => {
 
   it("turning time servers off says the clock can drift", async () => {
     const { user } = await timePage();
+    const reason = "Turn on Use time servers to change these.";
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Time servers" })).toBeEnabled();
     await user.click(screen.getByRole("switch", { name: "Use time servers" }));
-    expect(screen.queryByRole("textbox", { name: "Time servers" })).toBeNull();
+    // A switch only switches: the rows under it stay, disabled, with one line that says why.
+    expect(
+      screen.getByRole("textbox", { name: "Time servers" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("textbox", { name: "Gives the time to" }),
+    ).toBeDisabled();
+    expect(screen.getAllByText(reason)).toHaveLength(1);
     expect(bar()).toHaveTextContent("Time servers turned off.");
     expect(bar()).toHaveTextContent(
       "After you apply, the NAS stops setting its clock from time servers, and its clock can drift.",

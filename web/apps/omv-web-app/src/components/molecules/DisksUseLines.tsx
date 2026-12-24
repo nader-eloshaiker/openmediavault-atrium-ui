@@ -4,10 +4,16 @@
 // from the server are rendered as text: they are placed into the sentence as elements, never passed
 // through markup parsing (UI-2). In a table row that opens the disk (`linked={false}`) the names are
 // text: the row has one destination, and the disk's page links each use (style guide 5.2).
-import { CellList, Identifier, Skeleton } from "@atrium-ui/react-ui-components";
+import {
+  CellList,
+  Icon,
+  Identifier,
+  Skeleton,
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { iconOfUse } from "../../disks/diskRowLook.ts";
 import { fsName, SLOT, splitSlots } from "../../disks/disksList.ts";
 import type { DiskUse, FsRef } from "../../disks/diskUse.ts";
 import { useFormat } from "../../format/useFormat.ts";
@@ -174,21 +180,50 @@ export function DiskUseWords({
 }
 
 /**
+ * One use as a chip: the thing's icon (a pool, an array, a file system, the system) and its words, as
+ * text in a hairline frame. Not pressable and with no hover: the row it stands in opens the disk. A
+ * use that is no thing (no file system found, not known, swap, being created) is its words alone.
+ */
+function UseChip({ use }: { use: DiskUse }) {
+  const icon = iconOfUse(use);
+  if (icon === null) {
+    return <DiskUseWords use={use} linked={false} />;
+  }
+  return (
+    <span className="inline-flex max-w-full items-start gap-1.5 rounded-sm border border-border px-1.5 py-0.5 text-sm leading-snug">
+      <Icon
+        name={icon}
+        size={16}
+        motion="none"
+        className="mt-px text-muted-foreground"
+      />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <DiskUseWords use={use} linked={false} />
+      </span>
+    </span>
+  );
+}
+
+/**
  * Every use of a disk, one per line; a skeleton while the checks are still being read. `shown`: in a
  * table row, only that many lines and a button for the rest (CellList), so a disk with many
- * partitions does not make its row tall.
+ * partitions does not make its row tall. `chips`: each use as a chip with its thing's icon, as text
+ * (the Disks list's rows, which open the disk).
  */
 export function DisksUseLines({
   uses,
   loading = false,
   shown,
   linked = true,
+  chips = false,
 }: {
   uses: readonly DiskUse[] | undefined;
   loading?: boolean;
   shown?: number;
   /** False in a row that opens the disk: the uses as text, linked on the disk's page. */
   linked?: boolean;
+  /** Each use as a chip with its icon, never linked. */
+  chips?: boolean;
 }) {
   const { t } = useTranslation();
   if (loading || uses === undefined) {
@@ -196,7 +231,11 @@ export function DisksUseLines({
   }
   const items = uses.map((use, i) => ({
     key: `${use.kind}-${String(i)}`,
-    content: <DiskUseWords use={use} linked={linked} />,
+    content: chips ? (
+      <UseChip use={use} />
+    ) : (
+      <DiskUseWords use={use} linked={linked} />
+    ),
   }));
   if (shown !== undefined) {
     return (

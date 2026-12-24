@@ -41,7 +41,6 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { ClipboardList } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -65,6 +64,7 @@ import {
 } from "../../disks/healthDetails.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { ON_REQUEST } from "../../hooks/useDiskReads.ts";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 
 type PartName = "information" | "readings" | "tests";
 
@@ -583,17 +583,18 @@ export function DiskHealthDetails({ disk }: { disk: DiskDevice }) {
 
   let reportBody: ReactNode = null;
   if (report.data !== undefined) {
+    // smartctl's report, drawn as the report it prints (slice 17), its text a press away.
     reportBody = (
-      <TaskLog
+      <ConsoleReport
+        view="smart"
+        text={report.data}
         lines={reportLines(report.data)}
         label={t("disk.details.reportLabel", { device })}
         copyLabel={t("disk.details.reportCopy")}
         copiedLabel={t("common.copied")}
         selectedLabel={t("common.copySelected")}
-        wrap={false}
-        size="page"
-        follow={false}
         busy={report.isFetching}
+        headingLevel={4}
       />
     );
   } else if (report.isError && !report.isFetching) {

@@ -45,6 +45,8 @@ const FOLDERS = [
   "group-picture",
   "homes-picture",
   "switch-picker",
+  "setting-group",
+  "switch",
   "copy-picture",
   "open-disk-picture",
   "fit-height",

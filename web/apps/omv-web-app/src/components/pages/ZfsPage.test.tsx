@@ -6,6 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { answerPlugins } from "../../test/plugins.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 import { pinZfsClock } from "../../test/zfsClock.ts";
@@ -386,16 +387,19 @@ describe("ZFS's note on a pool that reads ONLINE (zfsNote.ts)", () => {
       { name: "ZFS has a note about this pool" },
       LONG,
     );
-    expect(
-      screen.getByText(
-        "A condition that no ZFS version reports <img src=x onerror=alert(1)>. It is written by hand for this mock.",
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        'Read <a href="javascript:alert(1)">the notes</a> first.',
-      ),
-    ).toBeVisible();
+    // The note, outside the pool's report (which shows zpool's own lines too, as text).
+    const outsideReport = (text: string) =>
+      screen
+        .getAllByText(text)
+        .filter((el) => el.closest("[data-slot=text-report]") === null);
+    const [note] = outsideReport(
+      "A condition that no ZFS version reports <img src=x onerror=alert(1)>. It is written by hand for this mock.",
+    );
+    expect(note).toBeVisible();
+    const [action] = outsideReport(
+      'Read <a href="javascript:alert(1)">the notes</a> first.',
+    );
+    expect(action).toBeVisible();
     expect(document.querySelector("img[onerror]")).toBeNull();
     expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
     expect(document.querySelector('a[href*="example.invalid"]')).toBeNull();
@@ -484,5 +488,49 @@ describe("the last scrub's age (zfsScrubAge.ts)", () => {
       await within(section).findByText("Not scrubbed yet", {}, LONG),
     ).toBeVisible();
     expect(within(section).queryByText("Scrub overdue")).toBeNull();
+  });
+});
+
+describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
+  it("lists ZFS once in the Storage index and reaches the plugin's pages from the ZFS page", async () => {
+    await open("zfsMirror");
+    answerPlugins();
+    const nav = await screen.findByRole("navigation", {
+      name: "Main navigation",
+    });
+    const section = await screen.findByRole(
+      "list",
+      { name: "Jobs, reports and settings" },
+      LONG,
+    );
+    const jobs = within(section).getByRole("link", { name: "Snapshot Jobs" });
+    expect(jobs).toHaveAttribute("href", "/ui/add-ons/zfs/snapshotjobs");
+    expect(
+      within(section).getByRole("link", { name: "ARC Stats" }),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/arcstats");
+    // The pages that stay classic are the interface's own work here.
+    expect(within(section).queryByText("Pools")).toBeNull();
+    const zfsLinks = within(nav)
+      .getAllByRole("link")
+      .filter((l) => /^zfs$/iu.test(l.textContent?.trim() ?? ""));
+    expect(zfsLinks.map((l) => l.getAttribute("href"))).toEqual([
+      "/ui/storage/zfs",
+    ]);
+  });
+
+  it("goes back from a plugin page to the ZFS page, which stays current", async () => {
+    await open("zfsMirror", "/add-ons/zfs/snapshotjobs");
+    answerPlugins();
+    const crumbs = await screen.findByRole(
+      "navigation",
+      { name: "Breadcrumb" },
+      LONG,
+    );
+    expect(
+      await within(crumbs).findByRole("link", { name: "ZFS" }, LONG),
+    ).toHaveAttribute("href", "/ui/storage/zfs");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const zfs = await within(nav).findByRole("link", { name: "ZFS" }, LONG);
+    await waitFor(() => expect(zfs).toHaveAttribute("aria-current", "page"));
   });
 });

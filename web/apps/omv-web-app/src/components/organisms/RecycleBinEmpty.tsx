@@ -39,6 +39,7 @@ export function RecycleBinEmpty({
   pending,
   smbOn,
   savedHere,
+  unsaved = false,
 }: {
   /** The SMB share's UUID: the method's parameter. */
   shareUuid: string;
@@ -48,6 +49,8 @@ export function RecycleBinEmpty({
   smbOn: boolean | undefined;
   /** This session saved the folder's sharing and it is not applied yet. */
   savedHere: boolean;
+  /** The page holds unsaved changes to the share: emptying waits for a save or a discard. */
+  unsaved?: boolean;
 }) {
   const { t } = useTranslation();
   const reasonId = useId();
@@ -76,7 +79,13 @@ export function RecycleBinEmpty({
     });
     return () => cancelAnimationFrame(frame);
   }, [taskId]);
-  const blocker = emptyBlocker({ pending, smbOn, savedHere, running });
+  const blocker = emptyBlocker({
+    pending,
+    smbOn,
+    savedHere,
+    running,
+    unsaved,
+  });
 
   const start = () => {
     if (blocker !== null) {

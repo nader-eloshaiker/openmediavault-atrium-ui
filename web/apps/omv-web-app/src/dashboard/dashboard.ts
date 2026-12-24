@@ -514,6 +514,13 @@ export type AttentionRow =
       /** Whole days since the last scrub ended. */
       days: number;
     }
+  | { kind: "smartOff"; key: string }
+  | {
+      kind: "disksUnwatched";
+      key: string;
+      /** Each disk that holds data and is not watched, by DiskMgmt.getList `devicename`, in order. */
+      disks: string[];
+    }
   | {
       kind: "disksHot";
       key: string;
@@ -546,6 +553,17 @@ export interface AttentionInput {
   /** This computer's clock (ms), which `lastscrub`'s dates are compared with. */
   now?: number;
   /**
+   * Smart.getSettings `enable`, when read: false gives the "not watched" row. Configuration only; it
+   * wakes no disk.
+   */
+  smartMonitoring?: boolean;
+  /**
+   * The disks that hold data (in a pool, a RAID array or a file system other than the system's) and
+   * are not watched, by `devicename`: Smart.getDeviceSettings, read once per visit while monitoring
+   * is on (useSmartWatched). A disk whose setting could not be read is not in it.
+   */
+  unwatched?: readonly string[];
+  /**
    * Every disk's temperature reading, as the temperatures draw it (`diskTemperatureOf` on
    * DiskMgmt.getList with Smart.getSettings `tempmax`), in their order: the hot disks' row.
    */
@@ -555,7 +573,8 @@ export interface AttentionInput {
 /**
  * The rows of the attention list, worst first, then in a fixed order of kinds so rows do not change
  * places between polls: file system full, missing, disk failing, services down, file system nearly
- * full, scrub overdue, disk warning, disks at or over their temperature alert limit, restart, clock.
+ * full, scrub overdue, disk health not watched, data disks not watched, disk warning, disks at or
+ * over their temperature alert limit, restart, clock.
  * No row for Unknown, and none for "disk health not checked".
  *
  * The hot disks are one Warning row naming them all, from the same readings and the same rule
@@ -678,6 +697,22 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
 
   const hot = (input.temperatures ?? []).filter(diskOverLimit);
 
+  // Neglect, like an overdue scrub: monitoring off is one row for the whole NAS; with it on, one row
+  // names the disks that hold data and are not watched (owner, 2026-12-24).
+  const unwatched: AttentionRow[] = [];
+  if (input.smartMonitoring === false) {
+    unwatched.push({ kind: "smartOff", key: "smart-off" });
+  } else if (
+    input.smartMonitoring === true &&
+    (input.unwatched?.length ?? 0) > 0
+  ) {
+    unwatched.push({
+      kind: "disksUnwatched",
+      key: "disks-unwatched",
+      disks: [...(input.unwatched ?? [])],
+    });
+  }
+
   const rows: AttentionRow[] = [
     ...full,
     ...missing,
@@ -686,6 +721,7 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
     ...down,
     ...nearlyFull,
     ...scrubs,
+    ...unwatched,
     ...warned,
     ...(hot.length > 0
       ? [{ kind: "disksHot" as const, key: "disks-hot", disks: hot }]

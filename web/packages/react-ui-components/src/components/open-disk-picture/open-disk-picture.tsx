@@ -83,6 +83,8 @@ function outline(points: readonly Point[], z?: number): string {
   return pathThrough(points.map((p) => LAYOUT.project(p, z)));
 }
 
+/** One turn of the hub, as css-ui-style's open-disk.css runs it (`open-disk-spin`). */
+const SPIN_MS = 9000;
 const SPINDLE: Point = { x: PLATTER.cx, y: PLATTER.cy };
 const SPINDLE_PLAN = SPINDLE;
 
@@ -390,6 +392,17 @@ function OpenDiskPicture({
   // The mask's ids: unique on the page, and plain enough for `url(#…)`.
   const uid = `open-disk-${React.useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const angleRef = React.useRef(0);
+  const spinRef = React.useRef<SVGGElement>(null);
+
+  // The hub's turn keeps time with the page, not with this drawing: every open disk on the page is at
+  // the same angle, so one that stands in for another (the loading screen over the sign-in page) does
+  // not jump. Its delay goes through the CSSOM (UI-1); under reduced motion the hub does not turn.
+  React.useLayoutEffect(() => {
+    const spin = spinRef.current;
+    if (spin) {
+      spin.style.animationDelay = `-${String(Math.round(performance.now() % SPIN_MS))}ms`;
+    }
+  }, []);
 
   // A seek is an event: the head moves on the settle curve from where it is to its new track. Under
   // reduced motion it does not move.
@@ -754,7 +767,7 @@ function OpenDiskPicture({
         ))}
         {/* The hub: the clamp, its screws and the swirl on the spindle, turning as the disk spins. */}
         <g transform={seen(SPINDLE, placed(PLATTER.cx, PLATTER.cy, 0))}>
-          <g data-part="spin">
+          <g ref={spinRef} data-part="spin">
             <circle
               data-part="clamp"
               r={14}
