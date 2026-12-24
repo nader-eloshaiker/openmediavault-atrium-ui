@@ -240,6 +240,38 @@ describe("a row that opens something", () => {
     assert.doesNotMatch(pinned, /background/);
   });
 
+  it("gives a row at the frame's edge the frame's corners, so the frame never cuts its outline", () => {
+    // owner, 2026-12-24: "the border radii seems to be broken on the bottom".
+    const last = String.raw`\[data-slot="table-frame"\]\s*> table:not\(:has\(> tfoot\)\)\s*> tbody:last-of-type\s*> \[data-row\]:last-child`;
+    const bottom = block(
+      String.raw`${last}\s*\[data-slot="row-link"\]::before,\s*${last}\s*\[data-slot="row-link"\]::after,\s*${last}:has\(> \[data-row-pin\]\)`,
+    );
+    assert.match(bottom, /border-end-start-radius: var\(--radius-lg\);/);
+    assert.match(bottom, /border-end-end-radius: var\(--radius-lg\);/);
+    // Stacked with no header row, the first row meets the frame's top.
+    const first = String.raw`\[data-slot="table-frame"\]\[data-stacked\]\s*> table:not\(:has\(> thead th\[aria-sort\]\)\)\s*> tbody:first-of-type\s*> \[data-row\]:first-child`;
+    const top = block(
+      String.raw`${first}\s*\[data-slot="row-link"\]::before,\s*${first}\s*\[data-slot="row-link"\]::after`,
+    );
+    assert.match(top, /border-start-start-radius: var\(--radius-lg\);/);
+    assert.match(top, /border-start-end-radius: var\(--radius-lg\);/);
+    // Where corners are squircles, the frame's squircle radius and shape on those corners only.
+    const squircle = css.slice(
+      css.indexOf(
+        "@supports (corner-shape: squircle)",
+        css.indexOf('[data-slot="table-frame"]'),
+      ),
+    );
+    assert.match(
+      squircle,
+      /corner-end-start-shape: squircle;\s*corner-end-end-shape: squircle;\s*border-end-start-radius: var\(--radius-squircle-lg\);/,
+    );
+    assert.match(
+      squircle,
+      /corner-start-start-shape: squircle;\s*corner-start-end-shape: squircle;\s*border-start-start-radius: var\(--radius-squircle-lg\);/,
+    );
+  });
+
   it("has only the inward glow, no edge strip or pulse, and grows only the row's icon, never the row", () => {
     const rows = css.slice(
       css.indexOf('[data-row]:has([data-slot="row-link"])'),

@@ -886,6 +886,23 @@ gauge. A level with no whole (a temperature column on a chart) is a filled bar w
   headings, figures aligned and right-aligned, a percentage with a small meter in the usage blue.
   "Show as text" shows the text as it came; Copy always copies the text. Text that does not read
   as a report stays in the code-type block (slice 16).
+- **Command output as a report** (slice 17). The same reading applies wherever a page shows a
+  command's finished output: the S.M.A.R.T. full report, RAID details (mdadm), a ZFS pool (zpool
+  status) and file system (zfs list and zfs get), file system details (dumpe2fs), the diagnostic
+  report, a certificate's OpenSSL text, and the SMB, SSH and NFS status. A column table (a header
+  of names over aligned rows) is a real table with its header row, figures right-aligned in tabular
+  figures and a tree's names indented by depth; cells keep to one line and a table wider than its
+  place scrolls sideways in its own frame, never the page, also on a phone. A key printed under a
+  table (smartctl's flags) stays under it as printed. A state word (ONLINE, DEGRADED, PASSED,
+  active sync) is a status label, word and icon. `zfs get` rows are properties with where each value
+  comes from as a note. Chapters (smartctl's `=== START OF ... ===`) hold the sections opened inside
+  them as parts. Lines that read as neither labels nor a table (block groups, the diagnostic
+  report's raw parts) stay as their lines in a code-type block. A long flat list of values reads
+  down two lists side by side on a wide page. Text is cleaned as the terminal block cleans it
+  (escape sequences and bidirectional overrides go). The toolbar is "Show as text", Copy and, where
+  the page offers it, Save; "Show as text" holds for that kind of output for the visit. Live
+  streams (a task's output, a running job, a wipe, a log) stay in the terminal block, since their
+  lines arrive one by one.
 - **The loading screen** is the sign-in stage with the form replaced by the steps (Checking your
   session, Reading the system, Opening the dashboard). Each step ticks only from a real reply. The
   card's light loops while loading and the disk's head moves one track per step; the screen fades

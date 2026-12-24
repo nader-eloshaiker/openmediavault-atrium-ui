@@ -2,8 +2,9 @@
 // "Technical details" on a file system's page (phase 5 file-systems design 2.5, D14): the file
 // system's own report, read only when the reader presses "Show technical details", because reading it
 // reads the disk and wakes it. The read is kept for the session and never refetched by itself
-// (ON_REQUEST). A long report shows its first 500 lines, with the rest on request; Copy takes all of
-// it. The report is server text, shown as text and untranslated (UI-2).
+// (ON_REQUEST). It is drawn as the report it prints (slice 17), with its text a press away; as text, a
+// long report shows its first 500 lines, with the rest on request. Copy takes all of it. The report
+// is server text, shown as text and untranslated (UI-2).
 import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -11,7 +12,6 @@ import {
   InlineAlert,
   PageSection,
   ServerMessage,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { ClipboardList } from "lucide-react";
 import { useState } from "react";
@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useFsDetails } from "../../hooks/useFsReads.ts";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 
 /** How many lines of a long report are shown before "Show all lines". */
 export const DETAILS_LIMIT = 500;
@@ -63,15 +64,14 @@ export function FsDetails({
               time: format.clock(details.dataUpdatedAt),
             })}
           </p>
-          <TaskLog
+          <ConsoleReport
+            view="filesystem"
+            text={details.data}
             lines={taskLines(details.data)}
             label={t("filesystem.details.label", { name })}
             copyLabel={t("filesystem.details.copy")}
             copiedLabel={t("filesystem.details.copied")}
             selectedLabel={t("filesystem.details.selected")}
-            size="page"
-            wrap={false}
-            follow={false}
             limit={{
               lines: DETAILS_LIMIT,
               partialLabel: (shownLines, total) =>

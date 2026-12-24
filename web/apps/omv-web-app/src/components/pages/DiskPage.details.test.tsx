@@ -361,14 +361,14 @@ describe("a disk's health details", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("reads the full report once, on first opening, as text without wrapping", async () => {
+  it("reads the full report once, on first opening, as a report, and as text without wrapping", async () => {
     const { user, details } = await diskPage("sdb");
     await readDetails(user, details);
     const show = within(details).getByRole("button", {
       name: "Show the full report",
     });
     await user.click(show);
-    const report = await within(details).findByRole("region", {
+    const drawn = await within(details).findByRole("group", {
       name: "Full S.M.A.R.T. report of /dev/sdb",
     });
     expect(count("Smart.getExtendedInformation")).toBe(1);
@@ -376,6 +376,20 @@ describe("a disk's health details", () => {
       seenCalls.find((c) => c.call === "Smart.getExtendedInformation")?.params,
     ).toEqual({
       devicefile: "/dev/disk/by-id/ata-Example_HDD_4TB_EXAMPLE-SERIAL-0102",
+    });
+    // smartctl's power states as a table; a line that looks like markup stays text.
+    expect(
+      within(
+        within(drawn).getByRole("region", { name: "Supported Power States" }),
+      ).getByRole("table"),
+    ).toBeVisible();
+    expect(drawn).toHaveTextContent('<script>alert("not markup")</script>');
+    expect(drawn.querySelector("script, b")).toBeNull();
+    await user.click(
+      within(details).getByRole("button", { name: "Show as text" }),
+    );
+    const report = within(details).getByRole("region", {
+      name: "Full S.M.A.R.T. report of /dev/sdb",
     });
     expect(report).toHaveAttribute("data-wrap", "false");
     expect(report).toHaveTextContent('<script>alert("not markup")</script>');

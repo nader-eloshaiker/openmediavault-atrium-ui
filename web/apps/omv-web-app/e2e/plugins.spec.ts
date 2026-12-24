@@ -296,8 +296,12 @@ test("opens a Kubernetes service's describe and code pages from its list, the na
     /\/ui\/add-ons\/k8s\/resources-service-describe\/traefik\?namespace=kube-system$/u,
   );
   await expect(
-    page.getByLabel("Describe @ kube-system/traefik output"),
-  ).toContainText("Type:         LoadBalancer");
+    // kubectl describe's labels and values read as a report (slice 17).
+    page.getByRole("group", {
+      name: "Describe @ kube-system/traefik report",
+      exact: true,
+    }),
+  ).toContainText("LoadBalancer");
   expect(
     rpc.requests.find((r) => r.call === "Kubectl.describe")?.params,
   ).toEqual({ type: "service", name: "traefik", namespace: "kube-system" });

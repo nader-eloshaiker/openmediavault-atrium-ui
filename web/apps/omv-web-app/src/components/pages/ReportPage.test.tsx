@@ -73,7 +73,7 @@ describe("Report", () => {
     expect(callNames()).not.toContain("System.getDiagnosticReport");
   });
 
-  it("says it is busy while the server makes the report, then shows it as text", async () => {
+  it("says it is busy while the server makes the report, then shows it as a report, and as text", async () => {
     const { user } = await report();
     const release = holdReports();
     const make = screen.getByRole("button", { name: "Make the report" });
@@ -86,9 +86,26 @@ describe("Report", () => {
     expect(reads()[0]?.background).toBe(false);
 
     release();
-    const output = await screen.findByRole("region", {
+    const drawn = await screen.findByRole("group", {
       name: "Diagnostic report",
     });
+    // Its ruled titles are headings; its values, tables and blocks under them.
+    expect(
+      within(drawn).getByRole("heading", { name: "OS/Debian information" }),
+    ).toBeVisible();
+    expect(
+      within(drawn).getByText("Distributor ID").nextElementSibling,
+    ).toHaveTextContent("Debian");
+    expect(
+      within(drawn).getByRole("group", { name: "Hostname: lines as printed" }),
+    ).toHaveTextContent("nas.example.org");
+    expect(screen.getByText(/^Made at /u)).toHaveAttribute("role", "status");
+    // The same button, now to make it again, keeps the focus.
+    const again = screen.getByRole("button", { name: "Make it again" });
+    expect(again).toBe(make);
+    expect(again).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Show as text" }));
+    const output = screen.getByRole("region", { name: "Diagnostic report" });
     expect(output).toHaveTextContent("= OS/Debian information");
     expect(output).toHaveTextContent("nas.example.org");
     // Columns keep their width: the block scrolls sideways instead of wrapping.
@@ -97,20 +114,20 @@ describe("Report", () => {
     expect(output.querySelectorAll('[data-slot="task-log-line"]')).toHaveLength(
       REPORT.split("\n").length,
     );
-    expect(screen.getByText(/^Made at /u)).toHaveAttribute("role", "status");
-    // The same button, now to make it again, keeps the focus.
-    const again = screen.getByRole("button", { name: "Make it again" });
-    expect(again).toBe(make);
-    expect(again).toHaveFocus();
   });
 
   it("copies the whole report as the server sent it", async () => {
+    // happy-dom has no secure context; the browser the interface runs in does.
+    Object.defineProperty(window, "isSecureContext", {
+      configurable: true,
+      value: true,
+    });
     const { user } = await report();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
     await user.click(screen.getByRole("button", { name: "Make the report" }));
-    await screen.findByRole("region", { name: "Diagnostic report" });
+    await screen.findByRole("group", { name: "Diagnostic report" });
     await user.click(screen.getByRole("button", { name: "Copy the report" }));
-    expect(writeText).toHaveBeenCalledWith(REPORT);
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(REPORT));
     expect(await screen.findByText("Report copied")).toBeInTheDocument();
   });
 
@@ -133,7 +150,7 @@ describe("Report", () => {
     try {
       const { user } = await report();
       await user.click(screen.getByRole("button", { name: "Make the report" }));
-      await screen.findByRole("region", { name: "Diagnostic report" });
+      await screen.findByRole("group", { name: "Diagnostic report" });
       const callsBefore = seenCalls.length;
       await user.click(screen.getByRole("button", { name: "Save as file" }));
       await waitFor(() => expect(clicked).toHaveLength(1));
@@ -183,8 +200,8 @@ describe("Report", () => {
     fail = false;
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(
-      await screen.findByRole("region", { name: "Diagnostic report" }),
-    ).toHaveTextContent("= Hostname");
+      await screen.findByRole("group", { name: "Diagnostic report" }),
+    ).toHaveTextContent("Hostname");
     expect(reads()).toHaveLength(2);
   });
 

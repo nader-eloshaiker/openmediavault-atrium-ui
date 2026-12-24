@@ -63,7 +63,12 @@ describe("an array's page", () => {
     );
     expect(fact("Device name")).toHaveTextContent("/dev/md0");
     expect(fact("RAID UUID")).toBeVisible();
-    expect(screen.queryByText("Name", { selector: "dt" })).toBeNull();
+    // (mdadm's own "Name" line in the report under them is the report's, not a fact.)
+    expect(
+      screen
+        .queryAllByText("Name", { selector: "dt" })
+        .filter((dt) => dt.closest("[data-slot=text-report]") === null),
+    ).toEqual([]);
     // The report is read with the row's devicefile, never the address.
     expect(calls("MdMgmt.getDetail")[0]?.params).toEqual({
       devicefile: "/dev/md0",
@@ -377,12 +382,27 @@ describe("an array's page", () => {
       ),
     );
     const report = await screen.findByRole(
-      "region",
+      "group",
       { name: "Technical details of RAID /dev/md0" },
       LONG,
     );
-    expect(report).toHaveTextContent("Raid Level : raid1");
+    expect(
+      within(report).getByText("Raid Level").nextElementSibling,
+    ).toHaveTextContent("raid1");
+    // The device table, its states as status labels.
+    const devices = within(report).getByRole("table");
+    expect(
+      within(devices)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toContain("RaidDevice");
     expect(report).not.toHaveTextContent("nas");
+    await user.click(screen.getByRole("button", { name: "Show as text" }));
+    expect(
+      screen.getByRole("region", {
+        name: "Technical details of RAID /dev/md0",
+      }),
+    ).toHaveTextContent("Raid Level : raid1");
   });
 
   it("offers storage on an empty array through Flow A, handed over in memory", async () => {

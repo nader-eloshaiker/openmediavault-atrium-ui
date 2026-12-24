@@ -213,3 +213,34 @@ test("under reduced motion the hovered row keeps the outline and the glow, and n
   expect(look.shadow).toContain("inset");
   expect(look.shadow).not.toContain("28px");
 });
+
+test("the last row's card and outline take the frame's bottom corners, so the frame does not cut them", async ({
+  page,
+  rpc: _rpc,
+}) => {
+  // owner, 2026-12-24: "the border radii seems to be broken on the bottom".
+  const table = await openDisks(page);
+  const last = table.locator("tbody tr[data-row]").last();
+  await last.scrollIntoViewIfNeeded();
+  const at = await centre(last);
+  await page.mouse.move(at.x, at.y);
+  await expect.poll(async () => (await lookOf(last)).opacity).toBe(1);
+  const corners = await last.evaluate((tr) => {
+    const frame = tr.closest('[data-slot="table-frame"]');
+    const link = tr.querySelector('[data-slot="row-link"]');
+    if (frame === null || link === null) {
+      throw new Error("the row has no frame or no row link");
+    }
+    const card = getComputedStyle(link, "::before");
+    const f = getComputedStyle(frame);
+    return {
+      frame: [f.borderEndStartRadius, f.borderEndEndRadius],
+      card: [card.borderEndStartRadius, card.borderEndEndRadius],
+      top: card.borderStartStartRadius,
+    };
+  });
+  expect(Number.parseFloat(corners.frame[0] ?? "0")).toBeGreaterThan(4);
+  expect(corners.card).toEqual(corners.frame);
+  // Its top corners stay the row's own: a row sits above it.
+  expect(corners.top).not.toBe(corners.frame[0]);
+});

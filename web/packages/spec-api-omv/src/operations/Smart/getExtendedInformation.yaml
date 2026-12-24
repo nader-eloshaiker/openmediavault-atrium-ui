@@ -30,5 +30,7 @@ post:
           schema:
             $ref: ../../schemas/SmartExtendedInformation.yaml
           examples:
+            ata:
+              $ref: ../../examples/smartGetExtendedInformation.ata.yaml
             nvme:
               $ref: ../../examples/smartGetExtendedInformation.nvme.yaml

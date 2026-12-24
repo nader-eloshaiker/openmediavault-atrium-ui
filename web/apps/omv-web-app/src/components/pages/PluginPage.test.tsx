@@ -317,14 +317,18 @@ describe("a plugin's pages", () => {
     await open(
       "/add-ons/k8s/resources-service-describe/traefik?namespace=kube-system",
     );
-    const output = await screen.findByLabelText(
-      "Describe @ kube-system/traefik output",
-      {},
+    // kubectl describe's labels and values read as a report.
+    const report = await screen.findByRole(
+      "group",
+      { name: "Describe @ kube-system/traefik report" },
       LONG,
     );
-    expect(output.textContent).toMatch(
-      /^Name: +traefik\nNamespace: +kube-system/u,
-    );
+    expect(
+      within(report).getByText("Name").nextElementSibling,
+    ).toHaveTextContent("traefik");
+    expect(
+      within(report).getByText("Namespace").nextElementSibling,
+    ).toHaveTextContent("kube-system");
     expect(
       seenCalls.find((r) => r.call === "Kubectl.describe")?.params,
     ).toEqual({ type: "service", name: "traefik", namespace: "kube-system" });

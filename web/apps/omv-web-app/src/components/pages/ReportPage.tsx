@@ -3,10 +3,11 @@
 // save for a forum post or a support request. System.getDiagnosticReport runs the command on the
 // server for each call and answers when it ends, which can take many seconds, so nothing is called
 // when the page opens (UI-4): "Make the report" asks for it, and "Make it again" asks once more. The
-// caution comes before the button because the report masks nothing. The text is shown on the
-// terminal pair as text nodes (UI-2), unwrapped because much of it is printed in columns. Copy and
-// "Save as file" are TaskLog's own: the file is a blob made in the browser, not the download
-// endpoint. The report stays in the query cache (memory) only. A normal user who types the address
+// caution comes before the button because the report masks nothing. The report is drawn by its
+// sections (slice 17): labels and values and tables where a part reads so, the other parts as their
+// lines in code type; "Show as text" shows it on the terminal pair, unwrapped because much of it is
+// printed in columns. Everything is text nodes (UI-2). Copy and "Save as file" take the text as it
+// came; the file is a blob made in the browser, not the download endpoint. The report stays in the query cache (memory) only. A normal user who types the address
 // gets the "only administrators" page, and nothing is called first.
 import { useSystemGetDiagnosticReport } from "@atrium-ui/react-api-omv/generated";
 import {
@@ -15,7 +16,6 @@ import {
   Page,
   PageHeader,
   PageSection,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "../../format/useFormat.ts";
@@ -23,6 +23,7 @@ import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { reportFileName, reportLines } from "../../report/reportFile.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -92,7 +93,9 @@ function Report() {
   } else {
     const madeAt = new Date(report.dataUpdatedAt);
     output = (
-      <TaskLog
+      <ConsoleReport
+        view="diagnosticReport"
+        text={text}
         lines={reportLines(text)}
         label={t("report.outputLabel")}
         copyLabel={t("report.copy")}
@@ -102,10 +105,8 @@ function Report() {
           label: t("report.save"),
           fileName: reportFileName(info.data?.hostname, madeAt),
         }}
-        wrap={false}
-        size="page"
-        follow={false}
         busy={running}
+        headingLevel={2}
       />
     );
   }

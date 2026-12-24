@@ -2587,6 +2587,62 @@ The owner's list after the real-hardware install. Decided by the implementer, as
 - **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
   for none, so the commit carries the sign-off only.
 
+## 2026-12-24 — Loading screen: no flash of the page
+
+Owner, on real hardware (a fresh load of the Disks page): "something very odd is happening on the
+loading screen, for a split second, a table appears and then disappears". The page's table, in its
+loading state, showed over the screen's card while the card still said "Working".
+
+- **Cause.** The router runs a change of page in a view transition (foundation 7.2), and a view
+  transition's pictures paint in the top layer, above any z-index. The redirect on arrival ran one
+  while the loading screen was up, so the page's snapshot showed over the screen. A browser test
+  (`e2e/boot-screen.spec.ts`) saw it before the fix: one transition ran while the screen was in the
+  page.
+- **No transition behind the screen.** The wrapper round `document.startViewTransition`
+  (`shell/viewTransitions.ts`) skips every transition started while the screen is up or fading
+  (`bootProgress` not done): the page changes at once, nothing is captured or animated.
+- **Nothing of the app above the screen.** `#boot` comes before `#root` in the document, so a layer
+  of the app at the screen's z-index (dialogs and drawers at `z-50`) would paint over it. The screen
+  and `index.html`'s first frame now stand at `z-[200]`, above the pending flight (`z-[100]`). No
+  other top-layer use exists (no `showModal`, popover or full screen).
+- **The fade reveals a ready page.** The screen waits up to 6s (was 2.5s) for the landing page's
+  reads, so a disk list with sleeping disks answers behind the screen and the fade shows rows, not
+  skeleton bars. A read slower still shows in the page's own loading state, as designed. Checked
+  with the disk list delayed by 3s: the screen stayed until the rows were in, then faded, with no
+  view transition in any frame.
+
+## 2026-12-24 — Slice 17: console output as reports
+
+Owner: "what you did for ARC stats is awesome, can you apply this to anywhere else where a console
+output is shown". Decisions taken without questions, as the owner asked.
+
+- **Where.** Every view of a command's finished output: the S.M.A.R.T. full report, RAID details,
+  a ZFS pool and a ZFS file system, file system details, the diagnostic report, a certificate's
+  details, and the SMB, SSH and NFS status. One wrapper (`ConsoleReport`) gives each the report, with
+  "Show as text", Copy and (the diagnostic report) Save; text that does not read as a report shows
+  in the terminal block alone, as before. "Show as text" holds per kind of output for the visit, in
+  memory only (`useConsoleViewStore`, a fixed view name as key, UI-13).
+- **What stays raw.** Live streams (task output, running jobs, cron runs, a wipe, the recycle bin,
+  a self-test, logs, plugin copy output, server messages): their lines arrive one by one. SSH with
+  nobody signed in is one line, and stays text.
+- **The reading** (`src/console/`, pure and unit-tested on the contract's examples). Column tables
+  are read from the positions blank in every line (`columns.ts`), so a cell keeps its spaces
+  ("Sat Nov 21 10:15:02 AM 2026 UTC"); a name over a wider cell goes to the cells beside it. A
+  right-aligned key column (mdadm, zpool) is one depth. Chapter headings hold their sections as
+  parts. `zfs get`'s NAME PROPERTY VALUE SOURCE table becomes properties, the source a note.
+  omv-sysinfo's ruled titles are sections, its underlined parts are parts, and a part that does not
+  read as values or a table stays as its lines. `who -u` and `exportfs -v` have readers of their own
+  (`serviceStats.ts`), with column names from the catalogue. State words map to status labels
+  (`statusWords.ts`). Text goes through the terminal block's `stripControl` first.
+- **Tables on a phone.** A console table does not stack as the data tables do: it is read across,
+  column by column, so it keeps its columns and scrolls sideways in its own frame. The page never
+  scrolls sideways.
+- **Contract.** A synthetic `smartctl --xall` report of a SATA disk (`smartGetExtendedInformation`
+  example `ata`) joins the NVMe one, so both shapes are tested; the mock gives it to every disk but
+  the NVMe one.
+- **Default mock.** SMB's status in the default scenario answers its connections (the page shows
+  SMB running there), so the tables show without switching scenario.
+
 ## 2026-12-24 — Row highlight: no lift, inner outline and glow (owner)
 
 The owner, on the slice 16 row hover: "hover on tables seems to offset the content which looks odd

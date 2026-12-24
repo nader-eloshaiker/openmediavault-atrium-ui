@@ -202,6 +202,79 @@
     box-shadow: var(--row-glow);
   }
 
+  /* A row at the edge of its table's frame: the frame clips its content to its own large corners
+     (rounded-card), so a card, overlay and ring with the row's small corners lose theirs to the
+     frame's curve (owner, 2026-12-24: "the border radii seems to be broken on the bottom"). The last
+     body row of a table with no footer takes the frame's bottom corners; stacked, where the header
+     row goes (unless a column sorts), the first body row takes its top corners. A pinned row's
+     outline is on the row itself, so the row takes them too. */
+  [data-slot="table-frame"]
+    > table:not(:has(> tfoot))
+    > tbody:last-of-type
+    > [data-row]:last-child
+    [data-slot="row-link"]::before,
+  [data-slot="table-frame"]
+    > table:not(:has(> tfoot))
+    > tbody:last-of-type
+    > [data-row]:last-child
+    [data-slot="row-link"]::after,
+  [data-slot="table-frame"]
+    > table:not(:has(> tfoot))
+    > tbody:last-of-type
+    > [data-row]:last-child:has(> [data-row-pin]) {
+    border-end-start-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
+  [data-slot="table-frame"][data-stacked]
+    > table:not(:has(> thead th[aria-sort]))
+    > tbody:first-of-type
+    > [data-row]:first-child
+    [data-slot="row-link"]::before,
+  [data-slot="table-frame"][data-stacked]
+    > table:not(:has(> thead th[aria-sort]))
+    > tbody:first-of-type
+    > [data-row]:first-child
+    [data-slot="row-link"]::after {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+  }
+  @supports (corner-shape: squircle) {
+    [data-slot="table-frame"]
+      > table:not(:has(> tfoot))
+      > tbody:last-of-type
+      > [data-row]:last-child
+      [data-slot="row-link"]::before,
+    [data-slot="table-frame"]
+      > table:not(:has(> tfoot))
+      > tbody:last-of-type
+      > [data-row]:last-child
+      [data-slot="row-link"]::after,
+    [data-slot="table-frame"]
+      > table:not(:has(> tfoot))
+      > tbody:last-of-type
+      > [data-row]:last-child:has(> [data-row-pin]) {
+      corner-end-start-shape: squircle;
+      corner-end-end-shape: squircle;
+      border-end-start-radius: var(--radius-squircle-lg);
+      border-end-end-radius: var(--radius-squircle-lg);
+    }
+    [data-slot="table-frame"][data-stacked]
+      > table:not(:has(> thead th[aria-sort]))
+      > tbody:first-of-type
+      > [data-row]:first-child
+      [data-slot="row-link"]::before,
+    [data-slot="table-frame"][data-stacked]
+      > table:not(:has(> thead th[aria-sort]))
+      > tbody:first-of-type
+      > [data-row]:first-child
+      [data-slot="row-link"]::after {
+      corner-start-start-shape: squircle;
+      corner-start-end-shape: squircle;
+      border-start-start-radius: var(--radius-squircle-lg);
+      border-start-end-radius: var(--radius-squircle-lg);
+    }
+  }
+
   /* A control in the row stands above the overlay, so pressing it does not open the row. */
   [data-slot="row-control"] {
     position: relative;

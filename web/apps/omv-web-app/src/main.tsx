@@ -42,7 +42,12 @@ async function start() {
   if (!container) {
     throw new Error("index.html has no #root.");
   }
-  quietSkippedTransitions();
+  // No page change runs in a view transition while the loading screen is up or fading: its pictures
+  // would paint above the screen.
+  quietSkippedTransitions(
+    document,
+    () => bootProgress.getState().phase !== "done",
+  );
   const root = createRoot(container);
   const bootContainer = document.getElementById("boot");
   if (LAB) {

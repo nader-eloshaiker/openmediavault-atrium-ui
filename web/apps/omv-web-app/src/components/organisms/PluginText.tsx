@@ -9,18 +9,18 @@ import type { PluginIndexTextConfig } from "@atrium-ui/react-api-omv/generated";
 import { usePluginRead } from "@atrium-ui/react-api-omv/plugins";
 import {
   Button,
-  buttonClass,
   CopyButton,
   EmptyState,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
-import { FileText, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { parseTextReport } from "../../console/textReport.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import { paramsOf, textOf, textOfValue } from "../../plugins/template.ts";
-import { parseTextReport } from "../../plugins/textReport.ts";
 import { isObject } from "../../plugins/values.ts";
+import { ShowTextToggle } from "../atoms/ShowTextToggle.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { TextReportView } from "../molecules/TextReportView.tsx";
 
@@ -108,17 +108,11 @@ export function PluginText({
           </CopyButton>
         )}
         {report === null ? null : (
-          <button
-            type="button"
-            aria-pressed={asText}
-            onClick={() => {
-              setAsText(!asText);
-            }}
-            className={`${buttonClass({ variant: "neutral" })} aria-pressed:border-selected-mark aria-pressed:bg-selected aria-pressed:text-selected-label aria-pressed:hover:bg-selected`}
-          >
-            <FileText aria-hidden="true" className="size-4" />
-            {t("pluginPages.text.showText")}
-          </button>
+          <ShowTextToggle
+            pressed={asText}
+            onPressedChange={setAsText}
+            label={t("pluginPages.text.showText")}
+          />
         )}
       </div>
       {text.trim() === "" ? (

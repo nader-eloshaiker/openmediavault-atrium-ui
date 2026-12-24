@@ -387,16 +387,19 @@ describe("ZFS's note on a pool that reads ONLINE (zfsNote.ts)", () => {
       { name: "ZFS has a note about this pool" },
       LONG,
     );
-    expect(
-      screen.getByText(
-        "A condition that no ZFS version reports <img src=x onerror=alert(1)>. It is written by hand for this mock.",
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        'Read <a href="javascript:alert(1)">the notes</a> first.',
-      ),
-    ).toBeVisible();
+    // The note, outside the pool's report (which shows zpool's own lines too, as text).
+    const outsideReport = (text: string) =>
+      screen
+        .getAllByText(text)
+        .filter((el) => el.closest("[data-slot=text-report]") === null);
+    const [note] = outsideReport(
+      "A condition that no ZFS version reports <img src=x onerror=alert(1)>. It is written by hand for this mock.",
+    );
+    expect(note).toBeVisible();
+    const [action] = outsideReport(
+      'Read <a href="javascript:alert(1)">the notes</a> first.',
+    );
+    expect(action).toBeVisible();
     expect(document.querySelector("img[onerror]")).toBeNull();
     expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
     expect(document.querySelector('a[href*="example.invalid"]')).toBeNull();

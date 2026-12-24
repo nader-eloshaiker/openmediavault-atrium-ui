@@ -5,7 +5,8 @@
 // output is a snapshot read when the tab opens and on Refresh, never polled (D13): a block that
 // changes under a selection loses it. Before reading, the page checks what it already knows, so it
 // does not ask for an output that cannot come: nothing is called while the module is pending or the
-// service is off. Output is shown as text on the terminal pair, unwrapped (D14).
+// service is off. Output is drawn as tables where it reads so (slice 17: Samba's, `who` and `lsof`
+// for SSH, `exportfs` for NFS), with the text on the terminal pair, unwrapped (D14), a press away.
 import type { ServiceStatus } from "@atrium-ui/react-api-omv/generated";
 import {
   getNfsGetStatsQueryOptions,
@@ -26,11 +27,11 @@ import {
   PageTabs,
   Skeleton,
   StatusPill,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { nfsStatsReport, sshStatsReport } from "../../console/serviceStats.ts";
 import {
   useForegroundRead,
   useServiceStatus,
@@ -40,6 +41,7 @@ import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
@@ -248,15 +250,32 @@ function ServiceDetails({ tab }: { tab: ServiceTab }) {
     );
   } else {
     output = (
-      <TaskLog
+      <ConsoleReport
+        view="serviceStats"
+        text={stats.data}
         lines={stats.data.split("\n")}
+        report={
+          tab === "ssh"
+            ? sshStatsReport(stats.data, {
+                user: t("consoleReport.who.user"),
+                terminal: t("consoleReport.who.terminal"),
+                signedIn: t("consoleReport.who.signedIn"),
+                idle: t("consoleReport.who.idle"),
+                process: t("consoleReport.who.process"),
+                from: t("consoleReport.who.from"),
+              })
+            : tab === "nfs"
+              ? nfsStatsReport(stats.data, {
+                  folder: t("consoleReport.exports.folder"),
+                  client: t("consoleReport.exports.client"),
+                  options: t("consoleReport.exports.options"),
+                })
+              : undefined
+        }
         label={t("serviceDetails.outputLabel", { service: name })}
         copyLabel={t("serviceDetails.copy")}
         copiedLabel={t("serviceDetails.copied")}
         selectedLabel={t("serviceDetails.selected")}
-        wrap={false}
-        size="page"
-        follow={false}
         busy={stats.isFetching}
       />
     );
