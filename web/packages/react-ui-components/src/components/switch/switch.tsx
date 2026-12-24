@@ -21,7 +21,8 @@ function Switch({
         // The track is 24px high, the WCAG 2.5.8 target; the pseudo-element keeps the target whole.
         "after:absolute after:-inset-px after:content-['']",
         "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
-        "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:opacity-60 data-disabled:shadow-none",
+        // Disabled keeps its edge, so a switch under an off parent still reads as a switch (owner, 2026-12-24).
+        "data-disabled:cursor-not-allowed data-disabled:opacity-60 data-disabled:shadow-none",
         className,
       )}
       {...props}
