@@ -41,7 +41,27 @@ describe("the plugin mock", () => {
       "qnap",
       "usbbackup",
       "wbprefs",
+      "zfs",
     ]);
+  });
+
+  it("checks the ZFS plugin's list reads as rpc.common.getlist does, and joins its report as the plugin does", () => {
+    const state = newPluginMockState();
+    expect(pluginAnswer(state, "zfs", "getSnapshotJobList", {})).toEqual({
+      status: 500,
+      message:
+        "Failed to validate JSON. Errors:\n: Missing 'required' attribute 'start'.",
+    });
+    expect(
+      valueOf(
+        pluginAnswer(state, "zfs", "getSnapshotJobList", {
+          start: 0,
+          limit: -1,
+        }),
+      ),
+    ).toEqual({ total: 0, data: [] });
+    const report = valueOf(pluginAnswer(state, "zfs", "getArcStats", {}));
+    expect(typeof report === "string" && report.includes("\n\r")).toBe(true);
   });
 
   it("opens the UPS graphs, and the wallpaper page with its link back to the web interface page", () => {

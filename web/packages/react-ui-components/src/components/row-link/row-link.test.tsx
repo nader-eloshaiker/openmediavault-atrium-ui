@@ -96,7 +96,7 @@ describe("a row that opens something", () => {
     const rows = screen.getAllByRole("row");
     for (const row of rows) {
       expect(row).toHaveAttribute("data-row");
-      // The fill is the row link's, in css-ui-style src/rows.css: a row without one has none.
+      // The highlight is the row link's, in css-ui-style src/rows.css: a row without one has none.
       expect(row.className).not.toMatch(/hover:bg-/);
     }
     const opening = screen.getByRole("link", { name: "a4share" }).closest("tr");
@@ -141,7 +141,7 @@ describe("a row that opens something", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("stands a list row on the page ground by default, with its fill clear of its words", () => {
+  it("stands a list row on the page ground by default, its highlight clear of its words and never shaded", () => {
     render(
       <List aria-label="Groups">
         <ListRow>Plain row</ListRow>
@@ -149,12 +149,12 @@ describe("a row that opens something", () => {
       </List>,
     );
     const [page, surface] = screen.getAllByRole("listitem");
-    // Both take the area's hover wash (css-ui-style src/rows.css); the page row's fill stands clear.
-    expect(page?.className).not.toMatch(/--row-fill/);
+    // The highlight is by form (css-ui-style src/rows.css): the lifted card stands on the row's own
+    // ground, the page's here, and reaches clear of the words.
+    expect(page?.className).toMatch(/--row-ground:var\(--theme-page\)/);
     expect(page?.className).toMatch(/--row-bleed/);
-    // On the page the hovered title takes the area's deep ink: the ink alone is under 4.5:1 there.
-    expect(page?.className).toMatch(/--row-ink-lit:var\(--area-title\)/);
-    expect(surface?.className).not.toMatch(/--row-fill/);
+    expect(page?.className).not.toMatch(/--row-fill|hover:bg-/);
+    expect(surface?.className).not.toMatch(/--row-fill|hover:bg-/);
     expect(surface?.className).toMatch(/px-cell-x/);
   });
 });

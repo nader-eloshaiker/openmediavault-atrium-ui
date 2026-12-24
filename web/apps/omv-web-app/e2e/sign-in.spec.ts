@@ -270,24 +270,32 @@ test("on arrival the head arm swings in from its ramp once, and only the hub kee
   page,
   rpc,
 }) => {
-  await page.goto("/ui/");
-  await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
-  const runs = await page
-    .locator("[data-slot=open-disk-picture]")
-    .evaluate((svg) =>
-      svg.getAnimations({ subtree: true }).map((a) => ({
-        part: (a.effect as KeyframeEffect | null)?.target?.getAttribute(
-          "data-part",
-        ),
-        iterations: a.effect?.getComputedTiming().iterations,
-      })),
+  const runsOf = (where: string) =>
+    page.locator(`${where} [data-slot=open-disk-picture]`).evaluate((svg) =>
+      svg
+        .getAnimations({ subtree: true })
+        .map((a) => ({
+          part: (a.effect as KeyframeEffect | null)?.target?.getAttribute(
+            "data-part",
+          ),
+          iterations: a.effect?.getComputedTiming().iterations,
+        }))
+        .toSorted((a, b) => String(a.part).localeCompare(String(b.part))),
     );
-  expect(
-    runs.toSorted((a, b) => String(a.part).localeCompare(String(b.part))),
-  ).toEqual([
+  await page.goto("/ui/");
+  // The arrival is the loading screen's (slice 16): the arm swings in there, once.
+  expect(await runsOf("#boot")).toEqual([
     { part: "arm", iterations: 1 },
     { part: "spin", iterations: Infinity },
   ]);
+  await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
+  await expect(page.locator('[data-slot="boot-screen"]')).toHaveCount(0);
+  // The sign-in page it gives way to stands in for it: the arm is on its track, the hub turns.
+  expect((await runsOf("#root")).filter((r) => r.part === "arm")).toEqual([]);
+  expect(await runsOf("#root")).toContainEqual({
+    part: "spin",
+    iterations: Infinity,
+  });
   expect(rpc.calls).not.toContain("Session.login");
 });
 
@@ -296,7 +304,8 @@ test("under reduced motion the disk stands still", async ({ page, rpc }) => {
   await page.goto("/ui/");
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
   const running = await page
-    .locator("[data-slot=open-disk-picture]")
+    // The sign-in page's own picture, not the loading screen's fading over it (slice 16).
+    .locator("#root [data-slot=open-disk-picture]")
     .evaluate(
       (svg) =>
         svg

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rows that open something (src/rows.css, owner 2026-12-07): the row link stretched over its row, the
-// hover fill there at once and gone at once (owner, 2026-12-23: a hover never moves), the chevron,
-// the press and the focus ring round the row. A row with no row link has no hover at all.
+// highlight by form and never by a shade (owner, 2026-12-24: the row lifts, outlined in its area's
+// ink), the chevron, the press and the focus ring round the row. A row with no row link has no hover.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -74,72 +74,120 @@ describe("a row that opens something", () => {
     );
   });
 
-  it("washes the row in its area's hue, fading in place: quickly in, more quickly out", () => {
-    // owner, 2026-12-23: colour, quick, and never a sweep that runs on behind the pointer.
+  it("highlights the row by form, never by a shade: a card on its own ground, outlined in the area's ink", () => {
+    // owner, 2026-12-24: "I want the row to highlight, shading it causes confusion".
     const rest = block(String.raw`\[data-slot="row-link"\]::before`);
     assert.match(rest, /z-index: -1;/);
     assert.match(rest, /opacity: 0;/);
     assert.match(
       rest,
-      /background-color: var\(--row-fill, var\(--area-hover\)\);/,
+      /background-color: var\(--row-ground, var\(--theme-surface\)\);/,
     );
+    assert.match(rest, /box-shadow: var\(--theme-shadow-raised\);/);
+    assert.match(rest, /outline: 2px solid var\(--area\);/);
+    assert.match(rest, /outline-offset: -2px;/);
+    assert.doesNotMatch(rest, /--area-hover|--area-wash|--row-fill/);
     assert.match(
       rest,
       /opacity var\(--duration-hover-out\) var\(--ease-standard\)/,
     );
     // Folded away at once, only once it is invisible: never a sweep.
     assert.match(rest, /scale 0s linear var\(--duration-hover-out\)/);
-    assert.doesNotMatch(rest, /translate/);
     const hover = block(
-      String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\]::before,\s*\[data-slot="row-link"\]:is\(:hover, :focus-visible\)::before`,
+      String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\]::before,\s*\[data-slot="row-link"\]:hover::before`,
     );
     assert.match(hover, /opacity: 1;/);
     assert.match(
       hover,
       /opacity var\(--duration-hover-in\) var\(--ease-enter\)/,
     );
-    assert.match(hover, /scale 0s,/);
-    assert.doesNotMatch(hover, /scale var\(|translate|infinite/);
+    assert.doesNotMatch(hover, /infinite|background/);
+    // No shade anywhere in the rows' rules.
+    const rows = css.slice(
+      css.indexOf('[data-row]:has([data-slot="row-link"])'),
+    );
+    assert.doesNotMatch(
+      rows.slice(0, 9000),
+      /--area-hover|--area-pressed|--row-fill/,
+    );
   });
 
-  it("moves only a little and only by transform: the icon grows to 1.08, the chevron 3px", () => {
+  it("lifts the row 2px above its neighbours, quickly in and more quickly out, and keeps its foot under the pointer", () => {
+    const lift = block(
+      String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\):hover`,
+    );
+    assert.match(lift, /translate: 0 -2px;/);
+    assert.match(lift, /z-index: 1;/);
+    assert.match(
+      lift,
+      /translate var\(--duration-hover-in\) var\(--ease-enter\)/,
+    );
+    assert.match(
+      block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\)`),
+      /transition: translate var\(--duration-hover-out\) var\(--ease-standard\);/,
+    );
+    assert.match(
+      block(
+        String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\]::after`,
+      ),
+      /inset-block-end: -2px;/,
+    );
+    // Pressed, it settles and drops its shadow.
+    assert.match(
+      block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]:active\)`),
+      /translate: none;/,
+    );
+    assert.match(
+      block(String.raw`\[data-slot="row-link"\]:active::before`),
+      /box-shadow: none;/,
+    );
+  });
+
+  it("moves only by transform: the icon grows to 1.12, the chevron 4px", () => {
     assert.match(
       block(
         String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\):hover \[data-slot="row-icon"\] > \*`,
       ),
-      /scale: 1\.08;/,
+      /scale: 1\.12;/,
     );
-    assert.match(css, /translate: 0\.1875rem -50%;/);
-    assert.match(css, /translate: -0\.1875rem -50%;/);
-    const rows = css.slice(css.indexOf('[data-slot="row-link"]'));
+    assert.match(css, /translate: 0\.25rem -50%;/);
+    assert.match(css, /translate: -0\.25rem -50%;/);
+    const rows = css.slice(
+      css.indexOf('[data-row]:has([data-slot="row-link"])'),
+    );
     for (const [, body] of rows.matchAll(/:hover[^{]*\{([^}]*)\}/g)) {
       // Never a layout property, and never longer than the hover's own durations.
-      assert.doesNotMatch(
-        body,
-        /\b(width|height|margin|padding|inset|top|left)\s*:/,
-      );
+      assert.doesNotMatch(body, /\b(width|height|margin|padding|top|left)\s*:/);
       assert.doesNotMatch(body, /--duration-(fast|base|slow)/);
     }
   });
 
-  it("keeps the colour and drops the movement under reduced motion", () => {
+  it("keeps the outline and the ink and drops the movement and the shadow under reduced motion", () => {
     assert.match(
       css,
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-slot="row-icon"\] > \* \{\s*scale: none !important;/,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-row\]:has\(\[data-slot="row-link"\]\) \{\s*translate: none !important;/,
+    );
+    assert.match(
+      css,
+      /\[data-slot="row-link"\]::before \{\s*box-shadow: none !important;/,
+    );
+    assert.match(
+      css,
+      /\[data-slot="row-icon"\] > \* \{\s*scale: none !important;/,
     );
     assert.match(css, /--duration-hover-in: 0ms;/);
   });
 
-  it("turns the hovered or focused row's title the area's deep ink (owner, 2026-12-23)", () => {
+  it("turns the hovered or focused row's title the area's ink, and the deep ink while pressed", () => {
     assert.match(
       block(
         String.raw`\[data-row\]:hover,\s*\[data-row\]:has\(\[data-slot="row-link"\]:focus-visible\)`,
       ),
-      /--row-ink: var\(--row-ink-lit, var\(--area\)\);/,
+      /--row-ink: var\(--area\);/,
     );
     assert.match(
-      block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]:active\)`),
-      /--row-ink: var\(--area-title\);/,
+      css,
+      /\[data-row\]:has\(\[data-slot="row-link"\]:active\) \{\s*--row-ink: var\(--area-title\);/,
     );
     assert.match(
       block(String.raw`\[data-slot="row-link"\]`),
@@ -147,14 +195,7 @@ describe("a row that opens something", () => {
     );
   });
 
-  it("deepens the fill to the area's pressed step while pressed", () => {
-    assert.match(
-      block(String.raw`\[data-slot="row-link"\]:active::before`),
-      /background-color: var\(--row-fill-pressed, var\(--area-pressed\)\);/,
-    );
-  });
-
-  it("gives the chevron the area's ink on hover and focus, and moves it 3px only on hover", () => {
+  it("gives the chevron the area's ink on hover and focus, and moves it 4px only on hover", () => {
     const lit = block(
       String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\] \[data-part="row-chevron"\],\s*\[data-slot="row-link"\]:is\(:hover, :focus-visible\) \[data-part="row-chevron"\]`,
     );
@@ -164,7 +205,7 @@ describe("a row that opens something", () => {
       block(
         String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\] \[data-part="row-chevron"\],\s*\[data-slot="row-link"\]:hover \[data-part="row-chevron"\]`,
       ),
-      /translate: 0\.1875rem -50%;/,
+      /translate: 0\.25rem -50%;/,
     );
   });
 
@@ -174,13 +215,13 @@ describe("a row that opens something", () => {
     assert.match(control, /z-index: 1;/);
   });
 
-  it("opens the whole row in view from a pinned first cell, with the fill as the row's background", () => {
+  it("opens the whole row in view from a pinned first cell, outlined on the row and not lifted", () => {
     // The sticky cell holds the overlay: it reaches the frame's visible width from there.
     assert.match(
       block(String.raw`\[data-row-pin\] \[data-slot="row-link"\]::after`),
       /inset-inline-end: calc\(100% - 100cqw\);/,
     );
-    // No sweep from inside the cell, which stands above the rest of the row and would cover it.
+    // No card from inside the cell, which stands above the rest of the row and would cover it.
     assert.match(
       block(String.raw`\[data-row-pin\] \[data-slot="row-link"\]::before`),
       /content: none;/,
@@ -189,29 +230,31 @@ describe("a row that opens something", () => {
       block(String.raw`\[data-row-pin\]`),
       /background-color: var\(--row-pin-ground, var\(--theme-surface\)\);/,
     );
-    assert.match(
-      block(
-        String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):hover,\s*\[data-row\]:hover > \[data-row-pin\]:has\(\[data-slot="row-link"\]\)`,
-      ),
-      /background-color: var\(--row-fill, var\(--area-hover\)\);/,
+    const pinned = block(
+      String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):hover`,
     );
-    assert.match(
-      block(
-        String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):active,\s*\[data-row\]:active > \[data-row-pin\]:has\(\[data-slot="row-link"\]\)`,
-      ),
-      /background-color: var\(--row-fill-pressed, var\(--area-pressed\)\);/,
-    );
+    assert.match(pinned, /translate: none;/);
+    assert.match(pinned, /outline: 2px solid var\(--area\);/);
+    assert.doesNotMatch(pinned, /background/);
   });
 
   it("has no glow, edge strip or pulse, and grows only the row's icon, never the row", () => {
-    const rows = css.slice(css.indexOf('[data-slot="row-link"]'));
-    assert.doesNotMatch(
-      rows.slice(0, 6000),
-      /box-shadow|border-inline-start|animation:/,
+    const rows = css.slice(
+      css.indexOf('[data-row]:has([data-slot="row-link"])'),
     );
+    assert.doesNotMatch(rows.slice(0, 9000), /border-inline-start|animation:/);
+    // The one shadow is the raised one, under the lifted card.
+    for (const [, shadow] of rows
+      .slice(0, 9000)
+      .matchAll(/box-shadow: ([^;]+);/g)) {
+      assert.match(
+        shadow,
+        /^(var\(--theme-shadow-raised\)|none( !important)?)$/,
+      );
+    }
     for (const [, selector] of rows
-      .slice(0, 6000)
-      .matchAll(/([^{}]+)\{[^}]*scale: 1\.0/g)) {
+      .slice(0, 9000)
+      .matchAll(/([^{}]+)\{[^}]*scale: 1\.[0-9]/g)) {
       assert.match(selector, /\[data-slot="row-icon"\] > \*\s*$/);
     }
   });

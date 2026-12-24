@@ -11,6 +11,58 @@
          first render; "Match this computer" removes the class and the stylesheet follows the OS. -->
   </head>
   <body>
+    <!-- The loading screen's first frame (slice 16), before any script: the sign-in stage's ground,
+         and its card with the product's mark and name in the same place, from the stylesheet's
+         classes only (UI-1: no style attribute, no style element, no inline script). The loading
+         screen (src/components/organisms/BootScreen.tsx) replaces it in place. -->
+    <div id="boot">
+      <div class="fixed inset-0 z-50 overflow-y-auto bg-page">
+        <div class="flex min-h-dvh flex-col bg-page">
+          <main
+            class="relative isolate flex flex-1 items-center justify-center overflow-clip px-4 py-6 sm:px-6 sm:py-10"
+          >
+            <div
+              class="grid w-full max-w-5xl items-center justify-items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16"
+            >
+              <div class="h-36 sm:h-56 lg:h-[32rem]"></div>
+              <div class="flex w-full max-w-[27rem] flex-col items-end gap-3">
+                <div
+                  class="relative flex min-h-[27rem] w-full flex-col gap-6 rounded-card border border-border bg-surface px-6 pt-8 pb-12 shadow-raised sm:px-8"
+                >
+                  <div class="flex items-center justify-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      class="dark grid size-10 shrink-0 place-items-center rounded-control border border-border-control bg-muted-strong text-brand shadow-raised [&_svg]:size-6"
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="square"
+                        stroke-linejoin="miter"
+                      >
+                        <rect x="2" y="3" width="16" height="5" rx="1.6" />
+                        <rect x="2" y="12" width="16" height="5" rx="1.6" />
+                        <path d="M5.5 5.5h3M5.5 14.5h3" />
+                      </svg>
+                    </span>
+                    <span class="text-2xl font-semibold tracking-tight"
+                      >openmediavault</span
+                    >
+                  </div>
+                  <p role="status" class="text-center text-muted-foreground">
+                    Opening the interface…
+                  </p>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

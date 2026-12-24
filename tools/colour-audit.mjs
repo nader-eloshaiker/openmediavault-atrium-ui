@@ -252,14 +252,6 @@ const PAIRS = [
   ["theme-muted-foreground", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item, its hint"],
   ...["theme-page", "theme-surface", "theme-popover"].map((g) => ["theme-popover-border", g, "deco", "the popover's edge (decorative: the shadow and the ground step carry it)"]),
   ...["theme-page", "theme-surface"].map((g) => ["theme-popover", g, "deco", "the popover ground against what it floats over"]),
-  // A row that opens something, pressed on the page ground (foundation 7.2, "Row hover"). Held only
-  // while the pointer is down; a caption there is reported only.
-  ...onGrounds("theme-foreground", "text", "a hovered row's title on a card", ["theme-row-hover"]),
-  ...onGrounds("theme-muted-foreground", "text", "a hovered row's line on a card", ["theme-row-hover"]),
-  ["theme-tertiary-foreground", "theme-row-hover", "deco", "a caption on a hovered row"],
-  ...onGrounds("theme-foreground", "text", "a pressed row's title", ["theme-row-pressed"]),
-  ...onGrounds("theme-muted-foreground", "text", "a pressed row's line", ["theme-row-pressed"]),
-  ["theme-tertiary-foreground", "theme-row-pressed", "deco", "a caption on a pressed row (held only while pressed)"],
   // Action: Volt, the accent, "do this". Its fill alone is reported: in light the primary button
   // clears 3:1 against the ground by its edge, `action-stroke` (the fill's own shadow); in dark the
   // fill is its own edge.
@@ -378,24 +370,10 @@ const PAIRS = [
     // page (the wide menu) and a surface (the drawer).
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", `the current ${a} page's words in the menu, over its wash`]),
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
-    // A row that opens something, under the pointer (owner, 2026-12-23, made livelier the same day):
-    // the area's hover wash on the page (a list) and a card (a table); its words, its link, and its
-    // title, icon and chevron in the area's ink. Pressed, the row takes the area's pressed step.
-    // The title takes the area's ink on a card (a table) and the area's deep ink on the page (a
-    // list), where the ink alone would fall under 4.5:1 in light; pressed, the deep ink on both.
-    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-hover`), "text", `a hovered row's title on a card, the area's ink (${a})`],
-    ...["theme-page", "theme-surface"].flatMap((g) => [
-      ["theme-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's title (${a})`],
-      ["theme-muted-foreground", on(g, `theme-area-${a}-hover`), "text", `a hovered row's line (${a})`],
-      ["theme-link", on(g, `theme-area-${a}-hover`), "text", `a link in a hovered row (${a})`],
-      [`theme-area-${a}-title`, on(g, `theme-area-${a}-hover`), "text", `a hovered row's title, in the area's deep ink (${a})`],
-      [`theme-area-${a}`, on(g, `theme-area-${a}-hover`), "ui", `a hovered row's icon and chevron, the area's ink (${a})`],
-      ["theme-tertiary-foreground", on(g, `theme-area-${a}-hover`), "deco", `a caption on a hovered row (${a})`],
-      ["theme-foreground", on(g, `theme-area-${a}-pressed`), "text", `a pressed row's words (${a})`],
-      [`theme-area-${a}-title`, on(g, `theme-area-${a}-pressed`), "text", `a pressed row's title, in the area's deep ink (${a})`],
-      [`theme-area-${a}`, on(g, `theme-area-${a}-pressed`), "ui", `a pressed row's icon and chevron (${a})`],
-      ["theme-muted-foreground", on(g, `theme-area-${a}-pressed`), "text", `a pressed row's line (${a})`],
-    ]),
+    // A row that opens something has no hover ground (owner, 2026-12-24): under the pointer it
+    // lifts and takes a 2px outline in the area's ink, its title, icon and chevron the same ink, on
+    // the page (a list) and a card (a table). The ink's pairs on those grounds are above (text, so
+    // the outline's 3:1 is met too); pressed, the title takes the deep ink (a page's title, above).
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [
       ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],

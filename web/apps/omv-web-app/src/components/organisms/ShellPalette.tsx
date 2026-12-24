@@ -19,8 +19,10 @@ import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import {
+  builtInPageFor,
   builtRoute,
   jumpKeyFor,
+  NAV_PAGES,
   type NavPageEntry,
 } from "../../navigation/navigation.ts";
 import { isKnownModule, pendingModules } from "../../pending/modules.ts";
@@ -42,7 +44,10 @@ export function ShellPalette({
   const admin = role === "admin";
   const help = useHelpPreference();
   const pluginIndex = usePluginIndex(admin);
-  const pluginItems = pluginNav(pluginIndex.data, role);
+  // A plugin entry that stands for one of the interface's own pages is that page (MainNav).
+  const pluginItems = pluginNav(pluginIndex.data, role).filter(
+    (item) => builtInPageFor(item, NAV_PAGES) === undefined,
+  );
   const info = useSystemInformation();
   const modules = admin ? pendingModules(info.data?.dirtyModules) : [];
   const dirty =

@@ -80,6 +80,34 @@ export function PluginNavigation({ place }: { place: PluginPlace }) {
   );
 }
 
+/**
+ * The plugin's pages under its home entry that open here, as rows: for one of the interface's own
+ * pages that stands for the plugin's home (the ZFS page and the ZFS plugin's jobs, report and
+ * settings). The pages that stay classic are left out, as the interface's page does their work.
+ */
+export function PluginPageList({
+  place,
+  label,
+}: {
+  place: PluginPlace;
+  label: string;
+}) {
+  const top = place.home;
+  const entries = (
+    top === undefined ? [] : childEntries(place.plugin, top)
+  ).filter(
+    (entry) =>
+      entry.page !== null && findPage(place.plugin, entry.page) !== undefined,
+  );
+  return entries.length === 0 ? null : (
+    <List aria-label={label}>
+      {entries.map((entry) => (
+        <EntryRow key={entry.path} place={place} entry={entry} />
+      ))}
+    </List>
+  );
+}
+
 function EntryRow({
   place,
   entry,

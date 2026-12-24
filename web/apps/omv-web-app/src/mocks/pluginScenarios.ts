@@ -1,33 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
 // seven plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut) and
-// wallpaper (wbprefs), of omv-extras' compose plugin and of the QNAP plugin, with the graph pictures
+// wallpaper (wbprefs), of omv-extras' compose and ZFS plugins and of the QNAP plugin, with the graph pictures
 // (graphPictures.ts), so their generated pages can be seen and walked on `pnpm dev:mock`, in the
 // app's tests and in the browser test. The answers remember what is written: a share added, a ban
 // rule deleted, a backup job changed, an image pulled or a compose file stopped reads back as
 // stored, and every write of the first three leaves the plugin's module pending, as OMV does.
 // Podman's backend is in podmanAnswers.ts, Kubernetes' in k8sAnswers.ts, Compose's in
-// composeAnswers.ts and QNAP's in qnapAnswers.ts. Example names and documentation addresses only. Development and test code only
+// composeAnswers.ts, QNAP's in qnapAnswers.ts and the ZFS plugin's own calls in zfsPluginAnswers.ts. Example names and documentation addresses only. Development and test code only
 // (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these nine plugins:
+// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these ten plugins:
 // the seven at the pinned OMV_REF (.github/workflows/ci.yml), openmediavault-compose 8.2.10 at
 // commit 2c45df80e102fd532e8e24a321274c7c7b58415b of github.com/OpenMediaVault-Plugin-Developers/
 // openmediavault-compose, and openmediavault-qnap 8.0.26 at commit
-// 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository. It is never edited by hand. To
-// write it again, from the repository root, with a Python that has PyYAML, a clone of compose in
-// $COMPOSE_SOURCE_DIR and one of the QNAP plugin in $QNAP_SOURCE_DIR:
+// 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository, and openmediavault-zfs 8.1.4 at
+// commit 58525e8 of github.com/OpenMediaVault-Plugin-Developers/openmediavault-zfs. It is never
+// edited by hand. To write it again, from the repository root, with a Python that has PyYAML, a
+// clone of compose in $COMPOSE_SOURCE_DIR, one of the QNAP plugin in $QNAP_SOURCE_DIR and one of the
+// ZFS plugin in $ZFS_SOURCE_DIR:
 //
 //   ref=$(sed -n 's/^  OMV_REF: //p' .github/workflows/ci.yml)
-//   tree=$(mktemp -d) compose=$(mktemp -d) qnap=$(mktemp -d)
+//   tree=$(mktemp -d) compose=$(mktemp -d) qnap=$(mktemp -d) zfs=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
 //       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs | tar -x -C "$tree"
 //   git -C "$COMPOSE_SOURCE_DIR" archive 2c45df80e102fd532e8e24a321274c7c7b58415b \
 //       | tar -x -C "$compose"
 //   git -C "$QNAP_SOURCE_DIR" archive 85e4b0180ad2b7a877ea2efd733a856455c89c66 | tar -x -C "$qnap"
+//   git -C "$ZFS_SOURCE_DIR" archive 58525e8 | tar -x -C "$zfs"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
-//       --tree "$compose" --tree "$qnap" --state "$(mktemp -d)" \
+//       --tree "$compose" --tree "$qnap" --tree "$zfs" --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
 //   (cd web && pnpm exec prettier --write apps/omv-web-app/src/mocks/plugins/pluginIndex.json)
 //
@@ -73,6 +76,12 @@ import {
   qnapAnswer,
   type QnapMockState,
 } from "./qnapAnswers.ts";
+import {
+  newZfsPluginMockState,
+  ZFS_PLUGIN_SERVICE,
+  zfsPluginAnswer,
+  type ZfsPluginMockState,
+} from "./zfsPluginAnswers.ts";
 
 /** The index the mock serves at /ui/plugins/index.json. */
 // A JSON import widens the index's enums to string, so the type is asserted here;
@@ -106,6 +115,7 @@ const PLUGIN_SERVICES: ReadonlySet<string> = new Set([
   "Podman",
   "Compose",
   "WbPrefs",
+  ZFS_PLUGIN_SERVICE,
   ...K8S_SERVICES,
 ]);
 
@@ -135,6 +145,8 @@ export interface PluginMockState {
   k8s: K8sMockState;
   nut: { settings: Row; stats: string };
   qnap: QnapMockState;
+  /** The ZFS plugin's own calls (its jobs, ARC report and settings). */
+  zfs: ZfsPluginMockState;
   /** The modules the plugins' writes left pending; a finished apply clears them (the session's). */
   dirty: Record<string, string>;
   /** The backup or scan task: its handle, its output in parts, and the polls so far. */
@@ -440,6 +452,7 @@ export function newPluginMockState(): PluginMockState {
       },
       stats: NUT_STATS,
     },
+    zfs: newZfsPluginMockState(),
     dirty: {},
     task: null,
     pageSetup: new Map(),
@@ -880,6 +893,8 @@ export function pluginAnswer(
         ? written(state, "Qnap", answer)
         : answer;
     }
+    case ZFS_PLUGIN_SERVICE:
+      return zfsPluginAnswer(state.zfs, method, params) ?? unknownMethod();
     case "WbPrefs":
       // The wallpaper is set at once; nothing is left pending.
       return method === "setWallpaper" ? ok(null) : unknownMethod();
