@@ -329,6 +329,20 @@ describe("Set up S.M.A.R.T. monitoring", () => {
     }
   });
 
+  it("keeps the temperature limit in view, disabled, while hot disks are not warned about", async () => {
+    const { user } = await setUp({ scenario: "disksNas" });
+    await checkDisks(user);
+    const reason = "Turn on Warn about hot disks to change this.";
+    const field = screen.getByRole("textbox", { name: /^Warn at/ });
+    expect(field).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
+    await user.click(
+      screen.getByRole("checkbox", { name: "Warn about hot disks" }),
+    );
+    expect(screen.getByRole("textbox", { name: /^Warn at/ })).toBeDisabled();
+    expect(screen.getByText(reason)).toBeVisible();
+  });
+
   it("refuses a temperature limit out of range", async () => {
     const { user } = await setUp({ scenario: "disksNas" });
     await checkDisks(user);

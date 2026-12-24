@@ -22,6 +22,7 @@ import {
   FormSection,
   Icon,
   MoreOptions,
+  SettingReason,
   StatementRow,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -249,7 +250,9 @@ export function AddShareQuestions({
   }
 
   // ---- 4. How: Linux's own questions --------------------------------------------------------------
-  const nfsAfter = (): ReactNode => {
+  // A switch only switches (owner, 2026-12-24): NFS's question stays under its row, inert while NFS
+  // is off, with one line that says why.
+  const nfsAfter = (off: boolean): ReactNode => {
     if (nfs.state === "loading") {
       return null;
     }
@@ -271,34 +274,47 @@ export function AddShareQuestions({
         tabIndex={-1}
         className="flex flex-col gap-group outline-hidden"
       >
-        {has("nfsSpace") ? (
+        {!off && has("nfsSpace") ? (
           <p key={attempt} className="text-sm font-medium text-critical-label">
             {t("addShare.nfs.space")}
           </p>
         ) : null}
-        {!nfs.enabled && nfs.versionsOk ? (
+        {off ? (
+          <SettingReason>
+            {t("settings.dependentsOff", { name: t("addShare.how.nfs") })}
+          </SettingReason>
+        ) : !nfs.enabled && nfs.versionsOk ? (
           <p className="max-w-prose text-sm">{t("addShare.how.nfsOff")}</p>
         ) : null}
-        <NfsReachChoice
-          value={form.linux}
-          onChange={(patch) => {
-            onChange({ linux: { ...form.linux, ...patch } });
-          }}
-          homeNetwork={home}
-          folder={
-            name === "" ? (
-              <span>{t("addShare.pic.folderNew")}</span>
-            ) : (
-              <FolderNameText value={form.name} />
-            )
+        <div
+          inert={off || undefined}
+          className={
+            off
+              ? "flex flex-col gap-group opacity-60"
+              : "flex flex-col gap-group"
           }
-          error={computerError ? t("folderNfs.err.address") : undefined}
-          errorKey={attempt}
-          computerRef={refs.computer}
-        />
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("folderNfs.noPassword")} {t("folderNfs.accessNotUsed")}
-        </p>
+        >
+          <NfsReachChoice
+            value={form.linux}
+            onChange={(patch) => {
+              onChange({ linux: { ...form.linux, ...patch } });
+            }}
+            homeNetwork={home}
+            folder={
+              name === "" ? (
+                <span>{t("addShare.pic.folderNew")}</span>
+              ) : (
+                <FolderNameText value={form.name} />
+              )
+            }
+            error={computerError ? t("folderNfs.err.address") : undefined}
+            errorKey={attempt}
+            computerRef={refs.computer}
+          />
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t("folderNfs.noPassword")} {t("folderNfs.accessNotUsed")}
+          </p>
+        </div>
       </div>
     );
   };
@@ -493,45 +509,52 @@ export function AddShareQuestions({
               onChange: (on) => {
                 onChange({ nfs: on });
               },
-              after: form.nfs ? nfsAfter() : undefined,
+              after: nfsAfter(!form.nfs),
             },
           ]}
         />
-        {form.smb ? (
-          <MoreOptions
-            label={t("addShare.more.how")}
-            changed={changed.how}
-            changedLabel={t("addShare.moreChanged", { count: changed.how })}
-            open={more.how}
-            onOpenChange={(open) => {
-              onMore({ how: open });
+        {/* In view whatever SMB is: a disclosure opens it, never the way's switch. */}
+        <MoreOptions
+          label={t("addShare.more.how")}
+          changed={changed.how}
+          changedLabel={t("addShare.moreChanged", { count: changed.how })}
+          open={more.how}
+          onOpenChange={(open) => {
+            onMore({ how: open });
+          }}
+        >
+          {form.smb ? null : (
+            <SettingReason>
+              {t("settings.dependentsOff", { name: t("addShare.how.smb") })}
+            </SettingReason>
+          )}
+          <CheckboxField
+            label={t("folderSmb.form.browseable")}
+            hint={t("folderSmb.form.browseableHint")}
+            disabled={!form.smb}
+            checked={form.browseable}
+            onCheckedChange={(browseable: boolean) => {
+              onChange({ browseable });
             }}
-          >
-            <CheckboxField
-              label={t("folderSmb.form.browseable")}
-              hint={t("folderSmb.form.browseableHint")}
-              checked={form.browseable}
-              onCheckedChange={(browseable: boolean) => {
-                onChange({ browseable });
-              }}
-            />
-            <CheckboxField
-              label={t("folderSmb.form.readonly")}
-              hint={t("folderSmb.form.readonlyHint")}
-              checked={form.readonly}
-              onCheckedChange={(readonly: boolean) => {
-                onChange({ readonly });
-              }}
-            />
-            <GuestAccessField
-              checked={form.guest}
-              onCheckedChange={(guest) => {
-                onChange({ guest });
-              }}
-              folder={form.name}
-            />
-          </MoreOptions>
-        ) : null}
+          />
+          <CheckboxField
+            label={t("folderSmb.form.readonly")}
+            hint={t("folderSmb.form.readonlyHint")}
+            disabled={!form.smb}
+            checked={form.readonly}
+            onCheckedChange={(readonly: boolean) => {
+              onChange({ readonly });
+            }}
+          />
+          <GuestAccessField
+            disabled={!form.smb}
+            checked={form.guest}
+            onCheckedChange={(guest) => {
+              onChange({ guest });
+            }}
+            folder={form.name}
+          />
+        </MoreOptions>
       </FormSection>
     </>
   );

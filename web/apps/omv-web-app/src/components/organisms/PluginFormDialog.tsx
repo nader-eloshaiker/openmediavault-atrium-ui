@@ -37,6 +37,8 @@ import {
   fieldState,
   initialValues,
   problemsOf,
+  switchesHolding,
+  switchNames,
   type FormValues,
 } from "../../plugins/formModel.ts";
 import { keyed } from "../../plugins/keyed.ts";
@@ -144,6 +146,8 @@ function DialogForm({
   } | null>(null);
 
   const full = { ...scope, ...values };
+  const switches = switchNames(fields);
+  const holding = switchesHolding(fields, values, switches);
   const problems = problemsOf(fields, values);
   const run = dialog.submit.execute;
   const title = textOf(dialog.title, scope);
@@ -269,12 +273,23 @@ function DialogForm({
                 if (field.name === undefined) {
                   return null;
                 }
-                const state = fieldState(field, values);
+                const state = fieldState(field, values, switches);
                 if (state.hidden) {
                   return null;
                 }
                 const name = field.name;
                 const problem = problems.get(name);
+                // A switch only switches: it says once why what it holds is disabled.
+                const reason = holding.has(name)
+                  ? t(
+                      holding.get(name) === true
+                        ? "settings.dependentsOn"
+                        : "settings.dependentsOff",
+                      {
+                        name: textOf(field.label, full),
+                      },
+                    )
+                  : undefined;
                 return (
                   <PluginField
                     key={key}
@@ -293,6 +308,7 @@ function DialogForm({
                         : undefined
                     }
                     disabled={state.disabled}
+                    reason={reason}
                     busy={running}
                     editing={false}
                   />

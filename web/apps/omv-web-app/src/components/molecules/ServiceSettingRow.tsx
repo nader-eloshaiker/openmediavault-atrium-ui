@@ -17,7 +17,20 @@
 // under the label while "Show help" is pressed. The row is a `Field`, so the note describes the row's
 // control through `aria-describedby`, and focus or the pointer resting on the row marks its note. What
 // the control accepts is a rule under the control (`FieldRule`), always in view.
-import { cn, Field, FitHeight, HelpNote } from "@atrium-ui/react-ui-components";
+//
+// A switch only switches (owner, 2026-12-24). Rows that depend on a switch stand directly under its
+// row in `SettingDependents` and stay in view: while the switch is off their words take the secondary
+// ink and their controls are disabled (each control takes `disabled` from the page), and the switch's
+// row says why in one line under the switch (`reason`). Only the label steps in; every control keeps
+// the one column edge, and every rule spans the form.
+import {
+  cn,
+  Field,
+  FitHeight,
+  HelpNote,
+  SettingReason,
+  useSettingDependents,
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { ServiceWarnLine } from "./ServiceWarnLine.tsx";
 
@@ -54,6 +67,7 @@ export function ServiceSettingRow({
   about,
   labelFor,
   warning,
+  reason,
   children,
 }: {
   label: string;
@@ -63,15 +77,31 @@ export function ServiceSettingRow({
   labelFor?: string;
   /** Its consequence while it holds, in the warning shape. */
   warning?: ReactNode;
+  /**
+   * A parent switch while it is off: why the rows under it cannot be changed. Its own line, like the
+   * warning, so the switch keeps its place at the end of the label's line on a phone.
+   */
+  reason?: ReactNode;
   /** The control. */
   children: ReactNode;
 }) {
-  const labelClass = "font-medium text-foreground";
+  const { dependent, disabled } = useSettingDependents();
+  const labelClass = cn(
+    "font-medium",
+    disabled ? "text-muted-foreground" : "text-foreground",
+  );
   // The warning comes and goes with the setting: the row's height glides and the warning fades in.
   return (
     <Field className={cn(ROW_FRAME, "gap-0")}>
       <FitHeight contentClassName={ROW_LAYOUT}>
-        <div className={`${SETTING_LABEL} flex flex-col gap-line`}>
+        <div
+          data-depth={dependent ? "dependent" : undefined}
+          className={cn(
+            SETTING_LABEL,
+            "flex flex-col gap-line",
+            dependent && "ps-6",
+          )}
+        >
           <span className="flex min-h-control items-center">
             {labelFor === undefined ? (
               <span className={labelClass}>{label}</span>
@@ -91,6 +121,11 @@ export function ServiceSettingRow({
           {children}
         </div>
         {/* Its own line under the label and the control on a phone, under the control from 640px. */}
+        {reason === undefined || reason === null ? null : (
+          <div className="min-w-0 basis-full sm:col-start-2 sm:-mt-1.5">
+            <SettingReason>{reason}</SettingReason>
+          </div>
+        )}
         {warning === undefined ? null : (
           <div className="min-w-0 basis-full sm:col-start-2 sm:-mt-1.5">
             <ServiceWarnLine>{warning}</ServiceWarnLine>

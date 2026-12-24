@@ -2,7 +2,8 @@
 // Flow D's decisions, in one form (phase 5 disks design 7.3): which disks to watch (from the session's
 // disk-health check, which the form offers to run first because it wakes the disks), the regular
 // self-test, sleeping disks, the temperature warning, and how the owner is told. Nothing is saved
-// here: Continue leads to the summary.
+// here: Continue leads to the summary. A checkbox only switches (owner, 2026-12-24): "Warn at" stays
+// under "Warn about hot disks", disabled while it is off, with one reason line under the checkbox.
 import type {
   EmailNotificationSettings,
   SmartDevice,
@@ -26,6 +27,7 @@ import {
   SelectTrigger,
   selectWidthFor,
   ServerMessage,
+  SettingReason,
   StatusPill,
 } from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -437,30 +439,35 @@ export function SetUpDecisions({
             edit({ temp: checked });
           }}
         />
-        {draft.temp ? (
-          <NumberField
-            label={t("smart.setup.tempAt")}
-            unit={t("smart.setup.celsius")}
-            value={draft.tempText}
-            inputRef={tempRef}
-            disabled={unavailable}
-            className="ps-6"
-            onValueChange={(value) => {
-              setTempError(false);
-              edit({ tempText: value });
-            }}
-            onBlur={() => setTempError(parseLimit(draft.tempText) === null)}
-            hint={
-              limit === null
-                ? undefined
-                : t("smart.settings.tempHint", {
-                    alert: format.celsius(limit + ALERT_MARGIN),
-                  })
-            }
-            hintKind="must-see"
-            error={tempError ? t("smart.setup.tempRange") : undefined}
-          />
-        ) : null}
+        {draft.temp ? null : (
+          <SettingReason className="ps-6">
+            {t("settings.dependentOff", { name: t("smart.setup.temp") })}
+          </SettingReason>
+        )}
+        <NumberField
+          label={t("smart.setup.tempAt")}
+          unit={t("smart.setup.celsius")}
+          value={draft.tempText}
+          inputRef={tempRef}
+          disabled={unavailable || !draft.temp}
+          className="ps-6"
+          onValueChange={(value) => {
+            setTempError(false);
+            edit({ tempText: value });
+          }}
+          onBlur={() => setTempError(parseLimit(draft.tempText) === null)}
+          hint={
+            limit === null
+              ? undefined
+              : t("smart.settings.tempHint", {
+                  alert: format.celsius(limit + ALERT_MARGIN),
+                })
+          }
+          hintKind="must-see"
+          error={
+            tempError && draft.temp ? t("smart.setup.tempRange") : undefined
+          }
+        />
       </FitHeight>
 
       {/* E. How you are told */}

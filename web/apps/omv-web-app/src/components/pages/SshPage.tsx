@@ -358,16 +358,16 @@ function SshView({
       {rootWithPassword(saved) ? (
         <NowNotice tone="warning" heading={t("ssh.root.title")}>
           <p className="max-w-prose">{t("ssh.root.body")}</p>
-          {values.permitrootlogin ? (
-            <div>
-              <Button
-                variant="primary"
-                onClick={() => edit({ permitrootlogin: false })}
-              >
-                {t("ssh.root.turnOff")}
-              </Button>
-            </div>
-          ) : null}
+          {/* It stays when root sign-in is already off in this draft: a switch shows nothing. */}
+          <div>
+            <Button
+              variant="primary"
+              disabled={!values.permitrootlogin}
+              onClick={() => edit({ permitrootlogin: false })}
+            >
+              {t("ssh.root.turnOff")}
+            </Button>
+          </div>
         </NowNotice>
       ) : null}
 

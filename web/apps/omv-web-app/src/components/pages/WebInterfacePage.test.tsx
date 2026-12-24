@@ -48,9 +48,28 @@ describe("Web interface", () => {
 
   it("will not save HTTPS with no certificate, or with the two ports the same", async () => {
     const { user } = await webPage();
+    // A switch only switches: HTTPS's rows stay in view, disabled while it is off, with one line.
+    const reason = "Turn on Secure connection (HTTPS) to change these.";
+    expect(
+      screen.getByRole("textbox", { name: "Port (HTTPS)" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("combobox", { name: "Certificate" }),
+    ).toHaveAttribute("data-disabled");
+    // Base UI's switch is a span: disabled is aria-disabled.
+    expect(screen.getByRole("switch", { name: "HTTPS only" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getAllByText(reason)).toHaveLength(1);
     await user.click(
       screen.getByRole("switch", { name: "Secure connection (HTTPS)" }),
     );
+    expect(screen.getByRole("textbox", { name: "Port (HTTPS)" })).toBeEnabled();
+    expect(
+      screen.getByRole("switch", { name: "HTTPS only" }),
+    ).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText(reason)).toBeNull();
     expect(
       screen.getAllByText("Choose a certificate, or turn HTTPS off."),
     ).not.toHaveLength(0);
@@ -90,8 +109,11 @@ describe("Web interface", () => {
     await user.click(
       screen.getByRole("switch", { name: "Secure connection (HTTPS)" }),
     );
-    // HTTPS only stays in view, so the refusal can be fixed where it is.
+    // HTTPS only stays usable while it is on, so the refusal can be fixed where it is.
     expect(screen.getByRole("switch", { name: "HTTPS only" })).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "HTTPS only" }),
+    ).not.toHaveAttribute("aria-disabled");
     expect(
       screen.getAllByText(
         "HTTPS only needs HTTPS. Turn HTTPS on, or turn HTTPS only off.",

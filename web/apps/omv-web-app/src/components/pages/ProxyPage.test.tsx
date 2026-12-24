@@ -191,8 +191,13 @@ describe("no proxy yet", () => {
     const { user, mock } = await proxyPage("firewallNone");
     holdNetworkWritesToContract(mock);
     const ftp = await card("FTP");
-    // Off: no fields, and the answer says the NAS goes direct.
-    expect(within(ftp).queryByRole("textbox", { name: "Host" })).toBeNull();
+    // Off: the fields stay in view, disabled, with one line that says why; the answer says the
+    // NAS goes direct.
+    expect(within(ftp).getByRole("textbox", { name: "Host" })).toBeDisabled();
+    expect(within(ftp).getByRole("textbox", { name: "Port" })).toBeDisabled();
+    expect(
+      within(ftp).getByText("Turn on the FTP proxy to change these."),
+    ).toBeVisible();
     expect(
       screen.getByText("The NAS reaches the internet directly."),
     ).toBeVisible();
@@ -203,6 +208,9 @@ describe("no proxy yet", () => {
     );
     const host = within(ftp).getByRole("textbox", { name: "Host" });
     expect(host).toBeEnabled();
+    expect(
+      within(ftp).queryByText("Turn on the FTP proxy to change these."),
+    ).toBeNull();
     await user.click(saveButton());
     expect(
       await within(ftp).findByText(

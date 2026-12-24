@@ -47,6 +47,11 @@
     "copySelected": "Selected. Press Ctrl+C to copy.",
     "savedPending": "Saved. Apply the changes to use them."
   },
+  "settings": {
+    "dependentsOff": "Turn on {{name}} to change these.",
+    "dependentOff": "Turn on {{name}} to change this.",
+    "dependentsOn": "Turn off {{name}} to change these."
+  },
   "leave": {
     "title": "Leave without saving?",
     "body": "Unsaved changes on this page are lost.",
@@ -1740,6 +1745,7 @@
       "recycle": "Keep deleted files in a recycle bin",
       "recycleHint": "Files deleted over SMB go to the hidden folder .recycle in <folder></folder>.",
       "recycleDays": "Delete files from it after",
+      "recycleDaysOff": "Turn on the recycle bin to change the days.",
       "recycleDaysUnit": "days",
       "recycleDaysHint": "0 keeps them until you empty it. They still use space.",
       "recycleOffWarn": "Files in the recycle bin stay and use space. Empty it before you turn it off.",
@@ -1785,7 +1791,8 @@
       "nothing": "Nothing was deleted: the recycle bin was empty or being emptied.",
       "failed": "The recycle bin of {{folder}} is not emptied.",
       "stopped": "Emptying the recycle bin of {{folder}} stopped. Files already deleted stay deleted.",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "unsaved": "Save or discard the changes on this page first."
     }
   },
   "smb": {
@@ -6904,7 +6911,8 @@
       "prefix": "Use a size from /8 to /32 for an IPv4 network or /16 to /128 for IPv6.",
       "zero": "A network of /0 is every computer. Choose one computer or one network.",
       "start": "{{value}} is not the start of a network. Did you mean {{suggestion}}?",
-      "anyWithPasswordHint": "The name and password decide."
+      "anyWithPasswordHint": "The name and password decide.",
+      "anyWithPasswordOff": "Turn on Ask for a name and password to choose this."
     },
     "many": "This folder has {{count}} sign-ins set in the classic interface. Change it there.",
     "classicValues": "This page cannot save some settings from the classic interface. Change them there.",
@@ -8236,6 +8244,7 @@
     "password": "Password",
     "passwordHint": "Optional.",
     "passwordSet": "Password: set",
+    "offReason": "Turn on the {{kind}} proxy to change these.",
     "needPasswords": "Type the stored password again or remove it for: <list></list>.",
     "needPassword": "Type the stored password again or remove it.",
     "saved": "Saved. Apply the changes to use them.",

@@ -213,7 +213,11 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       "NFS cannot share a name or folder with a space in it. Add a shared folder without spaces for these files.",
     );
     await user.click(shareSwitch());
-    expect(within(section()).queryByRole("radiogroup")).toBeNull();
+    // The question stays in view, inert: the switch only switches and cannot go on.
+    expect(shareSwitch()).not.toBeChecked();
+    for (const group of within(section()).getAllByRole("radiogroup")) {
+      expect(group.closest("[inert]")).not.toBeNull();
+    }
   });
 });
 

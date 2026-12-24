@@ -10,6 +10,8 @@ import {
   NEW_OBJECT_UUID,
   problemsOf,
   requestOf,
+  switchesHolding,
+  switchNames,
 } from "./formModel.ts";
 
 // The FTP share form of the mock index, as the tool wrote it.
@@ -131,6 +133,131 @@ describe("the plugin form model", () => {
     expect(fieldState({ name: "uuid", type: "confObjUuid" }, {}).hidden).toBe(
       true,
     );
+  });
+
+  describe("a switch only switches", () => {
+    const fields: PluginIndexField[] = [
+      { name: "enable", type: "checkbox" },
+      { name: "mode", type: "select" },
+      {
+        name: "port",
+        type: "numberInput",
+        validators: { required: true },
+        modifiers: [
+          {
+            type: "visible",
+            constraint: { op: "truthy", args: [{ prop: "enable" }] },
+          },
+        ],
+      },
+      {
+        name: "dev",
+        type: "textInput",
+        modifiers: [
+          {
+            type: "hidden",
+            constraint: {
+              op: "eq",
+              args: [{ prop: "mode" }, { value: "pull" }],
+            },
+          },
+        ],
+      },
+      {
+        name: "both",
+        type: "textInput",
+        modifiers: [
+          {
+            type: "visible",
+            constraint: {
+              op: "and",
+              args: [
+                { op: "truthy", args: [{ prop: "enable" }] },
+                { op: "eq", args: [{ prop: "mode" }, { value: "push" }] },
+              ],
+            },
+          },
+        ],
+      },
+    ];
+    const switches = switchNames(fields);
+    const port = fields[2] as PluginIndexField;
+
+    it("names the checkboxes", () => {
+      expect([...switches]).toEqual(["enable"]);
+    });
+
+    it("keeps a field a switch would hide in view, disabled, and does not check it", () => {
+      const off = { enable: false, mode: "push", port: "" };
+      expect(fieldState(port, off, switches)).toEqual({
+        hidden: false,
+        disabled: true,
+        switchedOffBy: ["enable"],
+      });
+      expect(problemsOf(fields, off).has("port")).toBe(false);
+      const on = { ...off, enable: true };
+      expect(fieldState(port, on, switches)).toEqual({
+        hidden: false,
+        disabled: false,
+        switchedOffBy: [],
+      });
+      expect(problemsOf(fields, on).get("port")).toEqual({ kind: "required" });
+      // Without the switches, the classic behaviour: hidden.
+      expect(fieldState(port, off).hidden).toBe(true);
+    });
+
+    it("still hides by a select, or by a condition that reads one", () => {
+      const values = { enable: true, mode: "pull" };
+      expect(
+        fieldState(fields[3] as PluginIndexField, values, switches).hidden,
+      ).toBe(true);
+      expect(
+        fieldState(fields[4] as PluginIndexField, values, switches).hidden,
+      ).toBe(true);
+    });
+
+    it("says why once, under the switch, only while it holds a field", () => {
+      expect([
+        ...switchesHolding(fields, { enable: false, mode: "push" }, switches),
+      ]).toEqual([["enable", false]]);
+      expect(
+        switchesHolding(fields, { enable: true, mode: "push" }, switches).size,
+      ).toBe(0);
+    });
+  });
+
+  it("names the switch that disables a field through OMV's disabled modifier (FTP's rates)", () => {
+    const fields: PluginIndexField[] = [
+      { name: "limittransferrate", type: "checkbox" },
+      {
+        name: "maxuptransferrate",
+        type: "numberInput",
+        modifiers: [
+          {
+            type: "disabled",
+            constraint: {
+              op: "falsy",
+              args: [{ prop: "limittransferrate" }],
+            },
+          },
+        ],
+      },
+    ];
+    const switches = switchNames(fields);
+    const rate = fields[1] as PluginIndexField;
+    expect(fieldState(rate, { limittransferrate: false }, switches)).toEqual({
+      hidden: false,
+      disabled: true,
+      switchedOffBy: ["limittransferrate"],
+    });
+    expect(fieldState(rate, { limittransferrate: true }, switches)).toEqual({
+      hidden: false,
+      disabled: false,
+      switchedOffBy: [],
+    });
+    expect([
+      ...switchesHolding(fields, { limittransferrate: false }, switches),
+    ]).toEqual([["limittransferrate", false]]);
   });
 
   it("sets a checkbox when its condition turns on, and leaves it when opposite is false", () => {

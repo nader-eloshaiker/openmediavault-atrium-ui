@@ -43,7 +43,11 @@ describe("S.M.A.R.T. settings", () => {
     expect(
       screen.getByRole("checkbox", { name: "Warn about hot disks" }),
     ).not.toBeChecked();
-    expect(screen.queryByRole("textbox", { name: /^Warn at/ })).toBeNull();
+    // A checkbox only switches: "Warn at" stays in view, disabled, with one reason line.
+    expect(screen.getByRole("textbox", { name: /^Warn at/ })).toBeDisabled();
+    expect(
+      screen.getByText("Turn on Warn about hot disks to change this."),
+    ).toBeVisible();
     expect(save()).toHaveAttribute("aria-disabled", "true");
     expect(document.title).toBe("Settings – S.M.A.R.T. – openmediavault");
     // The tabs, with Settings current.
@@ -68,6 +72,10 @@ describe("S.M.A.R.T. settings", () => {
       screen.getByRole("checkbox", { name: "Warn about hot disks" }),
     );
     const warnAt = screen.getByRole("textbox", { name: /^Warn at/ });
+    expect(warnAt).toBeEnabled();
+    expect(
+      screen.queryByText("Turn on Warn about hot disks to change this."),
+    ).toBeNull();
     expect(warnAt).toHaveValue("55");
     expect(screen.getByText(/emailed at 60\s°C\./)).toBeInTheDocument();
     await user.click(save());
@@ -121,6 +129,7 @@ describe("S.M.A.R.T. settings", () => {
       screen.getByRole("checkbox", { name: "Record temperature changes" }),
     );
     const at = screen.getByRole("textbox", { name: /^Of at least/ });
+    expect(at).toBeEnabled();
     await user.clear(at);
     await user.type(at, "3");
     await user.click(save());

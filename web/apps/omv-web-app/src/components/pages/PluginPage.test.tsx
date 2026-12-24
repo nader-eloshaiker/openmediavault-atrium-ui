@@ -629,8 +629,14 @@ describe("the compose plugin's pages (slice 8)", () => {
       "data-slot",
       "code-language",
     );
-    // The environment box shows only when its switch is on, as on the classic page.
-    expect(screen.queryByRole("textbox", { name: "Environment" })).toBeNull();
+    // A switch only switches: the environment box stays in view, disabled while its switch is off
+    // (the classic page hides it), and the switch says why once.
+    expect(
+      screen.getByRole("textbox", { name: /^Environment/u }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("Turn on Show environment file to change these."),
+    ).toBeVisible();
     await user.type(file, "{Enter}# kept");
     await user.click(screen.getByRole("button", { name: "Save the change" }));
     await waitFor(() =>
@@ -785,6 +791,34 @@ describe("QNAP's pages", () => {
       expect(lastParams("Qnap.locate")).toEqual({ id: "bay1", enable: true }),
     );
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("keeps what a switch would hide in view, disabled, and says why once under the switch", async () => {
+    const { user } = await open("/add-ons/qnap/frontpanel");
+    const night = await screen.findByRole(
+      "switch",
+      { name: "Dim the lights at night" },
+      LONG,
+    );
+    const starts = screen.getByRole("textbox", { name: /^Night starts at/u });
+    const reason = "Turn on Dim the lights at night to change these.";
+    expect(night).toBeChecked();
+    expect(starts).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
+    await user.click(night);
+    // A switch only switches: the fields stay where they are, disabled, with one line why.
+    expect(
+      screen.getByRole("textbox", { name: /^Night starts at/u }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("textbox", { name: /^Night ends at/u }),
+    ).toBeDisabled();
+    expect(screen.getAllByText(reason)).toHaveLength(1);
+    await user.click(night);
+    expect(
+      screen.getByRole("textbox", { name: /^Night starts at/u }),
+    ).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
   });
 });
 

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Linux and media players" on a shared folder's page (redesign-shares 3.5; phase 5 services design 2;
-// 0.4, 0.5; P10 to P12), as settings rows: "Share with Linux computers and media players" is a switch;
-// while on, one row per entry with the NFS reach glyph, its words, "Read and change" or "Read only" and
-// "Remove"; under them "Let in more computers…" and the address for every computer let in.
+// "NFS" on a shared folder's page (redesign-shares 3.5; phase 5 services design 2; 0.4, 0.5; P10 to
+// P12), as one group of settings rows: "Share over NFS" is a switch; under it one row per entry with
+// the NFS reach glyph, its words, "Read and change" or "Read only" and "Remove"; then "Let in more
+// computers…", the address for every computer let in, and the two lines about NFS access.
 //
-// Turning the switch on with no entry opens the question in place: the add form's "Which computers?"
-// (NfsReachChoice), starting on the NAS's own network when it is known (7.4).
+// A switch only switches (owner, 2026-12-24): nothing under it is shown or hidden by it. Off with no
+// entry, the first entry's question (NfsReachChoice, on the NAS's own network when it is known, 7.4)
+// stands in view and inert, with one line under the switch that says why; turning the switch on makes
+// that same question live in place. "Let in more computers…" is disabled while it is off. Every rule
+// spans the group, and the switch stands on the same edge as the SMB section's.
 // Every change is the page's draft (folderDraft.NfsDraft); the save bar saves it (3.7). A value or
 // options set in the classic interface are shown as stored and never offered (no_root_squash warned).
 import type {
@@ -16,6 +19,7 @@ import {
   Button,
   Icon,
   PageSection,
+  SettingGroup,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import type { ReactElement, Ref } from "react";
@@ -130,13 +134,16 @@ export function FolderNfsSection({
         ? t("folderNfs.cannot")
         : undefined;
     // Entries set up while NFS is off for the NAS: nothing on this page turns it on unless asked.
+    const shareLabel = t("sharedFolder.page.nfs.share");
+    // Off with nothing stored or added: the first entry's question stands in view, inert.
+    const ghost = entries.length === 0 && draft.added.length === 0;
     const nasOffAsk =
       !nfsOn && kept.length > 0 && draft.added.length === 0 && !nasOnChosen;
     body = (
-      <div className="flex max-w-[44rem] flex-col">
+      <SettingGroup measure="wide">
         <SettingSwitch
           switchRef={switchRef}
-          label={t("sharedFolder.page.nfs.share")}
+          label={shareLabel}
           hint={
             (on || entries.length > 0) && !nfsOn
               ? nasOffAsk
@@ -146,6 +153,11 @@ export function FolderNfsSection({
           }
           hintKind="must-see"
           unavailable={on ? undefined : unavailable}
+          dependentsReason={
+            unavailable === undefined
+              ? t("settings.dependentsOff", { name: shareLabel })
+              : undefined
+          }
           checked={on}
           onCheckedChange={(next) =>
             onDraftChange(
@@ -178,10 +190,11 @@ export function FolderNfsSection({
           ) : null}
         </SettingSwitch>
         {entries.length > 0 ? (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col divide-y divide-border">
             {entries.map((entry) => (
               <NfsEntryRow
                 key={entry.uuid}
+                ruled={false}
                 entry={entry}
                 folderName={folder.name}
                 removed={draft.removed.includes(entry.uuid)}
@@ -228,15 +241,27 @@ export function FolderNfsSection({
             }
           />
         ))}
-        {on ? (
-          <div className="border-t border-border py-3.5">
-            <Button variant="neutral" size="sm" onClick={addEntry}>
-              {t("sharedFolder.page.nfs.more")}
-            </Button>
+        {ghost ? (
+          // Off, and nothing let in yet: the question turning it on asks, in view and inert, so the
+          // switch only switches and nothing moves when it goes on (owner, 2026-12-24).
+          <div inert className="opacity-60">
+            <NewEntry
+              entry={newNfsEntry("new-1", homeNetwork)}
+              folderSlot={folderSlot}
+              homeNetwork={homeNetwork}
+              problem={undefined}
+              onChange={() => undefined}
+              onDrop={() => undefined}
+            />
           </div>
         ) : null}
+        <div className="py-3.5">
+          <Button variant="neutral" size="sm" disabled={!on} onClick={addEntry}>
+            {t("sharedFolder.page.nfs.more")}
+          </Button>
+        </div>
         {entries.length > 0 && hostname !== undefined ? (
-          <div className="flex flex-col gap-1 border-t border-border pt-3.5">
+          <div className="flex flex-col gap-1 py-3.5">
             <span className="text-sm text-muted-foreground">
               {entries.length > 1
                 ? t("folderNfs.fact.addressAll")
@@ -249,13 +274,11 @@ export function FolderNfsSection({
             />
           </div>
         ) : null}
-        {on ? (
-          <div className="mt-3 flex max-w-prose flex-col gap-1 text-sm text-muted-foreground">
-            <p>{t("folderNfs.noPassword")}</p>
-            <p>{t("folderNfs.accessNotUsed")}</p>
-          </div>
-        ) : null}
-      </div>
+        <div className="flex max-w-prose flex-col gap-1 pt-3.5 text-sm text-muted-foreground">
+          <p>{t("folderNfs.noPassword")}</p>
+          <p>{t("folderNfs.accessNotUsed")}</p>
+        </div>
+      </SettingGroup>
     );
   }
 
@@ -302,10 +325,7 @@ function NewEntry({
       t("nfsReach.homeUnknown")
     ) : undefined;
   return (
-    <div
-      id={`nfs-${entry.key}`}
-      className="flex flex-col gap-group border-t border-border py-4"
-    >
+    <div id={`nfs-${entry.key}`} className="flex flex-col gap-group py-4">
       <NfsReachChoice
         value={entry}
         onChange={onChange}

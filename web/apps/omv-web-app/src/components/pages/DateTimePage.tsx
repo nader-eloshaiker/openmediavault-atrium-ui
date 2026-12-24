@@ -4,7 +4,8 @@
 // it. The picture beside the title draws the time servers and the NAS, the cable carrying "Time" while
 // they are used and lying still with "Off" while not. Then three settings rows: the time zone (grouped
 // by region, a place found by typing its name), whether time servers are used with the list, and who
-// may ask this NAS for the time.
+// may ask this NAS for the time. "Use time servers" only switches: the list and who may ask stay in
+// view, disabled while it is off, with one line under it that says why.
 //
 // One save bar counts the changes and says what a change does when it is applied (a new time zone, the
 // clock no longer set from time servers). Saving is one write, read-change-write: getTimeSettings just
@@ -38,6 +39,7 @@ import {
   SelectGroupLabel,
   SelectItem,
   SelectTrigger,
+  SettingDependents,
   Skeleton,
   Switch,
   useToast,
@@ -475,6 +477,11 @@ function TimeForm({
           label={t("system.time.ntp")}
           about={t("system.time.ntpAbout")}
           labelFor={ntpId}
+          reason={
+            values.ntpenable
+              ? undefined
+              : t("settings.dependentsOff", { name: t("system.time.ntp") })
+          }
           warning={
             !values.ntpenable && stored.ntpenable === values.ntpenable
               ? t("system.time.manualWarn")
@@ -488,61 +495,66 @@ function TimeForm({
             onCheckedChange={(ntpenable) => edit({ ntpenable })}
           />
         </ServiceSettingRow>
-        {values.ntpenable ? (
-          <>
-            <ServiceSettingRow label={t("system.time.servers")}>
-              <Field invalid={problemText("servers") ? true : undefined}>
-                <FieldLabel className="sr-only">
-                  {t("system.time.servers")}
-                </FieldLabel>
-                <FieldControl
-                  id={serversId}
-                  value={values.servers}
-                  dir="ltr"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  readOnly={save.running}
-                  placeholder="pool.ntp.org"
-                  className="w-[32ch] max-w-full font-mono"
-                  onChange={(event) => edit({ servers: event.target.value })}
-                  onBlur={() => setChecked(true)}
-                />
-                <FieldRule>{t("system.time.serversHint")}</FieldRule>
-                {problemText("servers") ? (
-                  <FieldError>{problemText("servers")}</FieldError>
-                ) : null}
-              </Field>
-            </ServiceSettingRow>
-            <ServiceSettingRow
-              label={t("system.time.clients")}
-              about={t("system.time.clientsAbout")}
+        {/* A switch only switches (owner, 2026-12-24): the time server rows stay, disabled while off. */}
+        <SettingDependents disabled={!values.ntpenable}>
+          <ServiceSettingRow label={t("system.time.servers")}>
+            <Field
+              disabled={!values.ntpenable}
+              invalid={problemText("servers") ? true : undefined}
             >
-              <Field invalid={problemText("clients") ? true : undefined}>
-                <FieldLabel className="sr-only">
-                  {t("system.time.clients")}
-                </FieldLabel>
-                <FieldControl
-                  id={clientsId}
-                  value={values.clients}
-                  dir="ltr"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  readOnly={save.running}
-                  placeholder={t("system.time.clientsNone")}
-                  className="w-[32ch] max-w-full font-mono"
-                  onChange={(event) => edit({ clients: event.target.value })}
-                  onBlur={() => setChecked(true)}
-                />
-                <FieldRule>{t("system.time.clientsRule")}</FieldRule>
-                {problemText("clients") ? (
-                  <FieldError>{problemText("clients")}</FieldError>
-                ) : null}
-              </Field>
-            </ServiceSettingRow>
-          </>
-        ) : null}
+              <FieldLabel className="sr-only">
+                {t("system.time.servers")}
+              </FieldLabel>
+              <FieldControl
+                id={serversId}
+                value={values.servers}
+                dir="ltr"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                readOnly={save.running}
+                placeholder="pool.ntp.org"
+                className="w-[32ch] max-w-full font-mono"
+                onChange={(event) => edit({ servers: event.target.value })}
+                onBlur={() => setChecked(true)}
+              />
+              <FieldRule>{t("system.time.serversHint")}</FieldRule>
+              {problemText("servers") ? (
+                <FieldError>{problemText("servers")}</FieldError>
+              ) : null}
+            </Field>
+          </ServiceSettingRow>
+          <ServiceSettingRow
+            label={t("system.time.clients")}
+            about={t("system.time.clientsAbout")}
+          >
+            <Field
+              disabled={!values.ntpenable}
+              invalid={problemText("clients") ? true : undefined}
+            >
+              <FieldLabel className="sr-only">
+                {t("system.time.clients")}
+              </FieldLabel>
+              <FieldControl
+                id={clientsId}
+                value={values.clients}
+                dir="ltr"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                readOnly={save.running}
+                placeholder={t("system.time.clientsNone")}
+                className="w-[32ch] max-w-full font-mono"
+                onChange={(event) => edit({ clients: event.target.value })}
+                onBlur={() => setChecked(true)}
+              />
+              <FieldRule>{t("system.time.clientsRule")}</FieldRule>
+              {problemText("clients") ? (
+                <FieldError>{problemText("clients")}</FieldError>
+              ) : null}
+            </Field>
+          </ServiceSettingRow>
+        </SettingDependents>
       </FitHeight>
       <ServiceSaveBar
         count={count}

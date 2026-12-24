@@ -4,8 +4,15 @@
 // everything else is derived here. A secret field (`passwordInput`, x-omv-secret) never takes a value
 // from a reply (UI-6): it starts empty, and a save that leaves it alone sends what is stored, read
 // from the reply at that moment, never from the form. Pure.
+//
+// A switch only switches (owner, 2026-12-24): a `visible` or `hidden` modifier whose condition reads
+// only the form's checkboxes (each drawn as a switch) does not hide its field; the field stays in view
+// and is disabled instead, and is not checked, exactly as a hidden one is not. What is sent is the
+// same as before. A modifier that reads another kind of field (a select) still hides.
 import type {
+  PluginIndexConstraint,
   PluginIndexField,
+  PluginIndexOperand,
   PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
 import { holds, isEmptyValue, isOn } from "./constraint.ts";
@@ -130,12 +137,38 @@ function withDepsValues(
 export interface FieldState {
   hidden: boolean;
   disabled: boolean;
+  /** The switches that keep it disabled now, where the classic form would hide it. */
+  switchedOffBy: readonly string[];
 }
 
-/** Whether a field shows and takes input now, from its own settings and its modifiers. */
+/** The names of the form's checkboxes: each is drawn as a switch. */
+export function switchNames(
+  fields: readonly PluginIndexField[],
+): ReadonlySet<string> {
+  return new Set(
+    valueFields(fields)
+      .filter((f) => f.type === "checkbox")
+      .map((f) => f.name),
+  );
+}
+
+/** Every field a condition reads. */
+function propsOf(c: PluginIndexConstraint): string[] {
+  const of = (o: PluginIndexOperand | undefined): string[] =>
+    o === undefined ? [] : "op" in o ? propsOf(o) : "prop" in o ? [o.prop] : [];
+  return c.args.flatMap((arg) => of(arg));
+}
+
+const NO_SWITCHES: ReadonlySet<string> = new Set();
+
+/**
+ * Whether a field shows and takes input now, from its own settings and its modifiers. Give
+ * `switches` (`switchNames`) so that a field a switch would hide stays in view, disabled.
+ */
 export function fieldState(
   f: PluginIndexField,
   values: FormValues,
+  switches: ReadonlySet<string> = NO_SWITCHES,
 ): FieldState {
   let hidden = f.type === "hidden" || f.type === "confObjUuid";
   let disabled =
@@ -143,35 +176,84 @@ export function fieldState(
     (f.disabled !== undefined &&
       f.disabled !== false &&
       isOn(valueOf(f.disabled as PluginIndexValue, values)));
+  // Hidden by a switch: kept in view, disabled. The last visibility modifier decides, as before.
+  let byModifier: { hide: boolean; by: string[] | null } | null = null;
+  // Disabled by a switch (OMV's `disabled` and `enabled` modifiers): the switch says why, once.
+  let disabledBy: string[] | null = null;
   for (const m of f.modifiers ?? []) {
     const on = m.constraint === undefined ? true : holds(m.constraint, values);
     const opposite = m.opposite !== false;
+    const read = m.constraint === undefined ? [] : propsOf(m.constraint);
+    const bySwitch =
+      read.length > 0 && read.every((name) => switches.has(name))
+        ? [...new Set(read)]
+        : null;
     switch (m.type) {
       case "visible":
         if (on || opposite) {
-          hidden = !on;
+          byModifier = { hide: !on, by: bySwitch };
         }
         break;
       case "hidden":
         if (on || opposite) {
-          hidden = on;
+          byModifier = { hide: on, by: bySwitch };
         }
         break;
       case "disabled":
         if (on || opposite) {
           disabled = on;
+          disabledBy = on ? bySwitch : null;
         }
         break;
       case "enabled":
         if (on || opposite) {
           disabled = !on;
+          disabledBy = on ? null : bySwitch;
         }
         break;
       default:
         break;
     }
   }
-  return { hidden, disabled };
+  let switchedOffBy: readonly string[] = [];
+  if (byModifier !== null) {
+    if (byModifier.by === null) {
+      hidden = byModifier.hide;
+    } else if (byModifier.hide) {
+      switchedOffBy = byModifier.by;
+    }
+  }
+  if (disabled && disabledBy !== null) {
+    switchedOffBy = [...new Set([...switchedOffBy, ...disabledBy])];
+  }
+  return {
+    hidden,
+    disabled: disabled || switchedOffBy.length > 0,
+    switchedOffBy,
+  };
+}
+
+/**
+ * The switches that keep another field disabled now, each with whether it is on: each says why
+ * once, under itself ("Turn on … to change these.", or "Turn off …" for a field it holds while on),
+ * instead of a line under every field.
+ */
+export function switchesHolding(
+  fields: readonly PluginIndexField[],
+  values: FormValues,
+  switches: ReadonlySet<string>,
+): ReadonlyMap<string, boolean> {
+  const out = new Map<string, boolean>();
+  for (const f of valueFields(fields)) {
+    const state = fieldState(f, values, switches);
+    if (state.hidden) {
+      continue;
+    }
+    for (const name of state.switchedOffBy) {
+      out.set(name, isOn(values[name]));
+    }
+  }
+  return out;
 }
 
 /**
@@ -289,8 +371,9 @@ export function problemsOf(
   values: FormValues,
 ): Map<string, FieldProblem> {
   const out = new Map<string, FieldProblem>();
+  const switches = switchNames(fields);
   for (const f of valueFields(fields)) {
-    const state = fieldState(f, values);
+    const state = fieldState(f, values, switches);
     if (state.disabled || (state.hidden && f.type !== "hidden")) {
       continue;
     }
