@@ -667,13 +667,15 @@ and the skip link stand.
   the page. The name reads as the row's title (body ink, medium weight, no underline) and shows no
   hover of its own; a chevron at the row's end says it opens. Hovered, the row **highlights by form,
   never by a shade** (owner, 2026-12-24: shading "causes confusion with other items in rows that
-  also have shading on hover"): it lifts 2px onto the raised shadow, a 2px outline in its area's
-  ink goes round it at its radius (inside it, so the table's edge never clips it), its title, icon
-  and chevron take the area's ink, the icon grows to 1.12 and the chevron moves 4px: 120ms in,
-  80ms out, by transform, opacity, shadow and outline only, so its neighbours never move and a fast
-  pass leaves no trail. Pressed, it settles back and its title takes the deep ink
-  (`area-<name>-title`; foundation 7.2, "Row hover"). Under reduced motion it is the outline and the
-  ink alone. Hover fills stay for the controls in a row and for selection. No bar or edge on the
+  also have shading on hover"): it stands on the raised shadow without moving (owner, 2026-12-24:
+  a 2px lift offset the row's words), a 2px outline in its area's ink goes round it at its radius
+  (inside it, so the table's edge never clips it) with a small glow of that ink reaching inward
+  from it, its title, icon and chevron take the area's ink, the icon grows to 1.12 and the chevron
+  moves 4px: 120ms in, 80ms out, by opacity, scale, shadow and outline only, so neither its words
+  nor its neighbours move and a fast pass leaves no trail. Pressed, the shadow goes and its title
+  takes the deep ink
+  (`area-<name>-title`; foundation 7.2, "Row hover"). Under reduced motion it is the outline, the
+  glow and the ink alone. Hover fills stay for the controls in a row and for selection. No bar or edge on the
   leading side (10, item 13). A row that opens nothing has no hover, even with buttons in it, so a hover
   never promises a click. Keyboard focus shows the
   same colour with no movement, and the focus ring goes round the

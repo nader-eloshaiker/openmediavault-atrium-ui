@@ -110,9 +110,9 @@ function List({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 /*
- * The highlight by the ground the row stands on (foundation 3.1): under the pointer the row lifts on
+ * The highlight by the ground the row stands on (foundation 3.1): under the pointer the row stands, unmoved, on
  * its own ground (`--row-ground`, the page's or the card's: never a shade of colour) with the raised
- * shadow and a 2px outline in the area's ink, and its title takes the area's ink (css-ui-style
+ * shadow, a 2px outline in the area's ink with a small inward glow, and its title takes the area's ink (css-ui-style
  * src/rows.css; owner, 2026-12-24). On the page the card reaches 10px past the row's inline edges
  * with a small radius, so it stands clear of the icon and the words (owner, 2026-12-07); on a card
  * the row's own inline padding gives that room.

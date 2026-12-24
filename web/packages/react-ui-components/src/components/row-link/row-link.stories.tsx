@@ -22,9 +22,9 @@ import { List, ListRow, RowControl, RowLink } from "./row-link";
 /**
  * A row whose name opens its page is one target (owner, 2026-12-07): the name is a real link stretched
  * over the row, so the whole row opens it and middle-click still opens a new tab. Only the row
- * answers the pointer, and it highlights by form, never by a shade (owner, 2026-12-24): it lifts 2px
- * on the raised shadow inside a 2px outline in the area's ink, its title, icon and chevron take the
- * ink, the icon grows and the chevron moves 4px; pressed, it settles. A control in the row
+ * answers the pointer, and it highlights by form, never by a shade (owner, 2026-12-24): it stands,
+ * unmoved, on the raised shadow inside a 2px outline in the area's ink with an inward glow, its title, icon and chevron take the
+ * ink, the icon grows and the chevron moves 4px; pressed, the shadow goes. A control in the row
  * (`RowControl`) does its own job. A row that opens nothing has no hover. The links here go nowhere: `#`.
  */
 const meta = {
