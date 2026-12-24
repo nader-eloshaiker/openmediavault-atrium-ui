@@ -2616,3 +2616,20 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **How.** `contractOwnsCall` in the transport module tests the names in lower case;
   `pageMakesContractCall` gives the app a yes or no per page without a service or method name
   (AGENTS rule 6), and `findPage` leaves such a page out. Plugin contracts, section 8.
+
+## 2026-12-24 — Disk health not watched on the dashboard (owner)
+
+- **Q:** should the dashboard say when nothing watches disk health? It was the last item of the
+  confined WebZFS scope ("flag neglect"). **Decision (owner):** yes, both levels, in this slice.
+- **Monitoring off** (`Smart.getSettings` `enable` false, OMV's default) is one Warning row with the
+  monitoring set-up as its next step. The dashboard read that setting already.
+- **Data disks not watched.** `Smart.enumerateMonitoredDevices` was rejected: it calls
+  `enumerateDevices`, which runs smartctl on every disk without `--nocheck` and so wakes sleeping
+  disks (OMV source, `engined/rpc/smart.inc`). The row instead reads `Smart.getDeviceSettings` for
+  each data disk, once per visit and only while monitoring is on, as the S.M.A.R.T. page does
+  (`useSmartWatched`). It reads configuration only. A data disk is in a pool, a RAID array (by
+  `israid`) or a file system other than the system's; a disk with only the system, often a USB
+  stick with no S.M.A.R.T., is left out.
+- **Mock.** The default story keeps OMV's default, monitoring off, so it shows the first row. The
+  dashboard stories answer each disk's setting; `dashboard24Disks` leaves tank's mirror (sdd, sde)
+  unwatched, so it shows the second.

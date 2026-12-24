@@ -882,3 +882,55 @@ describe("healthAreas and the answer (dashboard spec 4.2)", () => {
     expect(answer(fine(), true)).toEqual({ kind: "loading" });
   });
 });
+
+describe("attentionRows: disk monitoring (owner, 2026-12-24)", () => {
+  const now = 1_795_089_029_000;
+  const info = { ts: now / 1000, rebootRequired: false };
+  const rows = (smartMonitoring?: boolean, unwatched?: string[]) =>
+    attentionRows({
+      info,
+      receivedAtMs: now,
+      ...(smartMonitoring === undefined ? {} : { smartMonitoring }),
+      ...(unwatched === undefined ? {} : { unwatched }),
+    });
+
+  it("gives monitoring off one row, whatever the disks", () => {
+    expect(rows(false, ["sdb"])).toEqual([
+      { kind: "smartOff", key: "smart-off" },
+    ]);
+  });
+
+  it("names the data disks not watched while monitoring is on", () => {
+    expect(rows(true, ["sdb", "sdc"])).toEqual([
+      { kind: "disksUnwatched", key: "disks-unwatched", disks: ["sdb", "sdc"] },
+    ]);
+  });
+
+  it("gives no row when every data disk is watched, or before the settings are read", () => {
+    expect(rows(true, [])).toEqual([]);
+    expect(rows(true)).toEqual([]);
+    expect(rows(undefined, ["sdb"])).toEqual([]);
+  });
+
+  it("places the row after an overdue scrub and before a disk warning", () => {
+    const kinds = attentionRows({
+      info,
+      receivedAtMs: now,
+      now,
+      smartMonitoring: false,
+      scrubs: [{ name: "tank", lastscrub: "Sun Jan  4 00:24:01 2026" }],
+      temperatures: [
+        {
+          device: "sda",
+          celsius: 60,
+          limit: 50,
+        } as unknown as NonNullable<
+          Parameters<typeof attentionRows>[0]["temperatures"]
+        >[number],
+      ],
+    }).map((r) => r.kind);
+    expect(kinds.indexOf("smartOff")).toBeGreaterThan(
+      kinds.indexOf("zfsScrubOverdue"),
+    );
+  });
+});

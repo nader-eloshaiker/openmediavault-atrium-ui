@@ -528,6 +528,15 @@ change places between polls:
   to ignore the list.
 - **No row for Unknown** (a file system with no reading, a disk whose health could not be read): it is
   not a failure; the card shows the Unknown pill and its reason.
+- **Disk health not watched** (owner, 2026-12-24): with S.M.A.R.T. monitoring off (`Smart.getSettings`
+  `enable` false, OMV's default), one Warning row: "Disk health is not being watched" and "You get no
+  warning when a disk starts to fail." With it on, one Warning row names the disks that hold data (in
+  a pool, a RAID array or a file system other than the system's) and have no monitoring set:
+  "Disk sdb holds data but is not watched" or "2 disks that hold data are not watched", then
+  "Not watched: sdb and sdc." Both go to the monitoring set-up (`/storage/smart/set-up`). Unlike "not
+  checked", one setting fixes this for good, so the row does not train the reader to ignore the list.
+  It stands after an overdue scrub and before a disk warning. A disk whose setting could not be read
+  is not named.
 - Each row is a list item whose accessible text reads as one sentence: the pill word, then the copy.
 
 ### 1.8 Polling cadence on the dashboard
@@ -540,6 +549,7 @@ change places between polls:
 | Network | `Network.enumerateDevicesList` | 20 s | background |
 | Disk health | `Smart.getListBg` (task) | never on its own; on "Check disk health" | foreground |
 | Missing file systems **[owner]** | `FileSystemMgmt.getList` | on opening the dashboard and on "Try again" | background on open, foreground on "Try again" |
+| Disks not watched (owner, 2026-12-24) | `Smart.getDeviceSettings` per data disk, only while monitoring is on | on opening the dashboard | foreground; settings only, wakes no disk |
 
 One rhythm for every card (section 12, D6): the stock dashboard polls these every 10 s, so 20 s is
 gentler than what OMV already does, and one rhythm lets one freshness line describe the page. The
