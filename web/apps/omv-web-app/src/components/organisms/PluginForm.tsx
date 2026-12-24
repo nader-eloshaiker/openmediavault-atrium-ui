@@ -45,6 +45,8 @@ import {
   problemsOf,
   requestOf,
   secretFields,
+  switchesHolding,
+  switchNames,
   valueFields,
   type FieldProblem,
   type FormValues,
@@ -150,6 +152,9 @@ function FormBody({
     initialValues(fields, loaded, place.scope),
   );
   const [values, setValues] = useState<FormValues>(initial);
+  // A switch only switches: what it would hide stays in view, disabled, and it says why once.
+  const switches = switchNames(fields);
+  const holding = switchesHolding(fields, values, switches);
   const [checked, setChecked] = useState(false);
   // Where the page goes once saved or cancelled: set first, followed once the question before
   // leaving is off (LeaveGuard), as a scheduled task's page does.
@@ -412,11 +417,21 @@ function FormBody({
                     if (field.name === undefined) {
                       return null;
                     }
-                    const state = fieldState(field, values);
+                    const state = fieldState(field, values, switches);
                     if (state.hidden) {
                       return null;
                     }
                     const problem = problems.get(field.name);
+                    const reason = holding.has(field.name)
+                      ? t(
+                          holding.get(field.name) === true
+                            ? "settings.dependentsOn"
+                            : "settings.dependentsOff",
+                          {
+                            name: textOf(field.label, values),
+                          },
+                        )
+                      : undefined;
                     return (
                       <PluginField
                         key={key}
@@ -432,6 +447,7 @@ function FormBody({
                             : undefined
                         }
                         disabled={state.disabled}
+                        reason={reason}
                         busy={busy}
                         editing={!creating}
                       />

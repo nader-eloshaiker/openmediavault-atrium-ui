@@ -29,10 +29,28 @@ describe("sharing a folder (3.4, 7.3)", () => {
   it("refuses while nobody has access and guest access is off, and never grants access", async () => {
     const { user } = await folderPage("sharesSome", BACKUPS);
     expect(toggle(SHARE)).not.toBeChecked();
+    // A switch only switches: the options stand under it, disabled, with one line that says why.
+    for (const name of [
+      "Show it in the network list",
+      "Read-only for everyone",
+      GUEST,
+      "Keep deleted files in a recycle bin",
+    ]) {
+      expect(toggle(name)).toHaveAttribute("aria-disabled", "true");
+    }
+    expect(toggle(SHARE)).toHaveAccessibleDescription(
+      /Turn on Share over SMB to change these\./,
+    );
     await user.click(toggle(SHARE));
     expect(toggle(SHARE)).toBeChecked();
-    // Its options open under it.
+    expect(
+      within(section()).queryByText("Turn on Share over SMB to change these."),
+    ).toBeNull();
     expect(toggle("Show it in the network list")).toBeChecked();
+    expect(toggle("Show it in the network list")).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(toggle(GUEST)).not.toBeChecked();
     expect(screen.getByText("1 change not saved")).toBeVisible();
 

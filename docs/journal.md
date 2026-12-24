@@ -2689,3 +2689,46 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **Mock.** The default story keeps OMV's default, monitoring off, so it shows the first row. The
   dashboard stories answer each disk's setting; `dashboard24Disks` leaves tank's mirror (sdd, sde)
   unwatched, so it shows the second.
+
+## 2026-12-24 — Switches only switch (owner)
+
+- **Owner (on the real server, a shared folder's SMB section):** "separators that are inconsistent
+  lengths, toggles that don't align and seem overloaded in function (one expands, the other turns
+  off/on and appears to occur throughout the app)." Three rules follow, binding from now on (style
+  guide 5.3).
+- **A switch only switches.** It never opens, shows or hides a group. Settings that depend on a
+  switch stay in view and are disabled while it is off, with one short line under the switch that
+  says why ("Turn on Share over SMB to change these."), never one per row. Show more or advanced is
+  a disclosure with a chevron, never a switch. A whole protocol's options that mean nothing while it
+  is off are still shown, disabled, and kept compact.
+- **One right edge.** Every switch in a group stands in one control column at the group's inline
+  end, parent and dependents alike. A dependent shows its dependence by its place under the parent
+  and an inset of its label only; no vertical rule, no indent that moves the control.
+- **One divider.** Only the group draws the rules between its rows, so every rule starts and ends at
+  the same x. The long rule under "Read-only for everyone" was a wrapper round the guest row with a
+  rule of its own, as wide as the section, while the rows were capped narrower.
+- **How.** The library has `SettingGroup`, `SettingRow`, `SettingDependents`, `SettingReason` and
+  `SettingLabel` (`react-ui-components`, `setting-group/`); the app's `SettingSwitch` stands on them
+  and its `dependentsReason` gives a parent its line, and `ServiceSettingRow` takes the dependents'
+  inset and ink from `SettingDependents`. The shared folder's SMB and NFS sections share one measure,
+  so their switches stand on one edge too.
+- **Converted** (each hid or showed content by a switch's live value): the shared folder's SMB
+  options and the recycle bin's days; its NFS section (off with no entry, the first entry's question
+  is in view and disabled); the add form's NFS question and SMB options; the web interface's HTTPS port,
+  certificate and HTTPS only; the notification server's sign-in; the time servers; the proxies; the
+  root sign-in notice's button; the rsync module's name and password and its "with the name and
+  password" choice; the S.M.A.R.T. temperature limits; moving a shared folder's path; and plugin Page
+  setup fields whose OMV `visible` or `hidden` modifier depends on a checkbox only (they are now
+  disabled; a modifier on a select still hides, as that is not a switch).
+- **Also in the slice.** The CI build job may take 30 minutes (one run took 19 of 20). A fresh load
+  of a page other than the dashboard said "Opening the dashboard"; the loading screen now takes its
+  landing from the address.
+- **Disabled must read as disabled** (review before merge). Dependents under an off switch looked
+  live: an on switch kept its Racing blue fill, labels stood near full ink, and the NFS question
+  kept its selection wash and lit segment. Now, in the library: a disabled switch has a neutral track
+  in either state; a disabled row's words, a disabled field's label, hint and unit, and a disabled
+  select's value take the disabled ink; fields and selects are flat on the muted ground; a disabled
+  choice (`ChoiceCards disabled`) has no wash, its chosen mark neutral; a disabled segment, day or
+  value keeps a neutral fill, never lit. A disabled row or field is a disabled group
+  (`role="group"`, `aria-disabled`), so its words count as part of an inactive control (WCAG 1.4.3
+  exempts them) and axe agrees.

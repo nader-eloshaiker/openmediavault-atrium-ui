@@ -6,6 +6,7 @@ import {
   bootReducer,
   bootSteps,
   doneCount,
+  landingOfPath,
   nasNameOf,
   NO_SIGNALS,
   type BootState,
@@ -128,5 +129,27 @@ describe("the store's screens", () => {
     detach();
     detach();
     expect(store.isAttached()).toBe(false);
+  });
+});
+
+describe("where a page being loaded opens", () => {
+  it.each([
+    ["/ui/", "dashboard"],
+    ["/ui", "dashboard"],
+    ["/ui/index.html", "dashboard"],
+    ["/ui/storage/disks", "page"],
+    ["/ui/services/smb", "page"],
+    ["/ui/sign-in", "page"],
+  ] as const)("%s opens %s", (pathname, landing) => {
+    expect(landingOfPath(pathname, "/ui/")).toBe(landing);
+  });
+
+  it("says the page, not the dashboard, for a deep address loaded fresh", () => {
+    const state = bootReducer(BOOT_DONE, {
+      type: "begin",
+      from: "load",
+      landing: landingOfPath("/ui/storage/disks", "/ui/"),
+    });
+    expect(state.landing).toBe("page");
   });
 });

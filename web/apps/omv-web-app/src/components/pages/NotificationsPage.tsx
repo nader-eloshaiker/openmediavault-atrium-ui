@@ -52,6 +52,7 @@ import {
   SelectTrigger,
   selectWidthFor,
   ServerMessage,
+  SettingDependents,
   Skeleton,
   Switch,
   useToast,
@@ -490,6 +491,7 @@ function RowText({
   value,
   error,
   readOnly,
+  disabled = false,
   mono = false,
   inputMode,
   placeholder,
@@ -501,6 +503,8 @@ function RowText({
   value: string;
   error: string | undefined;
   readOnly: boolean;
+  /** Its parent switch is off: in view, not changeable. */
+  disabled?: boolean;
   mono?: boolean;
   inputMode?: "email" | "text";
   placeholder?: string;
@@ -508,7 +512,7 @@ function RowText({
   onBlur: () => void;
 }) {
   return (
-    <Field invalid={error === undefined ? undefined : true}>
+    <Field disabled={disabled} invalid={error === undefined ? undefined : true}>
       <FieldLabel className="sr-only">{label}</FieldLabel>
       <FieldControl
         id={id}
@@ -906,6 +910,13 @@ function NotificationsForm({
           <ServiceSettingRow
             label={t("system.notifications.auth")}
             labelFor={ids.authenable}
+            reason={
+              values.authenable
+                ? undefined
+                : t("settings.dependentsOff", {
+                    name: t("system.notifications.auth"),
+                  })
+            }
           >
             <Switch
               id={ids.authenable}
@@ -916,29 +927,30 @@ function NotificationsForm({
               }
             />
           </ServiceSettingRow>
-          {values.authenable ? (
-            <>
-              <ServiceSettingRow label={t("system.notifications.username")}>
-                <RowText
-                  id={ids.username}
-                  label={t("system.notifications.username")}
-                  value={values.username}
-                  error={errorOf("username")}
-                  readOnly={save.running}
-                  onChange={(username) => edit({ username })}
-                  onBlur={() => touch("username")}
-                />
-              </ServiceSettingRow>
-              <ServiceSettingRow label={t("system.notifications.password")}>
-                <PasswordState
-                  stored={stored.password === true}
-                  newPassword={values.newPassword}
-                  busy={save.running}
-                  onChange={(newPassword) => edit({ newPassword })}
-                />
-              </ServiceSettingRow>
-            </>
-          ) : null}
+          {/* A switch only switches (owner, 2026-12-24): the sign-in rows stay, disabled while off. */}
+          <SettingDependents disabled={!values.authenable}>
+            <ServiceSettingRow label={t("system.notifications.username")}>
+              <RowText
+                id={ids.username}
+                label={t("system.notifications.username")}
+                value={values.username}
+                error={values.authenable ? errorOf("username") : undefined}
+                readOnly={save.running}
+                disabled={!values.authenable}
+                onChange={(username) => edit({ username })}
+                onBlur={() => touch("username")}
+              />
+            </ServiceSettingRow>
+            <ServiceSettingRow label={t("system.notifications.password")}>
+              <PasswordState
+                stored={stored.password === true}
+                newPassword={values.newPassword}
+                busy={save.running}
+                disabled={!values.authenable}
+                onChange={(newPassword) => edit({ newPassword })}
+              />
+            </ServiceSettingRow>
+          </SettingDependents>
           <ServiceSettingRow
             label={t("system.notifications.sender")}
             about={t("system.notifications.senderAbout")}
@@ -1076,18 +1088,27 @@ function PasswordState({
   stored,
   newPassword,
   busy,
+  disabled,
   onChange,
 }: {
   stored: boolean;
   newPassword: boolean;
   busy: boolean;
+  /** Sign-in is off: the state stays in view and the button is off. */
+  disabled: boolean;
   onChange: (newPassword: boolean) => void;
 }) {
   const { t } = useTranslation();
   return (
     <div className="flex max-w-[22rem] flex-col items-start gap-1.5 sm:items-end sm:text-end">
       <div className="flex min-h-control flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">
-        <span className="font-medium text-foreground">
+        <span
+          className={
+            disabled
+              ? "font-medium text-muted-foreground"
+              : "font-medium text-foreground"
+          }
+        >
           {!stored
             ? t("system.notifications.passwordNotSet")
             : newPassword
@@ -1098,7 +1119,7 @@ function PasswordState({
           <Button
             variant="neutral"
             size="sm"
-            disabled={busy}
+            disabled={busy || disabled}
             onClick={() => onChange(!newPassword)}
           >
             {newPassword

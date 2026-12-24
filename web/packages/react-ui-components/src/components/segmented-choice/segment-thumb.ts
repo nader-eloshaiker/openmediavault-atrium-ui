@@ -8,8 +8,9 @@ import * as React from "react";
 // the track's rounded edge, so at the two ends it follows the border. It is placed on the chosen
 // item's box and slides to the next one on the standard curve (foundation 7.2), across rows too in
 // a grid; placed at once the first time and when the layout changes. Unavailable (the group's
-// `data-disabled`, or `data-unavailable` for a group that stays focusable), it stays filled, in the
-// disabled ink, so the chosen one still reads as chosen. Reduced motion: every duration is 0, so it
+// `data-disabled`, or `data-unavailable` for a group that stays focusable), it stays filled with
+// the neutral raised ground and no Racing blue, so the chosen one still reads as chosen but nothing
+// looks lit (owner, 2026-12-24). Reduced motion: every duration is 0, so it
 // simply moves. The track must be positioned (`relative`): the thumb is placed from each item's
 // offset box, which starts inside the track's edge, as the layer does.
 //
@@ -45,7 +46,7 @@ export const segmentTrackEdgeClass =
 export const segmentThumbClass =
   "absolute start-0 top-0 bg-selected-fill ring-1 ring-selected-edge ring-inset shadow-selected " +
   "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color,border-radius] data-[moved=true]:duration-base data-[moved=true]:ease-standard " +
-  "in-data-disabled:bg-subtle-foreground in-data-disabled:ring-subtle-foreground in-data-disabled:shadow-none in-data-unavailable:bg-subtle-foreground in-data-unavailable:ring-subtle-foreground in-data-unavailable:shadow-none";
+  "in-data-disabled:bg-muted-strong in-data-disabled:ring-border in-data-disabled:shadow-none in-data-unavailable:bg-muted-strong in-data-unavailable:ring-border in-data-unavailable:shadow-none";
 
 /** Classes for an item of a group selector: above the layer, and its focus ring above its neighbours. */
 export const segmentItemClass = "relative z-[1] focus-visible:z-10";

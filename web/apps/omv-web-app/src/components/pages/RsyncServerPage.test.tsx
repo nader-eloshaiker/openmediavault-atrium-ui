@@ -498,9 +498,11 @@ describe("offering a folder (services 10, recomposed)", () => {
     expect(callNames()).not.toContain("Rsyncd.setModule");
   });
 
-  it("without a sign-in warns in view, offers no 'any computer', and needs one computer or network", async () => {
+  it("without a sign-in warns in view, keeps 'any computer' unavailable, and needs one computer or network", async () => {
     const { user } = await page("servicesSome");
     const dialog = await openOffer(user);
+    const reason = "Turn on Ask for a name and password to change these.";
+    expect(within(dialog).queryByText(reason)).toBeNull();
     await user.click(askSwitch(dialog));
     expect(askSwitch(dialog)).not.toBeChecked();
     const warning = await within(dialog).findByText(
@@ -511,15 +513,24 @@ describe("offering a folder (services 10, recomposed)", () => {
       "Every computer allowed below can copy from Backup over rsync without a name and password.",
     );
     expect(within(warning).getByText("Backup").tagName).toBe("BDI");
+    // A switch only switches: the card and the fields stay where they were, unavailable.
+    expect(within(dialog).getByText(reason)).toBeVisible();
     expect(
-      within(dialog).queryByRole("radio", {
-        name: "Any computer with the name and password",
+      within(dialog).getByRole("radio", {
+        name: /^Any computer with the name and password/u,
       }),
-    ).toBeNull();
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(
+      within(dialog).getByText(
+        "Turn on Ask for a name and password to choose this.",
+      ),
+    ).toBeVisible();
     expect(
       within(dialog).getByRole("radio", { name: "One computer" }),
     ).toBeChecked();
-    expect(within(dialog).queryByLabelText("Type it again")).toBeNull();
+    expect(
+      within(dialog).getByLabelText("Type it again", { selector: "input" }),
+    ).toBeDisabled();
     await user.click(
       within(dialog).getByRole("button", { name: "Offer folder" }),
     );

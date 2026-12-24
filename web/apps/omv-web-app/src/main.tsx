@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { AppRoot } from "./AppRoot.tsx";
 import { bootApp, type App } from "./app.ts";
 import { bootProgress } from "./boot/bootProgress.ts";
+import { landingOfPath } from "./boot/bootSteps.ts";
 import { BootScreen } from "./components/organisms/BootScreen.tsx";
 import "./index.css";
 import { installDensity } from "./services/density/index.ts";
@@ -60,7 +61,11 @@ async function start() {
     );
     return;
   }
-  bootProgress.dispatch({ type: "begin", from: "load" });
+  bootProgress.dispatch({
+    type: "begin",
+    from: "load",
+    landing: landingOfPath(window.location.pathname, import.meta.env.BASE_URL),
+  });
   const bootRoot = bootContainer === null ? null : createRoot(bootContainer);
   const renderBoot = (app: App | null) =>
     bootRoot?.render(

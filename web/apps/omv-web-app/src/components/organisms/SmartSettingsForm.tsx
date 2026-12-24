@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Disk health > Settings, the form (phase 5 disks design 5.2, 5.3): edit, Save (Smart.setSettings with
 // all five fields), then Apply in the pending band, which the transport's x-omv-dirty signal brings
-// up. A refetch never overwrites unsaved edits; while clean, the form follows the server.
+// up. A refetch never overwrites unsaved edits; while clean, the form follows the server. A checkbox
+// only switches (owner, 2026-12-24): the temperature under it stays in view, disabled while it is off,
+// with one reason line under the checkbox; its number is kept and only sent while it is on.
 import type { SmartSettings } from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetSettingsQueryKey,
@@ -20,6 +22,7 @@ import {
   RadioGroupField,
   RadioOption,
   ServerMessage,
+  SettingReason,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -216,23 +219,33 @@ export function SmartSettingsForm({
             setShown((s) => ({ ...s, tempAt: false }));
           }}
         />
-        {values.tempWarn ? (
-          <NumberField
-            className="ps-6"
-            label={t("smart.settings.tempAt")}
-            unit="°C"
-            hint={t("smart.settings.tempHint", { alert })}
-            hintKind="must-see"
-            error={shown.tempAt ? t("smart.settings.tempRange") : undefined}
-            value={values.tempAt}
-            readOnly={saving}
-            onValueChange={(tempAt) => {
-              edit({ tempAt });
-              setShown((s) => ({ ...s, tempAt: false }));
-            }}
-            onBlur={() => check("tempAt")}
-          />
-        ) : null}
+        {values.tempWarn ? null : (
+          <SettingReason className="ps-6">
+            {t("settings.dependentOff", {
+              name: t("smart.settings.tempWarn"),
+            })}
+          </SettingReason>
+        )}
+        <NumberField
+          className="ps-6"
+          label={t("smart.settings.tempAt")}
+          unit="°C"
+          hint={t("smart.settings.tempHint", { alert })}
+          hintKind="must-see"
+          error={
+            shown.tempAt && values.tempWarn
+              ? t("smart.settings.tempRange")
+              : undefined
+          }
+          value={values.tempAt}
+          readOnly={saving}
+          disabled={!values.tempWarn}
+          onValueChange={(tempAt) => {
+            edit({ tempAt });
+            setShown((s) => ({ ...s, tempAt: false }));
+          }}
+          onBlur={() => check("tempAt")}
+        />
       </FitHeight>
 
       <Disclosure defaultOpen={saved.tempdiff > 0}>
@@ -248,24 +261,32 @@ export function SmartSettingsForm({
                 setShown((s) => ({ ...s, tempDiffAt: false }));
               }}
             />
-            {values.tempDiffOn ? (
-              <NumberField
-                className="ps-6"
-                label={t("smart.settings.tempDiffAt")}
-                unit="°C"
-                hint={t("smart.settings.tempDiffHint")}
-                error={
-                  shown.tempDiffAt ? t("smart.settings.tempRange") : undefined
-                }
-                value={values.tempDiffAt}
-                readOnly={saving}
-                onValueChange={(tempDiffAt) => {
-                  edit({ tempDiffAt });
-                  setShown((s) => ({ ...s, tempDiffAt: false }));
-                }}
-                onBlur={() => check("tempDiffAt")}
-              />
-            ) : null}
+            {values.tempDiffOn ? null : (
+              <SettingReason className="ps-6">
+                {t("settings.dependentOff", {
+                  name: t("smart.settings.tempDiff"),
+                })}
+              </SettingReason>
+            )}
+            <NumberField
+              className="ps-6"
+              label={t("smart.settings.tempDiffAt")}
+              unit="°C"
+              hint={t("smart.settings.tempDiffHint")}
+              error={
+                shown.tempDiffAt && values.tempDiffOn
+                  ? t("smart.settings.tempRange")
+                  : undefined
+              }
+              value={values.tempDiffAt}
+              readOnly={saving}
+              disabled={!values.tempDiffOn}
+              onValueChange={(tempDiffAt) => {
+                edit({ tempDiffAt });
+                setShown((s) => ({ ...s, tempDiffAt: false }));
+              }}
+              onBlur={() => check("tempDiffAt")}
+            />
           </FitHeight>
         </DisclosurePanel>
       </Disclosure>

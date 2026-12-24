@@ -21,7 +21,11 @@ function Switch({
         // The track is 24px high, the WCAG 2.5.8 target; the pseudo-element keeps the target whole.
         "after:absolute after:-inset-px after:content-['']",
         "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
-        "data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:opacity-60 data-disabled:shadow-none",
+        // Disabled reads as unavailable in either state (owner, 2026-12-24): no Racing blue fill, the
+        // neutral track with its edge, the thumb in the disabled ink; on or off still shows by where
+        // the thumb stands.
+        "data-disabled:cursor-not-allowed data-disabled:border-border data-disabled:bg-muted data-disabled:shadow-none",
+        "data-checked:data-disabled:border-border data-checked:data-disabled:bg-muted-strong data-checked:data-disabled:shadow-none",
         className,
       )}
       {...props}
@@ -35,6 +39,7 @@ function Switch({
           "group-active/switch:w-5.5 group-data-disabled/switch:w-4.5",
           "data-checked:translate-x-5 data-checked:bg-selected-mark-foreground rtl:data-checked:-translate-x-5",
           "data-checked:group-active/switch:translate-x-4 rtl:data-checked:group-active/switch:-translate-x-4",
+          "group-data-disabled/switch:bg-subtle-foreground group-data-disabled/switch:shadow-none data-checked:group-data-disabled/switch:bg-subtle-foreground",
         )}
       />
     </BaseSwitch.Root>

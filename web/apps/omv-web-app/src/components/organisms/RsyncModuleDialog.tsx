@@ -6,7 +6,9 @@
 // they may do as two cards (read only by default), "Ask for a name and password" as a switch, on by
 // default (turning it off is warned in view and makes who may connect one computer or one network),
 // and who may connect as cards (RsyncWhoChoice), with "Any computer with the name and password" first
-// and no "Any computer". What a choice means beyond its words is its heading's note.
+// and no "Any computer". What a choice means beyond its words is its heading's note. A switch only
+// switches (owner, 2026-12-24): the name and password fields stay under the switch, disabled while it
+// is off with one reason line under it, and the card that needs them stays, unavailable.
 //
 // Changing reads Rsyncd.getModule when the dialog opens. A module with more than one sign-in, or with
 // values set in the classic interface that the contract cannot send back, opens read-only with the
@@ -55,6 +57,7 @@ import {
   NewPasswordFields,
   SecretField,
   ServerMessage,
+  SettingReason,
   Skeleton,
   Switch,
   useToast,
@@ -654,81 +657,84 @@ function ModuleForm({
   })();
 
   const may = choices.may;
-  const passwordFields = !choices.ask ? null : passwordMode === "again" ? (
-    <div className="flex flex-col gap-2">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>{t("module.passwordSet")}</span>
-        <Button
-          variant="neutral"
-          size="sm"
-          disabled={saving}
-          onClick={() => {
-            clearPassword();
-            setPasswordShown(false);
-            setPasswordMode("new");
-          }}
-        >
-          {t("module.passwordChange")}
-        </Button>
-      </p>
-      <SecretField
-        key={secretKey}
-        label={t("module.password")}
-        hint={t("module.passwordAgain")}
-        hintKind="must-see"
-        error={pwMessage}
-        revealLabel={t("password.show")}
-        disabled={saving}
-        onChange={(event) => {
-          setFailure(null);
-          setPassword(event.target.value);
-        }}
-      />
-    </div>
-  ) : (
-    <div className="flex flex-col gap-2">
-      <NewPasswordFields
-        password={{
-          label:
-            isNew || !passwordStored
-              ? t("module.password")
-              : t("module.newPassword"),
-          hint:
-            isNew || !passwordStored ? undefined : t("module.passwordAgain"),
-          error: pwProblem === "mismatch" ? undefined : pwMessage,
-          value: password,
-          onValueChange: (v) => {
-            setFailure(null);
-            setPassword(v);
-          },
-        }}
-        confirmation={{
-          label: t("password.again"),
-          error: pwProblem === "mismatch" ? pwMessage : undefined,
-          value: again,
-          onValueChange: setAgain,
-        }}
-        revealLabels={{ show: t("password.show"), hide: t("password.hide") }}
-        disabled={saving}
-      />
-      {passwordStored ? (
-        <div>
+  // In view while the switch is off, and disabled: nothing is asked, nothing is sent (0.8).
+  const pwDisabled = saving || !choices.ask;
+  const passwordFields =
+    passwordMode === "again" ? (
+      <div className="flex flex-col gap-2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{t("module.passwordSet")}</span>
           <Button
             variant="neutral"
             size="sm"
-            disabled={saving}
+            disabled={pwDisabled}
             onClick={() => {
               clearPassword();
               setPasswordShown(false);
-              setPasswordMode("again");
+              setPasswordMode("new");
             }}
           >
-            {t("module.passwordKeep")}
+            {t("module.passwordChange")}
           </Button>
-        </div>
-      ) : null}
-    </div>
-  );
+        </p>
+        <SecretField
+          key={secretKey}
+          label={t("module.password")}
+          hint={t("module.passwordAgain")}
+          hintKind="must-see"
+          error={pwMessage}
+          revealLabel={t("password.show")}
+          disabled={pwDisabled}
+          onChange={(event) => {
+            setFailure(null);
+            setPassword(event.target.value);
+          }}
+        />
+      </div>
+    ) : (
+      <div className="flex flex-col gap-2">
+        <NewPasswordFields
+          password={{
+            label:
+              isNew || !passwordStored
+                ? t("module.password")
+                : t("module.newPassword"),
+            hint:
+              isNew || !passwordStored ? undefined : t("module.passwordAgain"),
+            error: pwProblem === "mismatch" ? undefined : pwMessage,
+            value: password,
+            onValueChange: (v) => {
+              setFailure(null);
+              setPassword(v);
+            },
+          }}
+          confirmation={{
+            label: t("password.again"),
+            error: pwProblem === "mismatch" ? pwMessage : undefined,
+            value: again,
+            onValueChange: setAgain,
+          }}
+          revealLabels={{ show: t("password.show"), hide: t("password.hide") }}
+          disabled={pwDisabled}
+        />
+        {passwordStored ? (
+          <div>
+            <Button
+              variant="neutral"
+              size="sm"
+              disabled={pwDisabled}
+              onClick={() => {
+                clearPassword();
+                setPasswordShown(false);
+                setPasswordMode("again");
+              }}
+            >
+              {t("module.passwordKeep")}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    );
 
   return (
     <form
@@ -899,35 +905,39 @@ function ModuleForm({
               }
             }}
           />
+          {choices.ask ? null : (
+            <SettingReason>
+              {t("settings.dependentsOff", { name: t("module.ask") })}
+            </SettingReason>
+          )}
         </ServiceSettingRow>
 
-        {choices.ask ? (
-          <div className="flex flex-col gap-3">
-            <Field
-              invalid={problemOf("signInName") ? true : undefined}
-              className="max-w-sm"
-            >
-              <FieldLabel>{t("module.signInName")}</FieldLabel>
-              <FieldControl
-                value={choices.signInName}
-                readOnly={saving}
-                dir="ltr"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                className="font-mono"
-                onChange={(event) =>
-                  update({ ...choices, signInName: event.target.value })
-                }
-                onBlur={() => show("signInName")}
-              />
-              {problemOf("signInName") ? (
-                <FieldError>{fieldMessage(problemOf("signInName"))}</FieldError>
-              ) : null}
-            </Field>
-            {passwordFields}
-          </div>
-        ) : null}
+        <div className="flex flex-col gap-3">
+          <Field
+            invalid={problemOf("signInName") ? true : undefined}
+            disabled={!choices.ask}
+            className="max-w-sm"
+          >
+            <FieldLabel>{t("module.signInName")}</FieldLabel>
+            <FieldControl
+              value={choices.signInName}
+              readOnly={saving}
+              dir="ltr"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className="font-mono"
+              onChange={(event) =>
+                update({ ...choices, signInName: event.target.value })
+              }
+              onBlur={() => show("signInName")}
+            />
+            {problemOf("signInName") ? (
+              <FieldError>{fieldMessage(problemOf("signInName"))}</FieldError>
+            ) : null}
+          </Field>
+          {passwordFields}
+        </div>
       </div>
 
       <RsyncWhoChoice

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Who may connect" in the Rsync server's folder dialog (docs/design/redesign-services.md 5; services
 // design 0.4, 10.2 field 6), as cards like the ones on a folder's page: "Any computer with the name and
-// password" first while a name and password are asked, then "One computer" and "Computers on one
-// network", with the address or network field under the cards while one of those is chosen. A wide
+// password" first (unavailable, with its reason, while no name and password are asked: the switch
+// only switches, so the card stays), then "One computer" and "Computers on one network", with the address or network field under the cards while one of those is chosen. A wide
 // network carries its warning on its card. A value set in the classic interface that is none of these
 // is shown as it is stored, with no card chosen, until the reader chooses one. Why the folder's own
 // access settings do not apply stands in view under the heading.
@@ -96,13 +96,12 @@ export function RsyncWhoChoice({
         invalid={error !== undefined}
         onValueChange={(choice) => onChange({ choice, text: value.text })}
       >
-        {ask ? (
-          <ChoiceCard
-            value="anyWithPassword"
-            title={t("rsyncd.who.anyWithPassword")}
-            line={t("module.client.anyWithPasswordHint")}
-          />
-        ) : null}
+        <ChoiceCard
+          value="anyWithPassword"
+          title={t("rsyncd.who.anyWithPassword")}
+          line={t("module.client.anyWithPasswordHint")}
+          unavailable={ask ? undefined : t("module.client.anyWithPasswordOff")}
+        />
         <ChoiceCard
           value="one"
           title={t("module.client.one")}

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The proxy settings in place (phase 5 network design 12.2, 12.3, 0.6, 0.9; redesign-network 8):
-// three rows, HTTP, HTTPS and FTP, each a switch and, while it is on, its Host, Port and User name in
-// one line, sized to their content, with "Password: Set" or a field for a new one. One save bar counts
-// the changes. OMV replaces the whole object and needs every stored password on each save, and this
+// three rows, HTTP, HTTPS and FTP, each a switch and its Host, Port and User name in one line, sized to
+// their content, with "Password: Set" or a field for a new one. A switch only switches (owner,
+// 2026-12-24): the fields stay in view, disabled while it is off, with one line that says why. One
+// save bar counts the changes. OMV replaces the whole object and needs every stored password on each save, and this
 // page never holds one, so the bar shows a field for each stored password, "Type the HTTP proxy
 // password again", with "Remove it" beside it; Save is unavailable until each is typed or removed.
 // Saving is Not affected for this page (0.5): straight to the band. The settings are read again just
@@ -20,6 +21,7 @@ import {
   NumberField,
   SecretField,
   ServerMessage,
+  SettingReason,
   Switch,
   useToast,
 } from "@atrium-ui/react-ui-components";
@@ -301,13 +303,15 @@ export function ProxyForm({
           const card = values[kind];
           const password = card.password;
           const headingId = `proxy-${kind}`;
+          const reasonId = `proxy-${kind}-off`;
+          const off = !card.enable;
           return (
             <section
               key={kind}
               data-proxy={kind}
               aria-labelledby={headingId}
-              // A settings row: the kind in the first column, its switch and, while it is on, its
-              // fields beside it from one left edge.
+              // A settings row: the kind in the first column, its switch and its fields beside it
+              // from one left edge; the fields are disabled while the switch is off.
               className={SETTING_ROW}
             >
               <div
@@ -324,89 +328,97 @@ export function ProxyForm({
                 className={SETTING_CONTROL}
                 contentClassName="flex flex-col items-start gap-3"
               >
-                <div className="flex min-h-control items-center">
-                  <Switch
-                    aria-label={t("proxy.useFor", { kind: kindName(kind) })}
-                    checked={card.enable}
-                    readOnly={saving}
-                    onCheckedChange={(enable) => editCard(kind, { enable })}
-                  />
-                </div>
-                {card.enable ? (
-                  <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-                    <Field
-                      invalid={fieldError(kind, "host") ? true : undefined}
-                    >
-                      <FieldLabel>{t("proxy.host")}</FieldLabel>
-                      <FieldControl
-                        value={card.host}
-                        placeholder="proxy.example.org"
-                        dir="ltr"
-                        autoComplete="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        readOnly={saving}
-                        className="w-[24ch] max-w-full font-mono"
-                        onChange={(event) =>
-                          editCard(kind, { host: event.target.value })
-                        }
-                        onBlur={() => blur(`${kind}.host`)}
-                      />
-                      {fieldError(kind, "host") ? (
-                        <FieldError>{fieldError(kind, "host")}</FieldError>
-                      ) : null}
-                    </Field>
-                    <NumberField
-                      label={t("proxy.port")}
-                      hint={t("proxy.portHint")}
-                      hintKind="rule"
-                      value={card.port}
-                      onValueChange={(port) => editCard(kind, { port })}
-                      onBlur={() => blur(`${kind}.port`)}
-                      error={fieldError(kind, "port")}
+                <div className="flex flex-col items-start gap-line">
+                  <div className="flex min-h-control items-center">
+                    <Switch
+                      aria-label={t("proxy.useFor", { kind: kindName(kind) })}
+                      aria-describedby={card.enable ? undefined : reasonId}
+                      checked={card.enable}
                       readOnly={saving}
-                      inputClassName="w-[8ch] min-w-24"
+                      onCheckedChange={(enable) => editCard(kind, { enable })}
                     />
-                    <Field>
-                      <FieldLabel>{t("proxy.user")}</FieldLabel>
-                      <FieldControl
-                        value={card.username}
-                        dir="auto"
-                        autoComplete="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        readOnly={saving}
-                        className="w-[16ch] max-w-full"
-                        onChange={(event) =>
-                          editCard(kind, { username: event.target.value })
-                        }
-                      />
-                    </Field>
-                    {password.stored ? (
-                      <p className="self-end pb-2 text-sm text-muted-foreground">
-                        {t("proxy.passwordSet")}
-                      </p>
-                    ) : (
-                      <SecretField
-                        key={`${kind}-${String(secretsKey)}`}
-                        label={t("proxy.password")}
-                        hint={t("proxy.passwordHint")}
-                        hintKind="rule"
-                        revealLabel={t("password.show")}
-                        disabled={saving}
-                        className="w-[16rem] max-w-full"
-                        onChange={(event) =>
-                          editCard(kind, {
-                            password: {
-                              stored: false,
-                              typed: event.target.value,
-                            },
-                          })
-                        }
-                      />
-                    )}
                   </div>
-                ) : null}
+                  {card.enable ? null : (
+                    <SettingReason id={reasonId}>
+                      {t("proxy.offReason", { kind: kindName(kind) })}
+                    </SettingReason>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                  <Field
+                    disabled={off}
+                    invalid={fieldError(kind, "host") ? true : undefined}
+                  >
+                    <FieldLabel>{t("proxy.host")}</FieldLabel>
+                    <FieldControl
+                      value={card.host}
+                      placeholder="proxy.example.org"
+                      dir="ltr"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      readOnly={saving}
+                      className="w-[24ch] max-w-full font-mono"
+                      onChange={(event) =>
+                        editCard(kind, { host: event.target.value })
+                      }
+                      onBlur={() => blur(`${kind}.host`)}
+                    />
+                    {fieldError(kind, "host") ? (
+                      <FieldError>{fieldError(kind, "host")}</FieldError>
+                    ) : null}
+                  </Field>
+                  <NumberField
+                    label={t("proxy.port")}
+                    hint={t("proxy.portHint")}
+                    hintKind="rule"
+                    value={card.port}
+                    onValueChange={(port) => editCard(kind, { port })}
+                    onBlur={() => blur(`${kind}.port`)}
+                    error={fieldError(kind, "port")}
+                    readOnly={saving}
+                    disabled={off}
+                    inputClassName="w-[8ch] min-w-24"
+                  />
+                  <Field disabled={off}>
+                    <FieldLabel>{t("proxy.user")}</FieldLabel>
+                    <FieldControl
+                      value={card.username}
+                      dir="auto"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      readOnly={saving}
+                      className="w-[16ch] max-w-full"
+                      onChange={(event) =>
+                        editCard(kind, { username: event.target.value })
+                      }
+                    />
+                  </Field>
+                  {password.stored ? (
+                    <p className="self-end pb-2 text-sm text-muted-foreground">
+                      {t("proxy.passwordSet")}
+                    </p>
+                  ) : (
+                    <SecretField
+                      key={`${kind}-${String(secretsKey)}`}
+                      label={t("proxy.password")}
+                      hint={t("proxy.passwordHint")}
+                      hintKind="rule"
+                      revealLabel={t("password.show")}
+                      disabled={saving || off}
+                      className="w-[16rem] max-w-full"
+                      onChange={(event) =>
+                        editCard(kind, {
+                          password: {
+                            stored: false,
+                            typed: event.target.value,
+                          },
+                        })
+                      }
+                    />
+                  )}
+                </div>
               </FitHeight>
             </section>
           );

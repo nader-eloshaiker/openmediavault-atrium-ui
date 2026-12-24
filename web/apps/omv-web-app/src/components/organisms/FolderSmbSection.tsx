@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Windows and Mac" on a shared folder's page (redesign-shares 3.4; phase 5 shares design 4; P9 to
-// P11): settings rows, not a form that opens. "Share with Windows and Mac computers" is a switch; while
-// it is on, "Show it in the network list", "Read only for everyone", and after a gap "Let in anyone on
-// your network, without a password" with its warning lines when on; the recycle bin (phase 5 services
-// design 11.3) with its days; and "Set in the classic interface" when other options apply.
+// "SMB" on a shared folder's page (redesign-shares 3.4; phase 5 shares design 4; P9 to P11): one
+// group of settings rows, not a form that opens. "Share over SMB" is the parent switch. Under it, and
+// always in view (owner, 2026-12-24: "a switch only switches"): "Show it in the network list",
+// "Read-only for everyone", "Let in anyone on your network without a password" with its warning lines
+// when on, and the recycle bin (phase 5 services design 11.3) with its days; then emptying the bin and
+// "Set in the classic interface" when they apply. While the share is off they are disabled, with one
+// line under its switch that says why; the days wait for the bin the same way. Every switch stands on
+// the group's one control edge and every rule spans the group (one edge, one divider).
 //
 // Every row changes the page's draft (folderDraft.SmbChoice); the save bar saves it (3.7, 7.1).
 // Turning the share off is "Stop sharing" (7.5): the switch goes off as a change and its warning says
 // what saving does. No dialog: nothing on the disk changes, it reaches nobody until Apply, and Undo
-// takes it back. With Windows and Mac sharing off for the NAS the switch's line says saving turns it
-// on; with a NAS name over 15 characters it cannot be turned on, with 4.4's sentence and link.
+// takes it back. With SMB off for the NAS the switch's line says saving turns it on; with a NAS name
+// over 15 characters it cannot be turned on, with 4.4's sentence and link.
 //
 // When the share list or the SMB settings could not be read, the section says so with the server's
 // words and offers nothing to change (4.6).
@@ -22,6 +25,9 @@ import {
   Icon,
   NumberField,
   PageSection,
+  SettingDependents,
+  SettingGroup,
+  SettingRow,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -143,14 +149,16 @@ export function FolderSmbSection({
     const stopping =
       share !== undefined && !shared && (storedShared || choice.forget);
     const recycle = choice.recycle;
+    const shareLabel = t("sharedFolder.page.smb.share");
     body = (
-      <div className="flex max-w-[44rem] flex-col">
+      <SettingGroup measure="wide">
         <SettingSwitch
           switchRef={shareRef}
-          label={t("sharedFolder.page.smb.share")}
+          label={shareLabel}
           hint={cannotTurnOn ? undefined : line}
           hintKind="must-see"
           unavailable={cannotTurnOn ? line : undefined}
+          dependentsReason={t("settings.dependentsOff", { name: shareLabel })}
           checked={shared}
           onCheckedChange={(on) =>
             onChoiceChange({ ...choice, shared: on, forget: false })
@@ -190,128 +198,132 @@ export function FolderSmbSection({
             </p>
           ) : null}
         </SettingSwitch>
-        {shared ? (
-          <div className="border-s-2 border-border ps-4">
-            <SettingSwitch
-              label={t("folderSmb.form.browseable")}
-              hint={t("folderSmb.form.browseableHint")}
-              checked={choice.browseable}
-              onCheckedChange={(browseable) =>
-                onChoiceChange({ ...choice, browseable })
-              }
-            />
-            <SettingSwitch
-              label={t("folderSmb.form.readonly")}
-              hint={t("sharedFolder.page.smb.readonlyHint")}
-              checked={choice.readonly}
-              onCheckedChange={(readonly) =>
-                onChoiceChange({ ...choice, readonly })
-              }
-            />
-            <div className="mt-4 border-t border-border">
-              <SettingSwitch
-                switchRef={guestRef}
-                label={t("sharedFolder.page.smb.guest")}
-                hint={t("sharedFolder.page.smb.guestHint")}
-                checked={choice.guest !== "no"}
-                onCheckedChange={(on) =>
-                  onChoiceChange({
-                    ...choice,
-                    guest: on
-                      ? share !== undefined && share.guest === "only"
-                        ? "only"
-                        : "allow"
-                      : "no",
-                  })
-                }
-                warning={
-                  choice.guest === "no" ? undefined : (
-                    <span className="flex flex-col gap-1">
-                      <span>
-                        <Trans
-                          i18nKey="folderSmb.form.guestWarn"
-                          components={folderSlot}
-                        />
-                      </span>
-                      <span>{t("folderSmb.form.guestMode")}</span>
-                      {choice.guest === "only" ? (
-                        <span>{t("folderSmb.form.guestOnly")}</span>
-                      ) : null}
-                    </span>
-                  )
-                }
+        {/* A switch only switches (owner, 2026-12-24): the share's options stay in view, disabled
+            while it is off, on the same control edge and between the same rules. */}
+        <SettingDependents disabled={!shared}>
+          <SettingSwitch
+            label={t("folderSmb.form.browseable")}
+            hint={t("folderSmb.form.browseableHint")}
+            checked={choice.browseable}
+            onCheckedChange={(browseable) =>
+              onChoiceChange({ ...choice, browseable })
+            }
+          />
+          <SettingSwitch
+            label={t("folderSmb.form.readonly")}
+            hint={t("sharedFolder.page.smb.readonlyHint")}
+            checked={choice.readonly}
+            onCheckedChange={(readonly) =>
+              onChoiceChange({ ...choice, readonly })
+            }
+          />
+          <SettingSwitch
+            switchRef={guestRef}
+            label={t("sharedFolder.page.smb.guest")}
+            hint={t("sharedFolder.page.smb.guestHint")}
+            checked={choice.guest !== "no"}
+            onCheckedChange={(on) =>
+              onChoiceChange({
+                ...choice,
+                guest: on
+                  ? share !== undefined && share.guest === "only"
+                    ? "only"
+                    : "allow"
+                  : "no",
+              })
+            }
+            warning={
+              choice.guest === "no" || !shared ? undefined : (
+                <span className="flex flex-col gap-1">
+                  <span>
+                    <Trans
+                      i18nKey="folderSmb.form.guestWarn"
+                      components={folderSlot}
+                    />
+                  </span>
+                  <span>{t("folderSmb.form.guestMode")}</span>
+                  {choice.guest === "only" ? (
+                    <span>{t("folderSmb.form.guestOnly")}</span>
+                  ) : null}
+                </span>
+              )
+            }
+          />
+          <SettingSwitch
+            label={t("folderSmb.form.recycle")}
+            hint={
+              <Trans
+                i18nKey="folderSmb.form.recycleHint"
+                components={folderSlot}
               />
-            </div>
-            <SettingSwitch
-              label={t("folderSmb.form.recycle")}
+            }
+            // The days wait for the bin, whatever the share: the row keeps its height when the
+            // share's switch is turned.
+            dependentsReason={t("folderSmb.form.recycleDaysOff")}
+            checked={recycle.on}
+            onCheckedChange={(on) =>
+              onChoiceChange({ ...choice, recycle: { ...recycle, on } })
+            }
+            warning={
+              shared && share?.recyclebin === true && !recycle.on ? (
+                <Trans
+                  i18nKey="folderSmb.form.recycleOffWarn"
+                  components={folderSlot}
+                />
+              ) : undefined
+            }
+          >
+            <NumberField
+              className="mt-2"
+              label={t("folderSmb.form.recycleDays")}
+              unit={t("folderSmb.form.recycleDaysUnit")}
               hint={
                 <Trans
-                  i18nKey="folderSmb.form.recycleHint"
+                  i18nKey="folderSmb.form.recycleDaysHint"
                   components={folderSlot}
                 />
               }
-              checked={recycle.on}
-              onCheckedChange={(on) =>
-                onChoiceChange({ ...choice, recycle: { ...recycle, on } })
+              hintKind="rule"
+              disabled={!shared || !recycle.on}
+              error={
+                shared &&
+                recycle.on &&
+                daysShown &&
+                recycleDaysOf(recycle.days) === null
+                  ? t("folderSmb.form.recycleDaysErr")
+                  : undefined
               }
-              warning={
-                share?.recyclebin === true && !recycle.on ? (
-                  <Trans
-                    i18nKey="folderSmb.form.recycleOffWarn"
-                    components={folderSlot}
-                  />
-                ) : undefined
+              value={recycle.days}
+              onValueChange={(days) =>
+                onChoiceChange({ ...choice, recycle: { ...recycle, days } })
               }
-            >
-              {recycle.on ? (
-                <NumberField
-                  className="mt-2"
-                  label={t("folderSmb.form.recycleDays")}
-                  unit={t("folderSmb.form.recycleDaysUnit")}
-                  hint={
-                    <Trans
-                      i18nKey="folderSmb.form.recycleDaysHint"
-                      components={folderSlot}
-                    />
-                  }
-                  hintKind="rule"
-                  error={
-                    daysShown && recycleDaysOf(recycle.days) === null
-                      ? t("folderSmb.form.recycleDaysErr")
-                      : undefined
-                  }
-                  value={recycle.days}
-                  onValueChange={(days) =>
-                    onChoiceChange({ ...choice, recycle: { ...recycle, days } })
-                  }
-                  onBlur={() => setDaysShown(true)}
-                />
-              ) : null}
-            </SettingSwitch>
-            {share?.recyclebin === true && !changed ? (
-              <div className="pb-3.5">
-                <RecycleBinEmpty
-                  shareUuid={share.uuid}
-                  folder={folder.name}
-                  pending={pendingModules}
-                  smbOn={smbOn(smb)}
-                  savedHere={pending}
-                />
-              </div>
-            ) : null}
-            {share !== undefined && otherOptionsDiffer(share) ? (
-              <div className="flex flex-col gap-0.5 border-t border-border py-3.5">
-                <span className="font-medium text-foreground">
-                  {t("folderSmb.fact.other")}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {t("folderSmb.otherOptions")}
-                </span>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+              onBlur={() => setDaysShown(true)}
+            />
+          </SettingSwitch>
+          {share?.recyclebin === true ? (
+            <SettingRow>
+              <RecycleBinEmpty
+                shareUuid={share.uuid}
+                folder={folder.name}
+                pending={pendingModules}
+                smbOn={smbOn(smb)}
+                savedHere={pending}
+                unsaved={changed}
+              />
+            </SettingRow>
+          ) : null}
+          {share !== undefined && otherOptionsDiffer(share) ? (
+            <SettingRow>
+              <span className="font-medium text-foreground">
+                {t("folderSmb.fact.other")}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t("folderSmb.otherOptions")}
+              </span>
+            </SettingRow>
+          ) : null}
+        </SettingDependents>
+      </SettingGroup>
     );
   }
 

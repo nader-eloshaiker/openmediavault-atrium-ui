@@ -11,6 +11,8 @@ import { cn } from "../../utils";
 interface ChoiceCardsContextValue {
   type: "radio" | "checkbox";
   isChecked: (value: string) => boolean;
+  /** The whole choice cannot be changed now. */
+  disabled: boolean;
 }
 
 const ChoiceCardsContext = React.createContext<ChoiceCardsContextValue | null>(
@@ -28,6 +30,11 @@ interface ChoiceCardsBaseProps {
   invalid?: boolean;
   /** Identifies the value when a form is submitted. */
   name?: string;
+  /**
+   * The whole choice cannot be changed now (its parent switch is off): every card in the disabled
+   * ink, the chosen one with no selection fill. Say why in a line near the switch.
+   */
+  disabled?: boolean;
   /**
    * `fit` (the default): as wide as the widest card, so a short choice is not a band of selection
    * across the page. `column`: the column's width, for a flow's questions whose lists stand one under
@@ -84,6 +91,7 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
     "aria-describedby": describedBy,
     invalid = false,
     name,
+    disabled = false,
     width = "fit",
     className,
     children,
@@ -107,6 +115,7 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
   const shared = {
     "data-slot": "choice-cards",
     "data-invalid": invalid || undefined,
+    "data-disabled": disabled || undefined,
     "data-width": width,
     "aria-label": ariaLabel,
     "aria-labelledby": labelledBy,
@@ -122,10 +131,12 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
         value={{
           type: "checkbox",
           isChecked: (value) => chosen.includes(value as V),
+          disabled,
         }}
       >
         <CheckboxGroup
           {...shared}
+          disabled={disabled}
           value={[...chosen]}
           onValueChange={(next: string[]) => onValueChange(next as V[])}
         >
@@ -138,10 +149,15 @@ function ChoiceCards<V extends string = string>(props: ChoiceCardsProps<V>) {
   const onValueChange = props.onValueChange;
   return (
     <ChoiceCardsContext
-      value={{ type: "radio", isChecked: (value) => value === chosen }}
+      value={{
+        type: "radio",
+        isChecked: (value) => value === chosen,
+        disabled,
+      }}
     >
       <RadioGroup
         {...shared}
+        disabled={disabled}
         name={name}
         value={chosen}
         onValueChange={(next) => onValueChange(next as V)}
@@ -201,7 +217,9 @@ const cardClass = cva(
     "data-checked:bg-selected " +
     // The card draws the focus ring of the control inside it, inside its own edge.
     "has-[[data-slot=choice-card-control]:focus-visible]:outline-2 has-[[data-slot=choice-card-control]:focus-visible]:-outline-offset-2 has-[[data-slot=choice-card-control]:focus-visible]:outline-focus-ring " +
-    "data-unavailable:cursor-not-allowed data-unavailable:text-muted-foreground data-unavailable:hover:bg-transparent",
+    "data-unavailable:cursor-not-allowed data-unavailable:text-muted-foreground data-unavailable:hover:bg-transparent " +
+    // The whole choice disabled: the disabled ink, no hover and no selection fill.
+    "data-disabled:cursor-not-allowed data-disabled:bg-transparent data-disabled:text-subtle-foreground data-disabled:hover:bg-transparent data-disabled:[&_*]:text-subtle-foreground data-disabled:[&_svg]:opacity-60",
   {
     variants: {
       // Which columns the card has: the control, a picture at the start, the words, a glyph at the end.
@@ -305,6 +323,7 @@ function ChoiceCard({
   const lineId = `${id}-line`;
   const moreId = `${id}-more`;
   const checked = context.isChecked(value);
+  const groupOff = context.disabled;
   const blocked = unavailable !== undefined && unavailable !== null;
   const shownLine = blocked ? unavailable : line;
   const hasMore =
@@ -324,13 +343,15 @@ function ChoiceCard({
       <Checkbox.Root
         data-slot="choice-card-control"
         value={value}
-        disabled={blocked}
+        disabled={blocked || groupOff}
         aria-labelledby={titleId}
         aria-describedby={describedBy}
         className={cn(
           "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-input bg-surface text-selected-mark-foreground outline-hidden",
           "transition-[background-color,border-color,box-shadow] duration-fast ease-standard",
-          "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
+          groupOff
+            ? "data-checked:border-subtle-foreground data-checked:bg-subtle-foreground"
+            : "data-checked:border-selected-mark data-checked:bg-selected-mark data-checked:shadow-selected-mark",
           "data-disabled:border-dashed data-disabled:bg-transparent data-disabled:shadow-none",
         )}
       >
@@ -366,19 +387,24 @@ function ChoiceCard({
       <Radio.Root
         data-slot="choice-card-control"
         value={value}
-        disabled={blocked}
+        disabled={blocked || groupOff}
         aria-labelledby={titleId}
         aria-describedby={describedBy}
         className={cn(
           "relative inline-flex size-4.5 shrink-0 rounded-full border-[1.5px] border-input bg-surface outline-hidden",
           "transition-[border-color,box-shadow] duration-fast ease-standard",
-          "data-checked:border-selected-mark data-checked:shadow-selected-mark",
+          groupOff
+            ? "data-checked:border-subtle-foreground"
+            : "data-checked:border-selected-mark data-checked:shadow-selected-mark",
           "data-disabled:border-dashed data-disabled:bg-transparent data-disabled:shadow-none",
         )}
       >
         <Radio.Indicator
           keepMounted
-          className="absolute inset-[3px] rounded-full bg-selected-mark transition-[scale] duration-fast ease-settle data-unchecked:scale-0"
+          className={cn(
+            "absolute inset-[3px] rounded-full transition-[scale] duration-fast ease-settle data-unchecked:scale-0",
+            groupOff ? "bg-subtle-foreground" : "bg-selected-mark",
+          )}
         />
       </Radio.Root>
     );
@@ -387,6 +413,7 @@ function ChoiceCard({
       data-slot="choice-card"
       data-checked={checked || undefined}
       data-unavailable={blocked || undefined}
+      data-disabled={groupOff || undefined}
       className={cn(cardClass({ shape }), className)}
       {...props}
     >
@@ -411,7 +438,7 @@ function ChoiceCard({
           id={titleId}
           className={cn(
             titleClass({ size: titleSize }),
-            checked && "text-selected-label",
+            checked && !groupOff && "text-selected-label",
             blocked && "text-muted-foreground",
           )}
         >

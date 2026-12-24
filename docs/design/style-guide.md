@@ -767,13 +767,36 @@ help="auto"`, whose region is 900px or wider), the notes stand in the help margi
 - **Secrets** (passwords, keys, tokens, shared secrets) are masked, have a deliberate reveal
   control, are never pre-filled with the stored value, and are never echoed back in a toast, a URL
   or a confirmation dialog. An existing secret is shown as "Set" with a "Change" control.
-- Disabled controls say why, in a visible line beside them (a must-see item). Prefer hiding what can never apply and disabling
-  what could.
+- Disabled controls say why, in a visible line beside them (a must-see item). Prefer hiding what
+  can never apply on this NAS and disabling what could.
+- **A switch only switches** (owner, 2026-12-24: "toggles ... overloaded in function (one expands,
+  the other turns off/on)"). A switch or a tick changes one setting. It never opens, shows or hides
+  anything: settings that depend on it stay in view, directly under it, and are disabled while it is
+  off (`SettingDependents`), with one short line under the switch that says why ("Turn on Share over
+  SMB to change these.", `SettingReason`), never one line per row. They keep their values, and they
+  read as unavailable (owner, 2026-12-24): words in the disabled ink, a switch that is on shows a
+  neutral track with no Racing blue, fields and selects flat on the muted ground, and a chosen radio
+  or segment keeps a neutral mark or fill, never the selection wash. Show more
+  and advanced are disclosures with a chevron (`Disclosure`, `MoreOptions`), never a switch. A whole
+  protocol's options that mean nothing while it is off are still shown, disabled and compact; a
+  question that only an entry asks (NFS's "Which computers?") stands in view, inert, until the
+  switch is on. A consequence of the switch (its warning, what saving will do) may still come and
+  go under it; a row never does.
+- **One right edge.** Every switch and every small control at the end of a row stands in one
+  control column at the group's inline end (`SettingGroup`, `SettingRow`), whether the row is a
+  parent or a dependent. A dependent shows its dependence by its place under the parent and an inset
+  of its label only; no vertical rule beside the group and no indent that moves the control. A
+  two-column settings form (`ServiceSettingRow`) keeps its controls on its one column edge the same
+  way. Sections of one page that hold switches use one measure, so their switches line up as well.
+- **One divider.** The rules between rows are drawn by the group, never by a row or a wrapper, so
+  every rule of a group starts and ends at the same x. Anything else in the group (a fact, a button
+  that needs the row's width) is a `SettingRow` without a control and stands between the same
+  rules.
 - **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
   seven to a row: the weekdays in one row (short words, each named in full), the days of a month
   laid out like a month's page with no month named. Under 17rem it is five to a row. The chosen day
-  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays
-  in the disabled ink. How often and
+  is filled edge to edge and the fill slides, as on a segmented choice; unavailable, the fill stays,
+  neutral and unlit. How often and
   the time stay lists. A time takes only the precision the setting is stored with: whole hours for
   disk self-tests.
 - **Group selectors have no gap** (owner, 2026-12-20): the segmented choice, the day choice, the

@@ -86,7 +86,14 @@ function NumberField({
           className={cn("tabular-nums", inputClassName)}
         />
         {unit ? (
-          <span id={unitId} className="text-base text-foreground">
+          <span
+            id={unitId}
+            className={
+              disabled
+                ? "text-base text-subtle-foreground"
+                : "text-base text-foreground"
+            }
+          >
             {unit}
           </span>
         ) : null}

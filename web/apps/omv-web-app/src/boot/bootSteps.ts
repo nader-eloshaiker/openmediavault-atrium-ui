@@ -74,6 +74,24 @@ export type BootEvent =
   | { type: "giveWay" }
   | { type: "faded" };
 
+/**
+ * Where a page being loaded opens: the start page when the address is the interface's own root (the
+ * base path, with or without its slash), another page for any deeper address. A sign-in says where
+ * it goes by itself; this is for the first load, which used to say "the dashboard" on every page.
+ */
+export function landingOfPath(
+  pathname: string,
+  base: string,
+): "dashboard" | "page" {
+  const root = base.endsWith("/") ? base.slice(0, -1) : base;
+  const rest = pathname.startsWith(root)
+    ? pathname.slice(root.length)
+    : pathname;
+  return rest === "" || rest === "/" || rest === "/index.html"
+    ? "dashboard"
+    : "page";
+}
+
 /** A host name as the card shows it: trimmed, and only a name a host can have. */
 export function nasNameOf(value: unknown): string | null {
   if (typeof value !== "string") {

@@ -2,9 +2,11 @@
 // "How will computers reach it?" (redesign-shares 4): the two ways in as toggle cards, as the approved
 // add-folder prototype drew them. Each card is a row with the way's service icon, its name ("SMB",
 // "NFS": the standard term is the name, style guide 11.0), a line only when it cannot be turned on,
-// and a switch with its word ("On", "Off"), so the state is never colour or position alone. The whole row is the switch's label; what a way needs
-// when it is on (NFS's "Which computers?") follows its row. The row opens nothing, so it has no
-// hover fill (owner, 2026-12-07: a row either opens as a whole or has no hover).
+// and a switch with its word ("On", "Off"), so the state is never colour or position alone. The whole
+// row is the switch's label. What a way asks (NFS's "Which computers?") follows its row whatever the
+// switch says: a switch only switches (owner, 2026-12-24), so the caller keeps it in view and
+// disabled while the way is off. The row opens nothing, so it has no hover fill (owner, 2026-12-07:
+// a row either opens as a whole or has no hover).
 import { FitHeight, Icon, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 
@@ -15,7 +17,7 @@ export interface ShareWay {
   /** Why it cannot be turned on now; the switch is unavailable and this shows under its name. */
   unavailable?: ReactNode;
   onChange: (checked: boolean) => void;
-  /** Under the row: a note about the whole NAS, or the way's own questions while it is on. */
+  /** Under the row: a note about the whole NAS, or the way's own questions (disabled while off). */
   after?: ReactNode;
 }
 
@@ -76,7 +78,7 @@ function WayRow({
           </span>
         </span>
       </label>
-      {/* What the way asks once it is on opens under it. */}
+      {/* What the way asks, and what turning it on would do, under it; its height glides. */}
       <FitHeight>
         {way.after ? (
           <div className="flex min-w-0 flex-col gap-group pb-4 ps-12.5 pe-2.5 max-sm:ps-2.5">
