@@ -2524,3 +2524,65 @@ as the rule; [design/help-margin.md](design/help-margin.md) is marked built.
   words (`explain.*` and the library's `explain*` words). `HelpDisclosure` is a plain disclosure;
   its (?) branch is gone. ESLint refuses importing the four names (in the one
   `no-restricted-imports` of `eslint.security.js`, with a test). The lab's (i) became visible lines.
+
+## 2026-12-24 — Slice 16: row highlight, richer Disks, plugin lists and reports, one ZFS, loading screen
+
+The owner's list after the real-hardware install. Decided by the implementer, as delegated.
+
+- **Rows highlight by form, never by a shade** (owner: shading "causes confusion with other items in
+  rows that also have shading on hover"). The hovered row lifts 2px onto `shadow-raised`, a 2px
+  outline in the area's ink goes round it inside its radius, its title, icon and chevron take the
+  area's ink, the icon grows to 1.12 and the chevron moves 4px; 120ms in, 80ms out, by transform,
+  opacity, shadow and outline only. Pressed, it settles and the title takes the deep ink. Reduced
+  motion: the outline and the ink alone. The card is the link's `::before` on the row's own ground
+  (`--row-ground`; `ListRow` sets the page). The `area-<name>-hover` and `-pressed` tokens and
+  `row-hover`/`row-pressed` are deleted, with their audit pairs (990 pairs down to 754, 0 failed).
+  A pinned first cell does not lift; the outline goes on the row. Style guide 3.10, 5.2 and 9 and
+  foundation 7.2 are updated. `e2e/row-hover.spec.ts` checks it with a real pointer: the computed
+  `translate` and the card's opacity frame by frame, the neighbours' positions, a fast sweep
+  leaving nothing lifted, and reduced motion.
+- **The Disks rows draw what they say.** Each row leads with its kind's glyph and names the kind
+  under the device (Hard disk, SSD, NVMe SSD, eMMC by the `mmcblk` name; an unknown kind shows the
+  plain disk and no word). The kind is what the page already reads for its temperatures
+  (`useDriveKinds` with `read: false`), so no extra call and no waking read. Each use that is a thing
+  (the system, a file system, an array, a pool) is a chip with its icon, as text; "No file system
+  found" and "Not known" stay words. A spun-down disk has a moon beside "Standby (spun down)". A
+  temperature at or past Smart.getSettings `tempmax` reads "46 °C, hot" (critical at the limit plus
+  5: "too hot") in the status ink with its icon; a fine one stays in the secondary ink with a
+  thermometer. The row's only link is its own. Pure rules in `disks/diskRowLook.ts`.
+- **Plugin list pages send what the classic page sends.** The workbench's datatable page always
+  sends `start: 0, limit: -1`. Where the tool could not read a method's datamodel, it built the
+  call's schema from the pages, with no properties, so `{}` passed the transport's check and a
+  backend that requires the paging refused it. The page-setup tool
+  now names `start` and `limit` in a table store's read schema (`derive.py`, `_table`), and the
+  renderer decides a list read from the schema (`getlist` datamodel, or both fields named) and
+  sends `start: 0, limit: -1`, the sort only when the page sorts or the schema requires it. An
+  empty list says so from the page title ("No snapshot jobs yet.") with "Add the first snapshot
+  job to see it here." and Create, or "The ZFS plugin has nothing to list here." with no Create.
+- **The ZFS plugin in the mock.** openmediavault-zfs 8.1.4 (public source) joins the mock plugin
+  index and page setup, with synthetic answers (`mocks/zfsPluginAnswers.ts`): no snapshot jobs,
+  one scrub job, ARC statistics. Its list reads fail as OMV does without `start` and `limit`.
+- **Structured text reports.** A plugin text page that reads as a report (`plugins/textReport.ts`:
+  underlined, ruled or ALL-CAPS headings, `label:  value` and `name = value` rows; at least two
+  headed sections and four rows, three quarters of the lines rows) is drawn as sections of aligned
+  figures, a lone percentage with a small usage-blue meter. "Show as text" shows it as it came; Copy
+  copies the text. ARC Stats and ClamAV's statistics read as reports; logs and command output stay
+  in the code block. Style guide 5.7.
+- **One ZFS entry.** A plugin's main entry whose id names a built-in page of the same group
+  (`builtInPageFor`, by id, never by text) is not listed again in the Storage index, the rail or
+  the palette. The built-in ZFS page lists the plugin's pages under "Jobs, reports and settings",
+  and a plugin page's first breadcrumb is the built-in page. A plugin whose main entry is only its
+  short id in lower case is named in capitals ("ZFS").
+- **The loading screen is the sign-in stage.** The form's place holds the steps (Checking your
+  session, Reading the system, Opening the dashboard or Opening the page), each ticked only from a
+  real reply: the session probe or the login reply, `System.getInformation` in the cache (which
+  also names the NAS), then the landing page drawn and its reads in. The card's light loops while
+  loading (the sign-in picture is the opened disk, so there are no bay lights to blink) and the
+  head seeks one track per step. After sign-in the form changes into the steps in place. One cap,
+  which ticks nothing: once the landing page is drawn the screen waits at most 2.5s for its reads,
+  because the transport has no timeout. While it fades the screen is hidden from assistive
+  technology and the page under it is usable. `index.html` draws a static first frame with classes
+  only (no inline style or script). Known limits: the first frame is always dark, and on HTTP it
+  has no connection band, so the stage drops by the band's height once the script runs.
+- **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
+  for none, so the commit carries the sign-off only.

@@ -2,6 +2,8 @@
 @import "@atrium-ui/css-ui-style";
 
 @source ".";
+/* The loading screen's first frame is drawn in index.html, before any script. */
+@source "../index.html";
 /* The design lab is development only; its words must not become production utilities. */
 @source not "./lab";
 @source "../../../packages/react-ui-components/src";

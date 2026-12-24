@@ -29,7 +29,12 @@ const stored = (value: unknown) => ({ [BOARD_KEY]: JSON.stringify(value) });
 
 describe("the dashboard items on offer", () => {
   it("lists each plugin with items for the role, by name, figures first", () => {
-    expect(offers.map((o) => o.title)).toEqual(["Compose", "QNAP", "UPS"]);
+    expect(offers.map((o) => o.title)).toEqual([
+      "Compose",
+      "QNAP",
+      "UPS",
+      "ZFS",
+    ]);
     const qnap = offers.find((o) => o.plugin.id === "qnap");
     const kinds = qnap?.items.map((i) => i.kind) ?? [];
     expect(kinds.indexOf("gauge")).toBe(0);
@@ -59,6 +64,7 @@ describe("the board", () => {
       "Compose",
       "QNAP",
       "UPS",
+      "ZFS",
     ]);
   });
 

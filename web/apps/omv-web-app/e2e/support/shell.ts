@@ -48,9 +48,11 @@ export async function revealPendingBand(page: Page, timeout = 30_000) {
 /**
  * The dashboard has opened. Its main heading is its answer ("One issue needs attention."), not a fixed
  * word, so arrival is its tab title plus a main heading on screen. The first visit's welcome is off in
- * these tests (fixtures.ts, `welcomeSeen`).
+ * these tests (fixtures.ts, `welcomeSeen`). The loading screen stands over the page until the page's
+ * reads are in (slice 16); the page under it is inert, so the test waits for it to go.
  */
 export async function expectDashboard(page: Page) {
   await expect(page).toHaveTitle(new RegExp(`^${copy.dashboard.title}\\b`));
+  await expect(page.locator('[data-slot="boot-screen"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }

@@ -272,8 +272,9 @@ describe("the plugin tables and confirmations", () => {
     expect(
       storeParams(config.store, ftp?.calls["FTP.getShareList"], config.sorters),
     ).toEqual({
+      // What the classic datatable page sends: every row (slice 16).
       start: 0,
-      limit: null,
+      limit: -1,
       sortfield: "sharedfoldername",
       sortdir: "asc",
     });

@@ -783,3 +783,32 @@ describe("QNAP's pages", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 });
+
+describe("the ZFS plugin's list pages (slice 16)", () => {
+  it("reads a getlist store with OMV's paging and shows no jobs as an empty state with Create", async () => {
+    await open("/add-ons/zfs/snapshotjobs");
+    expect(
+      await screen.findByText("No snapshot jobs yet.", {}, LONG),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Add the first snapshot job to see it here."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Cannot read this page's settings.")).toBeNull();
+    expect(lastParams("zfs.getSnapshotJobList")).toEqual({
+      start: 0,
+      limit: -1,
+    });
+    const main = screen.getByRole("main");
+    expect(
+      within(main).getByRole("link", { name: /create|add/iu }),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/snapshotjobs-create");
+  });
+
+  it("lists a getlist store's rows", async () => {
+    await open("/add-ons/zfs/scrubjobs");
+    expect(
+      await screen.findByText("Monthly check of tank", {}, LONG),
+    ).toBeInTheDocument();
+    expect(lastParams("zfs.getScrubJobList")).toEqual({ start: 0, limit: -1 });
+  });
+});

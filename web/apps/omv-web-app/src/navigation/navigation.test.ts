@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import {
+  builtInPageFor,
   builtRoute,
   CLASSIC,
   CLASSIC_HOME,
@@ -340,5 +341,31 @@ describe("isCurrentPage", () => {
     expect(isCurrentPage("/diagnostics/performance-statistics", disks)).toBe(
       false,
     );
+  });
+});
+
+describe("builtInPageFor (one ZFS entry, 2026-12-24)", () => {
+  const pages = NAV_PAGES;
+
+  it("takes the ZFS plugin's own entry as the interface's ZFS page, case aside", () => {
+    expect(
+      builtInPageFor({ plugin: "zfs", group: "storage" }, pages)?.item,
+    ).toBe("zfs");
+    expect(
+      builtInPageFor({ plugin: "Zfs", group: "storage" }, pages)?.item,
+    ).toBe("zfs");
+  });
+
+  it("matches only in the same group, and leaves other plugins alone", () => {
+    expect(
+      builtInPageFor({ plugin: "zfs", group: "services" }, pages),
+    ).toBeUndefined();
+    expect(
+      builtInPageFor({ plugin: "ftp", group: "services" }, pages),
+    ).toBeUndefined();
+    // Only the id: a plugin whose id is not the page's stays listed.
+    expect(
+      builtInPageFor({ plugin: "example", group: "storage" }, pages),
+    ).toBeUndefined();
   });
 });

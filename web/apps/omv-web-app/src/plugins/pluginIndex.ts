@@ -318,9 +318,19 @@ export const primaryEntry = (
     (a, b) => a.path.split(".").length - b.path.split(".").length,
   )[0];
 
-/** The name a plugin goes by: its main entry's text ("FTP"), else its package name. */
+/**
+ * The name a plugin goes by: its main entry's text ("FTP"), else its package name. A main entry
+ * that is only the plugin's own short id in lower case ("zfs", for openmediavault-zfs) is the
+ * acronym the reader knows, so it reads in capitals ("ZFS", slice 16).
+ */
 export function pluginTitle(plugin: PluginIndexPlugin): string {
-  return primaryEntry(plugin)?.text ?? plugin.package;
+  const text = primaryEntry(plugin)?.text;
+  if (text === undefined) {
+    return plugin.package;
+  }
+  return text === plugin.id && /^[a-z]{2,4}$/.test(text)
+    ? text.toUpperCase()
+    : text;
 }
 
 /** Where a link of a plugin's page goes: one of its pages here, one of the interface's own, or nowhere. */

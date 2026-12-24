@@ -12,6 +12,11 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  builtInPageFor,
+  builtRoute,
+  NAV_PAGES,
+} from "../../navigation/navigation.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
 import {
   pageTitleOf,
@@ -39,6 +44,11 @@ export function PluginPageHeader({
   const homePage = home?.page ?? null;
   const parent = parentPageOf(plugin, page);
   const isHome = page.slug === homePage;
+  const own =
+    home === undefined || home.group === null
+      ? undefined
+      : builtInPageFor({ plugin: plugin.id, group: home.group }, NAV_PAGES);
+  const ownRoute = own === undefined ? undefined : builtRoute(own);
   const heading =
     title ??
     (textOf(page.title, place.scope) || place.pageName || place.pluginName);
@@ -51,7 +61,13 @@ export function PluginPageHeader({
       before={
         isHome ? undefined : (
           <Breadcrumbs aria-label={t("app.breadcrumb")}>
-            {homePage === null ? null : (
+            {ownRoute !== undefined && own !== undefined ? (
+              // The plugin's pages that the interface's own page stands for (one ZFS entry) go back
+              // to that page.
+              <BreadcrumbItem render={<Link to={ownRoute} />}>
+                {t(own.labelKey)}
+              </BreadcrumbItem>
+            ) : homePage === null ? null : (
               <BreadcrumbItem
                 render={
                   <Link

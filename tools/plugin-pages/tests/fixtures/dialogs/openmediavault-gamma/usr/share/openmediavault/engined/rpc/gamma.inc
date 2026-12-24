@@ -7,6 +7,7 @@ class OMVRpcServiceGamma extends \OMV\Rpc\ServiceAbstract {
 	public function initialize() {
 		$this->registerMethod("getItemList");
 		$this->registerMethod("getChoices");
+		$this->registerMethod("getEventList");
 		$this->registerMethod("setItem");
 		$this->registerMethod("importItems");
 		$this->registerMethod("renameItem");
@@ -19,6 +20,11 @@ class OMVRpcServiceGamma extends \OMV\Rpc\ServiceAbstract {
 	public function getItemList($params, $context) {
 		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
 		$this->validateMethodParams($params, "rpc.common.getlist");
+		return [];
+	}
+
+	public function getEventList($params, $context) {
+		$this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
 		return [];
 	}
 

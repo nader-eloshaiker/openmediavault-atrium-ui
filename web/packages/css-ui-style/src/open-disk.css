@@ -41,7 +41,21 @@
     animation: drive-led-blink var(--duration-base) var(--ease-standard) both;
   }
 
+  /* The loading screen (slice 16): the light blinks as a disk's does while it reads, for as long as
+   * the loading lasts, a state, so it loops; it goes with the screen. Under reduced motion it is lit
+   * and still (DriveCard's classes). */
+  [data-slot="drive-led"][data-busy] {
+    animation: drive-led-read calc(var(--duration-slow) * 2) steps(1, end)
+      infinite;
+  }
+
   [data-motion="reduced"] [data-slot="drive-led"] {
+    animation-name: none;
+  }
+
+  /* A picture that stands in for one already on screen (the loading screen over the sign-in page,
+   * `data-settled` on a wrapper) does not swing its arm in again: it is already on its track. */
+  [data-settled] [data-slot="open-disk-picture"] [data-part="arm"] {
     animation-name: none;
   }
 
@@ -60,6 +74,19 @@
 @keyframes open-disk-spin {
   to {
     rotate: 360deg;
+  }
+}
+
+@keyframes drive-led-read {
+  0%,
+  20%,
+  45% {
+    background-color: var(--theme-brand);
+  }
+  10%,
+  30%,
+  100% {
+    background-color: var(--theme-art-metal-shade);
   }
 }
 

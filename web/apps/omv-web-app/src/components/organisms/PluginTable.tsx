@@ -58,8 +58,10 @@ import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import {
   cellItems,
   cellValue,
+  emptyNounOf,
   firstSort,
   gaugeOf,
+  inRunningText,
   isGaugeColumn,
   isStateColumn,
   rowIdOf,
@@ -162,6 +164,9 @@ export function PluginTable({
   // A row's title from its data; a row that names nothing is numbered, with the plugin's own word
   // for its rows when the page's title gives one ("Disk 3"), else "Entry 3".
   const noun = rowNounOf(place.pageName);
+  // The empty state's words from the page's title: "No snapshot jobs yet.", "the first snapshot job".
+  const emptyThings = emptyNounOf(place.pageName);
+  const emptyThing = noun === null ? null : inRunningText(noun);
   const nameOf = (row: Row): string => {
     const own = rowTitleOf(config, row);
     if (own !== "") {
@@ -299,7 +304,10 @@ export function PluginTable({
         className="max-w-4xl"
         icon={<TableIcon place={place} />}
         title={
-          textOf(config.emptyText, place.scope) || t("pluginPages.table.empty")
+          textOf(config.emptyText, place.scope) ||
+          (emptyThings === null
+            ? t("pluginPages.table.empty")
+            : t("pluginPages.table.emptyNamed", { things: emptyThings }))
         }
         action={
           addControl !== null || pageActions.length > 0 ? (
@@ -323,7 +331,11 @@ export function PluginTable({
           ) : undefined
         }
       >
-        {place.pageName}
+        {addControl === null
+          ? t("pluginPages.table.emptyNothing", { plugin: place.pluginName })
+          : emptyThing === null
+            ? t("pluginPages.table.emptyAddOne")
+            : t("pluginPages.table.emptyFirst", { thing: emptyThing })}
       </EmptyState>
     );
   } else {

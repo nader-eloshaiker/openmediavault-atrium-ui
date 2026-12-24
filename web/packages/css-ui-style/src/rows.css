@@ -10,43 +10,53 @@
  * link) sit above the overlay (`RowControl`, `relative z-1`) and keep working without opening the
  * row.
  *
- * Only the row answers the pointer: the link shows no hover of its own. The hover is colour, with a
- * little quick movement (owner, 2026-12-23: "add some excitement with colour", after a sweep that
- * was still running two rows behind the pointer; then, the same day, "the UI/UX equivalent of
- * valium", so the colour is clearly stronger): the row takes its area's hover wash (`--area-hover`,
- * src/areas.css: a Storage page's rows the Storage hue, 22% of the ink in light and 26% in dark), its
- * title the area's ink (on the page its deep ink, `--area-title`), its icon (RowIcon) takes the area's ink and grows
- * to 1.08, and the chevron at its end takes the area's ink and moves 3px toward the end. All of it
- * comes in over --duration-hover-in (120ms) on the enter curve and starts back the moment the pointer
- * leaves, over --duration-hover-out (80ms), so a fast pass down a list lights each row briefly and
- * leaves no trail. The fill fades in place: it never slides or sweeps. Only opacity, colour, scale
- * and translate change, never layout. Pressed, the row takes the area's pressed step, a step deeper.
- * The fill is the link's `::before`, under the row's content in the row's own stacking context. No
- * glow, no edge or bar on the leading side (style guide 10, item 13), no pill, no pulse, no scale of
- * the row itself.
+ * Only the row answers the pointer, and it highlights by form, never by a ground of colour (owner,
+ * 2026-12-24: "I want the row to highlight, shading it causes confusion with other items in rows
+ * that also have shading on hover"). Under the pointer the row lifts 2px and stands on the raised
+ * shadow, a 2px outline in the area's ink goes round it (inside it, at the row's radius, so the
+ * table's edge never clips it), its title, icon (RowIcon) and chevron take the area's ink, the icon
+ * grows to 1.12 and the chevron moves 4px toward the end. All of it comes in over
+ * --duration-hover-in (120ms) on the enter curve and starts back the moment the pointer leaves, over
+ * --duration-hover-out (80ms), so a fast pass down a list lights each row briefly and leaves no
+ * trail. Only translate, scale, opacity, colour, the shadow and the outline change, never layout:
+ * the neighbours do not move. The lifted card is the link's `::before`, under the row's content in
+ * the row's own stacking context, on the ground the row stands on (`--row-ground`), so the row is
+ * never shaded. While lifted, the overlay reaches 2px further down, so the pointer at the row's foot
+ * does not drop it again. Pressed, the row settles back down and its title takes the deep ink. Hover
+ * fills stay for the controls in a row (buttons, menus) and for selection. No glow, no edge or bar
+ * on the leading side (style guide 10, item 13), no pill, no pulse.
  *
- * Every row that opens something takes the same hover, on a card (a table) and on the page ground
- * (`ListRow`, the pickers' rows, which set `--row-bleed` to let the fill and the focus ring stand
- * clear of their words). A row may still set `--row-fill` and `--row-fill-pressed` of its own. A row
- * with no row link has no hover fill at all.
+ * Every row that opens something takes the same highlight, on a card (a table) and on the page
+ * ground (`ListRow`, the pickers' rows, which set `--row-bleed` to let the card and the focus ring
+ * stand clear of their words). A row with no row link has no hover at all.
  *
  * Focus: the link's own outline is off; the overlay draws the ring round the whole row, inside it,
- * so the table's edge does not clip it. Keyboard focus shows the same colour as the hover (the wash,
- * the title's, the icon's and the chevron's ink) with no movement, so the keyboard reader sees which row it is
- * on; the ring tells focus from hover. Under reduced motion the hover is the colour alone.
+ * so the table's edge does not clip it. Keyboard focus shows the same ink as the hover (the title's,
+ * the icon's and the chevron's) with no movement, so the keyboard reader sees which row it is on; the
+ * ring tells focus from hover. Under reduced motion the hover is the outline and the ink alone:
+ * nothing lifts, grows or moves, and there is no shadow.
  */
 
 @layer components {
   [data-row]:has([data-slot="row-link"]) {
     position: relative;
     isolation: isolate;
+    transition: translate var(--duration-hover-out) var(--ease-standard);
+  }
+  /* The lift: the whole row, its words with it, above its neighbours while it is up. */
+  [data-row]:has([data-slot="row-link"]):hover {
+    z-index: 1;
+    translate: 0 -2px;
+    transition: translate var(--duration-hover-in) var(--ease-enter);
+  }
+  [data-row]:has([data-slot="row-link"]:active) {
+    translate: none;
+    transition: translate var(--duration-press) var(--ease-standard);
   }
 
   /* The link at rest: the row's title, not a link look. RowLink draws its words in `--row-ink`, the
-     body ink at rest. The row under the pointer or in focus sets it to the area's ink on a card (a
-     table), or to `--row-ink-lit` where a row sets one: the area's deep ink, on the page ground (a
-     list, a picker), where the ink alone falls under 4.5:1 on the wash in light. Pressed, the deep
-     ink on both. */
+     body ink at rest. The row under the pointer or in focus sets it to the area's ink; pressed, the
+     area's deep ink. */
   [data-slot="row-link"] {
     color: inherit;
     text-decoration-line: none;
@@ -57,7 +67,7 @@
   }
   [data-row]:hover,
   [data-row]:has([data-slot="row-link"]:focus-visible) {
-    --row-ink: var(--row-ink-lit, var(--area));
+    --row-ink: var(--area);
   }
   [data-row]:has([data-slot="row-link"]:active) {
     --row-ink: var(--area-title);
@@ -68,55 +78,59 @@
     transition-timing-function: var(--ease-enter);
   }
 
-  /* The overlay that makes the whole row the target, and the fill under the row's content. Both
-     reach past the row's inline edges by --row-bleed. */
+  /* The overlay that makes the whole row the target, and the lifted card under the row's content.
+     Both reach past the row's inline edges by --row-bleed. */
   [data-slot="row-link"]::before,
   [data-slot="row-link"]::after {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline: calc(-1 * var(--row-bleed, 0px));
-    border-radius: var(--row-radius, 0px);
+    border-radius: var(--row-radius, var(--radius-sm));
   }
   [data-slot="row-link"]::after {
     z-index: 0;
+  }
+  /* While the row is up, its target keeps its foot where it was. */
+  :where([data-row]:hover) [data-slot="row-link"]::after {
+    inset-block-end: -2px;
   }
   [data-slot="row-link"]:focus-visible::after {
     outline: 2px solid var(--theme-focus-ring);
     outline-offset: -2px;
   }
 
-  /* The fill: the area's hover wash, faded in place: in quickly, out more quickly. At rest it is
-     also folded to nothing, at once and only once it is invisible, so the row's link has the size of
-     its words and the overlay, never of a hidden fill; it never sweeps. */
+  /* The lifted card: the row's own ground, the raised shadow and the area's outline, faded in place:
+     in quickly, out more quickly. At rest it is also folded to nothing, at once and only once it is
+     invisible, so the row's link has the size of its words and the overlay, never of a hidden card. */
   [data-slot="row-link"]::before {
     z-index: -1;
     pointer-events: none;
-    background-color: var(--row-fill, var(--area-hover));
+    background-color: var(--row-ground, var(--theme-surface));
+    box-shadow: var(--theme-shadow-raised);
+    outline: 2px solid var(--area);
+    outline-offset: -2px;
     opacity: 0;
     scale: 0;
     transition:
       opacity var(--duration-hover-out) var(--ease-standard),
-      scale 0s linear var(--duration-hover-out),
-      background-color var(--duration-press) var(--ease-standard);
+      scale 0s linear var(--duration-hover-out);
   }
   :where([data-row]:hover) [data-slot="row-link"]::before,
-  [data-slot="row-link"]:is(:hover, :focus-visible)::before {
+  [data-slot="row-link"]:hover::before {
     opacity: 1;
     scale: 1;
     transition:
       opacity var(--duration-hover-in) var(--ease-enter),
-      scale 0s,
-      background-color var(--duration-press) var(--ease-standard);
+      scale 0s;
   }
+  /* Pressed, the card settles onto the row's ground: the outline stays, the shadow goes. */
   [data-slot="row-link"]:active::before {
-    opacity: 1;
-    scale: 1;
-    background-color: var(--row-fill-pressed, var(--area-pressed));
+    box-shadow: none;
   }
 
-  /* The row's icon: lit in the area's ink and a little larger under the pointer; lit only, under
-     keyboard focus. */
+  /* The row's icon: lit in the area's ink and larger under the pointer; lit only, under keyboard
+     focus. */
   [data-row]:has([data-slot="row-link"]) [data-slot="row-icon"] > * {
     transition:
       scale var(--duration-hover-out) var(--ease-standard),
@@ -132,7 +146,7 @@
       color var(--duration-hover-in) var(--ease-enter);
   }
   [data-row]:has([data-slot="row-link"]):hover [data-slot="row-icon"] > * {
-    scale: 1.08;
+    scale: 1.12;
   }
 
   /* The chevron: the at-rest sign that the row opens, at the row's inline end, centred on it. */
@@ -158,13 +172,13 @@
   }
   :where([data-row]:hover) [data-slot="row-link"] [data-part="row-chevron"],
   [data-slot="row-link"]:hover [data-part="row-chevron"] {
-    translate: 0.1875rem -50%;
+    translate: 0.25rem -50%;
   }
   :where([data-row]:hover)
     [data-slot="row-link"]:dir(rtl)
     [data-part="row-chevron"],
   [data-slot="row-link"]:dir(rtl):hover [data-part="row-chevron"] {
-    translate: -0.1875rem -50%;
+    translate: -0.25rem -50%;
   }
   [data-slot="row-link"]:dir(rtl) [data-part="row-chevron"] > svg {
     scale: -1 1;
@@ -174,10 +188,10 @@
      while it scrolls sideways (`position: sticky`). The pinned cell is positioned, so it, not the
      row, holds the link's overlay: the overlay reaches the frame's visible width from it (`100cqw`,
      the table frame is a size container), so the whole row in view opens the link. The pinned cell
-     stands above the rest of the row, so a fill drawn from it would cover their words: the row and
-     the pinned cell take the fill as their background instead.
-     The chevron stays at the pinned cell's end, always in view. Set the attribute only while the
-     cell is sticky; the pinned cell's ground is `--row-pin-ground` (the card's, by default). */
+     stands above the rest of the row, so a card drawn from it would cover their words: the row does
+     not lift, and the area's outline goes on the row itself. The chevron stays at the pinned cell's
+     end, always in view. Set the attribute only while the cell is sticky; the pinned cell's ground
+     is `--row-pin-ground` (the card's, by default). */
   [data-row-pin] {
     background-color: var(--row-pin-ground, var(--theme-surface));
   }
@@ -187,13 +201,10 @@
   [data-row-pin] [data-slot="row-link"]::before {
     content: none;
   }
-  [data-row]:has(> [data-row-pin] [data-slot="row-link"]):hover,
-  [data-row]:hover > [data-row-pin]:has([data-slot="row-link"]) {
-    background-color: var(--row-fill, var(--area-hover));
-  }
-  [data-row]:has(> [data-row-pin] [data-slot="row-link"]):active,
-  [data-row]:active > [data-row-pin]:has([data-slot="row-link"]) {
-    background-color: var(--row-fill-pressed, var(--area-pressed));
+  [data-row]:has(> [data-row-pin] [data-slot="row-link"]):hover {
+    translate: none;
+    outline: 2px solid var(--area);
+    outline-offset: -2px;
   }
 
   /* A control in the row stands above the overlay, so pressing it does not open the row. */
@@ -217,7 +228,13 @@
     margin-inline-start: calc(2.25rem + 0.75rem);
   }
 
-  /* Reduced motion: the colour alone; nothing moves or grows. */
+  /* Reduced motion: the outline and the ink alone; nothing lifts, grows or moves, and no shadow. */
+  [data-motion="reduced"] [data-row]:has([data-slot="row-link"]) {
+    translate: none !important;
+  }
+  [data-motion="reduced"] [data-slot="row-link"]::before {
+    box-shadow: none !important;
+  }
   [data-motion="reduced"] [data-slot="row-icon"] > *,
   [data-motion="reduced"] [data-slot="row-link"] [data-part="row-chevron"] {
     scale: none !important;
@@ -226,6 +243,12 @@
     translate: 0 -50% !important;
   }
   @media (prefers-reduced-motion: reduce) {
+    [data-row]:has([data-slot="row-link"]) {
+      translate: none !important;
+    }
+    [data-slot="row-link"]::before {
+      box-shadow: none !important;
+    }
     [data-slot="row-icon"] > * {
       scale: none !important;
     }

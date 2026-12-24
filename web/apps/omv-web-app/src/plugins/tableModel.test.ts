@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type {
+  PluginIndexCall,
   PluginIndexColumn,
   PluginIndexTableConfig,
 } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
-import { gaugeOf, rowNounOf, rowTitleOf } from "./tableModel.ts";
+import {
+  emptyNounOf,
+  gaugeOf,
+  inRunningText,
+  isListRead,
+  rowNounOf,
+  rowTitleOf,
+  storeParams,
+} from "./tableModel.ts";
 
 const out = (...path: string[]) => ({ template: [{ out: { path } }] });
 
@@ -129,5 +138,140 @@ describe("gaugeOf", () => {
       text: "",
       warning: false,
     });
+  });
+});
+
+const callWith = (request: Record<string, unknown>): PluginIndexCall =>
+  ({
+    service: "zfs",
+    method: "getSnapshotJobList",
+    role: "admin",
+    readonly: true,
+    task: false,
+    destructive: null,
+    request,
+    picker: null,
+    usedBy: ["snapshotjobs"],
+    from: {},
+  }) as PluginIndexCall;
+
+// openmediavault-zfs's getSnapshotJobList checks its parameters against rpc.common.getlist.
+const GETLIST = callWith({
+  type: "object",
+  properties: {
+    start: { type: "integer" },
+    limit: { type: ["integer", "null"] },
+    sortfield: { type: ["string", "null"] },
+    sortdir: { type: ["string", "null"] },
+    search: { type: ["string", "integer", "null"] },
+  },
+  required: ["start", "limit"],
+  "x-omv-datamodel": "rpc.common.getlist",
+});
+// A list method that checks nothing: the tool names the paging the classic page sends.
+const UNCHECKED = callWith({
+  type: "object",
+  properties: { start: {}, limit: {} },
+  additionalProperties: false,
+  "x-omv-datamodel": null,
+});
+// A read that takes nothing.
+const PLAIN = callWith({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+  "x-omv-datamodel": null,
+});
+
+describe("isListRead", () => {
+  it.each([
+    ["rpc.common.getlist", GETLIST, true],
+    [
+      "a plugin's own getlist datamodel",
+      callWith({ properties: {}, "x-omv-datamodel": "rpc.zfs.getlist" }),
+      true,
+    ],
+    ["the paging fields of a method that checks nothing", UNCHECKED, true],
+    ["a read that takes nothing", PLAIN, false],
+    ["no call", undefined, false],
+  ])("%s", (_what, call, expected) => {
+    expect(isListRead(call)).toBe(expected);
+  });
+});
+
+describe("storeParams", () => {
+  const store = { call: "zfs.getSnapshotJobList", params: {} };
+
+  it("asks a getlist read for every row from the first, as OMV's datatable page does", () => {
+    expect(storeParams(store, GETLIST, undefined)).toEqual({
+      start: 0,
+      limit: -1,
+    });
+  });
+
+  it("sends the order only when there is one", () => {
+    expect(
+      storeParams(store, GETLIST, [{ prop: "dataset", dir: "asc" }]),
+    ).toEqual({ start: 0, limit: -1, sortfield: "dataset", sortdir: "asc" });
+  });
+
+  it("sends the paging to a list method that checks nothing", () => {
+    expect(storeParams(store, UNCHECKED, undefined)).toEqual({
+      start: 0,
+      limit: -1,
+    });
+  });
+
+  it("sends nothing the request does not name", () => {
+    expect(storeParams(store, PLAIN, undefined)).toEqual({});
+    expect(storeParams(store, undefined, undefined)).toEqual({});
+  });
+
+  it("keeps the store's own parameters", () => {
+    expect(
+      storeParams(
+        { call: "zfs.getSnapshotJobList", params: { limit: 25 } },
+        GETLIST,
+        undefined,
+      ),
+    ).toEqual({ start: 0, limit: 25 });
+  });
+
+  it("sends a required order or search as null when there is none", () => {
+    const strict = callWith({
+      properties: {
+        start: {},
+        limit: {},
+        sortfield: {},
+        sortdir: {},
+        search: {},
+      },
+      required: ["start", "limit", "sortfield", "sortdir", "search"],
+    });
+    expect(storeParams(store, strict, undefined)).toEqual({
+      start: 0,
+      limit: -1,
+      sortfield: null,
+      sortdir: null,
+      search: null,
+    });
+  });
+});
+
+describe("the empty state's words", () => {
+  it.each([
+    ["Snapshot Jobs", "snapshot jobs"],
+    ["SMB Shares", "SMB shares"],
+    ["Ban Rules", "ban rules"],
+    ["Settings", "settings"],
+    ["Status", null],
+    ["Overview", null],
+  ])("%s", (title, expected) => {
+    expect(emptyNounOf(title)).toBe(expected);
+  });
+
+  it("writes a title's words as they read in a sentence", () => {
+    expect(inRunningText("Snapshot Job")).toBe("snapshot job");
+    expect(inRunningText("UPS Device")).toBe("UPS device");
   });
 });

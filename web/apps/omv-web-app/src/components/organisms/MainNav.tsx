@@ -22,10 +22,13 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";
 import {
+  builtInPageFor,
   builtRoute,
   isCurrent,
   isCurrentPage,
+  NAV_PAGES,
   type NavGroup,
+  type NavPageEntry,
 } from "../../navigation/navigation.ts";
 import { GROUP_AREA, GROUP_ICONS } from "../../navigation/pageLook.tsx";
 import {
@@ -57,10 +60,21 @@ export function MainNav({
   const pluginIndex = usePluginIndex(role === "admin");
   const pluginItems = pluginNav(pluginIndex.data, role);
   const pluginHere = pluginNavOf(pluginIndex.data, pathname);
+  // A plugin entry that stands for one of the interface's own pages (the ZFS plugin's "zfs") is
+  // not listed beside it: its pages are reached from that page, which is current on them. Never
+  // listed, even while that page is hidden (the plugin's backend not answering): the page then
+  // says what is missing.
+  const corePages = coreGroups.flatMap((g) => g.pages);
   const groups = coreGroups.map((g) => ({
     ...g,
-    plugins: pluginItems.filter((p) => p.group === g.group),
+    plugins: pluginItems.filter(
+      (p) => p.group === g.group && builtInPageFor(p, NAV_PAGES) === undefined,
+    ),
   }));
+  const pluginHome =
+    pluginHere === null ? undefined : builtInPageFor(pluginHere, corePages);
+  const isPageHere = (page: NavPageEntry) =>
+    isCurrentPage(pathname, page) || pluginHome === page;
   const isPluginHere = (item: PluginNavItem) =>
     pluginHere !== null &&
     pluginHere.plugin === item.plugin &&
@@ -69,9 +83,7 @@ export function MainNav({
     `plugin:${item.plugin}:${item.page}`;
 
   const currentGroup =
-    groups.find(({ pages }) =>
-      pages.some((page) => isCurrentPage(pathname, page)),
-    )?.group ??
+    groups.find(({ pages }) => pages.some(isPageHere))?.group ??
     (pluginHere === null
       ? undefined
       : groups.find((g) => g.group === pluginHere.group)?.group);
@@ -200,7 +212,7 @@ export function MainNav({
           area={GROUP_AREA[indexed.group]}
           icon={GROUP_ICONS[indexed.group]}
           current={
-            indexed.pages.find((page) => isCurrentPage(pathname, page))?.item ??
+            indexed.pages.find(isPageHere)?.item ??
             indexed.plugins.filter(isPluginHere).map(pluginValue).at(0) ??
             null
           }
@@ -211,7 +223,7 @@ export function MainNav({
               <NavIndexItem
                 key={page.item}
                 value={page.item}
-                current={isCurrent(pathname, built)}
+                current={isCurrent(pathname, built) || pluginHome === page}
                 // Exact: `isCurrent` alone says which item is current. The router would also mark
                 // Rsync jobs (/services/rsync) on the Rsync server's page under it.
                 render={

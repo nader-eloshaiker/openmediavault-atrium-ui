@@ -350,12 +350,6 @@
   --theme-popover: #ffffff;
   --theme-popover-hover: var(--color-graphite-100); /* the highlighted item of a menu or a list */
   --theme-popover-border: var(--color-graphite-350); /* the popover's edge and its arrow's */
-  /* A row that opens something, pressed, on the page ground, where its hover is already muted-strong:
-     one step deeper (foundation 7.2, "Row hover"). On a card the hover is row-hover, a clear step
-     off the card (owner, 2026-12-07: a muted hover did not show), and the press row-pressed. Held
-     only while pressed. */
-  --theme-row-hover: var(--color-graphite-100);
-  --theme-row-pressed: var(--color-graphite-300);
 
   /* Text tiers */
   --theme-foreground: var(--color-graphite-925); /* body, titles, figures */
@@ -485,10 +479,8 @@
        area-<name>-title  the page's title
        area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
        area-<name>-wash   behind the current page's row in the menu
-       area-<name>-hover  behind a row that opens something, under the pointer (owner, 2026-12-23:
-                          the hover adds colour, and then "the equivalent of valium": clearly
-                          stronger, 22% of the ink in light and 26% in dark)
-       area-<name>-pressed  the same row pressed, a step deeper */
+     A row that opens something has no hover ground (owner, 2026-12-24: shading a row was confused
+     with the hover of the controls in it): it highlights by form, in the area's ink (rows.css). */
   --theme-area-brand: var(--color-brand-700);
   --theme-area-storage: #236c57; /* jade     0.48 0.08 170 */
   --theme-area-network: #1e6585; /* azure    0.48 0.085 232 */
@@ -513,18 +505,6 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
-  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 22%, transparent);
-  --theme-area-storage-hover: color-mix(in srgb, #236c57 22%, transparent);
-  --theme-area-network-hover: color-mix(in srgb, #1e6585 22%, transparent);
-  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 22%, transparent);
-  --theme-area-services-hover: color-mix(in srgb, #1a6b65 22%, transparent);
-  --theme-area-system-hover: color-mix(in srgb, #4e6166 22%, transparent);
-  --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-700) 25%, transparent);
-  --theme-area-storage-pressed: color-mix(in srgb, #236c57 25%, transparent);
-  --theme-area-network-pressed: color-mix(in srgb, #1e6585 25%, transparent);
-  --theme-area-users-pressed: color-mix(in srgb, #3e5e8d 25%, transparent);
-  --theme-area-services-pressed: color-mix(in srgb, #1a6b65 25%, transparent);
-  --theme-area-system-pressed: color-mix(in srgb, #4e6166 25%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
      --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a graphite that clears 3:1
@@ -603,9 +583,6 @@
   --theme-popover: var(--color-graphite-850);
   --theme-popover-hover: var(--color-graphite-800);
   --theme-popover-border: var(--color-graphite-700);
-  --theme-row-hover: var(--color-graphite-800);
-  /* Halfway to graphite-750: a row's grey line keeps 4.5:1 while pressed. */
-  --theme-row-pressed: color-mix(in srgb, var(--color-graphite-800), var(--color-graphite-750));
 
   --theme-foreground: var(--color-graphite-200);
   --theme-muted-foreground: var(--color-graphite-400);
@@ -685,18 +662,6 @@
   --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
-  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 26%, transparent);
-  --theme-area-storage-hover: color-mix(in srgb, #88cfb6 26%, transparent);
-  --theme-area-network-hover: color-mix(in srgb, #88c7e9 26%, transparent);
-  --theme-area-users-hover: color-mix(in srgb, #9ec0f2 26%, transparent);
-  --theme-area-services-hover: color-mix(in srgb, #83cec7 26%, transparent);
-  --theme-area-system-hover: color-mix(in srgb, #acc2c8 26%, transparent);
-  --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-300) 28%, transparent);
-  --theme-area-storage-pressed: color-mix(in srgb, #88cfb6 28%, transparent);
-  --theme-area-network-pressed: color-mix(in srgb, #88c7e9 28%, transparent);
-  --theme-area-users-pressed: color-mix(in srgb, #9ec0f2 28%, transparent);
-  --theme-area-services-pressed: color-mix(in srgb, #83cec7 28%, transparent);
-  --theme-area-system-pressed: color-mix(in srgb, #acc2c8 28%, transparent);
 
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
@@ -763,8 +728,6 @@
     --theme-popover: var(--color-graphite-850);
     --theme-popover-hover: var(--color-graphite-800);
     --theme-popover-border: var(--color-graphite-700);
-    --theme-row-hover: var(--color-graphite-800);
-    --theme-row-pressed: color-mix(in srgb, var(--color-graphite-800), var(--color-graphite-750));
     --theme-foreground: var(--color-graphite-200);
     --theme-muted-foreground: var(--color-graphite-400);
     --theme-tertiary-foreground: var(--color-graphite-500);
@@ -830,18 +793,6 @@
     --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
     --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
     --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
-    --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 26%, transparent);
-    --theme-area-storage-hover: color-mix(in srgb, #88cfb6 26%, transparent);
-    --theme-area-network-hover: color-mix(in srgb, #88c7e9 26%, transparent);
-    --theme-area-users-hover: color-mix(in srgb, #9ec0f2 26%, transparent);
-    --theme-area-services-hover: color-mix(in srgb, #83cec7 26%, transparent);
-    --theme-area-system-hover: color-mix(in srgb, #acc2c8 26%, transparent);
-    --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-300) 28%, transparent);
-    --theme-area-storage-pressed: color-mix(in srgb, #88cfb6 28%, transparent);
-    --theme-area-network-pressed: color-mix(in srgb, #88c7e9 28%, transparent);
-    --theme-area-users-pressed: color-mix(in srgb, #9ec0f2 28%, transparent);
-    --theme-area-services-pressed: color-mix(in srgb, #83cec7 28%, transparent);
-    --theme-area-system-pressed: color-mix(in srgb, #acc2c8 28%, transparent);
     --theme-usage: var(--color-brand-400);
     --theme-usage-empty: var(--color-graphite-750);
     --theme-usage-track: var(--color-graphite-850);
@@ -881,8 +832,6 @@
   --theme-popover: #ffffff;
   --theme-popover-hover: var(--color-graphite-100);
   --theme-popover-border: var(--color-graphite-350);
-  --theme-row-hover: var(--color-graphite-100);
-  --theme-row-pressed: var(--color-graphite-300);
   --theme-foreground: var(--color-graphite-925);
   --theme-muted-foreground: var(--color-graphite-700);
   --theme-tertiary-foreground: var(--color-graphite-650);
@@ -948,18 +897,6 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
-  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 22%, transparent);
-  --theme-area-storage-hover: color-mix(in srgb, #236c57 22%, transparent);
-  --theme-area-network-hover: color-mix(in srgb, #1e6585 22%, transparent);
-  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 22%, transparent);
-  --theme-area-services-hover: color-mix(in srgb, #1a6b65 22%, transparent);
-  --theme-area-system-hover: color-mix(in srgb, #4e6166 22%, transparent);
-  --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-700) 25%, transparent);
-  --theme-area-storage-pressed: color-mix(in srgb, #236c57 25%, transparent);
-  --theme-area-network-pressed: color-mix(in srgb, #1e6585 25%, transparent);
-  --theme-area-users-pressed: color-mix(in srgb, #3e5e8d 25%, transparent);
-  --theme-area-services-pressed: color-mix(in srgb, #1a6b65 25%, transparent);
-  --theme-area-system-pressed: color-mix(in srgb, #4e6166 25%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
@@ -998,8 +935,6 @@
   --theme-popover: var(--color-graphite-850);
   --theme-popover-hover: var(--color-graphite-800);
   --theme-popover-border: var(--color-graphite-700);
-  --theme-row-hover: var(--color-graphite-800);
-  --theme-row-pressed: color-mix(in srgb, var(--color-graphite-800), var(--color-graphite-750));
   --theme-foreground: var(--color-graphite-200);
   --theme-muted-foreground: var(--color-graphite-400);
   --theme-tertiary-foreground: var(--color-graphite-500);
@@ -1065,18 +1000,6 @@
   --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
-  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-300) 26%, transparent);
-  --theme-area-storage-hover: color-mix(in srgb, #88cfb6 26%, transparent);
-  --theme-area-network-hover: color-mix(in srgb, #88c7e9 26%, transparent);
-  --theme-area-users-hover: color-mix(in srgb, #9ec0f2 26%, transparent);
-  --theme-area-services-hover: color-mix(in srgb, #83cec7 26%, transparent);
-  --theme-area-system-hover: color-mix(in srgb, #acc2c8 26%, transparent);
-  --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-300) 28%, transparent);
-  --theme-area-storage-pressed: color-mix(in srgb, #88cfb6 28%, transparent);
-  --theme-area-network-pressed: color-mix(in srgb, #88c7e9 28%, transparent);
-  --theme-area-users-pressed: color-mix(in srgb, #9ec0f2 28%, transparent);
-  --theme-area-services-pressed: color-mix(in srgb, #83cec7 28%, transparent);
-  --theme-area-system-pressed: color-mix(in srgb, #acc2c8 28%, transparent);
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
   --theme-usage-track: var(--color-graphite-850);
@@ -1113,8 +1036,6 @@
   --theme-popover: #ffffff;
   --theme-popover-hover: var(--color-graphite-100);
   --theme-popover-border: var(--color-graphite-350);
-  --theme-row-hover: var(--color-graphite-100);
-  --theme-row-pressed: var(--color-graphite-300);
   --theme-foreground: var(--color-graphite-925);
   --theme-muted-foreground: var(--color-graphite-700);
   --theme-tertiary-foreground: var(--color-graphite-650);
@@ -1180,18 +1101,6 @@
   --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
-  --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 22%, transparent);
-  --theme-area-storage-hover: color-mix(in srgb, #236c57 22%, transparent);
-  --theme-area-network-hover: color-mix(in srgb, #1e6585 22%, transparent);
-  --theme-area-users-hover: color-mix(in srgb, #3e5e8d 22%, transparent);
-  --theme-area-services-hover: color-mix(in srgb, #1a6b65 22%, transparent);
-  --theme-area-system-hover: color-mix(in srgb, #4e6166 22%, transparent);
-  --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-700) 25%, transparent);
-  --theme-area-storage-pressed: color-mix(in srgb, #236c57 25%, transparent);
-  --theme-area-network-pressed: color-mix(in srgb, #1e6585 25%, transparent);
-  --theme-area-users-pressed: color-mix(in srgb, #3e5e8d 25%, transparent);
-  --theme-area-services-pressed: color-mix(in srgb, #1a6b65 25%, transparent);
-  --theme-area-system-pressed: color-mix(in srgb, #4e6166 25%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
@@ -1229,8 +1138,6 @@
     --theme-popover: #ffffff;
     --theme-popover-hover: var(--color-graphite-100);
     --theme-popover-border: var(--color-graphite-350);
-    --theme-row-hover: var(--color-graphite-100);
-    --theme-row-pressed: var(--color-graphite-300);
     --theme-foreground: var(--color-graphite-925);
     --theme-muted-foreground: var(--color-graphite-700);
     --theme-tertiary-foreground: var(--color-graphite-650);
@@ -1296,18 +1203,6 @@
     --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
     --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
     --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
-    --theme-area-brand-hover: color-mix(in srgb, var(--color-brand-700) 22%, transparent);
-    --theme-area-storage-hover: color-mix(in srgb, #236c57 22%, transparent);
-    --theme-area-network-hover: color-mix(in srgb, #1e6585 22%, transparent);
-    --theme-area-users-hover: color-mix(in srgb, #3e5e8d 22%, transparent);
-    --theme-area-services-hover: color-mix(in srgb, #1a6b65 22%, transparent);
-    --theme-area-system-hover: color-mix(in srgb, #4e6166 22%, transparent);
-    --theme-area-brand-pressed: color-mix(in srgb, var(--color-brand-700) 25%, transparent);
-    --theme-area-storage-pressed: color-mix(in srgb, #236c57 25%, transparent);
-    --theme-area-network-pressed: color-mix(in srgb, #1e6585 25%, transparent);
-    --theme-area-users-pressed: color-mix(in srgb, #3e5e8d 25%, transparent);
-    --theme-area-services-pressed: color-mix(in srgb, #1a6b65 25%, transparent);
-    --theme-area-system-pressed: color-mix(in srgb, #4e6166 25%, transparent);
     --theme-usage: var(--color-brand-600);
     --theme-usage-empty: var(--color-graphite-350);
     --theme-usage-track: var(--color-graphite-200);
@@ -1371,8 +1266,6 @@
   --color-popover: var(--theme-popover);
   --color-popover-hover: var(--theme-popover-hover);
   --color-popover-border: var(--theme-popover-border);
-  --color-row-hover: var(--theme-row-hover);
-  --color-row-pressed: var(--theme-row-pressed);
   --color-foreground: var(--theme-foreground);
   --color-muted-foreground: var(--theme-muted-foreground);
   --color-tertiary-foreground: var(--theme-tertiary-foreground);
@@ -1450,18 +1343,6 @@
   --color-area-users-wash: var(--theme-area-users-wash);
   --color-area-services-wash: var(--theme-area-services-wash);
   --color-area-system-wash: var(--theme-area-system-wash);
-  --color-area-brand-hover: var(--theme-area-brand-hover);
-  --color-area-storage-hover: var(--theme-area-storage-hover);
-  --color-area-network-hover: var(--theme-area-network-hover);
-  --color-area-users-hover: var(--theme-area-users-hover);
-  --color-area-services-hover: var(--theme-area-services-hover);
-  --color-area-system-hover: var(--theme-area-system-hover);
-  --color-area-brand-pressed: var(--theme-area-brand-pressed);
-  --color-area-storage-pressed: var(--theme-area-storage-pressed);
-  --color-area-network-pressed: var(--theme-area-network-pressed);
-  --color-area-users-pressed: var(--theme-area-users-pressed);
-  --color-area-services-pressed: var(--theme-area-services-pressed);
-  --color-area-system-pressed: var(--theme-area-system-pressed);
   --color-usage: var(--theme-usage);
   --color-usage-empty: var(--theme-usage-empty);
   --color-usage-track: var(--theme-usage-track);

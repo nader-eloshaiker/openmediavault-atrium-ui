@@ -1,0 +1,2202 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.addPool",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-create"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.addVdev",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (escapeshellarg, finder, getDiskId)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-add-vdev"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deleteReplicationJob",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "dataset", "enable", "type"],
+      "usedBy": ["replicationjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deleteScrubJob",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "pool"],
+      "usedBy": ["scrubjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deleteSnapshotJob",
+      "kind": "access",
+      "lost": "Only its settings are removed.",
+      "readonly": false,
+      "reasons": [
+        "a page deletes with it",
+        "its name says \"delete\"",
+        "its PHP only checks, reads and removes settings"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "comment",
+        "dataset",
+        "enable",
+        "prefix",
+        "recursive",
+        "retention"
+      ],
+      "usedBy": ["snapshotjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deviceAttach",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (escapeshellarg, zfsExec)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-attach"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deviceDetach",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (array_map, escapeshellarg, implode)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-detach"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deviceOffline",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (escapeshellarg, zfsExec)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-offline"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deviceOnline",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-online"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.deviceReplace",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (escapeshellarg, zfsExec)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-replace"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.expandPool",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its PHP calls code the tool cannot follow (array_map, buildVdevString, escapeshellarg)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-expand"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getArcStats",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["arcstats"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getAttachAnchors",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-device-attach"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getDatasetNames",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": [
+        "replicationjobs-create",
+        "replicationjobs-edit",
+        "snapshotjobs-create",
+        "snapshotjobs-edit"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getEmptyCandidates",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": [
+        "pools-add-vdev",
+        "pools-create",
+        "pools-device-attach",
+        "pools-device-replace",
+        "pools-expand"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getPoolDevices",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": [
+        "pools-device-detach",
+        "pools-device-offline",
+        "pools-device-online",
+        "pools-device-replace"
+      ]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getPoolHealth",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": []
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getPoolHistory",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-history"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getPoolStatus",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": []
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getReplicationJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["replicationjobs-create", "replicationjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getReplicationJobList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "dataset", "enable", "type"],
+      "usedBy": ["replicationjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getScrubJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["scrubjobs-create", "scrubjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getScrubJobList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "pool"],
+      "usedBy": ["scrubjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getScrubPoolNames",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["scrubjobs-create", "scrubjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getScrubStatus",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-scrub-status"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getSnapshotDiff",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["snapshots-diff"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getSnapshotJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["snapshotjobs-create", "snapshotjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getSnapshotJobList",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [
+        "comment",
+        "dataset",
+        "enable",
+        "prefix",
+        "recursive",
+        "retention"
+      ],
+      "usedBy": ["snapshotjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getSshCertificates",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["replicationjobs-create", "replicationjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getTopLevelVdevs",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-vdev-remove"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.getVdevRemovalStatus",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-vdev-removal-status"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.listCompressionTypes",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-create"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.removeVdev",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page asks for confirmation before it runs",
+        "its name says \"remove\"",
+        "its PHP calls code the tool cannot follow (escapeshellarg, zfsExec)"
+      ],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["pools-vdev-remove"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.runReplicationJobBg",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": ["comment", "dataset", "enable", "type"],
+      "usedBy": ["replicationjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.runScrubJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": ["comment", "enable", "pool"],
+      "usedBy": ["scrubjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.runSnapshotJobBg",
+      "kind": "data",
+      "lost": "This may erase data that cannot be recovered.",
+      "readonly": false,
+      "reasons": [
+        "a page runs it as a background job",
+        "a background job can erase where it works, through code the tool cannot see"
+      ],
+      "task": true,
+      "typeField": null,
+      "typeFields": [
+        "comment",
+        "dataset",
+        "enable",
+        "prefix",
+        "recursive",
+        "retention"
+      ],
+      "usedBy": ["snapshotjobs"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.setReplicationJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["replicationjobs-create", "replicationjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.setScrubJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["scrubjobs-create", "scrubjobs-edit"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.setSettings",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["settings"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "zfs.setSnapshotJob",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["snapshotjobs-create", "snapshotjobs-edit"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    {
+      "name": "Every page can be drawn",
+      "notes": [
+        "the page dataset-properties stays in the classic interface: it uses the field type datatable, which Atrium UI does not draw",
+        "the page datasets stays in the classic interface: it links to the page dataset-properties, which does not open here",
+        "the page details stays in the classic interface: its address holds more than one value",
+        "the page pools stays in the classic interface: it links to the page details, which does not open here",
+        "the page pools-properties stays in the classic interface: its address holds more than one value",
+        "the page snapshots stays in the classic interface: it uses the setting errorData in a condition, which Atrium UI does not know",
+        "the dashboard item ZFS ARC Hits/Misses stays in the classic interface: a doughnut chart, which Atrium UI does not draw on the dashboard",
+        "the dashboard item ZFS ARC Size stays in the classic interface: a doughnut chart, which Atrium UI does not draw on the dashboard",
+        "the dashboard item ZFS Pool Status opens here, but its tiles' links are left out (UI-3)"
+      ],
+      "passed": true
+    },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-zfs",
+  "pageSetup": {
+    "calls": {
+      "zfs.addPool": { "destructive": { "kind": "none" }, "readonly": false },
+      "zfs.addVdev": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.deleteReplicationJob": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "zfs.deleteScrubJob": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "zfs.deleteSnapshotJob": {
+        "destructive": {
+          "kind": "access",
+          "lost": "Only its settings are removed."
+        },
+        "readonly": false
+      },
+      "zfs.deviceAttach": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.deviceDetach": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.deviceOffline": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.deviceOnline": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "zfs.deviceReplace": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.expandPool": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.getArcStats": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getAttachAnchors": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getDatasetNames": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getEmptyCandidates": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getPoolDevices": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getPoolHealth": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getPoolHistory": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getPoolStatus": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getReplicationJob": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getReplicationJobList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getScrubJob": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getScrubJobList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getScrubPoolNames": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getScrubStatus": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getSnapshotDiff": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getSnapshotJob": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getSnapshotJobList": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getSshCertificates": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getTopLevelVdevs": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.getVdevRemovalStatus": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.listCompressionTypes": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "zfs.removeVdev": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.runReplicationJobBg": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.runScrubJob": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "zfs.runSnapshotJobBg": {
+        "destructive": {
+          "kind": "data",
+          "lost": "This may erase data that cannot be recovered."
+        },
+        "readonly": false
+      },
+      "zfs.setReplicationJob": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "zfs.setScrubJob": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "zfs.setSettings": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      },
+      "zfs.setSnapshotJob": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-zfs",
+    "pages": {
+      "omv-storage-zfs-arcstats-text-page": {
+        "opensHere": true,
+        "title": "ARC Stats"
+      },
+      "omv-storage-zfs-datasets-datatable-page": { "opensHere": false },
+      "omv-storage-zfs-datasets-properties-form-page": { "opensHere": false },
+      "omv-storage-zfs-details-text-page": { "opensHere": false },
+      "omv-storage-zfs-navigation-page": { "opensHere": true, "title": "zfs" },
+      "omv-storage-zfs-pools-add-vdev-form-page": {
+        "fields": {
+          "devalias": {
+            "hint": "Specifies which device alias should be used.",
+            "label": "Device alias"
+          },
+          "device": { "label": "Device" },
+          "pool": { "label": "Pool" },
+          "vdevtype": { "label": "Device type" }
+        },
+        "opensHere": true,
+        "title": "Add Special Device"
+      },
+      "omv-storage-zfs-pools-create-form-page": {
+        "fields": {
+          "ashift": {
+            "hint": "Specify ashift value. Only use if you are sure you need it.",
+            "label": "Set ashift"
+          },
+          "ashiftval": { "label": "Ashift value" },
+          "casesensitivity": {
+            "hint": "Filename case sensitivity for the pool's root dataset. Cannot be changed after creation.",
+            "label": "Case sensitivity"
+          },
+          "compress": { "label": "Compression" },
+          "compresstype": { "label": "Compression type" },
+          "devalias": {
+            "hint": "Specifies which device alias should be used. Don't change unless needed.",
+            "label": "Device alias"
+          },
+          "devices": { "label": "Devices" },
+          "force": {
+            "hint": "Forces the creation of the pool even if errors are reported. Use with extreme caution!",
+            "label": "Force creation"
+          },
+          "mountpoint": {
+            "hint": "Optional mountpoint for the pool. Default is to use the pool name.",
+            "label": "Mountpoint"
+          },
+          "name": { "label": "Name" },
+          "pooltype": { "label": "Pool type" }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-storage-zfs-pools-datatable-page": { "opensHere": false },
+      "omv-storage-zfs-pools-device-attach-form-page": {
+        "fields": {
+          "newdevice": { "label": "New device to attach" },
+          "olddevice": {
+            "hint": "Mirror/stripe: choose the existing device to attach to. RAIDZ: choose the vdev name shown as [RAIDZ expansion].",
+            "label": "Anchor (existing device or RAIDZ vdev)"
+          },
+          "pool": { "label": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Device Attach"
+      },
+      "omv-storage-zfs-pools-device-detach-form-page": {
+        "fields": {
+          "device": { "label": "Device to detach" },
+          "pool": { "label": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Device Detach"
+      },
+      "omv-storage-zfs-pools-device-offline-form-page": {
+        "fields": {
+          "device": { "label": "Device" },
+          "pool": { "label": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Device Offline"
+      },
+      "omv-storage-zfs-pools-device-online-form-page": {
+        "fields": {
+          "device": { "label": "Device" },
+          "pool": { "label": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Device Online"
+      },
+      "omv-storage-zfs-pools-device-replace-form-page": {
+        "fields": {
+          "newdevice": { "label": "Replacement device" },
+          "olddevice": { "label": "Device to replace" },
+          "pool": { "label": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Device Replace"
+      },
+      "omv-storage-zfs-pools-expand-form-page": {
+        "fields": {
+          "devalias": {
+            "hint": "Specifies which device alias should be used. Don't change unless needed.",
+            "label": "Device alias"
+          },
+          "devices": { "label": "Devices" },
+          "force": {
+            "hint": "Forces the creation of the Vded even if errors are reported. Use with extreme caution!",
+            "label": "Force creation"
+          },
+          "name": { "label": "Pool" },
+          "vdevtype": { "label": "Vdev type" }
+        },
+        "opensHere": true,
+        "title": "Expand"
+      },
+      "omv-storage-zfs-pools-history-text-page": { "opensHere": true },
+      "omv-storage-zfs-pools-properties-form-page": { "opensHere": false },
+      "omv-storage-zfs-pools-scrub-status-text-page": { "opensHere": true },
+      "omv-storage-zfs-pools-vdev-removal-status-text-page": {
+        "opensHere": true
+      },
+      "omv-storage-zfs-pools-vdev-remove-form-page": {
+        "fields": {
+          "pool": { "label": "Pool" },
+          "vdev": { "label": "Vdev to remove" }
+        },
+        "opensHere": true,
+        "title": "Remove Vdev"
+      },
+      "omv-storage-zfs-replicationjobs-datatable-page": {
+        "columns": {
+          "comment": { "name": "Comment" },
+          "dataset": { "name": "Dataset" },
+          "enable": { "name": "Enabled" },
+          "type": { "name": "Type" }
+        },
+        "opensHere": true,
+        "title": "Replication Jobs"
+      },
+      "omv-storage-zfs-replicationjobs-form-page": {
+        "fields": {
+          "comment": { "label": "Comment" },
+          "dataset": { "label": "Source dataset" },
+          "dayofmonth": { "label": "Day of month" },
+          "dayofweek": { "label": "Day of week" },
+          "dest": {
+            "hint": "Dataset path on the destination (e.g. backup/replica). For remote, this is the dataset path on the remote host.",
+            "label": "Destination dataset"
+          },
+          "emailonerror": {
+            "hint": "Only send an email if the job exits with an error.",
+            "label": "Send email on error only"
+          },
+          "enable": { "label": "Enabled" },
+          "everyndayofmonth": { "label": "Every N day of month" },
+          "everynhour": { "label": "Every N hour" },
+          "everynminute": { "label": "Every N minute" },
+          "execution": { "label": "Time of execution" },
+          "hour": { "label": "Hour" },
+          "minute": { "label": "Minute" },
+          "month": { "label": "Month" },
+          "nosnapshot": {
+            "hint": "Do not create a new snapshot. Instead, replicate the most recent existing snapshot matching the prefix. Use this when a separate snapshot job already manages snapshots for this dataset — this is the recommended approach when replicating to multiple destinations or at different frequencies, as it avoids conflicts between replication chains.",
+            "label": "Use existing snapshots"
+          },
+          "prefix": {
+            "hint": "Replication snapshots will be named -YYYYMMDD-HHMMSS. When 'Use existing snapshots' is enabled, this must exactly match the prefix used by the snapshot job that manages this dataset (e.g. 'auto') — a mismatch will cause replication to fail with 'No snapshots found'.",
+            "label": "Snapshot prefix"
+          },
+          "raw": {
+            "hint": "Use zfs send -w to send encrypted data without decrypting. Requires encryption on the source dataset.",
+            "label": "Raw send"
+          },
+          "recursive": {
+            "hint": "Snapshot and replicate the dataset and all its children.",
+            "label": "Recursive"
+          },
+          "remotehost": {
+            "hint": "Hostname or IP address of the remote ZFS host.",
+            "label": "Remote host"
+          },
+          "retention": {
+            "hint": "Number of replication snapshots to keep on the source after each successful send. 0 = keep all. Source pruning can break incremental chains if multiple replication jobs share the same dataset and prefix — prefer 0 and manage retention with a dedicated snapshot job instead. Ignored when 'Use existing snapshots' is enabled.",
+            "label": "Keep snapshots on source"
+          },
+          "sendemail": {
+            "hint": "Send the command output via email on completion.",
+            "label": "Send output via email"
+          },
+          "sshcertificateref": { "label": "SSH Certificate" },
+          "sshport": { "label": "SSH port" },
+          "sshuser": {
+            "hint": "User on the remote host with permission to run zfs receive. Use 'zfs allow' on the remote to grant non-root access.",
+            "label": "SSH user"
+          },
+          "type": { "label": "Type" },
+          "usebookmarks": {
+            "hint": "After each successful send, create a ZFS bookmark as the incremental base. Allows pruning source snapshots to 1 while maintaining incremental replication. Not compatible with 'Recursive' (ZFS does not support recursive sends from a bookmark) and not needed when 'Use existing snapshots' is enabled.",
+            "label": "Use ZFS bookmarks"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-storage-zfs-scrubjobs-datatable-page": {
+        "columns": {
+          "comment": { "name": "Comment" },
+          "enable": { "name": "Enabled" },
+          "pool": { "name": "Pool" }
+        },
+        "opensHere": true,
+        "title": "Scrub Jobs"
+      },
+      "omv-storage-zfs-scrubjobs-form-page": {
+        "fields": {
+          "comment": { "label": "Comment" },
+          "dayofmonth": { "label": "Day of month" },
+          "dayofweek": { "label": "Day of week" },
+          "emailonerror": {
+            "hint": "Only send an email if the job exits with an error.",
+            "label": "Send email on error only"
+          },
+          "enable": { "label": "Enabled" },
+          "everyndayofmonth": { "label": "Every N day of month" },
+          "everynhour": { "label": "Every N hour" },
+          "everynminute": { "label": "Every N minute" },
+          "execution": { "label": "Time of execution" },
+          "hour": { "label": "Hour" },
+          "minute": { "label": "Minute" },
+          "month": { "label": "Month" },
+          "pool": { "label": "Pool" },
+          "sendemail": {
+            "hint": "Send the command output via email on completion.",
+            "label": "Send output via email"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-storage-zfs-settings-form-page": {
+        "fields": {
+          "arcmax": {
+            "hint": "Maximum size of the ZFS ARC cache in MiB. Set to 0 for no limit (ZFS default). Enter the value in MiB, e.g. 16384 for a 16 GiB limit. A typical value is 50% of installed RAM.",
+            "label": "Maximum ARC size (MiB)"
+          },
+          "arcmin": {
+            "hint": "Minimum size the ARC will shrink to under memory pressure, in MiB. Set to 0 to use the ZFS default.",
+            "label": "Minimum ARC size (MiB)"
+          },
+          "extraoptions": {
+            "hint": "Additional 'options zfs...' lines appended to /etc/modprobe.d/zfs.conf, one per line, e.g. 'options zfs l2arc_mfuonly=1'. Applied on the next Apply/reboot.",
+            "label": "Extra module options"
+          }
+        },
+        "opensHere": true,
+        "title": "Settings"
+      },
+      "omv-storage-zfs-snapshotjobs-datatable-page": {
+        "columns": {
+          "comment": { "name": "Comment" },
+          "dataset": { "name": "Dataset" },
+          "enable": { "name": "Enabled" },
+          "prefix": { "name": "Prefix" },
+          "recursive": { "name": "Recursive" },
+          "retention": { "name": "Keep" }
+        },
+        "opensHere": true,
+        "title": "Snapshot Jobs"
+      },
+      "omv-storage-zfs-snapshotjobs-form-page": {
+        "fields": {
+          "comment": { "label": "Comment" },
+          "dataset": { "label": "Dataset" },
+          "dayofmonth": { "label": "Day of month" },
+          "dayofweek": { "label": "Day of week" },
+          "emailonerror": {
+            "hint": "Only send an email if the job exits with an error.",
+            "label": "Send email on error only"
+          },
+          "enable": { "label": "Enabled" },
+          "everyndayofmonth": { "label": "Every N day of month" },
+          "everynhour": { "label": "Every N hour" },
+          "everynminute": { "label": "Every N minute" },
+          "execution": { "label": "Time of execution" },
+          "hour": { "label": "Hour" },
+          "minute": { "label": "Minute" },
+          "month": { "label": "Month" },
+          "prefix": {
+            "hint": "Snapshots will be named -YYYYMMDD-HHMMSS.",
+            "label": "Snapshot prefix"
+          },
+          "recursive": {
+            "hint": "Snapshot the dataset and all its children. Retention pruning counts generations at the parent level and destroys each expired generation across all children.",
+            "label": "Recursive"
+          },
+          "retention": { "label": "Keep" },
+          "retentionunit": {
+            "hint": "'Snapshots' keeps the N most recent; time units delete snapshots older than N days/weeks/months/years.",
+            "label": "Unit"
+          },
+          "sendemail": {
+            "hint": "Send the command output via email on completion.",
+            "label": "Send output via email"
+          }
+        },
+        "opensHere": true,
+        "title": "Create"
+      },
+      "omv-storage-zfs-snapshots-datatable-page": { "opensHere": false },
+      "omv-storage-zfs-snapshots-diff-text-page": {
+        "opensHere": true,
+        "title": "Snapshot Diff"
+      }
+    },
+    "pluginVersion": "8.1.4"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-arcstats-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["arcstats"],
+      "title": "ARC Stats",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-datasets-properties-form-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "form",
+      "opensHere": false,
+      "slugs": ["dataset-properties"],
+      "title": "",
+      "why": ["it uses the field type datatable, which Atrium UI does not draw"]
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-datasets-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["datasets"],
+      "title": "Datasets",
+      "why": [
+        "it links to the page dataset-properties, which does not open here"
+      ]
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-details-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "text",
+      "opensHere": false,
+      "slugs": ["details"],
+      "title": "",
+      "why": ["its address holds more than one value"]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-navigation-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "navigation",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "zfs",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["pools"],
+      "title": "Pools",
+      "why": ["it links to the page details, which does not open here"]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-add-vdev-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies which device alias should be used.",
+          "label": "Device alias",
+          "name": "devalias"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device",
+          "name": "device"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device type",
+          "name": "vdevtype"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-add-vdev"],
+      "title": "Add Special Device",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-create-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specify ashift value. Only use if you are sure you need it.",
+          "label": "Set ashift",
+          "name": "ashift"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Ashift value",
+          "name": "ashiftval"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Filename case sensitivity for the pool's root dataset. Cannot be changed after creation.",
+          "label": "Case sensitivity",
+          "name": "casesensitivity"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Compression",
+          "name": "compress"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Compression type",
+          "name": "compresstype"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies which device alias should be used. Don't change unless needed.",
+          "label": "Device alias",
+          "name": "devalias"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Devices",
+          "name": "devices"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Forces the creation of the pool even if errors are reported. Use with extreme caution!",
+          "label": "Force creation",
+          "name": "force"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Optional mountpoint for the pool. Default is to use the pool name.",
+          "label": "Mountpoint",
+          "name": "mountpoint"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Name",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool type",
+          "name": "pooltype"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-create"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-device-attach-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "New device to attach",
+          "name": "newdevice"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Mirror/stripe: choose the existing device to attach to. RAIDZ: choose the vdev name shown as [RAIDZ expansion].",
+          "label": "Anchor (existing device or RAIDZ vdev)",
+          "name": "olddevice"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-device-attach"],
+      "title": "Device Attach",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-device-detach-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device to detach",
+          "name": "device"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-device-detach"],
+      "title": "Device Detach",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-device-offline-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device",
+          "name": "device"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-device-offline"],
+      "title": "Device Offline",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-device-online-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device",
+          "name": "device"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-device-online"],
+      "title": "Device Online",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-device-replace-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Replacement device",
+          "name": "newdevice"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Device to replace",
+          "name": "olddevice"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-device-replace"],
+      "title": "Device Replace",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-expand-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Specifies which device alias should be used. Don't change unless needed.",
+          "label": "Device alias",
+          "name": "devalias"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Devices",
+          "name": "devices"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Forces the creation of the Vded even if errors are reported. Use with extreme caution!",
+          "label": "Force creation",
+          "name": "force"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "name"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Vdev type",
+          "name": "vdevtype"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-expand"],
+      "title": "Expand",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-history-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["pools-history"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-properties-form-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "form",
+      "opensHere": false,
+      "slugs": ["pools-properties"],
+      "title": "Properties",
+      "why": ["its address holds more than one value"]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-scrub-status-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["pools-scrub-status"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-vdev-removal-status-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["pools-vdev-removal-status"],
+      "title": "",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-pools-vdev-remove-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Vdev to remove",
+          "name": "vdev"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["pools-vdev-remove"],
+      "title": "Remove Vdev",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Destination", "prop": "" },
+        { "from": { "name": "reading" }, "name": "Comment", "prop": "comment" },
+        { "from": { "name": "reading" }, "name": "Dataset", "prop": "dataset" },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        { "from": { "name": "reading" }, "name": "Type", "prop": "type" }
+      ],
+      "component": "omv-storage-zfs-replicationjobs-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["replicationjobs"],
+      "title": "Replication Jobs",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-replicationjobs-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Comment",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Source dataset",
+          "name": "dataset"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of month",
+          "name": "dayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of week",
+          "name": "dayofweek"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Dataset path on the destination (e.g. backup/replica). For remote, this is the dataset path on the remote host.",
+          "label": "Destination dataset",
+          "name": "dest"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Only send an email if the job exits with an error.",
+          "label": "Send email on error only",
+          "name": "emailonerror"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N day of month",
+          "name": "everyndayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N hour",
+          "name": "everynhour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N minute",
+          "name": "everynminute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Time of execution",
+          "name": "execution"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Hour",
+          "name": "hour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Minute",
+          "name": "minute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Month",
+          "name": "month"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Do not create a new snapshot. Instead, replicate the most recent existing snapshot matching the prefix. Use this when a separate snapshot job already manages snapshots for this dataset — this is the recommended approach when replicating to multiple destinations or at different frequencies, as it avoids conflicts between replication chains.",
+          "label": "Use existing snapshots",
+          "name": "nosnapshot"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Replication snapshots will be named -YYYYMMDD-HHMMSS. When 'Use existing snapshots' is enabled, this must exactly match the prefix used by the snapshot job that manages this dataset (e.g. 'auto') — a mismatch will cause replication to fail with 'No snapshots found'.",
+          "label": "Snapshot prefix",
+          "name": "prefix"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Use zfs send -w to send encrypted data without decrypting. Requires encryption on the source dataset.",
+          "label": "Raw send",
+          "name": "raw"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Snapshot and replicate the dataset and all its children.",
+          "label": "Recursive",
+          "name": "recursive"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Hostname or IP address of the remote ZFS host.",
+          "label": "Remote host",
+          "name": "remotehost"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Number of replication snapshots to keep on the source after each successful send. 0 = keep all. Source pruning can break incremental chains if multiple replication jobs share the same dataset and prefix — prefer 0 and manage retention with a dedicated snapshot job instead. Ignored when 'Use existing snapshots' is enabled.",
+          "label": "Keep snapshots on source",
+          "name": "retention"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Send the command output via email on completion.",
+          "label": "Send output via email",
+          "name": "sendemail"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "SSH key pair to authenticate with the remote host. Create one under System > Certificates > SSH, then use Copy to Remote to authorize it.",
+          "label": "SSH Certificate",
+          "name": "sshcertificateref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "SSH port",
+          "name": "sshport"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "User on the remote host with permission to run zfs receive. Use 'zfs allow' on the remote to grant non-root access.",
+          "label": "SSH user",
+          "name": "sshuser"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Type",
+          "name": "type"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "After each successful send, create a ZFS bookmark as the incremental base. Allows pruning source snapshots to 1 while maintaining incremental replication. Not compatible with 'Recursive' (ZFS does not support recursive sends from a bookmark) and not needed when 'Use existing snapshots' is enabled.",
+          "label": "Use ZFS bookmarks",
+          "name": "usebookmarks"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["replicationjobs-create", "replicationjobs-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Scheduling", "prop": "" },
+        { "from": { "name": "reading" }, "name": "Comment", "prop": "comment" },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        { "from": { "name": "reading" }, "name": "Pool", "prop": "pool" }
+      ],
+      "component": "omv-storage-zfs-scrubjobs-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["scrubjobs"],
+      "title": "Scrub Jobs",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-scrubjobs-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Comment",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of month",
+          "name": "dayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of week",
+          "name": "dayofweek"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Only send an email if the job exits with an error.",
+          "label": "Send email on error only",
+          "name": "emailonerror"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N day of month",
+          "name": "everyndayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N hour",
+          "name": "everynhour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N minute",
+          "name": "everynminute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Time of execution",
+          "name": "execution"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Hour",
+          "name": "hour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Minute",
+          "name": "minute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Month",
+          "name": "month"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Pool",
+          "name": "pool"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Send the command output via email on completion.",
+          "label": "Send output via email",
+          "name": "sendemail"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["scrubjobs-create", "scrubjobs-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-settings-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Maximum size of the ZFS ARC cache in MiB. Set to 0 for no limit (ZFS default). Enter the value in MiB, e.g. 16384 for a 16 GiB limit. A typical value is 50% of installed RAM.",
+          "label": "Maximum ARC size (MiB)",
+          "name": "arcmax"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Minimum size the ARC will shrink to under memory pressure, in MiB. Set to 0 to use the ZFS default.",
+          "label": "Minimum ARC size (MiB)",
+          "name": "arcmin"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Additional 'options zfs...' lines appended to /etc/modprobe.d/zfs.conf, one per line, e.g. 'options zfs l2arc_mfuonly=1'. Applied on the next Apply/reboot.",
+          "label": "Extra module options",
+          "name": "extraoptions"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["settings"],
+      "title": "Settings",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [
+        { "from": { "name": "reading" }, "name": "Scheduling", "prop": "" },
+        { "from": { "name": "reading" }, "name": "Comment", "prop": "comment" },
+        { "from": { "name": "reading" }, "name": "Dataset", "prop": "dataset" },
+        { "from": { "name": "reading" }, "name": "Enabled", "prop": "enable" },
+        { "from": { "name": "reading" }, "name": "Prefix", "prop": "prefix" },
+        {
+          "from": { "name": "reading" },
+          "name": "Recursive",
+          "prop": "recursive"
+        },
+        { "from": { "name": "reading" }, "name": "Keep", "prop": "retention" }
+      ],
+      "component": "omv-storage-zfs-snapshotjobs-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "table",
+      "opensHere": true,
+      "slugs": ["snapshotjobs"],
+      "title": "Snapshot Jobs",
+      "why": []
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-snapshotjobs-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Comment",
+          "name": "comment"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Dataset",
+          "name": "dataset"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of month",
+          "name": "dayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Day of week",
+          "name": "dayofweek"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Only send an email if the job exits with an error.",
+          "label": "Send email on error only",
+          "name": "emailonerror"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N day of month",
+          "name": "everyndayofmonth"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N hour",
+          "name": "everynhour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Every N minute",
+          "name": "everynminute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Time of execution",
+          "name": "execution"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Hour",
+          "name": "hour"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Minute",
+          "name": "minute"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Month",
+          "name": "month"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Snapshots will be named -YYYYMMDD-HHMMSS.",
+          "label": "Snapshot prefix",
+          "name": "prefix"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Snapshot the dataset and all its children. Retention pruning counts generations at the parent level and destroys each expired generation across all children.",
+          "label": "Recursive",
+          "name": "recursive"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Keep",
+          "name": "retention"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "'Snapshots' keeps the N most recent; time units delete snapshots older than N days/weeks/months/years.",
+          "label": "Unit",
+          "name": "retentionunit"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Send the command output via email on completion.",
+          "label": "Send output via email",
+          "name": "sendemail"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["snapshotjobs-create", "snapshotjobs-edit"],
+      "title": "Create",
+      "why": []
+    },
+    {
+      "canOpen": false,
+      "columns": [],
+      "component": "omv-storage-zfs-snapshots-datatable-page",
+      "emptyText": null,
+      "fields": [],
+      "from": { "opensHere": "reading", "title": "reading" },
+      "kind": "table",
+      "opensHere": false,
+      "slugs": ["snapshots"],
+      "title": "Snapshots",
+      "why": [
+        "it uses the setting errorData in a condition, which Atrium UI does not know"
+      ]
+    },
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-storage-zfs-snapshots-diff-text-page",
+      "emptyText": null,
+      "fields": [],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "text",
+      "opensHere": true,
+      "slugs": ["snapshots-diff"],
+      "title": "Snapshot Diff",
+      "why": []
+    }
+  ],
+  "plugin": "zfs",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.1.4"
+}
