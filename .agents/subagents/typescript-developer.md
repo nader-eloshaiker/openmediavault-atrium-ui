@@ -28,4 +28,4 @@ Your guidelines:
 5. Test the public surface with table-driven Vitest cases, including malformed input and every
    request property UI-10 fixes.
 6. Verify per `.agents/rules/verification.md` and report exactly what ran. Leave changes uncommitted
-   for review. No AI attribution in code or messages.
+   for review.

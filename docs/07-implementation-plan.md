@@ -17,7 +17,7 @@ Written for hand-off. Each phase has a goal, tasks and acceptance criteria that 
    **The mock first.** Screens and their states are verified on the mock (MSW serving the contract's examples). The VM is for what only a real backend can show: headers and CSP, sessions, tasks, writes read back, and the captures the examples are drafted from.
 3. **Stop and ask** when: a Phase 0 assumption is false; a backend method behaves differently from what the contract says; a `UI-*` rule cannot be met; a new runtime dependency seems necessary; you notice a weakness in OMV itself (see [05](05-security.md#reporting-weaknesses-found-while-building)).
 4. Keep `docs/journal.md`: dated entries for each verified assumption, each owner decision, each surprise. It is the memory between sessions.
-5. One phase per branch; small commits; `make test` before every build; no AI attribution anywhere.
+5. One phase per branch; small commits; `make test` before every build; AI attribution as in AGENTS.md rule 1.
 6. Generated code (`ts-api-omv/src/generated`, `react-api-omv/src/generated`, `spec-api-omv/generated`) is never edited by hand.
 7. Mirror the reference application (`wheelhub-web-app` and its `packages/`) for structure, configuration, technology and conventions. When this plan is silent on a tooling detail, do what the reference does. The deliberate differences are listed under D7 in [01](01-decisions.md#d7-the-stack-mirrors-the-reference-application).
 8. Throwaway scripts (Phase 0 and any later spike) live in `scratch/`, which is git-ignored. They read the test VM's address and credentials only from environment variables.

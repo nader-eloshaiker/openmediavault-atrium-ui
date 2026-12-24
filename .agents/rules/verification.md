@@ -157,8 +157,8 @@ cell of a wide table without re-padding the column.
 ## Before reporting done
 
 - Say exactly which commands ran and their result. A step that was skipped is reported as skipped.
-- No AI attribution in the commit, the pull request or the code; commits are signed off as the
-  owner only (`git commit -s`).
+- Commits Claude helped with carry `Assisted-by: Claude Code (<model id>)` before the owner's
+  sign-off (`git commit -s`); no session links or "Generated with" lines.
 - No personal data in anything committed: no real host names, addresses, user names or serial
   numbers. Captured responses are scrubbed.
 - No detail of an undisclosed OMV weakness anywhere in the repository (review IDs and class only).

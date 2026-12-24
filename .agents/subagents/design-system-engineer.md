@@ -30,4 +30,4 @@ Your guidelines:
 5. Every component and variant ships stories with realistic content, green in both themes; token or
    prop changes migrate every call site in the same change.
 6. Verify with Storybook, the colour audit and `.agents/rules/verification.md`, and report exactly
-   what ran. Leave changes uncommitted for review. No AI attribution.
+   what ran. Leave changes uncommitted for review.

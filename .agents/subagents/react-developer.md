@@ -29,4 +29,4 @@ Your guidelines:
 5. Test behaviour with Testing Library on the contract's examples through MSW; extract pure logic
    and unit-test it.
 6. Verify per `.agents/rules/verification.md` and report exactly what ran. Leave changes uncommitted
-   for review. No AI attribution in code or messages.
+   for review.

@@ -29,4 +29,4 @@ Your guidelines:
    and both themes.
 6. Deliver real copy: plain words, verbs on buttons, units shown, every string ready for the
    catalogue. Where a domain has destructive actions, the owner agrees the design before it is built.
-   Report the adversarial pass, not just that it ran. No AI attribution.
+   Report the adversarial pass, not just that it ran.
