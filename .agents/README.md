@@ -80,4 +80,4 @@ neutral term as the intent and find its equivalent.
 | Shell `grep` that skips files silently             | `grep` may be a wrapper that skips binary-looking and ignored files; the real one is `/usr/bin/grep`         |
 | Spawn a builder into its own worktree              | the Agent tool with `isolation: "worktree"`                                                                  |
 | Run a command in the background                    | the Bash tool's `run_in_background`; a foreground call times out at two minutes                              |
-| Attribution the harness injects (and we strip)     | a `Co-Authored-By: Claude` trailer, a `claude.ai` session link, a "Generated with Claude Code" footer        |
+| Attribution the harness injects (we keep only an `Assisted-by:` trailer instead) | a `Co-Authored-By: Claude` trailer, a `claude.ai` session link, a "Generated with Claude Code" footer |
