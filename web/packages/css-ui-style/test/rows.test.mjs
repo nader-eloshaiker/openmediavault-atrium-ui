@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rows that open something (src/rows.css, owner 2026-12-07): the row link stretched over its row, the
-// highlight by form and never by a shade (owner, 2026-12-24: the row lifts, outlined in its area's
-// ink), the chevron, the press and the focus ring round the row. A row with no row link has no hover.
+// highlight by form and never by a shade (owner, 2026-12-24: the row stands on the raised shadow,
+// outlined inside in its area's ink with an inward glow, and nothing moves), the chevron, the press and the focus ring round the row. A row with no row link has no hover.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -83,7 +83,10 @@ describe("a row that opens something", () => {
       rest,
       /background-color: var\(--row-ground, var\(--theme-surface\)\);/,
     );
-    assert.match(rest, /box-shadow: var\(--theme-shadow-raised\);/);
+    assert.match(
+      rest,
+      /box-shadow: var\(--row-glow\), var\(--theme-shadow-raised\);/,
+    );
     assert.match(rest, /outline: 2px solid var\(--area\);/);
     assert.match(rest, /outline-offset: -2px;/);
     assert.doesNotMatch(rest, /--area-hover|--area-wash|--row-fill/);
@@ -112,34 +115,32 @@ describe("a row that opens something", () => {
     );
   });
 
-  it("lifts the row 2px above its neighbours, quickly in and more quickly out, and keeps its foot under the pointer", () => {
-    const lift = block(
+  it("raises the row under the pointer without moving it, and keeps the outline and glow when pressed", () => {
+    const up = block(
       String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\):hover`,
     );
-    assert.match(lift, /translate: 0 -2px;/);
-    assert.match(lift, /z-index: 1;/);
-    assert.match(
-      lift,
-      /translate var\(--duration-hover-in\) var\(--ease-enter\)/,
+    assert.match(up, /z-index: 1;/);
+    // Nothing moves: no lift of the row's words (owner, 2026-12-24: the lift offset the content).
+    const rows = css.slice(
+      css.indexOf('[data-row]:has([data-slot="row-link"])'),
     );
+    const beforeChevron = rows.slice(
+      0,
+      rows.indexOf('[data-part="row-chevron"]'),
+    );
+    assert.doesNotMatch(
+      beforeChevron,
+      /translate: 0 -2px|inset-block-end: -2px/,
+    );
+    // The glow: the area's ink, inset, reaching inward from the outline.
     assert.match(
       block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]\)`),
-      /transition: translate var\(--duration-hover-out\) var\(--ease-standard\);/,
+      /--row-glow: inset 0 0 [^;]*color-mix\(in srgb, var\(--area\) \d+%, transparent\);/,
     );
-    assert.match(
-      block(
-        String.raw`:where\(\[data-row\]:hover\) \[data-slot="row-link"\]::after`,
-      ),
-      /inset-block-end: -2px;/,
-    );
-    // Pressed, it settles and drops its shadow.
-    assert.match(
-      block(String.raw`\[data-row\]:has\(\[data-slot="row-link"\]:active\)`),
-      /translate: none;/,
-    );
+    // Pressed, the shadow goes; the glow stays.
     assert.match(
       block(String.raw`\[data-slot="row-link"\]:active::before`),
-      /box-shadow: none;/,
+      /box-shadow: var\(--row-glow\);/,
     );
   });
 
@@ -162,14 +163,14 @@ describe("a row that opens something", () => {
     }
   });
 
-  it("keeps the outline and the ink and drops the movement and the shadow under reduced motion", () => {
+  it("keeps the outline, the glow and the ink and drops the movement and the shadow under reduced motion", () => {
     assert.match(
       css,
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-row\]:has\(\[data-slot="row-link"\]\) \{\s*translate: none !important;/,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\[data-slot="row-link"\]::before \{\s*box-shadow: var\(--row-glow\) !important;/,
     );
     assert.match(
       css,
-      /\[data-slot="row-link"\]::before \{\s*box-shadow: none !important;/,
+      /\[data-motion="reduced"\] \[data-slot="row-link"\]::before \{\s*box-shadow: var\(--row-glow\) !important;/,
     );
     assert.match(
       css,
@@ -233,23 +234,24 @@ describe("a row that opens something", () => {
     const pinned = block(
       String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):hover`,
     );
-    assert.match(pinned, /translate: none;/);
+    assert.doesNotMatch(pinned, /translate/);
     assert.match(pinned, /outline: 2px solid var\(--area\);/);
+    assert.match(pinned, /box-shadow: var\(--row-glow\);/);
     assert.doesNotMatch(pinned, /background/);
   });
 
-  it("has no glow, edge strip or pulse, and grows only the row's icon, never the row", () => {
+  it("has only the inward glow, no edge strip or pulse, and grows only the row's icon, never the row", () => {
     const rows = css.slice(
       css.indexOf('[data-row]:has([data-slot="row-link"])'),
     );
     assert.doesNotMatch(rows.slice(0, 9000), /border-inline-start|animation:/);
-    // The one shadow is the raised one, under the lifted card.
+    // The shadows are the inward glow and the raised one, under the card.
     for (const [, shadow] of rows
       .slice(0, 9000)
       .matchAll(/box-shadow: ([^;]+);/g)) {
       assert.match(
         shadow,
-        /^(var\(--theme-shadow-raised\)|none( !important)?)$/,
+        /^(var\(--row-glow\)(, var\(--theme-shadow-raised\))?( !important)?)$/,
       );
     }
     for (const [, selector] of rows

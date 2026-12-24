@@ -2587,6 +2587,18 @@ The owner's list after the real-hardware install. Decided by the implementer, as
 - **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
   for none, so the commit carries the sign-off only.
 
+## 2026-12-24 — Row highlight: no lift, inner outline and glow (owner)
+
+The owner, on the slice 16 row hover: "hover on tables seems to offset the content which looks odd
+... the border highlight needs to be inside the row perhaps and can you give the row a small inward
+glow around the border". The outline was already drawn inside the row; the offset was the 2px lift,
+which moved the row's words up against its neighbours' cells. Decision: the row no longer moves. It
+stands on the raised shadow with the 2px outline in its area's ink inside it and a small glow of
+that ink reaching inward from the outline (`--row-glow`, 45% of the area ink over about 14px, so the
+middle of the row, where its words and controls are, keeps its own ground). Pressed, the shadow goes
+and the outline and glow stay. Under reduced motion: outline, glow and ink, no shadow. The inward
+glow is the one row glow; an outer glow, a leading bar and a fill stay out (style guide 10).
+
 ## 2026-12-24 — Plugin pages and the contract's calls (owner)
 
 - **Q:** the plugin call guard refused contract services by exact name, but the ZFS plugin's pages
