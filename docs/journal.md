@@ -2586,3 +2586,27 @@ The owner's list after the real-hardware install. Decided by the implementer, as
   has no connection band, so the stage drops by the band's height once the script runs.
 - **Attribution.** AGENTS.md (#160) now welcomes an `Assisted-by` trailer; this slice's brief asked
   for none, so the commit carries the sign-off only.
+
+## 2026-12-24 — Loading screen: no flash of the page
+
+Owner, on real hardware (a fresh load of the Disks page): "something very odd is happening on the
+loading screen, for a split second, a table appears and then disappears". The page's table, in its
+loading state, showed over the screen's card while the card still said "Working".
+
+- **Cause.** The router runs a change of page in a view transition (foundation 7.2), and a view
+  transition's pictures paint in the top layer, above any z-index. The redirect on arrival ran one
+  while the loading screen was up, so the page's snapshot showed over the screen. A browser test
+  (`e2e/boot-screen.spec.ts`) saw it before the fix: one transition ran while the screen was in the
+  page.
+- **No transition behind the screen.** The wrapper round `document.startViewTransition`
+  (`shell/viewTransitions.ts`) skips every transition started while the screen is up or fading
+  (`bootProgress` not done): the page changes at once, nothing is captured or animated.
+- **Nothing of the app above the screen.** `#boot` comes before `#root` in the document, so a layer
+  of the app at the screen's z-index (dialogs and drawers at `z-50`) would paint over it. The screen
+  and `index.html`'s first frame now stand at `z-[200]`, above the pending flight (`z-[100]`). No
+  other top-layer use exists (no `showModal`, popover or full screen).
+- **The fade reveals a ready page.** The screen waits up to 6s (was 2.5s) for the landing page's
+  reads, so a disk list with sleeping disks answers behind the screen and the fade shows rows, not
+  skeleton bars. A read slower still shows in the page's own loading state, as designed. Checked
+  with the disk list delayed by 3s: the screen stayed until the rows were in, then faded, with no
+  view transition in any frame.

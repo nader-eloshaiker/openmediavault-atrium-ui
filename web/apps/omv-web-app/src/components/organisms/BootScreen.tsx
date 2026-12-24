@@ -94,7 +94,9 @@ export function BootScreen({
       data-phase={state.phase}
       inert={leaving}
       aria-hidden={leaving ? true : undefined}
-      className="fixed inset-0 z-50 overflow-y-auto bg-page data-[phase=leaving]:pointer-events-none"
+      // Above every layer of the app (dialogs and drawers at z-50, the pending flight at z-[100]):
+      // #boot comes before #root, so at an equal z-index the app's layers would paint over it.
+      className="fixed inset-0 z-[200] overflow-y-auto bg-page data-[phase=leaving]:pointer-events-none"
     >
       <SignInTemplate
         notices={<HttpNotice role={null} />}

@@ -8,9 +8,11 @@
 // - page: the router has rendered the page the interface opens on, and every read in flight has
 //   settled. One animation frame after the render, so the page's own reads have started.
 // With no session on load, the sign-in page takes over as soon as the router has drawn it. Once the
-// page is drawn the screen waits for its reads for PAGE_WAIT_MS at most: a slow read then shows in the
-// page's own loading state, never behind a screen that does not go. That is the one clock here, and
-// it ticks nothing.
+// page is drawn the screen waits for its reads for PAGE_WAIT_MS at most: long enough for the reads of
+// a real NAS (a disk list with sleeping disks takes seconds), so the screen fades into a page that is
+// ready, not into skeleton rows (owner, 2026-12-24); a read slower still then shows in the page's own
+// loading state, never behind a screen that does not go. That is the one clock here, and it ticks
+// nothing.
 import {
   getSystemGetInformationQueryKey,
   type SystemInformation,
@@ -21,7 +23,7 @@ import type { BootProgress } from "./bootProgress.ts";
 const SIGN_IN = /\/sign-in\/?$/;
 
 /** How long the screen waits, once the page is drawn, for the reads it started. */
-export const PAGE_WAIT_MS = 2500;
+export const PAGE_WAIT_MS = 6000;
 
 export function watchBoot(
   app: App,
