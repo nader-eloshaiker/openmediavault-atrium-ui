@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ZFS's own report, as text on the terminal pair (phase 5 ZFS design 2.7, 4.3): for a pool, the report
-// already read for its state, shown on request; for a file system, read only on the reader's press,
-// because it reads every property from the pool, which may wake its disks. The report can name damaged
-// files and serial numbers: it stays in the session's memory and is never put in a title or a toast.
+// ZFS's own report, drawn as the report it prints with its text a press away (phase 5 ZFS design 2.7,
+// 4.3; slice 17): for a pool, the report already read for its state, shown on request; for a file
+// system, read only on the reader's press, because it reads every property from the pool, which may
+// wake its disks. The report can name damaged files and serial numbers: it stays in the session's
+// memory and is never put in a title or a toast.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -12,15 +13,16 @@ import {
   InlineAlert,
   PageSection,
   ServerMessage,
-  TaskLog,
 } from "@atrium-ui/react-ui-components";
 import { ClipboardList } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { reportLines } from "../../zfs/zfsChoices.ts";
+import { ConsoleReport } from "../molecules/ConsoleReport.tsx";
 
 export function ZfsDetails({
   id = "zfs-details",
+  view = "zfsPool",
   facts,
   label,
   intro,
@@ -35,6 +37,8 @@ export function ZfsDetails({
 }: {
   /** The section's id, for the page's jump links. */
   id?: string;
+  /** Whose report: a pool's (zpool status) or a file system's (zfs list and zfs get). */
+  view?: "zfsPool" | "zfsFilesystem";
   /** The facts above the report (redesign-zfs 3.3): the folder, compression, encryption. */
   facts?: ReactNode;
   /** The log's accessible name: "ZFS's report on pool tank". */
@@ -103,14 +107,15 @@ export function ZfsDetails({
               {t("app.loading")}
             </p>
           ) : (
-            <TaskLog
+            <ConsoleReport
+              view={view}
+              // The plugin joins the lines with a line feed and a carriage return; a copy takes one.
+              text={text.replace(/\r/gu, "")}
               lines={reportLines(text)}
               label={label}
               copyLabel={t("zfsPool.details.copy")}
               copiedLabel={t("tasks.copied")}
               selectedLabel={t("tasks.selected")}
-              size="page"
-              wrap={false}
             />
           )}
         </DisclosurePanel>

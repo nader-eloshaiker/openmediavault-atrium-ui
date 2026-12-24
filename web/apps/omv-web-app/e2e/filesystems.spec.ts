@@ -127,11 +127,14 @@ test("a file system's page refuses an unmount while it is used, and reads its re
   await details
     .getByRole("button", { name: copy.filesystem.details.show })
     .click();
+  // dumpe2fs's lines as labels and values (slice 17).
+  const report = details.getByRole("group", {
+    name: "Technical details of EXT4 on /dev/sda1",
+    exact: true,
+  });
   await expect(
-    details.getByRole("region", {
-      name: "Technical details of EXT4 on /dev/sda1",
-    }),
-  ).toContainText("Filesystem magic number");
+    report.locator("dt", { hasText: "Filesystem magic number" }),
+  ).toBeVisible();
   expect(calls.filter((c) => c === "FileSystemMgmt.getDetails")).toHaveLength(
     1,
   );

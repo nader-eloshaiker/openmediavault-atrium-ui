@@ -10184,5 +10184,25 @@
     "saveFailed": "The dashboard choice was not saved.",
     "saved": "Dashboard choice saved.",
     "toDashboard": "Open the dashboard"
+  },
+  "consoleReport": {
+    "showText": "Show as text",
+    "copy": "Copy",
+    "column": "Column {{n}}",
+    "tableOf": "{{label}}: table of {{columns}}",
+    "lines": "{{label}}: lines as printed",
+    "who": {
+      "user": "User",
+      "terminal": "Terminal",
+      "signedIn": "Signed in",
+      "idle": "Idle",
+      "process": "Process",
+      "from": "From"
+    },
+    "exports": {
+      "folder": "Folder",
+      "client": "Client",
+      "options": "Options"
+    }
   }
 }

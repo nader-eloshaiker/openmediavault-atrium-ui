@@ -6,6 +6,7 @@ import { forgetPluginIndex } from "@atrium-ui/react-api-omv/mocks";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { useConsoleViewStore } from "../stores/useConsoleViewStore.ts";
 import { failOnLeakedRequests, installNetworkGuard } from "./networkGuard.ts";
 import { rowLinkOffences } from "./rowLinkGuard.ts";
 import { pluginLayer, seenCalls, server } from "./server.ts";
@@ -51,6 +52,8 @@ afterEach(() => {
   pluginLayer.length = 0;
   // The transport reads the index once per page load; each test is a new page load.
   forgetPluginIndex();
+  // "Show as text" is held for the visit only (stores/useConsoleViewStore.ts).
+  useConsoleViewStore.setState({ asText: {} });
   vi.useRealTimers();
   vi.restoreAllMocks();
   failOnLeakedRequests();

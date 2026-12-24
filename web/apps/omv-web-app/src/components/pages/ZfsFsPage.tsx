@@ -815,6 +815,7 @@ function ZfsFs({ address }: { address: string | null }) {
 
       <ZfsDetails
         id={FS_SECTIONS.details}
+        view="zfsFilesystem"
         facts={<FsFacts row={row} />}
         label={t("zfsFs.details.label", { fs: row.path })}
         intro={t("zfsFs.details.readsPool")}

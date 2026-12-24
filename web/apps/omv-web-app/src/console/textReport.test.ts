@@ -255,7 +255,24 @@ describe("parseTextReport", () => {
     });
     expect(rows[1]).toMatchObject({
       label: ["java", "script:alert(1)"].join(""),
-      value: { figures: ["\u202Egnp.exe"] },
+      // The bidirectional override goes, as in the terminal block.
+      value: { figures: ["gnp.exe"] },
     });
+  });
+
+  it("drops what a terminal would interpret before reading the lines", () => {
+    const coloured = [
+      "Status:",
+      "    state:  \u001b[32mONLINE\u001b[0m",
+      "    pool:   tank\u0007",
+      "    scan:   none requested",
+      "Other:",
+      "    a:  1",
+      "    b:  2",
+    ].join("\n");
+    const rows = parseTextReport(coloured)?.sections[0]?.rows ?? [];
+    expect(
+      rows.map((r) => (r.kind === "pair" ? r.value.figures : null)),
+    ).toEqual([["ONLINE"], ["tank"], ["none requested"]]);
   });
 });

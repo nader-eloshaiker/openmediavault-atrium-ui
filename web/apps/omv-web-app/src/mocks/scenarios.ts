@@ -1987,8 +1987,11 @@ export function scenarioAnswers(
       guarded(
         name === "servicePending" && session.dirty
           ? "pendingChanges"
-          : // SMB/CIFS is on and running in these scenarios, so it reports its connections.
-            name === "serviceOutputs" || name === "serviceDown"
+          : // SMB/CIFS is on and running in these scenarios (the default one too, where the page
+            // shows it running), so it reports its connections.
+            name === "serviceOutputs" ||
+              name === "serviceDown" ||
+              name === "admin"
             ? "connected"
             : name === "serviceOutputsEmpty"
               ? EMPTY_OUTPUT

@@ -116,28 +116,44 @@ describe("Service details", () => {
     expect(reads("SSH.getStats")[0]?.background).toBe(true);
   });
 
-  it("shows wide output without wrapping it, as text", async () => {
+  it("shows the output as tables, and as text without wrapping it", async () => {
     const { user } = await services("/diagnostics/services/smb", {
       scenario: "serviceOutputs",
     });
-    const output = await screen.findByRole("region", {
-      name: "Status of SMB",
-    });
-    expect(output).toHaveTextContent("Samba version 4.22.4");
+    const drawn = await screen.findByRole("group", { name: "Status of SMB" });
+    // smbstatus's three tables, each a real table named by its columns or its title.
+    expect(
+      within(
+        within(drawn).getByRole("region", { name: "Locked files" }),
+      ).getByRole("table"),
+    ).toHaveTextContent("photos/holiday.jpg");
+    expect(within(drawn).getAllByRole("table")).toHaveLength(3);
+    expect(drawn).toHaveTextContent("Samba version 4.22.4");
+    expect(screen.getByRole("button", { name: "Copy output" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Show as text" }));
+    const output = screen.getByRole("region", { name: "Status of SMB" });
     expect(output).toHaveTextContent("photos/holiday.jpg");
     expect(output).toHaveAttribute("tabindex", "0");
-    expect(
-      screen.getByRole("button", { name: "Copy output" }),
-    ).toBeInTheDocument();
+    expect(output).toHaveAttribute("data-wrap", "false");
     // Only the open tab's output is read.
     expect(reads("NFS.getStats")).toHaveLength(0);
     await user.click(within(tabs()).getByRole("link", { name: "NFS" }));
+    // "Show as text" holds for the other services' output too.
     expect(
       await screen.findByRole("region", { name: "Status of NFS" }),
     ).toHaveTextContent("/export/media");
     // StrictMode mounts the new tab twice; the first read is cancelled with it.
     expect(reads("NFS.getStats").length).toBeGreaterThanOrEqual(1);
     expect(reads("NFS.getStats").every((c) => !c.background)).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Show as text" }));
+    const exports = within(
+      screen.getByRole("group", { name: "Status of NFS" }),
+    ).getByRole("table");
+    expect(
+      within(exports)
+        .getAllByRole("columnheader")
+        .map((h) => h.textContent),
+    ).toEqual(["Folder", "Client", "Options"]);
   });
 
   it("says when a running service has nothing to show", async () => {
@@ -155,7 +171,7 @@ describe("Service details", () => {
 
   it("shows a running SMB service's connections in the service-down scenario", async () => {
     await services("/diagnostics/services/smb", { scenario: "serviceDown" });
-    const output = await screen.findByRole("region", {
+    const output = await screen.findByRole("group", {
       name: "Status of SMB",
     });
     expect(output).toHaveTextContent("Samba version");
