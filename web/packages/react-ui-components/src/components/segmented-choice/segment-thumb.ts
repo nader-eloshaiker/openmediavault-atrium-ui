@@ -299,6 +299,12 @@ export function keepInView(
   item: HTMLElement,
   /** Room at the start that an item pinned there covers (the section bar's home). */
   startInset = 0,
+  /**
+   * Where the row may come to rest: the scroll positions at which an item starts just after the
+   * pinned one, so no cut-off piece of a word stands beside it. The nearest one that still shows the
+   * item is taken.
+   */
+  stops: readonly number[] = [],
 ) {
   if (scroller.scrollWidth <= scroller.clientWidth) {
     return;
@@ -314,6 +320,19 @@ export function keepInView(
     next = Math.max(0, box.start - before);
   } else if (box.start + box.width + margin > shown + scroller.clientWidth) {
     next = box.start + box.width + margin - scroller.clientWidth;
+  }
+  if (next !== shown && stops.length > 0) {
+    const fits = (stop: number) =>
+      stop <= box.start - startInset &&
+      stop + scroller.clientWidth >= box.start + box.width;
+    const ahead = next > shown;
+    const chosen = stops
+      .filter(fits)
+      .filter((stop) => (ahead ? stop >= next : stop <= next))
+      .sort((a, b) => (ahead ? a - b : b - a))[0];
+    if (chosen !== undefined) {
+      next = Math.max(0, chosen);
+    }
   }
   if (next !== shown) {
     const reduced = window.matchMedia?.(

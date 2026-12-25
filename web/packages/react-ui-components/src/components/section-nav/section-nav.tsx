@@ -63,11 +63,18 @@ function SectionNav({
         const home = track.querySelector<HTMLElement>(
           '[data-slot="section-nav-item"][data-home]',
         );
-        keepInView(
-          scrollerRef.current,
-          item,
-          home === null || home.contains(item) ? 0 : home.offsetWidth,
-        );
+        const inset =
+          home === null || home.contains(item) ? 0 : home.offsetWidth;
+        // Each page may come to rest just after the pinned home, never cut beside it.
+        const stops = [
+          0,
+          ...[
+            ...track.querySelectorAll<HTMLElement>(
+              '[data-slot="section-nav-item"]:not([data-home]) > *',
+            ),
+          ].map((link) => thumbBoxOf(link).start - inset),
+        ];
+        keepInView(scrollerRef.current, item, inset, stops);
       }
       currentRef.current = item;
     },
@@ -221,7 +228,7 @@ function SectionNavItem({
         // The home stays at the start while the pages scroll under it (a phone), on the page's
         // ground, so the way back is always in view.
         home &&
-          "sticky start-0 z-[2] bg-page pe-2.5 after:pointer-events-none after:absolute after:inset-y-2 after:end-0.5 after:w-px after:bg-border",
+          "sticky start-0 z-[2] bg-page pe-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-start-1 before:w-1 before:bg-page after:pointer-events-none after:absolute after:inset-y-2 after:end-0.5 after:w-px after:bg-border",
       )}
     >
       {element}
