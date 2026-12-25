@@ -189,7 +189,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.click(saveButton());
     expect(
       await screen.findByText(
-        "Choose an NFS version in the classic interface to turn it on.",
+        "Turn on an NFS version on the NFS page first.",
         {},
         LONG,
       ),

@@ -2,11 +2,11 @@
 // The NFS page's own rules (docs/design/redesign-services.md 2 and 4; services design 0.4, 0.5, 0.10,
 // 0.11). Pure, so every case is tested.
 //
-// - The page holds one draft against what was read: the switch, the stored entries to remove, the
-//   stored entries whose access changes, and the entries added from "Share a folder…". Each counts as
-//   one change in the save bar while it differs from what was read.
+// - The page holds one draft against what was read: the switch, the NFS versions offered (slice 20),
+//   the stored entries to remove, the stored entries whose access changes, and the entries added from
+//   "Share a folder…". Each counts as one change in the save bar while it differs from what was read.
 // - Saving writes in a fixed order (2.4): turning NFS off first (NFS.setSettings with `enable` and the
-//   versions as read just before), then the removals, the access changes and the new entries, and
+//   versions chosen, or as read just before), a change of the versions alone next, then the removals, the access changes and the new entries, and
 //   turning NFS on last, as a folder's page does. Each write is read-change-write (0.11): a changed
 //   entry is read with NFS.getShare just before.
 // - The checks of 0.10 run on the page's reads before the save starts, and again on fresh reads just
@@ -44,6 +44,8 @@ export interface NfsAddedEntry extends NfsReachAnswer {
 export interface NfsPageDraft {
   /** The switch; null while it is as stored. */
   enable: boolean | null;
+  /** The NFS versions offered, in OMV's spelling ("3", "4.2"); null while as stored. */
+  versions: readonly string[] | null;
   /** Stored entries to remove, by `uuid`. */
   removed: readonly string[];
   /** Stored entries whose access changes, by `uuid`. */
@@ -53,6 +55,7 @@ export interface NfsPageDraft {
 
 export const EMPTY_NFS_DRAFT: NfsPageDraft = {
   enable: null,
+  versions: null,
   removed: [],
   access: {},
   added: [],
@@ -61,12 +64,57 @@ export const EMPTY_NFS_DRAFT: NfsPageDraft = {
 export interface NfsPageChanges {
   /** The new value of the switch, when it changed. */
   enable?: boolean;
+  /** The NFS versions to offer, in OMV's order, when they changed. */
+  versions?: string[];
   removed: NfsShareRow[];
   access: { entry: NfsShareRow; access: AccessChoice }[];
   added: NfsAddedEntry[];
-  /** The switch, and each entry removed, changed or added. */
+  /** The switch, the versions, and each entry removed, changed or added. */
   count: number;
 }
+
+/**
+ * The NFS versions the page offers as switches, in OMV's order (rpc.nfs.setsettings). NFSv2 is
+ * offered only when it is stored already: current Linux kernels serve it no longer.
+ */
+export const NFS_VERSIONS = ["3", "4", "4.1", "4.2"] as const;
+const OMV_ORDER = ["2", ...NFS_VERSIONS] as const;
+
+/** The versions in OMV's order, without repeats and without anything OMV does not offer. */
+export const inVersionOrder = (versions: readonly string[]): string[] =>
+  OMV_ORDER.filter((v) => versions.includes(v));
+
+/** The versions as the page shows them: the draft's, else as stored. */
+export const shownVersions = (
+  settings: Pick<NfsSettings, "versions">,
+  draft: Pick<NfsPageDraft, "versions">,
+): readonly string[] => draft.versions ?? settings.versions;
+
+/** The switches the page draws: NFS_VERSIONS, with NFSv2 first while it is stored. */
+export const versionChoices = (
+  settings: Pick<NfsSettings, "versions">,
+): readonly string[] =>
+  settings.versions.includes("2") ? ["2", ...NFS_VERSIONS] : NFS_VERSIONS;
+
+/** The draft's versions with one turned on or off; back to null when that is what is stored. */
+export function withVersion(
+  settings: Pick<NfsSettings, "versions">,
+  draft: NfsPageDraft,
+  version: string,
+  on: boolean,
+): NfsPageDraft {
+  const now = shownVersions(settings, draft);
+  const next = inVersionOrder(
+    on ? [...now, version] : now.filter((v) => v !== version),
+  );
+  return {
+    ...draft,
+    versions: sameVersions(next, settings.versions) ? null : next,
+  };
+}
+
+const sameVersions = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((v) => b.includes(v));
 
 /**
  * The stored entries the draft removes or changes that a fresh read no longer has: deleted in another
@@ -99,13 +147,17 @@ export function withoutNfsEntries(
 
 /** The draft measured against the stored settings and entries; a part that matches them is no change. */
 export function nfsPageChanges(
-  settings: Pick<NfsSettings, "enable">,
+  settings: Pick<NfsSettings, "enable" | "versions">,
   shares: readonly NfsShareRow[],
   draft: NfsPageDraft,
 ): NfsPageChanges {
   const enable =
     draft.enable !== null && draft.enable !== settings.enable
       ? draft.enable
+      : undefined;
+  const versions =
+    draft.versions !== null && !sameVersions(draft.versions, settings.versions)
+      ? inVersionOrder(draft.versions)
       : undefined;
   const removed = shares.filter((s) => draft.removed.includes(s.uuid));
   const access = shares.flatMap((entry) => {
@@ -120,11 +172,13 @@ export function nfsPageChanges(
   const added = [...draft.added];
   return {
     ...(enable === undefined ? {} : { enable }),
+    ...(versions === undefined ? {} : { versions }),
     removed,
     access,
     added,
     count:
       (enable === undefined ? 0 : 1) +
+      (versions === undefined ? 0 : 1) +
       removed.length +
       access.length +
       added.length,
@@ -342,8 +396,11 @@ export function addRefusal(input: {
 // ---- The writes, in order (2.4) -------------------------------------------------------------------
 
 export type NfsPageStep =
-  /** NFS.setSettings with `enable` and the versions read just before. */
-  | { kind: "settings"; enable: boolean }
+  /**
+   * NFS.setSettings: `enable` (as read just before when it does not change) and the versions chosen
+   * (as read just before when they do not change).
+   */
+  | { kind: "settings"; enable?: boolean; versions?: string[] }
   /** NFS.deleteShare. */
   | { kind: "remove"; uuid: string; client: string; folderUuid: string }
   /** NFS.setShare on the entry read with NFS.getShare, only its access changed. */
@@ -374,8 +431,14 @@ export function nfsPageSteps(
   const steps: NfsPageStep[] = [];
   // Turning off goes first, so nothing is reachable while entries change; turning on goes last, as on
   // a folder's page, so NFS starts with its entries in place and a failed entry leaves it off.
+  // The versions go with the switch's step; changed alone, they go first, so the entries are
+  // checked on the settings they will meet.
+  const versions =
+    changes.versions === undefined ? {} : { versions: changes.versions };
   if (changes.enable === false) {
-    steps.push({ kind: "settings", enable: false });
+    steps.push({ kind: "settings", enable: false, ...versions });
+  } else if (changes.enable === undefined && changes.versions !== undefined) {
+    steps.push({ kind: "settings", ...versions });
   }
   for (const entry of changes.removed) {
     steps.push({
@@ -407,7 +470,7 @@ export function nfsPageSteps(
     }
   }
   if (changes.enable === true) {
-    steps.push({ kind: "settings", enable: true });
+    steps.push({ kind: "settings", enable: true, ...versions });
   }
   return steps;
 }
@@ -419,7 +482,7 @@ export function afterNfsStep(
 ): NfsPageDraft {
   switch (step.kind) {
     case "settings":
-      return { ...draft, enable: null };
+      return { ...draft, enable: null, versions: null };
     case "remove": {
       const { [step.uuid]: _gone, ...access } = draft.access;
       return {
@@ -443,7 +506,7 @@ export function afterNfsStep(
 // ---- Checked before the save, and again on fresh reads (0.10) -------------------------------------
 
 export type NfsPageProblem =
-  /** Turning NFS on, or adding while it is off, with no NFS version chosen. */
+  /** Turning NFS on, or adding while it is off, with no NFS version chosen; or none left chosen. */
   | { kind: "noVersions" }
   /** A new entry refused: its folder, who may connect, or a duplicate. */
   | { kind: "added"; key: string; folderUuid: string; refusal: AddRefusal }
@@ -454,7 +517,8 @@ export type NfsPageProblem =
 
 /**
  * What stops the save before anything is written, from the page's own reads. `settings` are the stored
- * settings; turning NFS on (by the switch) needs a version chosen.
+ * settings; turning NFS on (by the switch) needs a version chosen, stored or in the draft, and the
+ * versions are never all turned off.
  */
 export function nfsPageProblems(input: {
   changes: NfsPageChanges;
@@ -465,7 +529,11 @@ export function nfsPageProblems(input: {
   homeNetwork: string | null;
 }): NfsPageProblem[] {
   const problems: NfsPageProblem[] = [];
-  if (input.changes.enable === true && !hasVersions(input.settings)) {
+  const versions = input.changes.versions ?? input.settings.versions;
+  if (
+    (input.changes.enable === true && versions.length === 0) ||
+    input.changes.versions?.length === 0
+  ) {
     problems.push({ kind: "noVersions" });
   }
   const earlier: NfsAddedEntry[] = [];
@@ -526,7 +594,11 @@ export function nfsPageRecheck(
     (s): s is Extract<NfsPageStep, { kind: "settings" }> =>
       s.kind === "settings",
   );
-  if (settingsStep?.enable === true && !hasVersions(now.settings)) {
+  if (
+    settingsStep?.enable === true &&
+    settingsStep.versions === undefined &&
+    !hasVersions(now.settings)
+  ) {
     return { kind: "noVersions" };
   }
   // The entries as they stand when the additions run: the removals done, each addition kept.

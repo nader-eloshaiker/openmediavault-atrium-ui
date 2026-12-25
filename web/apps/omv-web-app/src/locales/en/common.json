@@ -1890,7 +1890,7 @@
       "open": "Open the NFS service details"
     },
     "switch": "Sharing",
-    "noVersions": "Choose an NFS version in the classic interface to turn it on.",
+    "noVersions": "Turn on an NFS version on the NFS page first.",
     "shared": {
       "title": "Shared folders",
       "loadFailed": "Cannot read the NFS shares.",
@@ -1915,9 +1915,10 @@
       "add": "Add"
     },
     "settings": {
-      "title": "Settings",
-      "versions": "NFS versions offered: {{versions}}.",
-      "noVersions": "No NFS version is chosen."
+      "title": "NFS versions",
+      "noVersions": "No NFS version is on. Turn one on to use NFS.",
+      "lead": "The NFS versions the NAS offers. A computer connects with a version that both support.",
+      "last": "NFS needs at least one version. Turn on another first."
     },
     "save": {
       "on": "NFS turned on",
@@ -1938,15 +1939,19 @@
         "add": "Let in {{who}} ({{folder}})"
       },
       "err": {
-        "noVersions": "Choose an NFS version in the classic interface first.",
+        "noVersions": "Turn on an NFS version first.",
         "changed": "The NFS shares changed in another place. Check them and save again.",
         "address": "Write one address such as 192.0.2.10 or one computer name.",
         "home": "Cannot find the network of the NAS. Choose One computer or Any computer.",
         "duplicate": "{{client}} can already open {{folder}}.",
         "folder": "{{folder}} cannot be shared over NFS. {{why}}",
         "gone": "{{folder}} does not exist any longer."
-      }
-    }
+      },
+      "versions": "NFS versions changed",
+      "versionsCut_one": "Computers that connect only with {{versions}} cannot open the shared folders after you apply.",
+      "versionsCut_other": "Computers that connect only with {{versions}} cannot open the shared folders after you apply."
+    },
+    "noVersionsHere": "Turn on an NFS version under NFS versions first."
   },
   "folderNfs": {
     "title": "NFS",
@@ -10140,7 +10145,6 @@
     "openGroup": "Open this group",
     "userGroups": "Change their groups",
     "remoteLogging": "Set up remote logging",
-    "nfsVersion": "Choose an NFS version",
     "moveHomes": "Move home folders",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
