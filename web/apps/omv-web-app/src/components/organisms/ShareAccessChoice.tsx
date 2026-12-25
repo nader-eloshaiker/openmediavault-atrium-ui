@@ -198,7 +198,7 @@ export function ShareAccessChoice({
       {noAccounts ? (
         <p className="max-w-prose text-sm">
           {t("access.empty")}{" "}
-          <Link to="/usermgmt/users/add" className={routerLinkClass}>
+          <Link to="/usermgmt/add-person" className={routerLinkClass}>
             {t("access.emptyLink")}
           </Link>
         </p>

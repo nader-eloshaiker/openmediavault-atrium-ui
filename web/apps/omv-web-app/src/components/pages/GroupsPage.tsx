@@ -219,7 +219,7 @@ function NoGroup() {
         <p>{t("groups.noGroup.body")}</p>
         <div className="my-pair">
           <Link
-            to="/usermgmt/groups/add"
+            to="/usermgmt/add-group"
             className={buttonClass({ variant: "primary" })}
           >
             <Icon name="group" mark="create" size={16} />

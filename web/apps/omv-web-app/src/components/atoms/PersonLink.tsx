@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A person's name as a router link to their page (phase 5 users design 1.3, 14.2), accessible name
 // "Open {{name}}". The address is the listed name, checked against OMV's pattern first (UI-4). A
-// person whose name is also the address of "Add a person" (`add`, which OMV takes) has no page here:
-// the name is shown as text with the sentence that says why and the fixed link to the classic Users
-// list; no address is ever built from the name for the classic interface (UI-3). With `row`, it is
+// name outside that pattern (made outside OMV) has no page here: the name is shown as text with the
+// sentence that says why and the fixed link to the classic Users list; no address is ever built from
+// the name for the classic interface (UI-3). With `row`, it is
 // its row's link (RowLink): the whole row opens the person.
 import { ExternalLink, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -37,7 +37,7 @@ export function PersonLink({
           {inertBidi(name)}
         </bdi>
         <span className="text-sm text-muted-foreground">
-          {t("users.addNameNoPage")}{" "}
+          {t("users.nameNoPage")}{" "}
           <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
             {t("classicTask.openUser")}
           </ExternalLink>

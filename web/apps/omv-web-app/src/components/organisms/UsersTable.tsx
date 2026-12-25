@@ -205,7 +205,7 @@ export function UsersTable({
         className="flex-wrap items-center gap-x-4 gap-y-2"
       >
         <Link
-          to="/usermgmt/users/add"
+          to="/usermgmt/add-person"
           className={buttonClass({ variant: "primary" })}
         >
           <Icon name="person" mark="create" size={16} />

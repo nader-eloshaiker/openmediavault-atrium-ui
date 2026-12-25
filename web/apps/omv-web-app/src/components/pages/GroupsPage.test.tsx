@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Users > Groups on the remembering users mock (redesign-users 5): the summary line, the table with who
 // is in each group and what it opens, the quick filters and the search with their filtered-empty
-// states, the row menu, no group yet, a failed read, the folders failing, a group called "add" without
+// states, the row menu, no group yet, a failed read, the folders failing, a group called "add" with its own page (slice 20) and
 // a link, and server text rendered as text (UI-2).
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -77,7 +77,7 @@ describe("the Groups list (redesign-users 5)", () => {
     ).toHaveAttribute("href", "/ui/usermgmt/groups/family");
     expect(screen.getByRole("link", { name: "Add a group" })).toHaveAttribute(
       "href",
-      "/ui/usermgmt/groups/add",
+      "/ui/usermgmt/add-group",
     );
     expect(classicControl()).toHaveAttribute("href", "/#/usermgmt/groups");
   });
@@ -169,7 +169,7 @@ describe("the Groups list (redesign-users 5)", () => {
     expect(screen.getByText("No folders.")).toBeVisible();
   });
 
-  it("shows a group called add without a link, and its classic list", async () => {
+  it("opens a group called add on its own page, beside Add a group (slice 20)", async () => {
     await groupsPage("usersSome", {
       userMgmtGetGroupList: {
         status: 200,
@@ -189,13 +189,13 @@ describe("the Groups list (redesign-users 5)", () => {
       },
     });
     await screen.findByRole("link", { name: "Open group markup" }, LONG);
-    expect(screen.queryByRole("link", { name: "Open group add" })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Actions for group add" }),
-    ).toBeNull();
+      screen.getByRole("link", { name: "Open group add" }),
+    ).toHaveAttribute("href", "/ui/usermgmt/groups/add");
     expect(
-      screen.getByText(/the name matches the address of “Add a group”/),
-    ).toBeVisible();
+      screen.getByRole("button", { name: "Actions for group add" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Open this group in the classic/u)).toBeNull();
     // Markup from the server stays text.
     expect(
       screen.getAllByText("<img src=x onerror=alert(1)>").length,

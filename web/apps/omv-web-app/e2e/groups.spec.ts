@@ -92,7 +92,7 @@ test("adds a group from the form, its run in the rail", async ({
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "usersSome");
-  await page.goto("/ui/usermgmt/groups/add");
+  await page.goto("/ui/usermgmt/add-group");
   await page.getByRole("textbox", { name: /^Name/ }).fill("example-team");
   await page
     .getByRole("switch", { name: named("In ", "example-team", ": .?alex.?") })

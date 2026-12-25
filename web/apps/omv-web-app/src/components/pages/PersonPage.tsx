@@ -34,6 +34,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import {
   Link,
+  Navigate,
   useNavigate,
   useParams,
   useRouterState,
@@ -361,6 +362,11 @@ function Found({
     listed ??
     (personDeleteOf(address) === undefined ? undefined : lastRowRef.current);
   if (row === undefined) {
+    // "Add a person" was at /usermgmt/users/add before slice 20: an old link with no person called
+    // add goes to its new, fixed address (never one taken from the URL, UI-3).
+    if (address === "add") {
+      return <Navigate to="/usermgmt/add-person" replace />;
+    }
     return <NotFound name={address} />;
   }
   lastRowRef.current = row;

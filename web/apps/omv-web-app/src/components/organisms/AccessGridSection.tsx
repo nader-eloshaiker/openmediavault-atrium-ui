@@ -8,7 +8,7 @@
 // failure with the server's words and a retry, no accounts with the classic Users page, filtered
 // empty). Each row's name is a router link to the person's or group's page (phase 5 users design
 // 13.1), opened in the same tab, so the page's unsaved-changes guard asks first; a name that has no page
-// (the web administrator account, a name the static "add" routes take, one outside OMV's pattern) is
+// (the web administrator account, one outside OMV's pattern) is
 // text. The empty state leads to "Add a person". Controlled: the caller holds the choices (accessModel's `Choices`) and saves them; the grid
 // keeps only its search, filter and page.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
@@ -35,10 +35,7 @@ import {
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { hasOwnPage } from "../../users/nameRules.ts";
 
-/**
- * Whether a person can be opened at `/usermgmt/users/$name`: OMV's pattern, and not "add", which the
- * static "Add a person" route takes (14.2).
- */
+/** Whether a person can be opened at `/usermgmt/users/$name`: OMV's pattern (14.2). */
 const personHasPage = hasOwnPage;
 
 export interface AccessGridSectionProps {
@@ -226,7 +223,7 @@ export function AccessGridSection({
       empty={{
         message: t("access.empty"),
         action: (
-          <Link to="/usermgmt/users/add" className={routerLinkClass}>
+          <Link to="/usermgmt/add-person" className={routerLinkClass}>
             {t("access.emptyLink")}
           </Link>
         ),

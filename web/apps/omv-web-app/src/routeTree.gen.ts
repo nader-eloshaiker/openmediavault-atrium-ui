@@ -37,6 +37,8 @@ import { Route as SignedInSystemPluginsRouteImport } from './routes/_signedIn/sy
 import { Route as SignedInSystemPowermgmtRouteImport } from './routes/_signedIn/system/powermgmt'
 import { Route as SignedInSystemUpdatemgmtRouteImport } from './routes/_signedIn/system/updatemgmt'
 import { Route as SignedInSystemWorkbenchRouteImport } from './routes/_signedIn/system/workbench'
+import { Route as SignedInUsermgmtAddGroupRouteImport } from './routes/_signedIn/usermgmt/add-group'
+import { Route as SignedInUsermgmtAddPersonRouteImport } from './routes/_signedIn/usermgmt/add-person'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
 import { Route as SignedInAddOnsPluginPageSetupRouteImport } from './routes/_signedIn/add-ons/$plugin/page-setup'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
@@ -70,10 +72,8 @@ import { Route as SignedInSystemCronUuidRouteImport } from './routes/_signedIn/s
 import { Route as SignedInSystemCronAddRouteImport } from './routes/_signedIn/system/cron/add'
 import { Route as SignedInUsermgmtGroupsIndexRouteImport } from './routes/_signedIn/usermgmt/groups/index'
 import { Route as SignedInUsermgmtGroupsGroupRouteImport } from './routes/_signedIn/usermgmt/groups/$group'
-import { Route as SignedInUsermgmtGroupsAddRouteImport } from './routes/_signedIn/usermgmt/groups/add'
 import { Route as SignedInUsermgmtUsersIndexRouteImport } from './routes/_signedIn/usermgmt/users/index'
 import { Route as SignedInUsermgmtUsersNameRouteImport } from './routes/_signedIn/usermgmt/users/$name'
-import { Route as SignedInUsermgmtUsersAddRouteImport } from './routes/_signedIn/usermgmt/users/add'
 import { Route as SignedInAddOnsPluginPageIndexRouteImport } from './routes/_signedIn/add-ons/$plugin/$page/index'
 import { Route as SignedInAddOnsPluginPageItemRouteImport } from './routes/_signedIn/add-ons/$plugin/$page/$item'
 import { Route as SignedInNetworkInterfacesAddBondRouteImport } from './routes/_signedIn/network/interfaces/add/bond'
@@ -238,6 +238,18 @@ const SignedInSystemWorkbenchRoute = SignedInSystemWorkbenchRouteImport.update({
   path: '/system/workbench',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInUsermgmtAddGroupRoute =
+  SignedInUsermgmtAddGroupRouteImport.update({
+    id: '/usermgmt/add-group',
+    path: '/usermgmt/add-group',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInUsermgmtAddPersonRoute =
+  SignedInUsermgmtAddPersonRouteImport.update({
+    id: '/usermgmt/add-person',
+    path: '/usermgmt/add-person',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInUsermgmtSettingsRoute =
   SignedInUsermgmtSettingsRouteImport.update({
     id: '/usermgmt/settings',
@@ -430,12 +442,6 @@ const SignedInUsermgmtGroupsGroupRoute =
     path: '/usermgmt/groups/$group',
     getParentRoute: () => SignedInRoute,
   } as any)
-const SignedInUsermgmtGroupsAddRoute =
-  SignedInUsermgmtGroupsAddRouteImport.update({
-    id: '/usermgmt/groups/add',
-    path: '/usermgmt/groups/add',
-    getParentRoute: () => SignedInRoute,
-  } as any)
 const SignedInUsermgmtUsersIndexRoute =
   SignedInUsermgmtUsersIndexRouteImport.update({
     id: '/usermgmt/users/',
@@ -446,12 +452,6 @@ const SignedInUsermgmtUsersNameRoute =
   SignedInUsermgmtUsersNameRouteImport.update({
     id: '/usermgmt/users/$name',
     path: '/usermgmt/users/$name',
-    getParentRoute: () => SignedInRoute,
-  } as any)
-const SignedInUsermgmtUsersAddRoute =
-  SignedInUsermgmtUsersAddRouteImport.update({
-    id: '/usermgmt/users/add',
-    path: '/usermgmt/users/add',
     getParentRoute: () => SignedInRoute,
   } as any)
 const SignedInAddOnsPluginPageIndexRoute =
@@ -572,6 +572,8 @@ export interface FileRoutesByFullPath {
   '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
+  '/usermgmt/add-group': typeof SignedInUsermgmtAddGroupRoute
+  '/usermgmt/add-person': typeof SignedInUsermgmtAddPersonRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons/': typeof SignedInAddOnsIndexRoute
   '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
@@ -595,9 +597,7 @@ export interface FileRoutesByFullPath {
   '/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
   '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
-  '/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
-  '/usermgmt/users/add': typeof SignedInUsermgmtUsersAddRoute
   '/diagnostics/services/': typeof SignedInDiagnosticsServicesIndexRoute
   '/network/interfaces/': typeof SignedInNetworkInterfacesIndexRoute
   '/services/rsync/': typeof SignedInServicesRsyncIndexRoute
@@ -653,6 +653,8 @@ export interface FileRoutesByTo {
   '/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/system/workbench': typeof SignedInSystemWorkbenchRoute
+  '/usermgmt/add-group': typeof SignedInUsermgmtAddGroupRoute
+  '/usermgmt/add-person': typeof SignedInUsermgmtAddPersonRoute
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons': typeof SignedInAddOnsIndexRoute
   '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
@@ -676,9 +678,7 @@ export interface FileRoutesByTo {
   '/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
   '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
-  '/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
-  '/usermgmt/users/add': typeof SignedInUsermgmtUsersAddRoute
   '/diagnostics/services': typeof SignedInDiagnosticsServicesIndexRoute
   '/network/interfaces': typeof SignedInNetworkInterfacesIndexRoute
   '/services/rsync': typeof SignedInServicesRsyncIndexRoute
@@ -736,6 +736,8 @@ export interface FileRoutesById {
   '/_signedIn/system/powermgmt': typeof SignedInSystemPowermgmtRoute
   '/_signedIn/system/updatemgmt': typeof SignedInSystemUpdatemgmtRoute
   '/_signedIn/system/workbench': typeof SignedInSystemWorkbenchRoute
+  '/_signedIn/usermgmt/add-group': typeof SignedInUsermgmtAddGroupRoute
+  '/_signedIn/usermgmt/add-person': typeof SignedInUsermgmtAddPersonRoute
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/add-ons/': typeof SignedInAddOnsIndexRoute
   '/_signedIn/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
@@ -759,9 +761,7 @@ export interface FileRoutesById {
   '/_signedIn/system/cron/$uuid': typeof SignedInSystemCronUuidRoute
   '/_signedIn/system/cron/add': typeof SignedInSystemCronAddRoute
   '/_signedIn/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
-  '/_signedIn/usermgmt/groups/add': typeof SignedInUsermgmtGroupsAddRoute
   '/_signedIn/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
-  '/_signedIn/usermgmt/users/add': typeof SignedInUsermgmtUsersAddRoute
   '/_signedIn/diagnostics/services/': typeof SignedInDiagnosticsServicesIndexRoute
   '/_signedIn/network/interfaces/': typeof SignedInNetworkInterfacesIndexRoute
   '/_signedIn/services/rsync/': typeof SignedInServicesRsyncIndexRoute
@@ -819,6 +819,8 @@ export interface FileRouteTypes {
     | '/system/powermgmt'
     | '/system/updatemgmt'
     | '/system/workbench'
+    | '/usermgmt/add-group'
+    | '/usermgmt/add-person'
     | '/usermgmt/settings'
     | '/add-ons/'
     | '/add-ons/$plugin/page-setup'
@@ -842,9 +844,7 @@ export interface FileRouteTypes {
     | '/system/cron/$uuid'
     | '/system/cron/add'
     | '/usermgmt/groups/$group'
-    | '/usermgmt/groups/add'
     | '/usermgmt/users/$name'
-    | '/usermgmt/users/add'
     | '/diagnostics/services/'
     | '/network/interfaces/'
     | '/services/rsync/'
@@ -900,6 +900,8 @@ export interface FileRouteTypes {
     | '/system/powermgmt'
     | '/system/updatemgmt'
     | '/system/workbench'
+    | '/usermgmt/add-group'
+    | '/usermgmt/add-person'
     | '/usermgmt/settings'
     | '/add-ons'
     | '/add-ons/$plugin/page-setup'
@@ -923,9 +925,7 @@ export interface FileRouteTypes {
     | '/system/cron/$uuid'
     | '/system/cron/add'
     | '/usermgmt/groups/$group'
-    | '/usermgmt/groups/add'
     | '/usermgmt/users/$name'
-    | '/usermgmt/users/add'
     | '/diagnostics/services'
     | '/network/interfaces'
     | '/services/rsync'
@@ -982,6 +982,8 @@ export interface FileRouteTypes {
     | '/_signedIn/system/powermgmt'
     | '/_signedIn/system/updatemgmt'
     | '/_signedIn/system/workbench'
+    | '/_signedIn/usermgmt/add-group'
+    | '/_signedIn/usermgmt/add-person'
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/add-ons/'
     | '/_signedIn/add-ons/$plugin/page-setup'
@@ -1005,9 +1007,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/cron/$uuid'
     | '/_signedIn/system/cron/add'
     | '/_signedIn/usermgmt/groups/$group'
-    | '/_signedIn/usermgmt/groups/add'
     | '/_signedIn/usermgmt/users/$name'
-    | '/_signedIn/usermgmt/users/add'
     | '/_signedIn/diagnostics/services/'
     | '/_signedIn/network/interfaces/'
     | '/_signedIn/services/rsync/'
@@ -1238,6 +1238,20 @@ declare module '@tanstack/react-router' {
       path: '/system/workbench'
       fullPath: '/system/workbench'
       preLoaderRoute: typeof SignedInSystemWorkbenchRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/usermgmt/add-group': {
+      id: '/_signedIn/usermgmt/add-group'
+      path: '/usermgmt/add-group'
+      fullPath: '/usermgmt/add-group'
+      preLoaderRoute: typeof SignedInUsermgmtAddGroupRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/usermgmt/add-person': {
+      id: '/_signedIn/usermgmt/add-person'
+      path: '/usermgmt/add-person'
+      fullPath: '/usermgmt/add-person'
+      preLoaderRoute: typeof SignedInUsermgmtAddPersonRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/usermgmt/settings': {
@@ -1471,13 +1485,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInUsermgmtGroupsGroupRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/usermgmt/groups/add': {
-      id: '/_signedIn/usermgmt/groups/add'
-      path: '/usermgmt/groups/add'
-      fullPath: '/usermgmt/groups/add'
-      preLoaderRoute: typeof SignedInUsermgmtGroupsAddRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signedIn/usermgmt/users/': {
       id: '/_signedIn/usermgmt/users/'
       path: '/usermgmt/users'
@@ -1490,13 +1497,6 @@ declare module '@tanstack/react-router' {
       path: '/usermgmt/users/$name'
       fullPath: '/usermgmt/users/$name'
       preLoaderRoute: typeof SignedInUsermgmtUsersNameRouteImport
-      parentRoute: typeof SignedInRoute
-    }
-    '/_signedIn/usermgmt/users/add': {
-      id: '/_signedIn/usermgmt/users/add'
-      path: '/usermgmt/users/add'
-      fullPath: '/usermgmt/users/add'
-      preLoaderRoute: typeof SignedInUsermgmtUsersAddRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/add-ons/$plugin/$page/': {
@@ -1633,6 +1633,8 @@ interface SignedInRouteChildren {
   SignedInSystemPowermgmtRoute: typeof SignedInSystemPowermgmtRoute
   SignedInSystemUpdatemgmtRoute: typeof SignedInSystemUpdatemgmtRoute
   SignedInSystemWorkbenchRoute: typeof SignedInSystemWorkbenchRoute
+  SignedInUsermgmtAddGroupRoute: typeof SignedInUsermgmtAddGroupRoute
+  SignedInUsermgmtAddPersonRoute: typeof SignedInUsermgmtAddPersonRoute
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInAddOnsIndexRoute: typeof SignedInAddOnsIndexRoute
   SignedInAddOnsPluginPageSetupRoute: typeof SignedInAddOnsPluginPageSetupRoute
@@ -1656,9 +1658,7 @@ interface SignedInRouteChildren {
   SignedInSystemCronUuidRoute: typeof SignedInSystemCronUuidRoute
   SignedInSystemCronAddRoute: typeof SignedInSystemCronAddRoute
   SignedInUsermgmtGroupsGroupRoute: typeof SignedInUsermgmtGroupsGroupRoute
-  SignedInUsermgmtGroupsAddRoute: typeof SignedInUsermgmtGroupsAddRoute
   SignedInUsermgmtUsersNameRoute: typeof SignedInUsermgmtUsersNameRoute
-  SignedInUsermgmtUsersAddRoute: typeof SignedInUsermgmtUsersAddRoute
   SignedInDiagnosticsServicesIndexRoute: typeof SignedInDiagnosticsServicesIndexRoute
   SignedInNetworkInterfacesIndexRoute: typeof SignedInNetworkInterfacesIndexRoute
   SignedInServicesRsyncIndexRoute: typeof SignedInServicesRsyncIndexRoute
@@ -1715,6 +1715,8 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemPowermgmtRoute: SignedInSystemPowermgmtRoute,
   SignedInSystemUpdatemgmtRoute: SignedInSystemUpdatemgmtRoute,
   SignedInSystemWorkbenchRoute: SignedInSystemWorkbenchRoute,
+  SignedInUsermgmtAddGroupRoute: SignedInUsermgmtAddGroupRoute,
+  SignedInUsermgmtAddPersonRoute: SignedInUsermgmtAddPersonRoute,
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInAddOnsIndexRoute: SignedInAddOnsIndexRoute,
   SignedInAddOnsPluginPageSetupRoute: SignedInAddOnsPluginPageSetupRoute,
@@ -1740,9 +1742,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemCronUuidRoute: SignedInSystemCronUuidRoute,
   SignedInSystemCronAddRoute: SignedInSystemCronAddRoute,
   SignedInUsermgmtGroupsGroupRoute: SignedInUsermgmtGroupsGroupRoute,
-  SignedInUsermgmtGroupsAddRoute: SignedInUsermgmtGroupsAddRoute,
   SignedInUsermgmtUsersNameRoute: SignedInUsermgmtUsersNameRoute,
-  SignedInUsermgmtUsersAddRoute: SignedInUsermgmtUsersAddRoute,
   SignedInDiagnosticsServicesIndexRoute: SignedInDiagnosticsServicesIndexRoute,
   SignedInNetworkInterfacesIndexRoute: SignedInNetworkInterfacesIndexRoute,
   SignedInServicesRsyncIndexRoute: SignedInServicesRsyncIndexRoute,

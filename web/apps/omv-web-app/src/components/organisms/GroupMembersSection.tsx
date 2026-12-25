@@ -104,7 +104,7 @@ export function GroupMembersPicker({
     return (
       <p className="text-sm">
         {t("group.members.empty")}{" "}
-        <Link to="/usermgmt/users/add" className={routerLinkClass}>
+        <Link to="/usermgmt/add-person" className={routerLinkClass}>
           {t("group.members.emptyLink")}
         </Link>
       </p>

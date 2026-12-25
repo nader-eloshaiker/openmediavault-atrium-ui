@@ -474,7 +474,7 @@ describe("the first steps", () => {
     });
     expect(
       within(shortcuts).getByRole("link", { name: "Add a user" }),
-    ).toHaveAttribute("href", "/ui/usermgmt/users/add");
+    ).toHaveAttribute("href", "/ui/usermgmt/add-person");
   });
 
   it("are not read once hidden", async () => {

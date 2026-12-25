@@ -159,7 +159,7 @@ export function GroupsTable({
         className="flex-wrap items-center gap-x-4 gap-y-2"
       >
         <Link
-          to="/usermgmt/groups/add"
+          to="/usermgmt/add-group"
           className={buttonClass({ variant: "primary" })}
         >
           <Icon name="group" mark="create" size={16} />
@@ -230,7 +230,7 @@ export function GroupsTable({
               {inertBidi(item.name)}
             </bdi>
             {": "}
-            {t("groups.addNameNoPage")}{" "}
+            {t("groups.nameNoPage")}{" "}
             <ExternalLink href={CLASSIC.groups} newTabLabel={t("app.newTab")}>
               {t("classicTask.openGroup")}
             </ExternalLink>

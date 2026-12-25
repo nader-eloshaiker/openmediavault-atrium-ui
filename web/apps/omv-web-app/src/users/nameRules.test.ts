@@ -144,9 +144,9 @@ describe("hasOwnPage (14.2, the VM's change 11)", () => {
     expect(hasOwnPage("add2")).toBe(true);
   });
 
-  it("is false for an `add` made elsewhere, the address of Add a person (new ones are refused)", () => {
+  it("is true for an `add` made elsewhere, since Add a person moved (slice 20); new ones are refused", () => {
     expect(newNameProblem("add", "person")?.key).toBe("reservedHere");
-    expect(hasOwnPage("add")).toBe(false);
+    expect(hasOwnPage("add")).toBe(true);
   });
 
   it("is false for a value that could not be an address", () => {

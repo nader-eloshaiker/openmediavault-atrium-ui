@@ -850,7 +850,7 @@ function hostileStory(): Story {
     person("Alex", 1006, ["family"], {
       comment: "Made in the classic interface",
     }),
-    // A person called add: the static route /usermgmt/users/add wins over their page.
+    // A person called add: their page is /usermgmt/users/add ("Add a person" is beside the list).
     person("add", 1007, [], { comment: "<b>add</b>" }),
   ];
   story.groups = [

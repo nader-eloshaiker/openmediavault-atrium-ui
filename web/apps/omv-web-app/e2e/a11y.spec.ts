@@ -163,11 +163,11 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "system/updatemgmt": { path: "/ui/system/updatemgmt" },
   "system/workbench": { path: "/ui/system/workbench" },
   "usermgmt/groups/$group": { path: "/ui/usermgmt/groups/family" },
-  "usermgmt/groups/add": { path: "/ui/usermgmt/groups/add" },
+  "usermgmt/add-group": { path: "/ui/usermgmt/add-group" },
   "usermgmt/groups/index": { path: "/ui/usermgmt/groups" },
   "usermgmt/settings": { path: "/ui/usermgmt/settings" },
   "usermgmt/users/$name": { path: "/ui/usermgmt/users/alex" },
-  "usermgmt/users/add": { path: "/ui/usermgmt/users/add" },
+  "usermgmt/add-person": { path: "/ui/usermgmt/add-person" },
   "usermgmt/users/index": { path: "/ui/usermgmt/users" },
   // The catch-alls: an address no page has ("not found"), and a menu page only the classic
   // interface has so far.

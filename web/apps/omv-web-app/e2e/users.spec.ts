@@ -146,7 +146,7 @@ test("adds a person to their result, and leaves no password on the page", async 
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "usersNone");
-  await page.goto("/ui/usermgmt/users/add");
+  await page.goto("/ui/usermgmt/add-person");
   await page.getByRole("textbox", { name: /^Name/ }).fill("alex");
   await page.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
   await page.getByLabel("Type it again", { exact: true }).fill(NEW_PASSWORD);

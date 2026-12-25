@@ -6070,7 +6070,6 @@
       "staleAccess": "Shared folders still list <name></name> after the deletion: {{folders}}."
     },
     "savedNote": "Saved and in effect. The pending email and SSH changes only update addresses and keys.",
-    "addNameNoPage": "This page cannot open because the name matches the address of “Add a user”. Open this user in the classic interface.",
     "action": {
       "details": "saving their details",
       "powers": "saving what they can do",
@@ -6082,7 +6081,8 @@
       "members": "saving its members",
       "description": "saving its description"
     },
-    "staleDeleted": "<name></name> was deleted in this session."
+    "staleDeleted": "<name></name> was deleted in this session.",
+    "nameNoPage": "This name has characters that cannot be part of a page address here. Open this user in the classic interface."
   },
   "person": {
     "docTitle": "{{name}} – Users",
@@ -6282,7 +6282,7 @@
       "takenPerson": "There is already a user called {{name}}.",
       "takenSystem": "The NAS uses {{name}} for itself. Choose another name.",
       "takenGroup": "A group is called {{name}}. Choose another name.",
-      "reservedHere": "{{name}} is the address of “Add a user” here. Choose another name."
+      "reservedHere": "{{name}} is kept for this interface. Choose another name."
     },
     "password": {
       "label": "Password",
@@ -6471,7 +6471,7 @@
     "notKnown": "Not known",
     "refresh": "Refresh",
     "foldersFailed": "Cannot read the shared folders.",
-    "addNameNoPage": "This page cannot open because the name matches the address of “Add a group”. Open this group in the classic interface."
+    "nameNoPage": "This name has characters that cannot be part of a page address here. Open this group in the classic interface."
   },
   "group": {
     "docTitle": "{{group}} – Groups",
@@ -6604,7 +6604,7 @@
       "reserved": "The NAS keeps {{group}} for itself. Choose another name.",
       "taken": "There is already a group called {{group}}.",
       "takenPerson": "A user is called {{group}}. Choose another name.",
-      "reservedHere": "{{group}} is the address of “Add a group” here. Choose another name."
+      "reservedHere": "{{group}} is kept for this interface. Choose another name."
     },
     "q": {
       "name": "Details",
@@ -6655,7 +6655,6 @@
       "apply": "Apply the changes for {{group}}"
     },
     "removed": "{{group}} was deleted again. Its members stay on the NAS.",
-    "openNoPage": "{{group}} has no page here because its name matches the address of “Add a group”. Open it in the classic interface.",
     "members": {
       "intro": "Members of the group get its access to shared folders."
     },

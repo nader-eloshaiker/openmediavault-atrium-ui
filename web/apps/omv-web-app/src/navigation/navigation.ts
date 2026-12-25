@@ -439,9 +439,12 @@ export function isCurrent(pathname: string, route: BuiltRoute): boolean {
       pathname.startsWith("/storage/filesystems/")) ||
     (route === "/storage/md" && pathname.startsWith("/storage/md/")) ||
     (route === "/storage/zfs" && pathname.startsWith("/storage/zfs/")) ||
-    (route === "/usermgmt/users" && pathname.startsWith("/usermgmt/users/")) ||
+    (route === "/usermgmt/users" &&
+      (pathname.startsWith("/usermgmt/users/") ||
+        pathname === "/usermgmt/add-person")) ||
     (route === "/usermgmt/groups" &&
-      pathname.startsWith("/usermgmt/groups/")) ||
+      (pathname.startsWith("/usermgmt/groups/") ||
+        pathname === "/usermgmt/add-group")) ||
     (route === "/network/interfaces" &&
       pathname.startsWith("/network/interfaces/"))
   );
