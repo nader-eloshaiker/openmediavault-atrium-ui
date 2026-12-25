@@ -4,6 +4,7 @@
 // up. A refetch never overwrites unsaved edits; while clean, the form follows the server. A checkbox
 // only switches (owner, 2026-12-24): the temperature under it stays in view, disabled while it is off,
 // with one reason line under the checkbox; its number is kept and only sent while it is on.
+import { SmartSetSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type { SmartSettings } from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetSettingsQueryKey,
@@ -24,13 +25,13 @@ import {
   ServerMessage,
   SettingReason,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ALERT_MARGIN } from "../../disks/diskWords.ts";
 import {
   fromSettingsDraft,
-  hasProblem,
   intervalIsOdd,
   isPowerMode,
   POWER_MODES,
@@ -41,13 +42,16 @@ import {
   type SmartSettingsDraft,
 } from "../../disks/smartSettingsForm.ts";
 import { useFormat } from "../../format/useFormat.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 
-const NO_PROBLEMS: SettingsProblems = {
-  minutes: false,
-  tempAt: false,
-  tempDiffAt: false,
-};
+/** The typed numbers, each with the request field the contract checks it as. */
+const NUMBER_FIELDS = {
+  minutes: "interval",
+  tempAt: "tempmax",
+  tempDiffAt: "tempdiff",
+} as const satisfies Record<keyof SettingsProblems, string>;
 
 export function SmartSettingsForm({
   saved,
@@ -61,8 +65,33 @@ export function SmartSettingsForm({
   const format = useFormat();
   const queryClient = useQueryClient();
   const save = useSmartSetSettings();
-  const [draft, setDraft] = useState<SmartSettingsDraft | null>(null);
-  const [shown, setShown] = useState<SettingsProblems>(NO_PROBLEMS);
+  // The draft on the form layer (docs/design/forms.md): smartSettingsForm's rules give the words, the
+  // contract's schema for Smart.setSettings is the floor under them. A number's problem shows once the
+  // reader leaves it or Save finds it, and hides while it is edited, as before.
+  const form = useAtriumForm<SmartSettingsDraft>({
+    defaultValues: toSettingsDraft(saved),
+    isDirty: (draft) => settingsDirty(saved, draft),
+    validate: (draft) => {
+      const problems = settingsProblems(draft);
+      const refused = contractRefuses(
+        SmartSetSettingsRequestSchema,
+        fromSettingsDraft(draft),
+      );
+      const word = (key: keyof SettingsProblems, range: string) =>
+        problems[key]
+          ? range
+          : refused.has(NUMBER_FIELDS[key])
+            ? t("forms.refused")
+            : undefined;
+      return {
+        minutes: word("minutes", t("smart.settings.intervalRange")),
+        tempAt: word("tempAt", t("smart.settings.tempRange")),
+        tempDiffAt: word("tempDiffAt", t("smart.settings.tempRange")),
+      };
+    },
+  });
+  // Untouched, the form shows what the server holds (the odd interval's note says so).
+  const touched = useStore(form.api.store, (s) => s.isTouched);
   const [savedNotice, setSavedNotice] = useState(false);
   const [wasPending, setWasPending] = useState(pending);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -75,8 +104,8 @@ export function SmartSettingsForm({
     }
   }
 
-  const values = draft ?? toSettingsDraft(saved);
-  const dirty = draft !== null && settingsDirty(saved, draft);
+  const values = form.values;
+  const dirty = form.dirty;
   const saving = save.isPending;
   const failure = save.error;
 
@@ -87,18 +116,30 @@ export function SmartSettingsForm({
   }, [failure]);
 
   const edit = (change: Partial<SmartSettingsDraft>) => {
-    setDraft({ ...values, ...change });
+    form.edit(change);
     setSavedNotice(false);
   };
+  /** Edited, a number's problem hides until it is left or Save finds it again. */
+  const hide = (key: keyof SettingsProblems) =>
+    form.api.setFieldMeta(key, (meta) => ({ ...meta, isBlurred: false }));
+  const shownError = (key: keyof SettingsProblems) =>
+    form.checked(key) ? form.problems[key] : undefined;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!dirty || saving || draft === null) {
+    if (!dirty || saving) {
       return;
     }
-    const problems = settingsProblems(draft);
-    setShown(problems);
-    if (hasProblem(problems)) {
+    const draft = values;
+    if (!form.valid) {
+      // Save shows the problems it found (not form.attempt(): an edit still hides its field's).
+      for (const key of Object.keys(
+        NUMBER_FIELDS,
+      ) as (keyof SettingsProblems)[]) {
+        if (form.problems[key] !== undefined) {
+          form.blur(key);
+        }
+      }
       return;
     }
     save.reset();
@@ -109,7 +150,7 @@ export function SmartSettingsForm({
           void queryClient.invalidateQueries({
             queryKey: getSmartGetSettingsQueryKey(),
           });
-          setDraft(null);
+          form.discard();
           setSavedNotice(true);
         },
       },
@@ -117,13 +158,11 @@ export function SmartSettingsForm({
   };
 
   const discard = () => {
-    setDraft(null);
-    setShown(NO_PROBLEMS);
+    form.discard();
     save.reset();
   };
 
-  const check = (key: keyof SettingsProblems) =>
-    setShown((s) => ({ ...s, [key]: settingsProblems(values)[key] }));
+  const check = (key: keyof SettingsProblems) => form.blur(key);
 
   const tempLimit = Number(values.tempAt.trim());
   const alert =
@@ -172,19 +211,19 @@ export function SmartSettingsForm({
         label={t("smart.settings.interval")}
         unit={t("smart.settings.minutes")}
         hint={
-          intervalIsOdd(saved.interval) && draft === null
+          intervalIsOdd(saved.interval) && !touched
             ? `${t("smart.settings.intervalHint")} ${t("smart.settings.intervalOdd", { seconds: saved.interval })}`
             : t("smart.settings.intervalHint")
         }
         hintKind={
-          intervalIsOdd(saved.interval) && draft === null ? "must-see" : "note"
+          intervalIsOdd(saved.interval) && !touched ? "must-see" : "note"
         }
-        error={shown.minutes ? t("smart.settings.intervalRange") : undefined}
+        error={shownError("minutes")}
         value={values.minutes}
         readOnly={saving}
         onValueChange={(minutes) => {
           edit({ minutes });
-          setShown((s) => ({ ...s, minutes: false }));
+          hide("minutes");
         }}
         onBlur={() => check("minutes")}
       />
@@ -216,7 +255,7 @@ export function SmartSettingsForm({
           readOnly={saving}
           onCheckedChange={(tempWarn: boolean) => {
             edit({ tempWarn });
-            setShown((s) => ({ ...s, tempAt: false }));
+            hide("tempAt");
           }}
         />
         {values.tempWarn ? null : (
@@ -232,17 +271,13 @@ export function SmartSettingsForm({
           unit="°C"
           hint={t("smart.settings.tempHint", { alert })}
           hintKind="must-see"
-          error={
-            shown.tempAt && values.tempWarn
-              ? t("smart.settings.tempRange")
-              : undefined
-          }
+          error={values.tempWarn ? shownError("tempAt") : undefined}
           value={values.tempAt}
           readOnly={saving}
           disabled={!values.tempWarn}
           onValueChange={(tempAt) => {
             edit({ tempAt });
-            setShown((s) => ({ ...s, tempAt: false }));
+            hide("tempAt");
           }}
           onBlur={() => check("tempAt")}
         />
@@ -258,7 +293,7 @@ export function SmartSettingsForm({
               readOnly={saving}
               onCheckedChange={(tempDiffOn: boolean) => {
                 edit({ tempDiffOn });
-                setShown((s) => ({ ...s, tempDiffAt: false }));
+                hide("tempDiffAt");
               }}
             />
             {values.tempDiffOn ? null : (
@@ -273,17 +308,13 @@ export function SmartSettingsForm({
               label={t("smart.settings.tempDiffAt")}
               unit="°C"
               hint={t("smart.settings.tempDiffHint")}
-              error={
-                shown.tempDiffAt && values.tempDiffOn
-                  ? t("smart.settings.tempRange")
-                  : undefined
-              }
+              error={values.tempDiffOn ? shownError("tempDiffAt") : undefined}
               value={values.tempDiffAt}
               readOnly={saving}
               disabled={!values.tempDiffOn}
               onValueChange={(tempDiffAt) => {
                 edit({ tempDiffAt });
-                setShown((s) => ({ ...s, tempDiffAt: false }));
+                hide("tempDiffAt");
               }}
               onBlur={() => check("tempDiffAt")}
             />

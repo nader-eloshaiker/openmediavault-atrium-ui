@@ -5,6 +5,7 @@
 // file system again first (R4), refuses a limit below what it holds, and sends only what changed, each
 // item marked modified (the plugin skips the others). The changes go to the band (0.9). Read-only
 // while the pool is Unknown or cannot be used.
+import { ZfsSetPropertiesRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -18,9 +19,11 @@ import {
   SizeField,
 } from "@atrium-ui/react-ui-components";
 import { SlidersHorizontal } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
 import {
   compressionWord,
@@ -36,6 +39,29 @@ type Compression = "lz4" | "off" | "keep";
 const initialCompression = (row: ZfsObject): Compression => {
   const word = compressionWord(row.compression);
   return word === "off" ? "off" : word === "lz4" ? "lz4" : "keep";
+};
+
+interface SettingsDraft {
+  limited: boolean;
+  amount: string;
+  unit: "G" | "T";
+  compression: Compression;
+}
+
+const draftOf = (row: ZfsObject): SettingsDraft => ({
+  limited: row.size !== null,
+  ...limitFields(row.size),
+  compression: initialCompression(row),
+});
+
+/** Whether the limit differs from the row as read. */
+const limitChanged = (row: ZfsObject, draft: SettingsDraft): boolean => {
+  const before = limitFields(row.size);
+  return (
+    draft.limited !== (row.size !== null) ||
+    (draft.limited &&
+      (before.amount !== draft.amount || before.unit !== draft.unit))
+  );
 };
 
 export function ZfsFsSettings({
@@ -55,46 +81,55 @@ export function ZfsFsSettings({
   const api = useZfsApi();
   const limitId = useId();
   const compressionId = useId();
-  const start = limitFields(row.size);
-  const [limited, setLimited] = useState(row.size !== null);
-  const [amount, setAmount] = useState(start.amount);
-  const [unit, setUnit] = useState<"G" | "T">(start.unit);
-  const [compression, setCompression] = useState<Compression>(() =>
-    initialCompression(row),
-  );
-  const [problem, setProblem] = useState<
-    "invalid" | "small" | "changed" | null
-  >(null);
+  // The draft on the form layer (docs/design/forms.md): zfsModel's rule gives the amount's words, the
+  // contract's schema for Zfs.setProperties is the floor under it. The amount's problem shows once Save
+  // finds it and hides while the limit is edited, as before. What Save finds on the file system as it
+  // is now (a limit below what it holds, a change made elsewhere) stays the page's own state.
+  const form = useAtriumForm<SettingsDraft>({
+    defaultValues: draftOf(row),
+    isDirty: (draft) =>
+      limitChanged(row, draft) || draft.compression !== initialCompression(row),
+    validate: (draft) => {
+      if (!draft.limited) {
+        return {};
+      }
+      const value = quotaValue({ amount: draft.amount, unit: draft.unit });
+      return {
+        amount:
+          value === null
+            ? t("zfs.pages.settings.invalid")
+            : contractAccepts(
+                  ZfsSetPropertiesRequestSchema.entries.properties,
+                  [{ property: "quota", value, modified: true }],
+                )
+              ? undefined
+              : t("forms.refused"),
+      };
+    },
+  });
+  const { limited, amount, unit, compression } = form.values;
+  const [problem, setProblem] = useState<"small" | "changed" | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<false | "pending" | "nothing">(false);
   const [error, setError] = useState<unknown>(null);
-  // A new read of the row resets the form, during render.
-  const [seen, setSeen] = useState(row);
-  if (
-    seen.path !== row.path ||
-    seen.size !== row.size ||
-    seen.compression !== row.compression
-  ) {
-    setSeen(row);
-    const next = limitFields(row.size);
-    setLimited(row.size !== null);
-    setAmount(next.amount);
-    setUnit(next.unit);
-    setCompression(initialCompression(row));
-  }
+  // A new read of the row resets the form, before it is painted (the form's store is not React state,
+  // so it is not changed during render).
+  const { discard: rest } = form;
+  useLayoutEffect(() => {
+    rest();
+  }, [row.path, row.size, row.compression, rest]);
+  /** Edited, the amount's problem hides until Save finds it again. */
+  const hideAmount = () =>
+    form.api.setFieldMeta("amount", (meta) => ({ ...meta, isBlurred: false }));
+  const amountProblem = form.checked("amount")
+    ? form.problems.amount
+    : undefined;
 
   // What differs from the row as read: Save is offered only then, as on every settings form.
-  const before = limitFields(row.size);
-  const dirty =
-    limited !== (row.size !== null) ||
-    (limited && (before.amount !== amount || before.unit !== unit)) ||
-    compression !== initialCompression(row);
+  const dirty = form.dirty;
   const noChangesId = useId();
   const discard = () => {
-    setLimited(row.size !== null);
-    setAmount(before.amount);
-    setUnit(before.unit);
-    setCompression(initialCompression(row));
+    form.discard();
     setProblem(null);
     setSaved(false);
     setError(null);
@@ -111,8 +146,9 @@ export function ZfsFsSettings({
     setSaved(false);
     const limit = limited ? { amount, unit } : null;
     const value = quotaValue(limit);
-    if (value === null) {
-      setProblem("invalid");
+    if (value === null || form.problems.amount !== undefined) {
+      setProblem(null);
+      form.blur("amount");
       return;
     }
     setSaving(true);
@@ -135,10 +171,7 @@ export function ZfsFsSettings({
         | { property: "quota"; value: string; modified: true }
         | { property: "compression"; value: "lz4" | "off"; modified: true }
       )[] = [];
-      const limitChanged =
-        limited !== (row.size !== null) ||
-        (limited && (before.amount !== amount || before.unit !== unit));
-      if (limitChanged) {
+      if (limitChanged(row, form.values)) {
         properties.push({ property: "quota", value, modified: true });
       }
       if (compression !== "keep" && compression !== initialCompression(row)) {
@@ -170,11 +203,10 @@ export function ZfsFsSettings({
   };
 
   const limitError =
-    problem === "invalid"
-      ? t("zfs.pages.settings.invalid")
-      : problem === "small"
-        ? t("zfsFsSettings.limitTooSmall", { used: formatBytes(row.used) })
-        : undefined;
+    amountProblem ??
+    (problem === "small"
+      ? t("zfsFsSettings.limitTooSmall", { used: formatBytes(row.used) })
+      : undefined);
 
   // Read-only: each card that is not the current answer says why it cannot be chosen.
   const locked = (chosen: boolean) =>
@@ -202,7 +234,8 @@ export function ZfsFsSettings({
             if (readOnly) {
               return;
             }
-            setLimited(value === "upTo");
+            form.edit({ limited: value === "upTo" });
+            hideAmount();
             setProblem(null);
             setSaved(false);
           }}
@@ -231,7 +264,8 @@ export function ZfsFsSettings({
               hintKind="must-see"
               value={amount}
               onValueChange={(next) => {
-                setAmount(next);
+                form.edit({ amount: next });
+                hideAmount();
                 setProblem(null);
                 setSaved(false);
               }}
@@ -240,7 +274,9 @@ export function ZfsFsSettings({
                 { value: "G", label: t("format.gib") },
                 { value: "T", label: t("format.tib") },
               ]}
-              onUnitChange={(next) => setUnit(next === "T" ? "T" : "G")}
+              onUnitChange={(next) =>
+                form.edit({ unit: next === "T" ? "T" : "G" })
+              }
               unitLabel={t("zfs.pages.settings.unit")}
               error={limitError}
               disabled={readOnly}
@@ -262,9 +298,10 @@ export function ZfsFsSettings({
             if (readOnly) {
               return;
             }
-            setCompression(
-              value === "lz4" ? "lz4" : value === "off" ? "off" : "keep",
-            );
+            form.edit({
+              compression:
+                value === "lz4" ? "lz4" : value === "off" ? "off" : "keep",
+            });
             setSaved(false);
           }}
         >
