@@ -649,6 +649,16 @@ tool reads them.
   the classic interface.
 - **Add-ons** lists each installed plugin. A plugin in the index opens here; any other opens in the
   classic interface, as now. A plugin's pages also appear in the menu group the index gives.
+- **Moving between a plugin's pages** (owner, 2026-12-25). A plugin's top entry is one item of its
+  menu group. While the reader is in that plugin, the pages right under the top entry that open here
+  are nested under it in the index, and every page of the plugin, its home included, has a bar of
+  those pages under its title, the home first (`PluginSectionNav`). The page shown is marked; an add
+  or edit page marks the page it belongs with, and a page deeper down the page under the home it is
+  in (`sectionOf` in `plugins/pluginIndex.ts`). Entries that open only in the classic interface are
+  left out of both and stay on the home's rows. A top entry in another group ("Also in the menu")
+  has no pages under it: it stays a single entry there, with no bar. A plugin whose top entry one of
+  the interface's own pages stands for (the ZFS plugin) nests its pages under that page, and that
+  page starts the bar. The breadcrumb stays.
 - The routes are static: `/add-ons/$plugin/$page`, and `/add-ons/$plugin/$page/$item` for a page
   whose route has one parameter (an edit page's `:uuid`). `$plugin` and `$page` only select an
   entry of the index (the index's plugin `id` and page `slug`), so anything else is "not found".

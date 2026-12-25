@@ -755,6 +755,121 @@ describe("the compose plugin's pages (slice 8)", () => {
 // The QNAP plugin (openmediavault-qnap 8.0.26) on the mock: the owner's server showed rows titled
 // "Entry 2", levels at a different place in each row with "Level" said twice, and Locate and Stop
 // locate drawn alike (plugin contracts, section 3.6).
+describe("moving between a plugin's pages (slice 19)", () => {
+  const hrefs = (links: HTMLElement[]) =>
+    links.map((l) => l.getAttribute("href"));
+
+  it("lists the plugin's pages under its title and nested in the menu, the current one marked", async () => {
+    await open("/add-ons/qnap/fan");
+    await screen.findByRole("heading", { level: 1, name: "Fan control" }, LONG);
+    // The bar under the title: the home first, then each page, the one shown marked.
+    const bar = screen.getByRole("navigation", { name: "Pages of QNAP" });
+    const links = within(bar).getAllByRole("link");
+    expect(hrefs(links).slice(0, 3)).toEqual([
+      "/ui/add-ons/qnap/home",
+      "/ui/add-ons/qnap/overview",
+      "/ui/add-ons/qnap/status",
+    ]);
+    expect(links[0]).toHaveAccessibleName("QNAP");
+    expect(
+      within(bar).getByRole("link", { name: "Fan control" }),
+    ).toHaveAttribute("aria-current", "page");
+    // Navigation, not tabs.
+    expect(within(bar).queryByRole("tab")).toBeNull();
+    // The menu nests the same pages under the plugin's entry, which stays a link to its home.
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under QNAP" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Fan control" }),
+    ).toHaveAttribute("aria-current", "page");
+    const home = within(nav).getByRole("link", { name: "QNAP" });
+    expect(home).toHaveAttribute("href", "/ui/add-ons/qnap/home");
+    expect(home).not.toHaveAttribute("aria-current");
+    // The breadcrumb stays, as a second way back.
+    expect(
+      within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole(
+        "link",
+        { name: "QNAP" },
+      ),
+    ).toHaveAttribute("href", "/ui/add-ons/qnap/home");
+    expect(writes()).toEqual([]);
+  });
+
+  it("marks the home on the home, in the bar and the menu", async () => {
+    await open("/add-ons/qnap/home");
+    await screen.findByRole("heading", { level: 1, name: "QNAP" }, LONG);
+    const bar = screen.getByRole("navigation", { name: "Pages of QNAP" });
+    expect(within(bar).getByRole("link", { name: "QNAP" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "QNAP" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      await within(nav).findByRole("list", { name: "Pages under QNAP" }, LONG),
+    ).toBeInTheDocument();
+  });
+
+  it("marks the page an edit page belongs with as its section", async () => {
+    await open(`/add-ons/ftp/shares-edit/${SHARE_A}`);
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of FTP" },
+      LONG,
+    );
+    expect(within(bar).getByRole("link", { name: "Shares" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("shows no bar on a plugin's page in another group, which has no pages under it", async () => {
+    await open("/add-ons/ftp/diagnostics-services-ftp");
+    await screen.findByRole("heading", { level: 1 }, LONG);
+    expect(
+      screen.queryByRole("navigation", { name: "Pages of FTP" }),
+    ).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(
+      within(nav).queryByRole("list", { name: "Pages under FTP" }),
+    ).toBeNull();
+  });
+
+  it("starts the ZFS plugin's bar with the ZFS page, under which the menu nests its pages", async () => {
+    await open("/add-ons/zfs/scrubjobs");
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of ZFS" },
+      LONG,
+    );
+    const links = within(bar).getAllByRole("link");
+    expect(links[0]).toHaveAttribute("href", "/ui/storage/zfs");
+    expect(links[0]).toHaveAccessibleName("ZFS");
+    expect(
+      within(bar).getByRole("link", { name: "Scrub Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under ZFS" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Scrub Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "ZFS" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+});
+
 describe("QNAP's pages", () => {
   it("titles each overview row from its data and shows each level once, as a meter", async () => {
     await open("/add-ons/qnap/overview");

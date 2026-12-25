@@ -9,13 +9,14 @@ import { useTranslation } from "react-i18next";
 import { builtInPageFor, NAV_PAGES } from "../../navigation/navigation.ts";
 import { findPage, placeOf, primaryEntry } from "../../plugins/pluginIndex.ts";
 import { PluginPageList } from "./PluginNavigation.tsx";
+import { PluginSectionNav } from "./PluginSectionNav.tsx";
 
 const ZFS_PAGE = NAV_PAGES.filter(
   (p) => p.group === "storage" && p.item === "zfs",
 );
 
-export function ZfsPluginPages() {
-  const { t } = useTranslation();
+/** The ZFS plugin and its main entry, when the index has it and its home opens here. */
+function useZfsPlugin() {
   const index = usePluginIndex(true);
   for (const plugin of index.data?.plugins ?? []) {
     const home = primaryEntry(plugin);
@@ -32,7 +33,27 @@ export function ZfsPluginPages() {
     if (page === undefined) {
       continue;
     }
-    const place = placeOf(plugin, page, undefined);
+    return { plugin, home, page };
+  }
+  return undefined;
+}
+
+/**
+ * The bar of the ZFS plugin's pages under the ZFS page's title, as on each of those pages: the ZFS
+ * page first, as their home (owner, 2026-12-25).
+ */
+export function ZfsPluginSectionNav() {
+  const zfs = useZfsPlugin();
+  return zfs === undefined ? null : (
+    <PluginSectionNav plugin={zfs.plugin} top={zfs.home} shown={null} />
+  );
+}
+
+export function ZfsPluginPages() {
+  const { t } = useTranslation();
+  const zfs = useZfsPlugin();
+  if (zfs !== undefined) {
+    const place = placeOf(zfs.plugin, zfs.page, undefined);
     return (
       <PageSection heading={t("zfs.pluginPages.heading")} headingLevel={2}>
         <div className="flex max-w-4xl flex-col gap-pair">

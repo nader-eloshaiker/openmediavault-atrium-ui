@@ -518,7 +518,7 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
     ]);
   });
 
-  it("goes back from a plugin page to the ZFS page, which stays current", async () => {
+  it("goes back from a plugin page to the ZFS page, which holds the plugin's pages in the menu", async () => {
     await open("zfsMirror", "/add-ons/zfs/snapshotjobs");
     answerPlugins();
     const crumbs = await screen.findByRole(
@@ -529,8 +529,25 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
     expect(
       await within(crumbs).findByRole("link", { name: "ZFS" }, LONG),
     ).toHaveAttribute("href", "/ui/storage/zfs");
+    // The bar under the title starts with the ZFS page too (slice 19).
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "Pages of ZFS" }),
+      ).getAllByRole("link")[0],
+    ).toHaveAttribute("href", "/ui/storage/zfs");
+    // In the menu the ZFS page holds the plugin's pages, nested under it; the page shown is the
+    // current one (owner, 2026-12-25).
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const zfs = await within(nav).findByRole("link", { name: "ZFS" }, LONG);
-    await waitFor(() => expect(zfs).toHaveAttribute("aria-current", "page"));
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under ZFS" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Snapshot Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(zfs).not.toHaveAttribute("aria-current");
+    expect(zfs).toHaveAttribute("data-holds-current");
   });
 });

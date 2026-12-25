@@ -9791,6 +9791,7 @@
     },
     "navigation": {
       "pages": "Pages of {{plugin}}",
+      "nested": "Pages under {{plugin}}",
       "elsewhere": "Also in the menu",
       "classic": "Classic interface",
       "empty": "This plugin has no other pages here."

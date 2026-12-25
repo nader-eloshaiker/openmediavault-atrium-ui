@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The drawing of the NAS's front (journal 2026-11-27): a chassis with one bay per disk, each disk in
-// its caddy drawn as its kind; the NVMe sticks in M.2 slots on the mainboard under them, side by side,
-// each held by its socket and standoff screw as a disk is by its caddy. Each drive's words sit with
-// its own drawing, under it: a disk's under its bay, on the chassis; a stick's under its slot (owner,
+// its caddy drawn as its kind; the NVMe sticks in M.2 slots on the mainboard beside them, each held
+// by its socket and standoff screw as a disk is by its caddy. Each drive's words sit with its own
+// drawing, under it: a disk's under its bay, on the chassis; a stick's under its slot (owner,
 // 2026-12-19 and 2026-12-23). Under the chassis, at the large size, a bracket per drive spans the
 // disks it is made of.
 //
-// Every drive is drawn as tall as the hard disk and as wide as its own device's proportion
-// (`DrivePicture`), the stick upright. The board keeps the bays' columns, so each M.2 slot is exactly a
-// bay wide and the sticks fill the columns from the start, wrapping to a second row when there are
-// more sticks than columns.
+// One row (owner, 2026-12-25: the second row of sticks was half empty, and the small drawing left a
+// wide gap beside the answer): the bays, then the board after a dashed edge, every drive a column of
+// the same width, so the chassis is wide and short and no row is left half empty. Every drive is
+// drawn as tall as the hard disk and as wide as its own device's proportion (`DrivePicture`), the
+// stick upright in an M.2 slot as tall as a bay. The small drawing takes the width it is given, up to
+// a sane bay size, so it fills the room beside the answer.
 //
 // The library knows no OMV read: the caller passes the bays, the sticks, the brackets
 // (`nasFrontGroups` makes them from the caller's runs) and every word. The look is Tailwind on the
@@ -67,8 +69,11 @@ const rootVariants = cva(
         // A bay is narrower than it is tall, as a drive tray is, so the chassis has a NAS's
         // proportions however wide the page.
         large:
-          "@container/nasfront max-w-[calc(var(--n)*(var(--nf-bay-w)+0.5rem)+1.5rem)] gap-3 [--nf-bay-w:7.5rem] compact:[--nf-bay-w:6.25rem]",
-        small: "w-80 max-w-full gap-1.5",
+          "@container/nasfront max-w-[calc(var(--n)*(var(--nf-bay-w)+0.5rem)+3rem)] gap-3 [--nf-bay-w:7.5rem] compact:[--nf-bay-w:6.25rem]",
+        // As wide as the room it is given, up to a bay of 8.5rem: beside the answer it fills the
+        // row's end instead of standing small at the far edge.
+        small:
+          "w-full max-w-[calc(var(--n)*(var(--nf-bay-max)+0.25rem)+2rem)] gap-1.5 [--nf-bay-max:8.5rem]",
       },
     },
   },
@@ -142,17 +147,37 @@ const powerVariants = cva(
   },
 );
 
-/** The bays, the board, the words and the brackets share the chassis's columns. */
-const columns = "grid grid-cols-[repeat(var(--n),minmax(0,1fr))]";
+/** The bays and the brackets share the bays' columns; the board has one per stick. */
+const bayColumns = "grid grid-cols-[repeat(var(--nb),minmax(0,1fr))]";
+// A stick's column is never narrower than its name ("nvme0n1"), which would run past the chassis.
+const stickColumns =
+  "grid grid-cols-[repeat(var(--ns),minmax(min-content,1fr))]";
 
-const baysVariants = cva(cn("m-0 list-none p-0", columns), {
+/**
+ * The row of drives: the bays' part, then the board's, each as wide as its share of the columns. Two
+ * rows shared by every drive through subgrid, the drawings and then the words, so every name starts
+ * on one line however wide a stick's column is.
+ */
+const rowVariants = cva("grid grid-rows-[auto_auto]", {
   variants: {
     size: {
-      large: "gap-2 @max-[32rem]/nasfront:gap-1.5",
-      small: "gap-1",
+      large: "gap-x-3 @max-[32rem]/nasfront:gap-x-2",
+      small: "gap-x-1.5",
     },
   },
 });
+
+const baysVariants = cva(
+  cn("row-span-2 m-0 grid-rows-subgrid list-none p-0", bayColumns),
+  {
+    variants: {
+      size: {
+        large: "gap-2 @max-[32rem]/nasfront:gap-1.5",
+        small: "gap-1",
+      },
+    },
+  },
+);
 
 // A bay is a dark opening in the chassis, a guide rail down each inner side (owner, 2026-12-07: the
 // disks "don't look like they are in drive bays"). In it sits the caddy, a sled: its outline round the
@@ -225,24 +250,35 @@ const handleVariants = cva(
   { variants: { size: { large: "h-1.5", small: "h-1" } } },
 );
 
+// The mainboard's part of the row, after a dashed edge: the slots stand on the board, not in bays.
 const boardVariants = cva(
-  cn("overflow-hidden border-t border-dashed border-art-faint", columns),
+  cn(
+    "row-span-2 grid-rows-subgrid border-s border-dashed border-art-faint",
+    stickColumns,
+  ),
   {
     variants: {
       size: {
-        large: "mt-3 gap-2 pt-3 @max-[32rem]/nasfront:gap-1.5",
-        small: "mt-2 gap-1 pt-1.5",
+        large:
+          "gap-2 ps-3 @max-[32rem]/nasfront:gap-1.5 @max-[32rem]/nasfront:ps-2",
+        small: "gap-1 ps-1.5",
       },
     },
   },
 );
 
 // The stick's mount, straight on the mainboard (owner, 2026-12-07: not "encompassed by a drive
-// bay"): a bay's column wide, the M.2 socket at its foot that takes the stick's contacts and the
-// standoff screw at its head holding the notched end.
-const m2Variants = cva("grid w-full", {
-  variants: { size: { large: "py-1", small: "py-0.5" } },
-});
+// bay"): as tall as the bays beside it, whatever its column's width, the stick drawn to that height;
+// the M.2 socket at its foot takes the stick's contacts and the standoff screw at its head holds the
+// notched end. A size container whose parts are placed in it, so it adds nothing to the row's
+// height: the bays set it.
+const m2Variants = cva(
+  "relative block h-full w-full self-stretch [container-type:size]",
+);
+const m2InnerVariants = cva(
+  "absolute inset-x-0 flex flex-col items-center justify-center",
+  { variants: { size: { large: "inset-y-1", small: "inset-y-0.5" } } },
+);
 
 const screwVariants = cva(
   "relative z-1 block flex-none rounded-full border-art-line bg-art-surface after:absolute after:top-1/2 after:-translate-y-1/2 after:bg-art-line",
@@ -262,35 +298,28 @@ const socketVariants = cva(
   {
     variants: {
       size: {
-        // As wide as the stick's picture and a little more, so its contacts sit inside it.
-        large: "-mt-[5px] h-[9px] w-[calc(88%*20/52_+_8px)] border-[1.5px]",
-        small: "-mt-[3px] h-1.5 w-[calc(90%*20/52_+_5px)] border",
+        // As wide as the stick's picture and a little more, so its contacts sit inside it: the
+        // picture is the mount's height less the screw and the socket, 20 by 72 standing up.
+        large:
+          "-mt-[5px] h-[9px] w-[calc((100cqh-0.5rem-10px)*20/72+8px)] border-[1.5px]",
+        small:
+          "-mt-[3px] h-1.5 w-[calc((100cqh-0.25rem-7px)*16/56+5px)] border",
       },
     },
   },
 );
 
-// The stick is a quarter of a hard disk's width (20 by 72 to 52 by 72), so large it takes that part
-// of the tray the disks fill.
-const stickPictureVariants = cva("my-auto h-auto", {
-  variants: {
-    size: {
-      large: "w-full",
-      small: "w-full",
-    },
-  },
-});
+// The stick standing up, as tall as the room between its screw and its socket.
+const stickPictureVariants = cva("h-full w-auto");
 
-const wordsVariants = cva(cn("m-0 list-none p-0", columns), {
-  variants: {
-    size: {
-      // The brackets: inset by the chassis's padding and edge, so each column sits under its bay.
-      large:
-        "gap-x-2 px-4 @max-[32rem]/nasfront:gap-x-1.5 @max-[32rem]/nasfront:px-3",
-      small: "gap-1 px-2.5",
-    },
-  },
-});
+// The brackets: the row's columns again, inset by the chassis's padding and edge, so each bracket
+// sits under its bays.
+const groupsRowClass =
+  "grid items-start gap-x-3 px-4 @max-[32rem]/nasfront:gap-x-2 @max-[32rem]/nasfront:px-3";
+const groupsClass = cn(
+  "m-0 list-none p-0 gap-x-2 @max-[32rem]/nasfront:gap-x-1.5",
+  bayColumns,
+);
 
 const deviceVariants = cva("font-mono text-foreground", {
   variants: {
@@ -335,13 +364,13 @@ function Bay({
     <li
       data-part="bay"
       data-kind={bay.kind}
-      className="flex min-w-0 flex-col items-center"
+      className="row-span-2 grid min-w-0 grid-rows-subgrid justify-items-center"
       style={{ "--i": index } as React.CSSProperties}
     >
       <span
         data-part="slot"
         aria-hidden="true"
-        className={slotVariants({ size })}
+        className={cn(slotVariants({ size }), "self-start")}
       >
         <span data-part="caddy" className={caddyVariants({ size, outline })}>
           <DrivePicture
@@ -397,23 +426,23 @@ function Bay({
 
 function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
   return (
-    <span data-part="stick" className="flex min-w-0 flex-col items-center">
-      <span data-part="m2" aria-hidden="true" className={m2Variants({ size })}>
-        <span className="flex min-w-0 flex-col items-center justify-center">
+    <span
+      data-part="stick"
+      className="row-span-2 grid grid-rows-subgrid justify-items-center"
+    >
+      <span data-part="m2" aria-hidden="true" className={m2Variants()}>
+        <span className={m2InnerVariants({ size })}>
           <span data-part="screw" className={screwVariants({ size })} />
           <span
             data-part="stick-picture"
-            className={cn(
-              "flex min-h-0 min-w-0 flex-col items-center justify-between",
-              size === "large" ? "w-[calc(88%*20/52)]" : "w-[calc(90%*20/52)]",
-            )}
+            className="flex min-h-0 flex-1 flex-col items-center"
           >
             <DrivePicture
               kind="nvme"
               size={PICTURE[size]}
               busy={stick.busy}
               orientation="upright"
-              className={stickPictureVariants({ size })}
+              className={stickPictureVariants()}
             />
           </span>
           <span data-part="socket" className={socketVariants({ size })} />
@@ -421,22 +450,45 @@ function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
       </span>
       {/* The stick's words under its own slot, as a bay's are under the bay (owner, 2026-12-23: the
           sticks one under another, each named beside it, left the board mostly empty). */}
-      <span data-part="stick-words" className={labelVariants({ size })}>
-        <span data-part="device" className={deviceVariants({ size })}>
-          {stick.device}
-        </span>
-        {size === "large" && stick.detail ? (
-          <span
-            data-part="fact"
-            className={cn(
-              factClass,
-              "[&_strong]:font-semibold [&_strong]:text-foreground",
-            )}
-          >
-            {stick.detail}
-          </span>
-        ) : null}
+      <StickWords stick={stick} size={size} />
+    </span>
+  );
+}
+
+/**
+ * A stick's name and, large, its words. Never narrower than the name: the stick's column widens to it
+ * rather than the name running past the chassis. On a narrow drawing only the name, as a bay keeps
+ * only its name there.
+ */
+function StickWords({
+  stick,
+  size,
+  className,
+  ...props
+}: {
+  stick: NasFrontStick;
+  size: NasFrontSize;
+} & React.ComponentProps<"span">) {
+  return (
+    <span
+      data-part="stick-words"
+      className={cn(labelVariants({ size }), "min-w-min", className)}
+      {...props}
+    >
+      <span data-part="device" className={deviceVariants({ size })}>
+        {stick.device}
       </span>
+      {size === "large" && stick.detail ? (
+        <span
+          data-part="fact"
+          className={cn(
+            factClass,
+            "@max-[32rem]/nasfront:hidden [&_strong]:font-semibold [&_strong]:text-foreground",
+          )}
+        >
+          {stick.detail}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -446,7 +498,9 @@ function Group({ group, index }: { group: NasFrontGroup; index: number }) {
     <li
       data-part="group"
       data-dashed={group.dashed === true || undefined}
-      className="flex min-w-0 flex-col items-center gap-0.5 text-center"
+      // A name wider than its bays starts at their start and runs on into the gap, rather than
+      // centred and cut off at the drawing's edge.
+      className="flex min-w-0 flex-col items-center-safe gap-0.5 text-center"
       style={
         {
           "--i": index,
@@ -464,8 +518,9 @@ function Group({ group, index }: { group: NasFrontGroup; index: number }) {
       />
       <span
         data-part="group-name"
+        // A step smaller on a narrow drawing, where a bay is narrower than most names.
         className={cn(
-          "text-body",
+          "text-body @max-[32rem]/nasfront:text-sm",
           group.dashed
             ? "font-normal text-muted-foreground"
             : "font-semibold text-foreground",
@@ -476,7 +531,7 @@ function Group({ group, index }: { group: NasFrontGroup; index: number }) {
       {group.tech ? (
         <span
           data-part="group-tech"
-          className="text-caption text-muted-foreground"
+          className="text-caption text-muted-foreground @max-[32rem]/nasfront:whitespace-nowrap"
         >
           {group.tech}
         </span>
@@ -541,6 +596,14 @@ function NasFront({
   ...props
 }: NasFrontProps) {
   const small = size === "small";
+  // The bays' part and the board's, each as wide as its share of the columns (from data, through the
+  // CSSOM: UI-1).
+  const row: React.CSSProperties = {
+    gridTemplateColumns:
+      bays.length > 0 && board.length > 0
+        ? `minmax(0,${String(bays.length)}fr) minmax(min-content,${String(board.length)}fr)`
+        : "minmax(0,1fr)",
+  };
   const outline =
     checked === undefined
       ? "solid"
@@ -562,6 +625,8 @@ function NasFront({
       style={
         {
           "--n": nasFrontColumns(bays.length, board.length),
+          "--nb": Math.max(bays.length, 1),
+          "--ns": Math.max(board.length, 1),
           ...style,
         } as React.CSSProperties
       }
@@ -595,43 +660,76 @@ function NasFront({
             <Power strokeWidth={2.5} />
           </span>
         </span>
-        <ol
-          data-part="bays"
-          aria-hidden={small || undefined}
-          className={baysVariants({ size })}
-        >
-          {bays.map((bay, i) => (
-            <Bay
-              key={bay.id}
-              bay={bay}
-              index={i}
-              size={size}
-              outline={outline}
-            />
-          ))}
-        </ol>
-        {board.length > 0 ? (
-          <div
-            data-part="board"
-            aria-hidden={small || undefined}
-            className={boardVariants({ size })}
-          >
-            {board.map((stick) => (
-              <Stick key={stick.id} stick={stick} size={size} />
-            ))}
-          </div>
-        ) : null}
+        <div data-part="row" className={rowVariants({ size })} style={row}>
+          {bays.length > 0 ? (
+            <ol
+              data-part="bays"
+              aria-hidden={small || undefined}
+              className={baysVariants({ size })}
+            >
+              {bays.map((bay, i) => (
+                <Bay
+                  key={bay.id}
+                  bay={bay}
+                  index={i}
+                  size={size}
+                  outline={outline}
+                />
+              ))}
+            </ol>
+          ) : null}
+          {board.length > 0 ? (
+            <div
+              data-part="board"
+              aria-hidden={small || undefined}
+              className={cn(
+                boardVariants({ size }),
+                bays.length === 0 && "border-s-0 ps-0",
+              )}
+            >
+              {board.map((stick) => (
+                <Stick key={stick.id} stick={stick} size={size} />
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
       {!small && groups.length > 0 ? (
-        <ol data-part="groups" className={wordsVariants({ size })}>
-          {groups.map((group, i) => (
-            <Group
-              key={`${group.id}-${String(group.start)}`}
-              group={group}
-              index={i}
-            />
-          ))}
-        </ol>
+        <div data-part="groups-row" className={groupsRowClass} style={row}>
+          <ol data-part="groups" className={groupsClass}>
+            {groups.map((group, i) => (
+              <Group
+                key={`${group.id}-${String(group.start)}`}
+                group={group}
+                index={i}
+              />
+            ))}
+          </ol>
+          {board.length > 0 && bays.length > 0 ? (
+            // The sticks' names again, unseen, with no height and drawn by the stylesheet from an
+            // attribute (so not text a second time), so the board's column is as wide here as in the
+            // chassis, where a name widens it, and each bracket stays under its own bays.
+            <div
+              aria-hidden="true"
+              data-part="groups-board"
+              className={cn(
+                boardVariants({ size }),
+                "invisible row-span-1 h-0 overflow-hidden",
+              )}
+            >
+              {board.map((stick) => (
+                <span
+                  key={stick.id}
+                  data-device={stick.device}
+                  className={cn(
+                    deviceVariants({ size }),
+                    "min-w-min before:content-[attr(data-device)]",
+                  )}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </figure>
   );

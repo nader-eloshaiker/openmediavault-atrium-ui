@@ -45,9 +45,9 @@ export function nasFrontGroups<T>(
 }
 
 /**
- * The columns of the chassis: one per bay. The sticks on the board take a column each, side by side;
- * with more sticks than bays the board has up to four columns, and more sticks wrap to a new row.
+ * The columns of the chassis's one row: one per bay and one per stick on the board beside the bays
+ * (owner, 2026-12-25: a second row of sticks under the bays was half empty).
  */
 export function nasFrontColumns(bays: number, sticks: number): number {
-  return Math.max(bays, Math.min(sticks, 4), 1);
+  return Math.max(bays + sticks, 1);
 }

@@ -148,6 +148,58 @@ describe("RailNav", () => {
     }
   });
 
+  it("nests a page's own pages under it, in a labelled list, the current one marked", () => {
+    render(
+      <NavIndex
+        id="system"
+        heading="System"
+        area="system"
+        icon="system"
+        current="qnap:fan"
+      >
+        <NavIndexItem value="general" href="#general">
+          General
+        </NavIndexItem>
+        <NavIndexItem
+          value="qnap:home"
+          href="#qnap"
+          holdsCurrent
+          subpagesLabel="Pages of QNAP"
+          subpages={
+            <>
+              <NavIndexItem value="qnap:overview" href="#overview">
+                Overview
+              </NavIndexItem>
+              <NavIndexItem value="qnap:fan" href="#fan" current>
+                Fan control
+              </NavIndexItem>
+            </>
+          }
+        >
+          QNAP
+        </NavIndexItem>
+      </NavIndex>,
+    );
+    const nested = screen.getByRole("list", { name: "Pages of QNAP" });
+    // Inside the plugin's own item, after its link, so the reading order is the plugin, then its pages.
+    const qnap = screen.getByRole("link", { name: "QNAP" });
+    expect(qnap.closest("li")).toContainElement(nested);
+    expect([...nested.querySelectorAll("a")].map((a) => a.textContent)).toEqual(
+      ["Overview", "Fan control"],
+    );
+    expect(screen.getByRole("link", { name: "Fan control" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // The plugin's link holds the current page: a cue, not a second current page.
+    expect(qnap).not.toHaveAttribute("aria-current");
+    expect(qnap).toHaveAttribute("data-holds-current");
+    // The nested pages are a step smaller, and not animated apart from the page that holds them.
+    expect(
+      screen.getByRole("link", { name: "Overview" }).closest("li"),
+    ).toHaveAttribute("data-slot", "nav-index-subitem");
+  });
+
   it("draws the rail dark in both themes", () => {
     render(<Harness />);
     const rail = document.querySelector('[data-slot="nav-rail"]');
