@@ -3112,3 +3112,48 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
     permissions page (a change saved as a task and read back), remote logging (turned on and read
     back), the ZFS pool page, both volumes, Add a volume and File systems were opened once in a
     browser.
+
+## 2026-12-25 — Release gate row 2 again, after slices 16 to 23
+
+Slices 16 to 23 reached the release branch after the row-2 run of 2026-12-24, so the VM suite ran
+again from the snapshots, in the same way: `make vm-provision`, `make package-test`, then both
+passes, over HTTP. OMV's repository now offers 8.9.5, so the upgrade from `fresh` went to 8.9.5;
+the `fresh-8.9.4` snapshot gave the run at 8.9.4.
+
+- **First run, OMV 8.9.1, package built at 931c96a8:** 41 passed, 7 failed, 3 skipped, 2 did not
+  run (the network journeys after the proxy failure); second pass 3 passed. Two of the failures were
+  faults in the interface, five were checks that predated slices 16 to 18.
+- **Fault: an arrival focus was lost on a fresh load (fixed, `467a1905`).** The loading screen
+  (slice 16) holds the app's root inert until it goes, and `focus()` inside an inert element does
+  nothing. On a fresh load the sign-in form no longer started on the user name, and the password
+  form's own address (`/account/password`, the stock address the set-up checklist links to) no
+  longer moved focus to "Change password". `shell/focusWhenLive.ts` focuses at once when it can,
+  else waits until no ancestor is inert and focuses only when nothing else took focus meanwhile.
+  The sign-in form and the account page use it. Table-driven unit tests, and two mock tests in
+  `e2e/boot-screen.spec.ts` that load each page fresh; both failed before the fix.
+- **Checks brought up to date (`c67fb1f9`).** Disks and S.M.A.R.T. count the page's own reads from
+  its load: the dashboard now reads each awake disk's kind before the loading screen goes, and a new
+  load asks again for a kind whose read failed (the VM's virtual disks answer it with a failure, so
+  nothing is stored; a real disk's kind is stored and not read again). File systems: the mount
+  candidates are polled for, because a call is counted on its reply and the table can be drawn
+  first; the ext4 report is drawn as its sections (slice 17). Proxy: off, its fields stay in view,
+  disabled and empty (slice 18). The add routes (`/usermgmt/add-person`, `/usermgmt/add-group`)
+  were already in the specs since slice 20.
+- **Package 8.0.0 built at `c67fb1f9`** (`make build`, `make docker-deb` with its container test and
+  lintian). `make test` passed on that tree: unit 1053 + 2698 + 7362, colour 754 pairs 0 failed,
+  drift at 8.9.4. The full mock browser suite passed, 327 tests with two workers.
+- **Results with that package, each from a snapshot of a fresh install:**
+  - OMV 8.9.1 (`fresh`): package test 141 checks; first pass 49 passed, 0 failed, 4 skipped; second
+    pass 3 passed.
+  - OMV 8.9.5 (`fresh`, the package test's 141 checks, then `omv-upgrade` from 8.9.1 to 8.9.5 with
+    the package installed, 73 checks; then provisioned): first pass 49 passed, 0 failed, 4 skipped;
+    second pass 3 passed.
+  - OMV 8.9.4 (`fresh-8.9.4`): package test 141 checks; first pass 49 passed, 0 failed, 4 skipped;
+    second pass 3 passed. Its second pass was started again on the same VM: the first start never
+    reached the VM, because the host's SSH agent refused to sign for a while.
+  - The four skips, as before: the move of this page's own port (by hand, design 18.2 #5) and the
+    three tests of the second pass.
+- **Contract drift:** 222 operations agree, 58 accepted, at OMV 8.9.1, 8.9.4 and 8.9.5, each with
+  openmediavault-zfs 8.1.4 at `OMV_ZFS_REF` (213 and 56 on 2026-12-24; slices 19 to 23 added the
+  operations and two accepted divergences).
+- The VM was left stopped with `fresh` restored.
