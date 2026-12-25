@@ -8,6 +8,12 @@ allowed to say, and the rules a component must follow. It is written for whoever
   duration is declared).
 - Specimen sheet: [`design/preview.html`](../../design/preview.html) (open it in a browser; no
   build, no network).
+- Foundations pages: the component library's Storybook, under "Foundations" (Colour, Type, Spacing,
+  Radius, Elevation, Motion, Utilities, Class sets), shows every token, utility, variant and class
+  set the stylesheet configures, with its class, its variable and the value resolved in each theme
+  and density. The pages read their entries from `css-ui-style`'s generated
+  `generated/foundations.json` (`pnpm --filter @atrium-ui/css-ui-style foundations`); a test in
+  `react-ui-components` (`src/foundations/foundations.test.ts`) fails when one has no place on a page.
 - Colour audit: [`tools/colour-audit.mjs`](../../tools/colour-audit.mjs). Every contrast and
   distance number in this document is that script's output. When a token changes, rerun it and
   update the numbers quoted here in the same change.

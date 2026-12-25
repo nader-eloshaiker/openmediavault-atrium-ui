@@ -6,3 +6,7 @@
    panels) are in this folder. */
 @source "../src";
 @source ".";
+
+/* The Foundations pages paint every token by its class (src/foundations). Tailwind emits a theme
+   variable only where a class uses it, so the manifest that lists those classes is a source too. */
+@source "../../css-ui-style/generated/foundations.json";

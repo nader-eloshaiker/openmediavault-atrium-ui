@@ -4,6 +4,7 @@
 // are read back from what the browser resolved, so they cannot drift from what is painted.
 import * as React from "react";
 import { cn } from "../utils";
+import { parseComputed, toHex, type Rgba } from "./colour-read";
 
 type Theme = "dark" | "light";
 
@@ -35,47 +36,6 @@ export function Panel({
 }
 
 // ─── Reading back what the browser painted ───────────────────────────────────────────────────────
-
-interface Rgba {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}
-
-/** A computed colour: `rgb()`/`rgba()`, or `color(srgb …)` as Chromium reports a color-mix(). */
-function parseComputed(value: string): Rgba | null {
-  const rgb = /^rgba?\(([^)]+)\)$/.exec(value.trim());
-  if (rgb?.[1]) {
-    const [r = 0, g = 0, b = 0, a = 1] = rgb[1]
-      .split(/[\s,/]+/)
-      .filter(Boolean)
-      .map(Number);
-    return { r, g, b, a };
-  }
-  const srgb = /^color\(srgb\s+([^)]+)\)$/.exec(value.trim());
-  if (srgb?.[1]) {
-    const [r = 0, g = 0, b = 0, a = 1] = srgb[1]
-      .split(/[\s/]+/)
-      .filter(Boolean)
-      .map(Number);
-    return { r: r * 255, g: g * 255, b: b * 255, a };
-  }
-  return null;
-}
-
-function toHex({ r, g, b }: Rgba): string {
-  return (
-    "#" +
-    [r, g, b]
-      .map((c) =>
-        Math.round(Math.min(255, Math.max(0, c)))
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-}
 
 /** OKLCH (Ottosson), so the wheel places each colour where the colour audit measures it. */
 function toOklch({ r, g, b }: Rgba): { L: number; C: number; H: number } {
