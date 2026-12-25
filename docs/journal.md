@@ -2841,7 +2841,7 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
     name outside its pattern): a contract change first.
   - Moving a shared folder that is in use, quotas, file permissions (ACL), remote logging, importing
     accounts, ZFS import, export, encryption and vdev changes, and the plugin pages the renderer
-    cannot draw yet (slice 21).
+    cannot draw yet (a later slice).
 - **The rail's current tile** no longer breaks a label inside a word ("Diagnostic s" in the light
   theme at 1440px): a label breaks only between words, with slightly closer letters and a little
   more room in the tile (`NavRailItem` in `react-ui-components`).
