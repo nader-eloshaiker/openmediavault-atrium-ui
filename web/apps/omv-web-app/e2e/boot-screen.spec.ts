@@ -72,3 +72,31 @@ test("a fresh load waits behind the screen for a slow read, and no page change s
     ),
   ).toEqual([]);
 });
+
+test("a fresh load of the password form's address gives focus to Change password once the screen goes", async ({
+  page,
+  rpc: _rpc,
+}) => {
+  await page.goto("/ui/");
+  await page.getByLabel(copy.signIn.username).fill("example-admin");
+  await page.getByLabel(copy.signIn.password, { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: copy.signIn.submit }).click();
+  await expectDashboard(page);
+
+  // The stock address, opened as a new load (a link from the classic interface or a bookmark): the
+  // app is inert behind the screen, so the page's arrival focus must wait for it to go.
+  await page.goto("/ui/account/password");
+  await expect(page.locator('[data-slot="boot-screen"]')).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { level: 2, name: copy.account.password }),
+  ).toBeFocused();
+});
+
+test("a fresh load with no session gives focus to the user name once the screen goes", async ({
+  page,
+  rpc: _rpc,
+}) => {
+  await page.goto("/ui/");
+  await expect(page.locator('[data-slot="boot-screen"]')).toHaveCount(0);
+  await expect(page.getByLabel(copy.signIn.username)).toBeFocused();
+});

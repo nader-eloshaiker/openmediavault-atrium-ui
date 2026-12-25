@@ -25,6 +25,7 @@ import {
   signInProblemOf,
   type SignInProblem,
 } from "../../session/signInProblem.ts";
+import { focusWhenLive } from "../../shell/focusWhenLive.ts";
 import { SignInProblemAlert } from "../molecules/SignInProblemAlert.tsx";
 
 interface SignInFormProps {
@@ -53,8 +54,10 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
+  // On a fresh load the loading screen holds the page inert until it goes; the focus waits for it.
   useEffect(() => {
-    usernameRef.current?.focus();
+    const input = usernameRef.current;
+    return input === null ? undefined : focusWhenLive(input);
   }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
