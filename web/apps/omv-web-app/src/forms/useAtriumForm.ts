@@ -10,7 +10,7 @@
 // follows the server again. Nothing about the draft is written anywhere (UI-13), and a secret field
 // never enters it: useSecretField holds one apart (UI-6).
 import { useForm, useStore } from "@tanstack/react-form";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** A message (or a problem code) per field of the draft; a field with none is fine. */
 export type FieldProblems<TDraft, TProblem = string> = Partial<
@@ -67,7 +67,7 @@ export type DraftFormApi<TDraft extends object> = ReturnType<
   typeof useDraftForm<TDraft>
 >;
 
-export interface AtriumForm<TDraft extends object, TProblem> {
+export interface AtriumForm<TDraft extends object, TProblem = string> {
   /** The TanStack form, for what the layer does not cover (a `form.Field`). */
   api: DraftFormApi<TDraft>;
   /** The values the page shows: the draft, or at rest what the server holds now. */
@@ -96,12 +96,7 @@ export interface AtriumForm<TDraft extends object, TProblem> {
 export function useAtriumForm<TDraft extends object, TProblem = string>(
   options: AtriumFormOptions<TDraft, TProblem>,
 ): AtriumForm<TDraft, TProblem> {
-  const {
-    defaultValues,
-    isDirty,
-    restWhenClean = false,
-    onDirtyChange,
-  } = options;
+  const { defaultValues, isDirty, onDirtyChange } = options;
   const validate = options.validate;
   const check = (draft: TDraft) =>
     validate === undefined ? undefined : present(validate(draft));
@@ -124,39 +119,64 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
 
-  const set = (next: TDraft | ((draft: TDraft) => TDraft)) => {
-    const now = touched ? api.state.values : defaultValues;
-    const after = typeof next === "function" ? next(now) : next;
-    if (restWhenClean && !isDirty(after)) {
-      api.reset();
-      return;
-    }
-    const keys = new Set([...Object.keys(now), ...Object.keys(after)]) as Set<
-      keyof TDraft & string
-    >;
-    let wrote = false;
-    for (const key of keys) {
-      if (!Object.is(now[key], after[key]) || !touched) {
-        // One validation for the whole edit, below.
-        api.setFieldValue(key, after[key] as never, { dontValidate: true });
-        wrote = true;
+  // The actions read the form as it is when they run (an edit after a write that took time), and stay
+  // the same functions from render to render, so an effect may depend on them.
+  const latestRef = useRef(options);
+  latestRef.current = options;
+  const [actions] = useState(() => {
+    const set = (next: TDraft | ((draft: TDraft) => TDraft)) => {
+      const { isDirty: holds, restWhenClean: rests = false } =
+        latestRef.current;
+      const touchedNow = api.state.isTouched;
+      const now = touchedNow
+        ? api.state.values
+        : (api.options.defaultValues ?? latestRef.current.defaultValues);
+      const after = typeof next === "function" ? next(now) : next;
+      if (rests && !holds(after)) {
+        api.reset();
+        return;
       }
-    }
-    if (wrote) {
-      void api.validate("change");
-    }
-  };
+      const keys = new Set([...Object.keys(now), ...Object.keys(after)]) as Set<
+        keyof TDraft & string
+      >;
+      let wrote = false;
+      for (const key of keys) {
+        if (!touchedNow || !Object.is(now[key], after[key])) {
+          // One validation for the whole edit, below.
+          api.setFieldValue(key, after[key] as never, { dontValidate: true });
+          wrote = true;
+        }
+      }
+      if (wrote) {
+        void api.validate("change");
+      }
+    };
+    return {
+      set,
+      edit: (patch: Partial<TDraft>) =>
+        set((draft) => ({ ...draft, ...patch })),
+      blur: (field: keyof TDraft & string) => {
+        api.setFieldMeta(field, (meta) => ({ ...meta, isBlurred: true }));
+      },
+      attempt: () => {
+        // A press of Save counts as TanStack Form's submission attempt; the page's own save flow
+        // runs the writes, at once and in the order it always had (no wait for an asynchronous
+        // submit).
+        api.baseStore.setState((s) => ({
+          ...s,
+          submissionAttempts: s.submissionAttempts + 1,
+        }));
+      },
+      discard: () => api.reset(),
+    };
+  });
 
   return {
     api,
     values,
     dirty,
     problems,
-    edit: (patch) => set((draft) => ({ ...draft, ...patch })),
-    set,
-    blur: (field) => {
-      api.setFieldMeta(field, (meta) => ({ ...meta, isBlurred: true }));
-    },
+    ...actions,
     checked: (field) =>
       attempts > 0 ||
       (field === undefined
@@ -164,14 +184,5 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
         : (blurred as Record<string, { isBlurred?: boolean } | undefined>)[
             field
           ]?.isBlurred === true),
-    attempt: () => {
-      // A press of Save counts as TanStack Form's submission attempt; the page's own save flow runs
-      // the writes, at once and in the order it always had (no wait for an asynchronous submit).
-      api.baseStore.setState((s) => ({
-        ...s,
-        submissionAttempts: s.submissionAttempts + 1,
-      }));
-    },
-    discard: () => api.reset(),
   };
 }

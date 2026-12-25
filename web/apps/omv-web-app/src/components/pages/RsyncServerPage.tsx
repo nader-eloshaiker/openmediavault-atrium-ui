@@ -40,6 +40,7 @@ import { Link } from "@tanstack/react-router";
 import { LockOpen } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useRsyncdApi } from "../../hooks/useRsyncdApi.ts";
 import {
   useRsyncdModules,
@@ -121,9 +122,14 @@ const PICTURE: Partial<Record<RsyncdState["kind"], PictureState>> = {
 
 function RsyncServer() {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<RsyncdDraft>(EMPTY_RSYNCD_DRAFT);
-  // While the page holds a change, nothing reads again on focus: the reader's work stays.
-  const focus = draft.enable === null;
+  // The switch is the page's one draft (rsyncdPage.ts), held by the form layer. While it holds a
+  // change, nothing reads again on focus: the reader's work stays.
+  const form = useAtriumForm<RsyncdDraft>({
+    defaultValues: EMPTY_RSYNCD_DRAFT,
+    isDirty: (d) => d.enable !== null,
+    restWhenClean: true,
+  });
+  const focus = !form.dirty;
   const settings = useRsyncdSettings({ focus });
 
   if (settings.data === undefined) {
@@ -154,8 +160,8 @@ function RsyncServer() {
   return (
     <RsyncServerView
       stored={settings.data}
-      draft={draft}
-      setDraft={setDraft}
+      draft={form.values}
+      setDraft={form.set}
       focus={focus}
     />
   );

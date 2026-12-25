@@ -37,6 +37,7 @@ import { Network } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useConnection } from "../../hooks/useNetworkReads.ts";
 import { useNfsApi } from "../../hooks/useNfsApi.ts";
 import { useNfsSettings, useNfsShares } from "../../hooks/useNfsReads.ts";
@@ -145,9 +146,15 @@ const quietly = (read: Promise<unknown>) => read.catch(() => undefined);
 
 function Nfs() {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<NfsPageDraft>(EMPTY_NFS_DRAFT);
-  // While the page holds changes, nothing reads again on focus: the reader's work stays.
-  const focus = nfsDraftEmpty(draft);
+  // The page's one draft of changes (nfsPage.ts), held by the form layer; an edit that leaves none
+  // lets it go (the versions count as a change). While it holds the switch or an entry, nothing
+  // reads again on focus: the reader's work stays (nfsDraftEmpty, as before).
+  const form = useAtriumForm<NfsPageDraft>({
+    defaultValues: EMPTY_NFS_DRAFT,
+    isDirty: (d) => !nfsDraftEmpty(d) || d.versions !== null,
+    restWhenClean: true,
+  });
+  const focus = nfsDraftEmpty(form.values);
   const settings = useNfsSettings({ focus });
 
   if (settings.data === undefined) {
@@ -178,8 +185,8 @@ function Nfs() {
   return (
     <NfsView
       stored={settings.data}
-      draft={draft}
-      setDraft={setDraft}
+      draft={form.values}
+      setDraft={form.set}
       focus={focus}
     />
   );
