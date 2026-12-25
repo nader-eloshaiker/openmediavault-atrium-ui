@@ -16,6 +16,11 @@ openmediavault-atrium-ui (8.0.0) stable; urgency=low
   * Command output (S.M.A.R.T., RAID, ZFS, file system, the diagnostic
     report, certificates, service status) shows as a report, with the
     raw text one click away.
+  * A plugin's pages sit under it in the menu, with a bar to move
+    between them. ZFS schedules, volumes and pool changes, file
+    permissions, SSH keys, NFS versions, home folders and remote logging
+    open in the new interface.
+  * Forms check each value with the contract's rules before it is sent.
   * See docs/release-notes.md for the supported versions and known
     limits.
 

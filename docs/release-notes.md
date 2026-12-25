@@ -46,6 +46,14 @@ statistics. An administrator sees every page; another user sees only their own a
   details, the diagnostic report, certificate details, service status and plugin text pages show as
   sections, tables and value rows, with Show as text and Copy.
 - **A loading screen** in the sign-in page's look, with the steps it waits for.
+- **Plugins with several pages:** the pages sit under the plugin in the menu, and a bar under the
+  title moves between them, also on a phone.
+- **Staying in Atrium UI:** ZFS scrub and snapshot schedules, ZFS volumes, pool changes (cache, log,
+  spare and special disks, a new data group, attach and detach), Find ZFS file systems, file
+  permissions on a shared folder, a user's SSH keys and system groups, moving home folders, the NFS
+  versions and remote logging all open here.
+- **Forms** check each value with the contract's own rules before anything is sent, and every
+  address in the interface is checked before a page uses it.
 
 ### Other plugins' pages
 
@@ -92,11 +100,10 @@ browser.
   here would loosen the content security policy.
 - Plugin pages that do not pass the checks of `omv-atrium-ui-plugins` (see the known limits below).
   They open from **Add-ons** in a new tab.
-- Some tasks inside pages that Atrium UI has. Each page links to the task by name: schedule ZFS
-  scrubs and snapshots, manage ZFS volumes, discover ZFS file systems, set file permissions on a
-  shared folder, add SSH keys to a user, put a user in a system group, move home folders and shared
-  folders, choose an NFS version, set up remote logging, and a second sign-in step that Atrium UI
-  does not offer.
+- Some tasks inside pages that Atrium UI has. Each page links to the task by name: downloading or
+  clearing a log, a share's advanced SMB options and NFS root access, ZFS import, export and
+  encryption, importing accounts, quotas, moving a shared folder that is in use, and a second
+  sign-in step that Atrium UI does not offer.
 
 ### Security
 
