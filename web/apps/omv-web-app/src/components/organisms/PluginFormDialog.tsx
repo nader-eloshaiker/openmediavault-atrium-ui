@@ -6,6 +6,9 @@
 // asks first, in the same confirmation as every other plugin action (UI-8); a failure shows the
 // backend's message in the dialog, which stays open with what was typed (UI-9). On success the page
 // reads its data again. A secret typed here lives only while the dialog is open (UI-6).
+//
+// The draft is in the form layer (docs/design/forms.md), checked by the plugin index's own field rules
+// (formModel's problemsOf); the secret fields stay outside it (useSecretValues).
 import type {
   PluginIndexAction,
   PluginIndexDialog,
@@ -27,6 +30,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
 import { useProblemWords } from "../../hooks/usePluginProblemWords.ts";
 import { confirmationOf } from "../../plugins/confirmModel.ts";
@@ -37,14 +41,21 @@ import {
   fieldState,
   initialValues,
   problemsOf,
+  secretFields,
   switchesHolding,
   switchNames,
+  type FieldProblem,
   type FormValues,
 } from "../../plugins/formModel.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import type { Row } from "../../plugins/tableModel.ts";
 import { textOf } from "../../plugins/template.ts";
+import {
+  secretEdits,
+  useSecretValues,
+  withoutSecrets,
+} from "../../plugins/useSecretValues.ts";
 import { PluginField } from "../molecules/PluginField.tsx";
 import { SETTING_FORM } from "../molecules/ServiceSettingRow.tsx";
 import {
@@ -135,10 +146,30 @@ function DialogForm({
   const { dialog, row } = open;
   const fields = dialog.fields as readonly PluginIndexField[];
   const [scope] = useState(() => dialogScope(place.scope, row));
-  const [values, setValues] = useState<FormValues>(() =>
+  const [initial] = useState<FormValues>(() =>
     initialValues(fields, undefined, scope),
   );
-  const [checked, setChecked] = useState(false);
+  const secrets = secretFields(fields);
+  // The secret fields, apart from the draft (UI-6).
+  const typedSecrets = useSecretValues();
+  /** The whole values: the draft, with the secrets as typed (or as they started). */
+  const joined = (draft: FormValues): FormValues => ({
+    ...initial,
+    ...draft,
+    ...typedSecrets.values,
+  });
+  const form = useAtriumForm<FormValues, FieldProblem>({
+    defaultValues: withoutSecrets(initial, secrets),
+    validate: (draft) => Object.fromEntries(problemsOf(fields, joined(draft))),
+  });
+  const values = joined(form.values);
+  const edit = (name: string, value: unknown) => {
+    const next = afterEdit(fields, values, name, value);
+    for (const [secret, typed] of secretEdits(values, next, secrets)) {
+      typedSecrets.set(secret, typed);
+    }
+    form.set(withoutSecrets(next, secrets));
+  };
   const [failure, setFailure] = useState<unknown>(null);
   const [confirm, setConfirm] = useState<{
     pending: PendingConfirm;
@@ -148,7 +179,7 @@ function DialogForm({
   const full = { ...scope, ...values };
   const switches = switchNames(fields);
   const holding = switchesHolding(fields, values, switches);
-  const problems = problemsOf(fields, values);
+  const problems = form.problems;
   const run = dialog.submit.execute;
   const title = textOf(dialog.title, scope);
   const subtitle = textOf(dialog.subtitle, scope);
@@ -184,8 +215,10 @@ function DialogForm({
     if (running) {
       return;
     }
-    setChecked(true);
-    const first = [...problems.keys()][0];
+    form.attempt();
+    const first = Object.keys(problems).find(
+      (name) => problems[name] !== undefined,
+    );
     if (first !== undefined) {
       document.getElementById(idOf(first))?.focus();
       return;
@@ -278,7 +311,7 @@ function DialogForm({
                   return null;
                 }
                 const name = field.name;
-                const problem = problems.get(name);
+                const problem = problems[name];
                 // A switch only switches: it says once why what it holds is disabled.
                 const reason = holding.has(name)
                   ? t(
@@ -292,7 +325,12 @@ function DialogForm({
                   : undefined;
                 return (
                   <PluginField
-                    key={key}
+                    // A secret's input starts empty again once it is cleared.
+                    key={
+                      secrets.includes(name)
+                        ? `${key}:${String(typedSecrets.key)}`
+                        : key
+                    }
                     id={idOf(name)}
                     plugin={place.plugin.id}
                     field={field as PluginIndexField & { name: string }}
@@ -300,10 +338,10 @@ function DialogForm({
                     values={full}
                     onChange={(value) => {
                       setFailure(null);
-                      setValues((now) => afterEdit(fields, now, name, value));
+                      edit(name, value);
                     }}
                     error={
-                      checked && problem !== undefined
+                      form.tried && problem !== undefined
                         ? wordsOf(field, problem, full)
                         : undefined
                     }

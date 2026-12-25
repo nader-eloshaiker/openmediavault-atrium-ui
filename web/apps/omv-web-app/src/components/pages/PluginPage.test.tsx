@@ -407,25 +407,42 @@ describe("a plugin's pages", () => {
     ).toBeVisible();
   });
 
-  it("masks a secret field and never fills it from the reply", async () => {
+  /**
+   * FTP's settings call with one secret field, on a page of its own; the NAS holds a value for it.
+   * `whole`: the page keeps FTP's other fields too, so a save sends a request the NAS takes.
+   */
+  async function openSecretPage(whole = false) {
     const ftp = PLUGIN_INDEX.plugins.find((p) => p.id === "ftp");
     const settings = ftp?.pages.find((p) => p.slug === "settings");
     if (ftp === undefined || settings === undefined) {
       throw new Error("the mock index lost FTP");
     }
+    const secret = {
+      type: "passwordInput",
+      name: "masqueradeaddress",
+      label: "Shared secret",
+      secret: true,
+    };
+    interface Field {
+      name?: string;
+      fields?: Field[];
+    }
+    const config = settings.config as { fields: Field[] };
+    // The secret takes the masquerade address's place, inside its container.
+    const swap = (fields: Field[]): Field[] =>
+      fields.map((f) =>
+        f.name === "masqueradeaddress"
+          ? secret
+          : f.fields === undefined
+            ? f
+            : { ...f, fields: swap(f.fields) },
+      );
     const secretPage: PluginIndexPage = {
       ...settings,
       slug: "secret",
       config: {
-        ...(settings.config as object),
-        fields: [
-          {
-            type: "passwordInput",
-            name: "masqueradeaddress",
-            label: "Shared secret",
-            secret: true,
-          },
-        ],
+        ...config,
+        fields: whole ? swap(config.fields) : [secret],
       } as PluginIndexPage["config"],
     };
     const index: PluginIndex = {
@@ -440,18 +457,45 @@ describe("a plugin's pages", () => {
     pluginLayer.unshift(
       http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
     );
-    await renderApp({
+    const view = await renderApp({
       scenario: "admin",
       signedIn: true,
       path: "/add-ons/ftp/secret",
     });
     const field = await screen.findByLabelText("Shared secret", {}, LONG);
+    return { ...view, state, field };
+  }
+
+  it("masks a secret field and never fills it from the reply", async () => {
+    const { field } = await openSecretPage();
     expect(field).toHaveAttribute("type", "password");
     expect(field).toHaveValue("");
     expect(document.body.textContent).not.toContain("stored-secret");
     expect(
       screen.getByText("Leave it empty to keep the stored value."),
     ).toBeVisible();
+  });
+
+  it("sends a typed secret once, then empties its field; Discard empties it too", async () => {
+    const { user, field } = await openSecretPage(true);
+    await user.type(field, "typed-once");
+    expect(await screen.findByText("Shared secret changed.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(await screen.findByLabelText("Shared secret", {}, LONG)).toHaveValue(
+      "",
+    );
+
+    await user.type(screen.getByLabelText("Shared secret"), "typed-once");
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() =>
+      expect(lastParams("FTP.setSettings")).toMatchObject({
+        masqueradeaddress: "typed-once",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText("Shared secret")).toHaveValue(""),
+    );
+    expect(document.body.textContent).not.toContain("typed-once");
   });
 });
 
