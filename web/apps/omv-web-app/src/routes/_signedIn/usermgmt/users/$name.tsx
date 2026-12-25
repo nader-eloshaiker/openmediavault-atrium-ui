@@ -5,12 +5,10 @@
 // UserMgmt.getUserList read and uses that row's name for every call, never the address.
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonRoutePage } from "../../../../components/pages/PersonPage.tsx";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 import { isAccountAddress } from "../../../../users/nameRules.ts";
 
 export const Route = createFileRoute("/_signedIn/usermgmt/users/$name")({
-  params: {
-    parse: ({ name }) => ({ name: isAccountAddress(name) ? name : null }),
-    stringify: ({ name }) => ({ name: name ?? "" }),
-  },
+  params: routeParams({ name: objectParam(isAccountAddress) }),
   component: PersonRoutePage,
 });

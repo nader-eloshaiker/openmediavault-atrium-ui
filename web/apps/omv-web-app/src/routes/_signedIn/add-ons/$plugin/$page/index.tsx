@@ -5,10 +5,21 @@
 // values the index names for it, each checked as an item is.
 import { createFileRoute } from "@tanstack/react-router";
 import { PluginRoutePage } from "../../../../../components/pages/PluginPage.tsx";
-import { readPageQuery } from "../../../../../plugins/pluginIndex.ts";
+import {
+  isIndexSegment,
+  PageQuerySchema,
+} from "../../../../../plugins/pluginIndex.ts";
+import {
+  routeParams,
+  segmentParam,
+} from "../../../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/add-ons/$plugin/$page/")({
-  validateSearch: readPageQuery,
+  params: routeParams({
+    plugin: segmentParam(isIndexSegment),
+    page: segmentParam(isIndexSegment),
+  }),
+  validateSearch: PageQuerySchema,
   component: function PluginPageRoute() {
     const { plugin, page } = Route.useParams();
     const query = Route.useSearch();

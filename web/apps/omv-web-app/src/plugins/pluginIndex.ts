@@ -15,6 +15,7 @@ import type {
   PluginIndexValue,
 } from "@atrium-ui/react-api-omv/generated";
 import { pageMakesContractCall } from "@atrium-ui/react-api-omv/plugins";
+import * as v from "valibot";
 import {
   textOf,
   textOfValue,
@@ -45,26 +46,41 @@ export type PageQuery = Readonly<Record<string, string>>;
 
 const QUERY_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 
+/** A query value as the route keeps it: text, or a number (the router reads `?a=1` as one) as text. */
+const QUERY_VALUE = v.union([
+  v.string(),
+  v.pipe(v.number(), v.finite(), v.transform(String)),
+]);
+
 /**
- * The query of a plugin page's address, as the route keeps it: each value that is a name or a number
- * (the router reads `?a=1` as a number), as text. Anything else is dropped here, and the page then
- * finds a value missing, so it is "not found" (queryFits).
+ * The query of a plugin page's address, as the route keeps it (its `validateSearch`): each value
+ * whose name is a name and whose value is a name or a number, as text. Anything else is dropped here,
+ * never refused, and the page then finds a value missing, so it is "not found" (queryFits). Nothing
+ * in it is a place to go or a call to make (UI-3, UI-4).
  */
-export function readPageQuery(search: Record<string, unknown>): PageQuery {
-  const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(search)) {
-    const text =
-      typeof value === "string"
-        ? value
-        : typeof value === "number" && Number.isFinite(value)
-          ? String(value)
-          : undefined;
-    if (QUERY_NAME.test(key) && text !== undefined) {
-      out[key] = text;
-    }
-  }
-  return out;
-}
+export const PageQuerySchema = v.fallback(
+  v.pipe(
+    v.record(v.string(), v.unknown()),
+    v.transform((search): PageQuery => {
+      const out: Record<string, string> = {};
+      for (const [key, value] of Object.entries(search)) {
+        const text = v.safeParse(QUERY_VALUE, value);
+        if (QUERY_NAME.test(key) && text.success) {
+          out[key] = text.output;
+        }
+      }
+      return out;
+    }),
+  ),
+  {},
+);
+
+/** Whether a segment is written as the index writes plugin ids and page slugs. */
+export const isIndexSegment = (value: string): boolean => SEGMENT.test(value);
+
+/** Whether a value may be an item at all: a uuid or a short name (itemFits then checks the page's). */
+export const isIndexItem = (value: string): boolean =>
+  UUID.test(value) || ITEM.test(value);
 
 /**
  * The page a `$page` segment selects in a plugin, when it opens here; or undefined. A page that makes

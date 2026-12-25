@@ -4,12 +4,10 @@
 // "This scheduled task no longer exists" without a call (UI-4). Nothing in the address names a call.
 import { createFileRoute } from "@tanstack/react-router";
 import { CronJobRoutePage } from "../../../../components/pages/CronJobPage.tsx";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 import { isCronAddress } from "../../../../system/cronModel.ts";
 
 export const Route = createFileRoute("/_signedIn/system/cron/$uuid")({
-  params: {
-    parse: ({ uuid }) => ({ uuid: isCronAddress(uuid) ? uuid : null }),
-    stringify: ({ uuid }) => ({ uuid: uuid ?? "" }),
-  },
+  params: routeParams({ uuid: objectParam(isCronAddress) }),
   component: CronJobRoutePage,
 });

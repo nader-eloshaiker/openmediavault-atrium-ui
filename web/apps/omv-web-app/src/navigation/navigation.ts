@@ -387,6 +387,12 @@ export type NavPageEntry = (typeof NAV_PAGES)[number];
 const isNavGroup = (value: string): value is NavGroup =>
   (NAV_GROUPS as readonly string[]).includes(value);
 
+/** A segment as the menu's table writes its groups and items ("system", "date-time"). */
+const NAV_SEGMENT = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** Whether a path segment can be one of the menu's groups or items (the route's schema). */
+export const isNavSegment = (value: string): boolean => NAV_SEGMENT.test(value);
+
 /** The page a path's two segments select, or undefined: a URL only ever selects one of these. */
 export function findNavPage(
   group: string,

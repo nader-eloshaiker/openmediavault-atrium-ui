@@ -4,6 +4,7 @@ import type {
   PluginIndexPlugin,
 } from "@atrium-ui/react-api-omv/generated";
 import { QueryClient } from "@tanstack/react-query";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PLUGIN_INDEX as index } from "../mocks/pluginScenarios.ts";
 import { createAppRouter } from "../router.ts";
@@ -19,11 +20,11 @@ import {
   itemFits,
   linkStands,
   linkTarget,
+  PageQuerySchema,
   placeOf,
   pluginGroupOf,
   pluginNav,
   queryFits,
-  readPageQuery,
   sectionOf,
   sectionPagesOf,
   topEntries,
@@ -122,14 +123,39 @@ describe("the values of a page's address query", () => {
   };
   it("keeps only names with a name or a number as their value", () => {
     expect(
-      readPageQuery({
+      v.parse(PageQuerySchema, {
         namespace: "default",
         n: 1,
         "bad name": "x",
         obj: { a: 1 },
         list: ["a"],
+        nan: Number.NaN,
+        on: true,
       }),
     ).toEqual({ namespace: "default", n: "1" });
+  });
+
+  it("never refuses a query: anything that is not an object reads as none", () => {
+    expect(v.parse(PageQuerySchema, "?namespace=default")).toEqual({});
+    expect(v.parse(PageQuerySchema, null)).toEqual({});
+    expect(v.parse(PageQuerySchema, {})).toEqual({});
+  });
+
+  it("drops a name longer than 64 characters or starting with a digit", () => {
+    expect(
+      v.parse(PageQuerySchema, {
+        [`a${"b".repeat(64)}`]: "x",
+        "1a": "x",
+      }),
+    ).toEqual({});
+  });
+
+  it("opens no page for a query the index does not name, such as an address to go to", () => {
+    const query = v.parse(PageQuerySchema, {
+      namespace: "default",
+      go: "https://example.org/",
+    });
+    expect(queryFits(describePage, query)).toBe(false);
   });
 
   it("fits a page only with exactly the values the index names, each a name", () => {
