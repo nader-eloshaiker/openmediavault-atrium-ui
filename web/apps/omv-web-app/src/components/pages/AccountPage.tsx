@@ -33,8 +33,11 @@ import { Trans, useTranslation } from "react-i18next";
 import { detailsEditable, type DetailsValues } from "../../account/account.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
+import { hasOwnPage, RESERVED_PERSON_NAMES } from "../../users/nameRules.ts";
+import { PERSON_SECTIONS } from "../../users/personPage.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { PersonLink } from "../atoms/PersonLink.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { SshKeyList } from "../molecules/SshKeyList.tsx";
 import { AccountDetailsForm } from "../organisms/AccountDetailsForm.tsx";
@@ -256,7 +259,20 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
       </Section>
 
       <Section id={keysId} title={t("account.keys")}>
-        <SshKeyList keys={data.sshpubkeys} admin={admin} />
+        <SshKeyList
+          keys={data.sshpubkeys}
+          add={
+            !admin ? undefined : hasOwnPage(data.name) &&
+              // The built-in admin and other system accounts have no person page.
+              !RESERVED_PERSON_NAMES.includes(data.name) ? (
+              <PersonLink
+                name={data.name}
+                label={t("account.addKeysHere")}
+                hash={PERSON_SECTIONS.keys}
+              />
+            ) : null
+          }
+        />
       </Section>
     </Page>
   );

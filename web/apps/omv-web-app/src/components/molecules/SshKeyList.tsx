@@ -1,28 +1,45 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The account's SSH keys, read-only in Phase 3 (phase 3 design 5.5): each by its comment, or "Key n",
 // with the key shortened in the middle, a toggle to show all of it, and a copy button that copies the
-// key exactly as stored. Every part of a key is rendered as text (UI-2).
+// key exactly as stored. Every part of a key is rendered as text (UI-2). The same row is a person's key
+// on their page (slice 20), with its Remove button in `action`; on the account page an administrator
+// with no key is pointed to their own person page, where keys are added (`add`).
 import {
   CopyButton,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  ExternalLink,
 } from "@atrium-ui/react-ui-components";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { parseSshKey, shortKey } from "../../account/account.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 
-function SshKey({ text, n }: { text: string; n: number }) {
+export function SshKey({
+  text,
+  n,
+  note,
+  action,
+}: {
+  text: string;
+  n: number;
+  /** A word beside the name, such as "Added, not saved yet". */
+  note?: ReactNode;
+  /** A control after Copy, such as Remove. */
+  action?: ReactNode;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const key = parseSshKey(text);
   const name = key.comment ?? t("account.keyN", { n });
   return (
     <li className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0 first:pt-0">
-      <p dir="auto" className="font-medium break-words">
-        {name}
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span dir="auto" className="font-medium break-words">
+          {name}
+        </span>
+        {note === undefined ? null : (
+          <span className="text-sm text-muted-foreground">{note}</span>
+        )}
       </p>
       <p className="font-mono text-sm text-muted-foreground [overflow-wrap:anywhere]">
         {shortKey(key.body)}
@@ -47,6 +64,7 @@ function SshKey({ text, n }: { text: string; n: number }) {
         >
           {t("account.copyKey")}
         </CopyButton>
+        {action}
       </div>
     </li>
   );
@@ -54,10 +72,14 @@ function SshKey({ text, n }: { text: string; n: number }) {
 
 export function SshKeyList({
   keys,
-  admin,
+  add,
 }: {
   keys: readonly string[];
-  admin: boolean;
+  /**
+   * For an administrator: the way to the page where keys are added, or null when there is none (the
+   * built-in admin account); left out, the line says who adds them.
+   */
+  add?: ReactNode;
 }) {
   const { t } = useTranslation();
   if (keys.length === 0) {
@@ -65,13 +87,7 @@ export function SshKeyList({
       <div className="flex flex-col gap-1">
         <p>{t("account.noKeys")}</p>
         <p className="text-muted-foreground">
-          {admin ? (
-            <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-              {t("classicTask.addSshKeys")}
-            </ExternalLink>
-          ) : (
-            t("account.noKeysUser")
-          )}
+          {add === undefined ? t("account.noKeysUser") : add}
         </p>
       </div>
     );

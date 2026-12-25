@@ -76,15 +76,19 @@ import {
   draftDescription,
   draftEmail,
   draftGroups,
+  draftKeys,
   draftPowers,
   EMPTY_PERSON_DRAFT,
   personChanges,
+  storedKeys,
   storedOwn,
   withAccess,
   withDescription,
   withEmail,
   withGroups,
+  withKeys,
   withPowers,
+  withSystemGroup,
   type GroupKnown,
   type PersonBase,
   type PersonDraft,
@@ -125,6 +129,7 @@ import {
   PersonPowersDialog,
   PersonSaveBar,
 } from "../organisms/PersonSaveBar.tsx";
+import { PersonSshKeysSection } from "../organisms/PersonSshKeysSection.tsx";
 import {
   PersonAnswer,
   PersonAside,
@@ -379,6 +384,8 @@ const personHasChanges = (d: PersonDraft) =>
   d.groups !== null ||
   d.admin !== null ||
   d.ssh !== null ||
+  d.keys !== null ||
+  d.leaveSystem.length > 0 ||
   d.description !== null ||
   d.email !== null;
 
@@ -707,6 +714,19 @@ function Sections({
         ssh={powers.ssh}
         initial={storedPowers}
         onChange={(next) => edit((d) => withPowers(base, d, next))}
+        leaving={draft.leaveSystem}
+        onSystemChange={(group, stay) =>
+          edit((d) => withSystemGroup(base, d, group, stay))
+        }
+        saving={flow.running}
+      />
+
+      <PersonSshKeysSection
+        id={PERSON_SECTIONS.keys}
+        name={name}
+        keys={draftKeys(base, draft)}
+        stored={storedKeys(base)}
+        onChange={(next) => edit((d) => withKeys(base, d, next))}
         saving={flow.running}
       />
 

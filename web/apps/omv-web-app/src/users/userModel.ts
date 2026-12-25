@@ -140,6 +140,8 @@ export interface GroupChoices {
   ssh: boolean;
   /** The groups made in OMV that the person is to be in. */
   omvGroups: readonly string[];
+  /** Other system groups the person leaves (3.4, slice 20); every other one read is kept. */
+  leaveSystem?: readonly string[];
 }
 
 /**
@@ -160,7 +162,11 @@ export function groupsToSend(
     }
   };
   for (const g of groupsOf(read)) {
-    if (!listed.has(g) && !MANAGED_SYSTEM_GROUPS.includes(g)) {
+    if (
+      !listed.has(g) &&
+      !MANAGED_SYSTEM_GROUPS.includes(g) &&
+      !(choices.leaveSystem ?? []).includes(g)
+    ) {
       add(g);
     }
   }
@@ -234,7 +240,7 @@ export function userSetParams(
   change: Partial<
     Pick<
       UserMgmtSetUserRequest,
-      "groups" | "shell" | "password" | "email" | "comment"
+      "groups" | "shell" | "password" | "email" | "comment" | "sshpubkeys"
     >
   > = {},
 ): UserMgmtSetUserRequest {
@@ -253,7 +259,7 @@ export function userSetParams(
     email: change.email ?? read.email ?? "",
     comment: change.comment ?? read.comment ?? "",
     disallowusermod: read.disallowusermod ?? false,
-    sshpubkeys: [...(read.sshpubkeys ?? [])],
+    sshpubkeys: [...(change.sshpubkeys ?? read.sshpubkeys ?? [])],
   };
 }
 

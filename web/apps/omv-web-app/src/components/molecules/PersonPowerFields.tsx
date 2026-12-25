@@ -15,7 +15,6 @@ import {
   Button,
   ChoiceCard,
   ChoiceCards,
-  ExternalLink,
   FitHeight,
   ServerMessage,
   SettingGroup,
@@ -25,7 +24,6 @@ import { ShieldUser } from "lucide-react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import type { GroupCheck, SshLine } from "../../users/personPage.ts";
 import type { SelfReading } from "../../users/userModel.ts";
@@ -191,10 +189,7 @@ export function SshSetting({
     case "keysOnly":
       line = (
         <>
-          <Trans i18nKey="personCan.sshKeysOnly" components={slot} />{" "}
-          <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("classicTask.addSshKeys")}
-          </ExternalLink>
+          <Trans i18nKey="personCan.sshKeysOnly" components={slot} />
         </>
       );
       break;

@@ -880,7 +880,22 @@ const BUSY_TOP: FixedAnswer = {
 
 // ---- Phase 5 users: stateless answers outside the users* stories, from the captured examples.
 
-const LISTED_PEOPLE = CONTRACT_EXAMPLES.userMgmtGetUserList.several.value.data;
+/**
+ * The captured people, with robin given the documentation SSH key and the harmless system group
+ * `audio`, so the default scenario shows a person's SSH keys and other system groups (slice 20).
+ */
+const LISTED_PEOPLE =
+  CONTRACT_EXAMPLES.userMgmtGetUserList.several.value.data.map((u) =>
+    u.name === "robin"
+      ? {
+          ...u,
+          groups: [...u.groups, "audio"],
+          sshpubkeys: [
+            ...CONTRACT_EXAMPLES.userMgmtGetUser.withKey.value.sshpubkeys,
+          ],
+        }
+      : u,
+  );
 const LISTED_GROUPS = CONTRACT_EXAMPLES.userMgmtGetGroupList.several.value.data;
 const nameOf = (params: unknown): string => {
   const name = (params as { name?: unknown } | null)?.name;
@@ -1967,7 +1982,10 @@ export function scenarioAnswers(
       "systemd",
       "task",
     ]),
-    userMgmtGetUserList: guarded("several"),
+    userMgmtGetUserList: guarded<never>({
+      status: 200,
+      value: { total: LISTED_PEOPLE.length, data: LISTED_PEOPLE },
+    }),
     userMgmtGetGroupList: guarded("several"),
     // On in the default scenario, so its page shows sharing at work (owner, 2026-12-07).
     smbGetSettings: guarded(name === "admin" ? "on" : "off"),

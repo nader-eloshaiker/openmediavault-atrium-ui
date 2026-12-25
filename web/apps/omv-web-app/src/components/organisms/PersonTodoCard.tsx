@@ -5,12 +5,11 @@
 // 3 to 6); they can open no shared folder at all; their home folder's shared folder cannot be reached.
 // One sentence and its link, or the button that moves focus to the shared folders' rows (no step
 // number: a one-step notice, redesign-users 10).
-import { Button, ExternalLink } from "@atrium-ui/react-ui-components";
+import { Button } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { isFolderAddress } from "../../sharedFolders/folderAddress.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import type { PersonTodo } from "../../users/personPage.ts";
@@ -42,10 +41,7 @@ export function PersonTodoCard({
             i18nKey="person.todo.power.body"
             values={{ groups: todo.groups.map(isolateName).join(", ") }}
             components={slot}
-          />{" "}
-          <ExternalLink href={CLASSIC.users} newTabLabel={t("app.newTab")}>
-            {t("classicTask.userGroups")}
-          </ExternalLink>
+          />
         </p>
       );
       break;

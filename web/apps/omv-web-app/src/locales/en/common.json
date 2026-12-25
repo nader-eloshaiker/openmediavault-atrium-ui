@@ -2358,7 +2358,8 @@
     "copyKey": "Copy key",
     "noKeys": "No SSH public keys.",
     "noKeysUser": "An administrator adds them under Users.",
-    "loadFailed": "Cannot read your account."
+    "loadFailed": "Cannot read your account.",
+    "addKeysHere": "Add SSH keys on your user page"
   },
   "health": {
     "ok": "OK",
@@ -6061,7 +6062,7 @@
     "showAll": "Show all users",
     "footer": {
       "admin": "The admin account is not listed. Sign in as admin and open Account to change its password.",
-      "classic": "Import, quotas and SSH keys are in the classic interface."
+      "classic": "Import and quotas are in the classic interface."
     },
     "unfinished": {
       "access": "<name></name> is added but their access is not saved.",
@@ -6098,9 +6099,6 @@
       "homeValue": "<folder></folder> › <name></name>",
       "homeOff": "Home folders are off.",
       "homeLink": "Home folders settings",
-      "keys": "SSH keys",
-      "keysCount_one": "{{count}} SSH key added in the classic interface.",
-      "keysCount_other": "{{count}} SSH keys added in the classic interface.",
       "ownDetails": "Can change their own details",
       "ownDetailsClassic": "Set in the classic interface.",
       "technical": "Technical details",
@@ -6128,7 +6126,7 @@
     "todo": {
       "power": {
         "title": "{{name}} controls the NAS",
-        "body": "<name></name> is in {{groups}} and those groups give administrator control. Take them out in the classic interface if this is wrong."
+        "body": "<name></name> is in {{groups}} and those groups give administrator control. Turn them off under Other system groups if this is wrong."
       },
       "ssh": {
         "title": "{{name}} cannot use SSH"
@@ -6152,7 +6150,7 @@
       "sshOff": "Allowed but SSH is off on this NAS.",
       "notRunning": "Allowed but SSH is not running on this NAS.",
       "notRunningLink": "Open the SSH service details",
-      "keysOnly": "Allowed but SSH accepts only keys and <name></name> has none. Add keys in the classic interface."
+      "keysOnly": "Allowed but SSH accepts only keys and <name></name> has none. Add one under SSH keys."
     }
   },
   "personCan": {
@@ -6165,15 +6163,17 @@
     "sshWarn": "<name></name> can run programs over SSH and read every file their account can read, not only shared folders.",
     "sshOff": "This has no effect while SSH is off.",
     "sshOffLink": "Open SSH settings",
-    "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add keys in the classic interface.",
+    "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add one under SSH keys.",
     "sshUnread": "Cannot check if SSH is on.",
-    "sshRoot": "<name></name> is in the system group root and that also allows SSH. Take them out in the classic interface.",
+    "sshRoot": "<name></name> is in the system group root and that also allows SSH. Turn root off under Other system groups.",
     "sshNoGroup": "SSH sign-in cannot be set up here because the NAS has no group called _ssh.",
     "optionFailed": "Cannot check this option.",
     "other": {
       "title": "Other system groups",
-      "intro": "Set in the classic interface or by an add-on. Saving here keeps them.",
-      "warn": "{{groups}} give administrator control. Take <name></name> out in the classic interface if this is wrong."
+      "intro": "Set in the classic interface or by an add-on. Turn one off to take <name></name> out of it. A system group is not added here.",
+      "warn": "{{groups}} give administrator control. Turn them off below if <name></name> should not have it.",
+      "list": "Other system groups of {{name}}",
+      "switch": "{{name}} in {{group}}"
     },
     "confirm": {
       "title": "Change what {{name}} can do?",
@@ -8545,7 +8545,8 @@
       "powers": "Permissions",
       "password": "Password",
       "details": "Details",
-      "delete": "Delete"
+      "delete": "Delete",
+      "keys": "SSH keys"
     },
     "answer": {
       "openRw": "{{name}} can read and write {{rw}}.",
@@ -8627,7 +8628,12 @@
         "allowSsh": "can sign in over SSH",
         "removeSsh": "SSH sign-in removed",
         "description": "the description",
-        "email": "the email address"
+        "email": "the email address",
+        "keysAdded_one": "added {{count}} SSH key",
+        "keysAdded_other": "added {{count}} SSH keys",
+        "keysRemoved_one": "removed {{count}} SSH key",
+        "keysRemoved_other": "removed {{count}} SSH keys",
+        "leftSystem": "left the system group {{list}}"
       },
       "lastAccess": "{{name}} is the only one with access to {{folder}}. Give someone else access first or stop sharing it.",
       "folderGone": "{{folders}} does not exist.",
@@ -8636,7 +8642,10 @@
         "lost": "{{name}} loses their own access to {{folders}}, unless a group gives it.",
         "readOnly": "{{name}} can no longer change files in {{folders}}, unless a group allows it.",
         "left_one": "{{name}} loses the access that {{groups}} gives.",
-        "left_other": "{{name}} loses the access that {{groups}} give."
+        "left_other": "{{name}} loses the access that {{groups}} give.",
+        "keysRemoved_one": "Anything that signs in as {{name}} with the removed key stops working.",
+        "keysRemoved_other": "Anything that signs in as {{name}} with the removed keys stops working.",
+        "leftSystem": "{{name}} leaves {{groups}} and loses what those groups allow."
       }
     }
   },
@@ -10150,7 +10159,6 @@
   },
   "classicTask": {
     "openPage": "Open {{page}}",
-    "addSshKeys": "Add SSH keys",
     "fileSystems": "Manage file systems",
     "raid": "Manage RAID arrays",
     "zfs": "Manage ZFS pools",
@@ -10160,7 +10168,6 @@
     "filePermissions": "Set file permissions",
     "openUser": "Open this user",
     "openGroup": "Open this group",
-    "userGroups": "Change their groups",
     "remoteLogging": "Set up remote logging",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
@@ -10243,6 +10250,30 @@
       "folder": "Folder",
       "client": "Client",
       "options": "Options"
+    }
+  },
+  "personKeys": {
+    "title": "SSH keys",
+    "lead": "A key lets {{name}} sign in over SSH without a password. Paste the public key from their computer; the private key never leaves it.",
+    "none": "{{name}} has no SSH keys.",
+    "list": "SSH keys of {{name}}",
+    "added": "Added, not saved yet",
+    "remove": "Remove",
+    "removeOne": "Remove {{key}}",
+    "add": "Add an SSH key…",
+    "dialog": {
+      "title": "Add an SSH key for {{name}}",
+      "text": "The key joins the list. Save the page to store it.",
+      "key": "Public key",
+      "keyHint": "One public key, such as the line in id_ed25519.pub: ssh-ed25519 AAAA… name.",
+      "cancel": "Cancel",
+      "add": "Add the key"
+    },
+    "problem": {
+      "empty": "Paste a public key.",
+      "notKey": "This is not one public SSH key. Paste the line from the .pub file.",
+      "duplicate": "This key is already in the list.",
+      "tooMany": "A user can have at most 100 SSH keys here."
     }
   }
 }

@@ -88,7 +88,6 @@ export function PersonDetails({
   const { t } = useTranslation();
   const name = person.name;
   const slot = { name: <PersonNameText value={name} /> };
-  const keys = (person.sshpubkeys ?? []).length;
   const dir = person.dir ?? "";
 
   let homeValue: ReactNode;
@@ -197,16 +196,6 @@ export function PersonDetails({
           <FactListItem>
             <FactListLabel>{t("person.fact.home")}</FactListLabel>
             <FactListValue>{homeValue}</FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("person.fact.keys")}</FactListLabel>
-            <FactListValue>
-              {keys === 0 ? (
-                <None />
-              ) : (
-                t("person.fact.keysCount", { count: keys })
-              )}
-            </FactListValue>
           </FactListItem>
           <FactListItem>
             <FactListLabel>{t("person.fact.ownDetails")}</FactListLabel>
