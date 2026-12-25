@@ -21,7 +21,7 @@ async function flow(
   const app = await renderApp({
     signedIn: true,
     scenario,
-    path: "/usermgmt/groups/add",
+    path: "/usermgmt/add-group",
     answers,
   });
   await screen.findByRole("heading", { level: 1, name: "Add a group" }, LONG);
@@ -352,18 +352,13 @@ describe("Add a group", () => {
     expect(document.querySelector("img, b")).toBeNull();
   });
 
-  it("refuses the name add, which is this interface's own address (owner, P6)", async () => {
+  it("refuses the name add, which this interface keeps (owner, P6)", async () => {
     const { user } = await flow();
     await fill(user, "add");
     await press(user);
     expect(
-      (
-        await screen.findAllByText(
-          /is the address of “Add a group” here/,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/is kept for this interface/, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
     expect(callNames()).not.toContain("UserMgmt.setGroup");
     expect(screen.queryByRole("list", { name: "Steps" })).toBeNull();

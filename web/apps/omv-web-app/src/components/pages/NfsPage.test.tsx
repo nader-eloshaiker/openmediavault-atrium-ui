@@ -165,8 +165,35 @@ describe("NFS", () => {
     );
     expect(shared).toHaveTextContent("nas:/export/Media");
     expect(shared).not.toHaveTextContent("NFSv4");
-    expect(screen.getByText("NFS versions offered: NFSv3.")).toBeVisible();
+    expect(screen.getByRole("switch", { name: "NFSv3" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "NFSv4.2" })).not.toBeChecked();
+    // The last version on cannot be turned off.
+    expect(
+      screen.getByRole("switch", { name: "NFSv3" }),
+    ).toHaveAccessibleDescription(/^NFS needs at least one version\./u);
   });
+
+  it("chooses the NFS versions on the page and saves them with the switch as read", async () => {
+    const { user } = await page({ shares: SOME() });
+    await answerSays("On");
+    await user.click(screen.getByRole("switch", { name: "NFSv3" }));
+    expect(bar()).toHaveTextContent("1 change not saved");
+    expect(bar()).toHaveTextContent("NFS versions changed.");
+    expect(text(bar())).toContain(
+      "Computers that connect only with NFSv3 cannot open the shared folders after you apply.",
+    );
+    await user.click(
+      within(bar()).getByRole("button", { name: "Save the change" }),
+    );
+    await waitFor(
+      () =>
+        expect(paramsOf("NFS.setSettings")).toEqual([
+          { enable: true, versions: ["4", "4.1", "4.2"] },
+        ]),
+      LONG,
+    );
+    noBar();
+  }, 30_000);
 
   it("shows values set in the classic interface, and markup, as text", async () => {
     await page({
@@ -242,13 +269,27 @@ describe("NFS", () => {
     await answerSays("Off2 folders set up");
     const control = sharing();
     expect(control).toHaveAccessibleDescription(
-      /^Choose an NFS version in the classic interface to turn it on\./u,
+      /^Turn on an NFS version under NFS versions first\./u,
     );
     await user.click(control);
     noBar();
     expect(callNames()).not.toContain("NFS.setSettings");
-    expect(screen.getByText("No NFS version is chosen.")).toBeVisible();
-  });
+    expect(
+      screen.getByText("No NFS version is on. Turn one on to use NFS."),
+    ).toBeVisible();
+    // A version turned on here lets the switch turn NFS on, and both save in one write.
+    await user.click(screen.getByRole("switch", { name: "NFSv4.2" }));
+    await user.click(sharing());
+    expect(bar()).toHaveTextContent("2 changes not saved");
+    await user.click(within(bar()).getByRole("button", { name: /^Save/u }));
+    await waitFor(
+      () =>
+        expect(paramsOf("NFS.setSettings")).toEqual([
+          { enable: true, versions: ["4.2"] },
+        ]),
+      LONG,
+    );
+  }, 30_000);
 
   it("says when it is on but not running, with the service details", async () => {
     await page({ running: false });

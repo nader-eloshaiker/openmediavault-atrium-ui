@@ -3,17 +3,18 @@
 // administrators: is it on, and which computers can open which shared folders. The header says the
 // state once (its status and the one count, a warning line while any computer can open a folder) with
 // the cable picture beside it, and holds the switch; the shared folders follow, grouped by folder, with
-// "Share a folder…", then the NFS versions as a statement and the link to the classic interface. That
+// "Share a folder…", then the NFS versions the NAS offers, one switch each (slice 20). That
 // NFS asks for no password is the page's note (owner, 2026-12-10; style guide 5.3). A normal user who types
 // the address gets the "only administrators" page, and nothing is called first.
 //
 // The switch, each entry's access and Remove, and each entry added from "Share a folder…" are one
-// draft, counted by one save bar (ServiceSaveBar): turning NFS off says there what it cuts, and each
-// entry change says what it lets in or stops. The writes run in a fixed order, each read-change-write
-// (services 0.11): NFS.setSettings with the versions read just before, then NFS.deleteShare,
+// draft, counted by one save bar (ServiceSaveBar): turning NFS off says there what it cuts, a version
+// turned off says which computers it stops, and each entry change says what it lets in or stops. The writes run in a fixed order, each read-change-write
+// (services 0.11): NFS.setSettings with the versions chosen or read just before, then NFS.deleteShare,
 // NFS.setShare on the entry read with NFS.getShare, and NFS.setShare for each new entry. 0.10's checks
 // run before the save and again on fresh reads before the first write. Turning NFS on is refused while
-// no NFS version is chosen: the switch is unavailable with its reason. While the page holds changes
+// no NFS version is chosen: the switch is unavailable with its reason, and the last version left on
+// cannot be turned off. While the page holds changes
 // nothing reads again on focus, and leaving asks first.
 import type {
   NfsSettings,
@@ -22,13 +23,12 @@ import type {
 } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
-  ExternalLink,
   Icon,
   Page,
   PageSection,
   PairStack,
+  SettingGroup,
   Skeleton,
-  StatementRow,
   TableToolbar,
   useToast,
 } from "@atrium-ui/react-ui-components";
@@ -37,6 +37,7 @@ import { Network } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useConnection } from "../../hooks/useNetworkReads.ts";
 import { useNfsApi } from "../../hooks/useNfsApi.ts";
 import { useNfsSettings, useNfsShares } from "../../hooks/useNfsReads.ts";
@@ -53,7 +54,6 @@ import {
   useShareServices,
   useSharesSystem,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { classifyStored } from "../../services/clientRules.ts";
 import {
   changedShareRequest,
@@ -81,7 +81,10 @@ import {
   nfsPageSteps,
   REFUSAL_KEY,
   sharedNames,
+  shownVersions,
+  versionChoices,
   withoutNfsEntries,
+  withVersion,
   type NfsAddedEntry,
   type NfsPageDraft,
   type NfsPageProblem,
@@ -110,6 +113,7 @@ import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
 import type { PictureState } from "../molecules/ServicePicture.tsx";
 import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
 import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
+import { SettingSwitch } from "../molecules/SettingSwitch.tsx";
 import { NfsShareDialog } from "../organisms/NfsShareDialog.tsx";
 import { NfsSharesList } from "../organisms/NfsSharesList.tsx";
 import { ServiceHeader } from "../organisms/ServiceHeader.tsx";
@@ -142,9 +146,15 @@ const quietly = (read: Promise<unknown>) => read.catch(() => undefined);
 
 function Nfs() {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<NfsPageDraft>(EMPTY_NFS_DRAFT);
-  // While the page holds changes, nothing reads again on focus: the reader's work stays.
-  const focus = nfsDraftEmpty(draft);
+  // The page's one draft of changes (nfsPage.ts), held by the form layer; an edit that leaves none
+  // lets it go (the versions count as a change). While it holds the switch or an entry, nothing
+  // reads again on focus: the reader's work stays (nfsDraftEmpty, as before).
+  const form = useAtriumForm<NfsPageDraft>({
+    defaultValues: EMPTY_NFS_DRAFT,
+    isDirty: (d) => !nfsDraftEmpty(d) || d.versions !== null,
+    restWhenClean: true,
+  });
+  const focus = nfsDraftEmpty(form.values);
   const settings = useNfsSettings({ focus });
 
   if (settings.data === undefined) {
@@ -175,8 +185,8 @@ function Nfs() {
   return (
     <NfsView
       stored={settings.data}
-      draft={draft}
-      setDraft={setDraft}
+      draft={form.values}
+      setDraft={form.set}
       focus={focus}
     />
   );
@@ -250,7 +260,8 @@ function NfsView({
 
   const changes = nfsPageChanges(stored, stable, draft);
   const enable = changes.enable ?? stored.enable;
-  const blocked = !stored.enable && !hasVersions(stored);
+  const chosenVersions = shownVersions(stored, draft);
+  const blocked = !stored.enable && chosenVersions.length === 0;
   const groups =
     shareRows === undefined
       ? undefined
@@ -385,10 +396,14 @@ function NfsView({
     switch (step.kind) {
       case "settings": {
         const now = await nfs.settings();
-        if (step.enable && !hasVersions(now)) {
+        if (
+          step.enable === true &&
+          step.versions === undefined &&
+          !hasVersions(now)
+        ) {
           throw new ServiceSaveRefused(toProblem({ kind: "noVersions" }));
         }
-        await nfs.setSettings(settingsRequest(now, step.enable));
+        await nfs.setSettings(settingsRequest(now, step));
         recordNfsSwitch();
         await quietly(Promise.all([nfs.settings(), nfs.services()]));
         return;
@@ -460,14 +475,16 @@ function NfsView({
   };
 
   // ---- What the bar says ----
+  const settingsCount =
+    (changes.enable === undefined ? 0 : 1) +
+    (changes.versions === undefined ? 0 : 1);
   const parts = [
     changes.enable === undefined
       ? null
       : t(changes.enable ? "nfs.save.on" : "nfs.save.off"),
-    changes.count - (changes.enable === undefined ? 0 : 1) > 0
-      ? t("nfs.save.shares", {
-          count: changes.count - (changes.enable === undefined ? 0 : 1),
-        })
+    changes.versions === undefined ? null : t("nfs.save.versions"),
+    changes.count - settingsCount > 0
+      ? t("nfs.save.shares", { count: changes.count - settingsCount })
       : null,
   ].filter((w): w is string => w !== null);
   const sentence = words.list(parts, { isolate: false });
@@ -479,6 +496,23 @@ function NfsView({
       { id: "off", text: t("nfs.save.cuts", { list: words.list(named) }) },
       { id: "close", text: t("nfs.save.close") },
     );
+  }
+  // A version turned off while NFS stays on: the computers that connect with it only lose the folders.
+  const dropped =
+    changes.versions === undefined || !enable
+      ? []
+      : stored.versions.filter((v) => !changes.versions?.includes(v));
+  if (dropped.length > 0 && named.length > 0) {
+    cuts.push({
+      id: "versions",
+      text: t("nfs.save.versionsCut", {
+        count: dropped.length,
+        versions: words.list(
+          dropped.map((v) => `NFSv${v}`),
+          { isolate: false },
+        ),
+      }),
+    });
   }
   for (const entry of changes.removed) {
     const folder = isolateName(nameOf(entry.sharedfolderref));
@@ -522,7 +556,9 @@ function NfsView({
       added: [...d.added, { ...entry, key: nextAddedKey(d.added) }],
       // As on a folder's page: a computer let in while NFS is off turns it on, as a change of its own.
       enable:
-        !stored.enable && d.enable === null && hasVersions(stored)
+        !stored.enable &&
+        d.enable === null &&
+        shownVersions(stored, d).length > 0
           ? true
           : d.enable,
     }));
@@ -573,19 +609,7 @@ function NfsView({
               enable: next === stored.enable ? null : next,
             }))
           }
-          unavailable={
-            blocked ? (
-              <>
-                {t("nfs.noVersions")}{" "}
-                <ExternalLink
-                  href={CLASSIC.nfsSettings}
-                  newTabLabel={t("app.newTab")}
-                >
-                  {t("classicTask.nfsVersion")}
-                </ExternalLink>
-              </>
-            ) : undefined
-          }
+          unavailable={blocked ? t("nfs.noVersionsHere") : undefined}
         />
       </ServiceHeader>
 
@@ -664,20 +688,37 @@ function NfsView({
         ) : null}
       </PageSection>
 
-      <PageSection heading={t("nfs.settings.title")}>
+      <PageSection
+        heading={t("nfs.settings.title")}
+        lead={t("nfs.settings.lead")}
+      >
         <div className="flex max-w-3xl flex-col gap-group">
-          {versions.length === 0 ? (
+          {stored.versions.length === 0 ? (
             <ServiceWarnLine>{t("nfs.settings.noVersions")}</ServiceWarnLine>
-          ) : (
-            <StatementRow icon={<Icon name="service-nfs" size={20} />}>
-              {t("nfs.settings.versions", {
-                versions: words.list(
-                  versions.map((v) => `NFSv${v}`),
-                  { isolate: false },
-                ),
-              })}
-            </StatementRow>
-          )}
+          ) : null}
+          <SettingGroup>
+            {versionChoices(stored).map((version) => {
+              const on = chosenVersions.includes(version);
+              const last = on && chosenVersions.length === 1;
+              return (
+                <SettingSwitch
+                  key={version}
+                  label={`NFSv${version}`}
+                  checked={on}
+                  onCheckedChange={(next) =>
+                    edit((d) => withVersion(stored, d, version, next))
+                  }
+                  unavailable={
+                    save.running
+                      ? t("access.saving")
+                      : last
+                        ? t("nfs.settings.last")
+                        : undefined
+                  }
+                />
+              );
+            })}
+          </SettingGroup>
         </div>
       </PageSection>
 

@@ -3,12 +3,10 @@
 // name pattern before anything is read and found in the whole UserMgmt.getGroupList read (UI-4).
 import { createFileRoute } from "@tanstack/react-router";
 import { GroupRoutePage } from "../../../../components/pages/GroupPage.tsx";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 import { isAccountAddress } from "../../../../users/nameRules.ts";
 
 export const Route = createFileRoute("/_signedIn/usermgmt/groups/$group")({
-  params: {
-    parse: ({ group }) => ({ group: isAccountAddress(group) ? group : null }),
-    stringify: ({ group }) => ({ group: group ?? "" }),
-  },
+  params: routeParams({ group: objectParam(isAccountAddress) }),
   component: GroupRoutePage,
 });

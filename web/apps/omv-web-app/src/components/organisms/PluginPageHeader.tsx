@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The top of a plugin's page (plugin contracts, section 8): the way back to the plugin's own pages,
 // the title beside the page's icon in its menu group's area colour, and one line that says the page
-// is built from the plugin's own settings pages when the plugin ships no page setup of its own. The
-// plugin's words are shown as they are, as text (UI-2).
+// is built from the plugin's own settings pages when the plugin ships no page setup of its own. Under
+// it, on every page of a plugin with pages under its home, the bar of those pages (owner, 2026-12-25):
+// the breadcrumb is no longer the only way back. The plugin's words are shown as they are, as text
+// (UI-2).
 import {
   AreaTile,
   BreadcrumbItem,
@@ -26,6 +28,7 @@ import {
 import { textOf } from "../../plugins/template.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PluginBuiltLine } from "../atoms/PluginBuiltLine.tsx";
+import { PluginSectionNav } from "./PluginSectionNav.tsx";
 
 export function PluginPageHeader({
   place,
@@ -113,6 +116,9 @@ export function PluginPageHeader({
       subtitle={plugin.source === "generated" ? <PluginBuiltLine /> : undefined}
       aside={aside}
     >
+      {home === undefined ? null : (
+        <PluginSectionNav plugin={plugin} top={home} shown={page.slug} />
+      )}
       {children}
     </PageHeader>
   );

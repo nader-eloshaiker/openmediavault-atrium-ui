@@ -52,6 +52,7 @@ import {
 } from "./session/sessionStore.ts";
 import { addFlowStore } from "./sharedFolders/addFlow.ts";
 import { shareDeletes } from "./sharedFolders/deleteRun.ts";
+import { fileAclRuns } from "./sharedFolders/fileAclRuns.ts";
 import { recycleRuns } from "./sharedFolders/recycleRuns.ts";
 import { sharesSession } from "./sharedFolders/sharesSession.ts";
 import { sharedFoldersTable } from "./sharedFolders/tableStore.ts";
@@ -91,6 +92,7 @@ const SESSION_VIEW_STATE = [
   personDeletes,
   rsyncdSession,
   recycleRuns,
+  fileAclRuns,
   nfsSession,
   jobsSession,
   jobFlowStore,

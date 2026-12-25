@@ -631,6 +631,15 @@ and the skip link stand.
   area's ink at a heavier weight, and `aria-current`. No bar on a leading edge (10), and no second
   marker. A page that exists only in the classic interface says so with a short word and the
   external-link mark.
+- **A plugin's own pages** (owner, 2026-12-25). While the reader is anywhere in a plugin whose
+  home has pages under it, the index nests those pages under the plugin's entry: indented on a thin
+  guide line in the neutral rule, a step smaller, the page shown on the thumb; the plugin's entry
+  stays a link to its home and reads as the place that holds the page (body ink, semibold, no
+  thumb). Every page of such a plugin, its home included, also carries the bar of its pages under
+  the title (`SectionNav`): the home first with the plugin's icon and a rule after it, the page shown
+  on the area's filled thumb. From 48rem of page width it wraps; narrower it scrolls sideways with
+  the home pinned at its start. It is navigation (`aria-current`), never tabs. The breadcrumb stays
+  as a second way back. The ZFS plugin's pages hang under the ZFS page, which starts their bar.
 - Under 1024px wide the same rail and index sit in a drawer, which always shows an index.
 - Until 2026-12-20 this was a side navigation on `page` whose groups folded, with the current item
   in the `selected` tint. Upstream OMV 8's Material sidebar has the same shape, so it went.

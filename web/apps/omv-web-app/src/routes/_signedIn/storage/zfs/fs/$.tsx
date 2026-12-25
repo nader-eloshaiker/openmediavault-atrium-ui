@@ -5,12 +5,13 @@
 // (UI-4). The page finds the row in Zfs.listPools and uses that row's fields for every call.
 import { createFileRoute } from "@tanstack/react-router";
 import { ZfsFsRoutePage } from "../../../../../components/pages/ZfsFsPage.tsx";
+import {
+  routeParams,
+  segmentParam,
+} from "../../../../../routing/routeParams.ts";
 import { isFsAddress } from "../../../../../zfs/zfsModel.ts";
 
 export const Route = createFileRoute("/_signedIn/storage/zfs/fs/$")({
-  params: {
-    parse: ({ _splat }) => ({ _splat: isFsAddress(_splat) ? _splat : "" }),
-    stringify: ({ _splat }) => ({ _splat: _splat ?? "" }),
-  },
+  params: routeParams({ _splat: segmentParam(isFsAddress) }),
   component: ZfsFsRoutePage,
 });

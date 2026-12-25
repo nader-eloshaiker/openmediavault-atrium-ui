@@ -518,7 +518,7 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
     ]);
   });
 
-  it("goes back from a plugin page to the ZFS page, which stays current", async () => {
+  it("goes back from a plugin page to the ZFS page, which holds the plugin's pages in the menu", async () => {
     await open("zfsMirror", "/add-ons/zfs/snapshotjobs");
     answerPlugins();
     const crumbs = await screen.findByRole(
@@ -529,8 +529,52 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
     expect(
       await within(crumbs).findByRole("link", { name: "ZFS" }, LONG),
     ).toHaveAttribute("href", "/ui/storage/zfs");
+    // The bar under the title starts with the ZFS page too (slice 19).
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "Pages of ZFS" }),
+      ).getAllByRole("link")[0],
+    ).toHaveAttribute("href", "/ui/storage/zfs");
+    // In the menu the ZFS page holds the plugin's pages, nested under it; the page shown is the
+    // current one (owner, 2026-12-25).
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const zfs = await within(nav).findByRole("link", { name: "ZFS" }, LONG);
-    await waitFor(() => expect(zfs).toHaveAttribute("aria-current", "page"));
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under ZFS" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Snapshot Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(zfs).not.toHaveAttribute("aria-current");
+    expect(zfs).toHaveAttribute("data-holds-current");
+  });
+});
+
+describe("staying in this interface (slice 20)", () => {
+  it("opens the scrub and snapshot schedules as the plugin's pages here", async () => {
+    answerPlugins();
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    expect(
+      await screen.findByRole("link", { name: "Schedule scrubs" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs");
+  });
+
+  it("opens a schedule in the classic interface when the plugin's page does not open here", async () => {
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const link = await screen.findByRole(
+      "link",
+      { name: /^Schedule scrubs/u },
+      LONG,
+    );
+    expect(link).toHaveAttribute("href", "/#/storage/zfs/scrubjobs");
+  });
+
+  it("gives a pool whose name has a space its own page", async () => {
+    await open("zfsHostile");
+    expect(
+      await screen.findByRole("link", { name: /my pool/u }, LONG),
+    ).toHaveAttribute("href", "/ui/storage/zfs/pools/my%20pool");
   });
 });

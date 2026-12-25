@@ -3,14 +3,18 @@
  * openmediavault-atrium-ui contract
  */
 import type {
+  FileAcl,
   GetListRequest,
   RpcErrorDetail,
   ShareCandidateList,
   ShareMgmtDeleteRequest,
+  ShareMgmtGetFileAclRequest,
+  ShareMgmtSetFileAclRequest,
   ShareMgmtSetPrivilegesRequest,
   ShareMgmtSetRequest,
   SharedFolderList,
   SharedFolderSaved,
+  TaskHandle,
 } from "@atrium-ui/ts-api-omv";
 
 import type {
@@ -598,6 +602,298 @@ export const useShareMgmtSetPrivileges = <
 > => {
   return useMutation(
     getShareMgmtSetPrivilegesMutationOptions(options),
+    queryClient,
+  );
+};
+/**
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * @summary A shared folder's file permissions
+ */
+export const shareMgmtGetFileACL = (
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<FileAcl>(
+    {
+      url: `/rpc/ShareMgmt/getFileACL`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shareMgmtGetFileAclRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShareMgmtGetFileACLQueryKey = (
+  shareMgmtGetFileAclRequest?: BodyType<ShareMgmtGetFileAclRequest>,
+) => {
+  return [
+    "POST",
+    `/rpc/ShareMgmt/getFileACL`,
+    shareMgmtGetFileAclRequest,
+  ] as const;
+};
+
+export const getShareMgmtGetFileACLQueryOptions = <
+  TData = Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+  TError = ErrorType<unknown>,
+>(
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShareMgmtGetFileACLQueryKey(shareMgmtGetFileAclRequest);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>
+  > = ({ signal }) =>
+    shareMgmtGetFileACL(shareMgmtGetFileAclRequest, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ShareMgmtGetFileACLQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shareMgmtGetFileACL>>
+>;
+export type ShareMgmtGetFileACLQueryError = ErrorType<unknown>;
+
+/**
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * @summary A shared folder's file permissions
+ */
+export function useShareMgmtGetFileACL<
+  TData = Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+  TError = ErrorType<unknown>,
+>(
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+          TError,
+          Awaited<ReturnType<typeof shareMgmtGetFileACL>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * @summary A shared folder's file permissions
+ */
+export function useShareMgmtGetFileACL<
+  TData = Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+  TError = ErrorType<unknown>,
+>(
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+          TError,
+          Awaited<ReturnType<typeof shareMgmtGetFileACL>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * @summary A shared folder's file permissions
+ */
+export function useShareMgmtGetFileACL<
+  TData = Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+  TError = ErrorType<unknown>,
+>(
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * @summary A shared folder's file permissions
+ */
+export function useShareMgmtGetFileACL<
+  TData = Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+  TError = ErrorType<unknown>,
+>(
+  shareMgmtGetFileAclRequest: BodyType<ShareMgmtGetFileAclRequest>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getShareMgmtGetFileACLQueryOptions(
+    shareMgmtGetFileAclRequest,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. With `replace`, the default entries go too, so a folder left with no named entry has none (observed on the test VM). On success the task's output is empty (chown and setfacl print nothing); a name the system does not know makes setfacl refuse the whole list, change nothing, and the last poll fail with HTTP 500 and the command's words. Marks nothing dirty (observed on the test VM).
+ * @summary Set a shared folder's file permissions
+ */
+export const shareMgmtSetFileACL = (
+  shareMgmtSetFileAclRequest: BodyType<ShareMgmtSetFileAclRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<TaskHandle>(
+    {
+      url: `/rpc/ShareMgmt/setFileACL`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shareMgmtSetFileAclRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getShareMgmtSetFileACLMutationKey = () =>
+  ["shareMgmtSetFileACL"] as const;
+
+export const getShareMgmtSetFileACLMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shareMgmtSetFileACL>>,
+    TError,
+    ShareMgmtSetFileACLMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shareMgmtSetFileACL>>,
+  TError,
+  ShareMgmtSetFileACLMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShareMgmtSetFileACLMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shareMgmtSetFileACL>>,
+    ShareMgmtSetFileACLMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return shareMgmtSetFileACL(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShareMgmtSetFileACLMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shareMgmtSetFileACL>>
+>;
+export type ShareMgmtSetFileACLMutationBody =
+  BodyType<ShareMgmtSetFileAclRequest>;
+export type ShareMgmtSetFileACLMutationError = ErrorType<unknown>;
+export type ShareMgmtSetFileACLMutationVariables = {
+  data: BodyType<ShareMgmtSetFileAclRequest>;
+};
+
+/**
+ * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. With `replace`, the default entries go too, so a folder left with no named entry has none (observed on the test VM). On success the task's output is empty (chown and setfacl print nothing); a name the system does not know makes setfacl refuse the whole list, change nothing, and the last poll fail with HTTP 500 and the command's words. Marks nothing dirty (observed on the test VM).
+ * @summary Set a shared folder's file permissions
+ */
+export const useShareMgmtSetFileACL = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shareMgmtSetFileACL>>,
+      TError,
+      ShareMgmtSetFileACLMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shareMgmtSetFileACL>>,
+  TError,
+  ShareMgmtSetFileACLMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getShareMgmtSetFileACLMutationOptions(options),
     queryClient,
   );
 };

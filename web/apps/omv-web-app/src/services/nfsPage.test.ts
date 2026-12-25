@@ -23,7 +23,9 @@ import {
   nfsPageRecheck,
   nfsPageSteps,
   sharedNames,
+  versionChoices,
   withoutNfsEntries,
+  withVersion,
   type NfsAddedEntry,
   type NfsPageDraft,
 } from "./nfsPage.ts";
@@ -70,10 +72,14 @@ const draft = (over: Partial<NfsPageDraft>): NfsPageDraft => ({
   ...over,
 });
 
+/** The versions stored in the tests' settings. */
+const V = ["3", "4"];
+
 describe("the draft against what was read", () => {
   it("counts the switch, each removal, access change and addition", () => {
-    const changes = nfsPageChanges({ enable: true }, SHARES, {
+    const changes = nfsPageChanges({ enable: true, versions: V }, SHARES, {
       enable: false,
+      versions: null,
       removed: [ANY.uuid],
       access: { [ONE.uuid]: "ro", [NET.uuid]: "ro" },
       added: [added("new-1", PHOTOS.uuid)],
@@ -87,7 +93,11 @@ describe("the draft against what was read", () => {
 
   it("is no change when the switch is back as stored", () => {
     expect(
-      nfsPageChanges({ enable: true }, SHARES, draft({ enable: true })).count,
+      nfsPageChanges(
+        { enable: true, versions: V },
+        SHARES,
+        draft({ enable: true }),
+      ).count,
     ).toBe(0);
     expect(nfsDraftEmpty(EMPTY_NFS_DRAFT)).toBe(true);
     expect(nfsDraftEmpty(draft({ removed: [ONE.uuid] }))).toBe(false);
@@ -209,8 +219,9 @@ describe("Share a folder… (0.10)", () => {
 
 describe("the save (2.4, 0.10, 0.11)", () => {
   it("turns off first, then removes, changes and adds", () => {
-    const changes = nfsPageChanges({ enable: true }, SHARES, {
+    const changes = nfsPageChanges({ enable: true, versions: V }, SHARES, {
       enable: false,
+      versions: null,
       removed: [ANY.uuid],
       access: { [ONE.uuid]: "ro" },
       added: [added("new-1", PHOTOS.uuid)],
@@ -224,7 +235,7 @@ describe("the save (2.4, 0.10, 0.11)", () => {
   });
 
   it("turns on last, after the new entries", () => {
-    const changes = nfsPageChanges({ enable: false }, [], {
+    const changes = nfsPageChanges({ enable: false, versions: V }, [], {
       ...EMPTY_NFS_DRAFT,
       enable: true,
       added: [added("new-1", PHOTOS.uuid, { reach: "home" })],
@@ -282,7 +293,7 @@ describe("the save (2.4, 0.10, 0.11)", () => {
         added("new-2", "gone-uuid"),
       ],
     });
-    const changes = nfsPageChanges({ enable: false }, SHARES, d);
+    const changes = nfsPageChanges({ enable: false, versions: V }, SHARES, d);
     expect(
       nfsPageProblems({
         changes,
@@ -306,8 +317,9 @@ describe("the save (2.4, 0.10, 0.11)", () => {
 
   it("checks again on fresh reads: an entry changed in another place, or no version any more", () => {
     const steps = nfsPageSteps(
-      nfsPageChanges({ enable: false }, SHARES, {
+      nfsPageChanges({ enable: false, versions: V }, SHARES, {
         enable: true,
+        versions: null,
         removed: [ONE.uuid],
         access: {},
         added: [],
@@ -336,7 +348,7 @@ describe("the save (2.4, 0.10, 0.11)", () => {
 
   it("checks a new entry again against what is stored now", () => {
     const steps = nfsPageSteps(
-      nfsPageChanges({ enable: true }, [], {
+      nfsPageChanges({ enable: true, versions: V }, [], {
         ...EMPTY_NFS_DRAFT,
         added: [added("new-1", MEDIA.uuid, { text: "192.0.2.10" })],
       }),
@@ -375,5 +387,94 @@ describe("an entry deleted in another place", () => {
       removed: ["kept"],
       access: { kept: "rw" },
     });
+  });
+});
+
+describe("the NFS versions (slice 20)", () => {
+  const stored = { enable: true, versions: ["3", "4"] };
+
+  it("counts a change of the versions once, in OMV's order, and none when back as stored", () => {
+    let d = withVersion(stored, EMPTY_NFS_DRAFT, "4.2", true);
+    d = withVersion(stored, d, "3", false);
+    expect(d.versions).toEqual(["4", "4.2"]);
+    const changes = nfsPageChanges(stored, [], d);
+    expect(changes.versions).toEqual(["4", "4.2"]);
+    expect(changes.count).toBe(1);
+    d = withVersion(stored, d, "3", true);
+    d = withVersion(stored, d, "4.2", false);
+    expect(d.versions).toBeNull();
+    expect(nfsPageChanges(stored, [], d).count).toBe(0);
+  });
+
+  it("offers NFSv2 only while it is stored", () => {
+    expect(versionChoices(stored)).toEqual(["3", "4", "4.1", "4.2"]);
+    expect(versionChoices({ versions: ["2", "3"] })).toEqual([
+      "2",
+      "3",
+      "4",
+      "4.1",
+      "4.2",
+    ]);
+  });
+
+  it("writes the versions alone first, or with the switch", () => {
+    const alone = nfsPageChanges(
+      stored,
+      [],
+      withVersion(stored, EMPTY_NFS_DRAFT, "4.1", true),
+    );
+    expect(nfsPageSteps(alone, null)).toEqual([
+      { kind: "settings", versions: ["3", "4", "4.1"] },
+    ]);
+    const off = { enable: false, versions: [] as string[] };
+    const on = nfsPageChanges(off, [], {
+      ...withVersion(off, EMPTY_NFS_DRAFT, "4.2", true),
+      enable: true,
+    });
+    expect(nfsPageSteps(on, null)).toEqual([
+      { kind: "settings", enable: true, versions: ["4.2"] },
+    ]);
+    expect(
+      afterNfsStep(
+        { ...EMPTY_NFS_DRAFT, versions: ["4.2"] },
+        {
+          kind: "settings",
+          versions: ["4.2"],
+        },
+      ).versions,
+    ).toBeNull();
+  });
+
+  it("turns NFS on only with a version, stored or chosen, and never sends none", () => {
+    const off = { enable: false, versions: [] as string[] };
+    const problems = (d: NfsPageDraft) =>
+      nfsPageProblems({
+        changes: nfsPageChanges(off, [], d),
+        draft: d,
+        settings: off,
+        shares: [],
+        folders: [],
+        homeNetwork: null,
+      });
+    expect(problems({ ...EMPTY_NFS_DRAFT, enable: true })).toEqual([
+      { kind: "noVersions" },
+    ]);
+    expect(
+      problems({ ...EMPTY_NFS_DRAFT, enable: true, versions: ["4.2"] }),
+    ).toEqual([]);
+    const all = nfsPageChanges(stored, [], {
+      ...EMPTY_NFS_DRAFT,
+      versions: [],
+    });
+    expect(
+      nfsPageProblems({
+        changes: all,
+        draft: EMPTY_NFS_DRAFT,
+        settings: stored,
+        shares: [],
+        folders: [],
+        homeNetwork: null,
+      }),
+    ).toEqual([{ kind: "noVersions" }]);
   });
 });

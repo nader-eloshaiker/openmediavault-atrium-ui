@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import { cn } from "../../utils";
 import {
+  keepInView,
   placeThumb,
   segmentItemClass,
   segmentThumbClass,
@@ -22,33 +23,6 @@ import {
  */
 const lastPlaced = new Map<string, { box: ThumbBox; at: number }>();
 const SLIDE_WINDOW_MS = 1000;
-
-/** Brings the current tab into the bar's view when the bar scrolls sideways (a phone). */
-function keepInView(scroller: HTMLElement, item: HTMLElement) {
-  if (scroller.scrollWidth <= scroller.clientWidth) {
-    return;
-  }
-  const margin = 12;
-  const box = thumbBoxOf(item);
-  const rtl = getComputedStyle(scroller).direction === "rtl";
-  // From the starting edge, whatever the direction (scrollLeft is 0 or negative in RTL).
-  const shown = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
-  let next = shown;
-  if (box.start - margin < shown) {
-    next = Math.max(0, box.start - margin);
-  } else if (box.start + box.width + margin > shown + scroller.clientWidth) {
-    next = box.start + box.width + margin - scroller.clientWidth;
-  }
-  if (next !== shown) {
-    const reduced = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    scroller.scrollTo({
-      left: rtl ? -next : next,
-      behavior: reduced ? "auto" : "smooth",
-    });
-  }
-}
 
 /**
  * Sub-navigation between the views of one page, each its own address (the Services page's SMB/CIFS,

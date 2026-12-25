@@ -23,6 +23,7 @@ import type {
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
+  SyslogSettings,
   SystemSetTimeSettingsRequest,
   WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
@@ -156,12 +157,14 @@ import {
   setPowerJobAnswer,
   setSoftwareSettingsAnswer,
   setSshKeyAnswer,
+  setSyslogAnswer,
   setTimeSettingsAnswer,
   setUpdatesSettingsAnswer,
   setWebGuiSettingsAnswer,
   softwareSettingsAnswer,
   sshKeyAnswer,
   sshKeysAnswer,
+  syslogAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
@@ -880,7 +883,22 @@ const BUSY_TOP: FixedAnswer = {
 
 // ---- Phase 5 users: stateless answers outside the users* stories, from the captured examples.
 
-const LISTED_PEOPLE = CONTRACT_EXAMPLES.userMgmtGetUserList.several.value.data;
+/**
+ * The captured people, with robin given the documentation SSH key and the harmless system group
+ * `audio`, so the default scenario shows a person's SSH keys and other system groups (slice 20).
+ */
+const LISTED_PEOPLE =
+  CONTRACT_EXAMPLES.userMgmtGetUserList.several.value.data.map((u) =>
+    u.name === "robin"
+      ? {
+          ...u,
+          groups: [...u.groups, "audio"],
+          sshpubkeys: [
+            ...CONTRACT_EXAMPLES.userMgmtGetUser.withKey.value.sshpubkeys,
+          ],
+        }
+      : u,
+  );
 const LISTED_GROUPS = CONTRACT_EXAMPLES.userMgmtGetGroupList.several.value.data;
 const nameOf = (params: unknown): string => {
   const name = (params as { name?: unknown } | null)?.name;
@@ -986,6 +1004,9 @@ const SMART_HANDLE = CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value;
 const WIPE_HANDLE = CONTRACT_EXAMPLES.diskMgmtWipe.started.value;
 const SELF_TEST_HANDLE =
   CONTRACT_EXAMPLES.smartExecuteScheduledTest.started.value;
+// The file permissions save's handle (ShareMgmt.setFileACL). On success chown and setfacl print
+// nothing, so its last poll is the captured empty, finished output.
+const FILE_ACL_HANDLE = CONTRACT_EXAMPLES.shareMgmtSetFileACL.started.value;
 // The file-system tasks' handles, and the last poll each answers with.
 const FS_TASK_OUTPUTS: Readonly<Record<string, ExampleName<"execGetOutput">>> =
   {
@@ -1645,6 +1666,9 @@ export function scenarioAnswers(
       if (filename === SELF_TEST_HANDLE) {
         return guarded<ExampleName<"execGetOutput">>(selfTestOutput(name))();
       }
+      if (filename === FILE_ACL_HANDLE) {
+        return guarded<ExampleName<"execGetOutput">>("fileAclFinished")();
+      }
       const fsTask =
         typeof filename === "string"
           ? (FS_TASK_OUTPUTS[filename] ?? SERVICES_TASK_OUTPUTS[filename])
@@ -1921,6 +1945,11 @@ export function scenarioAnswers(
     zfsDeviceOffline: zfsAnswer("zfsDeviceOffline"),
     zfsDeviceOnline: zfsAnswer("zfsDeviceOnline"),
     zfsClearPool: zfsAnswer("zfsClearPool"),
+    zfsAddVdev: zfsAnswer("zfsAddVdev"),
+    zfsExpandPool: zfsAnswer("zfsExpandPool"),
+    zfsDeviceAttach: zfsAnswer("zfsDeviceAttach"),
+    zfsDeviceDetach: zfsAnswer("zfsDeviceDetach"),
+    zfsDoDiscoverBg: zfsAnswer("zfsDoDiscoverBg"),
     fileSystemMgmtEnumerateFilesystems: diskRead(
       "fileSystemMgmtEnumerateFilesystems",
     ),
@@ -1967,7 +1996,15 @@ export function scenarioAnswers(
       "systemd",
       "task",
     ]),
-    userMgmtGetUserList: guarded("several"),
+    // A shared folder's file permissions (slice 23): the folder with entries of its own in every
+    // story; a save is a task that marks nothing and finishes with no output (FILE_ACL_HANDLE). The
+    // mock holds no file permissions, so a read after a save shows the example again.
+    shareMgmtGetFileACL: guarded("withEntries"),
+    shareMgmtSetFileACL: guarded("started"),
+    userMgmtGetUserList: guarded<never>({
+      status: 200,
+      value: { total: LISTED_PEOPLE.length, data: LISTED_PEOPLE },
+    }),
     userMgmtGetGroupList: guarded("several"),
     // On in the default scenario, so its page shows sharing at work (owner, 2026-12-07).
     smbGetSettings: guarded(name === "admin" ? "on" : "off"),
@@ -2178,6 +2215,13 @@ export function scenarioAnswers(
         params as { enable: boolean },
       );
       systemDirty(SYSTEM_DIRTY.perfstats);
+      return answer;
+    }),
+    // Remote logging (System logs page): remembered; a save marks rsyslog, as OMV does.
+    syslogGetSettings: sharesRead(() => syslogAnswer(systemState)),
+    syslogSetSettings: sharesRead(({ params }) => {
+      const answer = setSyslogAnswer(systemState, params as SyslogSettings);
+      systemDirty(SYSTEM_DIRTY.remoteLog);
       return answer;
     }),
     // Certificates (systemScenarios.ts): the certificates and keys are remembered; each write marks

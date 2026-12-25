@@ -2858,3 +2858,257 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   value keeps a neutral fill, never lit. A disabled row or field is a disabled group
   (`role="group"`, `aria-disabled`), so its words count as part of an inactive control (WCAG 1.4.3
   exempts them) and axe agrees.
+
+## 2026-12-25 — Slice 19: moving between a plugin's pages (owner)
+
+- **Owner:** "something is bothering me about plugins where they have submenus. Navigating between
+  the menus is almost impossible and the average person is going to miss the link up the top to
+  navigate back to the plugin root page. I'd like a more richer navigating experience." A plugin was
+  one entry in its group's index; its other pages were reached from its home's rows, and the only
+  way back or sideways was the breadcrumb.
+- **The index nests a plugin's own pages** under its entry while the reader is anywhere in that
+  plugin (its home, a page under it, or an add or edit page of one of them), not always: Compose has
+  fourteen, QNAP ten, and a long list in every visit would bury the group's own pages. Indented on a
+  thin guide line; the page shown takes the index's thumb and `aria-current="page"`; the plugin's
+  entry stays a link to its home and reads as the place that holds the page (body ink, semibold, no
+  thumb, no second `aria-current`). The nested list is labelled "Pages under <plugin>"
+  (`NavIndexItem` `subpages`, `subpagesLabel`, `holdsCurrent` in `react-ui-components`).
+- **The guide line is the neutral rule, not the area colour.** A coloured line down the start edge
+  would read as the banned coloured left border (design language 2.2); the area colour stays where
+  the reader is, on the thumb (6.2).
+- **A bar of the plugin's pages under the title** on every page of a plugin whose home has pages
+  under it, home included: the home first with the plugin's icon, set apart by a rule, then each page
+  that opens here; the page shown marked `aria-current="page"`, the page an edit or add page belongs
+  with `aria-current="true"`. Navigation (`nav` named "Pages of <plugin>", links), not tabs or a
+  segmented choice. It draws as the index does, on its side: no track, the current page on the
+  area's filled thumb in the area's title ink, the thumb sliding (`SectionNav`, `SectionNavItem` in
+  `react-ui-components`). From 48rem of page width the pages wrap to a second line, so none is
+  hidden past the edge; narrower (a phone, where the index is in the drawer) the row scrolls
+  sideways, never wraps, keeps room for focus rings, keeps the current page in view, and the home
+  stays pinned at its start, so the way back is always on screen.
+- **The breadcrumb stays** as a second way back.
+- **Classic-only entries** (Kubernetes' Manifest, Recipes, Settings) are not in the nested list or
+  the bar: both list only pages that open here. The plugin's home still lists them as rows that open
+  the classic interface.
+- **Entries in another group** ("Also in the menu": QNAP graphs and FTP's status in Diagnostics) are
+  top entries of their own with no pages under them: they stay single entries of that group, with no
+  bar and no nesting. The home's "Also in the menu" section still links them.
+- **The ZFS plugin** under the interface's ZFS page (one ZFS entry, 2026-12-24): its pages that open
+  here (snapshot, replication and scrub jobs, ARC stats, settings) nest under ZFS in the Storage
+  index, and the bar on the ZFS page and on each of those pages starts with the ZFS page. On one of
+  them the ZFS entry holds the current page instead of being it.
+- **A page deeper than one level** (Kubernetes' Pods under Resources, a pod's logs) marks the page of
+  the home it is under (Resources); that page's rows lead further, as before.
+
+## 2026-12-25 — Slice 19: the dashboard's top band (owner)
+
+- **Owner:** "The dashboard page also has a lot of negative space here, perhaps due to the NAS
+  rendering, can this be adjusted, even if you have to change the visual representation of the NAS."
+  The small drawing stood at the far end of the answer's row, 320px wide, with the NVMe sticks in a
+  second row that was half empty, and a wide gap between it and the words.
+- **The NAS is drawn in one row**, at both sizes: the bays, then the mainboard after a dashed edge,
+  each stick in an M.2 slot as tall as a bay. Chassis wide and short, no half-empty row. The rows of
+  drawings and words are shared by every drive (CSS subgrid), so every name starts on one line; a
+  stick's column is never narrower than its name. The brackets under the large drawing keep the
+  bays' columns.
+- **The answer and the drawing are one band.** The words take the width they need, up to 40rem; the
+  drawing takes the rest of the row (at least 16rem) and fills it, up to a bay of 8.5rem, so at 1280,
+  1440 and 1920 px it reaches the row's end beside the words. A NAS with only a few drives stops
+  short of the room and stands at the row's end. Under 48rem of the answer's width (a phone) it goes
+  under the words, at the full width.
+- **The welcome's large drawing** had the same half-empty row and takes the same one-row layout. On
+  a narrow drawing a stick keeps only its name, as a bay already did, and a bracket's name is a step
+  smaller.
+
+## 2026-12-25 — Slice 20: staying in Atrium UI (owner)
+
+- **Owner:** "I noticed that some pages still link out to the original web ui such as the schedule
+  scrub. Can't we provide an experience that is fully navigatable with Atrium UI?" Every link to the
+  classic interface was listed and checked in the code. The top bar's "Classic" button stays.
+- **Links that now open a page here:**
+  - The ZFS page's scrub jobs and snapshot jobs open the ZFS plugin's own pages under Add-ons
+    (`/add-ons/zfs/scrubjobs`, `/add-ons/zfs/snapshotjobs`) when the checked plugin index says they
+    open here; otherwise the classic page, as before.
+  - The dashboard's "needs attention" rows: a restart opens Power, the SMB row opens the SMB page, a
+    pool opens ZFS. The HTTPS notice beside a password field opens the Web interface page.
+  - After a plugin is installed, "Open its pages" opens its first page here, or Add-ons; the plugin
+    index is read again after an install or a removal.
+  - A file system, RAID array or ZFS pool with no page address of its own leads to its list here
+    (File systems, RAID, ZFS) in the wipe checks and the "used by" panels.
+- **ZFS addresses take every name ZFS allows** (letters, digits, `_`, `-`, `.`, `:` and spaces, up to
+  255 characters and 50 levels), so a pool made elsewhere such as `my pool` has a page. The router
+  encodes the address; the checks run before any read (UI-4; phase 5 ZFS design 0.7).
+- **"Add a person" and "Add a group" moved** to `/usermgmt/add-person` and `/usermgmt/add-group`, so
+  a person or group called `add` (made elsewhere) opens its own page. An old link to
+  `/usermgmt/users/add` or `/usermgmt/groups/add`, with no such account, goes to the new address,
+  which is fixed in code and never read from the URL (UI-3). New accounts still may not be called
+  `add` (owner, 2026-11-22).
+- **Built here on operations the contract already has** (these reverse earlier design choices, not
+  `UI-*` rules; the owner's request is the reason):
+  - A person's **SSH keys**: added by pasting one public key, removed one by one, saved with the
+    account (`UserMgmt.setUser`). A one-line OpenSSH key is written in RFC 4716 form, the only form
+    the contract sends. Reverses phase 5 users P14.
+  - A person's **other system groups** (`sudo`, `docker`, `root` and the rest): each a switch, so the
+    person can be taken out of one here; a system group is never added here. Reverses the users
+    design's 0.5 scope line.
+  - **Which NFS versions are offered** (`NFS.setSettings`), on the NFS page.
+  - **Moving home folders** to another shared folder (`UserMgmt.setSettings`), with one confirmation.
+    Reverses P12.
+- **Not verified on the test VM yet:** that OMV stores a key written here as sent; how a home folder
+  move of many files behaves inside one request, and what a failure part-way leaves.
+- **Still in the classic interface, and why:**
+  - **Performance statistics.** The owner's answer was "Stay classic" (2026-12-18), and the 2026-12-21
+    graph exception covers plugin graph pages only: UI-10 lets the transport module build a graph
+    address only from a name the checked plugin index gives. A core page needs the owner to widen
+    UI-10. The Monitoring page's link and the menu's classic entry stay.
+  - **ZFS volumes.** The contract leaves volumes out on purpose (`ZfsAddObjectRequest` and
+    `ZfsDeleteObjectRequest` say "never a volume"); a contract change first.
+  - **Rsync module values** the stricter `RsyncdSetModuleRequest` cannot carry (several sign-ins, a
+    name outside its pattern): a contract change first.
+  - Moving a shared folder that is in use, quotas, file permissions (ACL), remote logging, importing
+    accounts, ZFS import, export, encryption and vdev changes, and the plugin pages the renderer
+    cannot draw yet (a later slice).
+- **The rail's current tile** no longer breaks a label inside a word ("Diagnostic s" in the light
+  theme at 1440px): a label breaks only between words, with slightly closer letters and a little
+  more room in the tile (`NavRailItem` in `react-ui-components`).
+
+## 2026-12-25 — Slice 21: TanStack Form and valibot (owner)
+
+- **Owner:** "We still need to implement TanStack forms and Valibot for form and URL params/search
+  params into the UI." This amends D7: forms use TanStack Form with valibot instead of
+  react-hook-form ([01](01-decisions.md#d7-the-stack-mirrors-the-reference-application),
+  [forms](design/forms.md)). `@tanstack/react-form` 1.33.6 (MIT) joins valibot in the "forms"
+  catalog. It inserts no `<style>` element; its devtools event client is a no-op outside development
+  builds (checked on the built bundle).
+- **Addresses:** every route with a path parameter reads it through a valibot schema
+  (`routeParams`), including the plugin pages, Page setup, the classic-only menu route and the
+  not-found route, which parsed nothing before. No schema throws: a bad value becomes null or "", so
+  the page says "not found" without a call. The plugin page query is a valibot schema with
+  `readPageQuery`'s limits. No other route reads search parameters.
+- **Forms:** the form layer (`useAtriumForm`) holds a page's draft in TanStack Form and checks it with
+  the page's rule functions, with the contract's generated request schema under them; secrets stay
+  outside the form state (`useSecretField`). Batch 1 is on it: SSH, SMB, NFS, rsync server, Web
+  interface, Date and time, Monitoring, Network > General, Notifications, Power, and the SSH key, power job and
+  self-test dialogs. Their words, save bars and leave questions are unchanged; their tests pass
+  unchanged. Batch 2 (users, groups, shared folders, network interfaces, storage flows, jobs, plugin
+  forms) is listed in [forms](design/forms.md#5-pages-on-the-form-layer).
+- **Small differences, on purpose:** a field the page's rules let through and the contract refuses
+  now shows "The NAS does not accept this value." before any write (for example a mail password with
+  a line break). On SSH, an edit back to the stored values also clears "a field was left", as
+  Discard does. On Network > General, reads on focus resume once the name card holds no change, not
+  only after a save or Discard.
+
+## 2026-12-25 — Slice 22: batch 2 on the form layer
+
+- **Forms:** the forms batch 1 left are on the layer ([forms](design/forms.md#5-pages-on-the-form-layer)):
+  the person and group pages, Add a person and Add a group, the shared folder page, Add a shared
+  folder and its NFS and move dialogs, the interface, proxy and firewall rule forms, the file system,
+  mount, SMART, disk monitoring and disk power settings, a ZFS file system's settings and Add a ZFS
+  file system, the copy job and scheduled task pages, Add a copy job, the rsync module dialog, the
+  Updates settings, the certificate dialogs, the account details, the plugin forms and the Page setup
+  dialogs. Their words, save bars and leave questions are unchanged, and the tests that existed pass
+  unchanged.
+- **Secrets:** every password and private key of these forms is outside the form state
+  (`useSecretField`; a plugin form's secret fields, as many as the plugin index gives, through
+  `useSecretValues`). The proxy's typed passwords and a plugin form's secrets were kept in the
+  draft before; they are not now. Sign-in and the one-time code keep their flow and inputs; only the
+  value moved.
+- **Left as they are, on purpose:** wizards of choices (Add storage, SMART set-up, RAID add and
+  create, ZFS create and replace), the account password form (its passwords are never in React
+  state), the dashboard items board and the Page setup import. The reasons are in
+  [forms](design/forms.md#5-pages-on-the-form-layer).
+- **Small differences, on purpose:** a value the page's rules let through and the contract refuses
+  now shows "The NAS does not accept this value." (for example a person's email address
+  `sam@example.1`). On a plugin form, Discard and a save now also empty a secret input on screen.
+  On a copy job, a change of side that hides the rsync server password also clears what was typed in
+  it. A ZFS file system's new read also clears a stale "amount" problem. The Updates draft, once
+  edited, holds all four settings.
+- **Follow-up:** the contract generator writes an `additionalProperties` map as an empty strict
+  object, so Page setup's generated request schema refuses every real correction. Page setup checks
+  with its own rules until the generator carries maps through.
+
+## 2026-12-25 — Slice 23: the remaining exits to the classic interface
+
+- **Owner's question (slice 20):** "Can't we provide an experience that is fully navigatable with
+  Atrium UI?" Slice 23 builds the pages that still sent the reader to the classic interface and that
+  need contract operations first.
+- **Contract additions:** `ShareMgmt.getFileACL` and `setFileACL` (a task; destructive when it
+  replaces entries or applies to everything inside), `Syslog.getSettings` and `setSettings`, and for
+  ZFS: volumes through `addObject`, `setProperties` and `deleteObjectBg`, `doDiscoverBg`, `addVdev`,
+  `expandPool`, `deviceAttach` and `deviceDetach`. The examples are written by hand and marked "Not
+  yet captured" until the test VM gives real ones.
+- **Decisions in the contract:**
+  - File permissions are read and written for the shared folder itself only (`file` is `/`).
+  - Remote logging: the contract accepts only a host name or address for the log server.
+  - A volume's size only grows (`volsize`), and a new size is a whole number of MiB, GiB or TiB.
+  - "Find ZFS file systems" always adds what is missing (`addMissing` true); removing stale entries
+    is a choice, off by default.
+- **The plugin guard** now hides the ZFS plugin's own pages for adding a cache, log, spare or special
+  disk, expanding a pool, attaching and detaching a disk, because those calls are in the contract and
+  have native pages. Its scrub job and snapshot job pages stay.
+- **The contract generator** writes an `additionalProperties` map as a valibot record, so Page
+  setup's corrections are now checked against the contract before they are saved.
+- **New pages and sections:**
+  - A shared folder's **File permissions** page (owner, group, Read, Write and Execute, and an entry
+    per user or group; "Replace existing entries" and "Apply to everything inside", with one
+    confirmation that says what is lost). The access sections link to it.
+  - **Remote logging** on the System logs page: the switch, the log server, the port and the
+    protocol, saved and applied as the service pages are.
+  - **ZFS volumes** (list, add, change, delete), the **pool changes** (add a cache, log, spare or
+    special disk; expand with a new disk group, which cannot be undone; attach and detach a disk),
+    and **Find ZFS file systems** on the File systems page.
+- **Small fix:** an interface's save bar no longer names what a new fixed address does to other
+  computers while the address field holds a value that is not an address.
+- **Still in the classic interface, and why:** performance statistics (UI-10, the owner's
+  2026-12-18 answer); downloading and clearing a log; the advanced SMB options of a share; NFS root
+  access; ZFS import, export and encryption; importing accounts and quotas; and the plugin pages the
+  renderer cannot draw yet.
+- **Confirmed on the test VM (2026-12-25, OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5
+  on aarch64).** Captured with the new `tools/contract-capture/fileacl.mjs` and `zfs-changes.mjs`
+  and three Syslog entries in `captures.json`; every example that was "Not yet captured" is now a
+  capture, edited down where the list is long.
+  - **File permissions:** `file` is the folder's whole path as getfacl prints it
+    (`srv/dev-disk-by-uuid-…/data/`), not the folder's name. The accounts with an entry come first;
+    every other user and group follows with `perms: null`, system accounts too (41 users and 66
+    groups on a fresh system, the web administrator `admin` among the system users). An entry left
+    by a deleted person is listed by its number (`"1004"`) with no `uid` and no `system`. A save
+    marks nothing dirty and its output is empty, also with Replace or Apply to everything inside.
+    Replace removes the default entries too. Apply to everything inside sets the owner, group and
+    entries on every file and folder inside. A name the system does not know makes setfacl refuse
+    the whole list and change nothing (the last poll fails with HTTP 500).
+  - **Not confirmed, and why:** a folder on a file system without POSIX ACLs. OMV cannot make a
+    shared folder on FAT (it fails to set the group), and the ZFS plugin's pools have
+    `acltype=posix`, which OMV reports as `posixacl: true`. The page's branch for `false` stays, as
+    read from the source.
+  - **Remote logging:** OMV's stored defaults are off, no host, UDP port 514. A save marks
+    `rsyslog`, also when nothing changed. OMV checks only the types (it stores any host text, also
+    an empty one with remote logging on); the classic interface asks for a host name or an
+    address, as the contract does, so the stricter check accepts what OMV stores.
+  - **ZFS volumes:** a volume is created, grown, changed and deleted as the contract says; a name
+    that is taken is answered with 200 and changes nothing (not refused by ZFS, as the contract had
+    it). A volume marks fstab, collectd, monit and quota when it is made; a size or compression
+    change marks nothing. ZFS refuses a size beyond the free space for a volume that is not thin,
+    and deleting a volume with a snapshot ("volume has children").
+  - **A bug found:** the plugin gives every volume the icon `images/save.png`, thin or not (it
+    compares the parsable refreservation "0" with "none"). The page read the icon and called every
+    thin volume full. `thinOf` now reads `usedbyrefreservation` (0 is thin), and the mock gives
+    every volume the plugin's icon.
+  - **Pool changes:** a cache, a spare, a special disk and a log were each added to a mirror, and a
+    second log joined the first as a mirror; nothing marked dirty. `getPoolDevices` names that log
+    mirror "mirror-2" like a data group; the report says it is the log, and the page reads the
+    report. A disk detached from a mirror, and attached again; a third disk attached. ZFS refuses:
+    detaching a single disk or a RAID-Z disk ("only applicable to mirror and replacing vdevs"),
+    attaching to a RAID-Z disk ("can only attach to mirrors and top-level disks"), and a basic
+    group added to a mirror ("mismatched replication level"). These are the mock's words already;
+    the attach refusal's exit code is now the captured 255.
+  - **Find ZFS file systems:** a file system made outside OMV is added; with Remove stale, one
+    destroyed outside OMV is removed. Either leaves fstab, collectd, monit and quota pending;
+    nothing to do marks nothing. The output is empty.
+  - **Not captured:** expanding a RAID-Z pool with a group of another kind (the disk was no longer
+    offered after the refused attach); the mirror's refusal has the same words.
+  - **The capture tool's scrubber** now also replaces a FAT volume ID inside OMV's mount folder
+    name (`/srv/dev-disk-by-uuid-1A2B-3C4D`), which it missed.
+  - **The pages on the VM:** the package built from this branch was installed and the file
+    permissions page (a change saved as a task and read back), remote logging (turned on and read
+    back), the ZFS pool page, both volumes, Add a volume and File systems were opened once in a
+    browser.

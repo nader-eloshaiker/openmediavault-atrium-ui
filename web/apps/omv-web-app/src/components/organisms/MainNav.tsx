@@ -7,8 +7,15 @@
 // from 1024px and in the drawer below it, where an index is always shown. Pages built here link to
 // their own route; pages that exist only in the classic interface stay listed, in the secondary ink,
 // and say so. A plugin's page from the plugin index follows its group's own pages, and a page under
-// it (a plugin's list or form) marks that entry and its group as where the reader is.
-import type { Role } from "@atrium-ui/react-api-omv/generated";
+// it (a plugin's list or form) marks that entry and its group as where the reader is. While the reader
+// is anywhere in a plugin, the plugin's own pages are nested under its entry, the one they are in
+// marked (owner, 2026-12-25); the ZFS plugin's under the interface's ZFS page, which stands for it.
+import type {
+  PluginIndex,
+  PluginIndexMenuEntry,
+  PluginIndexPlugin,
+  Role,
+} from "@atrium-ui/react-api-omv/generated";
 import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import {
   NavIndex,
@@ -32,10 +39,56 @@ import {
 } from "../../navigation/navigation.ts";
 import { GROUP_AREA, GROUP_ICONS } from "../../navigation/pageLook.tsx";
 import {
+  findPlugin,
   pluginNav,
   pluginNavOf,
+  pluginTitle,
+  primaryEntry,
+  sectionOf,
+  sectionPagesOf,
+  topEntries,
   type PluginNavItem,
+  type PluginSectionPage,
 } from "../../plugins/pluginIndex.ts";
+
+/** A plugin's own pages under one of its top entries, as the index nests them. */
+interface Nest {
+  plugin: PluginIndexPlugin;
+  top: PluginIndexMenuEntry;
+  pages: PluginSectionPage[];
+}
+
+function nestOf(
+  plugin: PluginIndexPlugin | undefined,
+  top: PluginIndexMenuEntry | undefined,
+): Nest | undefined {
+  if (plugin === undefined || top === undefined) {
+    return undefined;
+  }
+  const pages = sectionPagesOf(plugin, top);
+  return pages.length === 0 ? undefined : { plugin, top, pages };
+}
+
+/** The plugin whose main entry one of the interface's own pages stands for (the ZFS page). */
+function nestForCorePage(
+  index: PluginIndex | null | undefined,
+  page: NavPageEntry,
+): Nest | undefined {
+  for (const plugin of index?.plugins ?? []) {
+    const top = primaryEntry(plugin);
+    if (
+      top !== undefined &&
+      top.group !== null &&
+      builtInPageFor({ plugin: plugin.id, group: top.group }, [page]) !==
+        undefined
+    ) {
+      return nestOf(plugin, top);
+    }
+  }
+  return undefined;
+}
+
+const nestValue = (plugin: string, page: string) => `plugin:${plugin}:${page}`;
 
 export function MainNav({
   role,
@@ -80,7 +133,23 @@ export function MainNav({
     pluginHere.plugin === item.plugin &&
     pluginHere.page === item.page;
   const pluginValue = (item: PluginNavItem) =>
-    `plugin:${item.plugin}:${item.page}`;
+    nestValue(item.plugin, item.page);
+  // The plugin page shown, and which of its home's own pages it is in.
+  const shownSlug = pluginHere === null ? undefined : pathname.split("/")[3];
+  const sectionHere = (nest: Nest | undefined): string | null =>
+    nest === undefined || shownSlug === undefined || nest.top.page === null
+      ? null
+      : sectionOf(nest.plugin, nest.top, shownSlug);
+  const pluginNest = (item: PluginNavItem) => {
+    const plugin = findPlugin(pluginIndex.data, item.plugin);
+    return nestOf(
+      plugin,
+      plugin &&
+        topEntries(plugin).find(
+          (m) => m.page === item.page && m.group === item.group,
+        ),
+    );
+  };
 
   const currentGroup =
     groups.find(({ pages }) => pages.some(isPageHere))?.group ??
@@ -123,6 +192,28 @@ export function MainNav({
         : currentGroup
           ? GROUP_AREA[currentGroup]
           : undefined;
+
+  // The index's thumb: on a plugin's own page when the reader is in one, else on the page.
+  const indexCurrent = (index: (typeof groups)[number]): string | null => {
+    for (const page of index.pages) {
+      if (!isPageHere(page)) {
+        continue;
+      }
+      const nest = nestForCorePage(pluginIndex.data, page);
+      const inNest = sectionHere(nest);
+      return nest !== undefined && inNest !== null && inNest !== nest.top.page
+        ? nestValue(nest.plugin.id, inNest)
+        : page.item;
+    }
+    const item = index.plugins.find(isPluginHere);
+    if (item === undefined) {
+      return null;
+    }
+    const inNest = sectionHere(pluginNest(item));
+    return inNest !== null && inNest !== item.page
+      ? nestValue(item.plugin, inNest)
+      : pluginValue(item);
+  };
 
   return (
     <RailNav aria-label={label}>
@@ -211,19 +302,41 @@ export function MainNav({
           heading={t(`nav.groups.${indexed.group}`)}
           area={GROUP_AREA[indexed.group]}
           icon={GROUP_ICONS[indexed.group]}
-          current={
-            indexed.pages.find(isPageHere)?.item ??
-            indexed.plugins.filter(isPluginHere).map(pluginValue).at(0) ??
-            null
-          }
+          current={indexCurrent(indexed)}
         >
           {indexed.pages.map((page) => {
             const built = builtRoute(page);
+            const nest = isPageHere(page)
+              ? nestForCorePage(pluginIndex.data, page)
+              : undefined;
+            const inNest = nest === undefined ? null : sectionHere(nest);
+            const nestCurrent =
+              inNest !== null && inNest !== nest?.top.page ? inNest : null;
             return built ? (
               <NavIndexItem
                 key={page.item}
                 value={page.item}
-                current={isCurrent(pathname, built) || pluginHome === page}
+                current={
+                  nestCurrent === null &&
+                  (isCurrent(pathname, built) || pluginHome === page)
+                }
+                holdsCurrent={nestCurrent !== null}
+                subpagesLabel={
+                  nest === undefined
+                    ? undefined
+                    : t("pluginPages.navigation.nested", {
+                        plugin: pluginTitle(nest.plugin),
+                      })
+                }
+                subpages={
+                  nest === undefined ? undefined : (
+                    <NestItems
+                      nest={nest}
+                      current={nestCurrent}
+                      onNavigate={onNavigate}
+                    />
+                  )
+                }
                 // Exact: `isCurrent` alone says which item is current. The router would also mark
                 // Rsync jobs (/services/rsync) on the Rsync server's page under it.
                 render={
@@ -254,24 +367,75 @@ export function MainNav({
               </NavIndexItem>
             );
           })}
-          {indexed.plugins.map((item) => (
-            <NavIndexItem
-              key={pluginValue(item)}
-              value={pluginValue(item)}
-              current={isPluginHere(item)}
-              render={
-                <Link
-                  to="/add-ons/$plugin/$page"
-                  params={{ plugin: item.plugin, page: item.page }}
-                  onClick={onNavigate}
-                />
-              }
-            >
-              <bdi dir="auto">{item.text}</bdi>
-            </NavIndexItem>
-          ))}
+          {indexed.plugins.map((item) => {
+            const nest = isPluginHere(item) ? pluginNest(item) : undefined;
+            const inNest = nest === undefined ? null : sectionHere(nest);
+            const nestCurrent =
+              inNest !== null && inNest !== item.page ? inNest : null;
+            return (
+              <NavIndexItem
+                key={pluginValue(item)}
+                value={pluginValue(item)}
+                current={isPluginHere(item) && nestCurrent === null}
+                holdsCurrent={nestCurrent !== null}
+                subpagesLabel={
+                  nest === undefined
+                    ? undefined
+                    : t("pluginPages.navigation.nested", {
+                        plugin: pluginTitle(nest.plugin),
+                      })
+                }
+                subpages={
+                  nest === undefined ? undefined : (
+                    <NestItems
+                      nest={nest}
+                      current={nestCurrent}
+                      onNavigate={onNavigate}
+                    />
+                  )
+                }
+                render={
+                  <Link
+                    to="/add-ons/$plugin/$page"
+                    params={{ plugin: item.plugin, page: item.page }}
+                    onClick={onNavigate}
+                  />
+                }
+              >
+                <bdi dir="auto">{item.text}</bdi>
+              </NavIndexItem>
+            );
+          })}
         </NavIndex>
       ) : null}
     </RailNav>
   );
+}
+
+/** A plugin's own pages, nested under its entry in the index. */
+function NestItems({
+  nest,
+  current,
+  onNavigate,
+}: {
+  nest: Nest;
+  current: string | null;
+  onNavigate?: () => void;
+}) {
+  return nest.pages.map((p) => (
+    <NavIndexItem
+      key={p.page}
+      value={nestValue(nest.plugin.id, p.page)}
+      current={current === p.page}
+      render={
+        <Link
+          to="/add-ons/$plugin/$page"
+          params={{ plugin: nest.plugin.id, page: p.page }}
+          onClick={onNavigate}
+        />
+      }
+    >
+      <bdi dir="auto">{p.text}</bdi>
+    </NavIndexItem>
+  ));
 }

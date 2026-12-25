@@ -80,7 +80,10 @@ export function PersonDetails({
   descriptionChanged: boolean;
   emailChanged: boolean;
   /** What the save refused in these fields. */
-  problems: { description: "tooLong" | "chars" | null; email: boolean };
+  problems: {
+    description: "tooLong" | "chars" | "refused" | null;
+    email: "invalid" | "refused" | null;
+  };
   /** This session changed the email address and Email is still pending (0.4). */
   emailPending: boolean;
   saving: boolean;
@@ -88,7 +91,6 @@ export function PersonDetails({
   const { t } = useTranslation();
   const name = person.name;
   const slot = { name: <PersonNameText value={name} /> };
-  const keys = (person.sshpubkeys ?? []).length;
   const dir = person.dir ?? "";
 
   let homeValue: ReactNode;
@@ -159,13 +161,15 @@ export function PersonDetails({
             <FieldHint>{t("person.details.descriptionHint")}</FieldHint>
             {problems.description === null ? null : (
               <FieldError match>
-                {problems.description === "tooLong"
-                  ? t("person.details.descriptionTooLong")
-                  : t("person.details.descriptionChars")}
+                {problems.description === "refused"
+                  ? t("forms.refused")
+                  : problems.description === "tooLong"
+                    ? t("person.details.descriptionTooLong")
+                    : t("person.details.descriptionChars")}
               </FieldError>
             )}
           </Field>
-          <Field invalid={problems.email ? true : undefined}>
+          <Field invalid={problems.email === null ? undefined : true}>
             <FieldLabel>
               {t("person.details.email")}
               {emailChanged ? (
@@ -188,25 +192,19 @@ export function PersonDetails({
               {emailPending ? <PendingMark /> : null}
             </span>
             <FieldHint>{t("users.term.email")}</FieldHint>
-            {problems.email ? (
-              <FieldError match>{t("person.details.emailInvalid")}</FieldError>
-            ) : null}
+            {problems.email === null ? null : (
+              <FieldError match>
+                {problems.email === "refused"
+                  ? t("forms.refused")
+                  : t("person.details.emailInvalid")}
+              </FieldError>
+            )}
           </Field>
         </div>
         <FactList>
           <FactListItem>
             <FactListLabel>{t("person.fact.home")}</FactListLabel>
             <FactListValue>{homeValue}</FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("person.fact.keys")}</FactListLabel>
-            <FactListValue>
-              {keys === 0 ? (
-                <None />
-              ) : (
-                t("person.fact.keysCount", { count: keys })
-              )}
-            </FactListValue>
           </FactListItem>
           <FactListItem>
             <FactListLabel>{t("person.fact.ownDetails")}</FactListLabel>

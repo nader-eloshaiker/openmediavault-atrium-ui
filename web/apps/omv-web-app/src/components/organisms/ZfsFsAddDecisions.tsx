@@ -6,6 +6,10 @@
 // and says what pressing the button does. Nothing is erased, so there is no typed confirmation: the
 // button runs 4.2's steps in the rail (ZfsRunView). Refused while the pool is Unknown, cannot be used
 // or is full, or is being changed by this session.
+import {
+  ZfsAddObjectRequestSchema,
+  ZfsSetPropertiesRequestSchema,
+} from "@atrium-ui/react-api-omv/forms";
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import {
   ActionBar,
@@ -25,10 +29,13 @@ import {
   SizeField,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
 import { useZfsFormWords } from "../../hooks/useZfsFormWords.tsx";
@@ -40,9 +47,11 @@ import {
   addFsProblems,
   blankAddFsForm,
   limitBytesOf,
+  limitOf,
   type AddFsForm,
   type Limit,
 } from "../../zfs/zfsForm.ts";
+import { quotaValue } from "../../zfs/zfsModel.ts";
 import { poolSpace } from "../../zfs/zfsPages.ts";
 import { clearZfsFlow, startZfsFlow, type ZfsRun } from "../../zfs/zfsRun.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
@@ -69,8 +78,43 @@ export function ZfsFsAddDecisions({
   const zfsApi = useZfsApi();
   const navigate = useNavigate();
   const pool = view.row.path;
-  const [form, setForm] = useState<AddFsForm>(blankAddFsForm);
-  const [attempt, setAttempt] = useState(0);
+  // The form on the form layer (docs/design/forms.md): zfsForm's rules give the words, in their order;
+  // the contract's schemas for the run's writes are the floor under them (the name for Zfs.addObject,
+  // the limit for Zfs.setProperties). The problems show once the button was pressed.
+  const fields = useAtriumForm<AddFsForm>({
+    defaultValues: blankAddFsForm(),
+    validate: (draft) => {
+      const found = addFsProblems(draft, rows, pool);
+      const nameFound = found.find((p) => p.field === "name");
+      const limitFound = found.find((p) => p.field === "limit");
+      const limitValue = quotaValue(limitOf(draft));
+      return {
+        name:
+          nameFound !== undefined
+            ? words.problemText(nameFound)
+            : contractAccepts(
+                  ZfsAddObjectRequestSchema.options[0].entries.name,
+                  draft.name,
+                )
+              ? undefined
+              : t("forms.refused"),
+        limit:
+          limitFound !== undefined
+            ? words.problemText(limitFound)
+            : limitValue === null ||
+                limitValue === "none" ||
+                contractAccepts(
+                  ZfsSetPropertiesRequestSchema.options[0].entries.properties,
+                  [{ property: "quota", value: limitValue, modified: true }],
+                )
+              ? undefined
+              : t("forms.refused"),
+      };
+    },
+  });
+  const form = fields.values;
+  // Each press that finds a problem counts: the summary and the field's words are said again.
+  const attempt = useStore(fields.api.store, (s) => s.submissionAttempts);
   const [review, setReview] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
   const wide = useFormLayoutWide(layoutRef);
@@ -86,9 +130,14 @@ export function ZfsFsAddDecisions({
   const limit = limitBytesOf(shown);
   const space = poolSpace(rows, view.row);
   const free = space?.free ?? view.root?.available ?? 0;
-  const problems = attempt > 0 ? addFsProblems(form, rows, pool) : [];
-  const nameProblem = problems.find((p) => p.field === "name");
-  const limitProblem = problems.find((p) => p.field === "limit");
+  const problems = fields.tried
+    ? (["name", "limit"] as const).flatMap((field) => {
+        const message = fields.problems[field];
+        return message === undefined ? [] : [{ id: field, message }];
+      })
+    : [];
+  const nameProblem = fields.tried ? fields.problems.name : undefined;
+  const limitProblem = fields.tried ? fields.problems.limit : undefined;
   const compression =
     view.root === undefined
       ? ""
@@ -104,7 +153,7 @@ export function ZfsFsAddDecisions({
   });
 
   const set = (patch: Partial<AddFsForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
+    fields.edit(patch);
   };
 
   const press = () => {
@@ -112,8 +161,8 @@ export function ZfsFsAddDecisions({
       return;
     }
     const next = addFsChoicesOf(form, rows, pool);
-    if (next === null) {
-      setAttempt((a) => a + 1);
+    if (next === null || !fields.valid) {
+      fields.attempt();
       return;
     }
     setReview(false);
@@ -130,10 +179,11 @@ export function ZfsFsAddDecisions({
 
   /** "Change choices", "Start again": the run is forgotten, the form kept, the pool read again. */
   const back = () => {
+    // Back to rest (no press counted), then the run's choices as the form.
+    fields.discard();
     if (run?.choices.kind === "addFs") {
-      setForm(addFsFormOfRun(run.choices));
+      fields.set(addFsFormOfRun(run.choices));
     }
-    setAttempt(0);
     clearZfsFlow();
   };
 
@@ -146,10 +196,7 @@ export function ZfsFsAddDecisions({
   const errorSummary = (
     <ErrorSummary
       title={t("addStorage.problems", { count: problems.length })}
-      problems={problems.map((p) => ({
-        id: p.field,
-        message: words.problemText(p),
-      }))}
+      problems={problems}
       attempt={problems.length > 0 ? attempt : 0}
       onGo={goTo}
     />
@@ -186,7 +233,7 @@ export function ZfsFsAddDecisions({
           />
           {nameProblem ? (
             <FieldError key={attempt} match>
-              {words.problemText(nameProblem)}
+              {nameProblem}
             </FieldError>
           ) : name === "" ? (
             <FieldRule>{t("zfsFsAdd.nameRule")}</FieldRule>
@@ -240,11 +287,7 @@ export function ZfsFsAddDecisions({
                   set({ unit: unit === "T" ? "T" : "G" });
                 }}
                 unitLabel={t("zfsFsAdd.unit")}
-                error={
-                  limitProblem === undefined
-                    ? undefined
-                    : words.problemText(limitProblem)
-                }
+                error={limitProblem}
               />
             </div>
           ) : null}

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: zfsDeviceAttach
+  tags:
+    - Zfs
+  summary: Attach a disk to a pool's disk as its mirror
+  description: >-
+    Erase a new disk and attach it to a disk of the pool as its mirror, at once: a single disk
+    becomes a two-way mirror, and a mirror gets one more copy. ZFS then copies the data onto it
+    in the background (resilver), as after a replacement; getObjectDetails shows it. ZFS
+    refuses a disk smaller than the one it mirrors, a disk in use, and a disk in a RAID-Z group
+    (HTTP 500, "can only attach to mirrors and top-level disks"). Marks nothing dirty (observed on
+    the test VM).
+  x-omv-rpc:
+    service: Zfs
+    method: deviceAttach
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: data
+  x-omv-source:
+    datamodel: rpc.zfs.pooltwodevices
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ZfsDeviceAttachRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.
+    "500":
+      description: >-
+        ZFS refused, such as a disk attached to a disk of a RAID-Z group.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            raidzMember:
+              $ref: ../../examples/zfsDeviceAttach.raidzMember.yaml

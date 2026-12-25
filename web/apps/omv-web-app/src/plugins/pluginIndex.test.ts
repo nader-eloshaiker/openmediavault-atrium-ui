@@ -4,6 +4,7 @@ import type {
   PluginIndexPlugin,
 } from "@atrium-ui/react-api-omv/generated";
 import { QueryClient } from "@tanstack/react-query";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PLUGIN_INDEX as index } from "../mocks/pluginScenarios.ts";
 import { createAppRouter } from "../router.ts";
@@ -19,11 +20,13 @@ import {
   itemFits,
   linkStands,
   linkTarget,
+  PageQuerySchema,
   placeOf,
   pluginGroupOf,
   pluginNav,
   queryFits,
-  readPageQuery,
+  sectionOf,
+  sectionPagesOf,
   topEntries,
 } from "./pluginIndex.ts";
 import { rowNameOf, sortRows, storeParams } from "./tableModel.ts";
@@ -64,6 +67,9 @@ describe("the plugin routes", () => {
       "pools-device-replace",
       "pools-device-offline",
       "pools-expand",
+      "pools-add-vdev",
+      "pools-device-attach",
+      "pools-device-detach",
     ]) {
       expect(findPage(zfs, slug)).toBeUndefined();
     }
@@ -120,14 +126,39 @@ describe("the values of a page's address query", () => {
   };
   it("keeps only names with a name or a number as their value", () => {
     expect(
-      readPageQuery({
+      v.parse(PageQuerySchema, {
         namespace: "default",
         n: 1,
         "bad name": "x",
         obj: { a: 1 },
         list: ["a"],
+        nan: Number.NaN,
+        on: true,
       }),
     ).toEqual({ namespace: "default", n: "1" });
+  });
+
+  it("never refuses a query: anything that is not an object reads as none", () => {
+    expect(v.parse(PageQuerySchema, "?namespace=default")).toEqual({});
+    expect(v.parse(PageQuerySchema, null)).toEqual({});
+    expect(v.parse(PageQuerySchema, {})).toEqual({});
+  });
+
+  it("drops a name longer than 64 characters or starting with a digit", () => {
+    expect(
+      v.parse(PageQuerySchema, {
+        [`a${"b".repeat(64)}`]: "x",
+        "1a": "x",
+      }),
+    ).toEqual({});
+  });
+
+  it("opens no page for a query the index does not name, such as an address to go to", () => {
+    const query = v.parse(PageQuerySchema, {
+      namespace: "default",
+      go: "https://example.org/",
+    });
+    expect(queryFits(describePage, query)).toBe(false);
   });
 
   it("fits a page only with exactly the values the index names, each a name", () => {
@@ -283,6 +314,56 @@ describe("the plugin menu", () => {
     );
     expect(pluginGroupOf(index, "/add-ons/ftp/nope")).toBeNull();
     expect(pluginGroupOf(index, "/add-ons")).toBeNull();
+  });
+});
+
+describe("a plugin's own pages in the navigation", () => {
+  const topOf = (id: string, path: string) => {
+    const plugin = findPlugin(index, id);
+    const top = plugin && topEntries(plugin).find((m) => m.path === path);
+    if (plugin === undefined || top === undefined) {
+      throw new Error(`no ${path} in the index`);
+    }
+    return { plugin, top };
+  };
+
+  it("lists the pages under the home that open here, in the menu's order", () => {
+    const { plugin, top } = topOf("ftp", "services.ftp");
+    expect(sectionPagesOf(plugin, top).map((p) => p.page)).toEqual([
+      "settings",
+      "tls-settings",
+      "ban-rules",
+      "shares",
+    ]);
+  });
+
+  it("leaves out an entry that opens nowhere here", () => {
+    const { plugin, top } = topOf("k8s", "services.k8s");
+    const pages = sectionPagesOf(plugin, top).map((p) => p.text);
+    expect(pages).toContain("Resources");
+    expect(pages).not.toContain("Manifest");
+    expect(pages).not.toContain("Settings");
+  });
+
+  it("finds the page a reader is in: the home, a page, its add and edit pages, a page under it", () => {
+    const ftpTop = topOf("ftp", "services.ftp");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "home")).toBe("home");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "shares")).toBe("shares");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "shares-edit")).toBe("shares");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "ban-rules-create")).toBe(
+      "ban-rules",
+    );
+    const k8s = topOf("k8s", "services.k8s");
+    expect(sectionOf(k8s.plugin, k8s.top, "resources-pod")).toBe("resources");
+    expect(sectionOf(k8s.plugin, k8s.top, "resources-pod-logs")).toBe(
+      "resources",
+    );
+  });
+
+  it("finds no page of the home for a page under another top entry", () => {
+    const { plugin, top } = topOf("ftp", "services.ftp");
+    expect(sectionOf(plugin, top, "diagnostics-services-ftp")).toBeNull();
+    expect(sectionOf(plugin, top, "nope")).toBeNull();
   });
 });
 

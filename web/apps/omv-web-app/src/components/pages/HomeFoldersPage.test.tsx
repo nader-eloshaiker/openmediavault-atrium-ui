@@ -178,7 +178,7 @@ describe("the home folders page: states (12.7)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("is on in a folder, with its link and the move line with its link", async () => {
+  it("is on in a folder, with its link and the way to move them", async () => {
     await homePage("sharesSome", { userMgmtGetSettings: onIn(PHOTOS) });
     await screen.findByText(
       /Each user has a home folder in/,
@@ -192,13 +192,65 @@ describe("the home folders page: states (12.7)", () => {
     ).toHaveAttribute("href", `/ui/storage/shared-folders/${PHOTOS}`);
     expect(screen.getByText(/if you turn them off\.$/)).toBeVisible();
     expect(
-      screen.getByRole("link", {
-        name: "Move home folders (opens in a new tab)",
+      screen.getByRole("button", {
+        name: "Move them to another shared folder",
       }),
-    ).toHaveAttribute("href", "/#/usermgmt/settings");
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(screen.getByRole("main")).queryByRole("link", {
+        name: /new tab/u,
+      }),
+    ).toBeNull();
     // SMB is on in this story, and does not share home folders.
     expect(
       screen.getByText(/SMB clients cannot open home folders\./),
+    ).toBeVisible();
+  });
+
+  it("moves them to another shared folder after a plain confirmation (slice 20)", async () => {
+    const { user } = await homePage(
+      "sharesSome",
+      rememberingSetting({
+        enable: true,
+        sharedfolderref: PHOTOS,
+      }),
+    );
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: "Move them to another shared folder" },
+        LONG,
+      ),
+    );
+    const group = await screen.findByRole("radiogroup", {}, LONG);
+    // The folder that holds them now is not offered.
+    expect(within(group).queryByRole("radio", { name: "Photos" })).toBeNull();
+    await user.click(within(group).getByRole("radio", { name: "Backups" }));
+    await user.click(
+      screen.getByRole("button", { name: /^Move home folders to / }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      within(dialog).getByText(/^Move home folders to .?Backups.?\?$/),
+    ).toBeVisible();
+    expect(within(dialog).getByText(/No file is erased\./)).toBeVisible();
+    expect(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    ).toHaveFocus();
+    await user.click(within(dialog).getByRole("button", { name: "Move" }));
+    await waitFor(
+      () =>
+        expect(paramsOf("UserMgmt.setSettings")).toEqual([
+          { enable: true, sharedfolderref: BACKUPS },
+        ]),
+      LONG,
+    );
+    expect(
+      await screen.findByText(
+        /^.?Backups.? now holds the home folders\.$/,
+        {},
+        LONG,
+      ),
     ).toBeVisible();
   });
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Why a file system or a pool cannot be deleted (phase 5 ZFS design 9.1, 9.2; owner, P11), each blocker
-// in words with what to do: links lead only to removing the blocker on this interface's pages (each
-// shared folder's own page, shares design 9.1); what
-// this interface does not manage (a volume, a clone, a locked file system) is said to be dealt with in
-// the classic interface, without a link that could be taken for a way round the refusal.
+// Why a file system, a volume or a pool cannot be deleted (phase 5 ZFS design 9.1, 9.2; owner, P11;
+// slice 23), each blocker in words with what to do: links lead only to removing the blocker on this
+// interface's pages (each shared folder's, file system's or volume's own page, shares design 9.1);
+// what this interface does not manage (a clone, a locked file system) is said to be dealt with in the
+// classic interface, without a link that could be taken for a way round the refusal.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { Identifier, ServerMessage } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -23,7 +23,7 @@ export function ZfsDeleteBlockers({
   of,
 }: {
   blockers: readonly DeleteBlocker[];
-  of: "fs" | "pool";
+  of: "fs" | "volume" | "pool";
 }) {
   const { t } = useTranslation();
   const sharesLink = (
@@ -36,6 +36,19 @@ export function ZfsDeleteBlockers({
       <Link
         key={path}
         to="/storage/zfs/fs/$"
+        params={{ _splat: path }}
+        className={routerLinkClass}
+      >
+        <Identifier>{path}</Identifier>
+      </Link>
+    ) : (
+      <Identifier key={path}>{path}</Identifier>
+    );
+  const volumeLink = (path: string) =>
+    hasPage({ type: "Volume", path }) ? (
+      <Link
+        key={path}
+        to="/storage/zfs/volumes/$"
         params={{ _splat: path }}
         className={routerLinkClass}
       >
@@ -106,8 +119,9 @@ export function ZfsDeleteBlockers({
                   </p>
                 ) : null}
                 {volumes.length > 0 ? (
-                  <p className="text-sm">
-                    {t("zfsDelete.blocked.insideVolDo")}
+                  <p className="flex flex-wrap gap-x-2 text-sm">
+                    <span>{t("zfs.volumes.blocked.deleteFirst")}</span>
+                    {volumes.map((r) => volumeLink(r.path))}
                   </p>
                 ) : null}
               </>
@@ -137,7 +151,20 @@ export function ZfsDeleteBlockers({
                     list: b.rows.map((r) => r.path).join(", "),
                   })}
                 </p>
-                <p className="text-sm">{t("zfsDelete.blocked.volumesDo")}</p>
+                <p className="flex flex-wrap gap-x-2 text-sm">
+                  <span>{t("zfs.volumes.blocked.deleteFirst")}</span>
+                  {b.rows.map((r) => volumeLink(r.path))}
+                </p>
+              </>
+            );
+            break;
+          case "snapshots":
+            line = (
+              <>
+                <p>{t("zfs.volumes.blocked.snapshots", { count: b.count })}</p>
+                <p className="text-sm">
+                  {t("zfs.volumes.blocked.snapshotsDo", { count: b.count })}
+                </p>
               </>
             );
             break;

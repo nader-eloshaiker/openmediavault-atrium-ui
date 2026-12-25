@@ -10,6 +10,11 @@
 // with `enable` true and the folder's `uuid`; the request does the work for every person, so a step
 // line says so while it runs. A failure keeps the dialog with the server's words; a cut request is
 // "Could not tell…" with "Check again", which reads the setting. Nothing retries by itself (UI-14).
+//
+// With `from` (slice 20), the same choice moves home folders that are on to another shared folder:
+// the folder that holds them now is not offered, the button and the confirmation say "Move", and the
+// fresh reads must still show them on in `from`. OMV moves every home folder with its files inside
+// the one request; nothing is erased, so the confirmation is plain (UI-8: `access`).
 import type {
   ConfiguredFilesystem,
   SharedFolder,
@@ -117,6 +122,7 @@ export function HomeFoldersTurnOn({
   chosen,
   onChosenChange,
   picture,
+  from,
 }: {
   folders: readonly SharedFolder[];
   fileSystems: readonly ConfiguredFilesystem[];
@@ -133,6 +139,8 @@ export function HomeFoldersTurnOn({
   onChosenChange: (uuid: string) => void;
   /** The home folders picture for a folder, as it will be once they are on (the dialog's). */
   picture: (folder: SharedFolder) => HomesPictureProps;
+  /** Moving home folders that are on: the shared folder that holds them now. */
+  from?: SharedFolder;
 }) {
   const { t } = useTranslation();
   const api = useGroupsApi();
@@ -145,7 +153,10 @@ export function HomeFoldersTurnOn({
   const [unknown, setUnknown] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
 
-  const { offered, cannot } = homeChoices(folders, fileSystems, pending);
+  const choices = homeChoices(folders, fileSystems, pending);
+  const offered = choices.offered.filter((f) => f.uuid !== from?.uuid);
+  const cannot = choices.cannot.filter((c) => c.folder.uuid !== from?.uuid);
+  const words = from === undefined ? "on" : "moveTo";
   const drives = offeredByDrive(offered, fileSystems, kept);
   const folder = offered.find((f) => f.uuid === chosen);
 
@@ -177,7 +188,7 @@ export function HomeFoldersTurnOn({
     setOpen(false);
     setUnknown(false);
     toast.show({
-      title: t("homeFolders.on.done", { folder: isolateName(name) }),
+      title: t(`homeFolders.${words}.done`, { folder: isolateName(name) }),
     });
     stateRef.current?.focus();
   };
@@ -203,6 +214,7 @@ export function HomeFoldersTurnOn({
           foldersNow,
           fsNow,
           pendingNow,
+          from?.uuid,
         );
       } catch (failure) {
         setError(
@@ -254,7 +266,7 @@ export function HomeFoldersTurnOn({
           <span className="flex flex-col gap-2">
             <span>{t("homeFolders.saveFailed")}</span>
             {serverWords(failure)}
-            <span>{t("homeFolders.on.partly")}</span>
+            <span>{t(`homeFolders.${words}.partly`)}</span>
           </span>,
         );
         return;
@@ -277,7 +289,7 @@ export function HomeFoldersTurnOn({
         finish(folder.name);
       } else {
         setUnknown(false);
-        setError(t("homeFolders.on.partly"));
+        setError(t(`homeFolders.${words}.partly`));
       }
     } catch {
       // Still not known: the reader may check again.
@@ -310,7 +322,11 @@ export function HomeFoldersTurnOn({
   if (offered.length === 0) {
     return (
       <div className="flex max-w-[44rem] flex-col gap-group">
-        <p className="max-w-prose">{t("homeFolders.none")}</p>
+        <p className="max-w-prose">
+          {t(
+            from === undefined ? "homeFolders.none" : "homeFolders.moveTo.none",
+          )}
+        </p>
         <div>
           <Link
             to="/storage/shared-folders/add"
@@ -329,7 +345,7 @@ export function HomeFoldersTurnOn({
   const progress =
     peopleCount === undefined
       ? t("homeFolders.saving")
-      : t("homeFolders.on.progress", { count: peopleCount });
+      : t(`homeFolders.${words}.progress`, { count: peopleCount });
 
   return (
     <>
@@ -347,7 +363,16 @@ export function HomeFoldersTurnOn({
           setOpen(true);
         }}
       >
-        <p className="max-w-prose">{t("homeFolders.whereLine")}</p>
+        <p className="max-w-prose">
+          {from === undefined ? (
+            t("homeFolders.whereLine")
+          ) : (
+            <Trans
+              i18nKey="homeFolders.moveTo.whereLine"
+              components={{ folder: <FolderNameText value={from.name} /> }}
+            />
+          )}
+        </p>
         <ChoiceCards<string>
           aria-label={t("homeFolders.choose")}
           aria-describedby={chooseError ? errorId : undefined}
@@ -391,9 +416,17 @@ export function HomeFoldersTurnOn({
         <div>
           <Button ref={openerRef} type="submit" variant="primary">
             <Icon name="home-folder" size={16} motion="none" />
-            {folder === undefined
-              ? t("homeFolders.turnOn")
-              : t("homeFolders.turnOnIn", { folder: isolateName(folder.name) })}
+            {from !== undefined
+              ? folder === undefined
+                ? t("homeFolders.moveTo.button")
+                : t("homeFolders.moveTo.buttonTo", {
+                    folder: isolateName(folder.name),
+                  })
+              : folder === undefined
+                ? t("homeFolders.turnOn")
+                : t("homeFolders.turnOnIn", {
+                    folder: isolateName(folder.name),
+                  })}
           </Button>
         </div>
       </form>
@@ -406,19 +439,20 @@ export function HomeFoldersTurnOn({
             openerRef.current?.focus();
           }
         }}
-        title={t("homeFolders.on.title", {
+        title={t(`homeFolders.${words}.title`, {
           folder: isolateName(folder?.name ?? ""),
         })}
         description={
           <Trans
             i18nKey={
               peopleCount === undefined
-                ? "homeFolders.on.bodyNoCount"
-                : "homeFolders.on.body"
+                ? `homeFolders.${words}.bodyNoCount`
+                : `homeFolders.${words}.body`
             }
             count={peopleCount}
             components={{
               folder: <FolderNameText value={folder?.name ?? ""} />,
+              from: <FolderNameText value={from?.name ?? ""} />,
             }}
           />
         }
@@ -427,11 +461,13 @@ export function HomeFoldersTurnOn({
             ? t("homeFolders.saving")
             : unknown
               ? t("homeFolders.checkAgain")
-              : t("homeFolders.on.confirm")
+              : t(`homeFolders.${words}.confirm`)
         }
         cancelLabel={t("homeFolders.cancel")}
         pending={saving}
-        error={unknown ? t("homeFolders.on.unknown") : (error ?? undefined)}
+        error={
+          unknown ? t(`homeFolders.${words}.unknown`) : (error ?? undefined)
+        }
         onConfirm={() => void (unknown ? checkAgain() : confirm())}
       >
         {folder === undefined ? null : (
@@ -439,7 +475,7 @@ export function HomeFoldersTurnOn({
             <HomesPicture {...picture(folder)} />
           </div>
         )}
-        <p>{t("homeFolders.on.move")}</p>
+        <p>{t(`homeFolders.${words}.move`)}</p>
         <p>{t("homeFolders.on.wait")}</p>
         {homesShared ? <p>{t("homeFolders.on.smb")}</p> : null}
         <p role="status" className="text-sm">

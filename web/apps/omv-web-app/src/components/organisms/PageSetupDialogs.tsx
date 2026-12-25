@@ -4,6 +4,11 @@
 // once; the tool checks it and answers the new setup or its reasons in words, and the dialog stays
 // open with what was entered when it refuses. A change that makes a confirmation ask less asks first,
 // in place, so the edit is kept when the reader goes back.
+//
+// Each dialog's edit is in the form layer (docs/design/forms.md), checked by pageSetupModel's length
+// limits and shown at once, as before, and then by the contract's schema for
+// AtriumUi.setPageSetupCorrections, which refuses what the service would not take ("The NAS does
+// not accept this value."); the plugin pages tool checks the corrections on the NAS again.
 import type {
   PageSetup,
   PageSetupCall,
@@ -39,9 +44,11 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   callEditOf,
   callTitle,
+  contractRefusesCorrections,
   defaultLostOf,
   doingOf,
   KINDS,
@@ -236,7 +243,22 @@ function CallForm({
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const [edit, setEdit] = useState<CallEdit>(() => callEditOf(row));
+  const [start] = useState<CallEdit>(() => callEditOf(row));
+  const form = useAtriumForm<CallEdit>({
+    defaultValues: start,
+    validate: (e) => ({
+      lost:
+        e.lost.trim().length > LIMITS.lost
+          ? t("pageSetup.pageDialog.tooLong", { count: LIMITS.lost })
+          : contractRefusesCorrections(
+                withCall(view.pageSetup, row.key, e, view),
+              )
+            ? t("forms.refused")
+            : undefined,
+    }),
+  });
+  const edit = form.values;
+  const setEdit = form.set;
   const [step, setStep] = useState<Step>("edit");
   const state = useSaveState();
   const kindId = useId();
@@ -246,7 +268,7 @@ function CallForm({
   const columnNames = new Map(
     view.pages.flatMap((p) => p.columns.map((c) => [c.prop, c.name] as const)),
   );
-  const lostTooLong = edit.lost.trim().length > LIMITS.lost;
+  const lostTooLong = form.problems.lost !== undefined;
 
   const send = () => {
     onRunning(true);
@@ -412,11 +434,7 @@ function CallForm({
           hint={t("pageSetup.callDialog.lostHint", {
             default: defaultLostOf(view, edit.kind),
           })}
-          error={
-            lostTooLong
-              ? t("pageSetup.pageDialog.tooLong", { count: LIMITS.lost })
-              : undefined
-          }
+          error={form.problems.lost}
           value={edit.lost}
           rows={2}
           maxRows={5}
@@ -538,7 +556,27 @@ function PageForm({
 }) {
   const { t } = useTranslation();
   const [original] = useState<PageEdit>(() => pageEditOf(row));
-  const [edit, setEdit] = useState<PageEdit>(original);
+  const form = useAtriumForm<PageEdit>({
+    defaultValues: original,
+    // pageSetupModel's limits, by the part of the edit they are in (a field's or a column's words
+    // are inside `fields` and `columns`); each place shows its own words below.
+    validate: (e) => {
+      const over = tooLong(e, original);
+      if (over.length > 0) {
+        return Object.fromEntries(
+          over.map((at) => [at.split(".")[0], at] as const),
+        );
+      }
+      // The contract's layer, after the limits: what the service would refuse, in one place.
+      return contractRefusesCorrections(
+        withPage(view.pageSetup, row.component, e, original),
+      )
+        ? { opensHere: "contract" }
+        : {};
+    },
+  });
+  const edit = form.values;
+  const setEdit = form.set;
   const state = useSaveState();
   const over = new Set(tooLong(edit, original));
   const tooLongWords = (at: string, limit: number) =>
@@ -549,7 +587,7 @@ function PageForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (over.size > 0) {
+    if (!form.valid) {
       return;
     }
     onRunning(true);
@@ -578,6 +616,12 @@ function PageForm({
       </DialogHeader>
 
       <SaveProblems refused={state.refused} failure={state.failure} />
+      {form.problems.opensHere === "contract" ? (
+        <Refused
+          title={t("pageSetup.save.refused")}
+          reasons={[t("forms.refused")]}
+        />
+      ) : null}
 
       <div className="flex flex-col gap-1">
         <CheckboxField

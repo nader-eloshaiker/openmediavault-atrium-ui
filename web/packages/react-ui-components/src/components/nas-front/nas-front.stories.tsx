@@ -79,7 +79,7 @@ export const LargeNewNas: Story = {
   render: Large.render,
 };
 
-/** Two NVMe sticks: side by side on the board, each named under its slot. */
+/** Two NVMe sticks: side by side on the board beside the bays, each named under its slot. */
 export const LargeTwoNvme: Story = {
   args: { board: FRONT_BOARD_TWO },
   render: Large.render,
@@ -196,4 +196,39 @@ export const SmallWithoutNvme: Story = {
     groups: [],
     label: FRONT_LABELS.before,
   },
+};
+
+/**
+ * Four disks and two NVMe sticks beside an answer: one row, the sticks on the board after the bays,
+ * the drawing as wide as the room it is given (up to a bay of 8.5rem), so no row is half empty.
+ */
+export const SmallFourDisksTwoSticks: Story = {
+  args: {
+    size: "small",
+    checked: true,
+    bays: FRONT_BAYS.slice(0, 4),
+    board: FRONT_BOARD_TWO,
+    groups: [],
+    label: FRONT_LABELS.after,
+  },
+  render: (args) => (
+    <div className="w-full max-w-[36rem]">
+      <NasFront {...args} />
+    </div>
+  ),
+};
+
+/** The small drawing on a phone, under the answer: the whole width, every drive in one row. */
+export const SmallNarrow: Story = {
+  args: {
+    size: "small",
+    checked: false,
+    groups: [],
+    label: FRONT_LABELS.before,
+  },
+  render: (args) => (
+    <Phone>
+      <NasFront {...args} />
+    </Phone>
+  ),
 };

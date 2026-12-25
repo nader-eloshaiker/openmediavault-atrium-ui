@@ -1,0 +1,5 @@
+type: string
+description: >-
+  The file or folder inside the shared folder, relative to it. Accepted only "/", the shared
+  folder itself. Stricter than OMV, which takes any path without "..".
+enum: ["/"]

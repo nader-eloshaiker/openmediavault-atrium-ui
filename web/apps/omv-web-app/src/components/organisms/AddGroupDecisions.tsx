@@ -8,7 +8,9 @@
 // description's rules), shows the error summary when something is refused, and otherwise starts users
 // 10's run at once: nothing is erased, so no confirmation (UI-8). The run then happens in place: the
 // questions stay, read only, and the rail shows its steps, its decisions and its end (AddGroupRun).
-// Nothing here is chosen from the address.
+// Nothing here is chosen from the address. The answers are one draft held by the form layer
+// (forms.md): the rules' words, with the contract's UserMgmt.setGroup schema under them.
+import { UserMgmtSetGroupRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   SharedFolder,
   UserAccount,
@@ -22,6 +24,7 @@ import {
   FormReviewSheet,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import {
   useEffect,
@@ -33,6 +36,8 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   addGroupStore,
   clearAddGroup,
@@ -215,11 +220,47 @@ function AddGroupForm({
   const shares = useSmbShares();
   const fileSystems = useShareFileSystems();
   const { run, draft: kept } = useMemoryStore(addGroupStore);
-  const [form, setForm] = useState<AddGroupDraft>(
+  // The form starts from the draft kept for "Change choices", or a fresh one ("Add another group").
+  const [start, setStart] = useState<AddGroupDraft>(
     () => addGroupStore.getState().draft ?? NEW_DRAFT,
   );
-  const [attempt, setAttempt] = useState(0);
-  const [nameTouched, setNameTouched] = useState(false);
+  const answers = useAtriumForm<AddGroupDraft>({
+    defaultValues: start,
+    validate: (d) => {
+      const name = nameMessage(d.name, users, groups, true);
+      const comment = descriptionProblem(d.comment);
+      return {
+        name:
+          name !== null
+            ? t(name.key, name.values)
+            : contractAccepts(
+                  UserMgmtSetGroupRequestSchema.entries.name,
+                  d.name,
+                )
+              ? undefined
+              : t("forms.refused"),
+        comment:
+          comment !== null
+            ? comment.key === "tooLong"
+              ? t("person.details.descriptionTooLong")
+              : t("person.details.descriptionChars")
+            : contractAccepts(
+                  UserMgmtSetGroupRequestSchema.entries.comment,
+                  d.comment,
+                )
+              ? undefined
+              : t("forms.refused"),
+      };
+    },
+  });
+  const form = answers.values;
+  // How many presses were refused: the error summary is announced again on each.
+  const attempt = useStore(answers.api.store, (s) => s.submissionAttempts);
+  // The name's live check shows once it was left with something typed in it.
+  const nameTouched = useStore(
+    answers.api.store,
+    (s) => s.fieldMeta.name?.isBlurred === true,
+  );
   const [moreOpen, setMoreOpen] = useState(false);
   const [review, setReview] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -256,40 +297,34 @@ function AddGroupForm({
   );
   const opens = groupOpensNow(rows, shown.access);
 
-  const nameFull = nameMessage(form.name, users, groups, true);
   const nameBlur = nameMessage(form.name, users, groups, false);
-  const commentIssue = descriptionProblem(form.comment);
   const checked = attempt > 0 && run === null;
-  const nameShown = checked ? nameFull : nameTouched ? nameBlur : null;
-  const nameError =
-    nameShown === null ? null : t(nameShown.key, nameShown.values);
-  const commentError =
-    !checked || commentIssue === null
-      ? null
-      : commentIssue.key === "tooLong"
-        ? t("person.details.descriptionTooLong")
-        : t("person.details.descriptionChars");
+  const nameError = checked
+    ? (answers.problems.name ?? null)
+    : nameTouched && nameBlur !== null
+      ? t(nameBlur.key, nameBlur.values)
+      : null;
+  const commentError = checked ? (answers.problems.comment ?? null) : null;
   const problems = [
-    ...(checked && nameFull !== null
-      ? [{ id: "name", message: t(nameFull.key, nameFull.values) }]
+    ...(checked && answers.problems.name !== undefined
+      ? [{ id: "name", message: answers.problems.name }]
       : []),
     ...(commentError === null
       ? []
       : [{ id: "comment", message: commentError }]),
   ];
 
-  const edit = (patch: Partial<AddGroupDraft>) =>
-    setForm((f) => ({ ...f, ...patch }));
+  const edit = (patch: Partial<AddGroupDraft>) => answers.edit(patch);
 
   const press = () => {
     if (run !== null) {
       return;
     }
-    if (nameFull !== null || commentIssue !== null) {
-      if (commentIssue !== null) {
+    if (!answers.valid) {
+      if (answers.problems.comment !== undefined) {
         setMoreOpen(true);
       }
-      setAttempt((a) => a + 1);
+      answers.attempt();
       return;
     }
     setReview(false);
@@ -327,9 +362,8 @@ function AddGroupForm({
   const again = () => {
     clearAddGroup();
     clearAddGroupDraft();
-    setForm(NEW_DRAFT);
-    setAttempt(0);
-    setNameTouched(false);
+    setStart(NEW_DRAFT);
+    answers.discard();
     setMoreOpen(false);
     requestAnimationFrame(() => {
       nameRef.current?.focus();
@@ -447,7 +481,15 @@ function AddGroupForm({
               className="flex flex-col"
               onBlur={(event) => {
                 if (event.target === nameRef.current) {
-                  setNameTouched(form.name !== "");
+                  if (form.name !== "") {
+                    answers.blur("name");
+                  } else {
+                    // Left empty, the name's live check waits for the next time it is left.
+                    answers.api.setFieldMeta("name", (meta) => ({
+                      ...meta,
+                      isBlurred: false,
+                    }));
+                  }
                 }
               }}
             >
@@ -455,7 +497,7 @@ function AddGroupForm({
                 draft={shown}
                 onChange={edit}
                 onMemberChange={(person, on) =>
-                  setForm((f) => ({
+                  answers.set((f) => ({
                     ...f,
                     members: on
                       ? [...new Set([...f.members, person])]
@@ -463,7 +505,7 @@ function AddGroupForm({
                   }))
                 }
                 onAccessChange={(ids, value) =>
-                  setForm((f) => ({
+                  answers.set((f) => ({
                     ...f,
                     access: withFolderChoice(rows, f.access, ids, value),
                   }))

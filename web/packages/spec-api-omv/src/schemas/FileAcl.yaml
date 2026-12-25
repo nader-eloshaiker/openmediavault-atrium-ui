@@ -1,0 +1,51 @@
+type: object
+description: >-
+  A folder's file permissions on the disk, as getfacl reads them (access entries only, not the
+  default entries). These are not the shared folder's privileges: privileges say whom the SMB and
+  rsync servers let in, file permissions say what each account may do with the files.
+required: [file, owner, group, acl]
+properties:
+  file:
+    type: string
+    nullable: true
+    description: >-
+      The folder's whole path as getfacl prints it, without the leading slash
+      ("srv/dev-disk-by-uuid-…/data/"). Display text.
+  owner:
+    type: string
+    nullable: true
+    description: The owning user's name.
+  group:
+    type: string
+    nullable: true
+    description: The owning group's name.
+  acl:
+    type: object
+    required: [user, group, other, users, groups]
+    properties:
+      user:
+        type: integer
+        minimum: 0
+        maximum: 7
+        nullable: true
+        description: The owner's permissions.
+      group:
+        type: integer
+        minimum: 0
+        maximum: 7
+        nullable: true
+        description: The owning group's permissions.
+      other:
+        type: integer
+        minimum: 0
+        maximum: 7
+        nullable: true
+        description: Everyone else's permissions.
+      users:
+        type: array
+        items:
+          $ref: ./FileAclAccount.yaml
+      groups:
+        type: array
+        items:
+          $ref: ./FileAclAccount.yaml

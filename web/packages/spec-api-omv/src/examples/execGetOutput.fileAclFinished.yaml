@@ -1,0 +1,8 @@
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed: a file permissions save (ShareMgmt.setFileACL) that ended well. chown and setfacl print nothing, so the output is empty; the same for a save with Apply to everything inside, with Replace existing entries, and with nothing to change."
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusn2571bm8ktl5apxkeNH
+  pos: 0
+  output: ""
+  pendingOutput: false
+  running: false

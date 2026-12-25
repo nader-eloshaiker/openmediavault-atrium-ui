@@ -4,12 +4,13 @@
 // copy job no longer exists" without a call (UI-4). Nothing in the address names a call.
 import { createFileRoute } from "@tanstack/react-router";
 import { CopyJobRoutePage } from "../../../../../components/pages/CopyJobPage.tsx";
+import {
+  objectParam,
+  routeParams,
+} from "../../../../../routing/routeParams.ts";
 import { isJobAddress } from "../../../../../services/jobModel.ts";
 
 export const Route = createFileRoute("/_signedIn/services/rsync/jobs/$job")({
-  params: {
-    parse: ({ job }) => ({ job: isJobAddress(job) ? job : null }),
-    stringify: ({ job }) => ({ job: job ?? "" }),
-  },
+  params: routeParams({ job: objectParam(isJobAddress) }),
   component: CopyJobRoutePage,
 });

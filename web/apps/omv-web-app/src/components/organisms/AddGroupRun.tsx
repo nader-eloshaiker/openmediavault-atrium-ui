@@ -13,7 +13,6 @@ import {
   Button,
   buttonClass,
   ConfirmDialog,
-  ExternalLink,
   Icon,
   JobFailure,
   RunSteps,
@@ -33,8 +32,6 @@ import {
   type AddGroupStep,
   type AddGroupRun as Run,
 } from "../../groups/addGroupFlow.ts";
-import { groupHasPage } from "../../groups/groupPage.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
@@ -50,7 +47,7 @@ const STEP_STATE: Record<TaskStatus, RunStepState> = {
 
 const HEADING = "text-section text-foreground outline-hidden";
 
-/** The group's page, or (for a group called "add", whose address is this flow's) a line saying so. */
+/** The group's page; a new group's name always passes OMV's pattern, so it always has one. */
 function OpenGroup({
   name,
   primary = false,
@@ -62,16 +59,6 @@ function OpenGroup({
   onOpen?: () => void;
 }) {
   const { t } = useTranslation();
-  if (!groupHasPage(name)) {
-    return (
-      <span className="flex flex-col gap-1">
-        <span>{t("addGroup.openNoPage", { group: isolateName(name) })}</span>
-        <ExternalLink href={CLASSIC.groups} newTabLabel={t("app.newTab")}>
-          {t("classicTask.openGroup")}
-        </ExternalLink>
-      </span>
-    );
-  }
   return (
     <Link
       to="/usermgmt/groups/$group"

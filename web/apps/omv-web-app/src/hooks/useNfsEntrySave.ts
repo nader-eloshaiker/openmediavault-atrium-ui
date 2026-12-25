@@ -28,7 +28,7 @@ export async function turnNfsOn(
     if (!hasVersions(now)) {
       return { ok: false, noVersions: true };
     }
-    await api.setSettings(settingsRequest(now, true));
+    await api.setSettings(settingsRequest(now, { enable: true }));
     recordNfsSwitch();
     await reread(api);
     return { ok: true };

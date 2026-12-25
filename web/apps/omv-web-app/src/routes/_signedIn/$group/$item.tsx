@@ -4,9 +4,14 @@
 // link out is that entry's literal path (UI-3). Pages built here get their own, more specific routes.
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { MenuPage } from "../../../components/pages/MenuPage.tsx";
-import { findNavPage } from "../../../navigation/navigation.ts";
+import { findNavPage, isNavSegment } from "../../../navigation/navigation.ts";
+import { routeParams, segmentParam } from "../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/$group/$item")({
+  params: routeParams({
+    group: segmentParam(isNavSegment),
+    item: segmentParam(isNavSegment),
+  }),
   loader: ({ params }) => {
     const page = findNavPage(params.group, params.item);
     if (!page) {

@@ -12,6 +12,7 @@
 // as settings rows; Copies and Details; Remove or delete after a rule. Every change on the page is one
 // draft (folderDraft), counted and saved by one save bar (3.7): while it holds anything the page does
 // not read again on window focus, Refresh asks first, and leaving asks through the router's block.
+// The draft is held by the form layer (forms.md); its typed fields keep folderDraft's rules.
 // After a deletion its result takes the place of the page's content. The folder's name is shown with
 // its bidirectional controls as "�" in the breadcrumb, the title and the document title.
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
@@ -28,16 +29,11 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
+import { useAtriumForm, type AtriumForm } from "../../forms/useAtriumForm.ts";
 import { holdsHomeFolders } from "../../homeFolders/homeModel.ts";
 import { useFolderSaveFlow } from "../../hooks/useFolderSaveFlow.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
@@ -111,7 +107,7 @@ import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function SharedFolderRoutePage() {
   const { folder } = useParams({
-    from: "/_signedIn/storage/shared-folders/$folder",
+    from: "/_signedIn/storage/shared-folders/$folder/",
   });
   return <SharedFolderPage address={folder} />;
 }
@@ -269,7 +265,18 @@ const firstDraft = (handed: boolean): FolderDraft =>
 function Found({ address }: { address: string }) {
   const { t } = useTranslation();
   const [handed] = useState(() => smbHandedOver(address));
-  const [draft, setDraft] = useState<FolderDraft>(() => firstDraft(handed));
+  // The page's one draft of changes (folderDraft), held by the form layer. It starts from the
+  // hand-over's draft, once: Discard and a save go back to an empty one.
+  const [start, setStart] = useState<FolderDraft>(() => firstDraft(handed));
+  const form = useAtriumForm<FolderDraft>({
+    defaultValues: start,
+    isDirty: (d) => !draftEmpty(d),
+  });
+  const draft = form.values;
+  const discard = () => {
+    setStart(EMPTY_DRAFT);
+    form.discard();
+  };
   // The hand-over is taken once: a later visit to the page starts empty.
   useEffect(() => {
     clearSmbHandover();
@@ -338,8 +345,8 @@ function Found({ address }: { address: string }) {
   return (
     <Sections
       v={v}
-      draft={draft}
-      setDraft={setDraft}
+      form={form}
+      discard={discard}
       onDeleted={setDeleted}
       toSmb={handed}
     />
@@ -382,14 +389,15 @@ const failure = (
 
 function Sections({
   v,
-  draft,
-  setDraft,
+  form,
+  discard,
   onDeleted,
   toSmb,
 }: {
   v: SharedFolderView;
-  draft: FolderDraft;
-  setDraft: Dispatch<SetStateAction<FolderDraft>>;
+  form: AtriumForm<FolderDraft>;
+  /** Back to an empty draft (Discard, Refresh). */
+  discard: () => void;
   onDeleted: (deleted: Deleted) => void;
   /** Opened from the SMB page's "Share a folder…": move to the SMB switch once. */
   toSmb: boolean;
@@ -405,6 +413,8 @@ function Sections({
   const guestRef = useRef<HTMLElement>(null);
   const [repointOpen, setRepointOpen] = useState(false);
   const [askRefresh, setAskRefresh] = useState(false);
+  const draft = form.values;
+  const setDraft = form.set;
 
   const row = v.row;
   const state = v.state;
@@ -775,7 +785,7 @@ function Sections({
         onSave={flow.save}
         onDiscard={() => {
           flow.reset();
-          setDraft(EMPTY_DRAFT);
+          discard();
         }}
         onShowCurrent={showCurrent}
       />
@@ -802,7 +812,7 @@ function Sections({
         onConfirm={() => {
           setAskRefresh(false);
           flow.reset();
-          setDraft(EMPTY_DRAFT);
+          discard();
           void v.refresh();
         }}
       />

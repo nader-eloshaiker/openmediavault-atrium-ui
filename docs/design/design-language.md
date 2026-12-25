@@ -52,17 +52,17 @@ no blue-metal grey, no grey buttons, no Material icons, no folding sidebar.
 Upstream values are from the OMV 8 Material 3 theme; the hue and lightness are OKLCH, measured with
 `node tools/colour-audit.mjs measure`.
 
-| Part       | Upstream OMV 8                                                                  | Here                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Part       | Upstream OMV 8                                                                  | Here                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Brand      | Sky blue `#5dacdf` (0.715, hue 239)                                             | Racing blue, `brand-400` `#08b2ea` (0.715, hue 230): the same lightness, but chroma 0.142 against 0.108, and deep steps that turn to true blue |
-| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 230 at chroma 0.010: grey, not blue metal                                                                    |
-| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Racing blue's near-black ink; other buttons are neutral outlines or plain                   |
-| Selection  | Secondary steel blue `#5a6c78`                                                  | A Racing blue tint behind the selected row; a filled Racing blue segment; in the navigation, a filled thumb in the area's fill (6) |
-| Accent     | Tertiary yellow `#f8d400`; a cobalt `#0054aa`                                   | Volt, a lime at hue 124. Yellow is not an accent here: the gold `#ffcd47` means pending configuration and nothing else   |
-| Error      | `#ff3b30`                                                                       | Critical `#d01d21`, a status with its word; destructive is a form (style guide 3.6)                                      |
-| Type       | Inter and Roboto Mono                                                           | IBM Plex Sans and IBM Plex Mono (4)                                                                                      |
-| Icons      | Material icons                                                                  | The rail's own drawings with square ends (5); the custom object icons; lucide only for small interface glyphs            |
-| Navigation | A Material sidebar with expandable groups                                       | A dark rail of areas beside an index of one area's pages, with no folding (6)                                            |
+| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 230 at chroma 0.010: grey, not blue metal                                                                                        |
+| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Racing blue's near-black ink; other buttons are neutral outlines or plain                                    |
+| Selection  | Secondary steel blue `#5a6c78`                                                  | A Racing blue tint behind the selected row; a filled Racing blue segment; in the navigation, a filled thumb in the area's fill (6)             |
+| Accent     | Tertiary yellow `#f8d400`; a cobalt `#0054aa`                                   | Volt, a lime at hue 124. Yellow is not an accent here: the gold `#ffcd47` means pending configuration and nothing else                         |
+| Error      | `#ff3b30`                                                                       | Critical `#d01d21`, a status with its word; destructive is a form (style guide 3.6)                                                            |
+| Type       | Inter and Roboto Mono                                                           | IBM Plex Sans and IBM Plex Mono (4)                                                                                                            |
+| Icons      | Material icons                                                                  | The rail's own drawings with square ends (5); the custom object icons; lucide only for small interface glyphs                                  |
+| Navigation | A Material sidebar with expandable groups                                       | A dark rail of areas beside an index of one area's pages, with no folding (6)                                                                  |
 
 The test for any change: **would it pass for the stock OMV 8 interface?** If yes, it is a defect.
 
@@ -119,16 +119,16 @@ The second test: **would it pass for a generated page?** If yes, it is a defect 
 Every colour has one place in the scheme and one job. The scheme is stated at the top of the
 primitives in `tokens.css`; OKLCH hue in brackets.
 
-| Role                    | Hue                                    | Its one job                                                                                                                                                               | Never                                                            |
-| ----------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Graphite**            | 210, chroma 0.002 to 0.014             | Every ground, line and word that is not a signal, in both themes; the navigation rail                                                                                     | A second neutral temperature; a blue grey with chroma of its own |
-| **Racing blue** (`brand-*`)  | 230, turning to 252 as it darkens       | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path         | The primary action; a surface or a bar; a status; a glow         |
-| **Volt** (`volt-*`)     | 124                                    | "Do this": the primary button of a region, the next step on an item that needs the person, the current step, the first-steps progress, an empty state's create            | See 3.2                                                          |
-| **Status**              | OK 151, warning 62, critical 27        | The state of a monitored thing, always with its word or icon                                                                                                              | Emphasis, decoration, a button                                   |
-| **Pending**             | 87, gold, inked in Racing blue's near-black | Configuration saved but not applied                                                                                                                                       | Warning; an accent; a highlight                                  |
-| **Areas**               | 170 to 258                             | Where the reader is: storage jade 170, services sea 188, the brand's Racing blue 230 (dashboard, diagnostics), network azure 232, users and account denim 258, system graphite | A state; a control; the only sign of anything; violet or indigo  |
-| **Series**              | 258, 178, 345, 250                     | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                                    | A state, Racing blue, Volt or the gold                                |
-| **Ink on a light fill** | 252                                    | Racing blue's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                                          | A new hue as ink                                                 |
+| Role                        | Hue                                         | Its one job                                                                                                                                                                    | Never                                                            |
+| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Graphite**                | 210, chroma 0.002 to 0.014                  | Every ground, line and word that is not a signal, in both themes; the navigation rail                                                                                          | A second neutral temperature; a blue grey with chroma of its own |
+| **Racing blue** (`brand-*`) | 230, turning to 252 as it darkens           | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path              | The primary action; a surface or a bar; a status; a glow         |
+| **Volt** (`volt-*`)         | 124                                         | "Do this": the primary button of a region, the next step on an item that needs the person, the current step, the first-steps progress, an empty state's create                 | See 3.2                                                          |
+| **Status**                  | OK 151, warning 62, critical 27             | The state of a monitored thing, always with its word or icon                                                                                                                   | Emphasis, decoration, a button                                   |
+| **Pending**                 | 87, gold, inked in Racing blue's near-black | Configuration saved but not applied                                                                                                                                            | Warning; an accent; a highlight                                  |
+| **Areas**                   | 170 to 258                                  | Where the reader is: storage jade 170, services sea 188, the brand's Racing blue 230 (dashboard, diagnostics), network azure 232, users and account denim 258, system graphite | A state; a control; the only sign of anything; violet or indigo  |
+| **Series**                  | 258, 178, 345, 250                          | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                                         | A state, Racing blue, Volt or the gold                           |
+| **Ink on a light fill**     | 252                                         | Racing blue's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                                          | A new hue as ink                                                 |
 
 - **Attention sits on the warm side, opposite Racing blue.** Racing blue's complement is about 50:
   warning (62) sits by it, critical (27) and pending (87) either side. Their lightness falls with hue, gold
@@ -304,6 +304,9 @@ folding sidebar.
 - **Which area the index shows**: the area of the current page. A press on another area's tile lists
   that area's pages instead, until the reader follows a link.
 - **The dashboard has no index**, so its page takes the width.
+- **A plugin's own pages nest under its entry** while the reader is in that plugin (owner,
+  2026-12-25), indented on a thin guide line in the neutral rule; its pages also stand in a bar under
+  each of its pages' titles (style guide 5.1).
 
 ### 6.2 Where the reader is
 

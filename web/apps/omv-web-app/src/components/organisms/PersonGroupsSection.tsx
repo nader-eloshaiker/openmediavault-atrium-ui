@@ -100,7 +100,7 @@ export function PersonGroupRows({
     return (
       <p className="text-sm">
         {t("personGroups.empty")} {t("shares.term.group")}{" "}
-        <Link to="/usermgmt/groups/add" className={routerLinkClass}>
+        <Link to="/usermgmt/add-group" className={routerLinkClass}>
           {t("personGroups.emptyLink")}
         </Link>
       </p>

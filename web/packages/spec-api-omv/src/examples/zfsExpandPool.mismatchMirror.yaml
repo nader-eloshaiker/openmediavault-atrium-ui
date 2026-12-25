@@ -1,0 +1,5 @@
+summary: 'Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a "basic" group of one disk added to a mirror, not forced. ZFS refuses and names the mismatch; nothing changes.'
+x-omv-status: 500
+value:
+  code: 0
+  message: "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool add 'tank' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004' 2>&1' with exit code '1': invalid vdev specification\nuse '-f' to override the following errors:\nmismatched replication level: pool uses mirror and new vdev is disk"

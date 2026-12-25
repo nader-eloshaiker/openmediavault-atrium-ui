@@ -10,9 +10,13 @@
 // names each problem. With none it starts the run at once: the rail's summary is the summary, so there
 // is no second page to confirm on. The summary has no typed confirmation: nothing is erased (UI-8).
 //
-// The password lives only in this form's state while it is typed; it is handed to the run as it starts
-// and cleared here at once, and it goes when the form is left. It is never in the draft, the summary,
-// the run, an announcement or storage (0.7, UI-6). Nothing that gives access or power is preselected.
+// The answers are one draft held by the form layer (forms.md): the rules' words for each field, the
+// contract's UserMgmt.setUser schema for the request under them. The password lives only in two secret
+// fields while it is typed (useSecretField, never in the form's state); it is handed to the run as it
+// starts and cleared here at once, and it goes when the form is left. It is never in the draft, the
+// summary, the run, an announcement or storage (0.7, UI-6). Nothing that gives access or power is
+// preselected.
+import { UserMgmtSetUserRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   ConfiguredFilesystem,
   HomeFolderSettings,
@@ -30,6 +34,7 @@ import {
   useFormLayoutWide,
   type AccessPictureRoute,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import {
   FolderOpen,
@@ -50,6 +55,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
+import {
+  contractAccepts,
+  contractRefuses,
+} from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import {
   useSharedFoldersAll,
@@ -68,6 +79,7 @@ import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { accessByAccount } from "../../users/accessByAccount.ts";
 import {
   addPersonStore,
+  addRequest,
   clearAddPerson,
   clearAddPersonDraft,
   passwordProblem,
@@ -268,13 +280,15 @@ function AddPersonForm({
   const sshGroup = useGroupCheck(SSH_GROUP);
   const { run } = useMemoryStore(addPersonStore);
   const notice = encryptedConnection() ? undefined : <PasswordHttpNotice />;
-  const [draft, setDraft] = useState<AddPersonDraft>(
+  // The form starts from the draft kept for "Change choices", or a fresh one ("Start again").
+  const [start, setStart] = useState<AddPersonDraft>(
     () => addPersonStore.getState().draft ?? newDraft(),
   );
-  // The password, only here and only while typed (0.7, UI-6).
-  const [password, setPassword] = useState("");
-  const [again, setAgain] = useState("");
-  const [attempt, setAttempt] = useState(0);
+  // The password, only here and only while typed, outside the form's state (0.7, UI-6).
+  const passwordField = useSecretField();
+  const againField = useSecretField();
+  const password = passwordField.value;
+  const again = againField.value;
   const [review, setReview] = useState(false);
   const [more, setMore] = useState<MoreOpen>(closedMore);
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -301,6 +315,57 @@ function AddPersonForm({
     }
   }, []);
 
+  // The name (0.6): its length and characters as it is typed; the reserved names and the lists too
+  // after a press.
+  const nameIssue = (typed: string, withAll: boolean): string | undefined => {
+    const problem = newNameProblem(typed, "person", withAll);
+    if (problem !== null) {
+      return problem.key === "reserved" || problem.key === "reservedHere"
+        ? t(`addPerson.name.${problem.key}`, { name: isolateName(typed) })
+        : t(`addPerson.name.${problem.key}`);
+    }
+    if (withAll && users.some((u) => u.name === typed)) {
+      return t("addPerson.name.takenPerson", { name: isolateName(typed) });
+    }
+    if (withAll && groups.some((g) => g.name === typed)) {
+      return t("addPerson.name.takenGroup", { name: isolateName(typed) });
+    }
+    return undefined;
+  };
+
+  // The answers' checks: the rules' words, and the contract's schema for setUser under them.
+  const form = useAtriumForm<AddPersonDraft>({
+    defaultValues: start,
+    validate: (d) => {
+      const refused = contractRefuses(
+        UserMgmtSetUserRequestSchema,
+        addRequest(
+          { ...d, email: d.email.trim(), folderNames: {}, homeFolder: null },
+          groups,
+          "",
+        ),
+      );
+      const contract = (field: "name" | "comment" | "email") =>
+        refused.has(field) ? t("forms.refused") : undefined;
+      const comment = descriptionProblem(d.comment);
+      return {
+        name: nameIssue(d.name, true) ?? contract("name"),
+        comment:
+          comment === null
+            ? contract("comment")
+            : comment.key === "tooLong"
+              ? t("person.details.descriptionTooLong")
+              : t("person.details.descriptionChars"),
+        email: emailProblem(d.email.trim())
+          ? t("person.details.emailInvalid")
+          : contract("email"),
+      };
+    },
+  });
+  const draft = form.values;
+  // How many presses were refused: the error summary is announced again on each.
+  const attempt = useStore(form.api.store, (s) => s.submissionAttempts);
+
   // While a run lasts, the questions show what it was started with, read only.
   const shown: AddPersonDraft = run === null ? draft : run.choices;
   const name = shown.name;
@@ -315,49 +380,24 @@ function AddPersonForm({
       ? (folders.find((f) => f.uuid === home.sharedfolderref) ?? null)
       : null;
 
-  // The name (0.6): its length and characters as it is typed; the reserved names and the lists too
-  // after a press.
-  const nameIssue = (withAll: boolean): string | undefined => {
-    const problem = newNameProblem(name, "person", withAll);
-    if (problem !== null) {
-      return problem.key === "reserved" || problem.key === "reservedHere"
-        ? t(`addPerson.name.${problem.key}`, { name: isolateName(name) })
-        : t(`addPerson.name.${problem.key}`);
-    }
-    if (withAll && users.some((u) => u.name === name)) {
-      return t("addPerson.name.takenPerson", { name: isolateName(name) });
-    }
-    if (withAll && groups.some((g) => g.name === name)) {
-      return t("addPerson.name.takenGroup", { name: isolateName(name) });
-    }
-    return undefined;
-  };
-
   /** Every refusal, in the order of the form. */
   const found = (): { id: AddPersonField; message: string }[] => {
     const out: { id: AddPersonField; message: string }[] = [];
-    const nameWords = nameIssue(true);
-    if (nameWords !== undefined) {
-      out.push({ id: "name", message: nameWords });
-    }
-    const comment = descriptionProblem(draft.comment);
-    if (comment !== null) {
-      out.push({
-        id: "comment",
-        message:
-          comment.key === "tooLong"
-            ? t("person.details.descriptionTooLong")
-            : t("person.details.descriptionChars"),
-      });
-    }
-    if (emailProblem(draft.email.trim())) {
-      out.push({ id: "email", message: t("person.details.emailInvalid") });
+    for (const id of ["name", "comment", "email"] as const) {
+      const message = form.problems[id];
+      if (message !== undefined) {
+        out.push({ id, message });
+      }
     }
     const typed = passwordProblem(password, again);
     if (typed === "empty") {
       out.push({ id: "password", message: t("addPerson.password.empty") });
     } else if (typed === "lineBreak") {
       out.push({ id: "password", message: t("password.lineBreak") });
+    } else if (
+      !contractAccepts(UserMgmtSetUserRequestSchema.entries.password, password)
+    ) {
+      out.push({ id: "password", message: t("forms.refused") });
     } else if (typed === "mismatch") {
       out.push({ id: "again", message: t("password.mismatch") });
     }
@@ -368,7 +408,7 @@ function AddPersonForm({
     problems.map((p) => [p.id, p.message]),
   );
   if (errors.name === undefined && run === null && name !== "") {
-    const live = nameIssue(false);
+    const live = nameIssue(name, false);
     if (live !== undefined) {
       errors.name = live;
     }
@@ -507,7 +547,7 @@ function AddPersonForm({
   })();
 
   const change = (patch: Partial<AddPersonDraft>) => {
-    setDraft((d) => ({ ...d, ...patch }));
+    form.edit(patch);
   };
 
   const press = () => {
@@ -519,7 +559,7 @@ function AddPersonForm({
       if (refused.some((p) => p.id === "email")) {
         setMore((m) => ({ ...m, email: true }));
       }
-      setAttempt((a) => a + 1);
+      form.attempt();
       return;
     }
     const clean: AddPersonDraft = { ...draft, email: draft.email.trim() };
@@ -530,9 +570,8 @@ function AddPersonForm({
       homeFolder: homeFolder?.name ?? null,
     };
     // The password leaves the form as the run starts (0.7, UI-6).
-    const typed = password;
-    setPassword("");
-    setAgain("");
+    const typed = passwordField.take();
+    againField.clear();
     setReview(false);
     startAddPerson(
       { users: usersApi, apply: fsApi.apply },
@@ -546,10 +585,10 @@ function AddPersonForm({
   const another = () => {
     clearAddPerson();
     clearAddPersonDraft();
-    setDraft(newDraft());
-    setPassword("");
-    setAgain("");
-    setAttempt(0);
+    setStart(newDraft());
+    form.discard();
+    passwordField.clear();
+    againField.clear();
     setMore(closedMore());
     requestAnimationFrame(() => {
       nameRef.current?.focus();
@@ -671,8 +710,9 @@ function AddPersonForm({
               onChange={change}
               password={password}
               again={again}
-              onPassword={setPassword}
-              onAgain={setAgain}
+              passwordKey={`${passwordField.key}-${againField.key}`}
+              onPassword={passwordField.onChange}
+              onAgain={againField.onChange}
               errors={errors}
               attempt={attempt}
               more={more}

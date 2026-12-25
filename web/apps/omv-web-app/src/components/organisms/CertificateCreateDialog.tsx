@@ -4,6 +4,11 @@
 // behind "More subject fields". One press of "Create the certificate" makes it (CertificateMgmt.create,
 // which makes the key on the NAS); the dialog then closes and the new row is marked "Not applied yet".
 // A refusal keeps the dialog open with the server's message.
+//
+// The draft is in the form layer (docs/design/forms.md): certificateModel's rules give the words, and
+// the contract's schema for CertificateMgmt.create checks the request under them. The problems show
+// once the reader has tried to create.
+import { CertificateMgmtCreateRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   Button,
   Dialog,
@@ -26,6 +31,8 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useCertificateWrites } from "../../hooks/useCertificateWrites.ts";
 import {
   CERTIFICATE_YEARS,
@@ -39,6 +46,19 @@ import {
   type CreateProblem,
 } from "../../system/certificateModel.ts";
 import { WriteFailed } from "../molecules/WriteFailed.tsx";
+
+/** The fields the reader types, each with its words. */
+const CREATE_FIELDS: readonly CreateField[] = [
+  "cn",
+  "c",
+  "st",
+  "l",
+  "o",
+  "ou",
+  "email",
+];
+
+const NOTHING_REFUSED: ReadonlySet<string> = new Set();
 
 export function CertificateCreateDialog({
   open,
@@ -95,27 +115,6 @@ function CreateForm({
   const { t } = useTranslation();
   const toast = useToast();
   const writes = useCertificateWrites();
-  const [draft, setDraft] = useState<CreateDraft>(() =>
-    newCreateDraft(hostname),
-  );
-  const [tried, setTried] = useState(false);
-  const [running, setRunning] = useState(false);
-  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
-  const yearsId = useId();
-  const sizeId = useId();
-  const problems = createProblems(draft);
-  const edit = (change: Partial<CreateDraft>) => {
-    setFailure(null);
-    setDraft({ ...draft, ...change });
-  };
-
-  const problemOf = (field: CreateField): string | undefined => {
-    if (!tried) {
-      return undefined;
-    }
-    const found = problems.find((p) => p.field === field);
-    return found === undefined ? undefined : wordOf(found);
-  };
   const wordOf = (problem: CreateProblem): string => {
     if (problem.code === "tooLong") {
       return problem.field === "cn"
@@ -124,12 +123,47 @@ function CreateForm({
     }
     return t(PROBLEM_WORD[problem.code]);
   };
+  const [start] = useState(() => newCreateDraft(hostname));
+  const form = useAtriumForm<CreateDraft>({
+    defaultValues: start,
+    validate: (shown) => {
+      const problems = createProblems(shown);
+      const request = createRequest(shown);
+      const refused =
+        request === null
+          ? NOTHING_REFUSED
+          : contractRefuses(CertificateMgmtCreateRequestSchema, request);
+      const out: Partial<Record<CreateField, string>> = {};
+      for (const field of CREATE_FIELDS) {
+        const found = problems.find((p) => p.field === field);
+        out[field] =
+          found !== undefined
+            ? wordOf(found)
+            : refused.has(field)
+              ? t("forms.refused")
+              : undefined;
+      }
+      return out;
+    },
+  });
+  const draft = form.values;
+  const [running, setRunning] = useState(false);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const yearsId = useId();
+  const sizeId = useId();
+  const edit = (change: Partial<CreateDraft>) => {
+    setFailure(null);
+    form.edit(change);
+  };
+
+  const problemOf = (field: CreateField): string | undefined =>
+    form.tried ? form.problems[field] : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setTried(true);
+    form.attempt();
     const data = createRequest(draft);
-    if (data === null || running) {
+    if (data === null || !form.valid || running) {
       return;
     }
     setRunning(true);

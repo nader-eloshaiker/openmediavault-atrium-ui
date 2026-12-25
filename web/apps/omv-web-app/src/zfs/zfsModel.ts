@@ -30,11 +30,19 @@ import { readZfsNote, type ZfsNote } from "./zfsNote.ts";
 
 // ---- Addresses (0.7) ------------------------------------------------------------------------------
 
-/** A pool's name in an address: a letter, then up to 63 letters, digits, "_", ".", ":" or "-". */
-export const POOL_ADDRESS = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
-/** One part of a file system's name after the pool. A letter or digit first, so never "." or "..". */
-const FS_PART = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
-const MAX_FS_PARTS = 8;
+/**
+ * A pool's name in an address: a letter, then up to 254 of the characters ZFS allows in a name
+ * (letters, digits, "_", ".", ":", "-" and the space), so a pool made elsewhere with a space in its
+ * name has its page too (slice 20). The router writes the space as %20; "%" and "/" never pass.
+ */
+export const POOL_ADDRESS = /^[A-Za-z][A-Za-z0-9_.: -]{0,254}$/;
+/**
+ * One part of a file system's name after the pool: the same characters, a letter, digit, "_", ":"
+ * or "-" first, so never "." or "..", nor a part that starts with a space.
+ */
+const FS_PART = /^[A-Za-z0-9_:-][A-Za-z0-9_.: -]{0,254}$/;
+/** ZFS's own limit on how deep file systems nest (`zfs_max_dataset_nesting`). */
+const MAX_FS_PARTS = 50;
 const MAX_NAME = 255;
 
 export const isPoolAddress = (value: unknown): value is string =>
@@ -351,10 +359,23 @@ interface TreeLine {
 }
 
 /** One line of the tree: a tab, two spaces a level, the name, and its state and counts if any. */
-function treeLine(line: string): TreeLine | null {
+/**
+ * One line of the report's tree. The root line names the pool, and a pool's name may hold spaces
+ * (`my pool`), so on the root line the pool's own name (`pool`) is taken as one token.
+ */
+function treeLine(line: string, pool?: string): TreeLine | null {
   const body = line.replace(/^\t/, "");
   const indent = /^( *)/.exec(body)?.[1]?.length ?? 0;
-  const tokens = body.trim().split(/\s+/);
+  const trimmed = body.trim();
+  const rootByName =
+    indent === 0 &&
+    pool !== undefined &&
+    pool.includes(" ") &&
+    (trimmed === pool || /^\s/u.test(trimmed.slice(pool.length))) &&
+    trimmed.startsWith(pool);
+  const tokens = rootByName
+    ? [pool, ...trimmed.slice(pool.length).trim().split(/\s+/).filter(Boolean)]
+    : trimmed.split(/\s+/);
   const name = tokens[0];
   if (name === undefined || name === "" || indent % 2 !== 0) {
     return null;
@@ -536,7 +557,7 @@ export function parsePoolReport(report: unknown): PoolReport {
   };
 
   for (const raw of config.slice(head + 1)) {
-    const line = treeLine(raw);
+    const line = treeLine(raw, name);
     if (line === null) {
       return { known: false };
     }
@@ -1498,7 +1519,7 @@ const refuse = (blocker: DiskBlocker): DiskDecision => ({
 });
 
 /** What every change to a disk needs first: a known, usable pool whose disks this page can name. */
-function diskGate(
+export function diskGate(
   state: PoolState,
   disks: PoolDisks,
   changing: boolean,
@@ -1607,6 +1628,8 @@ export type DeleteBlocker =
   | { kind: "fileSystems"; rows: ZfsObject[] }
   | { kind: "volumes"; rows: ZfsObject[] }
   | { kind: "clone"; clone: ZfsObject }
+  /** A volume's snapshots: ZFS deletes a volume only without them (zfs destroy without -r). */
+  | { kind: "snapshots"; count: number }
   | { kind: "locked" }
   | { kind: "unread"; error: unknown }
   | { kind: "unknown" }

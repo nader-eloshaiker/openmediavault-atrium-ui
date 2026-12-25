@@ -175,7 +175,7 @@ function NavRailItem({
         "aria-controls": isButton && expanded ? controls : undefined,
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
-          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
+          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-0.5 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
           "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
           "aria-expanded:not-aria-[current=true]:bg-muted-strong aria-expanded:text-foreground",
           "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:font-semibold aria-[current=true]:font-semibold",
@@ -190,7 +190,9 @@ function NavRailItem({
             >
               <NavIcon name={icon} />
             </span>
-            <span className="max-w-full [overflow-wrap:anywhere]">
+            {/* Breaks only between words, never inside one ("Diagnostic s"): the tile is narrow and the
+                current tile's label is bolder, so the letters sit a little closer to fit. */}
+            <span className="max-w-full tracking-tight break-normal hyphens-none [overflow-wrap:normal]">
               {children}
               {classicOnly ? (
                 <span className="sr-only">, {classicOnly.label}</span>
@@ -302,10 +304,26 @@ function NavIndex({
   );
 }
 
+/** Whether an index item stands in the nested list of another one. */
+const NestedContext = React.createContext(false);
+
 interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
   value: string;
   /** This item's page is the one shown: the thumb, the area's ink, `aria-current="page"`. */
   current?: boolean;
+  /**
+   * The pages under this one (a plugin's own pages), as `NavIndexItem`s: listed under it, indented on
+   * a thin guide line, while the reader is among them (owner, 2026-12-25). This item stays a link to
+   * its own page.
+   */
+  subpages?: React.ReactNode;
+  /** The nested list's name for assistive technology: "Pages of QNAP". Needed with `subpages`. */
+  subpagesLabel?: string;
+  /**
+   * One of `subpages` is the page shown: this item reads as the place that holds it (the body ink at
+   * semibold), with no thumb and no `aria-current`, which belong to the page itself.
+   */
+  holdsCurrent?: boolean;
   /**
    * The page exists only in the classic interface for now: in the secondary ink, with a short word
    * ("Classic") and the external mark, so the reader knows before following it that it leaves.
@@ -313,17 +331,24 @@ interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
   classicOnly?: { label: string };
 }
 
-/** One page in the index. Renders an `<a>`; pass `render` to use the router's link. */
+/**
+ * One page in the index. Renders an `<a>`; pass `render` to use the router's link. With `subpages`,
+ * the pages under it follow it in a nested, labelled list; an item in that list is a step smaller.
+ */
 function NavIndexItem({
   value,
   current = false,
   classicOnly,
+  subpages,
+  subpagesLabel,
+  holdsCurrent = false,
   render,
   className,
   children,
   ...props
 }: NavIndexItemProps) {
   const register = useRegister(value);
+  const nested = React.use(NestedContext);
   const element = useRender({
     defaultTagName: "a",
     render,
@@ -331,9 +356,16 @@ function NavIndexItem({
     props: mergeProps<"a">(
       {
         "aria-current": current ? "page" : undefined,
+        ...(holdsCurrent && !current
+          ? ({ "data-holds-current": "" } as React.ComponentProps<"a">)
+          : {}),
         className: cn(
-          "flex min-h-9 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5",
+          "flex items-center gap-2 rounded-control px-2.5 font-medium text-muted-foreground no-underline",
+          nested
+            ? "min-h-8 py-0.5 text-sm compact:min-h-7"
+            : "min-h-9 py-1 compact:min-h-7 compact:py-0.5",
           "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
+          "data-holds-current:font-semibold data-holds-current:text-foreground",
           "aria-[current=page]:font-semibold aria-[current=page]:text-area-title aria-[current=page]:hover:bg-transparent",
           "[&>svg]:size-4 [&>svg]:shrink-0",
           classicOnly && "text-tertiary-foreground",
@@ -363,7 +395,25 @@ function NavIndexItem({
       props,
     ),
   });
-  return <li data-slot="nav-index-item">{element}</li>;
+  const hasSubpages =
+    subpages !== undefined && subpages !== null && subpages !== false;
+  return (
+    <li data-slot={nested ? "nav-index-subitem" : "nav-index-item"}>
+      {element}
+      {hasSubpages ? (
+        // Indented under its page, on a thin guide line in the neutral rule: colour stays where the
+        // reader is, on the thumb (design language 6.2), and a coloured line down the start edge
+        // would read as the banned coloured left border (2.2).
+        <ul
+          aria-label={subpagesLabel}
+          data-slot="nav-index-subpages"
+          className="relative ms-3.5 mt-px flex flex-col gap-px ps-2 before:pointer-events-none before:absolute before:inset-y-1 before:start-0 before:w-px before:bg-border"
+        >
+          <NestedContext value>{subpages}</NestedContext>
+        </ul>
+      ) : null}
+    </li>
+  );
 }
 
 export { NavIndex, NavIndexItem, NavRail, NavRailItem, RailNav };

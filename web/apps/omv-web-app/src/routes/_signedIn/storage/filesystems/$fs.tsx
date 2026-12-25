@@ -7,11 +7,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FileSystemRoutePage } from "../../../../components/pages/FileSystemPage.tsx";
 import { isFsAddress } from "../../../../filesystems/fsModel.ts";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/storage/filesystems/$fs")({
-  params: {
-    parse: ({ fs }) => ({ fs: isFsAddress(fs) ? fs : null }),
-    stringify: ({ fs }) => ({ fs: fs ?? "" }),
-  },
+  params: routeParams({ fs: objectParam(isFsAddress) }),
   component: FileSystemRoutePage,
 });

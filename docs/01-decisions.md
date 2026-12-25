@@ -52,7 +52,7 @@ The backend computes whole responses and forks a process per call; nested resolv
 
 ## D7. The stack mirrors the reference application
 
-React, TypeScript, Vite, TanStack Router and Query, Tailwind v4, shadcn-style components on Base UI, lucide icons, react-hook-form with valibot, i18next, MSW for mocks, Vitest and Playwright. pnpm workspace with the package split of the owner's `wheelhub-web-app`: spec, DTOs, React client, styles, components, tooling, app.
+React, TypeScript, Vite, TanStack Router and Query, Tailwind v4, shadcn-style components on Base UI, lucide icons, TanStack Form with valibot (amended 2026-12-25, below), i18next, MSW for mocks, Vitest and Playwright. pnpm workspace with the package split of the owner's `wheelhub-web-app`: spec, DTOs, React client, styles, components, tooling, app.
 
 *2026-11-19.* The owner chose `apps/wheelhub-web-app` as the template for technology selection. When this design is silent on a tool, a version or a configuration detail, take the reference's choice. Versions start from the reference's pnpm catalog. The deliberate differences:
 
@@ -69,6 +69,8 @@ React, TypeScript, Vite, TanStack Router and Query, Tailwind v4, shadcn-style co
 | Toasts | sonner | **Base UI Toast** | *2026-11-19, owner, after `A9`.* sonner inserts its stylesheet as a `<style>` element on every page load |
 
 A new primitive or upgrade is checked the same way: open it under the UI-1 policy and look for violations (see the `design-system` skill).
+
+*2026-12-25, owner: forms and addresses.* "We still need to implement TanStack forms and Valibot for form and URL params/search params into the UI." Forms use **TanStack Form** with valibot instead of react-hook-form. A page's draft lives in TanStack Form through the app's thin form layer (`useAtriumForm`); the checks are the page's own rule functions for their words, with the contract's generated valibot request schemas, through their Standard Schema interface, under them, so a form never allows more than the backend accepts. Every route reads its path parameters through a valibot schema, and a route that reads search parameters validates them with one (`validateSearch`); no schema throws, a bad value selects nothing (UI-3, UI-4). How a page uses it: [forms](design/forms.md). TanStack Form inserts no `<style>` element; its devtools event client is a no-op outside development builds.
 
 ## D13. Agent instructions are provider-neutral
 

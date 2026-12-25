@@ -4,14 +4,15 @@
 // from it: opening it only reads (R9). Its own chunk.
 import { createFileRoute } from "@tanstack/react-router";
 import { ZfsReplaceRoutePage } from "../../../../../../components/pages/ZfsReplacePage.tsx";
+import {
+  objectParam,
+  routeParams,
+} from "../../../../../../routing/routeParams.ts";
 import { isPoolAddress } from "../../../../../../zfs/zfsModel.ts";
 
 export const Route = createFileRoute(
   "/_signedIn/storage/zfs/pools/$pool/replace",
 )({
-  params: {
-    parse: ({ pool }) => ({ pool: isPoolAddress(pool) ? pool : null }),
-    stringify: ({ pool }) => ({ pool: pool ?? "" }),
-  },
+  params: routeParams({ pool: objectParam(isPoolAddress) }),
   component: ZfsReplaceRoutePage,
 });

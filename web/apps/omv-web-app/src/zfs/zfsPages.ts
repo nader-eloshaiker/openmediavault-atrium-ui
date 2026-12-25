@@ -573,6 +573,7 @@ export function zfsSummary(views: readonly SummaryInput[]): SummaryFact[] {
 export const POOL_SECTIONS = {
   holds: "zfs-holds",
   disks: "zfs-disks",
+  changes: "zfs-changes",
   check: "zfs-check",
   details: "zfs-details",
   delete: "zfs-delete",

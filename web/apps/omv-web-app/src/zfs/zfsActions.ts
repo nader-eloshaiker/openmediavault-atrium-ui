@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Deleting a snapshot, a file system or a pool (phase 5 ZFS design 5.5, 9; owner, P15), once the reader
-// has confirmed. Zfs.deleteObjectBg is a background task, and each deletion marks fstab, collectd,
+// Deleting a snapshot, a file system, a volume or a pool (phase 5 ZFS design 5.5, 9; owner, P15; slice
+// 23), once the reader has confirmed. Zfs.deleteObjectBg is a background task, and each deletion marks fstab, collectd,
 // monit and quota pending (observed), which an undo could not bring back: so a deletion refuses to
 // start while anything else is pending (the dialog's pre-flight), then applies exactly what it left
 // pending (R10 re-reads first, and asks when something else appeared). The folder sent is the one
@@ -21,7 +21,7 @@ import { beginChanging, endChanging, recordTouched } from "./zfsSession.ts";
 /** What a deletion may leave pending: the four, and the plugin's schedules when it removed a job. */
 export const DELETE_MODULES = [...ZFS_MODULES, "zfscron"] as const;
 
-export type DeleteKind = "snapshot" | "fs" | "pool";
+export type DeleteKind = "snapshot" | "fs" | "volume" | "pool";
 
 export type DeletePhase =
   | { kind: "running" }

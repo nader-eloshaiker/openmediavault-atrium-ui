@@ -407,25 +407,42 @@ describe("a plugin's pages", () => {
     ).toBeVisible();
   });
 
-  it("masks a secret field and never fills it from the reply", async () => {
+  /**
+   * FTP's settings call with one secret field, on a page of its own; the NAS holds a value for it.
+   * `whole`: the page keeps FTP's other fields too, so a save sends a request the NAS takes.
+   */
+  async function openSecretPage(whole = false) {
     const ftp = PLUGIN_INDEX.plugins.find((p) => p.id === "ftp");
     const settings = ftp?.pages.find((p) => p.slug === "settings");
     if (ftp === undefined || settings === undefined) {
       throw new Error("the mock index lost FTP");
     }
+    const secret = {
+      type: "passwordInput",
+      name: "masqueradeaddress",
+      label: "Shared secret",
+      secret: true,
+    };
+    interface Field {
+      name?: string;
+      fields?: Field[];
+    }
+    const config = settings.config as { fields: Field[] };
+    // The secret takes the masquerade address's place, inside its container.
+    const swap = (fields: Field[]): Field[] =>
+      fields.map((f) =>
+        f.name === "masqueradeaddress"
+          ? secret
+          : f.fields === undefined
+            ? f
+            : { ...f, fields: swap(f.fields) },
+      );
     const secretPage: PluginIndexPage = {
       ...settings,
       slug: "secret",
       config: {
-        ...(settings.config as object),
-        fields: [
-          {
-            type: "passwordInput",
-            name: "masqueradeaddress",
-            label: "Shared secret",
-            secret: true,
-          },
-        ],
+        ...config,
+        fields: whole ? swap(config.fields) : [secret],
       } as PluginIndexPage["config"],
     };
     const index: PluginIndex = {
@@ -440,18 +457,45 @@ describe("a plugin's pages", () => {
     pluginLayer.unshift(
       http.get(`*${PLUGIN_INDEX_PATH}`, () => HttpResponse.json(index)),
     );
-    await renderApp({
+    const view = await renderApp({
       scenario: "admin",
       signedIn: true,
       path: "/add-ons/ftp/secret",
     });
     const field = await screen.findByLabelText("Shared secret", {}, LONG);
+    return { ...view, state, field };
+  }
+
+  it("masks a secret field and never fills it from the reply", async () => {
+    const { field } = await openSecretPage();
     expect(field).toHaveAttribute("type", "password");
     expect(field).toHaveValue("");
     expect(document.body.textContent).not.toContain("stored-secret");
     expect(
       screen.getByText("Leave it empty to keep the stored value."),
     ).toBeVisible();
+  });
+
+  it("sends a typed secret once, then empties its field; Discard empties it too", async () => {
+    const { user, field } = await openSecretPage(true);
+    await user.type(field, "typed-once");
+    expect(await screen.findByText("Shared secret changed.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(await screen.findByLabelText("Shared secret", {}, LONG)).toHaveValue(
+      "",
+    );
+
+    await user.type(screen.getByLabelText("Shared secret"), "typed-once");
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() =>
+      expect(lastParams("FTP.setSettings")).toMatchObject({
+        masqueradeaddress: "typed-once",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText("Shared secret")).toHaveValue(""),
+    );
+    expect(document.body.textContent).not.toContain("typed-once");
   });
 });
 
@@ -755,6 +799,121 @@ describe("the compose plugin's pages (slice 8)", () => {
 // The QNAP plugin (openmediavault-qnap 8.0.26) on the mock: the owner's server showed rows titled
 // "Entry 2", levels at a different place in each row with "Level" said twice, and Locate and Stop
 // locate drawn alike (plugin contracts, section 3.6).
+describe("moving between a plugin's pages (slice 19)", () => {
+  const hrefs = (links: HTMLElement[]) =>
+    links.map((l) => l.getAttribute("href"));
+
+  it("lists the plugin's pages under its title and nested in the menu, the current one marked", async () => {
+    await open("/add-ons/qnap/fan");
+    await screen.findByRole("heading", { level: 1, name: "Fan control" }, LONG);
+    // The bar under the title: the home first, then each page, the one shown marked.
+    const bar = screen.getByRole("navigation", { name: "Pages of QNAP" });
+    const links = within(bar).getAllByRole("link");
+    expect(hrefs(links).slice(0, 3)).toEqual([
+      "/ui/add-ons/qnap/home",
+      "/ui/add-ons/qnap/overview",
+      "/ui/add-ons/qnap/status",
+    ]);
+    expect(links[0]).toHaveAccessibleName("QNAP");
+    expect(
+      within(bar).getByRole("link", { name: "Fan control" }),
+    ).toHaveAttribute("aria-current", "page");
+    // Navigation, not tabs.
+    expect(within(bar).queryByRole("tab")).toBeNull();
+    // The menu nests the same pages under the plugin's entry, which stays a link to its home.
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under QNAP" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Fan control" }),
+    ).toHaveAttribute("aria-current", "page");
+    const home = within(nav).getByRole("link", { name: "QNAP" });
+    expect(home).toHaveAttribute("href", "/ui/add-ons/qnap/home");
+    expect(home).not.toHaveAttribute("aria-current");
+    // The breadcrumb stays, as a second way back.
+    expect(
+      within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole(
+        "link",
+        { name: "QNAP" },
+      ),
+    ).toHaveAttribute("href", "/ui/add-ons/qnap/home");
+    expect(writes()).toEqual([]);
+  });
+
+  it("marks the home on the home, in the bar and the menu", async () => {
+    await open("/add-ons/qnap/home");
+    await screen.findByRole("heading", { level: 1, name: "QNAP" }, LONG);
+    const bar = screen.getByRole("navigation", { name: "Pages of QNAP" });
+    expect(within(bar).getByRole("link", { name: "QNAP" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "QNAP" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      await within(nav).findByRole("list", { name: "Pages under QNAP" }, LONG),
+    ).toBeInTheDocument();
+  });
+
+  it("marks the page an edit page belongs with as its section", async () => {
+    await open(`/add-ons/ftp/shares-edit/${SHARE_A}`);
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of FTP" },
+      LONG,
+    );
+    expect(within(bar).getByRole("link", { name: "Shares" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("shows no bar on a plugin's page in another group, which has no pages under it", async () => {
+    await open("/add-ons/ftp/diagnostics-services-ftp");
+    await screen.findByRole("heading", { level: 1 }, LONG);
+    expect(
+      screen.queryByRole("navigation", { name: "Pages of FTP" }),
+    ).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(
+      within(nav).queryByRole("list", { name: "Pages under FTP" }),
+    ).toBeNull();
+  });
+
+  it("starts the ZFS plugin's bar with the ZFS page, under which the menu nests its pages", async () => {
+    await open("/add-ons/zfs/scrubjobs");
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of ZFS" },
+      LONG,
+    );
+    const links = within(bar).getAllByRole("link");
+    expect(links[0]).toHaveAttribute("href", "/ui/storage/zfs");
+    expect(links[0]).toHaveAccessibleName("ZFS");
+    expect(
+      within(bar).getByRole("link", { name: "Scrub Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const nested = await within(nav).findByRole(
+      "list",
+      { name: "Pages under ZFS" },
+      LONG,
+    );
+    expect(
+      within(nested).getByRole("link", { name: "Scrub Jobs" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "ZFS" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+});
+
 describe("QNAP's pages", () => {
   it("titles each overview row from its data and shows each level once, as a meter", async () => {
     await open("/add-ons/qnap/overview");

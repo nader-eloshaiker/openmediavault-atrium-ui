@@ -1,0 +1,5 @@
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed: a file permissions save with an entry for a name the system does not know. setfacl refuses the whole list and changes nothing; the last poll fails with HTTP 500 and the command's words. An owner the system does not know fails the same way, in chown."
+x-omv-status: 500
+value:
+  code: 0
+  message: "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; omv-exec-beneath '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' setfacl -M '/tmp/00pglhes95ja1tKGi9c' -- 2>&1' with exit code '2': setfacl: Invalid argument in line 1 of file /tmp/00pglhes95ja1tKGi9c"

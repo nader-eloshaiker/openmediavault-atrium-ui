@@ -1,0 +1,11 @@
+type: object
+description: >-
+  One user or group with its own permissions on the folder. OMV writes it as an access entry and
+  as a default entry, which new files and folders inside inherit.
+required: [name, perms]
+properties:
+  name:
+    $ref: ./Username.yaml
+  perms:
+    $ref: ./FileAclPerms.yaml
+additionalProperties: false

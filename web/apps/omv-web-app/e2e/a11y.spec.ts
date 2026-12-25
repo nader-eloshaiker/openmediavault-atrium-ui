@@ -118,8 +118,11 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   },
   "storage/md/create": { path: "/ui/storage/md/create", scenario: "admin" },
   "storage/md/index": { path: "/ui/storage/md", scenario: "raidMirror" },
-  "storage/shared-folders/$folder": {
+  "storage/shared-folders/$folder/index": {
     path: "/ui/storage/shared-folders/00000000-0000-4000-8000-000000000001",
+  },
+  "storage/shared-folders/$folder/permissions": {
+    path: "/ui/storage/shared-folders/00000000-0000-4000-8000-000000000001/permissions",
   },
   "storage/shared-folders/add": { path: "/ui/storage/shared-folders/add" },
   "storage/shared-folders/index": { path: "/ui/storage/shared-folders" },
@@ -141,6 +144,10 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
     path: "/ui/storage/zfs/pools/tank/add",
     scenario: "zfsMirror",
   },
+  "storage/zfs/pools/$pool/add-volume": {
+    path: "/ui/storage/zfs/pools/tank/add-volume",
+    scenario: "zfsMirror",
+  },
   "storage/zfs/pools/$pool/index": {
     path: "/ui/storage/zfs/pools/tank",
     scenario: "zfsMirror",
@@ -148,6 +155,10 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "storage/zfs/pools/$pool/replace": {
     path: "/ui/storage/zfs/pools/tank/replace",
     scenario: "zfsMirror",
+  },
+  "storage/zfs/volumes/$": {
+    path: "/ui/storage/zfs/volumes/tank/vm1",
+    scenario: "zfsVolume",
   },
   "system/certificate": { path: "/ui/system/certificate" },
   "system/cron/$uuid": {
@@ -163,11 +174,11 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "system/updatemgmt": { path: "/ui/system/updatemgmt" },
   "system/workbench": { path: "/ui/system/workbench" },
   "usermgmt/groups/$group": { path: "/ui/usermgmt/groups/family" },
-  "usermgmt/groups/add": { path: "/ui/usermgmt/groups/add" },
+  "usermgmt/add-group": { path: "/ui/usermgmt/add-group" },
   "usermgmt/groups/index": { path: "/ui/usermgmt/groups" },
   "usermgmt/settings": { path: "/ui/usermgmt/settings" },
   "usermgmt/users/$name": { path: "/ui/usermgmt/users/alex" },
-  "usermgmt/users/add": { path: "/ui/usermgmt/users/add" },
+  "usermgmt/add-person": { path: "/ui/usermgmt/add-person" },
   "usermgmt/users/index": { path: "/ui/usermgmt/users" },
   // The catch-alls: an address no page has ("not found"), and a menu page only the classic
   // interface has so far.

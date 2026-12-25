@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: zfsDeviceDetach
+  tags:
+    - Zfs
+  summary: Detach a disk from a mirror
+  description: >-
+    Take a disk out of a mirror for good, at once: the mirror keeps one copy fewer, and a
+    two-way mirror becomes a single disk with no protection. ZFS refuses a disk that is not in
+    a mirror, a single disk or a disk of a RAID-Z group ("only applicable to mirror and replacing
+    vdevs"), and the last disk that holds a copy (HTTP 500, with ZFS's words). The disk keeps
+    ZFS's partition table. Marks nothing dirty (observed on the test VM).
+  x-omv-rpc:
+    service: Zfs
+    method: deviceDetach
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: service
+  x-omv-source:
+    datamodel: rpc.zfs.pooldevice
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ZfsPoolDeviceRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.
+    "500":
+      description: >-
+        ZFS refused: the disk is not in a mirror (a single disk, or a disk of a RAID-Z group).
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            notMirror:
+              $ref: ../../examples/zfsDeviceDetach.notMirror.yaml

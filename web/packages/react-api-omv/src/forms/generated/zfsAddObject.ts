@@ -2,18 +2,42 @@
 import * as v from "valibot";
 
 /** The request body of Zfs.addObject, as the contract accepts it. */
-export const ZfsAddObjectRequestSchema = v.strictObject({
-  type: v.picklist(["filesystem"]),
-  path: v.pipe(
-    v.string(),
-    v.regex(new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u")),
-  ),
-  name: v.pipe(
-    v.string(),
-    v.regex(new RegExp("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "u")),
-  ),
-  mountpoint: v.picklist([""]),
-});
+export const ZfsAddObjectRequestSchema = v.union([
+  v.strictObject({
+    type: v.picklist(["filesystem"]),
+    path: v.pipe(
+      v.string(),
+      v.regex(new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u")),
+    ),
+    name: v.pipe(
+      v.string(),
+      v.regex(new RegExp("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "u")),
+    ),
+    mountpoint: v.picklist([""]),
+  }),
+  v.strictObject({
+    type: v.picklist(["volume"]),
+    path: v.pipe(
+      v.string(),
+      v.maxLength(255),
+      v.regex(
+        new RegExp(
+          "^[A-Za-z][A-Za-z0-9_.:-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}){0,8}$",
+          "u",
+        ),
+      ),
+    ),
+    name: v.pipe(
+      v.string(),
+      v.regex(new RegExp("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "u")),
+    ),
+    size: v.pipe(
+      v.string(),
+      v.regex(new RegExp("^[1-9][0-9]{0,6}[MGT]$", "u")),
+    ),
+    thinvol: v.boolean(),
+  }),
+]);
 
 export type ZfsAddObjectFormValues = v.InferOutput<
   typeof ZfsAddObjectRequestSchema

@@ -1,0 +1,7 @@
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed: remote logging on, over TCP to a documentation address."
+x-omv-status: 200
+value:
+  enable: true
+  host: 192.0.2.20
+  port: 6514
+  protocol: tcp

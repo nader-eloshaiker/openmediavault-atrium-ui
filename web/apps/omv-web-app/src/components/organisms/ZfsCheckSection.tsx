@@ -7,7 +7,6 @@
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  ExternalLink,
   Icon,
   PageSection,
   ServerMessage,
@@ -29,8 +28,9 @@ import {
   CheckedDialog,
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
+import { PluginPageLink } from "../molecules/PluginPageLink.tsx";
 
-const SCRUB_JOBS = "/#/storage/zfs/scrubjobs";
+const SCRUB_JOBS: `/#/${string}` = "/#/storage/zfs/scrubjobs";
 
 type Act = "start" | "stop" | "resume";
 
@@ -228,9 +228,9 @@ export function ZfsCheckSection({
         </div>
       )}
       <p className="text-sm">
-        <ExternalLink href={SCRUB_JOBS} newTabLabel={t("app.newTab")}>
+        <PluginPageLink plugin="zfs" page="scrubjobs" classic={SCRUB_JOBS}>
           {t("classicTask.scrubSchedules")}
-        </ExternalLink>
+        </PluginPageLink>
       </p>
       <CheckedDialog
         open={open !== null}

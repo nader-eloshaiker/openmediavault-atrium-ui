@@ -310,7 +310,7 @@ function Nobody() {
         <p>{t("users.nobody.body")}</p>
         <div className="my-pair">
           <Link
-            to="/usermgmt/users/add"
+            to="/usermgmt/add-person"
             className={buttonClass({ variant: "primary" })}
           >
             <Icon name="person" mark="create" size={16} />

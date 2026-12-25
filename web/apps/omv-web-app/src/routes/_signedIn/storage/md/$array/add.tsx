@@ -5,11 +5,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RaidAddRoutePage } from "../../../../../components/pages/RaidAddPage.tsx";
 import { isArrayAddress } from "../../../../../raid/raidModel.ts";
+import {
+  objectParam,
+  routeParams,
+} from "../../../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/storage/md/$array/add")({
-  params: {
-    parse: ({ array }) => ({ array: isArrayAddress(array) ? array : null }),
-    stringify: ({ array }) => ({ array: array ?? "" }),
-  },
+  params: routeParams({ array: objectParam(isArrayAddress) }),
   component: RaidAddRoutePage,
 });

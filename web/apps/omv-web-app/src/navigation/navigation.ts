@@ -387,6 +387,12 @@ export type NavPageEntry = (typeof NAV_PAGES)[number];
 const isNavGroup = (value: string): value is NavGroup =>
   (NAV_GROUPS as readonly string[]).includes(value);
 
+/** A segment as the menu's table writes its groups and items ("system", "date-time"). */
+const NAV_SEGMENT = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** Whether a path segment can be one of the menu's groups or items (the route's schema). */
+export const isNavSegment = (value: string): boolean => NAV_SEGMENT.test(value);
+
 /** The page a path's two segments select, or undefined: a URL only ever selects one of these. */
 export function findNavPage(
   group: string,
@@ -439,9 +445,12 @@ export function isCurrent(pathname: string, route: BuiltRoute): boolean {
       pathname.startsWith("/storage/filesystems/")) ||
     (route === "/storage/md" && pathname.startsWith("/storage/md/")) ||
     (route === "/storage/zfs" && pathname.startsWith("/storage/zfs/")) ||
-    (route === "/usermgmt/users" && pathname.startsWith("/usermgmt/users/")) ||
+    (route === "/usermgmt/users" &&
+      (pathname.startsWith("/usermgmt/users/") ||
+        pathname === "/usermgmt/add-person")) ||
     (route === "/usermgmt/groups" &&
-      pathname.startsWith("/usermgmt/groups/")) ||
+      (pathname.startsWith("/usermgmt/groups/") ||
+        pathname === "/usermgmt/add-group")) ||
     (route === "/network/interfaces" &&
       pathname.startsWith("/network/interfaces/"))
   );
@@ -536,7 +545,6 @@ export const CLASSIC = {
   smartDevices: "/#/storage/smart/devices",
   smartTasks: "/#/storage/smart/tasks",
   raid: "/#/storage/md",
-  zfs: "/#/storage/zfs/pools",
   firewall: "/#/network/firewall/rules",
   smbSettings: "/#/services/smb/settings",
   nfsSettings: "/#/services/nfs/settings",
@@ -544,5 +552,4 @@ export const CLASSIC = {
   rsyncTasks: "/#/services/rsync/tasks",
   sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
-  remoteLogging: "/#/diagnostics/system-logs/remote",
 } as const satisfies Record<string, `/#/${string}`>;

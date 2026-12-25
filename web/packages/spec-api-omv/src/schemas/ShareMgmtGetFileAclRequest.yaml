@@ -1,0 +1,10 @@
+type: object
+description: >-
+  Whose file permissions to read (rpc.sharemgmt.getfileacl): a shared folder's own folder.
+required: [uuid, file]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  file:
+    $ref: ./FileAclPath.yaml
+additionalProperties: false

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: syslogGetSettings
+  tags:
+    - Syslog
+  summary: Remote logging settings
+  description: >-
+    Whether the system log is also sent to another computer, and where. Changes nothing.
+  x-omv-rpc:
+    service: Syslog
+    method: getSettings
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SyslogSettings.yaml
+          examples:
+            "off":
+              $ref: ../../examples/syslogGetSettings.off.yaml
+            "on":
+              $ref: ../../examples/syslogGetSettings.on.yaml

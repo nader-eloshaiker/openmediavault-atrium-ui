@@ -7,6 +7,7 @@
 // is an ordinary save to the band. The stored values are read again just before every save (R4), and
 // the connection with them. A normal user who types the address gets the "only administrators" page,
 // and nothing is called.
+import { NetworkSetGeneralSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Card,
@@ -32,6 +33,8 @@ import {
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm, type AtriumForm } from "../../forms/useAtriumForm.ts";
 import { useNetworkPending } from "../../hooks/useInterfacesPageReads.ts";
 import { useNetworkApi } from "../../hooks/useNetworkApi.ts";
 import {
@@ -95,12 +98,28 @@ const Value = ({ value }: { value: string }) => (
 
 function General() {
   const { t } = useTranslation();
-  // The reader's values, or null while they are the stored ones (so a new read shows through, and a
-  // read on window focus never replaces what is being typed: it is off while there is a draft).
-  const [draft, setDraft] = useState<GeneralSettings | null>(null);
+  // The reader's values in the form layer: at rest the stored ones (so a new read shows through), and
+  // a read on window focus never replaces what is being typed: it is off while there is a change.
+  const [editing, setEditing] = useState(false);
   const [change, setChange] = useState<NetworkChange | null>(null);
-  const focus = draft === null && change === null;
+  const focus = !editing && change === null;
   const general = useGeneralSettings({ focus });
+  const stored = general.data;
+  const form = useAtriumForm<GeneralSettings, GeneralProblem>({
+    defaultValues:
+      stored === undefined
+        ? NO_NAME
+        : { hostname: stored.hostname, domainname: stored.domainname },
+    isDirty: (draft) => {
+      if (stored === undefined) {
+        return false;
+      }
+      const changed = generalChanged(stored, draft);
+      return changed.hostname || changed.domainname;
+    },
+    validate: checkName,
+    onDirtyChange: setEditing,
+  });
   const { connection, location, refresh } = useConnection({ focus });
   const web = useWebPortsSettings({ focus });
   const pending = useNetworkPending();
@@ -139,8 +158,7 @@ function General() {
     content = (
       <NameCard
         stored={general.data}
-        draft={draft}
-        onDraft={setDraft}
+        form={form}
         connection={connection}
         location={location}
         refresh={refresh}
@@ -163,11 +181,11 @@ function General() {
             onBack={() => setChange(null)}
             onCancel={() => {
               setChange(null);
-              setDraft(null);
+              form.discard();
             }}
             onDone={() => {
               setChange(null);
-              setDraft(null);
+              form.discard();
             }}
           />
         </DialogContent>
@@ -242,9 +260,37 @@ const fieldNamed = (message: string): "hostname" | "domainname" | null =>
       ? "domainname"
       : null;
 
-function ProblemText({ problem }: { problem: NameProblem | DomainProblem }) {
+/** A field's problem: the model's, or the contract refusing what the model let through. */
+type GeneralProblem = NameProblem | DomainProblem | { code: "forms.refused" };
+
+const NO_NAME: GeneralSettings = { hostname: "", domainname: "" };
+
+/**
+ * The name card's checks: generalModel's rules, then, once both pass, the contract's schema for
+ * Network.setGeneralSettings on the request the page would send.
+ */
+function checkName(draft: GeneralSettings) {
+  const hostname = checkHostname(draft.hostname) ?? undefined;
+  const domainname = checkDomain(draft.domainname) ?? undefined;
+  if (hostname !== undefined || domainname !== undefined) {
+    return { hostname, domainname };
+  }
+  const refused = contractRefuses(
+    NetworkSetGeneralSettingsRequestSchema,
+    generalRequest(draft),
+  );
+  const word = { code: "forms.refused" } as const;
+  return {
+    hostname: refused.has("hostname") ? word : undefined,
+    domainname: refused.has("domainname") ? word : undefined,
+  };
+}
+
+function ProblemText({ problem }: { problem: GeneralProblem }) {
   const { t } = useTranslation();
   switch (problem.code) {
+    case "forms.refused":
+      return t("forms.refused");
     case "netGeneral.err.name":
       return t("netGeneral.err.name");
     case "netGeneral.err.domain":
@@ -264,8 +310,7 @@ function ProblemText({ problem }: { problem: NameProblem | DomainProblem }) {
 /** The name card (2.2 item 4): one settings form (Phase 3's rules). */
 function NameCard({
   stored,
-  draft,
-  onDraft,
+  form,
   connection,
   location,
   refresh,
@@ -274,8 +319,7 @@ function NameCard({
   onReview,
 }: {
   stored: GeneralSettings;
-  draft: GeneralSettings | null;
-  onDraft: (draft: GeneralSettings | null) => void;
+  form: AtriumForm<GeneralSettings, GeneralProblem>;
   connection: Connection;
   location: PageLocation;
   refresh: ReturnType<typeof useConnection>["refresh"];
@@ -294,18 +338,14 @@ function NameCard({
   const nameRef = useRef<HTMLInputElement>(null);
   const domainRef = useRef<HTMLInputElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
-  const [checked, setChecked] = useState({
-    hostname: false,
-    domainname: false,
-  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  const value = draft ?? stored;
+  const value = form.values;
   const changed = generalChanged(stored, value);
   const dirty = changed.hostname || changed.domainname;
-  const nameProblem = checkHostname(value.hostname);
-  const domainProblem = checkDomain(value.domainname);
+  const nameProblem = form.problems.hostname ?? null;
+  const domainProblem = form.problems.domainname ?? null;
   const valid = nameProblem === null && domainProblem === null;
   const impact: Impact | null =
     dirty && valid ? classifyNameChange(connection, stored, value) : null;
@@ -316,7 +356,7 @@ function NameCard({
 
   const edit = (next: Partial<GeneralSettings>) => {
     setError(null);
-    onDraft({ ...value, ...next });
+    form.edit(next);
   };
   const focusField = (field: "hostname" | "domainname") =>
     (field === "hostname" ? nameRef : domainRef).current?.focus();
@@ -325,7 +365,7 @@ function NameCard({
     if (saving) {
       return;
     }
-    setChecked({ hostname: true, domainname: true });
+    form.attempt();
     if (nameProblem !== null || domainProblem !== null) {
       focusField(nameProblem !== null ? "hostname" : "domainname");
       return;
@@ -348,8 +388,7 @@ function NameCard({
         return;
       }
       await api.setGeneralSettings(request);
-      onDraft(null);
-      setChecked({ hostname: false, domainname: false });
+      form.discard();
       toast.show({ title: t("netGeneral.saved") });
       saveRef.current?.focus();
     } catch (failure) {
@@ -409,9 +448,9 @@ function NameCard({
 
   const fieldError = (
     field: "hostname" | "domainname",
-    problem: NameProblem | DomainProblem | null,
+    problem: GeneralProblem | null,
   ): ReactNode =>
-    checked[field] && problem !== null ? (
+    form.checked(field) && problem !== null ? (
       <FieldError>
         <ProblemText problem={problem} />
       </FieldError>
@@ -427,9 +466,8 @@ function NameCard({
     ...(changed.domainname ? [t("netGeneral.domain")] : []),
   ];
   const discard = () => {
-    onDraft(null);
+    form.discard();
     setError(null);
-    setChecked({ hostname: false, domainname: false });
   };
 
   // Settings in place (redesign-network 2.3, 6): Hostname and Domain as settings rows, each 24
@@ -463,7 +501,7 @@ function NameCard({
               width="name"
               className="font-mono"
               onChange={(event) => edit({ hostname: event.target.value })}
-              onBlur={() => setChecked((c) => ({ ...c, hostname: true }))}
+              onBlur={() => form.blur("hostname")}
             />
             <FieldRule>{t("netGeneral.nameHint")}</FieldRule>
             {changed.hostname ? (
@@ -496,7 +534,7 @@ function NameCard({
               width="name"
               className="font-mono"
               onChange={(event) => edit({ domainname: event.target.value })}
-              onBlur={() => setChecked((c) => ({ ...c, domainname: true }))}
+              onBlur={() => form.blur("domainname")}
             />
             <FieldRule>{t("netGeneral.domainHint")}</FieldRule>
             {changed.domainname ? (

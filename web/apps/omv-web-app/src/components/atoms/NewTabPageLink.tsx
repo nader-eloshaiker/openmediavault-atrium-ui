@@ -11,7 +11,7 @@ export function NewTabPageLink({
   to,
   children,
 }: {
-  to: "/network/general" | "/system/certificate";
+  to: "/network/general" | "/system/certificate" | "/system/workbench";
   children: ReactNode;
 }) {
   const { t } = useTranslation();

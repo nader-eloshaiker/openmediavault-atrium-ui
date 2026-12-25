@@ -6,11 +6,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DiskRoutePage } from "../../../../components/pages/DiskPage.tsx";
 import { isDiskName } from "../../../../disks/diskWords.ts";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/storage/disks/$disk")({
-  params: {
-    parse: ({ disk }) => ({ disk: isDiskName(disk) ? disk : null }),
-    stringify: ({ disk }) => ({ disk: disk ?? "" }),
-  },
+  params: routeParams({ disk: objectParam(isDiskName) }),
   component: DiskRoutePage,
 });

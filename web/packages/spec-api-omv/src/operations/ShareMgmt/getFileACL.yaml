@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: shareMgmtGetFileACL
+  tags:
+    - ShareMgmt
+  summary: A shared folder's file permissions
+  description: >-
+    The file permissions of a shared folder's own folder on the disk: its owner and group, the
+    owner's, group's and everyone else's permissions, and the entries of named users and groups
+    (POSIX access ACL). The accounts with an entry come first, then every other user and group
+    OMV knows, system accounts too, with null permissions. An entry whose account was deleted is
+    listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say
+    whom the SMB and rsync servers let in; file permissions say what each account may do with
+    the files. Changes nothing.
+  x-omv-rpc:
+    service: ShareMgmt
+    method: getFileACL
+  x-omv-role: admin
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.sharemgmt.getfileacl
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ShareMgmtGetFileAclRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/FileAcl.yaml
+          examples:
+            withEntries:
+              $ref: ../../examples/shareMgmtGetFileACL.withEntries.yaml
+            plain:
+              $ref: ../../examples/shareMgmtGetFileACL.plain.yaml
+            unknownEntry:
+              $ref: ../../examples/shareMgmtGetFileACL.unknownEntry.yaml

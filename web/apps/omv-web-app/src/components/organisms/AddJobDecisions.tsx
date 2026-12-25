@@ -13,6 +13,11 @@
 // The password for another computer's rsync server is held only while typed and dropped after the
 // start (0.8, UI-6). Nothing here is chosen from the address; a source handed over from a folder's
 // page arrives through memory (jobsSession).
+//
+// The choices are in the form layer (docs/design/forms.md), the password outside it (useSecretField).
+// jobModel's refusals give the words, and the contract's schema for Rsync.set checks the note under
+// them.
+import { RsyncSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   ActionBar,
   ConsequenceList,
@@ -32,10 +37,14 @@ import {
   Switch,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState, type ReactElement } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import type { JobFormReads } from "../../hooks/useJobFormReads.ts";
 import { refusalPlace, useJobRefusals } from "../../hooks/useJobRefusals.tsx";
@@ -69,6 +78,10 @@ import { AddJobRun } from "./AddJobRun.tsx";
 import { JobOnlyThereQuestion } from "./JobOnlyThereQuestion.tsx";
 import { JobSideQuestion } from "./JobSideQuestion.tsx";
 
+/** Whether the contract takes the note: every shape of Rsync.set holds the same comment field. */
+const noteAccepted = (comment: string): boolean =>
+  contractAccepts(RsyncSetRequestSchema.options[0].entries.comment, comment);
+
 const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" } as const;
 
 /** The places the error summary's links move to. */
@@ -98,11 +111,24 @@ export function AddJobDecisions({
   const api = useJobsApi();
   const fsApi = useFsApi();
   const { run } = useMemoryStore(jobFlowStore);
-  const [form, setForm] = useState<JobChoices>(initial);
-  // The password, only while typed: dropped at the start (0.8).
-  const [password, setPassword] = useState("");
-  const [secretKey, setSecretKey] = useState(0);
-  const [attempt, setAttempt] = useState(0);
+  // ---- The form (forms.md): the note's words from jobModel, the contract's schema under them ----
+  const jobForm = useAtriumForm<JobChoices>({
+    defaultValues: initial,
+    validate: (choices) => ({
+      comment: jobRefusals(choices, { folders: [], fileSystems: [] }).some(
+        (r) => r.kind === "note",
+      )
+        ? t("addJob.err.note")
+        : noteAccepted(choices.comment)
+          ? undefined
+          : t("forms.refused"),
+    }),
+  });
+  const form = jobForm.values;
+  // Each refused press, counted: the error summary takes focus again on every one.
+  const attempt = useStore(jobForm.api.store, (s) => s.submissionAttempts);
+  // The password, only while typed, outside the form's state: dropped at the start (0.8, UI-6).
+  const password = useSecretField();
   const [review, setReview] = useState(false);
   const [more, setMore] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -146,10 +172,28 @@ export function AddJobDecisions({
       };
     }),
   ];
-  const noteRefused = refusals.some((r) => r.kind === "note");
+  // The contract's refusal of a note the rules let through, shown and listed like theirs.
+  const noteContract =
+    attempt > 0 &&
+    run === null &&
+    readsIn &&
+    !refusals.some((r) => r.kind === "note") &&
+    jobForm.problems.comment !== undefined;
+  if (noteContract) {
+    problems.push({
+      id: "note-refused",
+      message: t("forms.refused"),
+      fieldId: PLACE_ID.note,
+    });
+  }
+  const noteRefused = refusals.some((r) => r.kind === "note") || noteContract;
 
   const set = (patch: Partial<JobChoices>) => {
-    setForm((f) => ({ ...f, ...patch }));
+    if (password.value !== "" && !asksPassword({ ...form, ...patch })) {
+      // The question the password answers is gone: what was typed goes with its field.
+      password.clear();
+    }
+    jobForm.edit(patch);
   };
 
   // Each side as the sentences name it, or a placeholder while it is not chosen. A Trans slot
@@ -190,17 +234,21 @@ export function AddJobDecisions({
           fileSystems: reads.fileSystems ?? [],
         })
       : [];
-    if (blocked || !readsIn || found.length > 0) {
-      if (found.some((r) => r.kind === "note")) {
+    if (
+      blocked ||
+      !readsIn ||
+      found.length > 0 ||
+      jobForm.problems.comment !== undefined
+    ) {
+      if (readsIn && jobForm.problems.comment !== undefined) {
         setMore(true);
       }
-      setAttempt((a) => a + 1);
+      jobForm.attempt();
       return;
     }
     const flow: JobFlowChoices = { choices: form, name: nameOf(form) };
-    const typed = asksPassword(form) ? password : "";
-    setPassword("");
-    setSecretKey((k) => k + 1);
+    const taken = password.take();
+    const typed = asksPassword(form) ? taken : "";
     setReview(false);
     startJobFlow(
       { ...api, apply: fsApi.apply },
@@ -361,8 +409,8 @@ export function AddJobDecisions({
               shown.from.kind === "remote"
                 ? {
                     stored: false,
-                    onChange: setPassword,
-                    resetKey: secretKey,
+                    onChange: password.onChange,
+                    resetKey: password.key,
                   }
                 : undefined
             }
@@ -381,8 +429,8 @@ export function AddJobDecisions({
               shown.to.kind === "remote"
                 ? {
                     stored: false,
-                    onChange: setPassword,
-                    resetKey: secretKey,
+                    onChange: password.onChange,
+                    resetKey: password.key,
                   }
                 : undefined
             }
@@ -466,7 +514,9 @@ export function AddJobDecisions({
               />
               <FieldRule>{t("addJob.noteHint", { auto: autoName })}</FieldRule>
               {noteRefused ? (
-                <FieldError>{t("addJob.err.note")}</FieldError>
+                <FieldError>
+                  {noteContract ? t("forms.refused") : t("addJob.err.note")}
+                </FieldError>
               ) : null}
             </Field>
           </MoreOptions>

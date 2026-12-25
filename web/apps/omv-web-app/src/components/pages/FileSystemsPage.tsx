@@ -10,7 +10,6 @@ import type { DetectedFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   buttonClass,
-  ExternalLink,
   Icon,
   InlineAlert,
   Page,
@@ -56,7 +55,6 @@ import {
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useZfsPlugin } from "../../hooks/useZfsReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
@@ -68,6 +66,7 @@ import { Slotted } from "../atoms/Slotted.tsx";
 import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
 import { FileSystemsTable } from "../organisms/FileSystemsTable.tsx";
 import { MountDialog } from "../organisms/MountDialog.tsx";
+import { ZfsDiscover } from "../organisms/ZfsDiscover.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function FileSystemsPage() {
@@ -109,7 +108,7 @@ function FileSystems() {
   // server's candidates leave them out today, and so does this page whatever it is sent.
   const found = candidates.data?.filter((fs) => !isZfs(fs));
   // ZFS file systems the system lists that OMV has no entry for yet (made by hand, ZFS design 10.3):
-  // a line instead, pointing to the plugin's Discover in the classic interface.
+  // a line instead, over "Find ZFS file systems", which runs the plugin's discovery (slice 23).
   const zfsPlugin = useZfsPlugin(true) === "installed";
   const detected = useDetectedFs(zfsPlugin);
   const known = new Set(
@@ -264,13 +263,8 @@ function FileSystems() {
       </PageSection>
 
       <footer className="flex flex-col gap-group text-sm">
-        {zfsUnknown > 0 ? (
-          <p className="max-w-prose">
-            {t("filesystems.zfsUnknown", { count: zfsUnknown })}{" "}
-            <ExternalLink href={CLASSIC.zfs} newTabLabel={t("app.newTab")}>
-              {t("classicTask.zfsDiscover")}
-            </ExternalLink>
-          </p>
+        {zfsPlugin ? (
+          <ZfsDiscover unknown={zfsUnknown} onDone={() => readAgain(true)} />
         ) : null}
 
         <p className="text-muted-foreground">{t("filesystems.footerLine")}</p>

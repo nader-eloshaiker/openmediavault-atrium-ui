@@ -7,8 +7,9 @@
 // the system drive, not a whole file system: settled on the test VM), and "Turn on home folders in
 // Homes…". On: one row to turn them off, the move line and the Windows and Mac line. Both are plain
 // confirmations (nothing is erased); each sends both fields of UserMgmt.setSettings, which works for
-// every person inside the request and leaves Windows and Mac sharing pending (the band). Moving them to
-// another shared folder stays in the classic interface. Fail closed: a read the offer rests on that
+// every person inside the request and leaves Windows and Mac sharing pending (the band). On, "Move
+// them to another shared folder" opens the same choice of folders, without the one that holds them,
+// and moves them after a plain confirmation (slice 20). Fail closed: a read the offer rests on that
 // failed leaves nothing offered, with its sentence and "Try again". A normal user who types the
 // address gets the "only administrators" page, and nothing is called first.
 import type {
@@ -16,7 +17,9 @@ import type {
   SharedFolder,
 } from "@atrium-ui/react-api-omv/generated";
 import {
-  ExternalLink,
+  Disclosure,
+  DisclosurePanel,
+  DisclosureTrigger,
   HomesPicture,
   Page,
   PageHeader,
@@ -40,7 +43,6 @@ import {
   useSmbSettings,
   useUserAccounts,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { folderFs } from "../../sharedFolders/shareActions.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -98,6 +100,7 @@ function HomeFolders() {
   const memory = useMemoryStore(homeSession);
   const stateRef = useRef<HTMLDivElement>(null);
   const [chosen, setChosen] = useState("");
+  const [moveTo, setMoveTo] = useState("");
   const pending = system.pending ?? [];
 
   const peopleCount = users.data?.data.length;
@@ -352,18 +355,38 @@ function HomeFolders() {
               stateRef={stateRef}
             />
             {state.kind === "on" ? (
-              <>
-                {fsFailed ? fsRead : null}
-                <p className="max-w-prose text-sm text-muted-foreground">
-                  {t("homeFolders.move")}{" "}
-                  <ExternalLink
-                    href={CLASSIC.userSettings}
-                    newTabLabel={t("app.newTab")}
-                  >
-                    {t("classicTask.moveHomes")}
-                  </ExternalLink>
-                </p>
-              </>
+              <Disclosure>
+                <DisclosureTrigger>
+                  {t("homeFolders.moveTo.open")}
+                </DisclosureTrigger>
+                <DisclosurePanel>
+                  <div className="flex flex-col gap-group pt-pair">
+                    {fsFailed ? (
+                      fsRead
+                    ) : fsRows === undefined ? (
+                      <Skeleton
+                        aria-hidden="true"
+                        shape="block"
+                        className="h-14 w-full max-w-xl"
+                      />
+                    ) : (
+                      <HomeFoldersTurnOn
+                        folders={folderRows}
+                        fileSystems={fsRows}
+                        pending={pending}
+                        kept={settings.data.sharedfolderref}
+                        people={peopleCount}
+                        homesShared={homesShared}
+                        stateRef={stateRef}
+                        chosen={moveTo}
+                        onChosenChange={setMoveTo}
+                        picture={(folder) => pictureOf(folder, "on")}
+                        from={state.folder}
+                      />
+                    )}
+                  </div>
+                </DisclosurePanel>
+              </Disclosure>
             ) : null}
             {smbLine}
           </div>

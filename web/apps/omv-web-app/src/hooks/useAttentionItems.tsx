@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What needs the person (rethink 6.2 B), as the library's attention rows: the rules stay in
 // dashboard/dashboard.ts (`attentionRows`), and this maps each row to its status, title, one line and
-// next step. The next step goes to a route of this interface, or to a fixed page of the classic
-// interface in a new tab (UI-3), named by where it goes. Server names are text (UI-2).
+// next step. The next step goes to a route of this interface, named by where it goes (slice 20: no
+// row leads to the classic interface any more). Server names are text (UI-2).
 //
 // A needed restart is a Warning, not pending gold: the band's Apply cannot fix it. One row stands for
 // every service that is on but not running, because the fix is the same. A disk row says when it was
@@ -13,7 +13,6 @@
 // as the next step. A clock difference is advice with no health to report, so it is Unknown.
 import type { AttentionItem } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink as ExternalIcon } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { IdentifierText } from "../components/atoms/IdentifierText.tsx";
@@ -22,16 +21,9 @@ import { isCoreService, type AttentionRow } from "../dashboard/dashboard.ts";
 import { isDiskName } from "../disks/diskWords.ts";
 import { isolate } from "../format/isolate.ts";
 import { useFormat } from "../format/useFormat.ts";
-import { CLASSIC, CLASSIC_HOME } from "../navigation/navigation.ts";
 import { isPoolAddress } from "../zfs/zfsModel.ts";
 import { useFileSystemNameText } from "./useFileSystemNameText.ts";
 import { useNasWords } from "./useNasWords.ts";
-
-const SERVICE_SETTINGS = {
-  samba: CLASSIC.smbSettings,
-  nfs: CLASSIC.nfsSettings,
-  rsyncd: CLASSIC.rsyncServerSettings,
-} as const;
 
 const ZFS_BODY = {
   degraded: "dashboard.attention.zfsDegraded",
@@ -39,10 +31,12 @@ const ZFS_BODY = {
   damaged: "dashboard.attention.zfsDamaged",
 } as const;
 
-/** Where a row's next step goes: a route of this interface, or a fixed classic page in a new tab. */
-type Next =
-  | { kind: "route"; link: ReactElement; words: ReactNode }
-  | { kind: "classic"; href: string; words: ReactNode };
+/** Where a row's next step goes: a route of this interface. */
+interface Next {
+  kind: "route";
+  link: ReactElement;
+  words: ReactNode;
+}
 
 interface Parts {
   health: AttentionItem["health"];
@@ -104,9 +98,9 @@ export function useAttentionItems(
     }
     if (one && only.name === "samba" && isCoreService(only.name)) {
       return {
-        kind: "classic",
-        href: SERVICE_SETTINGS.samba,
-        words: t("classicTask.smbSettings"),
+        kind: "route",
+        link: <Link to="/services/smb" />,
+        words: t("dashboard.attention.serviceLink.samba"),
       };
     }
     return {
@@ -123,7 +117,11 @@ export function useAttentionItems(
           link: <Link to="/storage/zfs/pools/$pool" params={{ pool }} />,
           words: t("dashboard.attention.zfsLink", { pool }),
         }
-      : { kind: "classic", href: CLASSIC.zfs, words: t("classicTask.zfs") };
+      : {
+          kind: "route",
+          link: <Link to="/storage/zfs" />,
+          words: t("dashboard.attention.zfsListLink"),
+        };
 
   // Monitoring off and disks not watched have one fix: the set-up flow, which turns monitoring on
   // and chooses the disks.
@@ -265,9 +263,9 @@ export function useAttentionItems(
           health: "warning",
           body: t("dashboard.attention.restart"),
           next: {
-            kind: "classic",
-            href: CLASSIC_HOME,
-            words: t("classicTask.restart"),
+            kind: "route",
+            link: <Link to="/system/powermgmt" />,
+            words: t("dashboard.attention.restartLink"),
           },
         };
       case "clock":
@@ -285,7 +283,6 @@ export function useAttentionItems(
 
   return rows.map((row): AttentionItem => {
     const { health, body, next } = partsOf(row);
-    const external = next.kind === "classic";
     return {
       id: row.key,
       health,
@@ -295,20 +292,8 @@ export function useAttentionItems(
           : t(`health.${health}`),
       title: <AttentionTitle row={row} />,
       detail: body,
-      actionLabel: external ? (
-        <>
-          {next.words}
-          <ExternalIcon aria-hidden="true" />
-          <span className="sr-only"> {t("app.newTab")}</span>
-        </>
-      ) : (
-        next.words
-      ),
-      render: external ? (
-        <a href={next.href} target="_blank" rel="noopener noreferrer" />
-      ) : (
-        next.link
-      ),
+      actionLabel: next.words,
+      render: next.link,
     };
   });
 }

@@ -4,6 +4,7 @@ import { BASE_PAGE_SETUPS } from "../mocks/pageSetupScenarios.ts";
 import {
   callEditOf,
   callTitle,
+  contractRefusesCorrections,
   doingOf,
   exportFileName,
   exportText,
@@ -122,5 +123,37 @@ describe("page setup model", () => {
       ["UsbBackup.delete", "service"],
     ]);
     expect(loweredBy(usb, usb.pageSetup)).toEqual([]);
+  });
+});
+
+describe("the contract's check of the corrections", () => {
+  it("accepts every mock's page setup, and one with a page's and a call's change", () => {
+    for (const view of Object.values(BASE_PAGE_SETUPS)) {
+      expect(contractRefusesCorrections(view!.pageSetup)).toBe(false);
+    }
+    const page = ftp.pages[0]!;
+    const changed = withPage(
+      ftp.pageSetup,
+      page.component,
+      { ...pageEditOf(page), title: "Shares over FTP" },
+      pageEditOf(page),
+    );
+    expect(contractRefusesCorrections(changed)).toBe(false);
+    expect(
+      contractRefusesCorrections(
+        withCall(usb.pageSetup, usbDelete.key, callEditOf(usbDelete), usb),
+      ),
+    ).toBe(false);
+  });
+  it("refuses what the service would not take", () => {
+    expect(
+      contractRefusesCorrections({
+        ...ftp.pageSetup,
+        pages: { p: { title: "a".repeat(81) } },
+      }),
+    ).toBe(true);
+    expect(
+      contractRefusesCorrections({ ...ftp.pageSetup, package: "ftp" }),
+    ).toBe(true);
   });
 });

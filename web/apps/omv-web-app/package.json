@@ -24,6 +24,7 @@
     "@atrium-ui/css-ui-style": "workspace:*",
     "@atrium-ui/react-api-omv": "workspace:*",
     "@atrium-ui/react-ui-components": "workspace:*",
+    "@tanstack/react-form": "catalog:forms",
     "@tanstack/react-query": "catalog:tanstack",
     "@tanstack/react-router": "catalog:tanstack",
     "i18next": "catalog:i18n",
@@ -33,6 +34,7 @@
     "react-i18next": "catalog:i18n",
     "react-is": "catalog:charts",
     "recharts": "catalog:charts",
+    "valibot": "catalog:forms",
     "zustand": "catalog:react"
   },
   "devDependencies": {

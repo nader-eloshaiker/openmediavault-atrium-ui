@@ -1,0 +1,7 @@
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed: the stored settings it returns. The save marks rsyslog dirty, also when nothing changed."
+x-omv-status: 200
+value:
+  enable: true
+  host: logs.example.org
+  port: 514
+  protocol: udp
