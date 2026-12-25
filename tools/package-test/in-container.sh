@@ -26,6 +26,10 @@ SHARE=/usr/share/openmediavault-atrium-ui
 TOOL=/usr/sbin/omv-atrium-ui-plugins
 SCHEMA=$SHARE/plugin-index/plugin-index.schema.json
 TRIGGERS_LOG=/var/log/omv-stand-in-triggers.log
+SOURCES=/etc/apt/sources.list.d/omv-atrium-ui.sources
+PIN=/etc/apt/preferences.d/omv-atrium-ui.pref
+KEYRING=/usr/share/keyrings/omv-atrium-ui.asc
+APT_REPO=https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/
 ORIGIN=http://127.0.0.1:8080
 WORK=$(mktemp -d /tmp/atrium-ui-container-test.XXXXXX)
 trap 'nginx -s stop >/dev/null 2>&1 || :; rm -rf "$WORK"' EXIT
@@ -163,6 +167,39 @@ fake_plugin() { # fake_plugin <name>: <name>.deb from the tool's test plugin of 
     make_deb "$root" "$WORK/$1.deb" "$1" "$version" "openmediavault" "fake plugin $1 for the package test"
 }
 
+# The package's apt repository (docs/releasing.md). apt reads the shipped source: it would fetch the
+# repository's InRelease. The container never fetches it, so the test does not need the site.
+apt_reads_source() {
+    apt-get update --print-uris | grep -qF "'${APT_REPO}./InRelease'"
+}
+is_conffile() { dpkg-query -W -f='${Conffiles}\n' "$PKG" | grep -q "^ $1 "; }
+
+# The pin, with the shipped preferences: a local repository with the same Origin as the real one
+# offers a newer openmediavault and a newer Atrium UI. apt takes only Atrium UI from it. apt runs
+# with its own lists and cache here, so the container's package lists stay as they are.
+apt_local() { # apt_local <apt-get|apt-cache> <arguments...>
+    tool=$1
+    shift
+    "$tool" -o Dir::Etc::SourceList="$WORK/local.list" -o Dir::Etc::SourceParts="$WORK/empty" \
+        -o Dir::State::Lists="$WORK/lists" -o Dir::Cache="$WORK/apt-cache" "$@"
+}
+pin_repository() {
+    mkdir -p "$WORK/pinrepo" "$WORK/empty" "$WORK/lists/partial" "$WORK/apt-cache/archives/partial"
+    make_deb "$WORK/pin-omv" "$WORK/pinrepo/openmediavault_99.0_all.deb" openmediavault 99.0 "nginx" \
+        "newer openmediavault offered by the pinned repository"
+    make_deb "$WORK/pin-ui" "$WORK/pinrepo/${PKG}_99.0_all.deb" "$PKG" 99.0 "openmediavault" \
+        "newer Atrium UI offered by the pinned repository"
+    (
+        cd "$WORK/pinrepo"
+        apt-ftparchive packages . >Packages
+        apt-ftparchive -o APT::FTPArchive::Release::Origin=openmediavault-atrium-ui \
+            -o APT::FTPArchive::Release::Label=openmediavault-atrium-ui release . >Release
+    )
+    echo "deb [trusted=yes] file:$WORK/pinrepo ./" >"$WORK/local.list"
+    apt_local apt-get update -qq
+}
+candidate_of() { apt_local apt-cache policy "$1" | sed -n 's/^ *Candidate: //p'; }
+
 restart_log_has() { grep -qx restart-engined "$TRIGGERS_LOG"; }
 clear_triggers_log() { : >"$TRIGGERS_LOG"; }
 sha() { sha256sum <"$1" | cut -c1-16; }
@@ -205,6 +242,19 @@ check "no Python byte code written beside the tool" sh -c "[ -z \"\$(find $SHARE
 check "nginx -t passes" nginx -t -q
 nginx -s reload
 sleep 1
+
+step "The apt repository: its source, its pin and its key"
+check "the source is a conffile in $SOURCES" is_conffile "$SOURCES"
+check "the pin is a conffile in $PIN" is_conffile "$PIN"
+check "the key is in $KEYRING, as shipped" cmp -s "$SHARE/apt/omv-atrium-ui.asc" "$KEYRING"
+[ "$(stat -c '%a %U:%G' "$KEYRING")" = "644 root:root" ] && pass "the key is root:root 0644" || fail "the key is root:root 0644"
+check "apt reads the source" apt_reads_source
+if run "$WORK/pin.log" pin_repository; then
+    [ "$(candidate_of "$PKG")" = 99.0 ] && pass "the pin lets Atrium UI come from the repository" ||
+        fail "the pin lets Atrium UI come from the repository"
+    [ "$(candidate_of openmediavault)" = "$(dpkg-query -W -f='${Version}' openmediavault)" ] && pass "the pin keeps every other package from it (-1)" ||
+        fail "the pin keeps every other package from it (-1)"
+fi
 
 step "nginx: the plugin index is JSON, never cached, with the UI-1 headers"
 check "/ui/ is the interface" sh -c "[ \"\$(curl -s $ORIGIN/ui/ | sha256sum)\" = \"\$(sha256sum <$WEBROOT/index.html)\" ]"
@@ -293,6 +343,9 @@ check "no AtriumUi service or datamodel" sh -c "
     [ ! -e /usr/share/openmediavault/engined/rpc/atriumui.inc ] &&
     [ ! -e /usr/share/openmediavault/datamodels/rpc.atriumui.json ]"
 check "the corrections are kept" test -f "$STATE/corrections/openmediavault-alpha.json"
+check "the apt source and its pin are kept until purge (conffiles)" sh -c "[ -f $SOURCES ] && [ -f $PIN ]"
+check "so is the key they name, so apt still checks the repository" test -f "$KEYRING"
+check "apt still reads the source" apt_reads_source
 check "nginx -t passes" nginx -t -q
 nginx -s reload
 sleep 1
@@ -309,6 +362,7 @@ step "Purge: nothing is left"
 run "$WORK/dpkg.log" dpkg -r openmediavault-alpha || :
 run "$WORK/apt.log" apt-get purge -y -qq "$PKG" || :
 check "no state folder" test ! -e "$STATE"
+check "no apt source, pin or key" sh -c "[ ! -e $SOURCES ] && [ ! -e $PIN ] && [ ! -e $KEYRING ]"
 check "no web root" test ! -e "$WEBROOT"
 check "nothing in $SHARE" test ! -e "$SHARE"
 run "$WORK/dpkg.log" dpkg --purge openmediavault-alpha openmediavault-beta || :

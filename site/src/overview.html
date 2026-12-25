@@ -118,12 +118,13 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 
 <section class="section" id="install">
 <h2>Install</h2>
-<p>You need openmediavault 8.9 or later. The package will be on the <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases" rel="noopener noreferrer">releases page</a>.</p>
+<p>Atrium UI is a beta. You need openmediavault 8.9 or later.</p>
 <ol class="steps">
-<li>Install <code>openmediavault-atrium-ui</code> from <strong>System &gt; Plugins</strong>, or as root:
+<li>On the NAS, as root, run:
 <figure class="snippet terminal">
-<pre><code><span class="prompt" aria-hidden="true"># </span>apt install ./openmediavault-atrium-ui_&lt;version&gt;_all.deb</code></pre>
+<pre><code><span class="prompt" aria-hidden="true"># </span>wget -O - https://nader-eloshaiker.github.io/openmediavault-atrium-ui/install | bash</code></pre>
 </figure>
+It adds the plugin's signed repository, pinned to this plugin only. New betas show up in <strong>System &gt; Update Management</strong>.
 </li>
 <li>Click <strong>New web interface</strong> in the classic menu. Or take the address you use for openmediavault, delete everything after the host name and port (the <code>#/...</code> part), and add <code>/ui/</code>:
 <figure class="snippet terminal">
@@ -133,7 +134,8 @@ https://nas.example.org:8443/#/      →  https://nas.example.org:8443/ui/</code
 </li>
 <li>Sign in as you always do.</li>
 </ol>
-<p>To remove it, run <code>apt remove openmediavault-atrium-ui</code>. Your NAS stays as it was.</p>
+<p>Or install by hand: the <code>.deb</code> and <code>SHA256SUMS</code> are on the <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases" rel="noopener noreferrer">releases page</a>. Check the file with <code>sha256sum -c</code> or <code>gh attestation verify</code>, then run <code>apt install ./openmediavault-atrium-ui_&lt;version&gt;_all.deb</code>.</p>
+<p>To remove it, click <strong>Remove</strong> in <strong>System &gt; Plugins</strong>, or run <code>apt purge openmediavault-atrium-ui</code>. Your NAS stays as it was.</p>
 </section>
 
 <section class="section" id="security">

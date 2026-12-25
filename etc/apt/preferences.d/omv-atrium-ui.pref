@@ -1,0 +1,11 @@
+# openmediavault-atrium-ui: its package repository (etc/apt/sources.list.d/
+# omv-atrium-ui.sources) may only supply Atrium UI itself. Everything else it
+# could offer, at any version, is never installed, so a compromised repository
+# or signing key cannot replace Debian or openmediavault packages.
+Package: openmediavault-atrium-ui
+Pin: release o=openmediavault-atrium-ui
+Pin-Priority: 500
+
+Package: *
+Pin: release o=openmediavault-atrium-ui
+Pin-Priority: -1

@@ -6,3 +6,9 @@ openmediavault-atrium-ui: unknown-field Plugin-Section
 # The web fonts are part of the interface's bundle, served to the browser, not installed for the system.
 openmediavault-atrium-ui: font-in-non-font-package [var/www/openmediavault-atrium-ui/assets/*]
 openmediavault-atrium-ui: font-outside-font-dir [var/www/openmediavault-atrium-ui/assets/*]
+# Deliberate: the plugin brings its own signed apt repository, so new versions show up in
+# openmediavault's Update Management (docs/releasing.md).
+openmediavault-atrium-ui: package-installs-apt-sources [etc/apt/sources.list.d/omv-atrium-ui.sources]
+# The pin limits that repository to this package, so it can never replace a Debian or openmediavault
+# package. It changes no other repository's priority.
+openmediavault-atrium-ui: package-installs-apt-preferences [etc/apt/preferences.d/omv-atrium-ui.pref]

@@ -6,6 +6,18 @@ The plugin installs a new single-page application beside the stock one. It talks
 
 > **Status: Phases 0 to 5 done. Every page that comes with openmediavault is in the new interface, except Diagnostics > Performance statistics. Phase 6, the release, is in progress.** There is no release yet. CI builds a development package on every pull request.
 
+## Install
+
+Atrium UI is a beta, and not in OMV-Extras yet. It needs openmediavault 8.9 or later. Log in to the NAS as root (at its keyboard, or with `ssh root@NAS_HOST`) and run:
+
+```sh
+wget -O - https://nader-eloshaiker.github.io/openmediavault-atrium-ui/install | bash
+```
+
+The script adds the plugin's signed package repository and installs the plugin from it, so new betas show up in **System > Update Management**. The repository is pinned: apt takes only this plugin from it, never another package. The script sends nothing anywhere. Then click **New web interface** in the classic menu, or open `/ui/` on the NAS (the [user guide](docs/user-guide.md#open-it) shows how to write the address).
+
+To install by hand instead, download the `.deb` and `SHA256SUMS` from the [releases page](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases), check the download with `sha256sum -c --ignore-missing SHA256SUMS`, and run `apt install ./openmediavault-atrium-ui_<version>_all.deb` as root; the package adds the same repository. With the GitHub CLI, `gh attestation verify openmediavault-atrium-ui_<version>_all.deb --repo nader-eloshaiker/openmediavault-atrium-ui` also checks that this repository's release workflow built the file. How a release is made and signed is in [docs/releasing.md](docs/releasing.md).
+
 ## Using it
 
 The [user guide](docs/user-guide.md) tells how to install, open and remove Atrium UI, and what it does not change about security. The [release notes](docs/release-notes.md) list what is in each release and the supported openmediavault versions.

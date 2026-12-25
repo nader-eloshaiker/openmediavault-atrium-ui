@@ -13,7 +13,7 @@ chmod 0755 /usr/sbin/policy-rc.d
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
-    build-essential debhelper fakeroot lintian nginx curl ca-certificates >/dev/null
+    build-essential debhelper fakeroot lintian nginx curl ca-certificates apt-utils >/dev/null
 
 mkdir /build
 tar -C /src --exclude=./.git --exclude='*/node_modules' --exclude=./dist --exclude=./scratch \

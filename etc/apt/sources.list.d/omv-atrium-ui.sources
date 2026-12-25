@@ -1,0 +1,7 @@
+# openmediavault-atrium-ui updates, so new versions of Atrium UI show up in
+# System > Update Management.
+# https://github.com/nader-eloshaiker/openmediavault-atrium-ui
+Types: deb
+URIs: https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/
+Suites: ./
+Signed-By: /usr/share/keyrings/omv-atrium-ui.asc
