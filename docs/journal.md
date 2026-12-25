@@ -2732,3 +2732,64 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   value keeps a neutral fill, never lit. A disabled row or field is a disabled group
   (`role="group"`, `aria-disabled`), so its words count as part of an inactive control (WCAG 1.4.3
   exempts them) and axe agrees.
+
+## 2026-12-25 — Slice 19: moving between a plugin's pages (owner)
+
+- **Owner:** "something is bothering me about plugins where they have submenus. Navigating between
+  the menus is almost impossible and the average person is going to miss the link up the top to
+  navigate back to the plugin root page. I'd like a more richer navigating experience." A plugin was
+  one entry in its group's index; its other pages were reached from its home's rows, and the only
+  way back or sideways was the breadcrumb.
+- **The index nests a plugin's own pages** under its entry while the reader is anywhere in that
+  plugin (its home, a page under it, or an add or edit page of one of them), not always: Compose has
+  fourteen, QNAP ten, and a long list in every visit would bury the group's own pages. Indented on a
+  thin guide line; the page shown takes the index's thumb and `aria-current="page"`; the plugin's
+  entry stays a link to its home and reads as the place that holds the page (body ink, semibold, no
+  thumb, no second `aria-current`). The nested list is labelled "Pages under <plugin>"
+  (`NavIndexItem` `subpages`, `subpagesLabel`, `holdsCurrent` in `react-ui-components`).
+- **The guide line is the neutral rule, not the area colour.** A coloured line down the start edge
+  would read as the banned coloured left border (design language 2.2); the area colour stays where
+  the reader is, on the thumb (6.2).
+- **A bar of the plugin's pages under the title** on every page of a plugin whose home has pages
+  under it, home included: the home first with the plugin's icon, set apart by a rule, then each page
+  that opens here; the page shown marked `aria-current="page"`, the page an edit or add page belongs
+  with `aria-current="true"`. Navigation (`nav` named "Pages of <plugin>", links), not tabs or a
+  segmented choice. It draws as the index does, on its side: no track, the current page on the
+  area's filled thumb in the area's title ink, the thumb sliding (`SectionNav`, `SectionNavItem` in
+  `react-ui-components`). From 48rem of page width the pages wrap to a second line, so none is
+  hidden past the edge; narrower (a phone, where the index is in the drawer) the row scrolls
+  sideways, never wraps, keeps room for focus rings, keeps the current page in view, and the home
+  stays pinned at its start, so the way back is always on screen.
+- **The breadcrumb stays** as a second way back.
+- **Classic-only entries** (Kubernetes' Manifest, Recipes, Settings) are not in the nested list or
+  the bar: both list only pages that open here. The plugin's home still lists them as rows that open
+  the classic interface.
+- **Entries in another group** ("Also in the menu": QNAP graphs and FTP's status in Diagnostics) are
+  top entries of their own with no pages under them: they stay single entries of that group, with no
+  bar and no nesting. The home's "Also in the menu" section still links them.
+- **The ZFS plugin** under the interface's ZFS page (one ZFS entry, 2026-12-24): its pages that open
+  here (snapshot, replication and scrub jobs, ARC stats, settings) nest under ZFS in the Storage
+  index, and the bar on the ZFS page and on each of those pages starts with the ZFS page. On one of
+  them the ZFS entry holds the current page instead of being it.
+- **A page deeper than one level** (Kubernetes' Pods under Resources, a pod's logs) marks the page of
+  the home it is under (Resources); that page's rows lead further, as before.
+
+## 2026-12-25 — Slice 19: the dashboard's top band (owner)
+
+- **Owner:** "The dashboard page also has a lot of negative space here, perhaps due to the NAS
+  rendering, can this be adjusted, even if you have to change the visual representation of the NAS."
+  The small drawing stood at the far end of the answer's row, 320px wide, with the NVMe sticks in a
+  second row that was half empty, and a wide gap between it and the words.
+- **The NAS is drawn in one row**, at both sizes: the bays, then the mainboard after a dashed edge,
+  each stick in an M.2 slot as tall as a bay. Chassis wide and short, no half-empty row. The rows of
+  drawings and words are shared by every drive (CSS subgrid), so every name starts on one line; a
+  stick's column is never narrower than its name. The brackets under the large drawing keep the
+  bays' columns.
+- **The answer and the drawing are one band.** The words take the width they need, up to 40rem; the
+  drawing takes the rest of the row (at least 16rem) and fills it, up to a bay of 8.5rem, so at 1280,
+  1440 and 1920 px it reaches the row's end beside the words. A NAS with only a few drives stops
+  short of the room and stands at the row's end. Under 48rem of the answer's width (a phone) it goes
+  under the words, at the full width.
+- **The welcome's large drawing** had the same half-empty row and takes the same one-row layout. On
+  a narrow drawing a stick keeps only its name, as a bay already did, and a bracket's name is a step
+  smaller.
