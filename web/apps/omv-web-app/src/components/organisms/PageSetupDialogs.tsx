@@ -6,9 +6,9 @@
 // in place, so the edit is kept when the reader goes back.
 //
 // Each dialog's edit is in the form layer (docs/design/forms.md), checked by pageSetupModel's length
-// limits and shown at once, as before. The contract's schema for AtriumUi.setPageSetupCorrections is
-// not used under them: it takes a page's or a call's corrections as an empty object, so it would
-// refuse every change; the plugin pages tool checks the corrections on the NAS.
+// limits and shown at once, as before, and then by the contract's schema for
+// AtriumUi.setPageSetupCorrections, which refuses what the service would not take ("The NAS does
+// not accept this value."); the plugin pages tool checks the corrections on the NAS again.
 import type {
   PageSetup,
   PageSetupCall,
@@ -48,6 +48,7 @@ import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   callEditOf,
   callTitle,
+  contractRefusesCorrections,
   defaultLostOf,
   doingOf,
   KINDS,
@@ -249,7 +250,11 @@ function CallForm({
       lost:
         e.lost.trim().length > LIMITS.lost
           ? t("pageSetup.pageDialog.tooLong", { count: LIMITS.lost })
-          : undefined,
+          : contractRefusesCorrections(
+                withCall(view.pageSetup, row.key, e, view),
+              )
+            ? t("forms.refused")
+            : undefined,
     }),
   });
   const edit = form.values;
@@ -555,10 +560,20 @@ function PageForm({
     defaultValues: original,
     // pageSetupModel's limits, by the part of the edit they are in (a field's or a column's words
     // are inside `fields` and `columns`); each place shows its own words below.
-    validate: (e) =>
-      Object.fromEntries(
-        tooLong(e, original).map((at) => [at.split(".")[0], at] as const),
-      ),
+    validate: (e) => {
+      const over = tooLong(e, original);
+      if (over.length > 0) {
+        return Object.fromEntries(
+          over.map((at) => [at.split(".")[0], at] as const),
+        );
+      }
+      // The contract's layer, after the limits: what the service would refuse, in one place.
+      return contractRefusesCorrections(
+        withPage(view.pageSetup, row.component, e, original),
+      )
+        ? { opensHere: "contract" }
+        : {};
+    },
   });
   const edit = form.values;
   const setEdit = form.set;
@@ -601,6 +616,12 @@ function PageForm({
       </DialogHeader>
 
       <SaveProblems refused={state.refused} failure={state.failure} />
+      {form.problems.opensHere === "contract" ? (
+        <Refused
+          title={t("pageSetup.save.refused")}
+          reasons={[t("forms.refused")]}
+        />
+      ) : null}
 
       <div className="flex flex-col gap-1">
         <CheckboxField
