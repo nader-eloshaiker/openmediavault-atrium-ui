@@ -22,6 +22,11 @@
 // Saving re-reads the folders and the modules (and the module, when changing) just before the write
 // and checks 0.10 again, then Rsyncd.setModule (0.11). It goes to the band. The dialog writes when its
 // button is pressed, never through the page's save bar, because it holds a password (0.8, UI-6).
+//
+// The choices are in the form layer (docs/design/forms.md); the password and its confirmation stay
+// outside it (useSecretField). rsyncdModel's rules give the words, and the contract's schema for
+// Rsyncd.setModule checks the name, the sign-in name and who may connect under them.
+import { RsyncdSetModuleRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   useRsyncdGetModule,
   type ConfiguredFilesystem,
@@ -66,6 +71,9 @@ import { CircleAlert } from "lucide-react";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useRsyncdApi } from "../../hooks/useRsyncdApi.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import {
@@ -76,6 +84,7 @@ import {
   changedModuleRequest,
   changeRefusal,
   defaultModuleName,
+  hostsAllowOf,
   moduleChoicesOf,
   moduleMay,
   moduleProblems,
@@ -352,6 +361,14 @@ function ReadOnlyModule({
   );
 }
 
+/** A field's problem: rsyncdModel's, or the contract's refusal of a value its rules let through. */
+type FieldProblem =
+  ModuleFieldProblem | { field: ModuleField; kind: "refused" };
+
+const MODULE_ENTRIES = RsyncdSetModuleRequestSchema.entries;
+/** The sign-in's name, as the contract takes it inside `users`. */
+const SIGN_IN_NAME = MODULE_ENTRIES.users.pipe[0].item.entries.name;
+
 type Failure =
   | { kind: "server"; error: unknown }
   | { kind: "refused"; refusal: ModuleRefusal }
@@ -397,43 +414,78 @@ function ModuleForm({
   const storedSignIn = module === undefined ? undefined : moduleSignIn(module);
   const passwordStored =
     storedSignIn?.kind === "one" && storedSignIn.passwordSet;
-  const [choices, setChoices] = useState<ModuleChoices>(initial);
   const [nameTouched, setNameTouched] = useState(!isNew);
-  const [shown, setShown] = useState<ReadonlySet<ModuleField>>(() => new Set());
   const [passwordMode, setPasswordMode] = useState<PasswordMode>(
     passwordStored ? "again" : "new",
   );
-  // The password, only while typed: cleared after every request and when the dialog closes.
-  const [password, setPassword] = useState("");
-  const [again, setAgain] = useState("");
+  // The password, only while typed, outside the form's state: cleared after every request and when
+  // the dialog closes. SecretField holds its own input: a new key gives an empty one after each request.
+  const passwordField = useSecretField();
+  const againField = useSecretField();
+  const password = passwordField.value;
+  const again = againField.value;
+  // The password's problem shows from a press of the button until the password is cleared.
   const [passwordShown, setPasswordShown] = useState(false);
-  // SecretField holds its own input: a new key gives an empty one after each request.
-  const [secretKey, setSecretKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const firstRef = useRef<HTMLInputElement>(null);
 
   const clearPassword = () => {
-    setPassword("");
-    setAgain("");
+    passwordField.clear();
+    againField.clear();
     setPasswordShown(false);
-    setSecretKey((k) => k + 1);
   };
+
+  // ---- The form (forms.md): rsyncdModel's rules, the contract's schema for Rsyncd.setModule under ----
+  const form = useAtriumForm<ModuleChoices, FieldProblem>({
+    defaultValues: initial,
+    validate: (draft) => {
+      const found = moduleProblems(draft, modules, module?.uuid);
+      const first = (field: ModuleField) =>
+        found.find((p) => p.field === field);
+      const refused = (
+        field: ModuleField,
+        accepted: () => boolean,
+      ): FieldProblem | undefined =>
+        first(field) ?? (accepted() ? undefined : { field, kind: "refused" });
+      return {
+        folder: first("folder"),
+        // The name is fixed when changing: only a new module sends the one typed.
+        name: refused(
+          "name",
+          () => !isNew || contractAccepts(MODULE_ENTRIES.name, draft.name),
+        ),
+        signInName: refused(
+          "signInName",
+          () => !draft.ask || contractAccepts(SIGN_IN_NAME, draft.signInName),
+        ),
+        who: refused("who", () => {
+          let hosts: string;
+          try {
+            hosts = hostsAllowOf(draft.who);
+          } catch {
+            // A value the rules did not pass is not sent (the rules' words cover it).
+            return true;
+          }
+          return contractAccepts(MODULE_ENTRIES.hostsallow, hosts);
+        }),
+      };
+    },
+  });
+  const choices = form.values;
 
   const folderOf = (uuid: string) => folders.find((f) => f.uuid === uuid);
   const folderName = isNew
     ? (folderOf(choices.folder)?.name ?? "")
     : fixedFolderName;
   const choosable = isNew ? offerableFolders(folders, modules) : [];
-  const problems = moduleProblems(choices, modules, module?.uuid);
-  const problemOf = (field: ModuleField): ModuleFieldProblem | undefined =>
-    shown.has(field) ? problems.find((p) => p.field === field) : undefined;
-  const show = (field: ModuleField) =>
-    setShown((s) => (s.has(field) ? s : new Set([...s, field])));
+  const problemOf = (field: ModuleField): FieldProblem | undefined =>
+    form.checked(field) ? form.problems[field] : undefined;
+  const show = (field: ModuleField) => form.blur(field);
 
   const update = (next: ModuleChoices) => {
     setFailure(null);
-    setChoices(next);
+    form.set(next);
   };
 
   const pwProblem = !choices.ask
@@ -472,9 +524,12 @@ function ModuleForm({
     }
   };
 
-  const fieldMessage = (problem: ModuleFieldProblem | undefined) => {
+  const fieldMessage = (problem: FieldProblem | undefined) => {
     if (problem === undefined) {
       return undefined;
+    }
+    if (problem.kind === "refused") {
+      return t("forms.refused");
     }
     switch (problem.field) {
       case "folder":
@@ -496,9 +551,9 @@ function ModuleForm({
     if (saving) {
       return;
     }
-    setShown(new Set(["folder", "name", "signInName", "who"]));
+    form.attempt();
     setPasswordShown(true);
-    if (problems.length > 0 || pwProblem !== null) {
+    if (!form.valid || pwProblem !== null) {
       return;
     }
     const folderUuid = choices.folder;
@@ -586,7 +641,8 @@ function ModuleForm({
       ? fieldMessage(whoProblem)
       : undefined;
   const choiceError =
-    whoProblem?.kind === "client" && whoProblem.problem.kind !== "choose"
+    (whoProblem?.kind === "client" && whoProblem.problem.kind !== "choose") ||
+    whoProblem?.kind === "refused"
       ? fieldMessage(whoProblem)
       : undefined;
   const address =
@@ -678,7 +734,7 @@ function ModuleForm({
           </Button>
         </p>
         <SecretField
-          key={secretKey}
+          key={passwordField.key}
           label={t("module.password")}
           hint={t("module.passwordAgain")}
           hintKind="must-see"
@@ -687,7 +743,7 @@ function ModuleForm({
           disabled={pwDisabled}
           onChange={(event) => {
             setFailure(null);
-            setPassword(event.target.value);
+            passwordField.onChange(event.target.value);
           }}
         />
       </div>
@@ -705,14 +761,14 @@ function ModuleForm({
             value: password,
             onValueChange: (v) => {
               setFailure(null);
-              setPassword(v);
+              passwordField.onChange(v);
             },
           }}
           confirmation={{
             label: t("password.again"),
             error: pwProblem === "mismatch" ? pwMessage : undefined,
             value: again,
-            onValueChange: setAgain,
+            onValueChange: againField.onChange,
           }}
           revealLabels={{ show: t("password.show"), hide: t("password.hide") }}
           disabled={pwDisabled}

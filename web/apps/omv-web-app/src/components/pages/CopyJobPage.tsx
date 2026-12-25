@@ -14,6 +14,11 @@
 // in to an rsync server with a password asks for it in the bar on every save; it is never filled and is
 // dropped after the request (0.8, UI-6). While the page holds changes nothing reads again on focus, and
 // leaving asks first.
+//
+// The draft is in the form layer (docs/design/forms.md); the password stays outside it
+// (useSecretField). jobModel's refusals give the words, and the contract's schema for Rsync.set checks
+// the note under them. They show once a save was tried.
+import { RsyncSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type { RsyncJob } from "@atrium-ui/react-api-omv/generated";
 import {
   getRsyncGetListQueryKey,
@@ -69,6 +74,9 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import {
   useJobFormReads,
@@ -99,6 +107,7 @@ import {
   extraOptionFacts,
   jobRefusals,
   jobRequest,
+  newJobChoices,
   NOTE_MAX,
   otherOptionsSet,
   runBlock,
@@ -204,8 +213,8 @@ function Gone() {
 function JobView({ uuid }: { uuid: string }) {
   const { t } = useTranslation();
   // While the page holds changes, nothing reads again on focus: the reader's work stays.
-  const [draft, setDraft] = useState<JobChoices | null>(null);
-  const focus = draft === null;
+  const [dirty, setDirty] = useState(false);
+  const focus = !dirty;
   const job = useRsyncJob(uuid, { focus });
   const list = useRsyncJobs({ focus });
   const reads = useJobFormReads();
@@ -253,11 +262,14 @@ function JobView({ uuid }: { uuid: string }) {
       job={job.data}
       reads={reads}
       pending={system.pending}
-      draft={draft}
-      setDraft={setDraft}
+      onDirtyChange={setDirty}
     />
   );
 }
+
+/** Whether the contract takes the note: every shape of Rsync.set holds the same comment field. */
+const noteAccepted = (comment: string): boolean =>
+  contractAccepts(RsyncSetRequestSchema.options[0].entries.comment, comment);
 
 /** The bar's words for a change: "the source changed", "deletion turned on". */
 const CHANGE_WORD = {
@@ -280,14 +292,12 @@ function JobLoaded({
   job,
   reads,
   pending,
-  draft,
-  setDraft,
+  onDirtyChange,
 }: {
   job: RsyncJob;
   reads: JobFormReads;
   pending: readonly string[] | undefined;
-  draft: JobChoices | null;
-  setDraft: (draft: JobChoices | null) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -328,15 +338,13 @@ function JobLoaded({
       : null;
 
   const [open, setOpen] = useState<"from" | "to" | null>(null);
-  // The password, only while typed: dropped after every request (0.8).
-  const [password, setPassword] = useState("");
-  const [secretKey, setSecretKey] = useState(0);
+  // The password, only while typed, outside the form's state: dropped after every request (0.8, UI-6).
+  const password = useSecretField();
   const [askPending, setAskPending] = useState(false);
   const [runTarget, setRunTarget] = useState<RunTarget | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [turningOn, setTurningOn] = useState(false);
   const [focusTask, setFocusTask] = useState(false);
-  const [refusedAt, setRefusedAt] = useState(0);
   const copiesRef = useRef<HTMLHeadingElement>(null);
   const passwordId = useId();
   const emailId = useId();
@@ -358,7 +366,26 @@ function JobLoaded({
   }, [toCopies]);
 
   const before = choicesFromJob(job);
-  const values = draft ?? before;
+  // ---- The form (forms.md): the note's words from jobModel, the contract's schema under them ----
+  const form = useAtriumForm<JobChoices>({
+    // A job the page cannot show as choices has nothing to edit (values stays null below).
+    defaultValues: before ?? newJobChoices(null),
+    isDirty: (draft) =>
+      before !== null &&
+      jobPageChanges(before, draft, job.extraoptions).changes.length > 0,
+    restWhenClean: true,
+    validate: (draft) => ({
+      comment: jobRefusals(draft, { folders: [], fileSystems: [] }).some(
+        (r) => r.kind === "note",
+      )
+        ? t("addJob.err.note")
+        : noteAccepted(draft.comment)
+          ? undefined
+          : t("forms.refused"),
+    }),
+    onDirtyChange,
+  });
+  const values = before === null ? null : form.values;
   const changed =
     before === null || values === null
       ? null
@@ -373,12 +400,11 @@ function JobLoaded({
       return;
     }
     save.reset();
-    const next = { ...values, ...patch };
-    setDraft(
-      jobPageChanges(before, next, job.extraoptions).changes.length === 0
-        ? null
-        : next,
-    );
+    if (password.value !== "" && !asksPassword({ ...values, ...patch })) {
+      // The question the password answers is gone: what was typed goes with its field.
+      password.clear();
+    }
+    form.edit(patch);
   };
 
   const target: RunTarget | null =
@@ -402,14 +428,9 @@ function JobLoaded({
   };
   const flowApi = { ...api, apply: fsApi.apply };
 
-  const dropPassword = () => {
-    setPassword("");
-    setSecretKey((k) => k + 1);
-  };
-
   // ---- The save (8.5) ----
   const refusals =
-    values === null || before === null || refusedAt === 0
+    values === null || before === null || !form.tried
       ? []
       : jobRefusals(
           values,
@@ -455,7 +476,18 @@ function JobLoaded({
         }
       }
     }
-    if (askPassword && passwordStored && password === "") {
+    if (
+      values.comment.length <= NOTE_MAX &&
+      !/[\r\n]/u.test(values.comment) &&
+      !noteAccepted(values.comment)
+    ) {
+      problems.push({
+        id: "note-refused",
+        message: t("forms.refused"),
+        fieldId: PLACE_ID.note,
+      });
+    }
+    if (askPassword && passwordStored && password.value === "") {
       problems.push({
         id: "password",
         message: t("job.save.passwordMissing"),
@@ -477,7 +509,7 @@ function JobLoaded({
     if (values === null || before === null || changed === null) {
       return;
     }
-    setRefusedAt((n) => n + 1);
+    form.attempt();
     const problems = problemsNow();
     if (needsTrial) {
       if (problems.length > 0) {
@@ -489,8 +521,8 @@ function JobLoaded({
         });
         return;
       }
-      const typed = askPassword ? password : "";
-      dropPassword();
+      const taken = password.take();
+      const typed = askPassword ? taken : "";
       save.reset();
       setOpen(null);
       setAskPending(false);
@@ -507,8 +539,8 @@ function JobLoaded({
       problems,
       steps: [{ id: "job", label: t("job.save.step") }],
       write: async () => {
-        const typed = askPassword ? password : "";
-        dropPassword();
+        const taken = password.take();
+        const typed = askPassword ? taken : "";
         // Read immediately before the write (0.11): the job is written back as it is stored now.
         const base = await api.job(job.uuid);
         const request = jobRequest({
@@ -537,9 +569,8 @@ function JobLoaded({
       },
       onSaved: () => {
         recordJobSaved(job.uuid);
-        setDraft(null);
+        form.discard();
         setOpen(null);
-        setRefusedAt(0);
         toast.show({ title: t("changeJob.saved") });
       },
     });
@@ -547,10 +578,9 @@ function JobLoaded({
 
   const discard = () => {
     save.reset();
-    dropPassword();
-    setDraft(null);
+    password.clear();
+    form.discard();
     setOpen(null);
-    setRefusedAt(0);
     setAskPending(false);
   };
 
@@ -559,11 +589,8 @@ function JobLoaded({
     const choices = ownRun?.flow.choices ?? null;
     clearJobFlow();
     if (choices !== null && before !== null) {
-      setDraft(
-        jobPageChanges(before, choices, job.extraoptions).changes.length === 0
-          ? null
-          : choices,
-      );
+      // An edit that leaves no change lets the draft go (restWhenClean).
+      form.set(choices);
     }
     requestAnimationFrame(() => copiesRef.current?.focus());
   };
@@ -592,7 +619,8 @@ function JobLoaded({
       </span>
     ) : null;
   const passwordRefused =
-    refusedAt > 0 && askPassword && passwordStored && password === "";
+    form.tried && askPassword && passwordStored && password.value === "";
+  const noteError = form.tried ? form.problems.comment : undefined;
 
   // ---- The words of the answer and the sentences' slots ----
   const sideSlot = (side: Side | null, placeholder: string): ReactElement =>
@@ -999,9 +1027,7 @@ function JobLoaded({
               <ServiceSettingRow label={t("addJob.note")}>
                 <Field
                   id={PLACE_ID.note}
-                  invalid={
-                    refusals.some((r) => r.kind === "note") ? true : undefined
-                  }
+                  invalid={noteError === undefined ? undefined : true}
                 >
                   <FieldLabel className="sr-only">
                     {t("addJob.note")}
@@ -1025,9 +1051,9 @@ function JobLoaded({
                       ),
                     })}
                   </FieldRule>
-                  {refusals.some((r) => r.kind === "note") ? (
-                    <FieldError>{t("addJob.err.note")}</FieldError>
-                  ) : null}
+                  {noteError === undefined ? null : (
+                    <FieldError>{noteError}</FieldError>
+                  )}
                 </Field>
               </ServiceSettingRow>
               {otherOptionsSet(job) ? (
@@ -1126,7 +1152,7 @@ function JobLoaded({
           extra={
             askPassword ? (
               <SecretField
-                key={secretKey}
+                key={password.key}
                 id={passwordId}
                 label={t("job.save.password")}
                 hint={passwordStored ? t("job.save.passwordHint") : undefined}
@@ -1136,7 +1162,7 @@ function JobLoaded({
                   passwordRefused ? t("job.save.passwordMissing") : undefined
                 }
                 disabled={save.running}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => password.onChange(event.target.value)}
               />
             ) : undefined
           }

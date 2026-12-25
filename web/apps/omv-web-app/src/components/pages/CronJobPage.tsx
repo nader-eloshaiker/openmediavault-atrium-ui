@@ -15,6 +15,11 @@
 // The address holds only the task's UUID, checked against the pattern (null when it failed, and then
 // nothing is called, UI-4). Cron.get also returns scheduled restarts and shutdowns: only a task of the
 // user-defined kind is shown. Every write follows the reader's own press.
+//
+// The draft is in the form layer (docs/design/forms.md): cronModel's rules give the words, and the
+// contract's schema for Cron.set checks the account, the command and the tags under them. Every
+// problem shows once a field was left or a save was tried.
+import { CronSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getCronGetListQueryKey,
   getCronGetQueryKey,
@@ -52,6 +57,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { partLabelKey, useCronWords } from "../../hooks/useCronWords.ts";
 import {
   ServiceSaveRefused,
@@ -333,17 +340,13 @@ function CronForm({
   const setCron = useCronSet();
   const save = useServiceSaveFlow();
   const original = stored === null ? NEW_CRON_DRAFT : toCronDraft(stored);
-  const [draft, setDraft] = useState<CronDraft | null>(null);
-  const [checked, setChecked] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const values = draft ?? original;
-  const changed = cronChanges(original, values);
-  const count = changed.length;
   const accountNames = accounts.data?.map((a) => a.name);
-  const problems = cronProblems(values, {
-    accounts: accountNames,
-    stored: stored === null ? undefined : original,
-  });
+  const problemsOf = (draft: CronDraft) =>
+    cronProblems(draft, {
+      accounts: accountNames,
+      stored: stored === null ? undefined : original,
+    });
   const enableId = useId();
   const frequencyId = useId();
   const userId = useId();
@@ -352,9 +355,6 @@ function CronForm({
   const tagsId = useId();
 
   useEffect(() => {
-    onDirtyChange?.(count > 0);
-  }, [count, onDirtyChange]);
-  useEffect(() => {
     if (leaving) {
       void navigate({ to: "/system/cron" });
     }
@@ -362,7 +362,7 @@ function CronForm({
 
   const edit = (change: Partial<CronDraft>) => {
     save.reset();
-    setDraft({ ...values, ...change });
+    form.edit(change);
   };
 
   const message = (problem: CronProblem): string => {
@@ -404,7 +404,52 @@ function CronForm({
         return frequencyId;
     }
   };
+  // ---- The form (forms.md): cronModel's words, the contract's schema for Cron.set under them ----
+  /** The contract's check of a field the reader edits here, once the rules let it through. */
+  const accepts = (
+    draft: CronDraft,
+    field: "username" | "command" | "comment",
+  ) =>
+    stored !== null && !cronChanges(original, draft).includes(field)
+      ? true
+      : contractAccepts(
+          CronSetRequestSchema.entries[field],
+          draft[field].trim(),
+        );
+  const form = useAtriumForm<CronDraft>({
+    defaultValues: original,
+    isDirty: (draft) => cronChanges(original, draft).length > 0,
+    validate: (draft) => {
+      const found = problemsOf(draft);
+      const wordOf = (field: "username" | "command" | "comment") => {
+        const problem = found.find((p) => p.field === field);
+        if (problem !== undefined) {
+          return message(problem);
+        }
+        return accepts(draft, field) ? undefined : t("forms.refused");
+      };
+      return {
+        username: wordOf("username"),
+        command: wordOf("command"),
+        comment: wordOf("comment"),
+      };
+    },
+    onDirtyChange,
+  });
+  const values = form.values;
+  const changed = cronChanges(original, values);
+  const count = changed.length;
+  const problems = problemsOf(values);
+  /** The contract's refusals the rules let through, listed in the save bar after the rules' problems. */
+  const refused = (["username", "command", "comment"] as const).filter(
+    (field) =>
+      !problems.some((p) => p.field === field) && !accepts(values, field),
+  );
+  const checked = form.checked();
   const errorOf = (field: CronProblem["field"]) => {
+    if (field === "username" || field === "command" || field === "comment") {
+      return checked ? form.problems[field] : undefined;
+    }
     const found = problems.find((p) => p.field === field);
     return found === undefined || !checked ? undefined : message(found);
   };
@@ -417,13 +462,20 @@ function CronForm({
   }
 
   const onSave = () => {
-    setChecked(true);
+    form.attempt();
     void save.save({
-      problems: problems.map((p, i) => ({
-        id: `${p.field}-${String(i)}`,
-        message: message(p),
-        fieldId: fieldIdOf(p.field),
-      })),
+      problems: [
+        ...problems.map((p, i) => ({
+          id: `${p.field}-${String(i)}`,
+          message: message(p),
+          fieldId: fieldIdOf(p.field),
+        })),
+        ...refused.map((field) => ({
+          id: `${field}-refused`,
+          message: t("forms.refused"),
+          fieldId: fieldIdOf(field),
+        })),
+      ],
       steps: [
         {
           id: "cron",
@@ -479,12 +531,12 @@ function CronForm({
         ]).catch(() => undefined);
       },
       onSaved: () => {
-        setChecked(false);
         if (stored === null) {
+          // The page leaves for the list; the draft goes with it.
           toast.show({ title: t("system.cron.save.added") });
           setLeaving(true);
         } else {
-          setDraft(null);
+          form.discard();
           toast.show({ title: t("services.save.saved") });
         }
       },
@@ -612,7 +664,7 @@ function CronForm({
                 placeholder="/srv/scripts/backup.sh"
                 className="w-full font-mono"
                 onChange={(event) => edit({ command: event.target.value })}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("command")}
               />
               <FieldRule>{t("system.cron.form.commandAbout")}</FieldRule>
               {errorOf("command") ? (
@@ -646,7 +698,7 @@ function CronForm({
                 placeholder={t("system.cron.form.tagsPlaceholder")}
                 className="w-[32ch] max-w-full"
                 onChange={(event) => edit({ comment: event.target.value })}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("comment")}
               />
               <FieldRule>{t("system.cron.form.tagsAbout")}</FieldRule>
               {errorOf("comment") ? (
@@ -669,8 +721,7 @@ function CronForm({
           }
           onDiscard={() => {
             save.reset();
-            setDraft(null);
-            setChecked(false);
+            form.discard();
           }}
         />
       </form>
