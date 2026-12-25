@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: shareMgmtSetFileACL
+  tags:
+    - ShareMgmt
+  summary: Set a shared folder's file permissions
+  description: >-
+    Set the owner, the group and the file permissions of a shared folder's own folder on the
+    disk, as a background task, at once (no pending change). Each named user and group sent gets
+    an access entry and a default entry, which new files and folders inside inherit. With
+    `replace`, every named entry the folder had is removed first. With `recursive`, everything
+    inside gets the same owner, group and permissions, and what each file and folder had before
+    is overwritten. Either can take access away from accounts, and neither can be undone. The
+    task's output is the commands' own words; it has no result. Marks nothing dirty.
+  x-omv-rpc:
+    service: ShareMgmt
+    method: setFileACL
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  x-omv-destructive: access
+  x-omv-source:
+    datamodel: rpc.sharemgmt.setfileacl
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ShareMgmtSetFileAclRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/shareMgmtSetFileACL.started.yaml

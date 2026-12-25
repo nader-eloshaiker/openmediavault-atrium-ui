@@ -1,0 +1,12 @@
+type: object
+description: >-
+  A volume to delete, by its full name. Everything on it is lost. ZFS refuses a volume that has
+  snapshots, and the plugin one with anything inside it.
+required: [type, name]
+properties:
+  type:
+    type: string
+    enum: [Volume]
+  name:
+    $ref: ./ZfsVolumeName.yaml
+additionalProperties: false

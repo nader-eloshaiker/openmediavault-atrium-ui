@@ -1,0 +1,5 @@
+type: integer
+description: >-
+  Permission bits as one octal digit: 4 read, 2 write, 1 execute (enter, for a folder), added
+  together. 7 is read, write and enter; 5 read and enter; 0 nothing.
+enum: [0, 1, 2, 3, 4, 5, 6, 7]

@@ -1,0 +1,52 @@
+summary: "Written by hand from ShareMgmt::getFileACL (OMV 8.6.1) and the accounts of userMgmtEnumerateAllUsers.some and userMgmtEnumerateAllGroups.some: a folder owned by root and users, with entries of its own for alex (read and write) and family (read only). Not yet captured."
+x-omv-status: 200
+value:
+  file: data
+  owner: root
+  group: users
+  acl:
+    user: 7
+    group: 7
+    other: 5
+    users:
+      - name: alex
+        perms: 7
+        uid: 1000
+        system: false
+      - name: root
+        perms: null
+        uid: 0
+        system: true
+      - name: backup
+        perms: null
+        uid: 34
+        system: true
+      - name: www-data
+        perms: null
+        uid: 33
+        system: true
+      - name: sam
+        perms: null
+        uid: 1001
+        system: false
+    groups:
+      - name: family
+        perms: 5
+        gid: 1001
+        system: false
+      - name: root
+        perms: null
+        gid: 0
+        system: true
+      - name: users
+        perms: null
+        gid: 100
+        system: true
+      - name: docker
+        perms: null
+        gid: 991
+        system: true
+      - name: www-data
+        perms: null
+        gid: 33
+        system: true

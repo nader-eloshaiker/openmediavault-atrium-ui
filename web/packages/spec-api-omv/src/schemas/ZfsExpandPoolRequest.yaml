@@ -1,0 +1,31 @@
+type: object
+description: >-
+  A new group of disks to add to a pool's data (rpc.zfs.expandpool), as "mirror" (every disk a
+  copy), "raidz1" to "raidz3" (one to three disks' worth of parity) or "basic" (no protection).
+  The least number of disks is 2 for mirror, 3, 4 and 5 for raidz1 to raidz3, and 1 for basic.
+  Stricter than the plugin: the disks by the by-id names Zfs.getEmptyCandidates gives, each
+  once, named by their by-id names, and never forced.
+required: [name, vdevtype, devices, force, devalias]
+properties:
+  name:
+    $ref: ./ZfsPoolName.yaml
+  vdevtype:
+    type: string
+    enum: [basic, mirror, raidz1, raidz2, raidz3]
+  devices:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      $ref: ./ZfsDiskById.yaml
+  force:
+    type: boolean
+    description: >-
+      Whether ZFS may add a group whose protection differs from the pool's. Accepted only false
+      (D12): ZFS refuses such a group, and says why.
+    enum: [false]
+  devalias:
+    type: string
+    description: How ZFS is to name the disks. Accepted only "id" (D12).
+    enum: [id]
+additionalProperties: false

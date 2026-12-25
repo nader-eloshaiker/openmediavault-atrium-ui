@@ -1,0 +1,22 @@
+summary: "Written by hand from ShareMgmt::getFileACL (OMV 8.6.1): an entry on the disk for an account OMV does not know (left by a deleted user, by its number), which has no uid and no system flag. Not yet captured."
+x-omv-status: 200
+value:
+  file: data
+  owner: root
+  group: users
+  acl:
+    user: 7
+    group: 7
+    other: 0
+    users:
+      - name: "1005"
+        perms: 7
+      - name: alex
+        perms: 5
+        uid: 1000
+        system: false
+    groups:
+      - name: users
+        perms: null
+        gid: 100
+        system: true

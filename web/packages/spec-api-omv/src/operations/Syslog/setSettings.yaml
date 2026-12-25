@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: syslogSetSettings
+  tags:
+    - Syslog
+  summary: Save remote logging settings
+  description: >-
+    Save whether the system log is also sent to another computer, and where. Nothing changes on
+    the system until the pending changes are applied; it marks the rsyslog module dirty. Returns
+    the stored settings.
+  x-omv-rpc:
+    service: Syslog
+    method: setSettings
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-source:
+    datamodel: rpc.syslog.setsettings
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/SyslogSetSettingsRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/SyslogSettings.yaml
+          examples:
+            saved:
+              $ref: ../../examples/syslogSetSettings.saved.yaml

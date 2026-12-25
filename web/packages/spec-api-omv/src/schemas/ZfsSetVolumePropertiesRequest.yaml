@@ -1,0 +1,25 @@
+type: object
+description: >-
+  New values for a volume's properties: its size and its compression, one of each at most, each
+  marked modified (an item not marked is skipped). A volume's change marks nothing dirty.
+required: [type, name, properties]
+properties:
+  type:
+    type: string
+    enum: [Volume]
+  name:
+    $ref: ./ZfsVolumeName.yaml
+  properties:
+    type: array
+    minItems: 1
+    maxItems: 2
+    items:
+      oneOf:
+        - $ref: ./ZfsVolsizeProperty.yaml
+        - $ref: ./ZfsCompressionProperty.yaml
+      discriminator:
+        propertyName: property
+        mapping:
+          volsize: ./ZfsVolsizeProperty.yaml
+          compression: ./ZfsCompressionProperty.yaml
+additionalProperties: false

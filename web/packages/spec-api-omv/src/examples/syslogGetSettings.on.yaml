@@ -1,0 +1,7 @@
+summary: "Written by hand from conf.system.syslog.remote (OMV 8.6.1): remote logging on, over TCP to a documentation address. Not yet captured."
+x-omv-status: 200
+value:
+  enable: true
+  host: 192.0.2.20
+  port: 6514
+  protocol: tcp

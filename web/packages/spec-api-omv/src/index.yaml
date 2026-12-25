@@ -34,6 +34,7 @@ tags:
   - name: Rsyncd
   - name: CertificateMgmt
   - name: LogFile
+  - name: Syslog
   - name: DiskMgmt
   - name: MdMgmt
   - name: FsTab
@@ -80,6 +81,10 @@ paths:
     $ref: ./operations/ShareMgmt/set.yaml
   /rpc/ShareMgmt/setPrivileges:
     $ref: ./operations/ShareMgmt/setPrivileges.yaml
+  /rpc/ShareMgmt/getFileACL:
+    $ref: ./operations/ShareMgmt/getFileACL.yaml
+  /rpc/ShareMgmt/setFileACL:
+    $ref: ./operations/ShareMgmt/setFileACL.yaml
   /rpc/ShareMgmt/delete:
     $ref: ./operations/ShareMgmt/delete.yaml
   /rpc/UserMgmt/getUserList:
@@ -252,6 +257,10 @@ paths:
     $ref: ./operations/Iptables/setRules6.yaml
   /rpc/LogFile/getList:
     $ref: ./operations/LogFile/getList.yaml
+  /rpc/Syslog/getSettings:
+    $ref: ./operations/Syslog/getSettings.yaml
+  /rpc/Syslog/setSettings:
+    $ref: ./operations/Syslog/setSettings.yaml
   /rpc/System/getTopInfo:
     $ref: ./operations/System/getTopInfo.yaml
   /rpc/System/getDiagnosticReport:
@@ -378,6 +387,16 @@ paths:
     $ref: ./operations/Zfs/deviceOnline.yaml
   /rpc/Zfs/clearPool:
     $ref: ./operations/Zfs/clearPool.yaml
+  /rpc/Zfs/addVdev:
+    $ref: ./operations/Zfs/addVdev.yaml
+  /rpc/Zfs/expandPool:
+    $ref: ./operations/Zfs/expandPool.yaml
+  /rpc/Zfs/deviceAttach:
+    $ref: ./operations/Zfs/deviceAttach.yaml
+  /rpc/Zfs/deviceDetach:
+    $ref: ./operations/Zfs/deviceDetach.yaml
+  /rpc/Zfs/doDiscoverBg:
+    $ref: ./operations/Zfs/doDiscoverBg.yaml
   /rpc/WebGui/setSettings:
     $ref: ./operations/WebGui/setSettings.yaml
   /rpc/PowerMgmt/get:

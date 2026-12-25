@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: zfsAddVdev
+  tags:
+    - Zfs
+  summary: Add a cache, log, spare or special disk to a pool
+  description: >-
+    Erase a disk and add it to a pool in a supporting role, at once: a read cache, a log for
+    synchronous writes, a spare, or a special disk for the pool's metadata and small blocks.
+    When the pool has a log or special disk already, the plugin attaches the new one to it as a
+    mirror instead. A special disk becomes part of the pool: if it fails without a mirror, the
+    pool is lost, and on a pool with RAID-Z it cannot be removed again; the plugin forces ZFS to
+    take a single special disk. ZFS refuses a disk in use (HTTP 500). Marks nothing dirty (read
+    from the source).
+  x-omv-rpc:
+    service: Zfs
+    method: addVdev
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: data
+  x-omv-source:
+    datamodel: rpc.zfs.addvdev
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ZfsAddVdevRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.

@@ -1625,6 +1625,177 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  shareMgmtGetFileACL: {
+    withEntries: {
+      status: 200,
+      value: {
+        file: "data",
+        owner: "root",
+        group: "users",
+        acl: {
+          user: 7,
+          group: 7,
+          other: 5,
+          users: [
+            {
+              name: "alex",
+              perms: 7,
+              uid: 1000,
+              system: false,
+            },
+            {
+              name: "root",
+              perms: null,
+              uid: 0,
+              system: true,
+            },
+            {
+              name: "backup",
+              perms: null,
+              uid: 34,
+              system: true,
+            },
+            {
+              name: "www-data",
+              perms: null,
+              uid: 33,
+              system: true,
+            },
+            {
+              name: "sam",
+              perms: null,
+              uid: 1001,
+              system: false,
+            },
+          ],
+          groups: [
+            {
+              name: "family",
+              perms: 5,
+              gid: 1001,
+              system: false,
+            },
+            {
+              name: "root",
+              perms: null,
+              gid: 0,
+              system: true,
+            },
+            {
+              name: "users",
+              perms: null,
+              gid: 100,
+              system: true,
+            },
+            {
+              name: "docker",
+              perms: null,
+              gid: 991,
+              system: true,
+            },
+            {
+              name: "www-data",
+              perms: null,
+              gid: 33,
+              system: true,
+            },
+          ],
+        },
+      },
+    },
+    plain: {
+      status: 200,
+      value: {
+        file: "data",
+        owner: "root",
+        group: "users",
+        acl: {
+          user: 7,
+          group: 7,
+          other: 5,
+          users: [
+            {
+              name: "root",
+              perms: null,
+              uid: 0,
+              system: true,
+            },
+            {
+              name: "alex",
+              perms: null,
+              uid: 1000,
+              system: false,
+            },
+            {
+              name: "sam",
+              perms: null,
+              uid: 1001,
+              system: false,
+            },
+          ],
+          groups: [
+            {
+              name: "root",
+              perms: null,
+              gid: 0,
+              system: true,
+            },
+            {
+              name: "users",
+              perms: null,
+              gid: 100,
+              system: true,
+            },
+            {
+              name: "family",
+              perms: null,
+              gid: 1001,
+              system: false,
+            },
+          ],
+        },
+      },
+    },
+    unknownEntry: {
+      status: 200,
+      value: {
+        file: "data",
+        owner: "root",
+        group: "users",
+        acl: {
+          user: 7,
+          group: 7,
+          other: 0,
+          users: [
+            {
+              name: "1005",
+              perms: 7,
+            },
+            {
+              name: "alex",
+              perms: 5,
+              uid: 1000,
+              system: false,
+            },
+          ],
+          groups: [
+            {
+              name: "users",
+              perms: null,
+              gid: 100,
+              system: true,
+            },
+          ],
+        },
+      },
+    },
+  },
+  shareMgmtSetFileACL: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusEXAMPLEfileacl01",
+    },
+  },
   shareMgmtDelete: {
     removed: {
       status: 200,
@@ -9485,6 +9656,37 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  syslogGetSettings: {
+    off: {
+      status: 200,
+      value: {
+        enable: false,
+        host: "",
+        port: 514,
+        protocol: "udp",
+      },
+    },
+    on: {
+      status: 200,
+      value: {
+        enable: true,
+        host: "192.0.2.20",
+        port: 6514,
+        protocol: "tcp",
+      },
+    },
+  },
+  syslogSetSettings: {
+    saved: {
+      status: 200,
+      value: {
+        enable: true,
+        host: "logs.example.org",
+        port: 514,
+        protocol: "udp",
+      },
+    },
+  },
   systemGetTopInfo: {
     json: {
       status: 200,
@@ -14179,6 +14381,10 @@ export const CONTRACT_EXAMPLES = {
       status: 200,
       value: "/tmp/bgstatus2l6j2kcfihsseF7POy4",
     },
+    volume: {
+      status: 200,
+      value: "/tmp/bgstatusEXAMPLEzfsvolume1",
+    },
   },
   zfsScrubPool: {
     null: {
@@ -14230,6 +14436,36 @@ export const CONTRACT_EXAMPLES = {
     null: {
       status: 200,
       value: null,
+    },
+  },
+  zfsAddVdev: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  zfsExpandPool: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  zfsDeviceAttach: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  zfsDeviceDetach: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
+  zfsDoDiscoverBg: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusEXAMPLEzfsdiscov1",
     },
   },
   webGuiSetSettings: {
@@ -17476,6 +17712,8 @@ export const DEFAULT_EXAMPLE = {
   shareMgmtGetCandidates: "dataOnly",
   shareMgmtSet: "created",
   shareMgmtSetPrivileges: "saved",
+  shareMgmtGetFileACL: "withEntries",
+  shareMgmtSetFileACL: "started",
   shareMgmtDelete: "removed",
   userMgmtGetUserList: "several",
   userMgmtGetGroupList: "several",
@@ -17562,6 +17800,8 @@ export const DEFAULT_EXAMPLE = {
   iptablesGetRules6: "none",
   iptablesSetRules6: "replaced",
   logFileGetList: "syslog",
+  syslogGetSettings: "off",
+  syslogSetSettings: "saved",
   systemGetTopInfo: "json",
   systemGetDiagnosticReport: "report",
   diskMgmtEnumerateDevices: "vmDisks",
@@ -17625,6 +17865,11 @@ export const DEFAULT_EXAMPLE = {
   zfsDeviceOffline: "null",
   zfsDeviceOnline: "null",
   zfsClearPool: "null",
+  zfsAddVdev: "null",
+  zfsExpandPool: "null",
+  zfsDeviceAttach: "null",
+  zfsDeviceDetach: "null",
+  zfsDoDiscoverBg: "started",
   webGuiSetSettings: "saved",
   powerMgmtGet: "default",
   powerMgmtSet: "saved",

@@ -1,0 +1,22 @@
+type: object
+description: >-
+  A disk to add to a pool in a supporting role (rpc.zfs.addvdev): a read cache (cache), a log for
+  synchronous writes (log), a spare that takes over from a failed disk (spare), or a disk for the
+  pool's metadata and small blocks (special). When the pool has a log or special disk already,
+  the plugin attaches the new one to it as a mirror. Stricter than the plugin, which checks
+  nothing: the pool by its name, the disk by the by-id name Zfs.getEmptyCandidates gives, named
+  by its by-id name.
+required: [pool, vdevtype, device, devalias]
+properties:
+  pool:
+    $ref: ./ZfsPoolName.yaml
+  vdevtype:
+    type: string
+    enum: [cache, log, spare, special]
+  device:
+    $ref: ./ZfsDiskById.yaml
+  devalias:
+    type: string
+    description: How ZFS is to name the disk. Accepted only "id", its stable by-id name (D12).
+    enum: [id]
+additionalProperties: false

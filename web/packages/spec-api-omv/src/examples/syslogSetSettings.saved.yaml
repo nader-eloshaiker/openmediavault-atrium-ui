@@ -1,0 +1,7 @@
+summary: "Written by hand from Syslog::setSettings (OMV 8.6.1): the stored settings it returns. Not yet captured."
+x-omv-status: 200
+value:
+  enable: true
+  host: logs.example.org
+  port: 514
+  protocol: udp

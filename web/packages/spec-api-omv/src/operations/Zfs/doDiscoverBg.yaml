@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: zfsDoDiscoverBg
+  tags:
+    - Zfs
+  summary: Find ZFS file systems
+  description: >-
+    Bring OMV's list of file systems in line with the ZFS file systems of the pools that are
+    imported now, as a background task: a ZFS file system OMV has no entry for gets one, and
+    with deleteStale, OMV's entry for one that is not found is removed. It fixes shared folders
+    whose file system entry changed, and keeps a copy of OMV's configuration file first
+    (/etc/openmediavault/config-zfs-<time>.xml, the 20 newest). It does not import a pool. A
+    new or removed entry leaves the fstab module pending (through FsTab.set and FsTab.delete).
+    The task's output is empty; it has no result. With deleteStale, the entries of a pool that
+    is not imported at the moment are removed too, so it is a service-level change.
+  x-omv-rpc:
+    service: Zfs
+    method: doDiscoverBg
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-dirty: true
+  x-omv-task: {}
+  x-omv-destructive: service
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ZfsDoDiscoverRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/zfsDoDiscoverBg.started.yaml

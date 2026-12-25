@@ -1,0 +1,6 @@
+description: >-
+  Remote logging settings (rpc.syslog.setsettings). Stricter than OMV: when on, the host is a host
+  name or an address; when off, it is one or empty.
+oneOf:
+  - $ref: ./SyslogSetSettingsOn.yaml
+  - $ref: ./SyslogSetSettingsOff.yaml

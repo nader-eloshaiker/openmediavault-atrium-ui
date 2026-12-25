@@ -93,7 +93,7 @@ export function ZfsFsAddDecisions({
           nameFound !== undefined
             ? words.problemText(nameFound)
             : contractAccepts(
-                  ZfsAddObjectRequestSchema.entries.name,
+                  ZfsAddObjectRequestSchema.options[0].entries.name,
                   draft.name,
                 )
               ? undefined
@@ -104,7 +104,7 @@ export function ZfsFsAddDecisions({
             : limitValue === null ||
                 limitValue === "none" ||
                 contractAccepts(
-                  ZfsSetPropertiesRequestSchema.entries.properties,
+                  ZfsSetPropertiesRequestSchema.options[0].entries.properties,
                   [{ property: "quota", value: limitValue, modified: true }],
                 )
               ? undefined

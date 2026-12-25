@@ -99,7 +99,7 @@ export function ZfsFsSettings({
           value === null
             ? t("zfs.pages.settings.invalid")
             : contractAccepts(
-                  ZfsSetPropertiesRequestSchema.entries.properties,
+                  ZfsSetPropertiesRequestSchema.options[0].entries.properties,
                   [{ property: "quota", value, modified: true }],
                 )
               ? undefined

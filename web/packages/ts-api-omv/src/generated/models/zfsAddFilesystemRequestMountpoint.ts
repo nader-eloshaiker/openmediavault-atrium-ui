@@ -6,9 +6,9 @@
 /**
  * The file system's folder. Accepted only empty: ZFS's default, /<pool>/<name> (D13).
  */
-export type ZfsAddObjectRequestMountpoint = typeof ZfsAddObjectRequestMountpoint[keyof typeof ZfsAddObjectRequestMountpoint];
+export type ZfsAddFilesystemRequestMountpoint = typeof ZfsAddFilesystemRequestMountpoint[keyof typeof ZfsAddFilesystemRequestMountpoint];
 
 
-export const ZfsAddObjectRequestMountpoint = {
+export const ZfsAddFilesystemRequestMountpoint = {
   '': '',
 } as const;

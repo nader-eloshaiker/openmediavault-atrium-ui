@@ -3,12 +3,13 @@ post:
   operationId: zfsSetProperties
   tags:
     - Zfs
-  summary: Set a file system's size limit or compression
+  summary: Set a file system's or a volume's size or compression
   description: >-
-    Set a file system's size limit (quota) or compression, at once. A new compression applies to
-    what is written from then on. ZFS refuses a limit below what the file system holds (HTTP
-    500), and then nothing changes. Marks the collectd, monit and quota modules dirty (observed
-    on the test VM).
+    Set a file system's size limit (quota) or compression, or a volume's size (volsize) or
+    compression, at once. A new compression applies to what is written from then on. ZFS
+    refuses a limit below what the file system holds (HTTP 500), and then nothing changes. A
+    file system's change marks the collectd, monit and quota modules dirty (observed on the test
+    VM); a volume's marks nothing (read from the source).
   x-omv-rpc:
     service: Zfs
     method: setProperties

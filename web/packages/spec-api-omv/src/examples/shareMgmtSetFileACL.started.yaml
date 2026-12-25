@@ -1,0 +1,3 @@
+summary: "Written by hand from ShareMgmt::setFileACL (OMV 8.6.1): the handle of the background task. Not yet captured."
+x-omv-status: 200
+value: /tmp/bgstatusEXAMPLEfileacl01

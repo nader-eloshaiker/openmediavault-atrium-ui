@@ -6,9 +6,9 @@
 /**
  * What to create. Accepted only "filesystem".
  */
-export type ZfsAddObjectRequestType = typeof ZfsAddObjectRequestType[keyof typeof ZfsAddObjectRequestType];
+export type ZfsAddFilesystemRequestType = typeof ZfsAddFilesystemRequestType[keyof typeof ZfsAddFilesystemRequestType];
 
 
-export const ZfsAddObjectRequestType = {
+export const ZfsAddFilesystemRequestType = {
   filesystem: 'filesystem',
 } as const;

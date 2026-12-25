@@ -236,6 +236,10 @@ export {
 } from "./smbSetShare.ts";
 export { SshSetRequestSchema, type SshSetFormValues } from "./sshSet.ts";
 export {
+  SyslogSetSettingsRequestSchema,
+  type SyslogSetSettingsFormValues,
+} from "./syslogSetSettings.ts";
+export {
   SystemRebootRequestSchema,
   type SystemRebootFormValues,
 } from "./systemReboot.ts";
@@ -296,9 +300,21 @@ export {
   type ZfsAddPoolFormValues,
 } from "./zfsAddPool.ts";
 export {
+  ZfsAddVdevRequestSchema,
+  type ZfsAddVdevFormValues,
+} from "./zfsAddVdev.ts";
+export {
   ZfsClearPoolRequestSchema,
   type ZfsClearPoolFormValues,
 } from "./zfsClearPool.ts";
+export {
+  ZfsDeviceAttachRequestSchema,
+  type ZfsDeviceAttachFormValues,
+} from "./zfsDeviceAttach.ts";
+export {
+  ZfsDeviceDetachRequestSchema,
+  type ZfsDeviceDetachFormValues,
+} from "./zfsDeviceDetach.ts";
 export {
   ZfsDeviceOfflineRequestSchema,
   type ZfsDeviceOfflineFormValues,
@@ -311,6 +327,10 @@ export {
   ZfsDeviceReplaceRequestSchema,
   type ZfsDeviceReplaceFormValues,
 } from "./zfsDeviceReplace.ts";
+export {
+  ZfsExpandPoolRequestSchema,
+  type ZfsExpandPoolFormValues,
+} from "./zfsExpandPool.ts";
 export {
   ZfsQuickSnapshotRequestSchema,
   type ZfsQuickSnapshotFormValues,
