@@ -4,8 +4,12 @@
 // (CertificateMgmt.set with OMV's placeholder UUID); OMV checks that they are PEM data that belong
 // together and refuses them otherwise, with its message shown here.
 //
-// The private key (UI-6) lives only in this form's state while the dialog is open: it is masked, never
-// shown back, sent once, and dropped with the form when the dialog closes.
+// The private key (UI-6) lives only in this dialog's state while it is open (useSecretField, never in
+// the form library's state): it is masked, never shown back, sent once, and dropped with the form when
+// the dialog closes. The certificate and the tags are in the form layer (docs/design/forms.md):
+// certificateModel's rules give the words, and the contract's schema for CertificateMgmt.set checks
+// the request under them. The problems show once the reader has tried to import.
+import { CertificateMgmtSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   Button,
   Dialog,
@@ -25,6 +29,9 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useCertificateWrites } from "../../hooks/useCertificateWrites.ts";
 import {
   importProblems,
@@ -82,6 +89,8 @@ const PROBLEM_WORD = {
   "comment.line": "system.certificates.import.problem.tagsLine",
 } as const satisfies Record<ProblemKey<ImportProblem>, string>;
 
+const NOTHING_REFUSED: ReadonlySet<string> = new Set();
+
 function ImportForm({
   onRunning,
   onClose,
@@ -92,36 +101,66 @@ function ImportForm({
   const { t } = useTranslation();
   const toast = useToast();
   const writes = useCertificateWrites();
-  const [draft, setDraft] = useState<ImportDraft>(NEW_IMPORT);
-  const [tried, setTried] = useState(false);
-  const [running, setRunning] = useState(false);
-  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
-  const [fileProblem, setFileProblem] = useState<string | null>(null);
-  const problems = importProblems(draft);
-  const edit = (change: Partial<ImportDraft>) => {
-    setFailure(null);
-    setFileProblem(null);
-    setDraft((d) => ({ ...d, ...change }));
-  };
-  const problemOf = (field: ImportProblem["field"]): string | undefined => {
-    if (!tried) {
-      return undefined;
-    }
-    const found = problems.find((p) => p.field === field);
-    return found === undefined
-      ? undefined
-      : t(
+  // The private key (UI-6) is kept apart from the form's state.
+  const privateKey = useSecretField();
+  /** The words of a field: the model's first problem with it, else the contract's refusal. */
+  const wordsOf = (whole: ImportDraft) => {
+    const problems = importProblems(whole);
+    const request = importRequest(whole);
+    const refused =
+      request === null
+        ? NOTHING_REFUSED
+        : contractRefuses(CertificateMgmtSetRequestSchema, request);
+    return (field: ImportProblem["field"]): string | undefined => {
+      const found = problems.find((p) => p.field === field);
+      if (found !== undefined) {
+        return t(
           PROBLEM_WORD[
             `${found.field}.${found.code}` as ProblemKey<ImportProblem>
           ],
         );
+      }
+      return refused.has(field) ? t("forms.refused") : undefined;
+    };
+  };
+  const form = useAtriumForm<Omit<ImportDraft, "privatekey">>({
+    defaultValues: {
+      certificate: NEW_IMPORT.certificate,
+      comment: NEW_IMPORT.comment,
+    },
+    validate: (shown) => {
+      const words = wordsOf({ ...shown, privatekey: privateKey.value });
+      return { certificate: words("certificate"), comment: words("comment") };
+    },
+  });
+  const draft: ImportDraft = { ...form.values, privatekey: privateKey.value };
+  const privateWord = wordsOf(draft)("privatekey");
+  const [running, setRunning] = useState(false);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const [fileProblem, setFileProblem] = useState<string | null>(null);
+  const edit = (change: Partial<ImportDraft>) => {
+    setFailure(null);
+    setFileProblem(null);
+    const { privatekey, ...rest } = change;
+    if (privatekey !== undefined) {
+      privateKey.onChange(privatekey);
+    }
+    if (Object.keys(rest).length > 0) {
+      form.edit(rest);
+    }
+  };
+  const problemOf = (field: ImportProblem["field"]): string | undefined => {
+    if (!form.tried) {
+      return undefined;
+    }
+    return field === "privatekey" ? privateWord : form.problems[field];
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setTried(true);
+    form.attempt();
     const data = importRequest(draft);
-    if (data === null || running) {
+    if (data === null || !form.valid || privateWord !== undefined || running) {
       return;
     }
     setRunning(true);

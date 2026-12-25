@@ -2,7 +2,9 @@
 // A normal user's own description and email address (phase 3 design 5.3), saved with
 // UserMgmt.setUserByContext. The change takes effect at once for the reader; there is no band for a
 // normal user. Values are checked with the contract's request schema on blur and on submit. The draft
-// is held by the page, so one leave prompt covers both of its forms.
+// is in the form layer (docs/design/forms.md); the page hears whether it holds a change, so one leave
+// prompt covers both of its forms. A field's problem shows from its blur (or a submit) until it is
+// typed in again.
 import {
   getUserMgmtGetUserByContextQueryKey,
   useUserMgmtSetUserByContext,
@@ -23,19 +25,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { detailsProblems, type DetailsValues } from "../../account/account.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 
 interface Props {
   saved: DetailsValues;
-  draft: DetailsValues | null;
-  onDraftChange: (draft: DetailsValues | null) => void;
+  /** Told when the form starts or stops holding a change (the page's leave prompt). */
+  onDirtyChange: (dirty: boolean) => void;
   /** The form's accessible name: the section's heading. */
   labelledBy: string;
 }
 
 export function AccountDetailsForm({
   saved,
-  draft,
-  onDraftChange,
+  onDirtyChange,
   labelledBy,
 }: Props) {
   const { t } = useTranslation();
@@ -48,10 +50,23 @@ export function AccountDetailsForm({
   const commentRef = useRef<HTMLInputElement>(null);
   const noChangesId = useId();
 
-  const values = draft ?? saved;
-  const dirty =
-    draft !== null &&
-    (draft.email !== saved.email || draft.comment !== saved.comment);
+  // The contract's request schema is the check (detailsProblems); the words are the page's.
+  const form = useAtriumForm<DetailsValues>({
+    defaultValues: saved,
+    isDirty: (draft) =>
+      draft.email !== saved.email || draft.comment !== saved.comment,
+    restWhenClean: true,
+    validate: (draft) => {
+      const problems = detailsProblems(draft);
+      return {
+        comment: problems.comment ? t("account.commentInvalid") : undefined,
+        email: problems.email ? t("account.emailInvalid") : undefined,
+      };
+    },
+    onDirtyChange,
+  });
+  const values = form.values;
+  const dirty = form.dirty;
   const saving = save.isPending;
   const failure = save.error;
 
@@ -61,18 +76,18 @@ export function AccountDetailsForm({
     }
   }, [failure]);
 
-  const edit = (change: Partial<DetailsValues>) =>
-    onDraftChange({ ...values, ...change });
+  const edit = (change: Partial<DetailsValues>) => form.edit(change);
 
   const check = (field: keyof DetailsValues) =>
     setShown((s) => ({ ...s, [field]: detailsProblems(values)[field] }));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!dirty || saving || draft === null) {
+    if (!dirty || saving) {
       return;
     }
-    const problems = detailsProblems(draft);
+    form.attempt();
+    const problems = detailsProblems(values);
     setShown(problems);
     if (problems.comment || problems.email) {
       (problems.comment ? commentRef : emailRef).current?.focus();
@@ -80,13 +95,13 @@ export function AccountDetailsForm({
     }
     save.reset();
     save.mutate(
-      { data: { email: draft.email, comment: draft.comment } },
+      { data: { email: values.email, comment: values.comment } },
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({
             queryKey: getUserMgmtGetUserByContextQueryKey(),
           });
-          onDraftChange(null);
+          form.discard();
           toast.show({ title: t("account.detailsSaved") });
         },
       },
@@ -133,7 +148,7 @@ export function AccountDetailsForm({
         />
         <FieldHint>{t("account.commentHint")}</FieldHint>
         {shown.comment ? (
-          <FieldError>{t("account.commentInvalid")}</FieldError>
+          <FieldError>{form.problems.comment}</FieldError>
         ) : null}
       </Field>
       <Field invalid={shown.email || undefined}>
@@ -154,9 +169,7 @@ export function AccountDetailsForm({
           onBlur={() => check("email")}
         />
         <FieldHint>{t("account.emailHint")}</FieldHint>
-        {shown.email ? (
-          <FieldError>{t("account.emailInvalid")}</FieldError>
-        ) : null}
+        {shown.email ? <FieldError>{form.problems.email}</FieldError> : null}
       </Field>
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -176,7 +189,7 @@ export function AccountDetailsForm({
           focusableWhenDisabled
           aria-describedby={dirty ? undefined : noChangesId}
           onClick={() => {
-            onDraftChange(null);
+            form.discard();
             setShown({ email: false, comment: false });
             save.reset();
           }}

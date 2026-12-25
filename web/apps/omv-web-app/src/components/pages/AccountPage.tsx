@@ -30,7 +30,7 @@ import {
   type Ref,
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { detailsEditable, type DetailsValues } from "../../account/account.ts";
+import { detailsEditable } from "../../account/account.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { hasOwnPage, RESERVED_PERSON_NAMES } from "../../users/nameRules.ts";
@@ -88,7 +88,7 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
   const passwordId = useId();
   const keysId = useId();
   const passwordHeadingRef = useRef<HTMLHeadingElement>(null);
-  const [draft, setDraft] = useState<DetailsValues | null>(null);
+  const [detailsDirty, setDetailsDirty] = useState(false);
   const [passwordTyped, setPasswordTyped] = useState(false);
   const data = account.data;
 
@@ -158,9 +158,6 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
   const locked = data._readonly;
   const editable = detailsEditable(role, locked);
   const saved = { email: data.email, comment: data.comment };
-  const detailsDirty =
-    draft !== null &&
-    (draft.email !== saved.email || draft.comment !== saved.comment);
 
   const lockedNote = (
     <InlineAlert tone="neutral" role="note">
@@ -170,7 +167,7 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
 
   return (
     <Page className="max-w-3xl">
-      <LeaveGuard when={detailsDirty || passwordTyped} />
+      <LeaveGuard when={(editable && detailsDirty) || passwordTyped} />
       <PageHeader
         title={title}
         subtitle={
@@ -192,8 +189,7 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
             </FactList>
             <AccountDetailsForm
               saved={saved}
-              draft={draft}
-              onDraftChange={setDraft}
+              onDirtyChange={setDetailsDirty}
               labelledBy={detailsId}
             />
           </>
