@@ -290,4 +290,40 @@ export function useSegmentThumb(
   }, [track, place]);
 }
 
+/**
+ * Brings the current item of a bar that scrolls sideways (a phone) into view: the page tabs, the
+ * section bar.
+ */
+export function keepInView(
+  scroller: HTMLElement,
+  item: HTMLElement,
+  /** Room at the start that an item pinned there covers (the section bar's home). */
+  startInset = 0,
+) {
+  if (scroller.scrollWidth <= scroller.clientWidth) {
+    return;
+  }
+  const margin = 12;
+  const before = margin + startInset;
+  const box = thumbBoxOf(item);
+  const rtl = getComputedStyle(scroller).direction === "rtl";
+  // From the starting edge, whatever the direction (scrollLeft is 0 or negative in RTL).
+  const shown = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
+  let next = shown;
+  if (box.start - before < shown) {
+    next = Math.max(0, box.start - before);
+  } else if (box.start + box.width + margin > shown + scroller.clientWidth) {
+    next = box.start + box.width + margin - scroller.clientWidth;
+  }
+  if (next !== shown) {
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    scroller.scrollTo({
+      left: rtl ? -next : next,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }
+}
+
 export type { ThumbBox };

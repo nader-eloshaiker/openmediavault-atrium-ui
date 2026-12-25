@@ -147,6 +147,7 @@ export * from "./components/schedule-field/schedule-field";
 export * from "./components/schedule-field/schedule-value";
 export * from "./components/search-field/search-field";
 export * from "./components/secret-field/secret-field";
+export * from "./components/section-nav/section-nav";
 export * from "./components/segmented-choice/segment-thumb";
 export * from "./components/segmented-choice/segmented-choice";
 export * from "./components/select/select";
