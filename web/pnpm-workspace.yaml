@@ -33,7 +33,11 @@ catalogs:
     lucide-react: ^1.49.0
     tailwind-merge: ^3.7.0
 
+  # Forms (D7, amended 2026-12-25): TanStack Form holds a page's draft and its field state; valibot
+  # is the contract's request schemas, read through their Standard Schema interface. Neither inserts
+  # a <style> element. MIT licences.
   forms:
+    "@tanstack/react-form": ^1.33.6
     valibot: ^1.5.0
 
   # Charts: SVG drawn through React; no style element, no HTML sink, no eval; text is measured with
