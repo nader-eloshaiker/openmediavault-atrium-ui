@@ -36,8 +36,12 @@ case "$1" in
         rmdir /var/www/openmediavault-atrium-ui/plugins /var/www/openmediavault-atrium-ui 2>/dev/null || :
 
         # The administrator's page setup corrections and choices stay on remove, for a reinstall.
+        # So does the apt repository's key: dpkg keeps the conffiles that name it
+        # (/etc/apt/sources.list.d/omv-atrium-ui.sources and its pin) until purge, and apt fails
+        # every update for a source whose key is missing (docs/releasing.md).
         if [ "$1" = purge ]; then
             rm -rf /var/lib/openmediavault-atrium-ui
+            rm -f /usr/share/keyrings/omv-atrium-ui.asc /usr/share/keyrings/omv-atrium-ui.asc.dpkg-tmp
         fi
     ;;
 

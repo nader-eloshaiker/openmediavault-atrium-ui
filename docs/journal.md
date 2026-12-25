@@ -2986,3 +2986,22 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
     permissions page (a change saved as a task and read back), remote logging (turned on and read
     back), the ZFS pool page, both volumes, Add a volume and File systems were opened once in a
     browser.
+
+## 2026-12-26 — A signed beta channel before OMV-Extras (owner)
+
+- **Owner's request (2026-12-26):** release Atrium UI as a beta first, like
+  openmediavault-hardwareinfo, before it goes into the OMV-Extras repository, and sign it ourselves.
+- **What was built:** a GitHub pre-release for each tag `v8.0.0-betaN` (CI job `release`: the
+  `.deb`, `SHA256SUMS`, a build attestation), a signed apt repository on the site (`/apt/`, rebuilt
+  by Pages from the release run's artifact), the install script at `/install`, and the source, the
+  pin and the key in the package. See [releasing.md](releasing.md).
+- **The signing key:** ed25519, no expiry, fingerprint
+  `B360 65CD 1F00 BD90 DA26  70B4 9B42 CEAF 7DE6 6749`. The private key is only in the
+  `APT_SIGNING_KEY` secret of the `apt-signing` environment (main only) and in the owner's offline
+  backup.
+- **The beta is cut from `release/8.0.0`** before the owner signs the review items of the
+  [release checklist](release-checklist.md). Those items, and every other row, still gate the final
+  8.0.0.
+- **A choice made here:** the key in `/usr/share/keyrings` is put in place by postinst and deleted
+  on purge, not shipped at that path. apt fails every update for a source whose key is missing, and
+  the source is a conffile that stays on `apt remove` (releasing.md, "Remove and purge").

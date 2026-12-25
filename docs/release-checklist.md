@@ -68,6 +68,13 @@ Sign each one in the release's pull request with your name and the date.
 
 ## Cutting the release
 
+How a tag becomes a GitHub release and reaches the signed apt repository is in
+[releasing.md](releasing.md).
+
+A beta comes first: a tag `v8.0.0-betaN` on the head of the release branch, with `debian/changelog`
+at `8.0.0~betaN`. It may be cut before the owner signs the review items above. The release `8.0.0`
+still needs every row and every signature:
+
 1. Pass every row above.
 2. Set the version in `debian/changelog` to the release version (`8.0.0`), with the summary from
    [the release notes](release-notes.md).

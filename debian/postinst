@@ -19,6 +19,18 @@ SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf
 SOURCE=/usr/share/openmediavault-atrium-ui/nginx/openmediavault-atrium-ui.conf
 TOOL=/usr/sbin/omv-atrium-ui-plugins
 STATE=/var/lib/openmediavault-atrium-ui
+KEY_SOURCE=/usr/share/openmediavault-atrium-ui/apt/omv-atrium-ui.asc
+KEYRING=/usr/share/keyrings/omv-atrium-ui.asc
+
+# The public key of the package's apt repository, which /etc/apt/sources.list.d/omv-atrium-ui.sources
+# names. Put in place here rather than shipped at that path, so that it stays with the source on
+# remove (the .sources file is a conffile) and apt can still check the repository; postrm deletes it
+# on purge (docs/releasing.md). Written whole, then moved, so apt never reads half a key.
+install_keyring() {
+    install -d -m 0755 "$(dirname "${KEYRING}")"
+    install -m 0644 "${KEY_SOURCE}" "${KEYRING}.dpkg-tmp"
+    mv -f "${KEYRING}.dpkg-tmp" "${KEYRING}"
+}
 
 # Other plugins' pages (docs/design/plugin-contracts.md, section 7): build the plugin index again. A
 # failure of the tool must never fail this dpkg run or touch openmediavault's own interface. The tool
@@ -45,6 +57,8 @@ case "$1" in
     configure)
         # The stock interface rebuilds its menu, which now has "New web interface".
         dpkg-trigger update-workbench
+
+        install_keyring
 
         # The administrator's page setup corrections and choices, root only. Kept on remove, so a
         # reinstall finds them; deleted on purge.
