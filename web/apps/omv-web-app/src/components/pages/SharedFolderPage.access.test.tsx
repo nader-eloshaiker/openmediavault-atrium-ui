@@ -245,7 +245,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     ).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
-      "/ui/usermgmt/users/add",
+      "/ui/usermgmt/add-person",
     );
   });
 

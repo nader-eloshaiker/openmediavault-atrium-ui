@@ -156,6 +156,28 @@ describe("turnOnCheck (12.5)", () => {
       ),
     ).toEqual({ kind: "changed" });
   });
+
+  it("moves them only while they are still on in the folder they move from (slice 20)", () => {
+    const from = "00000000-0000-4000-8000-000000000042";
+    const on = { enable: true, sharedfolderref: from };
+    expect(turnOnCheck(folders[0]!.uuid, on, folders, ROWS, [], from)).toEqual({
+      kind: "ok",
+      folder: folders[0],
+    });
+    expect(turnOnCheck(folders[0]!.uuid, off, folders, ROWS, [], from)).toEqual(
+      { kind: "changed" },
+    );
+    expect(
+      turnOnCheck(
+        folders[0]!.uuid,
+        { enable: true, sharedfolderref: folders[0]!.uuid },
+        folders,
+        ROWS,
+        [],
+        folders[0]!.uuid,
+      ),
+    ).toEqual({ kind: "changed" });
+  });
 });
 
 describe("offeredOrder (12.6)", () => {

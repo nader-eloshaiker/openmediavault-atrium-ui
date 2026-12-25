@@ -2248,3 +2248,17 @@ rewritten silently; changing it here means choosing one of the plain choices):
   empty NFS table "Share a folder…" is offered once, in the empty state; when turning NFS on fails
   after an entry was saved, the folder page says so in the section, since the form has given way to
   the new entry.
+
+## 23. Slice 20: NFS versions here (2026-12-25)
+
+The owner asked for an interface that is fully navigable without the classic one (journal,
+2026-12-25), so **which NFS versions are offered** moved from the scope table's classic column to the
+NFS page. Under "NFS versions", one switch per version (NFSv3, NFSv4, NFSv4.1, NFSv4.2; NFSv2 only
+when the NAS still has it on). The choices are changes of the page's draft and go with the one save
+bar: alone first, with the step that turns NFS off, or with the step that turns it on. The last
+version that is on cannot be turned off ("NFS needs at least one version. Turn on another first.").
+With NFS on, dropping a version adds a line to the save bar's list of what stops working: computers
+that connect only with that version cannot open the shared folders after the change is applied.
+With no version on, the switch that turns NFS on is unavailable, with one reason line. Every write is
+`NFS.setSettings` with the settings just read and only `enable` and `versions` changed. The classic
+link is gone.

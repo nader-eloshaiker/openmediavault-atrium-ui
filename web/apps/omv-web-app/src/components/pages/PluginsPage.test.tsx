@@ -110,9 +110,7 @@ describe("Plugins", () => {
     const dialog = await screen.findByRole("alertdialog", {
       name: "Install openmediavault-zfs?",
     });
-    expect(dialog).toHaveTextContent(
-      "Services can restart while it installs. Its pages are in the classic interface.",
-    );
+    expect(dialog).toHaveTextContent("Services can restart while it installs.");
     expect(callNames()).not.toContain("Plugin.install");
     await user.click(
       within(dialog).getByRole("button", { name: "Install plugin" }),
@@ -128,9 +126,7 @@ describe("Plugins", () => {
       "href",
       "/ui/storage/zfs",
     );
-    expect(
-      screen.queryByText("Its pages are in the classic interface."),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: /Open its pages/u })).toBeNull();
     expect(
       await screen.findByText("8 plugins installed", {}, LONG),
     ).toBeVisible();
@@ -164,7 +160,9 @@ describe("Plugins", () => {
     expect(dialog).toHaveTextContent(
       "Its settings in openmediavault's configuration.",
     );
-    expect(dialog).toHaveTextContent("Its pages in the classic interface.");
+    expect(dialog).toHaveTextContent(
+      "Its pages, here and in the classic interface.",
+    );
     expect(dialog).toHaveTextContent(
       "Your files on the disks and in the shared folders.",
     );

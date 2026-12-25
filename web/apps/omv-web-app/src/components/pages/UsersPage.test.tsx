@@ -2,7 +2,7 @@
 // Users > Users on the remembering users mock (redesign-users 2): the summary line, the table grouped
 // into Administrators and People with what each person can open, the quick filters and the search with
 // their filtered-empty states, the row menu, paging at 50, nobody yet, a failed read, side reads
-// failing, a person called "add" without a link, and server text rendered as text (UI-2).
+// failing, a person called "add" with their own page (slice 20), and server text rendered as text (UI-2).
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
@@ -108,7 +108,7 @@ describe("the Users list (redesign-users 2)", () => {
     ).toHaveAttribute("href", "/ui/usermgmt/users/alex");
     expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
-      "/ui/usermgmt/users/add",
+      "/ui/usermgmt/add-person",
     );
     expect(screen.getByText(/The admin account is not listed/)).toBeVisible();
     expect(classicControl()).toHaveAttribute("href", "/#/usermgmt/users");
@@ -207,7 +207,7 @@ describe("the Users list (redesign-users 2)", () => {
     expect(await screen.findByText("No users added", {}, LONG)).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
-      "/ui/usermgmt/users/add",
+      "/ui/usermgmt/add-person",
     );
     expect(
       screen.queryByRole("table", { name: "Users" }),
@@ -250,20 +250,18 @@ describe("the Users list (redesign-users 2)", () => {
     expect(within(me).getByText("You")).toBeVisible();
   });
 
-  it("shows a person called add as text, with the classic list's link (14.2)", async () => {
+  it("opens a person called add on their own page, beside Add a user (slice 20)", async () => {
     await usersPage("usersHostile");
     await rowOf("alex");
     expect(
-      within(table()).queryByRole("link", { name: "Open add" }),
-    ).not.toBeInTheDocument();
+      within(table()).getByRole("link", { name: "Open add" }),
+    ).toHaveAttribute("href", "/ui/usermgmt/users/add");
     expect(
-      within(table()).getAllByText(
-        /This page cannot open because the name matches/,
-      ).length,
-    ).toBeGreaterThan(0);
+      screen.getByRole("button", { name: "Actions for add" }),
+    ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Actions for add" }),
-    ).not.toBeInTheDocument();
+      screen.queryByText(/classic interface\. Open this user/u),
+    ).toBeNull();
     // Markup in a description is text, never an element (UI-2).
     expect(document.querySelector("img")).toBeNull();
     expect(screen.getAllByText(/<img/).length).toBeGreaterThan(0);

@@ -276,14 +276,18 @@ check is not busy. Nothing else in this slice polls.
 for the pool's own folder, `/storage/zfs/fs/tank/media`). Each part of the address is validated before
 anything is read:
 
-- a pool's name: `^[A-Za-z][A-Za-z0-9_.:-]{0,63}$`;
-- each part of a file system's name after the pool: `^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$`, not `.` or
-  `..`, at most 8 parts and 255 characters in all.
+- a pool's name: `^[A-Za-z][A-Za-z0-9_.: -]{0,254}$`;
+- each part of a file system's name after the pool: `^[A-Za-z0-9_:-][A-Za-z0-9_.: -]{0,254}$`, not `.`
+  or `..`, at most 50 parts (ZFS's own nesting limit) and 255 characters in all.
+
+Slice 20 (2026-12-25) widened both from the first build's 64 characters without spaces to the
+characters ZFS itself allows, so a pool or file system made elsewhere (`my pool`, `old photos`) has a
+page too; the router encodes the space in the address. The checks still run before any read.
 
 The page reads `listPools` and finds the row whose `path` is exactly the address's name; every later
 call uses that row's fields, never the address (UI-4). A name that fails a pattern, or names no row,
 shows the not-found state and makes no pool- or file-system-specific call. **A pool or file system
-whose name is outside these patterns** (made elsewhere, with spaces or other characters) has no page:
+whose name is outside these patterns** (which ZFS itself would not take, so in practice none) has no page:
 its row shows its name as text, its state and "This page cannot open it. Manage it in the classic
 interface." with the footer's link.
 

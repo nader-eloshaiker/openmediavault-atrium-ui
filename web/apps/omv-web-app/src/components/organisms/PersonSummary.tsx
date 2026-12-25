@@ -219,6 +219,7 @@ export function PersonOnThisPage({ name }: { name: string }) {
     [PERSON_SECTIONS.open, t("personPage.jump.open", { name: shown })],
     [PERSON_SECTIONS.groups, t("personPage.jump.groups")],
     [PERSON_SECTIONS.powers, t("personPage.jump.powers", { name: shown })],
+    [PERSON_SECTIONS.keys, t("personPage.jump.keys")],
     [PERSON_SECTIONS.password, t("personPage.jump.password")],
     [PERSON_SECTIONS.details, t("personPage.jump.details")],
     [PERSON_SECTIONS.delete, t("personPage.jump.delete")],

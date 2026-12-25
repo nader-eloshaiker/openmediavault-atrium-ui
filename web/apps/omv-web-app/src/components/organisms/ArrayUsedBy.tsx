@@ -9,7 +9,6 @@ import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  ExternalLink,
   Icon,
   InlineAlert,
   PageSection,
@@ -23,7 +22,6 @@ import { handOffDisk } from "../../filesystems/fsSession.ts";
 import { useAllShares } from "../../hooks/useFsReads.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import type { ArrayView } from "../../hooks/useRaidView.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { raidSession } from "../../raid/raidSession.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -152,9 +150,11 @@ export function ArrayUsedBy({
             {used.creating
               ? t("raidDelete.blocked.creating")
               : t("array.holds.other")}{" "}
-            <ExternalLink href={CLASSIC.raid} newTabLabel={t("app.newTab")}>
-              {t("classicTask.raid")}
-            </ExternalLink>
+            {used.creating ? (
+              <Link to="/storage/filesystems" className={routerLinkClass}>
+                {t("array.holds.openList")}
+              </Link>
+            ) : null}
           </p>
         ) : null}
         {nothing ? (

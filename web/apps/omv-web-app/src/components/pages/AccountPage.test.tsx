@@ -275,11 +275,15 @@ describe("an administrator's account", () => {
     expect(newPassword()).toBeInTheDocument();
     const keys = section("SSH public keys");
     expect(keys).toHaveTextContent("No SSH public keys.");
+    // Keys are added on the administrator's own user page here.
     expect(
       within(keys).getByRole("link", {
-        name: "Add SSH keys (opens in a new tab)",
+        name: "Add SSH keys on your user page",
       }),
-    ).toHaveAttribute("href", "/#/usermgmt/users");
+    ).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/ui\/usermgmt\/users\/[^/#]+#person-keys$/u),
+    );
   });
 
   it("says when the change left configuration waiting to be applied", async () => {

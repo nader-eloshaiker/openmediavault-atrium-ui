@@ -89,11 +89,10 @@ describe("the answer", () => {
       "href",
       expect.stringMatching(/^\/ui\/storage\/filesystems\//),
     );
-    const restart = within(rows[1]!).getByRole("link", {
-      name: "Restart the NAS (opens in a new tab)",
-    });
-    expect(restart).toHaveAttribute("target", "_blank");
-    expect(restart).toHaveAttribute("rel", "noopener noreferrer");
+    // A restart is done on the Power page here, in the same tab.
+    const restart = within(rows[1]!).getByRole("link", { name: "Open Power" });
+    expect(restart).toHaveAttribute("href", "/ui/system/powermgmt");
+    expect(restart).not.toHaveAttribute("target");
     // A disk reporting a problem arrives with the check the person asks for, in the answer.
     await user.click(screen.getByRole("button", { name: "Check disk health" }));
     await waitFor(
@@ -475,7 +474,7 @@ describe("the first steps", () => {
     });
     expect(
       within(shortcuts).getByRole("link", { name: "Add a user" }),
-    ).toHaveAttribute("href", "/ui/usermgmt/users/add");
+    ).toHaveAttribute("href", "/ui/usermgmt/add-person");
   });
 
   it("are not read once hidden", async () => {

@@ -152,7 +152,7 @@
     "signedInRole": "You are signed in with {{role}} rights.",
     "loadFailed": "Cannot read the system information.",
     "attention": {
-      "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
+      "restart": "Restart the NAS to finish installing updates.",
       "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
       "clockLink": "Check Date and time",
       "fsFull": "Delete or move files to make space.",
@@ -168,7 +168,8 @@
       "serviceLink": {
         "nfs": "Open NFS settings",
         "rsyncd": "Open the Rsync server",
-        "ssh": "Open SSH settings"
+        "ssh": "Open SSH settings",
+        "samba": "Open SMB settings"
       },
       "serviceLogs": "Find the cause in the system logs",
       "zfsDegraded": "A disk in the pool is missing or has failed. Open the pool to see which one.",
@@ -203,7 +204,9 @@
         "clock": "The clocks differ by {{duration}}"
       },
       "systemDrive": "The system disk",
-      "quoted": "“<name></name>”"
+      "quoted": "“<name></name>”",
+      "restartLink": "Open Power",
+      "zfsListLink": "Open ZFS"
     },
     "user": {
       "accountTitle": "Account",
@@ -1887,7 +1890,7 @@
       "open": "Open the NFS service details"
     },
     "switch": "Sharing",
-    "noVersions": "Choose an NFS version in the classic interface to turn it on.",
+    "noVersions": "Turn on an NFS version on the NFS page first.",
     "shared": {
       "title": "Shared folders",
       "loadFailed": "Cannot read the NFS shares.",
@@ -1912,9 +1915,10 @@
       "add": "Add"
     },
     "settings": {
-      "title": "Settings",
-      "versions": "NFS versions offered: {{versions}}.",
-      "noVersions": "No NFS version is chosen."
+      "title": "NFS versions",
+      "noVersions": "No NFS version is on. Turn one on to use NFS.",
+      "lead": "The NFS versions the NAS offers. A computer connects with a version that both support.",
+      "last": "NFS needs at least one version. Turn on another first."
     },
     "save": {
       "on": "NFS turned on",
@@ -1935,15 +1939,19 @@
         "add": "Let in {{who}} ({{folder}})"
       },
       "err": {
-        "noVersions": "Choose an NFS version in the classic interface first.",
+        "noVersions": "Turn on an NFS version first.",
         "changed": "The NFS shares changed in another place. Check them and save again.",
         "address": "Write one address such as 192.0.2.10 or one computer name.",
         "home": "Cannot find the network of the NAS. Choose One computer or Any computer.",
         "duplicate": "{{client}} can already open {{folder}}.",
         "folder": "{{folder}} cannot be shared over NFS. {{why}}",
         "gone": "{{folder}} does not exist any longer."
-      }
-    }
+      },
+      "versions": "NFS versions changed",
+      "versionsCut_one": "Computers that connect only with {{versions}} cannot open the shared folders after you apply.",
+      "versionsCut_other": "Computers that connect only with {{versions}} cannot open the shared folders after you apply."
+    },
+    "noVersionsHere": "Turn on an NFS version under NFS versions first."
   },
   "folderNfs": {
     "title": "NFS",
@@ -2350,7 +2358,8 @@
     "copyKey": "Copy key",
     "noKeys": "No SSH public keys.",
     "noKeysUser": "An administrator adds them under Users.",
-    "loadFailed": "Cannot read your account."
+    "loadFailed": "Cannot read your account.",
+    "addKeysHere": "Add SSH keys on your user page"
   },
   "health": {
     "ok": "OK",
@@ -2983,7 +2992,9 @@
     "stoppedBody": "The disk is partly wiped. Run a quick wipe.",
     "dismiss": "Dismiss",
     "fsOpen": "Open file system {{name}}",
-    "zfsPoolLink": "Open pool {{pool}}"
+    "zfsPoolLink": "Open pool {{pool}}",
+    "raidListLink": "Open RAID",
+    "zfsListLink": "Open ZFS"
   },
   "smart": {
     "title": "S.M.A.R.T.",
@@ -5611,7 +5622,8 @@
       "clone": "<fs></fs> is a clone of its snapshot <snapshot></snapshot>.",
       "cloneKind": "Clone of a snapshot",
       "sharedUnnamed": "A shared folder uses it but this page cannot find which one.",
-      "other": "Used by a plugin or setting not shown here."
+      "other": "Used by a plugin or setting not shown here.",
+      "openShared": "Open Shared folders"
     },
     "details": {
       "readsPool": "This reads the settings from the pool and can wake its disks.",
@@ -6050,7 +6062,7 @@
     "showAll": "Show all users",
     "footer": {
       "admin": "The admin account is not listed. Sign in as admin and open Account to change its password.",
-      "classic": "Import, quotas and SSH keys are in the classic interface."
+      "classic": "Import and quotas are in the classic interface."
     },
     "unfinished": {
       "access": "<name></name> is added but their access is not saved.",
@@ -6058,7 +6070,6 @@
       "staleAccess": "Shared folders still list <name></name> after the deletion: {{folders}}."
     },
     "savedNote": "Saved and in effect. The pending email and SSH changes only update addresses and keys.",
-    "addNameNoPage": "This page cannot open because the name matches the address of “Add a user”. Open this user in the classic interface.",
     "action": {
       "details": "saving their details",
       "powers": "saving what they can do",
@@ -6070,7 +6081,8 @@
       "members": "saving its members",
       "description": "saving its description"
     },
-    "staleDeleted": "<name></name> was deleted in this session."
+    "staleDeleted": "<name></name> was deleted in this session.",
+    "nameNoPage": "This name has characters that cannot be part of a page address here. Open this user in the classic interface."
   },
   "person": {
     "docTitle": "{{name}} – Users",
@@ -6087,9 +6099,6 @@
       "homeValue": "<folder></folder> › <name></name>",
       "homeOff": "Home folders are off.",
       "homeLink": "Home folders settings",
-      "keys": "SSH keys",
-      "keysCount_one": "{{count}} SSH key added in the classic interface.",
-      "keysCount_other": "{{count}} SSH keys added in the classic interface.",
       "ownDetails": "Can change their own details",
       "ownDetailsClassic": "Set in the classic interface.",
       "technical": "Technical details",
@@ -6117,7 +6126,7 @@
     "todo": {
       "power": {
         "title": "{{name}} controls the NAS",
-        "body": "<name></name> is in {{groups}} and those groups give administrator control. Take them out in the classic interface if this is wrong."
+        "body": "<name></name> is in {{groups}} and those groups give administrator control. Turn them off under Other system groups if this is wrong."
       },
       "ssh": {
         "title": "{{name}} cannot use SSH"
@@ -6141,7 +6150,7 @@
       "sshOff": "Allowed but SSH is off on this NAS.",
       "notRunning": "Allowed but SSH is not running on this NAS.",
       "notRunningLink": "Open the SSH service details",
-      "keysOnly": "Allowed but SSH accepts only keys and <name></name> has none. Add keys in the classic interface."
+      "keysOnly": "Allowed but SSH accepts only keys and <name></name> has none. Add one under SSH keys."
     }
   },
   "personCan": {
@@ -6154,15 +6163,17 @@
     "sshWarn": "<name></name> can run programs over SSH and read every file their account can read, not only shared folders.",
     "sshOff": "This has no effect while SSH is off.",
     "sshOffLink": "Open SSH settings",
-    "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add keys in the classic interface.",
+    "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add one under SSH keys.",
     "sshUnread": "Cannot check if SSH is on.",
-    "sshRoot": "<name></name> is in the system group root and that also allows SSH. Take them out in the classic interface.",
+    "sshRoot": "<name></name> is in the system group root and that also allows SSH. Turn root off under Other system groups.",
     "sshNoGroup": "SSH sign-in cannot be set up here because the NAS has no group called _ssh.",
     "optionFailed": "Cannot check this option.",
     "other": {
       "title": "Other system groups",
-      "intro": "Set in the classic interface or by an add-on. Saving here keeps them.",
-      "warn": "{{groups}} give administrator control. Take <name></name> out in the classic interface if this is wrong."
+      "intro": "Set in the classic interface or by an add-on. Turn one off to take <name></name> out of it. A system group is not added here.",
+      "warn": "{{groups}} give administrator control. Turn them off below if <name></name> should not have it.",
+      "list": "Other system groups of {{name}}",
+      "switch": "{{name}} in {{group}}"
     },
     "confirm": {
       "title": "Change what {{name}} can do?",
@@ -6271,7 +6282,7 @@
       "takenPerson": "There is already a user called {{name}}.",
       "takenSystem": "The NAS uses {{name}} for itself. Choose another name.",
       "takenGroup": "A group is called {{name}}. Choose another name.",
-      "reservedHere": "{{name}} is the address of “Add a user” here. Choose another name."
+      "reservedHere": "{{name}} is kept for this interface. Choose another name."
     },
     "password": {
       "label": "Password",
@@ -6460,7 +6471,7 @@
     "notKnown": "Not known",
     "refresh": "Refresh",
     "foldersFailed": "Cannot read the shared folders.",
-    "addNameNoPage": "This page cannot open because the name matches the address of “Add a group”. Open this group in the classic interface."
+    "nameNoPage": "This name has characters that cannot be part of a page address here. Open this group in the classic interface."
   },
   "group": {
     "docTitle": "{{group}} – Groups",
@@ -6593,7 +6604,7 @@
       "reserved": "The NAS keeps {{group}} for itself. Choose another name.",
       "taken": "There is already a group called {{group}}.",
       "takenPerson": "A user is called {{group}}. Choose another name.",
-      "reservedHere": "{{group}} is the address of “Add a group” here. Choose another name."
+      "reservedHere": "{{group}} is kept for this interface. Choose another name."
     },
     "q": {
       "name": "Details",
@@ -6644,7 +6655,6 @@
       "apply": "Apply the changes for {{group}}"
     },
     "removed": "{{group}} was deleted again. Its members stay on the NAS.",
-    "openNoPage": "{{group}} has no page here because its name matches the address of “Add a group”. Open it in the classic interface.",
     "members": {
       "intro": "Members of the group get its access to shared folders."
     },
@@ -6752,7 +6762,6 @@
     "turnOn": "Turn on home folders…",
     "turnOff": "Turn off home folders…",
     "onLine": "The files stay in <folder></folder> if you turn them off.",
-    "move": "Use the classic interface to move home folders to another shared folder.",
     "smbYes": "SMB clients can open home folders. Change this in the classic interface (advanced SMB options).",
     "smbNo": "SMB clients cannot open home folders. Change this in the classic interface (advanced SMB options).",
     "on": {
@@ -6789,7 +6798,25 @@
     "changedElsewhere": "Someone else changed home folders.",
     "recheckFailed": "Cannot check the shared folder again. Nothing was changed.",
     "refused": "<folder></folder> cannot hold home folders now.",
-    "saveFailed": "The home folders setting is not saved."
+    "saveFailed": "The home folders setting is not saved.",
+    "moveTo": {
+      "open": "Move them to another shared folder",
+      "whereLine": "Choose the shared folder to move them to. Each user's folder moves from <folder></folder> with its files.",
+      "button": "Move home folders…",
+      "buttonTo": "Move home folders to {{folder}}…",
+      "none": "No other shared folder can hold home folders.",
+      "title": "Move home folders to {{folder}}?",
+      "body_one": "The NAS moves the home folder of the {{count}} user from <from></from> to <folder></folder>, with all its files.",
+      "body_other": "The NAS moves the home folders of the {{count}} users from <from></from> to <folder></folder>, with all their files.",
+      "bodyNoCount": "The NAS moves each user's home folder from <from></from> to <folder></folder>, with all their files.",
+      "move": "No file is erased. Moving many files, or to another drive, can take a long time.",
+      "confirm": "Move",
+      "progress_one": "Moving the home folder of {{count}} user…",
+      "progress_other": "Moving the home folders of {{count}} users…",
+      "done": "{{folder}} now holds the home folders.",
+      "partly": "The move did not finish for every user. Some files can still be in the old shared folder.",
+      "unknown": "Cannot tell if home folders moved."
+    }
   },
   "rsync": {
     "jobs": "Rsync jobs",
@@ -7325,7 +7352,7 @@
     "inside": "Folder inside it",
     "pathHint": "An rsync job cannot use a folder name with a space.",
     "key": "Key",
-    "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
+    "keyNoKeys": "The NAS has no SSH keys yet. Make one on the Certificates page.",
     "showKey": "Show the public key",
     "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from System > Certificates > SSH if the trial fails with \"Host key verification failed\".",
     "keyLink": "Open Certificates",
@@ -8517,7 +8544,8 @@
       "powers": "Permissions",
       "password": "Password",
       "details": "Details",
-      "delete": "Delete"
+      "delete": "Delete",
+      "keys": "SSH keys"
     },
     "answer": {
       "openRw": "{{name}} can read and write {{rw}}.",
@@ -8599,7 +8627,12 @@
         "allowSsh": "can sign in over SSH",
         "removeSsh": "SSH sign-in removed",
         "description": "the description",
-        "email": "the email address"
+        "email": "the email address",
+        "keysAdded_one": "added {{count}} SSH key",
+        "keysAdded_other": "added {{count}} SSH keys",
+        "keysRemoved_one": "removed {{count}} SSH key",
+        "keysRemoved_other": "removed {{count}} SSH keys",
+        "leftSystem": "left the system group {{list}}"
       },
       "lastAccess": "{{name}} is the only one with access to {{folder}}. Give someone else access first or stop sharing it.",
       "folderGone": "{{folders}} does not exist.",
@@ -8608,7 +8641,10 @@
         "lost": "{{name}} loses their own access to {{folders}}, unless a group gives it.",
         "readOnly": "{{name}} can no longer change files in {{folders}}, unless a group allows it.",
         "left_one": "{{name}} loses the access that {{groups}} gives.",
-        "left_other": "{{name}} loses the access that {{groups}} give."
+        "left_other": "{{name}} loses the access that {{groups}} give.",
+        "keysRemoved_one": "Anything that signs in as {{name}} with the removed key stops working.",
+        "keysRemoved_other": "Anything that signs in as {{name}} with the removed keys stops working.",
+        "leftSystem": "{{name}} leaves {{groups}} and loses what those groups allow."
       }
     }
   },
@@ -9062,11 +9098,11 @@
         "installing": "Installing {{name}}… Services can restart while it runs.",
         "removing": "Removing {{name}}… Services can restart while it runs.",
         "installed": "{{name}} is installed.",
-        "classicPages": "Its pages are in the classic interface.",
         "openHere": "Open {{page}}",
         "removed": "{{name}} is removed, with its settings.",
         "installFailed": "{{name}} did not install.",
-        "removeFailed": "{{name}} was not removed."
+        "removeFailed": "{{name}} was not removed.",
+        "openAddOns": "Open Add-ons"
       },
       "list": {
         "heading": "Plugins",
@@ -9100,7 +9136,7 @@
         "cancel": "Cancel",
         "install": {
           "title": "Install {{name}}?",
-          "text": "The NAS downloads the plugin with the packages it needs and installs it. Services can restart while it installs. Its pages are in the classic interface.",
+          "text": "The NAS downloads the plugin with the packages it needs and installs it. Services can restart while it installs.",
           "confirm": "Install plugin"
         },
         "remove": {
@@ -9108,7 +9144,7 @@
           "text": "The plugin is removed together with its settings. You cannot undo this.",
           "goes": "What goes",
           "goesSettings": "Its settings in openmediavault's configuration. If you install it again, it starts from its defaults.",
-          "goesPages": "Its pages in the classic interface.",
+          "goesPages": "Its pages, here and in the classic interface.",
           "goesPackages": "Packages that nothing else on the NAS needs any more.",
           "stays": "What stays",
           "staysFiles": "Your files on the disks and in the shared folders.",
@@ -10122,7 +10158,6 @@
   },
   "classicTask": {
     "openPage": "Open {{page}}",
-    "addSshKeys": "Add SSH keys",
     "fileSystems": "Manage file systems",
     "raid": "Manage RAID arrays",
     "zfs": "Manage ZFS pools",
@@ -10132,17 +10167,11 @@
     "filePermissions": "Set file permissions",
     "openUser": "Open this user",
     "openGroup": "Open this group",
-    "userGroups": "Change their groups",
     "remoteLogging": "Set up remote logging",
-    "nfsVersion": "Choose an NFS version",
-    "moveHomes": "Move home folders",
-    "pluginPages": "Open its pages",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
     "snapshotSchedules": "Schedule snapshots",
     "scrubSchedules": "Schedule scrubs",
-    "restart": "Restart the NAS",
-    "smbSettings": "Check SMB settings",
     "signIn": "Open the classic sign-in"
   },
   "dashboardItems": {
@@ -10220,6 +10249,30 @@
       "folder": "Folder",
       "client": "Client",
       "options": "Options"
+    }
+  },
+  "personKeys": {
+    "title": "SSH keys",
+    "lead": "A key lets {{name}} sign in over SSH without a password. Paste the public key from their computer; the private key never leaves it.",
+    "none": "{{name}} has no SSH keys.",
+    "list": "SSH keys of {{name}}",
+    "added": "Added, not saved yet",
+    "remove": "Remove",
+    "removeOne": "Remove {{key}}",
+    "add": "Add an SSH key…",
+    "dialog": {
+      "title": "Add an SSH key for {{name}}",
+      "text": "The key joins the list. Save the page to store it.",
+      "key": "Public key",
+      "keyHint": "One public key, such as the line in id_ed25519.pub: ssh-ed25519 AAAA… name.",
+      "cancel": "Cancel",
+      "add": "Add the key"
+    },
+    "problem": {
+      "empty": "Paste a public key.",
+      "notKey": "This is not one public SSH key. Paste the line from the .pub file.",
+      "duplicate": "This key is already in the list.",
+      "tooMany": "A user can have at most 100 SSH keys here."
     }
   }
 }

@@ -142,10 +142,11 @@ describe("the wipe section", () => {
       expect(screen.queryByRole("alertdialog")).toBeNull();
       // No way round a refusal (P3): the only links lead where the blocker can be removed.
       // The file system's own page carries the unmount or removal, and the array's page taking a
-      // disk out or deleting the array, each with its own refusals; a pool's in the classic pages.
+      // disk out or deleting the array, each with its own refusals; a pool's on its page. One with no
+      // address of its own leads to its list here (slice 20), never to the classic pages.
       for (const link of within(section).queryAllByRole("link")) {
         expect(link.getAttribute("href")).toMatch(
-          /^(\/#\/storage\/filesystems|\/#\/storage\/md|\/#\/storage\/zfs\/pools|\/ui\/storage\/filesystems\/[0-9a-f-]+|\/ui\/storage\/md\/md[0-9]+|\/ui\/storage\/zfs\/pools\/[A-Za-z][A-Za-z0-9_.:-]*)$/,
+          /^(\/ui\/storage\/(filesystems|md|zfs)|\/ui\/storage\/filesystems\/[0-9a-f-]+|\/ui\/storage\/md\/md[0-9]+|\/ui\/storage\/zfs\/pools\/[A-Za-z][A-Za-z0-9_.:%-]*)$/,
         );
       }
       expect(wipeCalls()).toHaveLength(0);

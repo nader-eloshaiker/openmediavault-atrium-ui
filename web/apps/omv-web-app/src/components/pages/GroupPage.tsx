@@ -25,7 +25,7 @@ import {
   Skeleton,
   useToast,
 } from "@atrium-ui/react-ui-components";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
@@ -306,6 +306,11 @@ function Found({ address }: { address: string }) {
           />
         </Page>
       );
+    }
+    // "Add a group" was at /usermgmt/groups/add before slice 20: an old link with no group called add
+    // goes to its new, fixed address (never one taken from the URL, UI-3).
+    if (address === "add") {
+      return <Navigate to="/usermgmt/add-group" replace />;
     }
     return <NotFound name={address} />;
   }

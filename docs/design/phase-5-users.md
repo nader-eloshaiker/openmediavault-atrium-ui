@@ -438,7 +438,7 @@ classic link moves to the page's footer (section 14).
 4. **Unfinished work** (1.5), only when found.
 5. Toolbar: `SearchField` "Search people" (name, description, email address); `Select` "Show":
    "Everyone" (default), "Administrators", "May sign in over SSH", "In system groups"; on the trailing
-   side **"Add a person"**, a filled primary router link to `/usermgmt/users/add`.
+   side **"Add a person"**, a filled primary router link to `/usermgmt/add-person` (slice 20; it was `/usermgmt/users/add`).
 6. The table (1.3).
 7. Footer: in-browser pagination at 50 rows and the last-read line; then, `text-sm muted-foreground`:
    - "The built-in admin account is not on this list. To change its password, sign in as admin and
@@ -899,13 +899,13 @@ connected now may need to connect again to use the new groups." **[verify]** whe
 session sees a membership change. The Shared folders section (4.2) re-reads, since its "through a
 group" lines change. Failed: `InlineAlert` with the server's message; the choices stay.
 
-| State          | Look                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| Loading        | Five skeleton lines                                                                                          |
-| Error          | `InlineAlert`: "Could not read the groups." + server message + "Try again". Saving is unavailable            |
-| Empty          | "There are no groups yet." and 0.1's group sentence, with router link "Add a group" → `/usermgmt/groups/add` |
-| Filtered empty | "No groups match "{{search}}"." with "Clear the search"                                                      |
-| Saving         | Every checkbox unavailable; "Save groups" shows "Saving…"                                                    |
+| State          | Look                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| Loading        | Five skeleton lines                                                                                         |
+| Error          | `InlineAlert`: "Could not read the groups." + server message + "Try again". Saving is unavailable           |
+| Empty          | "There are no groups yet." and 0.1's group sentence, with router link "Add a group" → `/usermgmt/add-group` |
+| Filtered empty | "No groups match "{{search}}"." with "Clear the search"                                                     |
+| Saving         | Every checkbox unavailable; "Save groups" shows "Saving…"                                                   |
 
 ### 4.2 Shared folders
 
@@ -1067,7 +1067,7 @@ Then `getUser` re-read and 0.11's checks; `setUser` with the row as read and `pa
 
 ## 6. Add a person (Flow B)
 
-Route `/usermgmt/users/add`, no menu item; reached from the Users list's toolbar and empty state, and
+Route `/usermgmt/add-person` (slice 20; before it, `/usermgmt/users/add`), no menu item; reached from the Users list's toolbar and empty state, and
 from the shares slice's access grid when it is empty (section 13). Breadcrumbs: "Users" › "Add a
 person". It follows R1 to R10 with the library's job-runner parts, and is the UX audit's Flow B (its
 4.3), with Q5's shell rule.
@@ -1428,7 +1428,7 @@ Read on opening, Refresh and window focus.
 2. Intro: 0.1's group sentence, and "Give a group access to a shared folder, and everyone in it gets
    that access. Groups give no other powers on the NAS."
 3. Toolbar: `SearchField` "Search groups" (name, description, member names); on the trailing side
-   **"Add a group"**, a filled primary router link to `/usermgmt/groups/add`.
+   **"Add a group"**, a filled primary router link to `/usermgmt/add-group`.
 4. The table: Name (router link, "Open group {{group}}"), Description ("None"), Members ("{{count}}
    members: {{list}}", at most three names then "and {{count}} more"; "Nobody"), Shared folders (the
    number of folders whose list gives the group Read and write or Read only, "None"). Sort by name,
@@ -1595,7 +1595,7 @@ section. Focus on the page title on arrival.
 
 ## 10. Add a group
 
-Route `/usermgmt/groups/add`; breadcrumbs "Groups" › "Add a group". A short job-runner flow, for the
+Route `/usermgmt/add-group` (slice 20; before it, `/usermgmt/groups/add`); breadcrumbs "Groups" › "Add a group". A short job-runner flow, for the
 same reason as Flow B: the group is made at once, and Undo in the band would drop OMV's record of it
 and leave the group (0.4). It refuses to start while other changes are pending (R1).
 
@@ -1907,7 +1907,7 @@ them on again offers the same folder first). Toast "Home folders are off. Their 
   first (the shares slice's 2.8).
 - **Its empty state** (the shares slice's 3.4) changes: "There is nobody on this NAS yet apart from
   the built-in admin account. Add the people who will use shared folders, then give them access here."
-  with router link **"Add a person"** → `/usermgmt/users/add` in place of the classic link.
+  with router link **"Add a person"** → `/usermgmt/add-person` in place of the classic link.
 - **Stale entries** (the shares slice's 0.4) keep their line; when this session deleted that account,
   the line adds "{{name}} was deleted in this session." so the reader knows why.
 - **Used by** on a shared folder's page: when it holds home folders (`UserMgmt.getSettings`, now
@@ -1950,10 +1950,10 @@ called first (UI-4), as on the other administrator pages.
 | Route                     | Page | Menu                                       | Notes                                                                                            |
 | ------------------------- | ---- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `/usermgmt/users`         | 1    | Users > Users (exists; gains its route)    |                                                                                                  |
-| `/usermgmt/users/add`     | 6    | none (Users current)                       | Opens the flow; no step runs on load (R9)                                                        |
+| `/usermgmt/add-person`    | 6    | none (Users current)                       | Opens the flow; no step runs on load (R9)                                                        |
 | `/usermgmt/users/$name`   | 2    | none (Users current)                       | `$name` checked against OMV's name pattern and found in the list (2); nothing in it names a call |
 | `/usermgmt/groups`        | 8    | Users > Groups (exists; gains its route)   |                                                                                                  |
-| `/usermgmt/groups/add`    | 10   | none (Groups current)                      | As `/usermgmt/users/add`                                                                         |
+| `/usermgmt/add-group`     | 10   | none (Groups current)                      | As `/usermgmt/add-person`                                                                        |
 | `/usermgmt/groups/$group` | 9    | none (Groups current)                      | As `$name`                                                                                       |
 | `/usermgmt/settings`      | 12   | Users > Settings (exists; gains its route) | The menu keeps OMV's word "Settings"; the page title says "Home folders"                         |
 
@@ -2424,3 +2424,40 @@ test accounts included; the capture tool put each one back exactly afterwards.
   in a store; deleting a person in two dialogs that hand over to each other (the checks, then the typed
   confirmation); 3.5's changes as lines of the description; and, in the add flow, a folder that still
   holds an entry for the typed name showing that access, since the new person would get it.
+
+## 24. Slice 20: staying in this interface (2026-12-25)
+
+The owner asked for an interface that is fully navigable without the classic one (journal,
+2026-12-25). These earlier choices are reversed by that request; the `UI-*` rules hold as before.
+
+- **SSH keys (P14 reversed).** A person's page has an "SSH keys" section: each key by its comment or
+  "Key n", with Copy and Remove, and "Add an SSH key…", a dialog that takes one pasted public key. The
+  key is checked here: OpenSSH's one line (its type the same as the type written inside its data) or
+  one RFC 4716 block, never two keys, never a key already in the list, at most 100. A one-line key is
+  written in RFC 4716 form, the only form the contract sends (`SshPublicKeyRfc4716.yaml`): the same
+  key data in lines of 70 characters, with its comment as the `Comment` header when it is printable
+  ASCII of at most 60 characters without `"` or `\` (`users/sshKeys.ts`). Adding and removing are
+  changes of the page's draft, counted and named by the one save bar ("added 1 SSH key"), with the
+  removed key's consequence in its list; they go with the account's `setUser`. The person's facts no
+  longer count the keys, and "SSH accepts only keys and alex has none" points to the section. On Your
+  account, an administrator with no key is linked to their own user page's section; the built-in
+  `admin` account has no such page and gets no link. **[verify]** on the VM that OMV stores a key
+  written here as sent.
+- **Other system groups (0.5, scope table reversed).** The groups OMV and add-ons set (`sudo`, `root`,
+  `docker` and the rest) are each a switch under "Other system groups", on while the person is in it.
+  Turning one off takes the person out of it at the next save; a system group is never added here.
+  Every other system group read is kept, as before (`groupsToSend`'s `leaveSystem`). The save bar
+  names the groups left and says that the person loses what they allow. The "take them out in the
+  classic interface" links are gone.
+- **The add pages moved** to `/usermgmt/add-person` and `/usermgmt/add-group`, beside the lists, so
+  no account's name can take their address. A person or group called `add` (made elsewhere) now has
+  its own page at `/usermgmt/users/add` or `/usermgmt/groups/add`, and the "has no page here" lines
+  for that case are gone. An old link to one of those addresses, when no such account exists, goes to
+  the add page's new address, fixed in code (UI-3). A new person or group still may not be called
+  `add` (owner, 2026-11-22). A name outside OMV's pattern still has no page.
+- **Moving home folders (P12 reversed).** With home folders on, "Move them to another shared
+  folder…" on the Home folders page offers the same shared folders as turning them on (12.4), the
+  current one left out, and one confirmation that says every person's files move inside one request.
+  It sends `UserMgmt.setSettings` with the new folder. **[verify]** on the VM how long the move of
+  many files takes inside one request, and what a failure part-way leaves; the page says that some
+  files can be left in the old folder when the move does not finish.

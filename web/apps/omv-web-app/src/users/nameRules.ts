@@ -45,15 +45,15 @@ export const isAccountAddress = (value: unknown): value is string =>
 
 /**
  * Whether a person can be opened on their own page here (design 14.2, the VM's change 11): the name
- * must pass OMV's pattern (UI-4), and `add` is the address of "Add a person", whose static route wins
- * over the person's. Every place that would link to a person's page asks this first.
+ * must pass OMV's pattern (UI-4). Since slice 20 "Add a person" is at /usermgmt/add-person, so a
+ * person called `add` has a page too. Every place that would link to a person's page asks this first.
  */
-export const hasOwnPage = (name: string): boolean =>
-  isAccountAddress(name) && name !== "add";
+export const hasOwnPage = (name: string): boolean => isAccountAddress(name);
 
 /**
- * Names this interface keeps for its own addresses (the owner's decision, 2026-11-22): `add` is the
- * address of "Add a person" and "Add a group", so a new person or group may not take it.
+ * Names this interface keeps (the owner's decision, 2026-11-22): `add` was the address of "Add a
+ * person" and "Add a group", and old links to it still lead there when no such account exists, so a
+ * new person or group may not take it.
  */
 export const RESERVED_HERE: readonly string[] = ["add"];
 

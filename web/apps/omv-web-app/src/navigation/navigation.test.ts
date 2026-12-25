@@ -77,7 +77,10 @@ describe("navFor", () => {
     expect(isCurrent("/storage/zfs/fs/tank/media", "/storage/zfs")).toBe(true);
     expect(isCurrent("/storage/zfs/create", "/storage/zfs")).toBe(true);
     expect(isCurrent("/usermgmt/groups/family", "/usermgmt/groups")).toBe(true);
+    expect(isCurrent("/usermgmt/add-group", "/usermgmt/groups")).toBe(true);
     expect(isCurrent("/usermgmt/groups/add", "/usermgmt/groups")).toBe(true);
+    expect(isCurrent("/usermgmt/add-person", "/usermgmt/users")).toBe(true);
+    expect(isCurrent("/usermgmt/add-person", "/usermgmt/groups")).toBe(false);
     expect(isCurrent("/usermgmt/users/alex", "/usermgmt/users")).toBe(true);
     expect(isCurrent("/usermgmt/groups/family", "/usermgmt/users")).toBe(false);
     expect(isCurrent("/storage/zfsx", "/storage/zfs")).toBe(false);

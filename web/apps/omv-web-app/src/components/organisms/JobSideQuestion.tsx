@@ -465,7 +465,12 @@ function RemoteFields({
                 {t("addJob.keyLoading")}
               </p>
             ) : reads.keys.length === 0 ? (
-              <p className="text-muted-foreground">{t("addJob.keyNoKeys")}</p>
+              <p className="text-muted-foreground">
+                {t("addJob.keyNoKeys")}{" "}
+                <NewTabPageLink to="/system/certificate">
+                  {t("addJob.keyLink")}
+                </NewTabPageLink>
+              </p>
             ) : (
               <ChoiceCards<string>
                 aria-labelledby={keyLabelId}

@@ -125,10 +125,14 @@ describe("versions (1.2)", () => {
 
   it("turns it on or off with the versions as read (0.11)", () => {
     const settings = { enable: false, versions: ["3", "4.1"] };
-    const on = settingsRequest(settings, true);
+    const on = settingsRequest(settings, { enable: true });
     expect(on).toEqual({ enable: true, versions: ["3", "4.1"] });
     expect(validates(NfsSetSettingsRequestSchema, on)).toEqual([]);
-    expect(settingsRequest(settings, false).enable).toBe(false);
+    expect(settingsRequest(settings, { enable: false }).enable).toBe(false);
+    // The versions chosen on the page, the switch as read (slice 20).
+    const chosen = settingsRequest(settings, { versions: ["4.2"] });
+    expect(chosen).toEqual({ enable: false, versions: ["4.2"] });
+    expect(validates(NfsSetSettingsRequestSchema, chosen)).toEqual([]);
   });
 });
 

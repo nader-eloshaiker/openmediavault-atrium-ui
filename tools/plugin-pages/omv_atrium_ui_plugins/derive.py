@@ -168,11 +168,11 @@ CORE_LINKS = {
     "/system/workbench": "/system/workbench",
     "/system/workbench/settings": "/system/workbench",
     "/usermgmt/groups": "/usermgmt/groups",
-    "/usermgmt/groups/create": "/usermgmt/groups/add",
+    "/usermgmt/groups/create": "/usermgmt/add-group",
     "/usermgmt/groups/edit/:name": "/usermgmt/groups/$group",
     "/usermgmt/settings": "/usermgmt/settings",
     "/usermgmt/users": "/usermgmt/users",
-    "/usermgmt/users/create": "/usermgmt/users/add",
+    "/usermgmt/users/create": "/usermgmt/add-person",
     "/usermgmt/users/edit/:name": "/usermgmt/users/$name",
 }
 # The buttons that only leave the page: one whose link leads to a core page that Atrium UI does

@@ -507,7 +507,9 @@ const stepNfsOn = (ctx: Context) =>
   stepWrite(ctx, "nfsOn", async () => {
     const settings = await ctx.api.nfs.settings();
     if (!settings.enable) {
-      await ctx.api.nfs.setSettings(nfsSettingsRequest(settings, true));
+      await ctx.api.nfs.setSettings(
+        nfsSettingsRequest(settings, { enable: true }),
+      );
     }
   });
 

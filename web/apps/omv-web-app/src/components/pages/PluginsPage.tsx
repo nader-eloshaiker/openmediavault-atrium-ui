@@ -13,11 +13,11 @@
 // the page says so and points to Updates, where the check for updates gets one. A normal user who types
 // the address gets the "only administrators" page, and nothing is called (UI-4).
 import type { PluginPackage } from "@atrium-ui/react-api-omv/generated";
+import { usePluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
-  ExternalLink,
   FlowPicture,
   Icon,
   InlineAlert,
@@ -36,7 +36,11 @@ import { useTranslation } from "react-i18next";
 import { usePluginTasks } from "../../hooks/usePluginTasks.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { usePluginList } from "../../hooks/useSystemReads.ts";
-import { CLASSIC_HOME } from "../../navigation/navigation.ts";
+import {
+  findPage,
+  pluginTitle,
+  primaryEntry,
+} from "../../plugins/pluginIndex.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import {
@@ -392,7 +396,8 @@ function RunButtons({
 
 /**
  * Where an installed plugin's pages are: the plugins this interface has pages for (RAID, ZFS) open
- * here; every other plugin's pages are in the classic interface.
+ * their page; any other opens its home page here when the plugin index has it (the install's trigger
+ * wrote the index again, and the task's end read it again), else the Add-ons page, which lists it.
  */
 const PAGES_HERE = {
   "openmediavault-md": { to: "/storage/md", label: "nav.items.storage.md" },
@@ -401,6 +406,7 @@ const PAGES_HERE = {
 
 function AfterInstall({ name }: { name: string }) {
   const { t } = useTranslation();
+  const index = usePluginIndex(true);
   if (name in PAGES_HERE) {
     const here = PAGES_HERE[name as keyof typeof PAGES_HERE];
     return (
@@ -411,12 +417,27 @@ function AfterInstall({ name }: { name: string }) {
       </p>
     );
   }
+  const plugin = index.data?.plugins.find((p) => p.package === name);
+  const top = plugin === undefined ? undefined : primaryEntry(plugin);
+  const home = top?.page == null ? undefined : findPage(plugin, top.page);
+  if (plugin !== undefined && home !== undefined) {
+    return (
+      <p>
+        <Link
+          to="/add-ons/$plugin/$page"
+          params={{ plugin: plugin.id, page: home.slug }}
+          className={routerLinkClass}
+        >
+          {t("system.plugins.run.openHere", { page: pluginTitle(plugin) })}
+        </Link>
+      </p>
+    );
+  }
   return (
     <p>
-      {t("system.plugins.run.classicPages")}{" "}
-      <ExternalLink href={CLASSIC_HOME} newTabLabel={t("app.newTab")}>
-        {t("classicTask.pluginPages")}
-      </ExternalLink>
+      <Link to="/add-ons" className={routerLinkClass}>
+        {t("system.plugins.run.openAddOns")}
+      </Link>
     </p>
   );
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one draft of a person's page and its one save (redesign-users 3.8; phase 5 users design 0.5,
 // 0.8, 0.10, 0.11, 3.5, 4.2): what the reader changed (folder access rows, groups, the role, SSH, the
-// description and the email address), how many changes that is and what they are, what refuses the
+// SSH keys and the other system groups left (slice 20), the description and the email address), how
+// many changes that is and what they are, what refuses the
 // save before anything is written (a field that is not valid, a folder left with nobody, a choice the
 // self rule forbids), and the writes in their order: one setUser for the whole account (one re-read,
 // one write), then ShareMgmt.setPrivileges per changed folder. Each written step leaves the draft, so
@@ -48,6 +49,10 @@ export interface PersonDraft {
   groups: readonly string[] | null;
   admin: boolean | null;
   ssh: boolean | null;
+  /** The SSH keys as the page shows them, each as OMV stores it (RFC 4716); null while unchanged. */
+  keys: readonly string[] | null;
+  /** Other system groups (3.4) the reader takes the person out of; never one they are added to. */
+  leaveSystem: readonly string[];
   description: string | null;
   email: string | null;
 }
@@ -58,6 +63,8 @@ export const EMPTY_PERSON_DRAFT: PersonDraft = {
   groups: null,
   admin: null,
   ssh: null,
+  keys: null,
+  leaveSystem: [],
   description: null,
   email: null,
 };
@@ -84,6 +91,12 @@ export const draftPowers = (base: PersonBase, draft: PersonDraft) => ({
   admin: draft.admin ?? isAdministrator(base.person),
   ssh: draft.ssh ?? mayUseSsh(base.person),
 });
+
+/** The SSH keys as stored, and as the page shows them. */
+export const storedKeys = (base: PersonBase): readonly string[] =>
+  base.person.sshpubkeys ?? [];
+export const draftKeys = (base: PersonBase, draft: PersonDraft) =>
+  draft.keys ?? storedKeys(base);
 
 export const draftDescription = (base: PersonBase, draft: PersonDraft) =>
   draft.description ?? base.person.comment ?? "";
@@ -145,6 +158,35 @@ export function withPowers(
   return out;
 }
 
+/** The SSH keys set to `keys`: back to what is stored, they are no longer a change. */
+export const withKeys = (
+  base: PersonBase,
+  draft: PersonDraft,
+  keys: readonly string[],
+): PersonDraft => {
+  const stored = storedKeys(base);
+  const same =
+    keys.length === stored.length && keys.every((k, i) => k === stored[i]);
+  return { ...draft, keys: same ? null : [...keys] };
+};
+
+/** One other system group kept (`stay`) or left; only a group the person is in can be left. */
+export function withSystemGroup(
+  base: PersonBase,
+  draft: PersonDraft,
+  group: string,
+  stay: boolean,
+): PersonDraft {
+  const rest = draft.leaveSystem.filter((g) => g !== group);
+  return {
+    ...draft,
+    leaveSystem:
+      stay || !(base.person.groups ?? []).includes(group)
+        ? rest
+        : [...rest, group].sort(byName),
+  };
+}
+
 export const withDescription = (
   base: PersonBase,
   draft: PersonDraft,
@@ -174,6 +216,11 @@ export interface PersonChanges {
   left: string[];
   admin: "make" | "remove" | null;
   ssh: "allow" | "remove" | null;
+  /** SSH keys added and removed, as OMV stores them. */
+  keysAdded: string[];
+  keysRemoved: string[];
+  /** Other system groups the person leaves (3.4), by name. */
+  leftSystem: string[];
   description: boolean;
   email: boolean;
   /** Anything the one setUser writes. */
@@ -203,11 +250,21 @@ export function personChanges(
   const description =
     draftDescription(base, draft) !== (base.person.comment ?? "");
   const email = draftEmail(base, draft) !== (base.person.email ?? "");
+  const keysNow = draftKeys(base, draft);
+  const keysBefore = storedKeys(base);
+  const keysAdded = keysNow.filter((k) => !keysBefore.includes(k));
+  const keysRemoved = keysBefore.filter((k) => !keysNow.includes(k));
+  const leftSystem = draft.leaveSystem.filter((g) =>
+    (base.person.groups ?? []).includes(g),
+  );
   const account =
     joined.length > 0 ||
     left.length > 0 ||
     admin !== null ||
     ssh !== null ||
+    keysAdded.length > 0 ||
+    keysRemoved.length > 0 ||
+    leftSystem.length > 0 ||
     description ||
     email;
   return {
@@ -217,6 +274,9 @@ export function personChanges(
       left.length +
       Number(admin !== null) +
       Number(ssh !== null) +
+      keysAdded.length +
+      keysRemoved.length +
+      leftSystem.length +
       Number(description) +
       Number(email),
     folders,
@@ -224,6 +284,9 @@ export function personChanges(
     left,
     admin,
     ssh,
+    keysAdded,
+    keysRemoved,
+    leftSystem,
     description,
     email,
     account,
@@ -320,6 +383,8 @@ export function afterPersonStep(
       groups: null,
       admin: null,
       ssh: null,
+      keys: null,
+      leaveSystem: [],
       description: null,
       email: null,
     };
@@ -339,8 +404,9 @@ export const savingFields = (
 
 /**
  * The account's change on what getUser just read (0.5, 0.11): the whole groups list (every system
- * group kept, the two privilege groups and the OMV groups as chosen), the shell that follows SSH, and
- * the description and the email address when changed.
+ * group kept but the ones left here, the two privilege groups and the OMV groups as chosen), the
+ * shell that follows SSH, the SSH keys when changed, and the description and the email address when
+ * changed.
  */
 export function accountChange(
   base: PersonBase,
@@ -349,16 +415,23 @@ export function accountChange(
   now: UserAccount,
   omvGroups: readonly Pick<UserGroup, "name">[],
 ): Partial<
-  Pick<UserMgmtSetUserRequest, "groups" | "shell" | "email" | "comment">
+  Pick<
+    UserMgmtSetUserRequest,
+    "groups" | "shell" | "email" | "comment" | "sshpubkeys"
+  >
 > {
   const powers = draftPowers(base, draft);
+  const keysChanged =
+    changes.keysAdded.length > 0 || changes.keysRemoved.length > 0;
   return {
     groups: groupsToSend(now, omvGroups, {
       admin: powers.admin,
       ssh: powers.ssh,
       omvGroups: draftGroups(base, draft),
+      leaveSystem: changes.leftSystem,
     }),
     shell: shellToSend(now.shell, mayUseSsh(now), powers.ssh),
+    ...(keysChanged ? { sshpubkeys: [...draftKeys(base, draft)] } : {}),
     ...(changes.description ? { comment: draftDescription(base, draft) } : {}),
     ...(changes.email ? { email: draftEmail(base, draft).trim() } : {}),
   };
@@ -451,5 +524,7 @@ export const draftEmpty = (draft: PersonDraft): boolean =>
   draft.groups === null &&
   draft.admin === null &&
   draft.ssh === null &&
+  draft.keys === null &&
+  draft.leaveSystem.length === 0 &&
   draft.description === null &&
   draft.email === null;

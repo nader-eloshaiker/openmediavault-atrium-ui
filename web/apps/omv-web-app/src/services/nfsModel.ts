@@ -115,16 +115,19 @@ export const offersV4 = (versions: readonly string[]): boolean =>
   versions.some((v) => v === "4" || v.startsWith("4."));
 
 /**
- * NFS.setSettings: `enable` and `versions` exactly as NFS.getSettings returned them, with only
- * `enable` changed (0.11). The versions are sent as read; the contract allows only OMV's spellings.
+ * NFS.setSettings: `enable` and `versions` exactly as NFS.getSettings returned them, with only what
+ * the page changes changed (0.11): the switch, and the versions chosen on the page (slice 20). The
+ * contract allows only OMV's spellings.
  */
 export function settingsRequest(
-  settings: Pick<NfsSettings, "versions">,
-  enable: boolean,
+  settings: Pick<NfsSettings, "enable" | "versions">,
+  change: { enable?: boolean; versions?: readonly string[] },
 ): NfsSetSettingsRequest {
   return {
-    enable,
-    versions: [...settings.versions] as NfsSetSettingsRequest["versions"],
+    enable: change.enable ?? settings.enable,
+    versions: [
+      ...(change.versions ?? settings.versions),
+    ] as NfsSetSettingsRequest["versions"],
   };
 }
 

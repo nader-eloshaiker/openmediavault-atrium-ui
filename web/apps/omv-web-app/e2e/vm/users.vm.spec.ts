@@ -261,7 +261,7 @@ test.describe("users and groups on the VM", () => {
     );
 
     // 1. Add the group, with nobody in it and no access.
-    await page.goto("/ui/usermgmt/groups/add");
+    await page.goto("/ui/usermgmt/add-group");
     await page.getByRole("textbox", { name: /^Name/ }).fill(GROUP);
     await page.getByRole("button", { name: named("Add ", GROUP) }).click();
     await expect(
@@ -270,7 +270,7 @@ test.describe("users and groups on the VM", () => {
 
     // 2. Add the user, in the group, with a password made for this run.
     const password = randomBytes(18).toString("base64url");
-    await page.goto("/ui/usermgmt/users/add");
+    await page.goto("/ui/usermgmt/add-person");
     await page.getByRole("textbox", { name: /^Name/ }).fill(PERSON);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByLabel("Type it again", { exact: true }).fill(password);

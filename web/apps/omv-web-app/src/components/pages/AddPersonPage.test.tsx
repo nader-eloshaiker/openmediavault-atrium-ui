@@ -19,7 +19,7 @@ async function addPage(scenario: ScenarioName) {
   const app = await renderApp({
     signedIn: true,
     scenario,
-    path: "/usermgmt/users/add",
+    path: "/usermgmt/add-person",
   });
   await screen.findByRole("textbox", { name: "Name" }, LONG);
   return app;
@@ -59,7 +59,7 @@ describe("the pre-flight (6.1, R1)", () => {
     await renderApp({
       signedIn: true,
       scenario: "usersPending",
-      path: "/usermgmt/users/add",
+      path: "/usermgmt/add-person",
     });
     expect(
       await screen.findByRole("button", { name: "Apply them" }, LONG),
@@ -71,7 +71,7 @@ describe("the pre-flight (6.1, R1)", () => {
     await renderApp({
       signedIn: true,
       scenario: "usersReadsFailUserList",
-      path: "/usermgmt/users/add",
+      path: "/usermgmt/add-person",
     });
     expect(
       await screen.findByText(
@@ -285,12 +285,12 @@ describe("adding a person (6.3 to 6.5)", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("");
   }, 60000);
 
-  it("refuses the name add, which is this interface's own address (owner, P6)", async () => {
+  it("refuses the name add, which this interface keeps (owner, P6)", async () => {
     const { user } = await addPage("usersSome");
     await fill(user, { name: "add" });
     await user.click(primary("Add add"));
     expect(
-      await screen.findAllByText(/is the address of “Add a user” here/),
+      await screen.findAllByText(/is kept for this interface/),
     ).not.toHaveLength(0);
     expect(callNames()).not.toContain("UserMgmt.setUser");
   });

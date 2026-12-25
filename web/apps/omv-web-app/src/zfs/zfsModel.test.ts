@@ -71,8 +71,16 @@ describe("addresses (0.7)", () => {
     expect(isFsAddress("tank/../../rpc.php")).toBe(false);
     expect(isFsAddress("tank/.")).toBe(false);
     expect(isFsAddress("tank%2Fmedia")).toBe(false);
-    expect(isFsAddress(`tank/${"a/".repeat(9)}b`)).toBe(false);
-    expect(isFsAddress("my pool")).toBe(false);
+    expect(isFsAddress(`tank/${"a/".repeat(50)}b`)).toBe(false);
+    expect(isFsAddress(`tank/${"a/".repeat(9)}b`)).toBe(true);
+    // A name with a space, made elsewhere, has its page (slice 20).
+    expect(isPoolAddress("my pool")).toBe(true);
+    expect(isFsAddress("my pool")).toBe(true);
+    expect(isFsAddress("my pool/old photos")).toBe(true);
+    expect(isPoolAddress(" tank")).toBe(false);
+    expect(isFsAddress("tank/ media")).toBe(false);
+    expect(isFsAddress("tank/..")).toBe(false);
+    expect(isPoolAddress("a".repeat(256))).toBe(false);
   });
 
   it("finds the row by its full name, never by anything else", () => {
@@ -630,7 +638,7 @@ describe("the mock's hand-written reports read like the captures", () => {
         continue;
       }
       const state = mocks.newZfsMockState(name);
-      // A name outside the pattern ("my pool") has no page, and its report fails closed.
+      // A name outside the pattern has no page, and its report fails closed ("my pool" has one).
       for (const pool of state.pools.filter((p) => isPoolAddress(p.name))) {
         const parsed = parsePoolReport(mocks.poolReport(state, pool));
         expect(parsed.known, `${name} ${pool.name}`).toBe(true);

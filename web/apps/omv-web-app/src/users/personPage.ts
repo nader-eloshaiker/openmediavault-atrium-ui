@@ -154,7 +154,7 @@ export async function savePerson(
   ) => Partial<
     Pick<
       UserMgmtSetUserRequest,
-      "groups" | "shell" | "password" | "email" | "comment"
+      "groups" | "shell" | "password" | "email" | "comment" | "sshpubkeys"
     >
   >,
   options: {
@@ -214,6 +214,7 @@ export const PERSON_SECTIONS = {
   open: "person-access",
   groups: "person-groups",
   powers: "person-powers",
+  keys: "person-keys",
   password: "person-password",
   details: "person-details",
   delete: "person-delete",

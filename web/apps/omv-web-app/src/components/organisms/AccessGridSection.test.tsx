@@ -124,10 +124,9 @@ describe("AccessGridSection", () => {
     ).toHaveAttribute("href", "/usermgmt/groups/family");
   });
 
-  it("shows a name with no page of its own as text (the administrator, add)", async () => {
+  it("shows a name with no page of its own as text (the administrator); add has one (slice 20)", async () => {
     await renderGrid();
     expect(screen.queryByRole("link", { name: "Open admin" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Open add" })).toBeNull();
-    expect(screen.getByText("add")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open add" })).toBeVisible();
   });
 });

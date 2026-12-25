@@ -2793,3 +2793,55 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **The welcome's large drawing** had the same half-empty row and takes the same one-row layout. On
   a narrow drawing a stick keeps only its name, as a bay already did, and a bracket's name is a step
   smaller.
+
+## 2026-12-25 — Slice 20: staying in Atrium UI (owner)
+
+- **Owner:** "I noticed that some pages still link out to the original web ui such as the schedule
+  scrub. Can't we provide an experience that is fully navigatable with Atrium UI?" Every link to the
+  classic interface was listed and checked in the code. The top bar's "Classic" button stays.
+- **Links that now open a page here:**
+  - The ZFS page's scrub jobs and snapshot jobs open the ZFS plugin's own pages under Add-ons
+    (`/add-ons/zfs/scrubjobs`, `/add-ons/zfs/snapshotjobs`) when the checked plugin index says they
+    open here; otherwise the classic page, as before.
+  - The dashboard's "needs attention" rows: a restart opens Power, the SMB row opens the SMB page, a
+    pool opens ZFS. The HTTPS notice beside a password field opens the Web interface page.
+  - After a plugin is installed, "Open its pages" opens its first page here, or Add-ons; the plugin
+    index is read again after an install or a removal.
+  - A file system, RAID array or ZFS pool with no page address of its own leads to its list here
+    (File systems, RAID, ZFS) in the wipe checks and the "used by" panels.
+- **ZFS addresses take every name ZFS allows** (letters, digits, `_`, `-`, `.`, `:` and spaces, up to
+  255 characters and 50 levels), so a pool made elsewhere such as `my pool` has a page. The router
+  encodes the address; the checks run before any read (UI-4; phase 5 ZFS design 0.7).
+- **"Add a person" and "Add a group" moved** to `/usermgmt/add-person` and `/usermgmt/add-group`, so
+  a person or group called `add` (made elsewhere) opens its own page. An old link to
+  `/usermgmt/users/add` or `/usermgmt/groups/add`, with no such account, goes to the new address,
+  which is fixed in code and never read from the URL (UI-3). New accounts still may not be called
+  `add` (owner, 2026-11-22).
+- **Built here on operations the contract already has** (these reverse earlier design choices, not
+  `UI-*` rules; the owner's request is the reason):
+  - A person's **SSH keys**: added by pasting one public key, removed one by one, saved with the
+    account (`UserMgmt.setUser`). A one-line OpenSSH key is written in RFC 4716 form, the only form
+    the contract sends. Reverses phase 5 users P14.
+  - A person's **other system groups** (`sudo`, `docker`, `root` and the rest): each a switch, so the
+    person can be taken out of one here; a system group is never added here. Reverses the users
+    design's 0.5 scope line.
+  - **Which NFS versions are offered** (`NFS.setSettings`), on the NFS page.
+  - **Moving home folders** to another shared folder (`UserMgmt.setSettings`), with one confirmation.
+    Reverses P12.
+- **Not verified on the test VM yet:** that OMV stores a key written here as sent; how a home folder
+  move of many files behaves inside one request, and what a failure part-way leaves.
+- **Still in the classic interface, and why:**
+  - **Performance statistics.** The owner's answer was "Stay classic" (2026-12-18), and the 2026-12-21
+    graph exception covers plugin graph pages only: UI-10 lets the transport module build a graph
+    address only from a name the checked plugin index gives. A core page needs the owner to widen
+    UI-10. The Monitoring page's link and the menu's classic entry stay.
+  - **ZFS volumes.** The contract leaves volumes out on purpose (`ZfsAddObjectRequest` and
+    `ZfsDeleteObjectRequest` say "never a volume"); a contract change first.
+  - **Rsync module values** the stricter `RsyncdSetModuleRequest` cannot carry (several sign-ins, a
+    name outside its pattern): a contract change first.
+  - Moving a shared folder that is in use, quotas, file permissions (ACL), remote logging, importing
+    accounts, ZFS import, export, encryption and vdev changes, and the plugin pages the renderer
+    cannot draw yet (slice 21).
+- **The rail's current tile** no longer breaks a label inside a word ("Diagnostic s" in the light
+  theme at 1440px): a label breaks only between words, with slightly closer letters and a little
+  more room in the tile (`NavRailItem` in `react-ui-components`).

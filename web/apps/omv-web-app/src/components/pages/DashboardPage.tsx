@@ -932,13 +932,13 @@ function AdminDashboard({ username }: { username: string | null }) {
               : null}
             <ShortcutsItem
               icon={<Icon name="person" mark="create" size={20} />}
-              render={<Link to="/usermgmt/users/add" />}
+              render={<Link to="/usermgmt/add-person" />}
             >
               {t("dashboard.shortcuts.addPerson")}
             </ShortcutsItem>
             <ShortcutsItem
               icon={<Icon name="group" mark="create" size={20} />}
-              render={<Link to="/usermgmt/groups/add" />}
+              render={<Link to="/usermgmt/add-group" />}
             >
               {t("dashboard.shortcuts.addGroup")}
             </ShortcutsItem>

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one save bar of a person's page (redesign-users 3.8), FolderSaveBar's pattern: sticky at the
 // foot of the page while anything on it is changed. It counts every change (a folder's access, a group
-// joined or left, the role, SSH, the description, the email address) and names them in one sentence,
+// joined or left, the role, SSH, a system group left, an SSH key added or removed, the description,
+// the email address) and names them in one sentence,
 // with Discard and "Save 3 changes". While it saves, each write is a line with its state (one for the
 // account, one per folder); a failure stops there, says what was saved as Saved, shows the server's
 // words, and "Try again" starts at the write that failed. What stops the save before anything is
@@ -70,6 +71,27 @@ function useChangeParts() {
     if (changes.left.length > 0) {
       parts.push(t("personPage.save.part.left", { list: names(changes.left) }));
     }
+    if (changes.leftSystem.length > 0) {
+      parts.push(
+        t("personPage.save.part.leftSystem", {
+          list: names(changes.leftSystem),
+        }),
+      );
+    }
+    if (changes.keysAdded.length > 0) {
+      parts.push(
+        t("personPage.save.part.keysAdded", {
+          count: changes.keysAdded.length,
+        }),
+      );
+    }
+    if (changes.keysRemoved.length > 0) {
+      parts.push(
+        t("personPage.save.part.keysRemoved", {
+          count: changes.keysRemoved.length,
+        }),
+      );
+    }
     if (without !== "powers") {
       if (changes.admin !== null) {
         parts.push(t(`personPage.save.part.${changes.admin}Admin`));
@@ -125,6 +147,24 @@ function usePersonCuts() {
           name: who,
           groups: names(changes.left),
           count: changes.left.length,
+        }),
+      });
+    }
+    if (changes.leftSystem.length > 0) {
+      lines.push({
+        id: "left-system",
+        text: t("personPage.save.cut.leftSystem", {
+          name: who,
+          groups: names(changes.leftSystem),
+        }),
+      });
+    }
+    if (changes.keysRemoved.length > 0) {
+      lines.push({
+        id: "keys-removed",
+        text: t("personPage.save.cut.keysRemoved", {
+          name: who,
+          count: changes.keysRemoved.length,
         }),
       });
     }
