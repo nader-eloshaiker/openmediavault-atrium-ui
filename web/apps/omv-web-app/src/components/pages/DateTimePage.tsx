@@ -15,6 +15,7 @@
 // A help margin page (style guide 5.3, owner 2026-12-23: "too many (i)"): its explanations are notes, in
 // the margin beside the form where there is room and behind "Show help" where there is not. What a
 // field accepts is a rule under it, always in view.
+import { SystemSetTimeSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getSystemGetTimeSettingsQueryKey,
   getSystemGetTimeSettingsQueryOptions,
@@ -48,6 +49,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useTimeSettings, useTimeZones } from "../../hooks/useSystemReads.ts";
@@ -69,6 +72,7 @@ import {
   zoneGroups,
   type TimeDraft,
   type TimeField,
+  type TimeProblem,
 } from "../../system/timeModel.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
@@ -321,24 +325,45 @@ function TimeForm({
   const zones = useTimeZones();
   const setTime = useSystemSetTimeSettings();
   const save = useServiceSaveFlow();
-  const [draft, setDraft] = useState<TimeDraft | null>(null);
-  const [checked, setChecked] = useState(false);
-  const values = draft ?? toTimeDraft(stored);
+  const problemWords = (p: TimeProblem) =>
+    "entry" in p ? t(p.code, { entry: p.entry }) : t(p.code);
+  // The two lists are checked by timeModel's rules, with the contract's schema for
+  // System.setTimeSettings under them; the form shows them all once a list is left or a save tried.
+  const form = useAtriumForm<TimeDraft>({
+    defaultValues: toTimeDraft(stored),
+    isDirty: (draft) => timeChanges(stored, draft).length > 0,
+    validate: (draft) => {
+      const found = timeProblems(draft);
+      const refused = contractRefuses(
+        SystemSetTimeSettingsRequestSchema,
+        timeRequest(stored, stored, draft),
+      );
+      const of = (field: TimeProblem["field"], key: string) => {
+        const problem = found.find((p) => p.field === field);
+        return problem !== undefined
+          ? problemWords(problem)
+          : refused.has(key)
+            ? t("forms.refused")
+            : undefined;
+      };
+      return {
+        servers: of("servers", "ntptimeservers"),
+        clients: of("clients", "ntpclients"),
+      };
+    },
+    onDirtyChange,
+  });
+  const values = form.values;
   const changed = timeChanges(stored, values);
   const count = changed.length;
-  const problems = timeProblems(values);
   const zoneId = useId();
   const ntpId = useId();
   const serversId = useId();
   const clientsId = useId();
 
-  useEffect(() => {
-    onDirtyChange(count > 0);
-  }, [count, onDirtyChange]);
-
   const edit = (change: Partial<TimeDraft>) => {
     save.reset();
-    setDraft({ ...values, ...change });
+    form.edit(change);
   };
 
   const groups = useMemo(
@@ -353,24 +378,13 @@ function TimeForm({
     [groups],
   );
 
-  const problemText = (field: "servers" | "clients") => {
-    const found = problems.find((p) => p.field === field);
-    if (found === undefined || !checked) {
-      return undefined;
-    }
-    return "entry" in found
-      ? t(found.code, { entry: found.entry })
-      : t(found.code);
-  };
+  const problemText = (field: "servers" | "clients") =>
+    form.checked() ? form.problems[field] : undefined;
 
   const onSave = () => {
-    setChecked(true);
+    form.attempt();
     void save.save({
-      problems: problems.map((p, i) => ({
-        id: `${p.field}-${String(i)}`,
-        message: "entry" in p ? t(p.code, { entry: p.entry }) : t(p.code),
-        fieldId: p.field === "servers" ? serversId : clientsId,
-      })),
+      problems: form.saveProblems({ servers: serversId, clients: clientsId }),
       steps: [{ id: "time", label: t("system.time.save.step") }],
       write: async () => {
         // Read just before the write: only the fields changed here are replaced.
@@ -388,8 +402,7 @@ function TimeForm({
           .catch(() => undefined);
       },
       onSaved: () => {
-        setDraft(null);
-        setChecked(false);
+        form.discard();
         toast.show({ title: t("services.save.saved") });
       },
     });
@@ -516,7 +529,7 @@ function TimeForm({
                 placeholder="pool.ntp.org"
                 className="w-[32ch] max-w-full font-mono"
                 onChange={(event) => edit({ servers: event.target.value })}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("servers")}
               />
               <FieldRule>{t("system.time.serversHint")}</FieldRule>
               {problemText("servers") ? (
@@ -546,7 +559,7 @@ function TimeForm({
                 placeholder={t("system.time.clientsNone")}
                 className="w-[32ch] max-w-full font-mono"
                 onChange={(event) => edit({ clients: event.target.value })}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("clients")}
               />
               <FieldRule>{t("system.time.clientsRule")}</FieldRule>
               {problemText("clients") ? (
@@ -564,8 +577,7 @@ function TimeForm({
         onSave={onSave}
         onDiscard={() => {
           save.reset();
-          setDraft(null);
-          setChecked(false);
+          form.discard();
         }}
       />
     </form>

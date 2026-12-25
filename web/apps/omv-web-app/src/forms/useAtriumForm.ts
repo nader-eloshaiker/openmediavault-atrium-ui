@@ -10,7 +10,8 @@
 // follows the server again. Nothing about the draft is written anywhere (UI-13), and a secret field
 // never enters it: useSecretField holds one apart (UI-6).
 import { useForm, useStore } from "@tanstack/react-form";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ServiceSaveProblem } from "../hooks/useServiceSaveFlow.ts";
 
 /** A message (or a problem code) per field of the draft; a field with none is fine. */
 export type FieldProblems<TDraft, TProblem = string> = Partial<
@@ -87,6 +88,13 @@ export interface AtriumForm<TDraft extends object, TProblem = string> {
    * field was left or a save was tried (a page that shows all its problems together).
    */
   checked: (field?: keyof TDraft & string) => boolean;
+  /**
+   * The problems as the save bar lists them, each linked to its field, in the order the checks gave
+   * them. A field without an id in `fieldIds` is listed without a link.
+   */
+  saveProblems: (
+    fieldIds: Partial<Record<keyof TDraft & string, string>>,
+  ) => ServiceSaveProblem[];
   /** A save was pressed: every problem shows. The page's save flow then runs as before. */
   attempt: () => void;
   /** Back to rest: no draft, no field left, no save tried (Discard, a save that ended). */
@@ -177,6 +185,19 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
     dirty,
     problems,
     ...actions,
+    saveProblems: (fieldIds) =>
+      Object.entries(problems).flatMap(([field, problem]) =>
+        problem === undefined
+          ? []
+          : [
+              {
+                id: field,
+                // A problem the page shows is its words (a string or a node of them).
+                message: problem as ReactNode,
+                fieldId: fieldIds[field as keyof TDraft & string],
+              },
+            ],
+      ),
     checked: (field) =>
       attempts > 0 ||
       (field === undefined
