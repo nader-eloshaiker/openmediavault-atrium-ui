@@ -6763,7 +6763,6 @@
     "turnOn": "Turn on home folders…",
     "turnOff": "Turn off home folders…",
     "onLine": "The files stay in <folder></folder> if you turn them off.",
-    "move": "Use the classic interface to move home folders to another shared folder.",
     "smbYes": "SMB clients can open home folders. Change this in the classic interface (advanced SMB options).",
     "smbNo": "SMB clients cannot open home folders. Change this in the classic interface (advanced SMB options).",
     "on": {
@@ -6800,7 +6799,25 @@
     "changedElsewhere": "Someone else changed home folders.",
     "recheckFailed": "Cannot check the shared folder again. Nothing was changed.",
     "refused": "<folder></folder> cannot hold home folders now.",
-    "saveFailed": "The home folders setting is not saved."
+    "saveFailed": "The home folders setting is not saved.",
+    "moveTo": {
+      "open": "Move them to another shared folder",
+      "whereLine": "Choose the shared folder to move them to. Each user's folder moves from <folder></folder> with its files.",
+      "button": "Move home folders…",
+      "buttonTo": "Move home folders to {{folder}}…",
+      "none": "No other shared folder can hold home folders.",
+      "title": "Move home folders to {{folder}}?",
+      "body_one": "The NAS moves the home folder of the {{count}} user from <from></from> to <folder></folder>, with all its files.",
+      "body_other": "The NAS moves the home folders of the {{count}} users from <from></from> to <folder></folder>, with all their files.",
+      "bodyNoCount": "The NAS moves each user's home folder from <from></from> to <folder></folder>, with all their files.",
+      "move": "No file is erased. Moving many files, or to another drive, can take a long time.",
+      "confirm": "Move",
+      "progress_one": "Moving the home folder of {{count}} user…",
+      "progress_other": "Moving the home folders of {{count}} users…",
+      "done": "{{folder}} now holds the home folders.",
+      "partly": "The move did not finish for every user. Some files can still be in the old shared folder.",
+      "unknown": "Cannot tell if home folders moved."
+    }
   },
   "rsync": {
     "jobs": "Rsync jobs",
@@ -10145,7 +10162,6 @@
     "openGroup": "Open this group",
     "userGroups": "Change their groups",
     "remoteLogging": "Set up remote logging",
-    "moveHomes": "Move home folders",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
     "snapshotSchedules": "Schedule snapshots",

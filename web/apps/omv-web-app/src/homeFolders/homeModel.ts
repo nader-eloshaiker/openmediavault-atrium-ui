@@ -106,10 +106,16 @@ export const holdsHomeFolders = (
   settings.enable &&
   settings.sharedfolderref === folderUuid;
 
-/** What the fresh reads say just before turning home folders on in a folder (12.5: 12.4's rules again). */
+/**
+ * What the fresh reads say just before turning home folders on in a folder, or moving them there from
+ * another (12.5: 12.4's rules again).
+ */
 export type TurnOnCheck =
   | { kind: "ok"; folder: SharedFolder }
-  /** Someone turned them on meanwhile (in the classic interface, another tab). */
+  /**
+   * Someone changed them meanwhile (in the classic interface, another tab): turned them on, or, for a
+   * move, turned them off or moved them.
+   */
   | { kind: "changed" }
   /** The chosen folder is no longer listed. */
   | { kind: "gone" }
@@ -126,8 +132,14 @@ export function turnOnCheck(
   folders: readonly SharedFolder[],
   fsRows: readonly ConfiguredFilesystem[],
   pending: readonly string[] = [],
+  /** For a move (slice 20): the folder that holds them now, by UUID. */
+  from?: string,
 ): TurnOnCheck {
-  if (settings.enable) {
+  const asRead =
+    from === undefined
+      ? !settings.enable
+      : settings.enable && settings.sharedfolderref === from && uuid !== from;
+  if (!asRead) {
     return { kind: "changed" };
   }
   const { offered, cannot } = homeChoices(folders, fsRows, pending);
