@@ -23,8 +23,9 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChartLine } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { usePerfStats } from "../../hooks/useSystemReads.ts";
@@ -60,13 +61,20 @@ export function MonitoringPage() {
   return <Monitoring />;
 }
 
+const NO_CHANGE: { enable: boolean | null } = { enable: null };
+
 function Monitoring() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [draft, setDraft] = useState<boolean | null>(null);
+  // The one switch's draft on the form layer (docs/design/forms.md): null until it is pressed.
+  const form = useAtriumForm<{ enable: boolean | null }>({
+    defaultValues: NO_CHANGE,
+    isDirty: (d) => d.enable !== null,
+  });
+  const draft = form.values.enable;
   const switchId = useId();
-  const stats = usePerfStats({ focus: draft === null });
+  const stats = usePerfStats({ focus: !form.dirty });
   const info = useSystemInformation();
   const memory = useMemoryStore(systemSession);
   const pending = perfStatsPending(
@@ -92,7 +100,7 @@ function Monitoring() {
           .catch(() => undefined);
       },
       onSaved: () => {
-        setDraft(null);
+        form.discard();
         toast.show({ title: t("services.save.saved") });
       },
     });
@@ -151,7 +159,7 @@ function Monitoring() {
             checked={value}
             onCheckedChange={(next) => {
               save.reset();
-              setDraft(next);
+              form.set({ enable: next });
             }}
           />
         </ServiceSettingRow>
@@ -222,7 +230,7 @@ function Monitoring() {
         onSave={onSave}
         onDiscard={() => {
           save.reset();
-          setDraft(null);
+          form.discard();
         }}
       />
       <footer className="text-sm text-muted-foreground">
