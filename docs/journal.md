@@ -2845,3 +2845,29 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **The rail's current tile** no longer breaks a label inside a word ("Diagnostic s" in the light
   theme at 1440px): a label breaks only between words, with slightly closer letters and a little
   more room in the tile (`NavRailItem` in `react-ui-components`).
+
+## 2026-12-25 — Slice 21: TanStack Form and valibot (owner)
+
+- **Owner:** "We still need to implement TanStack forms and Valibot for form and URL params/search
+  params into the UI." This amends D7: forms use TanStack Form with valibot instead of
+  react-hook-form ([01](01-decisions.md#d7-the-stack-mirrors-the-reference-application),
+  [forms](design/forms.md)). `@tanstack/react-form` 1.33.6 (MIT) joins valibot in the "forms"
+  catalog. It inserts no `<style>` element; its devtools event client is a no-op outside development
+  builds (checked on the built bundle).
+- **Addresses:** every route with a path parameter reads it through a valibot schema
+  (`routeParams`), including the plugin pages, Page setup, the classic-only menu route and the
+  not-found route, which parsed nothing before. No schema throws: a bad value becomes null or "", so
+  the page says "not found" without a call. The plugin page query is a valibot schema with
+  `readPageQuery`'s limits. No other route reads search parameters.
+- **Forms:** the form layer (`useAtriumForm`) holds a page's draft in TanStack Form and checks it with
+  the page's rule functions, with the contract's generated request schema under them; secrets stay
+  outside the form state (`useSecretField`). Batch 1 is on it: SSH, SMB, NFS, rsync server, Web
+  interface, Date and time, Monitoring, Network > General, Notifications, Power, and the SSH key, power job and
+  self-test dialogs. Their words, save bars and leave questions are unchanged; their tests pass
+  unchanged. Batch 2 (users, groups, shared folders, network interfaces, storage flows, jobs, plugin
+  forms) is listed in [forms](design/forms.md#5-pages-on-the-form-layer).
+- **Small differences, on purpose:** a field the page's rules let through and the contract refuses
+  now shows "The NAS does not accept this value." before any write (for example a mail password with
+  a line break). On SSH, an edit back to the stored values also clears "a field was left", as
+  Discard does. On Network > General, reads on focus resume once the name card holds no change, not
+  only after a save or Discard.
