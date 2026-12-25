@@ -7,3 +7,6 @@ tools/plugin-pages/omv-atrium-ui-plugins usr/share/openmediavault-atrium-ui/plug
 tools/plugin-pages/omv_atrium_ui_plugins/*.py usr/share/openmediavault-atrium-ui/plugin-pages/omv_atrium_ui_plugins
 web/packages/spec-api-omv/src/plugin-index/plugin-index.schema.json usr/share/openmediavault-atrium-ui/plugin-index
 web/packages/spec-api-omv/src/plugin-index/page-setup.schema.json usr/share/openmediavault-atrium-ui/plugin-index
+etc/apt/sources.list.d/omv-atrium-ui.sources etc/apt/sources.list.d
+etc/apt/preferences.d/omv-atrium-ui.pref etc/apt/preferences.d
+usr/share/keyrings/omv-atrium-ui.asc usr/share/openmediavault-atrium-ui/apt

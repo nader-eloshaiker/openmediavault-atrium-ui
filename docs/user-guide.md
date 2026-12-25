@@ -10,12 +10,26 @@ shows in the other.
 ## Install
 
 1. Make sure the NAS runs openmediavault 8.9 or later.
-2. Install the package `openmediavault-atrium-ui`:
-   - from **System > Plugins** in the classic interface, when the package is in a repository your
-     NAS uses;
-   - or with `apt install ./openmediavault-atrium-ui_<version>_all.deb` as root.
+2. Log in to the NAS as root (at its keyboard, or with `ssh root@NAS_HOST`) and run:
 
-The install adds static files, one nginx location, the menu entry, the plugin pages tool and one
+   ```sh
+   wget -O - https://nader-eloshaiker.github.io/openmediavault-atrium-ui/install | bash
+   ```
+
+   The script adds the plugin's signed package repository and installs `openmediavault-atrium-ui`
+   from it. The repository is pinned: apt takes only this plugin from it, never another package.
+   New betas then show up in **System > Update Management**.
+
+To install by hand instead, download the `.deb` and `SHA256SUMS` from the
+[releases page](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases). Check the
+download with `sha256sum -c --ignore-missing SHA256SUMS`, then run
+`apt install ./openmediavault-atrium-ui_<version>_all.deb` as root. The package adds the same
+repository. With the GitHub CLI,
+`gh attestation verify openmediavault-atrium-ui_<version>_all.deb --repo nader-eloshaiker/openmediavault-atrium-ui`
+also checks that the project's release workflow built the file.
+
+The install adds static files, one nginx location, the menu entry, the plugin pages tool, the apt
+source of its own signed repository and one
 backend service for administrators (see "What it does not change about security" below). It starts
 no daemon and adds no user, no port and no setting. If the nginx test fails during the install, the
 package removes its location again and tells you why, and OMV's site keeps working.
@@ -25,7 +39,17 @@ package removes its location again and tells you why, and OMV's site keeps worki
 Use one of these:
 
 - In the classic interface, click **New web interface** in the menu. It opens in a new tab.
-- Go to `/ui/` on your NAS, for example `https://nas.example.org/ui/`.
+- Type the address yourself. Start from the address you use for the classic interface. Keep its
+  `http://` or `https://`, its host name or IP address, and its port, if it has one. Delete everything
+  after that, including the `#/...` part, and add `/ui/`:
+
+  | Classic interface                         | Atrium UI                          |
+  | ----------------------------------------- | ---------------------------------- |
+  | `http://192.0.2.10/#/dashboard`           | `http://192.0.2.10/ui/`            |
+  | `https://nas.example.org/#/storage/disks` | `https://nas.example.org/ui/`      |
+  | `https://nas.example.org:8443/#/`         | `https://nas.example.org:8443/ui/` |
+
+  Atrium UI pages have plain addresses, without `#`, for example `/ui/storage/disks`.
 
 Bookmark a page if you like: every page has its own address.
 
@@ -113,8 +137,9 @@ Remove the package `openmediavault-atrium-ui` from **System > Plugins**, or with
 `apt remove openmediavault-atrium-ui`. This removes the files, the nginx location and the menu entry.
 OMV's settings and the classic interface are unchanged, because Atrium UI never changed them.
 
-Removing the package keeps your page setup corrections, so a reinstall finds them. To delete them
-too, purge the package: `apt purge openmediavault-atrium-ui`.
+`apt remove` keeps your page setup corrections and the plugin's package repository, so a reinstall
+finds them. To delete them too, purge the package: `apt purge openmediavault-atrium-ui`.
+**System > Plugins** purges.
 
 ## Problems and questions
 

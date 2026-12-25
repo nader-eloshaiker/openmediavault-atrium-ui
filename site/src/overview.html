@@ -1,219 +1,153 @@
 title: Atrium UI: a new web interface for openmediavault 8
-description: Atrium UI is a plugin that gives openmediavault 8 a new web interface. It installs beside the classic interface, uses the same login and settings, and changes nothing in openmediavault.
+description: Atrium UI gives openmediavault 8 a new web interface. It installs beside the classic one, uses the same login and settings, and changes nothing in openmediavault.
 ---
 <header class="lead">
-<h1>A new web interface for openmediavault 8</h1>
-<p class="standfirst">Atrium UI is a plugin that gives your NAS a new interface. It shows the state of the NAS first, says what each change will do, and asks once before anything is lost. It uses openmediavault's own login, settings and backend, and it changes nothing in openmediavault.</p>
+<h1>Your NAS, at a glance</h1>
+<p class="standfirst">A new web interface for openmediavault 8. It shows what needs you first, and says what a change will do before you make it.</p>
 <div class="actions">
-<a class="button button-primary" href="#install">Install Atrium UI</a>
-<a class="button" href="how-it-is-built.html">Read how it is built</a>
+<a class="button button-primary" href="#install">Install it</a>
+<a class="button" href="how-it-is-built.html">How it's built</a>
 </div>
-<p class="note">Atrium UI is an unofficial community plugin. It does not come from the openmediavault project. Version 8.0.0 is in its release checks, and there is no release to download yet.</p>
-<figure class="picture lead-picture">
-<picture>
-<source srcset="assets/shot-dashboard-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-dashboard-light.png" width="1440" height="900" alt="The Atrium UI dashboard of a healthy NAS. The sentence Everything is working. sits beside a drawing of the NAS front with its six disks in their bays. Under them, one line each says OK for the disks, storage, sharing and the network, and the live use of processor, memory and network follows.">
-</picture>
-<figcaption>The dashboard of a healthy NAS. Every figure on it is read from the NAS.</figcaption>
+<figure class="picture hero-picture">
+<x-shot name="dashboard" size="1440x900" narrow="dashboard-narrow:780x1300" alt="The Atrium UI dashboard. The headline says Two issues need attention. Beside it, a drawing of the NAS front shows its nine disks in their bays. Four lines give the state of the disks, storage, sharing and the network, and a list names the two issues, a ZFS pool not scrubbed for 48 days and disk health that nobody watches, each with the button that opens the fix."></x-shot>
+<figcaption>Problems go to the top, each with the button that fixes it.</figcaption>
 </figure>
+<p class="note">An unofficial community plugin. Version 8.0.0 is in its release checks.</p>
 </header>
 
-<section class="section topic" id="state">
-<h2>The state of your NAS comes first</h2>
-<figure class="picture">
-<picture>
-<source srcset="assets/shot-attention-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-attention-light.png" width="1440" height="900" alt="The dashboard when something needs attention. The headline says Three issues need attention. A list under it names each one, a file system that is almost full, a restart that is needed and clocks that differ, each with the button that opens the fix.">
-</picture>
-<figcaption>When something needs you, it goes to the top, with the step that fixes it.</figcaption>
-</figure>
+<section class="section topic wide" id="drawings">
+<h2>Every page starts with a picture</h2>
 <div class="words">
-<p>Open the interface and the first thing you read is a sentence: "Everything is working." or "Two issues need attention.", with those two issues listed under it.</p>
-<p>Beside it is a drawing of your NAS with its disks in their bays, and under it one line each for the disks, storage, sharing and the network. Further down, a map shows how full each file system is, which shared folders it holds and which services share them, and how warm each disk runs. When a disk fails or a file system fills up, that goes to the top. A healthy NAS shows no dots, no blinking lights and no decoration that means nothing.</p>
-<p>A new NAS also gets a checklist of first steps, which you can hide when you are done with it.</p>
+<p>See the thing first, then change it. The settings come after the drawing.</p>
 </div>
+<figure class="picture bare">
+<x-shot name="drawings" size="1560x921" narrow="drawings-narrow:820x893" alt="Drawings from Atrium UI pages: the NAS front with nine disks in their bays; a ZFS mirror of the disks sde and sdf, both working; a shared folder linked from its file system to SMB and one user, with NFS not shared; three firewall lanes for this page on port 80, SSH on port 22 and other traffic, all let in; two network ports, enp2s0 at 1 Gbit/s and enp3s0 not set up; and, on wider screens, every disk grouped by pool and kind."></x-shot>
+</figure>
 </section>
 
-<section class="section topic" id="book">
-<h2>Pages that read like a book</h2>
-<figure class="picture">
-<picture>
-<source srcset="assets/shot-folder-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-folder-light.png" width="1440" height="900" alt="The page of the shared folder Photos. It says that SMB clients can open it and gives its addresses from Windows and from a Mac. A picture beside it links the file system, the folder, its SMB share and the two users who can open it. The settings for who can open it follow.">
-</picture>
-<figcaption>A shared folder: who can open it, and how, comes before its settings.</figcaption>
-</figure>
+<section class="section topic" id="map">
+<h2>The whole NAS on one map</h2>
 <div class="words">
-<p>Each page starts with a picture of the thing it looks after, then the words that explain it, then the settings. A disk page shows the disk and what it holds. A shared folder page shows which shares serve it and who can open it. Users and groups are drawn as the access each one has.</p>
-<p>An explanation you need only once sits behind the (i) beside its setting, so it does not stand in your way the second time.</p>
-<p>Every page has its own address, so you can bookmark it. From the keyboard, the command palette and jump keys take you to any page or action.</p>
+<p>Disks, pools, shared folders, services and the network, joined up on the dashboard. Point at one to see what it touches.</p>
 </div>
+<figure class="picture">
+<x-shot name="map" size="900x840" narrow="map-narrow:780x1500" alt="The system map on the dashboard. Each row joins disks to the storage on them and to its shared folders: the ZFS pools tank and backup, and the EXT4 file system on sda1 that holds the folder a4share. On a wide screen the map also shows the system disk, the disks not in use, and NFS, SMB and SSH leading to the port enp2s0 and the local network."></x-shot>
+</figure>
 </section>
 
-<section class="section" id="words">
-<h2>Words for someone who runs a NAS</h2>
-<p>You installed openmediavault, so you know what SMB, NFS, RAID and a file system are. Atrium UI uses those names and does not explain them to you. It explains only what is particular to openmediavault or hidden inside Linux, and only where you meet it.</p>
-<p>Every sentence in the interface follows Simplified Technical English, a controlled language first written for aircraft maintenance manuals: one meaning for each word, the action first, and no filler. A few of the words, and the one thing each means:</p>
-<dl class="facts">
-<div><dt>Save</dt><dd>Store a change on the NAS. It does not take effect yet.</dd></div>
-<div><dt>Apply</dt><dd>Make the saved changes take effect.</dd></div>
-<div><dt>Delete</dt><dd>The data is gone.</dd></div>
-<div><dt>Remove</dt><dd>Only the setting goes. The data stays where it is.</dd></div>
-<div><dt>Wipe</dt><dd>Erase a disk. This word is used for nothing else.</dd></div>
-<div><dt>Turn on, turn off</dt><dd>A service, a feature or a share option.</dd></div>
-</dl>
+<section class="section topic wide" id="storage">
+<h2>ZFS, in full</h2>
+<div class="words">
+<p>Pools, mirrors, scrubs and the ARC, each on a page made for it.</p>
+</div>
+<figure class="picture bare">
+<x-shot name="storage" size="1640x700" narrow="storage-narrow:820x915" alt="Two ZFS pages: the pool tank, a mirror of two working disks with a bar of what it holds and its file systems, and the ARC statistics, cache sizes and hit rates, each with a bar."></x-shot>
+</figure>
 </section>
 
-<section class="section topic" id="pending">
-<h2>Save, then apply</h2>
-<figure class="picture">
-<picture>
-<source srcset="assets/shot-pending-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-pending-light.png" width="1440" height="900" alt="The SSH settings page after a save. A gold banner at the top names the two changes that wait to be applied, with the buttons Undo 2 changes and Apply 2 changes. The SSH status says Not applied.">
-</picture>
-<figcaption>After a save, the gold banner says which changes wait to be applied.</figcaption>
-</figure>
+<section class="section topic flip" id="access">
+<h2>Who can open what</h2>
 <div class="words">
-<p>openmediavault stores a change first and puts it into effect when you apply it. Atrium UI keeps that rule and makes it visible. After you save, a gold banner names the changes that wait to be applied, with Undo and Apply beside it.</p>
-<p>Gold means saved but not applied, and nothing else in the interface uses it. You do not mistake it for a warning, which is orange, as in openmediavault.</p>
-<p>The banner is shared with the classic interface: a change you save there shows here too. If applying fails, the banner says "The changes were not applied. They stay saved.", and you can try again or read what happened.</p>
+<p>Read/write, read-only or no access, for each user and group. The picture shows where the folder goes.</p>
 </div>
+<figure class="picture">
+<x-shot name="folder" size="1060x1005" narrow="folder-narrow:780x1500" alt="The access settings of the shared folder a4share. Under Who can open it, Only the users I choose is selected, and each user and group has the choices Read/write, Read-only and No access: alex can read and write, the group family can read, the others have no access. On a wide screen the page also shows that SMB clients can open the folder, its addresses from Windows and from a Mac, and a drawing that links its file system to SMB and one user."></x-shot>
+</figure>
+</section>
+
+<section class="section topic wide" id="pending">
+<h2>Nothing changes by surprise</h2>
+<div class="words">
+<p>openmediavault saves first and applies later. A gold banner names what waits, with Undo and Apply.</p>
+</div>
+<figure class="picture">
+<x-shot name="pending" size="1440x340" narrow="pending-narrow:780x1000" alt="The SSH page after a save. The top bar shows 2 pending, and a gold banner says 2 changes to apply: Zeroconf, SSH, with the buttons Undo 2 changes and Apply 2 changes. The SSH status says Not applied."></x-shot>
+</figure>
 </section>
 
 <section class="section topic" id="confirm">
-<h2>One question before anything is lost</h2>
-<figure class="picture">
-<picture>
-<source srcset="assets/shot-confirm-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-confirm-light.png" width="1440" height="900" alt="A dialog asks: Delete Backups and all its files? It gives the full path of every file that is deleted, says that you cannot undo this, and offers to remove the folder and keep the files instead. Part of the name is typed in the field under Type Backups to confirm, so the button Delete folder and files cannot be used yet.">
-</picture>
-<figcaption>Deleting a shared folder with its files: type its name first.</figcaption>
-</figure>
+<h2>One question, never two</h2>
 <div class="words">
-<p>An action that loses something asks once, in one dialog that names the thing and says what goes with it. Its button names the action, and never says "OK".</p>
-<p>When files or data can be lost, for example when you delete a shared folder with its content, wipe a disk or delete a file system, you type the name of what is affected before the button works.</p>
-<p>You never get two questions for one action, and colour is never the only sign of danger. When a change only removes a setting and keeps the files, the dialog says so, once.</p>
+<p>Anything that loses data asks once and names what goes. To delete files, you type the folder's name.</p>
 </div>
+<figure class="picture picture-narrow">
+<x-shot name="confirm" size="528x710" alt="A dialog asks: Delete Backups and all its files? It gives the full path that is deleted, says that you cannot undo this, and offers Remove and keep the files instead. Back is typed in the field under Type Backups to confirm, so the button Delete folder and files cannot be used yet."></x-shot>
+</figure>
 </section>
 
-<section class="section topic" id="plugins">
-<h2>Your plugins, in the same design</h2>
-<figure class="picture">
-<picture>
-<source srcset="assets/shot-plugin-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-plugin-light.png" width="1440" height="900" alt="The settings page of the FTP plugin, drawn by Atrium UI with the same fields and layout as the pages of openmediavault itself. The plugin's pages are listed under FTP in the Services index, and the plugin's own help text is beside the fields.">
-</picture>
-<figcaption>A plugin's settings page, drawn from the plugin's own configuration.</figcaption>
-</figure>
+<section class="section topic flip" id="keys">
+<h2>Go anywhere from the keyboard</h2>
 <div class="words">
-<p>When you install, upgrade or remove a plugin, Atrium UI reads that plugin's own settings pages and draws them here, with the same fields, tables and confirmations as every other page. Each plugin's pages go in the area they belong to, for example FTP under <strong>Services</strong>, and <strong>Add-ons</strong> lists every plugin.</p>
-<p>It reads only the files that the plugin's own package installed, and a page may call only that plugin's own services. Nothing is fetched from the internet. A page that it cannot draw safely, for example one with a file upload or a link to another site, opens in the classic interface in a new tab.</p>
-<p>An administrator can open <strong>Add-ons</strong>, then the plugin, then <strong>Page setup</strong>, to see how the plugin's pages ask before an action and to correct it. A correction holds for every user of the NAS and is kept when you reinstall Atrium UI.</p>
+<p>Press <kbd>/</kbd> to find any page or action. Press <kbd>g</kbd> and a letter to jump.</p>
 </div>
-</section>
-
-<section class="section" id="phone">
-<h2>On a phone, and in light or dark</h2>
-<p>The same pages work at phone width. Each one is laid out for the narrow screen, not shrunk to fit it, and the navigation moves into a drawer.</p>
-<p>Choose light or dark in the user menu, or let the interface follow your computer. A compact-rows choice fits more on a large screen. Your browser keeps these display choices and nothing else.</p>
-<div class="phones">
 <figure class="picture">
-<picture>
-<source srcset="assets/shot-phone-dashboard-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-phone-dashboard-light.png" width="780" height="1688" alt="The dashboard on a phone, in one column: the notice that the connection is not encrypted, the headline Everything is working., the drawing of the NAS with its disks, and the lines for disks, storage, sharing and the network.">
-</picture>
-<figcaption>The dashboard at phone width.</figcaption>
+<x-shot name="palette" size="656x318" alt="The command palette over the dashboard. The search sh lists Dashboard, Shared folders, SSH and Dashboard items, with the jump keys g o and g s, and a line that says how to move, go and close."></x-shot>
 </figure>
+</section>
+
+<section class="section topic wide" id="plugins">
+<h2>Your plugins come along</h2>
+<div class="words">
+<p>Installed plugins open in the same design, in the right place, and can add items to the dashboard.</p>
+</div>
+<figure class="picture bare">
+<x-shot name="plugins" size="1640x690" narrow="plugins-narrow:640x713" alt="Two add-on items from the dashboard: the QNAP fans and temperatures, such as Fan 1 at 1660 RPM and Bay 3 at 46 °C, and the UPS battery at 100%. On a wide screen they sit beside the QNAP plugin\'s page, with its sub-pages in a section bar and in the System index."></x-shot>
+</figure>
+</section>
+
+<section class="section topic wide" id="phone">
+<h2>Phone, light and dark</h2>
+<div class="words">
+<p>Every page is laid out for a phone, not shrunk to fit one. Pick light or dark, or follow your computer.</p>
+</div>
+<figure class="picture bare">
+<x-shot name="phones" size="1640x716" narrow="phones-narrow:820x915" alt="Atrium UI on a phone, one column per screen: the dashboard, which says two issues need attention, the ZFS pool tank and, on wider screens, also the disks, the shared folder a4share and the open navigation with Disks as the current page."></x-shot>
+</figure>
+</section>
+
+<section class="section topic" id="beside">
+<h2>It sits beside openmediavault</h2>
+<div class="words">
+<p>Atrium UI lives at <code>/ui/</code>; the classic interface stays at <code>/</code>. Same login, same settings, same backend.</p>
+<p>It adds its files, one web server location and a link in the classic menu. It changes no openmediavault file, opens no port and loads nothing from another site.</p>
+</div>
 <figure class="picture">
-<picture>
-<source srcset="assets/shot-phone-nav-dark.png" media="(prefers-color-scheme: dark)">
-<img src="assets/shot-phone-nav-light.png" width="780" height="1688" alt="The navigation drawer on a phone: the dark rail of areas beside the list of the Storage pages, with Disks marked as the current page.">
-</picture>
-<figcaption>The navigation drawer, open on Storage.</figcaption>
+<x-shot name="signin" size="1440x900" narrow="signin-narrow:780x1600" alt="The sign-in page: a drawing of a hard disk beside the form with User name, Password and Sign in, and the line Use your account from the classic interface. A notice at the top says that the connection is not encrypted."></x-shot>
 </figure>
-</div>
-</section>
-
-<section class="section" id="covers">
-<h2>What it covers</h2>
-<p>Every page that comes with openmediavault opens in Atrium UI, with one exception, named below.</p>
-<dl class="facts">
-<div><dt>Dashboard</dt><dd>The NAS front with disk activity, storage use, disk temperatures, services and a set-up checklist for a new NAS.</dd></div>
-<div><dt>Storage</dt><dd>Disks and their health (S.M.A.R.T. overview, self-tests, set-up and settings), file systems and Add storage, RAID, ZFS pools, file systems, snapshots and volumes when the ZFS plugin is installed, and shared folders with who can open them and their file permissions.</dd></div>
-<div><dt>Users and groups</dt><dd>Users, groups and their settings, drawn as the access each one has.</dd></div>
-<div><dt>Services</dt><dd>SMB, NFS, SSH, the rsync server and rsync jobs.</dd></div>
-<div><dt>Network</dt><dd>General settings, interfaces (with Add for a bond, bridge, VLAN, Wi-Fi or port), the firewall and the proxy.</dd></div>
-<div><dt>System</dt><dd>Date and time, monitoring, the web interface settings, notifications, certificates, updates, power, plugins and scheduled tasks.</dd></div>
-<div><dt>Diagnostics</dt><dd>System information, the report, system logs and sending them to a remote log server, processes and service status.</dd></div>
-<div><dt>Your account</dt><dd>Your password and settings. Every user has these pages; other users do not see the administration pages.</dd></div>
-<div><dt>Add-ons</dt><dd>Every installed plugin, and its pages when they pass the checks described above. The pages also show in the area they belong to.</dd></div>
-</dl>
-<h3>Known limits</h3>
-<ul>
-<li><strong>Diagnostics &gt; Performance statistics</strong> opens in the classic interface. openmediavault keeps that history only as images, and showing them here would loosen the page's security policy.</li>
-<li>The interface, and the words of other plugins' pages, are in English only for now.</li>
-</ul>
-</section>
-
-<section class="section" id="beside">
-<h2>It installs beside openmediavault</h2>
-<p>Atrium UI lives at <code>/ui/</code> on the same address and port as your NAS. The classic interface stays at <code>/</code> and keeps working. Both use the same backend, the same users and the same settings, so a change in one shows in the other. When you sign in to one, you are signed in to both.</p>
-<div class="split">
-<div>
-<h3>What it adds</h3>
-<ul>
-<li>The static files of the interface.</li>
-<li>One web server location for <code>/ui/</code>, with stricter browser security headers than the rest of the site.</li>
-<li>A menu entry, <strong>New web interface</strong>, in the classic interface.</li>
-<li>A tool that reads other plugins' pages when a plugin is installed, upgraded or removed, and the one file it writes.</li>
-<li>One small backend service, for administrators only, that keeps the page setup corrections.</li>
-</ul>
-</div>
-<div>
-<h3>What it does not do</h3>
-<ul>
-<li>Change any file of openmediavault.</li>
-<li>Start a daemon, add a user or open a port.</li>
-<li>Keep your session open past the idle time set in openmediavault.</li>
-<li>Keep a password, a session or data from the NAS in your browser.</li>
-<li>Load anything from another site: no fonts, analytics or update checks.</li>
-</ul>
-</div>
-</div>
-<p>When you remove the package, its files, its web server location and its menu entry go. openmediavault's settings stay as they were, because Atrium UI never changed them.</p>
 </section>
 
 <section class="section" id="install">
 <h2>Install</h2>
-<p>You need openmediavault 8.9 or later. Version 8.0.0 of Atrium UI is not released yet. When it is, its package is on the <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases" rel="noopener noreferrer">releases page on GitHub</a>.</p>
+<p>Atrium UI is a beta. You need openmediavault 8.9 or later.</p>
 <ol class="steps">
-<li>Install the package <code>openmediavault-atrium-ui</code>. Use <strong>System &gt; Plugins</strong> in the classic interface when the package is in a repository that your NAS uses. Or download the package and install it as root:
-<pre><code>apt install ./openmediavault-atrium-ui_&lt;version&gt;_all.deb</code></pre>
+<li>On the NAS, as root, run:
+<figure class="snippet terminal">
+<pre><code><span class="prompt" aria-hidden="true"># </span>wget -O - https://nader-eloshaiker.github.io/openmediavault-atrium-ui/install | bash</code></pre>
+</figure>
+It adds the plugin's signed repository, pinned to this plugin only. New betas show up in <strong>System &gt; Update Management</strong>.
 </li>
-<li>Open Atrium UI. In the classic interface, click <strong>New web interface</strong> in the menu, or go to <code>/ui/</code> on your NAS, for example <code>https://nas.example.org/ui/</code>.</li>
-<li>Sign in with the same user name and password as in the classic interface. A second factor, if your NAS uses one, works as it does there.</li>
+<li>Click <strong>New web interface</strong> in the classic menu. Or take the address you use for openmediavault, delete everything after the host name and port (the <code>#/...</code> part), and add <code>/ui/</code>:
+<figure class="snippet terminal">
+<pre tabindex="0" aria-label="Examples of the classic address and the Atrium UI address"><code>http://192.0.2.10/#/dashboard        →  http://192.0.2.10/ui/
+https://nas.example.org:8443/#/      →  https://nas.example.org:8443/ui/</code></pre>
+</figure>
+</li>
+<li>Sign in as you always do.</li>
 </ol>
-<p>The install starts no service and needs no settings. If the web server test fails during the install, the package removes its location again and tells you why, and openmediavault's site keeps working.</p>
-<p>To remove Atrium UI, use <strong>System &gt; Plugins</strong> or <code>apt remove openmediavault-atrium-ui</code>. Removing keeps your page setup corrections for a reinstall; <code>apt purge openmediavault-atrium-ui</code> deletes them too.</p>
+<p>Or install by hand: the <code>.deb</code> and <code>SHA256SUMS</code> are on the <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases" rel="noopener noreferrer">releases page</a>. Check the file with <code>sha256sum -c</code> or <code>gh attestation verify</code>, then run <code>apt install ./openmediavault-atrium-ui_&lt;version&gt;_all.deb</code>.</p>
+<p>To remove it, click <strong>Remove</strong> in <strong>System &gt; Plugins</strong>, or run <code>apt purge openmediavault-atrium-ui</code>. Your NAS stays as it was.</p>
 </section>
 
 <section class="section" id="security">
-<h2>What it does not change about security</h2>
-<p>Atrium UI is exactly as secure as openmediavault's web layer, and no more. Login, sessions, permissions and the checks on every setting are openmediavault's. Atrium UI is a new client of the same backend, not a new backend.</p>
-<ul>
-<li>The classic interface stays installed and reachable. Both interfaces share one address and one session, so a weakness in the classic interface can reach Atrium UI too.</li>
-<li>Known weaknesses of openmediavault's web layer are fixed upstream, by the openmediavault project, not by this plugin.</li>
-<li>A new NAS has a default administrator password and serves its interface over plain HTTP. Change the password and turn on HTTPS. Until you do, Atrium UI shows a notice on every page that the connection is not encrypted.</li>
-</ul>
-<p>The interface itself is built not to make things worse. It shows names, logs and messages from the NAS as text and never as markup. An address only chooses which page to show, so opening a link never changes a setting. The <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/user-guide.md#what-it-does-not-change-about-security" rel="noopener noreferrer">user guide</a> has the full text.</p>
+<h2>A word on security</h2>
+<p>Atrium UI uses openmediavault's own login and checks, so it opens no new way in. Change the default password and turn on HTTPS. The <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/user-guide.md" rel="noopener noreferrer">user guide</a> has the details.</p>
 </section>
 
 <section class="section" id="further">
-<h2>Read further</h2>
+<h2>More</h2>
 <ul class="next">
-<li><a href="how-it-is-built.html"><span class="next-title">How it is built</span><span class="next-text">The contract, the generated client, the design system and the security rules, for engineers.</span></a></li>
-<li><a href="made-with-claude.html"><span class="next-title">Made with Claude</span><span class="next-text">The code was written by an AI under the author's direction. This page says how, and what the author brought to it.</span></a></li>
-<li><a href="storybook/"><span class="next-title">The component library</span><span class="next-text">Every shared component of the interface, in light and dark, with its states.</span></a></li>
-<li><a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui" rel="noopener noreferrer"><span class="next-title">Source on GitHub</span><span class="next-text">The code, the design documents, issues and releases.</span></a></li>
+<li><a href="how-it-is-built.html"><span class="next-title">How it's built</span><span class="next-text">The contract, the design system and the security rules.</span></a></li>
+<li><a href="made-with-claude.html"><span class="next-title">Made with Claude</span><span class="next-text">An AI wrote the code. Here's who set the standard.</span></a></li>
+<li><a href="storybook/"><span class="next-title">Component library</span><span class="next-text">Every component, in light and dark.</span></a></li>
 </ul>
 </section>

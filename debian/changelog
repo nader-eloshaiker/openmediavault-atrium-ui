@@ -1,5 +1,7 @@
-openmediavault-atrium-ui (8.0.0) stable; urgency=low
+openmediavault-atrium-ui (8.0.0~beta1) stable; urgency=low
 
+  * Beta. Installed from the plugin's own signed package repository, so
+    new betas show up in System > Update Management.
   * First release: a new web interface for openmediavault 8 at /ui/,
     beside the classic interface, on OMV's own backend, login and
     settings. Every page that comes with openmediavault opens in it,
@@ -24,7 +26,7 @@ openmediavault-atrium-ui (8.0.0) stable; urgency=low
   * See docs/release-notes.md for the supported versions and known
     limits.
 
- -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Thu, 24 Dec 2026 09:00:00 +1100
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 26 Dec 2026 09:00:00 +1100
 
 openmediavault-atrium-ui (8.0.0~dev2) stable; urgency=low
 

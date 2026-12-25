@@ -34,6 +34,9 @@ Follow the conventions of the owner's other OMV plugins for `debian/`, the `Make
 /usr/share/openmediavault-atrium-ui/plugins.d/                       empty; other plugins put their
                                                                  packaged page setup here
 /usr/share/man/man8/omv-atrium-ui-plugins.8.gz                       the tool's manual page
+/etc/apt/sources.list.d/omv-atrium-ui.sources                        the signed apt repository (conffile)
+/etc/apt/preferences.d/omv-atrium-ui.pref                            its pin: this package only (conffile)
+/usr/share/openmediavault-atrium-ui/apt/omv-atrium-ui.asc            the repository's public key
 /usr/share/doc/openmediavault-atrium-ui/                             README, user guide, copyright, changelog, openapi.json.gz
 ```
 
@@ -44,7 +47,11 @@ Made by the maintainer scripts, not shipped:
 /var/lib/openmediavault-atrium-ui/                                   root:root 0700, made by postinst
     corrections/<package>.json                                   page setup corrections (Page setup page)
     disabled.json                                                plugins taken out by `disable`
+/usr/share/keyrings/omv-atrium-ui.asc                                the key the source names, copied by
+                                                                 postinst, deleted on purge only
 ```
+
+_2026-12-26 (owner)._ The apt source, its pin and its key: new versions show up in Update Management. The key stays with the source on `remove`, because apt fails every update for a source whose key is missing. See [releasing.md](releasing.md#remove-and-purge).
 
 **The snippet in `/etc` is a symbolic link, not a configuration file** _(recommended, 2026-11-21)_. A regular file under `/etc` would be a dpkg conffile: it would stay behind after `remove`, and once `postinst` had deleted a snippet that failed `nginx -t`, dpkg would treat it as deleted by the administrator and never install it again. The snippet carries the UI-1 headers and is not meant to be edited, so it belongs to the package like any other file: dpkg removes the link on `remove` and puts it back on a reinstall.
 
@@ -114,15 +121,16 @@ The new interface has a matching "Open the classic interface" link to `/`.
 `postinst configure`:
 
 1. `dpkg-trigger update-workbench` (so the stock interface picks up the navigation entry), as other OMV plugins do.
-2. Make `/var/lib/openmediavault-atrium-ui/` and its `corrections/` folder, root only (0700), and rebuild the plugin index (see [Triggers](#triggers)).
-3. Put the snippet's link back if an earlier failed configure removed it.
-4. `nginx -t`; only if it passes, reload nginx. If it fails, remove the link, reload if what is left passes, and exit with a clear error, which says whether the snippet or something else is at fault. A broken snippet must never take OMV's own interface down. The package stays unconfigured, so it is not reported as installed while `/ui/` is not served.
+2. Copy the apt repository's key to `/usr/share/keyrings/omv-atrium-ui.asc` (see [releasing.md](releasing.md#remove-and-purge)).
+3. Make `/var/lib/openmediavault-atrium-ui/` and its `corrections/` folder, root only (0700), and rebuild the plugin index (see [Triggers](#triggers)).
+4. Put the snippet's link back if an earlier failed configure removed it.
+5. `nginx -t`; only if it passes, reload nginx. If it fails, remove the link, reload if what is left passes, and exit with a clear error, which says whether the snippet or something else is at fault. A broken snippet must never take OMV's own interface down. The package stays unconfigured, so it is not reported as installed while `/ui/` is not served.
 
 `postinst triggered`: rebuild the plugin index.
 
 `prerm remove`: delete the generated `plugins/index.json` (and a temporary file of an interrupted write), so that dpkg removes the web root whole.
 
-`postrm remove|purge`: dpkg has removed the link and the files; if `nginx -t` passes, reload nginx; trigger the workbench update; remove what is left of the generated index. On `purge` only, delete `/var/lib/openmediavault-atrium-ui/`: an administrator who removes and reinstalls the package keeps their corrections.
+`postrm remove|purge`: dpkg has removed the link and the files; if `nginx -t` passes, reload nginx; trigger the workbench update; remove what is left of the generated index. On `purge` only, delete `/var/lib/openmediavault-atrium-ui/` and the apt key: an administrator who removes and reinstalls the package keeps their corrections, and apt keeps a working source.
 
 No `omv-salt` run. The engine restart comes from the trigger above, not from the scripts.
 
@@ -130,17 +138,18 @@ No `omv-salt` run. The engine restart comes from the trigger above, not from the
 
 - **Upgrade:** files are replaced; `index.html` is served with `no-cache` and assets have content-hashed names, so browsers pick up the new build on next load. A tab left open on the old build keeps working until reloaded; if a call fails in a way that suggests a version mismatch, the interface offers a reload.
 - **OMV upgrade:** the plugin owns no file of another package. OMV re-rendering its nginx site does not touch the include directory. Before declaring support for a new OMV release, run `tools/contract-drift` and the integration suite against it.
-- **Removal:** leaves no file, user or nginx rule behind, except the administrator's page setup corrections in `/var/lib/openmediavault-atrium-ui/`, which `purge` deletes. The stock interface is as it was.
+- **Removal:** leaves no file, user or nginx rule behind, except the administrator's page setup corrections in `/var/lib/openmediavault-atrium-ui/` and the apt source, pin and key, which `purge` deletes. The stock interface is as it was.
 
 All of this is checked on the test VM by `tools/package-test` (`make package-test NAS=<ssh destination>`, never the owner's server): clean install, reinstall, upgrade from an older build, removal, purge, and a deliberately broken snippet rolled back by `postinst`, each followed by the headers under `/ui/` and a comparison of the stock interface's replies with those recorded before the package was installed. `omv-upgrade` mode upgrades openmediavault with the plugin installed. It also checks the plugin index under `/ui/plugins/index.json`, the state folder, and that the engine has the `AtriumUi` service after an install and not after a removal.
 
 CI builds the package in Debian 13, runs lintian (no error and no warning) and then the container package test, `tools/package-test/in-container.sh`, on every pull request (`make docker-deb`). openmediavault itself cannot run in a container, so a stand-in package takes its place: version 8.9.0-1, the synthetic core files of the tool's tests, the same interest in `restart-engined` and `update-workbench` (it records each trigger it receives), and an nginx site with the parts of openmediavault's own that affect `/ui/`. The fake plugins are the tool's test plugins, packaged in the test. It checks:
 
 - the install brings `python3-yaml`, and configure writes a valid, empty index (root:root 0644; the state folders 0700; no byte code beside the tool; `dpkg --verify` clean), and asks for `restart-engined`;
+- the apt source and the pin are conffiles, the key is in place as shipped, apt reads the source, and the pin takes only this package from a repository with its origin (a local one, so the test needs no network);
 - nginx serves the index as JSON with `no-store` and the UI-1 headers, a missing index and anything else under `/ui/plugins/` as the plain 404, and deep links still as `index.html`;
 - installing a fake plugin runs this package's trigger and puts the plugin in the index; a plugin with a page setup in `plugins.d` uses it; removing a plugin takes it out;
 - a correction and `disable`/`enable` reach the index; with the tool made to fail, removing a plugin still succeeds, `postinst` says why, and the previous index stays;
-- `remove` asks for `restart-engined` again, takes away the web root, the tool and the service and keeps the corrections; a reinstall uses them; `purge` leaves every file and folder as before the install.
+- `remove` asks for `restart-engined` again, takes away the web root, the tool and the service and keeps the corrections and the apt source with its key; a reinstall uses them; `purge` leaves every file and folder as before the install.
 
 What only a real openmediavault shows (the engine loading and dropping `AtriumUi`, the stock interface's replies, the system log line) is checked on the test VM.
 

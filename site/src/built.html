@@ -1,291 +1,163 @@
 title: How Atrium UI is built
-description: How Atrium UI is built: a static React application, a hand-written OpenAPI contract of openmediavault's rpc.php that generates a typed client, a design system with a scripted colour audit, and strict security rules.
+description: How Atrium UI is built: a static React app, a hand-written OpenAPI contract of openmediavault's rpc.php that generates a typed client, a design system with a scripted colour audit, and strict security rules.
 ---
 <header class="lead">
-<h1>How Atrium UI is built</h1>
-<p class="standfirst">A static React application served by openmediavault's own web server. A hand-written OpenAPI contract of openmediavault's backend, which generates the typed client. A design system with its own colour audit. This page is for engineers who want to know how it works and why.</p>
+<h1>How it's built</h1>
+<p class="standfirst">A static React app, served by openmediavault's own web server. A hand-written API contract generates every type and call. A design system holds every colour and component.</p>
 <div class="actions">
 <a class="button button-primary" href="storybook/">Open the component library</a>
-<a class="button" href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui" rel="noopener noreferrer">Read the source on GitHub</a>
+<a class="button" href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui" rel="noopener noreferrer">Source on GitHub</a>
 </div>
+<figure class="picture bare hero-picture">
+<x-shot name="pages" size="1560x656" narrow="pages-narrow:820x915" alt="Atrium UI pages: on a wide screen six of them in a grid, the dashboard, the disks, the ZFS pool tank, the shared folder a4share, the users and the SSH settings, each with the dark rail of areas, the index of the area's pages and the page with its drawing; on a phone, the disks and the users."></x-shot>
+</figure>
 </header>
 
-<section class="section" id="runs">
-<h2>How it runs</h2>
-<p>Atrium UI has no daemon, no port and no login of its own. The browser loads <code>/ui/</code>, and the application calls <code>/rpc.php</code> on the same origin, with openmediavault's own session cookie, exactly as the classic interface does.</p>
-<figure class="diagram">
-<pre role="region" aria-label="Diagram: how a request reaches openmediavault" tabindex="0"><code>browser ──▶ nginx (openmediavault's own site and port)
-              ├── /          classic interface (unchanged)
-              ├── /ui/       Atrium UI: static files from this plugin, stricter headers
-              └── /rpc.php   openmediavault's backend endpoint, used by both
-                               ──▶ omv-engined ──▶ the system</code></pre>
-<figcaption>One web server, one origin, one session. The plugin adds a location; it changes nothing that is there.</figcaption>
-</figure>
-<p>Inside the application, dependencies point down only:</p>
-<figure class="diagram">
-<pre role="region" aria-label="Diagram: layers of the application" tabindex="0"><code>pages and routes     TanStack Router: a typed, static route tree
-   │ use
-feature hooks        thin wrappers where a page combines or adapts queries
-   │ use
-generated hooks      one per contract operation (orval)
-   │ call
-transport module     hand-written: the only code that knows rpc.php
-   │ POST /rpc.php
-openmediavault</code></pre>
-</figure>
-<p>Server state lives in TanStack Query, keyed by operation and parameters. Preferences such as the theme and the row density live in small zustand stores. No server data is ever copied into a store.</p>
+<section class="section topic diagram-topic" id="runs">
+<h2>No backend of its own</h2>
+<div class="words">
+<p>No daemon, no port, no login. The browser loads <code>/ui/</code> and calls openmediavault's <code>rpc.php</code> with its own session, as the classic interface does.</p>
+</div>
+<figure class="diagram">{{diagram:request}}</figure>
 </section>
 
 <section class="section" id="contract">
 <h2>Contract first</h2>
-<p>openmediavault's backend is one endpoint, <code>rpc.php</code>, that takes <code>{service, method, params}</code>. It registers 448 methods. Their parameters are described in openmediavault's own JSON Schema dialect, and their responses are not described at all. A typed client needs both.</p>
-<p>So the contract comes first. It is an OpenAPI 3.0.3 document in the repository, written by hand, with one path per backend method that the interface uses: <code>POST /rpc/{Service}/{method}</code>. Today it holds over 200 operations across 32 services. Nothing is called that the contract does not describe.</p>
-
-<h3>Request schemas</h3>
-<p>A tool bootstraps each request schema from openmediavault's <code>rpc.*</code> datamodel, translating its dialect, and the author then reviews it. The rule is strict: the contract accepts exactly what openmediavault accepts, or less, and never more. About 150 backend methods validate no parameters at all; each of those gets an explicit schema after its source is read.</p>
-
-<h3>Response schemas</h3>
-<p>These are written from evidence. A capture tool signs in to a disposable openmediavault test machine, calls each read in a set of seeded scenarios (a fresh install, several disks and a RAID, a stopped service, pending changes and more), and scrubs host names, addresses, serial numbers, UUIDs, user names and keys to documentation values. The tool fails if a scrub rule should have matched and did not. The author then writes the schema. Every response has at least one example, and every example must validate against its schema. The same examples are the mock data, so a drifted example is a broken mock.</p>
-
-<h3>The extensions</h3>
-<p>Each operation carries <code>x-omv-*</code> extensions, checked by custom lint rules. They are what turn a description into behaviour in the interface:</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th scope="col">Extension</th><th scope="col">What it drives</th></tr></thead>
-<tbody>
-<tr><th scope="row"><code>x-omv-rpc</code></th><td>The backend service and method. It must agree with the path.</td></tr>
-<tr><th scope="row"><code>x-omv-role</code></th><td><code>user</code> or <code>admin</code>. The interface hides what a user cannot do; the backend still enforces it.</td></tr>
-<tr><th scope="row"><code>x-omv-readonly</code></th><td>A query hook is generated. Every other operation gets a mutation hook.</td></tr>
-<tr><th scope="row"><code>x-omv-dirty</code></th><td>A save leaves configuration pending, so the pending-changes banner refreshes.</td></tr>
-<tr><th scope="row"><code>x-omv-task</code></th><td>The call returns a task handle, which the task helper follows to the end.</td></tr>
-<tr><th scope="row"><code>x-omv-destructive</code></th><td><code>data</code>, <code>access</code> or <code>service</code>: chooses the confirmation. For <code>data</code>, the user types the object's name.</td></tr>
-<tr><th scope="row"><code>x-omv-secret</code></th><td>Masked in forms, never pre-filled from a response, never logged.</td></tr>
-<tr><th scope="row"><code>x-omv-omit</code>, <code>x-omv-presence</code></th><td>Fields that the transport deletes, or replaces with true or false, before anything else sees the reply: a stored password that the interface must never hold.</td></tr>
-</tbody>
-</table>
-</div>
-<p>One operation, as it is written:</p>
-<figure class="diagram">
-<pre role="region" aria-label="Example: the contract entry for saving SSH settings" tabindex="0"><code>post:
+<p>openmediavault's backend has one endpoint and 448 methods, and none of their responses are described. So I described them: an OpenAPI contract, one path per method, over 200 operations so far.</p>
+<div class="contract-grid">
+<figure class="diagram">{{diagram:contract}}</figure>
+<div class="snippets">
+<figure class="snippet">
+<figcaption><code>spec-api-omv/src/operations/SSH/set.yaml</code>, shortened</figcaption>
+<pre tabindex="0"><code>post:
   operationId: sshSet
-  tags: [SSH]
   summary: Save SSH settings
-  x-omv-rpc: { service: SSH, method: set }
-  x-omv-role: admin
-  x-omv-readonly: false
-  x-omv-dirty: true
-  x-omv-source: { datamodel: rpc.ssh.set, omvVersion: "8.6.1" }
-  requestBody:
-    content:
-      application/json:
-        schema: { $ref: ../../schemas/SshSetRequest.yaml }
-  responses:
-    "200":
-      content:
-        application/json:
-          schema: { $ref: ../../schemas/SshSettings.yaml }
-          examples:
-            saved: { $ref: ../../examples/sshSet.saved.yaml }</code></pre>
-<figcaption>Shortened from <code>web/packages/spec-api-omv/src/operations/SSH/set.yaml</code>.</figcaption>
+  x-omv-rpc:
+    service: SSH
+    method: set
+<span class="hl">  x-omv-role: admin</span>
+<span class="hl">  x-omv-dirty: true</span>
+  x-omv-source:
+    datamodel: rpc.ssh.set</code></pre>
 </figure>
+<figure class="snippet">
+<figcaption>What orval generates from it, shortened</figcaption>
+<pre tabindex="0"><code>export const sshSet = (
+  sshSetRequest: BodyType&lt;SshSetRequest&gt;,
+) =&gt;
+  rpcClient&lt;SshSettings&gt;({
+    url: `/rpc/SSH/set`,
+    method: "POST",
+    data: sshSetRequest,
+  });
 
-<h3>The pipeline</h3>
-<figure class="diagram">
-<pre role="region" aria-label="Diagram: from the contract to the generated client" tabindex="0"><code>spec-api-omv/src/**  ── redocly lint ──▶ redocly bundle ──▶ generated/openapi.json
-                                                              │
-                                     orval, one run in react-api-omv
-                                       ├──▶ ts-api-omv        DTOs
-                                       ├──▶ react-api-omv     TanStack Query hooks
-                                       └──  mutator: the transport module
-                                     + scripts that write the operation table,
-                                       the examples index for the mocks
-                                       and the Valibot schemas for forms</code></pre>
+export const useSshSet = (options?) =&gt;
+  useMutation(getSshSetMutationOptions(options));</code></pre>
 </figure>
-<p>Generated output is committed, so a change to the contract shows up as a diff in the client that a reviewer reads. orval writes zod schemas, not Valibot, so a small script of our own writes the Valibot schemas from the bundled contract. They carry <code>required</code>, <code>nullable</code>, <code>enum</code>, the ranges, <code>maxLength</code>, <code>pattern</code> and the patterns of openmediavault's own formats, so a form allows exactly what the backend accepts.</p>
-</section>
-
-<section class="section" id="checks">
-<h2>Keeping the contract true</h2>
-<p>Nothing on the server reads the contract. It is a description, and four checks keep it honest:</p>
+</div>
+</div>
+<p>Requests are checked against openmediavault's own datamodels and are never looser. Responses come from captures on a test machine, scrubbed of personal data. The same examples drive the mocks.</p>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">Check</th><th scope="col">Catches</th><th scope="col">Runs</th></tr></thead>
+<thead><tr><th scope="col">Extension</th><th scope="col">Drives</th></tr></thead>
 <tbody>
-<tr><th scope="row">Redocly lint with the <code>x-omv-*</code> rules</th><td>A missing role, a path that disagrees with its backend call, a missing example, an example that does not validate</td><td>Every pull request</td></tr>
-<tr><th scope="row"><code>contract-drift</code></th><td>A request schema that is looser than, or has moved away from, openmediavault's datamodel; a method that no longer exists</td><td>Every pull request, against a pinned openmediavault source tree; and before support for a new openmediavault version is declared</td></tr>
-<tr><th scope="row">Response validation in the transport</th><td>A live reply that does not match its schema</td><td>Development builds, and integration tests on the test machine</td></tr>
-<tr><th scope="row">Integration tests</th><td>Each operation, called against a running openmediavault 8</td><td>Before each release</td></tr>
+<tr><th scope="row"><code>x-omv-role</code></th><td>What a normal user can see</td></tr>
+<tr><th scope="row"><code>x-omv-dirty</code></th><td>The save-then-apply banner</td></tr>
+<tr><th scope="row"><code>x-omv-task</code></th><td>Following a long job to the end</td></tr>
+<tr><th scope="row"><code>x-omv-destructive</code></th><td>Which confirmation you get</td></tr>
+<tr><th scope="row"><code>x-omv-secret</code></th><td>Masked, never pre-filled, never logged</td></tr>
 </tbody>
 </table>
 </div>
-<p>A capture never runs over committed examples to bring them "up to date". A difference between a new capture and a committed example is a finding to review, not a file to overwrite.</p>
+<p>Every pull request lints the contract and checks it for drift against openmediavault's source.</p>
 </section>
 
-<section class="section" id="transport">
-<h2>One module talks to the backend</h2>
-<p>The transport module in <code>react-api-omv</code> is the seam. Its public surface is one function with the signature that orval's mutator expects, written on <code>fetch</code>. Everything about <code>rpc.php</code> is inside it: the request body, error decoding, the habits of PHP's JSON (an empty map arrives as <code>[]</code>, and a 64-bit integer as a string), session expiry, task polling and downloads.</p>
-<p>Nothing else in the workspace may make a network request. Lint rules in <code>ts-app-tooling</code> forbid <code>fetch</code>, <code>XMLHttpRequest</code>, <code>EventSource</code>, <code>WebSocket</code> and <code>sendBeacon</code> anywhere else, and no page builds a <code>{service, method}</code> pair. If the backend endpoint is ever replaced, this module changes and no page does.</p>
-<p>Long work follows openmediavault's own task model: a call returns a handle, the helper polls for output, and one task registry keeps following the task when the user moves to another page. Background polling tells the backend not to count it as activity, so it never keeps an idle session alive.</p>
-</section>
-
-<section class="section" id="workspace">
-<h2>The workspace</h2>
-<p>A pnpm workspace under <code>web/</code>, with the package scope <code>@atrium-ui/</code>. The split follows an earlier application by the same author: the contract, the types and the client are separate packages, with no dependency on the application, so another interface could use them on their own.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th scope="col">Package</th><th scope="col">Contents</th></tr></thead>
-<tbody>
-<tr><th scope="row"><code>spec-api-omv</code></th><td>The contract: OpenAPI source, captured examples, Redocly lint rules; it exports the bundled <code>openapi.json</code></td></tr>
-<tr><th scope="row"><code>ts-api-omv</code></th><td>Generated DTOs: types and enum constants, no dependencies</td></tr>
-<tr><th scope="row"><code>react-api-omv</code></th><td>Generated TanStack Query hooks, the transport module, the task helper, generated form schemas and the mock handlers</td></tr>
-<tr><th scope="row"><code>css-ui-style</code></th><td>The Tailwind entry stylesheet, built from <code>design/tokens.css</code>, with the bundled fonts</td></tr>
-<tr><th scope="row"><code>react-ui-components</code></th><td>The shared components on Base UI, with Storybook stories in both themes</td></tr>
-<tr><th scope="row"><code>ts-app-tooling</code></th><td>Shared ESLint (with the security rules), Prettier and TypeScript settings</td></tr>
-<tr><th scope="row"><code>omv-web-app</code></th><td>The interface: routes, pages, feature hooks, the English catalogue and the mock scenarios</td></tr>
-</tbody>
-</table>
+<section class="section topic diagram-topic flip" id="apply">
+<h2>Save, then apply</h2>
+<div class="words">
+<p>A call marked <code>x-omv-dirty</code> saves without applying. The gold banner then names what waits, and nothing goes live until you press Apply.</p>
 </div>
-<p>Beside <code>web/</code>, the repository holds the Debian packaging, the nginx snippet, <code>design/tokens.css</code>, the contract and colour tools in <code>tools/</code>, and the design documents in <code>docs/</code>, which record every decision with its date and reason.</p>
+<figure class="diagram">{{diagram:apply}}</figure>
+</section>
+
+<section class="section topic diagram-topic" id="transport">
+<h2>One door to the backend</h2>
+<div class="words">
+<p>Only the transport module talks to <code>rpc.php</code>. Lint bans <code>fetch</code> everywhere else, so no page can build a backend call. If the endpoint ever changes, one module changes.</p>
+</div>
+<figure class="diagram">{{diagram:layers}}</figure>
 </section>
 
 <section class="section" id="stack">
 <h2>The stack</h2>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">Part</th><th scope="col">Choice</th></tr></thead>
 <tbody>
-<tr><th scope="row">Language and build</th><td>TypeScript 6 in strict mode, Vite 8, served at the base path <code>/ui/</code></td></tr>
-<tr><th scope="row">Interface</th><td>React 19</td></tr>
-<tr><th scope="row">Routing</th><td>TanStack Router: a typed, static route tree. A route parameter is only a checked identifier of the thing on screen</td></tr>
-<tr><th scope="row">Server state</th><td>TanStack Query, with one generated hook per operation</td></tr>
-<tr><th scope="row">Preferences</th><td>zustand, for display choices only</td></tr>
-<tr><th scope="row">Forms</th><td>TanStack Form, with Valibot schemas generated from the contract</td></tr>
-<tr><th scope="row">Styling</th><td>Tailwind CSS 4, from the tokens</td></tr>
-<tr><th scope="row">Primitives</th><td>Base UI, with its style elements turned off. Libraries that insert a <code>&lt;style&gt;</code> element were rejected, because the security policy refuses it</td></tr>
-<tr><th scope="row">Icons and charts</th><td>Drawings made for this interface; lucide only for small glyphs; Recharts for live figures</td></tr>
-<tr><th scope="row">Words</th><td>i18next with typed keys. No user-facing string is written in code</td></tr>
-<tr><th scope="row">Mocks</th><td>MSW, serving the contract's examples in development and tests, never in the production bundle</td></tr>
-<tr><th scope="row">Tests</th><td>Vitest, Testing Library, Playwright with axe-core</td></tr>
-<tr><th scope="row">Component library</th><td>Storybook</td></tr>
+<tr><th scope="row">App</th><td>React 19, TypeScript 6 (strict), Vite 8</td></tr>
+<tr><th scope="row">Data</th><td>TanStack Router and Query, one generated hook per operation</td></tr>
+<tr><th scope="row">Forms</th><td>TanStack Form, with Valibot schemas from the contract</td></tr>
+<tr><th scope="row">Styling</th><td>Tailwind CSS 4 from design tokens, Base UI primitives</td></tr>
+<tr><th scope="row">Words</th><td>i18next with typed keys</td></tr>
+<tr><th scope="row">Mocks</th><td>MSW, serving the contract's examples</td></tr>
+<tr><th scope="row">Tests</th><td>Vitest, Testing Library, Playwright, axe-core</td></tr>
+<tr><th scope="row">Components</th><td>Storybook</td></tr>
 </tbody>
 </table>
 </div>
 </section>
 
-<section class="section" id="forms">
-<h2>Forms and addresses</h2>
-<p>Every form keeps its draft in TanStack Form, through one thin layer of our own. The fields and the save bar come from the component library, and the save is the page's own. The layer holds the draft, says what changed and decides when a problem shows. A few flows keep their own state for a stated reason: Add storage, for example, keeps running when you leave its page.</p>
-<p>Each field is checked in two steps. The page's own rules give the words, such as "Enter a number from 1 to 65535.". Then the contract's request schema, generated as Valibot, checks the whole request, so a form never allows more than the backend accepts, and no form schema is written by hand. A plugin's form is checked against the field rules in the plugin index.</p>
-<p>Every route parameter is read through a Valibot schema that uses the page's own rule for the identifier. A value that fails shows "not found" and makes no call. A route that reads search parameters checks them with Valibot too, and drops what it does not expect. A parameter only identifies what is on screen, such as a disk or a plugin page. It never names a backend call, and opening an address never changes a setting.</p>
-</section>
-
-<section class="section" id="plugins">
-<h2>Plugin pages from a checked index</h2>
-<p>openmediavault plugins describe their pages for the classic interface in YAML. Drawing that YAML directly would let any text in a plugin's files reach the page, would mark nothing as destructive, and would call methods that no contract describes. Atrium UI does it this way instead:</p>
-<ol class="steps">
-<li>A package trigger runs <code>omv-atrium-ui-plugins</code> on the NAS whenever a plugin is installed, upgraded or removed.</li>
-<li>The tool reads only files that the plugin's own package installed and that are unchanged since then, checked against the package database. It never reaches the network.</li>
-<li>From the plugin's workbench YAML, its datamodels and its PHP methods, it builds the plugin's contract: pages, fields, labels, menu place, the exact request parameters, each call's role, and which calls are destructive. When the plugin's author packages a fragment, the tool uses it for what the configuration cannot say, such as the exact words for what an action loses.</li>
-<li>It rebuilds each page from an allow-list. A setting that it cannot convert keeps that page in the classic interface, with the reason in words.</li>
-<li>It publishes a plugin only when its pages call that plugin's own services, and writes the result to one file, <code>/ui/plugins/index.json</code>.</li>
-</ol>
-<p>In the browser, the transport module reads that index from its one fixed path and allows a plugin call only if the index has it. Plugin calls are checked at run time, not typed at compile time, and everything from the index is drawn as text. <code>omv-atrium-ui-plugins status</code> says, for each page, why it opens here or in the classic interface.</p>
-<p>When the tool reads a call wrongly, an administrator corrects it on the plugin's <strong>Page setup</strong> page, and can export the full setup as a fragment or import one. That needs the plugin's only backend code: the <code>AtriumUi</code> service, four methods for administrators, which writes only under <code>/var/lib/openmediavault-atrium-ui/</code>.</p>
-</section>
-
-<section class="section" id="design">
-<h2>The design system</h2>
-<p>One file, <code>design/tokens.css</code>, declares every colour, size, duration and easing. <code>css-ui-style</code> builds the Tailwind entry from it, and <code>react-ui-components</code> holds the shared components, over 130 of them, each with stories in light and dark. When a screen needs something that the system does not have, it goes into the system with all its states, not into the page.</p>
-<p>The <a href="storybook/">component library</a> is published with this site.</p>
-
-<h3>Graphite, Racing blue and Volt</h3>
-<p>The identity is an engineered instrument, the front panel of a NAS. Each colour has one job:</p>
-<dl class="facts">
-<div><dt>Graphite</dt><dd>Every ground, line and word that is not a signal, in both themes. Near-neutral and only just cool, never a blue-grey.</dd></div>
-<div><dt>Racing blue</dt><dd>"You can interact with this": links, selection, the focus ring and live data. Never a surface, never a status.</dd></div>
-<div><dt>Volt</dt><dd>"Do this": the primary button of a region, the next step. One filled per region, at most three in view. In the light theme it is never a word, because lime text on white cannot be read.</dd></div>
-<div><dt>Status</dt><dd>OK, warning and critical, with openmediavault's own orange for warning. Always with a word or an icon.</dd></div>
-<div><dt>Pending gold</dt><dd>Saved but not applied, and nothing else.</dd></div>
+<section class="section topic" id="design">
+<h2>A design system, not a theme</h2>
+<div class="words">
+<p>One file, <code>tokens.css</code>, holds every colour, size and timing. Over 120 components are built on it, each in the <a href="storybook/">component library</a> in light and dark.</p>
+<dl class="facts swatches">
+<div><dt><span class="chip chip-graphite" aria-hidden="true"></span>Graphite</dt><dd>Grounds, lines and words</dd></div>
+<div><dt><span class="chip chip-blue" aria-hidden="true"></span>Racing blue</dt><dd>You can interact with this</dd></div>
+<div><dt><span class="chip chip-volt" aria-hidden="true"></span>Volt</dt><dd>Do this, once per region</dd></div>
+<div><dt><span class="chip chip-gold" aria-hidden="true"></span>Gold</dt><dd>Saved, not applied yet</dd></div>
 </dl>
-<p>The dark theme is derived, not inverted: every role has its own dark value, and the navigation rail is a piece of the dark theme in both themes, like the panel of a device.</p>
-
-<h3>Type</h3>
-<p>IBM Plex Sans for everything, and IBM Plex Mono for device names, paths, addresses and identifiers. Plex draws a capital I with slabs, a lowercase l with a tail and a 1 with a flag, so <code>sda1</code>, <code>sdl</code> and <code>Il1</code> never blur. Both are bundled; no font comes from a host. Figures are tabular where numbers align or update.</p>
-
-<h3>Navigation</h3>
-<p>A dark rail of areas sits beside an index of one area's pages, with no folding groups: one press to an area, one press to a page. Each area is drawn as the thing it looks after (drive bays for storage, an RJ45 socket for the network), and one small part of the current area's drawing lights in Volt to say where you are. This site uses the same pattern.</p>
-
-<h3>What it never looks like</h3>
-<p>Every change has two tests. Would it pass for the stock openmediavault 8 interface? Would it pass for a generated page? If either answer is yes, the change is a defect. The design language bans twenty habits of generated design by name, among them small uppercase labels over headings, pulsing status dots, glows behind a headline, three icon cards in a row, coloured left borders, made-up statistics and hype words, and later violet, glass and multi-hue gradients. Tests in <code>css-ui-style</code> fail if a pulse, ping or blur utility comes back.</p>
+<p>A colour audit checks WCAG 2.2 contrast for 754 pairs in both themes on every change, and checks for colour blindness.</p>
+</div>
+<figure class="picture">
+<x-shot name="split-themes" size="1440x900" single alt="The page of the ZFS pool tank, split down the middle: the left half in the light theme, the right half in the dark theme, with the same layout, drawing and status words in both."></x-shot>
+</figure>
 </section>
 
-<section class="section" id="audit">
-<h2>The colour audit</h2>
-<p><code>tools/colour-audit.mjs</code> runs before any change to <code>tokens.css</code>, and in every pull request. It checks:</p>
-<ul>
-<li>WCAG 2.2 contrast for every required pair of foreground and ground, in both themes. On the tokens of 25 December 2026 that was 754 pairs, with none failing.</li>
-<li>APCA as an advisory second reading. Pairs that pass WCAG but sit under Lc 60 are named; all of them are captions, secondary text or labels.</li>
-<li>Simulated deuteranopia, protanopia and tritanopia, and greyscale lightness, for each pair of signal colours. A pair that only a hue tells apart is flagged, and must then be told apart by a word, an icon or a form.</li>
-<li>The hue and chroma of the neutral ramp, so no blue-grey creeps in, and the distance between chart series.</li>
-</ul>
-<p>The design documents quote the audit's numbers, and a token change updates them in the same pull request.</p>
+<section class="section topic diagram-topic flip" id="plugins">
+<h2>Plugin pages, checked</h2>
+<div class="words">
+<p>When you install a plugin, a tool on the NAS reads its page files and builds a checked index. A plugin page may only call that plugin's own methods. Anything the tool can't draw safely stays in the classic interface.</p>
+</div>
+<figure class="diagram">{{diagram:plugins}}</figure>
 </section>
 
 <section class="section" id="security">
 <h2>Security rules</h2>
-<p>The interface is a new client of openmediavault's web layer, so it is exactly as secure as that layer. What it can do is add nothing to the attack surface, and never repeat the client-side mistakes that turn a backend weakness into an attack. Fourteen binding rules, <code>UI-1</code> to <code>UI-14</code>, are checked by lint, by tests or at release review. In summary:</p>
-<dl class="facts">
-<div><dt>Content Security Policy</dt><dd><code>default-src 'none'</code>; scripts, styles, fonts and connections from <code>'self'</code> only; <code>frame-ancestors 'none'</code>; Trusted Types required. No inline script and no inline style element anywhere in the build. Also <code>X-Frame-Options</code>, <code>nosniff</code>, <code>no-referrer</code>, a same-origin opener policy and a Permissions-Policy that denies every feature.</dd></div>
-<div><dt>No markup from data</dt><dd>Names, comments, logs, task output and error messages are rendered as text. <code>innerHTML</code>, <code>dangerouslySetInnerHTML</code>, <code>eval</code> and their kind are banned by lint.</dd></div>
-<div><dt>No supplied targets</dt><dd>There is no <code>returnUrl</code>. The interface never goes to an address taken from a URL, a response or storage.</dd></div>
-<div><dt>No backend call from an address</dt><dd>Routes are static and typed. Every change follows a press on the page, never a page load.</dd></div>
-<div><dt>openmediavault's session</dt><dd>The session lives only in openmediavault's HttpOnly cookie. Browser storage holds display choices and nothing else. Secret fields are never pre-filled and are cleared after submit.</dd></div>
-<div><dt>No third-party origins</dt><dd>Fonts, icons and scripts are in the package. No CDN, analytics, error reporting or update checks.</dd></div>
-<div><dt>Destructive actions</dt><dd>Confirmed with the object's name and what is lost. When data can be lost, the user types the name.</dd></div>
-<div><dt>Errors</dt><dd>The backend's message is shown as text. Stack traces are discarded in the transport.</dd></div>
-<div><dt>Supply chain</dt><dd>A frozen lockfile, install scripts turned off, <code>pnpm audit</code> as a release gate, and a reason in the pull request for each new runtime dependency.</dd></div>
-</dl>
-<p>The full rules are in <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/05-security.md" rel="noopener noreferrer"><code>docs/05-security.md</code></a>. Weaknesses in openmediavault itself are reported privately to the openmediavault project, not written into this repository.</p>
-</section>
-
-<section class="section" id="testing">
-<h2>Testing</h2>
+<p>Fourteen binding rules, checked by lint, tests and release review. The short version:</p>
 <ul>
-<li>Vitest and Testing Library for units, hooks and components, on the mocks that serve the contract's examples.</li>
-<li>Contract checks in every pull request: lint, bundle, drift against a pinned openmediavault source tree, and a check that the generated code matches the contract.</li>
-<li>Playwright on the production bundle, served with the plugin's own headers, so a violation of the security policy fails a test. axe-core checks accessibility, and the Storybook stories run in a browser too.</li>
-<li>Build checks for the security rules: no inline script or style, no third-party origin, and no mock or test code in the bundle.</li>
-<li>A release gate on a disposable openmediavault 8 virtual machine: the integration suite calls every operation against it, and the browser suite walks the main journeys. A NAS that someone depends on is never the test target.</li>
+<li>A strict Content Security Policy: no inline script or style, nothing from another site</li>
+<li>Data is always text, never markup</li>
+<li>Opening a link never changes a setting</li>
+<li>The session stays in openmediavault's HttpOnly cookie</li>
+<li>No CDN, analytics or update checks</li>
 </ul>
-<p>The mock comes first. It has scenarios for a healthy NAS, failing disks, a full file system, a normal user, pending changes, a session that expires and many more, so each state of a page is designed and seen before a backend is involved.</p>
+<p>The full rules are in <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/05-security.md" rel="noopener noreferrer"><code>docs/05-security.md</code></a>.</p>
 </section>
 
 <section class="section" id="run">
 <h2>Run it yourself</h2>
-<p>You need Node.js 24 or later and pnpm; run <code>corepack enable</code> once to get the pinned version. Then, from the repository root:</p>
-<figure class="diagram">
-<pre><code>make dev</code></pre>
+<p>With Node.js 24 and pnpm, from the repository root:</p>
+<figure class="snippet terminal">
+<pre><code><span class="prompt" aria-hidden="true">$ </span>make dev         <span class="comment"># the app on a mock NAS</span>
+<span class="prompt" aria-hidden="true">$ </span>make storybook   <span class="comment"># the component library</span>
+<span class="prompt" aria-hidden="true">$ </span>make test        <span class="comment"># what every pull request must pass</span></code></pre>
 </figure>
-<p>That installs the dependencies the first time and starts the interface on the mock backend at <code>http://localhost:5173/ui/</code>. Sign in with any user name and password, and switch scenarios from the mock's panel.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
-<tbody>
-<tr><th scope="row"><code>make storybook</code></th><td>The component library at <code>http://localhost:6006</code></td></tr>
-<tr><th scope="row"><code>make test</code></th><td>Everything a pull request must pass: lint, types, formatting, unit tests, the contract and the colour audit</td></tr>
-<tr><th scope="row"><code>make build</code></th><td>The production bundle, checked against the security rules</td></tr>
-<tr><th scope="row"><code>make browser</code></th><td>The browser tests on the production bundle, under the plugin's own headers</td></tr>
-<tr><th scope="row"><code>make dev-nas</code></th><td>The interface against a test system named by <code>NAS_HOST</code>. Use a disposable test system, not a NAS you depend on</td></tr>
-</tbody>
-</table>
-</div>
 </section>
 
 <section class="section" id="further">
-<h2>Read further</h2>
+<h2>More</h2>
 <ul class="next">
-<li><a href="made-with-claude.html"><span class="next-title">Made with Claude</span><span class="next-text">How an AI wrote this code under binding rules, and what the author brought to it.</span></a></li>
-<li><a href="index.html"><span class="next-title">What Atrium UI gives you</span><span class="next-text">The overview for NAS owners, and how to install it.</span></a></li>
-<li><a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/tree/main/docs" rel="noopener noreferrer"><span class="next-title">The design documents</span><span class="next-text">Decisions, architecture, the contract, security, the style guide and the design language, on GitHub.</span></a></li>
+<li><a href="made-with-claude.html"><span class="next-title">Made with Claude</span><span class="next-text">How an AI wrote this, under rules.</span></a></li>
+<li><a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/tree/main/docs" rel="noopener noreferrer"><span class="next-title">Design documents</span><span class="next-text">Every decision, with its date and reason.</span></a></li>
 </ul>
 </section>

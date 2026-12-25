@@ -1,8 +1,17 @@
-# The public site on GitHub Pages: the three static pages from site/ (site/build.py) and the
-# component library's Storybook under storybook/. Built from main when the site, the components,
-# the stylesheet or the tokens change, or by hand. The pages carry their own CSP <meta>; Storybook is
-# published as Storybook builds it, with relative asset paths, so it works under
-# /openmediavault-atrium-ui/storybook/.
+# The public site on GitHub Pages: the three static pages from site/ (site/build.py), the component
+# library's Storybook under storybook/, the install script and a signed apt repository with the
+# newest release:
+#   https://nader-eloshaiker.github.io/openmediavault-atrium-ui/          the site
+#   https://nader-eloshaiker.github.io/openmediavault-atrium-ui/install   the install script
+#   https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/      the apt repository
+# Built from main when the site, the components, the stylesheet, the tokens or the apt files change,
+# or by hand. CI starts it on main after publishing a release (a release made with the workflow
+# token does not trigger other workflows) and passes its run ID, so the packages come from that
+# run's artifact. Otherwise they are copied from the live site. Either way the release assets are not
+# downloaded, so their download counts only count people, and they are signed only if they match
+# the SHA-256 GitHub recorded for the release assets. See docs/releasing.md. The pages carry their
+# own CSP <meta>; Storybook is published as Storybook builds it, with relative asset paths, so it
+# works under /openmediavault-atrium-ui/storybook/.
 name: Pages
 
 on:
@@ -13,8 +22,16 @@ on:
       - "web/packages/react-ui-components/**"
       - "web/packages/css-ui-style/**"
       - "design/**"
+      - "site/install"
+      - "etc/apt/**"
+      - "usr/share/keyrings/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+    inputs:
+      release_run:
+        description: CI run whose openmediavault-atrium-ui-deb artifact holds the release packages
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -28,6 +45,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The apt signing key (APT_SIGNING_KEY) lives in this environment, which only the main branch
+    # may use: a workflow run on any other branch cannot read it.
+    environment: apt-signing
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,10 +76,89 @@ jobs:
         run: pnpm --filter @atrium-ui/react-ui-components build-storybook
 
       # The pages, site.css and assets/ (fonts, mark, screenshots); Python's standard library only.
+      # Then Storybook and the install script, served at /install.
       - name: Build the site
         run: |
           python3 site/build.py _site
           cp -R web/packages/react-ui-components/storybook-static _site/storybook
+          cp site/install _site/install
+
+      - name: Packages from the release run
+        if: inputs.release_run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: openmediavault-atrium-ui-deb
+          path: release
+          run-id: ${{ inputs.release_run }}
+          github-token: ${{ github.token }}
+
+      # The key, the source and the pin are always published (the install script copies them into
+      # place before installing). Before the first release the repository is signed and empty, so a
+      # NAS that has the source still passes apt-get update.
+      - name: apt repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends apt-utils gpgv >/dev/null
+          mkdir _site/apt
+          cp usr/share/keyrings/omv-atrium-ui.asc etc/apt/sources.list.d/omv-atrium-ui.sources \
+             etc/apt/preferences.d/omv-atrium-ui.pref _site/apt/
+          # The packages of the newest release (a beta is a pre-release, which "latest" skips), by
+          # name, and the SHA-256 GitHub recorded for each asset when it was uploaded (metadata only,
+          # so the download counts stay clean).
+          tag="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          if [ -z "$tag" ]; then
+            echo "There is no release yet: the repository has no package."
+          else
+            echo "Release $tag"
+            release="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets)"
+            wanted="$(jq -r '.assets[].name | select(endswith(".deb"))' <<< "$release" | sort)"
+            [ -n "$wanted" ] || { echo "The newest release has no packages." >&2; exit 1; }
+            jq -r '.assets[] | select(.name | endswith(".deb"))
+                   | "\(.digest // "" | sub("^sha256:"; ""))  \(.name)"' <<< "$release" \
+              > "$RUNNER_TEMP/release.sha256"
+            if grep -qvE '^[0-9a-f]{64}  ' "$RUNNER_TEMP/release.sha256"; then
+              echo "A release asset has no SHA-256 digest." >&2; exit 1
+            fi
+            live="https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/"
+            if [ -d release ]; then
+              echo "Packages from the release run's artifact."
+              for deb in $wanted; do cp "release/$deb" _site/apt/; done
+            elif [ "$(curl -fsSL "${live}Packages" | sed -n 's|^Filename: \./||p' | sort)" = "$wanted" ]; then
+              echo "Packages copied from the live site."
+              for deb in $wanted; do curl -fsSL -o "_site/apt/$deb" "$live$deb"; done
+            else
+              # Only when the live site is behind and no run was given.
+              echo "The live site is behind; downloading the release." >&2
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir _site/apt
+            fi
+            # Sign only exactly what the release holds, whichever way the files came: a mistyped
+            # release_run (a pull request's build has the same file names) or a tampered copy fails
+            # here.
+            (cd _site/apt && sha256sum --check --strict "$RUNNER_TEMP/release.sha256")
+          fi
+          cd _site/apt
+          apt-ftparchive packages . > Packages
+          gzip -9 -k Packages
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin=openmediavault-atrium-ui \
+            -o APT::FTPArchive::Release::Label=openmediavault-atrium-ui \
+            -o "APT::FTPArchive::Release::Description=openmediavault-atrium-ui plugin" \
+            release . > Release
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --quiet --import
+          gpg --batch --yes --clearsign -o InRelease Release
+          gpg --batch --yes --armor --detach-sign -o Release.gpg Release
+          # Prove the published key verifies what was signed.
+          gpg --dearmor < omv-atrium-ui.asc > "$GNUPGHOME/check.gpg"
+          gpgv --keyring "$GNUPGHOME/check.gpg" InRelease
+          gpgv --keyring "$GNUPGHOME/check.gpg" Release.gpg Release
+          rm -rf "$GNUPGHOME"
+          grep -E '^(Package|Version):' Packages || echo "No package yet."
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
