@@ -11,19 +11,28 @@ import {
   getZfsListPoolsQueryOptions,
   useZfsAddObject,
   useZfsAddPool,
+  useZfsAddVdev,
   useZfsClearPool,
   useZfsDeleteObjectBg,
+  useZfsDeviceAttach,
+  useZfsDeviceDetach,
   useZfsDeviceOffline,
   useZfsDeviceOnline,
   useZfsDeviceReplace,
+  useZfsDoDiscoverBg,
+  useZfsExpandPool,
   useZfsQuickSnapshot,
   useZfsRollbackSnapshot,
   useZfsScrubPool,
   useZfsSetProperties,
   useZfsStopScrub,
   type ZfsAddPoolRequest,
+  type ZfsAddVdevRequest,
+  type ZfsAddVolumeRequest,
   type ZfsCandidate,
   type ZfsDeleteObjectRequest,
+  type ZfsDeviceAttachRequest,
+  type ZfsExpandPoolRequest,
   type ZfsObject,
   type ZfsPoolDevice,
   type ZfsSetPropertiesRequest,
@@ -42,6 +51,7 @@ export interface ZfsApi {
   snapshots(): Promise<ZfsSnapshot[]>;
   addPool(request: ZfsAddPoolRequest): Promise<unknown>;
   addFs(pool: string, name: string): Promise<unknown>;
+  addVolume(request: ZfsAddVolumeRequest): Promise<unknown>;
   setProperties(request: ZfsSetPropertiesRequest): Promise<unknown>;
   quickSnapshot(name: string, recursive: boolean): Promise<unknown>;
   rollback(path: string): Promise<unknown>;
@@ -53,6 +63,12 @@ export interface ZfsApi {
   offline(pool: string, device: string): Promise<unknown>;
   online(pool: string, device: string): Promise<unknown>;
   clear(pool: string): Promise<unknown>;
+  addVdev(request: ZfsAddVdevRequest): Promise<unknown>;
+  expand(request: ZfsExpandPoolRequest): Promise<unknown>;
+  attach(request: ZfsDeviceAttachRequest): Promise<unknown>;
+  detach(pool: string, device: string): Promise<unknown>;
+  /** Starts "Find ZFS file systems": the registry follows the handle (UI-5). */
+  discover(deleteStale: boolean): Begin;
 }
 
 async function uncancelled<T>(read: () => Promise<T>, tries = 3): Promise<T> {
@@ -80,6 +96,11 @@ export function useZfsApi(): ZfsApi {
   const offline = useZfsDeviceOffline();
   const online = useZfsDeviceOnline();
   const clear = useZfsClearPool();
+  const addVdev = useZfsAddVdev();
+  const expand = useZfsExpandPool();
+  const attach = useZfsDeviceAttach();
+  const detach = useZfsDeviceDetach();
+  const discover = useZfsDoDiscoverBg();
   const fresh = { staleTime: 0, retry: false } as const;
   return {
     list: () =>
@@ -123,6 +144,7 @@ export function useZfsApi(): ZfsApi {
       addObject.mutateAsync({
         data: { type: "filesystem", path: pool, name, mountpoint: "" },
       }),
+    addVolume: (request) => addObject.mutateAsync({ data: request }),
     setProperties: (request) => setProperties.mutateAsync({ data: request }),
     quickSnapshot: (name, recursive) =>
       quick.mutateAsync({ data: { name, recursive } }),
@@ -135,5 +157,11 @@ export function useZfsApi(): ZfsApi {
     offline: (pool, device) => offline.mutateAsync({ data: { pool, device } }),
     online: (pool, device) => online.mutateAsync({ data: { pool, device } }),
     clear: (pool) => clear.mutateAsync({ data: { name: pool } }),
+    addVdev: (request) => addVdev.mutateAsync({ data: request }),
+    expand: (request) => expand.mutateAsync({ data: request }),
+    attach: (request) => attach.mutateAsync({ data: request }),
+    detach: (pool, device) => detach.mutateAsync({ data: { pool, device } }),
+    discover: (deleteStale) => () =>
+      discover.mutateAsync({ data: { addMissing: true, deleteStale } }),
   };
 }

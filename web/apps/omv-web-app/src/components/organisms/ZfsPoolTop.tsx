@@ -127,6 +127,7 @@ export function ZfsPoolOnThisPage() {
   const items = [
     [POOL_SECTIONS.holds, t("zfs.pages.pool.jump.holds")],
     [POOL_SECTIONS.disks, t("zfs.pages.pool.jump.disks")],
+    [POOL_SECTIONS.changes, t("zfs.poolActions.jump")],
     [POOL_SECTIONS.check, t("zfs.pages.pool.jump.check")],
     [POOL_SECTIONS.details, t("zfs.pages.pool.jump.details")],
     [POOL_SECTIONS.delete, t("zfs.pages.pool.jump.delete")],

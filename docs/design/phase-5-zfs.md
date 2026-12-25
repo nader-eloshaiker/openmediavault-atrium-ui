@@ -2613,3 +2613,38 @@ New and changed catalogue keys beyond the copy tables above:
 | `wipe.blocked.zfsDoPool`                                         | Replace it, or delete the pool, on the pool's page first.                                                                                                                                                                        |
 | `wipe.holds.untraceableNoZfs`                                    | This NAS also has storage that this page cannot trace to a disk, such as encrypted disks or LVM. …                                                                                                                               |
 | `addStorage.combineHintZfs`                                      | To combine several disks, use Combine disks (BTRFS), create a RAID array under RAID, or create a ZFS pool under ZFS.                                                                                                             |
+
+## 21. Volumes, pool changes and finding file systems (slice 23)
+
+The scope table's "listed, not managed" line for volumes, the "classic interface" lines of 0.1, 4.3,
+9.1 and 9.2 about volumes, and the footer's "adding disks" are replaced by pages here. Snapshots of
+a volume are managed on its page, as a file system's are.
+
+- **A volume's page:** `/storage/zfs/volumes/$` (the volume's full name, checked as the file system
+  route checks it). It shows the size, what is written, thin or full, compression, snapshots and the
+  device path, with the space bar of the pool. A ZFS file system address that names a volume opens
+  this page.
+- **Create a volume:** `/storage/zfs/pools/$pool/add-volume`, from "Create a volume" on the pool's
+  file system list. Name, size in MiB, GiB or TiB (a whole number), and thin or full. A thin volume
+  larger than the free space says so before the save.
+- **Change a volume:** its size only grows (a smaller one would cut off its last data), and
+  compression. A full volume's growth is set aside on the pool.
+- **Delete a volume:** one confirmation with the typed name, which names what is lost. It is refused
+  beforehand, with the reason, when the volume has snapshots or anything inside it.
+- **Pool changes** (`ZfsPoolChanges` on the pool's page), each with one confirmation and empty disks
+  from `Zfs.getEmptyCandidates`:
+  - add a cache, log, spare or special disk (a special disk needs the warning that the pool depends
+    on it);
+  - add a group of data disks like the pool's own (`expandPool` with `force` false); this cannot be
+    undone, so the pool's name is typed;
+  - attach a disk to make or widen a mirror; detach a disk from a mirror, saying that the copies
+    drop.
+- **Find ZFS file systems** on the File systems page (`doDiscoverBg`, a task): always adds the
+  missing entries; "Remove entries that are not found" is off by default, and says that a pool that
+  is not imported counts as not found.
+- **The plugin guard** hides the ZFS plugin's own pages for these changes (add a vdev, expand, attach
+  and detach); its scrub job and snapshot job pages stay under Add-ons.
+- **[verify] on the VM:** ZFS's refusal words (a volume with snapshots, a group unlike the pool's,
+  attach to a RAID-Z disk, detach from a disk that is not in a mirror); the volume rows (icon, size,
+  used, device path); the changes a volume save marks; that a second log or special disk joins as a
+  mirror; and `doDiscoverBg`'s output and the changes it leaves.

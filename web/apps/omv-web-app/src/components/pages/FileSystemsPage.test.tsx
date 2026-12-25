@@ -102,7 +102,7 @@ describe("Storage > File systems", () => {
       expect(summary()).toHaveTextContent(
         // The default story: the system disk, sda1, and the ZFS pools' tank, tank/media, backup and
         // backup/archive; tank is the fullest.
-        "6 file systems. The fullest is 63% full. 1 more on a disk is not mounted.",
+        "6 file systems. The fullest is 71% full. 1 more on a disk is not mounted.",
       ),
     );
     expect(screen.getByText(/^Read at \d/)).toBeInTheDocument();

@@ -109,7 +109,8 @@ export const ZFS_SCENARIO_LABELS: Record<ZfsScenarioName, string> = {
   zfsMissing: "ZFS: a mirror with one disk missing (hand-written)",
   zfsFull: "ZFS: a pool 85% full and one 96% full (hand-written)",
   zfsLocked: "ZFS: an encrypted file system, locked (hand-written)",
-  zfsVolume: "ZFS: the mirror with a volume tank/vm1 (hand-written)",
+  zfsVolume:
+    "ZFS: the mirror with a volume tank/vm1 that has a snapshot (hand-written)",
   zfsClone: "ZFS: tank/copy made from a snapshot of tank/media (hand-written)",
   zfsNested: "ZFS: tank/media/photos inside tank/media (hand-written)",
   zfsGroups:
@@ -197,6 +198,11 @@ const ZFS_OPERATIONS = [
   "zfsDeviceOffline",
   "zfsDeviceOnline",
   "zfsClearPool",
+  "zfsAddVdev",
+  "zfsExpandPool",
+  "zfsDeviceAttach",
+  "zfsDeviceDetach",
+  "zfsDoDiscoverBg",
 ] as const;
 
 interface Call {
@@ -231,6 +237,11 @@ export interface ZfsReplies {
   zfsDeviceOffline: Reply<"zfsDeviceOffline">;
   zfsDeviceOnline: Reply<"zfsDeviceOnline">;
   zfsClearPool: Reply<"zfsClearPool">;
+  zfsAddVdev: Reply<"zfsAddVdev">;
+  zfsExpandPool: Reply<"zfsExpandPool">;
+  zfsDeviceAttach: Reply<"zfsDeviceAttach">;
+  zfsDeviceDetach: Reply<"zfsDeviceDetach">;
+  zfsDoDiscoverBg: Reply<"zfsDoDiscoverBg">;
 }
 
 export function zfsReplies(): ZfsReplies {
@@ -255,6 +266,11 @@ export function zfsReplies(): ZfsReplies {
     zfsDeviceOffline: absent,
     zfsDeviceOnline: absent,
     zfsClearPool: absent,
+    zfsAddVdev: absent,
+    zfsExpandPool: absent,
+    zfsDeviceAttach: absent,
+    zfsDeviceDetach: absent,
+    zfsDoDiscoverBg: absent,
   };
 }
 
@@ -450,6 +466,8 @@ export interface ZFs {
   data: number;
   /** The size limit in bytes, or the volume's size. */
   quota: number | null;
+  /** A volume whose space is not set aside on the pool (refreservation none). */
+  thin?: boolean;
   /** Its own compression, or null to inherit. */
   compression: string | null;
   mounted: boolean;
@@ -738,6 +756,16 @@ export function newZfsMockState(name: string): ZfsMockState {
         }),
       );
       state.fss.push(fs("backup"), fs("backup/archive", { data: GIB }));
+      // A virtual machine's disk: a thin volume of 20 GiB with 640 MiB written (slice 23).
+      state.fss.push(
+        fs("tank/vm-disk", {
+          type: "Volume",
+          quota: 20 * GIB,
+          thin: true,
+          data: 640 * 1024 ** 2,
+          mounted: false,
+        }),
+      );
       break;
     }
     case "zfsMirror":
@@ -917,6 +945,7 @@ export function newZfsMockState(name: string): ZfsMockState {
       );
       break;
     case "zfsVolume":
+      // tank/vm1 has a snapshot, so ZFS refuses to delete it (zfs destroy without -r).
       withMedia(mirror());
       state.fss.push(
         fs("tank/vm1", {
@@ -926,6 +955,12 @@ export function newZfsMockState(name: string): ZfsMockState {
           mounted: false,
         }),
       );
+      state.snaps.push({
+        fs: "tank/vm1",
+        name: "2026-11-21_12-00-00",
+        used: 0,
+        refer: 512 * 1024 ** 2,
+      });
       break;
     case "zfsClone":
       withMedia(mirror());
@@ -1245,17 +1280,24 @@ const childrenOf = (state: ZfsMockState, path: string) =>
 const snapsOf = (state: ZfsMockState, path: string) =>
   state.snaps.filter((s) => s.fs === path || s.fs.startsWith(`${path}/`));
 
+/**
+ * What a file system or a volume takes from its pool by itself: its data, or for a volume that is not
+ * thin its whole size, which ZFS sets aside (refreservation).
+ */
+const volumeHolds = (f: ZFs | undefined): number =>
+  f === undefined
+    ? 0
+    : f.type === "Volume" && f.thin !== true
+      ? Math.max(f.data, f.quota ?? 0)
+      : f.data;
+
 /** Bytes a file system and everything inside it hold, its snapshots included. */
 function usedOf(state: ZfsMockState, path: string): number {
   const own = state.fss.find((f) => f.path === path);
-  const volume = own?.type === "Volume" ? (own.quota ?? 0) : 0;
   return (
-    Math.max(own?.data ?? 0, volume) +
+    volumeHolds(own) +
     childrenOf(state, path).reduce(
-      (sum, f) =>
-        sum +
-        (f.type === "Volume" ? (f.quota ?? f.data) : f.data) +
-        (f.snapShared ?? 0),
+      (sum, f) => sum + volumeHolds(f) + (f.snapShared ?? 0),
       0,
     ) +
     snapsOf(state, path).reduce((sum, s) => sum + s.used, 0) +
@@ -1270,7 +1312,7 @@ function usedOf(state: ZfsMockState, path: string): number {
  */
 function breakdownOf(state: ZfsMockState, f: ZFs): Record<string, number> {
   const used = usedOf(state, f.path);
-  const dataset = Math.max(f.data, f.type === "Volume" ? (f.quota ?? 0) : 0);
+  const dataset = f.data;
   const snapshots =
     state.snaps
       .filter((s) => s.fs === f.path)
@@ -1278,8 +1320,8 @@ function breakdownOf(state: ZfsMockState, f: ZFs): Record<string, number> {
   return {
     usedbydataset: dataset,
     usedbysnapshots: snapshots,
-    usedbychildren: Math.max(0, used - dataset - snapshots),
-    usedbyrefreservation: 0,
+    usedbychildren: Math.max(0, used - volumeHolds(f) - snapshots),
+    usedbyrefreservation: volumeHolds(f) - f.data,
   };
 }
 
@@ -1698,15 +1740,27 @@ function objectRow(state: ZfsMockState, f: ZFs): Record<string, unknown> {
     parentid: root ? "root" : parentIdOf(f.path),
     name: root ? f.path : leaf(f.path),
     type: f.type,
-    icon: volume ? "images/zfs_disk.png" : "images/filesystem.png",
+    icon: volume
+      ? f.thin === true
+        ? "images/zfs_thinvol.png"
+        : "images/save.png"
+      : "images/filesystem.png",
     path: f.path,
     pool: f.pool,
     expanded: true,
     origin: f.origin ?? "n/a",
+    // A volume: its size (volsize), what is written on it (logicalused) and the rest of its size,
+    // as the plugin's row has them.
     size: f.quota,
-    used,
-    usedpercent: used + avail === 0 ? 0 : (used / (used + avail)) * 100,
-    available: avail,
+    used: volume ? f.data : used,
+    usedpercent: volume
+      ? (f.quota ?? 0) === 0
+        ? 0
+        : (f.data / (f.quota ?? 1)) * 100
+      : used + avail === 0
+        ? 0
+        : (used / (used + avail)) * 100,
+    available: volume ? Math.max(0, (f.quota ?? 0) - f.data) : avail,
     mountpoint: volume ? "n/a" : `/${f.path}`,
     lastscrub: "n/a",
     state: "n/a",
@@ -1728,8 +1782,9 @@ function objectRow(state: ZfsMockState, f: ZFs): Record<string, unknown> {
     ...(state.breakdown ? breakdownOf(state, f) : {}),
     mounted: f.mounted,
     poolroot: root,
-    haschildren:
-      childrenOf(state, f.path).length > 0 || snapsOf(state, f.path).length > 0,
+    // The plugin's listPools lists no snapshots, so only what is inside it counts (read from the
+    // source), whatever the snapshots.
+    haschildren: childrenOf(state, f.path).length > 0,
   };
 }
 
@@ -2191,9 +2246,62 @@ export function zfsAnswers(
       if (name === "zfsBroken") {
         return fail(500, BROKEN);
       }
-      const poolName = text(params, "path");
-      const path = `${poolName}/${text(params, "name")}`;
+      const parent = text(params, "path");
+      const poolName = parent.split("/")[0] ?? parent;
+      const path = `${parent}/${text(params, "name")}`;
       const p = findPool(poolName);
+      if (param(params, "type") === "volume") {
+        // zfs create -p [-s] -V <size>: ZFS itself refuses a name that is taken (hand-written).
+        const size = /^(\d+)([MGT])$/.exec(text(params, "size"));
+        const command = `zfs create -p ${param(params, "thinvol") === true ? "-s " : ""}-V '${text(params, "size")}' '${path}' 2>&1`;
+        if (p === undefined) {
+          return fail(
+            500,
+            failed(
+              command,
+              1,
+              `cannot create '${path}': no such pool '${poolName}'`,
+            ),
+          );
+        }
+        if (findFs(path) !== undefined) {
+          return fail(
+            500,
+            failed(
+              command,
+              1,
+              `cannot create '${path}': dataset already exists`,
+            ),
+          );
+        }
+        if (size === null) {
+          return fail(
+            500,
+            failed(command, 1, `bad volume size '${text(params, "size")}'`),
+          );
+        }
+        const unit = size[2] === "T" ? TIB : size[2] === "G" ? GIB : 1024 ** 2;
+        const bytes = Number(size[1]) * unit;
+        const thin = param(params, "thinvol") === true;
+        if (!thin && bytes > poolFree(state, p)) {
+          return fail(
+            500,
+            failed(command, 1, `cannot create '${path}': out of space`),
+          );
+        }
+        tick();
+        state.fss.push(
+          fs(path, {
+            type: "Volume",
+            quota: bytes,
+            thin,
+            data: 0,
+            mounted: false,
+          }),
+        );
+        hooks.dirty(MOUNT_MODULES);
+        return ok(null);
+      }
       if (p === undefined) {
         return fail(
           500,
@@ -2264,6 +2372,27 @@ export function zfsAnswers(
           changes.push(() => {
             f.quota = bytes;
           });
+        } else if (property === "volsize" && f.type === "Volume") {
+          const match = /^(\d+)([MGT])$/.exec(value);
+          const bytes =
+            match === null
+              ? NaN
+              : Number(match[1]) *
+                (match[2] === "T" ? TIB : match[2] === "G" ? GIB : 1024 ** 2);
+          if (Number.isNaN(bytes)) {
+            return fail(
+              500,
+              failed(
+                `zfs set 'volsize'='${value}' '${path}' 2>&1`,
+                255,
+                `cannot set property for '${path}': bad numeric value '${value}'`,
+              ),
+            );
+          }
+          changes.push(() => {
+            f.quota = bytes;
+            f.data = Math.min(f.data, bytes);
+          });
         } else if (property === "compression") {
           changes.push(() => {
             f.compression = value;
@@ -2273,7 +2402,8 @@ export function zfsAnswers(
       for (const change of changes) {
         change();
       }
-      if (changes.length > 0) {
+      // A volume's change marks nothing (read from the source).
+      if (changes.length > 0 && f.type !== "Volume") {
         hooks.dirty(PROPERTY_MODULES);
       }
       return ok(null);
@@ -2435,6 +2565,31 @@ export function zfsAnswers(
         }
         state.fss = state.fss.filter((x) => x !== f);
         state.snaps = state.snaps.filter((s) => s.fs !== object);
+        hooks.dirty(MOUNT_MODULES);
+        return task();
+      }
+      if (type === "Volume") {
+        const f = findFs(object);
+        if (f === undefined || f.type !== "Volume") {
+          return task(`cannot open '${object}': dataset does not exist`);
+        }
+        if (childrenOf(state, object).length > 0) {
+          return task(
+            `Cannot delete volume "${object}": it has child datasets. Delete them first.`,
+          );
+        }
+        // zfs destroy without -r: ZFS refuses a volume that has snapshots (hand-written words).
+        const own = state.snaps.filter((s) => s.fs === object);
+        if (own.length > 0) {
+          return task(
+            failed(
+              `zfs destroy '${object}' 2>&1`,
+              1,
+              `cannot destroy '${object}': volume has children\nuse '-r' to destroy the following datasets:\n${own.map((s) => `${s.fs}@${s.name}`).join("\n")}`,
+            ),
+          );
+        }
+        state.fss = state.fss.filter((x) => x !== f);
         hooks.dirty(MOUNT_MODULES);
         return task();
       }
@@ -2672,6 +2827,269 @@ export function zfsAnswers(
         }
       }
       return ok(null);
+    },
+
+    // Changing a pool's disks (slice 23). A disk named must be one the candidates offer, as ZFS
+    // refuses a disk in use; the words of ZFS's refusals are hand-written from its source.
+    zfsAddVdev: ({ params }) => {
+      if (name === "zfsBroken") {
+        return fail(500, BROKEN);
+      }
+      const n = text(params, "pool");
+      const role = text(params, "vdevtype");
+      const id = text(params, "device");
+      const p = findPool(n);
+      const command = `zpool add ${role === "special" ? "-f " : ""}'${n}' '${role}' '${id}' 2>&1`;
+      if (p === undefined) {
+        return fail(
+          500,
+          failed(command, 1, `cannot open '${n}': no such pool`),
+        );
+      }
+      if (!candidates(state).some((c) => c.devicefile === id)) {
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `${id} is in use and contains a unknown filesystem.`,
+          ),
+        );
+      }
+      const kernel = kernelOfId(state, id) ?? id;
+      const fresh = dev(state, kernel);
+      if (role === "cache") {
+        p.cache.push(fresh);
+      } else if (role === "spare") {
+        p.spares.push({ ...fresh, state: "AVAIL" });
+      } else if (role === "log" || role === "special") {
+        // The plugin attaches a second log or special disk to the first as its mirror.
+        const groups = role === "log" ? p.logs : p.special;
+        const first = groups[0];
+        if (first === undefined) {
+          groups.push(group("disks", [fresh]));
+        } else {
+          first.kind = "mirror";
+          first.slots.push({ dev: fresh });
+        }
+      } else {
+        return fail(500, "Invalid RPC parameters.");
+      }
+      tick();
+      state.marked = state.marked.filter((k) => k !== kernel);
+      hooks.taken([kernel]);
+      return ok(null);
+    },
+
+    zfsExpandPool: ({ params }) => {
+      if (name === "zfsBroken") {
+        return fail(500, BROKEN);
+      }
+      const n = text(params, "name");
+      const layout = text(params, "vdevtype");
+      const ids = (
+        (param(params, "devices") as unknown[] | undefined) ?? []
+      ).filter((d): d is string => typeof d === "string");
+      const p = findPool(n);
+      const kind: GroupKind | null =
+        layout === "basic"
+          ? "disks"
+          : layout === "mirror" ||
+              layout === "raidz1" ||
+              layout === "raidz2" ||
+              layout === "raidz3"
+            ? layout
+            : null;
+      const command = `zpool add '${n}' ${layout === "basic" ? "" : `${layout} `}${ids.map((d) => `'${d}'`).join(" ")} 2>&1`;
+      if (p === undefined || kind === null) {
+        return fail(
+          500,
+          failed(command, 1, `cannot open '${n}': no such pool`),
+        );
+      }
+      const min = { disks: 1, mirror: 2, raidz1: 3, raidz2: 4, raidz3: 5 }[
+        kind
+      ];
+      if (ids.length < min) {
+        return fail(500, `Not enough disks for ${layout}`);
+      }
+      const offered = new Set(candidates(state).map((c) => c.devicefile));
+      const busy = ids.find((d) => !offered.has(d));
+      if (busy !== undefined) {
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `${busy} is in use and contains a unknown filesystem.`,
+          ),
+        );
+      }
+      const own = p.groups[0]?.kind;
+      if (own !== undefined && own !== kind) {
+        const word = (k: GroupKind) => (k === "disks" ? "disk" : k);
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `invalid vdev specification\nuse '-f' to override the following errors:\nmismatched replication level: pool uses ${word(own)} and new vdev is ${word(kind)}`,
+          ),
+        );
+      }
+      const width = p.groups[0]?.slots.length ?? 0;
+      if (kind !== "disks" && ids.length !== width) {
+        const shape = (n: number) =>
+          kind === "mirror"
+            ? `${String(n)}-way mirror`
+            : `${String(n)}-device ${kind}`;
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `invalid vdev specification\nuse '-f' to override the following errors:\nmismatched replication level: pool uses ${shape(width)} and new vdev uses ${shape(ids.length)}`,
+          ),
+        );
+      }
+      const kernels = ids.map((d) => kernelOfId(state, d) ?? d);
+      const devs = kernels.map((k) => dev(state, k));
+      const plain = p.groups.find((g) => g.kind === "disks");
+      if (kind === "disks" && plain !== undefined) {
+        plain.slots.push(...devs.map((d) => ({ dev: d })));
+      } else {
+        p.groups.push(group(kind, devs));
+      }
+      tick();
+      state.marked = state.marked.filter((k) => !kernels.includes(k));
+      hooks.taken(kernels);
+      return ok(null);
+    },
+
+    zfsDeviceAttach: ({ params }) => {
+      if (name === "zfsBroken") {
+        return fail(500, BROKEN);
+      }
+      const n = text(params, "pool");
+      const oldPath = text(params, "olddevice");
+      const newId = text(params, "newdevice");
+      const p = findPool(n);
+      const command = `zpool attach '${n}' '${oldPath}' '${newId}' 2>&1`;
+      const found = p === undefined ? null : findDev(p, oldPath);
+      if (p === undefined || found === null || found.group === null) {
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `cannot attach ${newId} to ${oldPath}: no such device in pool`,
+          ),
+        );
+      }
+      const g = found.group;
+      if (g.kind !== "mirror" && g.kind !== "disks") {
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `cannot attach ${newId} to ${oldPath}: can only attach to mirrors and top-level disks`,
+          ),
+        );
+      }
+      if (!candidates(state).some((c) => c.devicefile === newId)) {
+        return fail(
+          500,
+          failed(
+            command,
+            1,
+            `${newId} is in use and contains a unknown filesystem.`,
+          ),
+        );
+      }
+      const kernel = kernelOfId(state, newId) ?? newId;
+      const fresh = { ...dev(state, kernel), resilvering: true };
+      if (g.kind === "mirror") {
+        g.slots.push({ dev: fresh });
+      } else {
+        // A disk directly under the pool becomes a mirror of two in its place; the pool's other
+        // single disks stay as they are, after it.
+        const list =
+          [p.groups, p.special, p.logs].find((l) => l.includes(g)) ?? p.groups;
+        const slot = g.slots[found.index];
+        const rest = g.slots.filter((_, i) => i !== found.index);
+        const replaced: ZGroup[] = [
+          {
+            kind: "mirror",
+            slots: [...(slot === undefined ? [] : [slot]), { dev: fresh }],
+          },
+          ...(rest.length > 0 ? [{ kind: "disks" as const, slots: rest }] : []),
+        ];
+        list.splice(list.indexOf(g), 1, ...replaced);
+      }
+      tick();
+      p.work = {
+        kind: "resilver",
+        percent: 0,
+        paused: false,
+        since: state.clock,
+      };
+      state.marked = state.marked.filter((k) => k !== kernel);
+      hooks.taken([kernel]);
+      return ok(null);
+    },
+
+    zfsDeviceDetach: ({ params }) => {
+      if (name === "zfsBroken") {
+        return fail(500, BROKEN);
+      }
+      const n = text(params, "pool");
+      const path = text(params, "device");
+      const p = findPool(n);
+      const found = p === undefined ? null : findDev(p, path);
+      // The plugin throws zpool's own words without the command (zfsTryExec).
+      if (p === undefined || found === null) {
+        return fail(500, `cannot detach ${path}: no such device in pool`);
+      }
+      const g = found.group;
+      if (g === null || g.kind !== "mirror") {
+        return fail(
+          500,
+          `cannot detach ${path}: only applicable to mirror and replacing vdevs`,
+        );
+      }
+      if (!g.slots.some((s, i) => i !== found.index && slotWorks(s))) {
+        return fail(500, `cannot detach ${path}: no valid replicas`);
+      }
+      g.slots.splice(found.index, 1);
+      if (g.slots.length === 1) {
+        // A mirror of one is a single disk again.
+        g.kind = "disks";
+      }
+      // The disk keeps ZFS's partition table: not offered until it is wiped.
+      if (found.dev.disk !== "" && !state.marked.includes(found.dev.disk)) {
+        state.marked.push(found.dev.disk);
+      }
+      tick();
+      return ok(null);
+    },
+
+    // Find ZFS file systems: every pool's file systems get OMV's entries (a task with no output).
+    zfsDoDiscoverBg: ({ params }) => {
+      if (name === "zfsBroken") {
+        return fail(500, BROKEN);
+      }
+      if (param(params, "addMissing") !== true) {
+        return fail(500, "Invalid RPC parameters.");
+      }
+      const unknown = state.pools.filter((p) => !p.known);
+      for (const p of unknown) {
+        p.known = true;
+      }
+      if (unknown.length > 0) {
+        hooks.dirty(["fstab"]);
+      }
+      return task();
     },
 
     // OMV's lists and Disks, as they look with these pools.

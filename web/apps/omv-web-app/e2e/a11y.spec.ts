@@ -144,6 +144,10 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
     path: "/ui/storage/zfs/pools/tank/add",
     scenario: "zfsMirror",
   },
+  "storage/zfs/pools/$pool/add-volume": {
+    path: "/ui/storage/zfs/pools/tank/add-volume",
+    scenario: "zfsMirror",
+  },
   "storage/zfs/pools/$pool/index": {
     path: "/ui/storage/zfs/pools/tank",
     scenario: "zfsMirror",
@@ -151,6 +155,10 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "storage/zfs/pools/$pool/replace": {
     path: "/ui/storage/zfs/pools/tank/replace",
     scenario: "zfsMirror",
+  },
+  "storage/zfs/volumes/$": {
+    path: "/ui/storage/zfs/volumes/tank/vm1",
+    scenario: "zfsVolume",
   },
   "system/certificate": { path: "/ui/system/certificate" },
   "system/cron/$uuid": {

@@ -3541,8 +3541,23 @@
     "footerLine": "Quotas and other file system types are in the classic interface.",
     "zfsLineClassic": "Part of ZFS pool {{pool}}. Manage it in the classic interface.",
     "zfsOn": "ZFS pool <pool></pool>",
-    "zfsUnknown_one": "{{count}} ZFS file system is unknown to OMV. Add it with Discover.",
-    "zfsUnknown_other": "{{count}} ZFS file systems are unknown to OMV. Add them with Discover.",
+    "zfsUnknown_one": "{{count}} ZFS file system has no entry in OMV yet, so it cannot hold shared folders. Find ZFS file systems to add it.",
+    "zfsUnknown_other": "{{count}} ZFS file systems have no entry in OMV yet, so they cannot hold shared folders. Find ZFS file systems to add them.",
+    "discover": {
+      "open": "Find ZFS file systems…",
+      "line": "Gives each ZFS file system made outside this interface an entry in OMV. It can then hold shared folders.",
+      "dialogTitle": "Find ZFS file systems",
+      "effect": "Every ZFS file system on the imported pools that has no entry in OMV gets one. Nothing on the pools changes.",
+      "deleteStale": "Also remove entries of ZFS file systems not found now",
+      "deleteStaleHint": "Removes OMV's entries for ZFS file systems that are not found now. The entries of a pool that is not imported go too. Shared folders on them lose their place.",
+      "deleteStaleWarning": "Import every pool first. Shared folders on a removed entry stop working until you set their place again.",
+      "confirm": "Find file systems",
+      "confirmStale": "Find and remove entries",
+      "task": "Finding ZFS file systems",
+      "running": "Finding ZFS file systems…",
+      "done": "ZFS file systems found. The list is read again.",
+      "failed": "The NAS did not finish finding ZFS file systems. Its output is below."
+    },
     "openZfs": "Open ZFS file system {{name}}",
     "summary": {
       "reading": "Reading the file systems…",
@@ -4881,7 +4896,257 @@
       "addFs": "Add a file system",
       "notSaved": "Apply the changes so the file systems of pool <pool></pool> can be shared and monitored."
     },
-    "footerLine": "Import, export, adding disks, encryption and volumes are in the classic interface.",
+    "footerLine": "Import, export and encryption are in the classic interface.",
+    "volumes": {
+      "thin": {
+        "thin": "Thin",
+        "full": "Space set aside",
+        "unknown": "Not reported"
+      },
+      "size": {
+        "mib": "MiB",
+        "unit": "Unit",
+        "invalid": "Type the size as a whole number, from 1 to 9999999.",
+        "tooLarge": "The pool has {{free}} free. Make the volume smaller, or make it thin."
+      },
+      "name": {
+        "empty": "Type a name for the volume.",
+        "pattern": "Use letters, digits, \"_\", \".\", \":\" and \"-\" only, and start with a letter or digit.",
+        "taken": "{{pool}} already has a file system or volume named {{name}}. Choose another name."
+      },
+      "list": {
+        "open": "Open volume {{volume}}",
+        "add": "Create a volume",
+        "state": {
+          "thin": "Thin volume",
+          "full": "Space set aside",
+          "unknown": "Volume"
+        }
+      },
+      "page": {
+        "documentTitle": "Volume {{volume}}",
+        "name": "Volume {{volume}}",
+        "subtitle": "A {{size}} volume on pool {{pool}}",
+        "answer": {
+          "thin": "{{used}} written of {{size}}. Space on the pool is taken only as data is written.",
+          "full": "{{used}} written of {{size}}. The whole {{size}} is set aside on the pool.",
+          "unknown": "{{used}} written of {{size}}."
+        },
+        "factsLabel": "Facts about volume {{volume}}",
+        "loading": "Reading the volume…",
+        "loadFailed": "Cannot read this volume.",
+        "notFound": "No volume has this name. It was deleted or renamed outside this page."
+      },
+      "fact": {
+        "size": "Size",
+        "written": "Written",
+        "space": "Space on the pool",
+        "compression": "Compression",
+        "snapshots": "Snapshots",
+        "snapshotCount_one": "{{count}} snapshot",
+        "snapshotCount_other": "{{count}} snapshots",
+        "device": "Device on the NAS",
+        "copyDevice": "Copy the device path"
+      },
+      "snap": {
+        "delConsequence": "Old data that only this snapshot keeps is lost. The data on <fs></fs> stays.",
+        "rbConsequence": "Every change to <fs></fs> since this snapshot is lost. Stop the computer that uses the volume first, or it reads a changed disk while it runs."
+      },
+      "settings": {
+        "title": "Size and compression",
+        "size": "Size",
+        "sizeHint": "Now {{size}}.",
+        "notLarger": "Type a size larger than {{size}}. A volume only grows here.",
+        "grow": "A volume only grows here. A smaller size cuts off its last data and damages the disk. Extend the partition inside it on the computer that uses it after it grows.",
+        "growFull": "A volume only grows here, and the pool sets the new size aside. A smaller size cuts off its last data and damages the disk. Extend the partition inside it on the computer that uses it after it grows.",
+        "onLine": "Data written from now on takes less space. Data already written stays as it is.",
+        "offLine": "Data written from now on is kept as it is.",
+        "keepLine": "Keep the setting made outside this interface.",
+        "compressionHint": "A change applies to data written after it.",
+        "changed": "The volume changed on the NAS while you edited it. Make your change again on the settings read now.",
+        "failed": "The NAS did not change the volume.",
+        "saved": "Saved."
+      },
+      "blocked": {
+        "deleteFirst": "Delete these first on their pages:",
+        "snapshots_one": "It has {{count}} snapshot, and ZFS deletes a volume only when it has none.",
+        "snapshots_other": "It has {{count}} snapshots, and ZFS deletes a volume only when it has none.",
+        "snapshotsDo_one": "Delete the snapshot first in Snapshots, above.",
+        "snapshotsDo_other": "Delete the snapshots first in Snapshots, above."
+      },
+      "delete": {
+        "title": "Delete this volume",
+        "intro": "Deleting a volume deletes everything written on it. A computer that uses it as a disk loses that disk.",
+        "open": "Delete volume…",
+        "checking": "Checking the volume…",
+        "dialogTitle": "Delete volume {{volume}}?",
+        "typePrompt": "Type {{volume}} to delete it",
+        "confirm": "Delete volume",
+        "caption": "{{volume}} and everything on it",
+        "facts": "Size {{size}}, {{used}} written, on pool <pool></pool>.",
+        "consequence": "Everything written on <volume></volume> is lost. This cannot be undone.",
+        "gone": "The volume is no longer on the NAS. Nothing was deleted.",
+        "step": "Delete the volume",
+        "task": "Deleting volume {{volume}}",
+        "failed": "The NAS did not delete volume {{volume}}.",
+        "goneAnyway": "The volume is gone from the NAS.",
+        "unknown": "The NAS did not answer. Check the list, read again now, to see if volume {{volume}} is deleted.",
+        "doneTitle": "Volume {{volume}} is deleted.",
+        "doneBody": "Its space is free on pool <pool></pool>."
+      },
+      "add": {
+        "documentTitle": "Create a volume on {{pool}}",
+        "title": "Create a volume on {{pool}}",
+        "line": "A volume is a block device of a fixed size, for a virtual machine's disk or an iSCSI target.",
+        "refused": "A volume cannot be created on this pool now.",
+        "question": {
+          "name": "What is it called?",
+          "size": "How large is it?",
+          "space": "Is its space set aside now?"
+        },
+        "name": "Name",
+        "namePlaceholder": "vm-disk",
+        "deviceHint": "Its device on the NAS: <device></device>",
+        "size": "Size",
+        "sizeHint": "The pool has {{free}} free.",
+        "spaceLabel": "Space on the pool",
+        "thinLine": "Takes space on the pool only as data is written. Writes to the volume fail when the pool is full.",
+        "fullLine": "Sets the whole size aside on the pool now. Writes to the volume never fail for lack of space.",
+        "newVolume": "the new volume",
+        "noSize": "no size yet",
+        "made": "Creates <volume></volume> with a size of {{size}}.",
+        "madePlain": "Creates {{volume}} with a size of {{size}}.",
+        "space": {
+          "thin": "Takes space on {{pool}} only as data is written.",
+          "full": "Sets {{size}} aside on {{pool}} now."
+        },
+        "device": "A computer reaches it as {{device}}.",
+        "pending": "OMV then has changes to apply. Apply them from the bar at the top.",
+        "overcommit": "It is larger than the {{free}} free on {{pool}}: writes to it fail once the pool is full.",
+        "planned": {
+          "thin": "<name></name> can grow to {{size}}",
+          "full": "<name></name> sets aside {{size}}"
+        },
+        "confirm": "Create volume",
+        "running": "Creating the volume…",
+        "failed": "The NAS did not create the volume.",
+        "notListed": "The NAS answered, but the volume is not in the pool's list. Read the pool again before you try once more."
+      }
+    },
+    "poolActions": {
+      "jump": "Change disks",
+      "title": "Change the pool's disks",
+      "lead": "Add disks to the pool, or change its mirrors. New disks come from the empty disks of the NAS.",
+      "chooseDisk": "Choose a disk.",
+      "chooseTarget": "Choose a disk of the pool.",
+      "newDisk": "New disk",
+      "newDisks": "New disks",
+      "diskHint": "{{model}}, {{size}}",
+      "poolDiskHint_one": "{{role}}, in a {{layout}} of {{count}} disk",
+      "poolDiskHint_other": "{{role}}, in a {{layout}} of {{count}} disks",
+      "blocked": {
+        "disksLoading": "Reading the NAS's disks…",
+        "disksUnread": "Cannot read the NAS's disks. Refresh the page.",
+        "noEmptyDisks": "No empty disk is on the NAS. Connect a disk, or wipe one on the Disks page.",
+        "noAttachTarget": "No disk of this pool can take a mirror. A disk in a RAID-Z group cannot.",
+        "noMirror": "No mirror of this pool has a disk to spare.",
+        "layoutUnknown": "The pool's data groups differ, or their layout is not known. Add a group in the classic interface."
+      },
+      "groupAbout": {
+        "data": "Holds the pool's data.",
+        "spares": "Stand in when a data disk fails.",
+        "logs": "Takes synchronous writes before they reach the data disks.",
+        "cache": "Keeps often read data, for faster reads. Its loss loses no data.",
+        "special": "Holds the pool's metadata and small blocks. The pool depends on it.",
+        "dedup": "Holds the deduplication table. The pool depends on it."
+      },
+      "addVdev": {
+        "title": "Add a cache, log, spare or special disk",
+        "line": "One empty disk, in the role you choose.",
+        "open": "Add a disk…",
+        "dialogTitle": "Add a disk to {{pool}}",
+        "roleLabel": "Role of the new disk",
+        "role": {
+          "cache": "Cache",
+          "log": "Log",
+          "spare": "Spare",
+          "special": "Special"
+        },
+        "roleLine": {
+          "cache": "Keeps often read data on a fast disk. It can be removed later, and its loss loses no data.",
+          "log": "Takes synchronous writes, such as from NFS or databases, on a fast disk before they reach the data disks.",
+          "spare": "Waits unused, and stands in when a data disk fails.",
+          "special": "Holds the pool's metadata and small blocks on a fast disk."
+        },
+        "joins": {
+          "cache": "",
+          "log": "The pool has a log disk. The new disk becomes its mirror.",
+          "spare": "",
+          "special": "The pool has a special disk. The new disk becomes its mirror."
+        },
+        "specialWarning": "The pool depends on its special disk: if it fails, the whole pool is lost. On a RAID-Z pool it cannot be removed again. Add two, as a mirror.",
+        "effect": {
+          "cache": "{{device}} becomes a cache disk of {{pool}}. Nothing on the pool changes.",
+          "log": "{{device}} becomes a log disk of {{pool}}. Nothing on the pool changes.",
+          "spare": "{{device}} becomes a spare of {{pool}}. Nothing on the pool changes.",
+          "special": "{{device}} becomes a special disk of {{pool}}. New metadata goes to it, and the pool depends on it from now on."
+        },
+        "confirm": "Add disk",
+        "running": "Adding the disk to {{pool}}…",
+        "failed": "The NAS did not add the disk."
+      },
+      "expand": {
+        "title": "Add a group of data disks",
+        "line": "More space, from a new group with the same protection as the pool's.",
+        "open": "Add a group…",
+        "dialogTitle": "Add a data group to {{pool}}",
+        "layoutSame_one": "ZFS takes only a group like the pool's: a {{layout}} of {{count}} disk.",
+        "layoutSame_other": "ZFS takes only a group like the pool's: a {{layout}} of {{count}} disks.",
+        "layoutBasic": "The pool has no redundancy. The new disks have none either.",
+        "noDisks_one": "Choose {{count}} disk.",
+        "noDisks_other": "Choose {{count}} disks.",
+        "tooFew_one": "Choose at least {{count}} disk.",
+        "tooFew_other": "Choose at least {{count}} disks.",
+        "width_one": "Choose exactly {{count}} disk, as in each group of the pool.",
+        "width_other": "Choose exactly {{count}} disks, as in each group of the pool.",
+        "effect_one": "{{count}} disk joins {{pool}} as a new {{layout}} group. Its space adds to the pool's.",
+        "effect_other": "{{count}} disks join {{pool}} as a new {{layout}} group. Its space adds to the pool's.",
+        "consequence": "This cannot be undone. <pool></pool> then depends on every group: if any one group fails, the whole pool and all its data are lost.",
+        "typePrompt": "Type {{pool}} to add the group",
+        "typeHint": "Type the pool's name. The change cannot be undone.",
+        "confirm": "Add group",
+        "running": "Adding the group to {{pool}}…",
+        "failed": "The NAS did not add the group."
+      },
+      "attach": {
+        "title": "Attach a mirror disk",
+        "line": "Makes a single disk a mirror, or adds a copy to a mirror.",
+        "open": "Attach a disk…",
+        "dialogTitle": "Attach a mirror disk in {{pool}}",
+        "target": "Disk of the pool",
+        "minSize": "At least {{size}}, as large as the disk it mirrors.",
+        "resilver": "ZFS then copies the data to the new disk. The pool works as usual meanwhile.",
+        "effect_one": "{{device}} becomes a mirror of {{target}}. Its data is then kept {{count}} time.",
+        "effect_other": "{{device}} becomes a mirror of {{target}}. Its data is then kept {{count}} times.",
+        "confirm": "Attach disk",
+        "running": "Attaching the disk in {{pool}}…",
+        "failed": "The NAS did not attach the disk."
+      },
+      "detach": {
+        "title": "Detach a mirror disk",
+        "line": "Takes one disk out of a mirror for good. The mirror keeps one copy less.",
+        "open": "Detach a disk…",
+        "dialogTitle": "Detach a disk from {{pool}}",
+        "target": "Disk to detach",
+        "after": "The detached disk keeps ZFS's labels. Wipe it on the Disks page before you use it again.",
+        "effect_one": "{{device}} leaves its mirror. The data is then kept {{count}} time.",
+        "effect_other": "{{device}} leaves its mirror. The data is then kept {{count}} times.",
+        "effectSingle": "{{device}} leaves its mirror. The data is then on one disk only: if that disk fails, the data on it is lost.",
+        "confirm": "Detach disk",
+        "running": "Detaching the disk from {{pool}}…",
+        "failed": "The NAS did not detach the disk."
+      }
+    },
     "pluginPages": {
       "heading": "Jobs, reports and settings",
       "text": "The ZFS plugin's scheduled jobs, its reports and its settings. Each opens on its own page."
@@ -5360,7 +5625,6 @@
       "offlineLabel": "Take offline {{device}} from pool {{pool}}",
       "onlineLabel": "Bring back {{device}} into pool {{pool}}",
       "replace": "Replace…",
-      "classesClassic": "Add or remove spare, cache, log and special vdevs in the classic interface.",
       "checkHealth": "Check disk health",
       "notChecked": "Not checked",
       "noModel": "Model not reported",
@@ -5374,7 +5638,6 @@
       "cache": "Cache",
       "special": "Special",
       "dedup": "Dedup",
-      "classic": "Added in the classic interface.",
       "replacing": "<new></new> is taking the place of <old></old>",
       "standingIn": "<new></new> is standing in for <old></old>"
     },
@@ -5390,7 +5653,6 @@
       },
       "poolFolder": "<pool></pool> (the pool's own file system)",
       "volume": "Volume",
-      "volumeClassic": "Managed in the classic interface",
       "mounted": "Mounted",
       "locked": "Locked. Unlock it in the classic interface.",
       "notMounted": "Not mounted. Its files cannot be opened.",
@@ -5798,7 +6060,6 @@
     },
     "poolFolderNote": "This is the pool's own file system. It is deleted with the pool.",
     "openPool": "Open pool {{pool}}",
-    "volumeNoPage": "Manage volumes in the classic interface.",
     "loadFailed": "Cannot read this file system.",
     "notFound": "No file system has this name. It was deleted or renamed in the classic interface.",
     "showPool": "Show pool {{pool}}",
@@ -6115,11 +6376,9 @@
       "other": "Something else uses it such as a plugin or a setting not shown here.",
       "inside": "It holds {{list}}.",
       "insideFsDo": "Delete it first on its page.",
-      "insideVolDo": "Delete it in the classic interface first.",
       "fileSystems": "It holds the file systems {{list}}.",
       "fileSystemsDo": "Delete them first on their pages.",
       "volumes": "It holds the volumes {{list}}.",
-      "volumesDo": "Delete them in the classic interface first.",
       "clone": "<clone></clone> is a clone of one of its snapshots.",
       "cloneDo": "Delete or promote it in the classic interface first.",
       "locked": "It is locked.",
@@ -10327,9 +10586,6 @@
     "openPage": "Open {{page}}",
     "fileSystems": "Manage file systems",
     "raid": "Manage RAID arrays",
-    "zfs": "Manage ZFS pools",
-    "zfsVolumes": "Manage ZFS volumes",
-    "zfsDiscover": "Discover ZFS file systems",
     "moveFolders": "Move shared folders",
     "openUser": "Open this user",
     "openGroup": "Open this group",

@@ -477,7 +477,7 @@ export function ZfsPoolDisks({
     }
     return {
       heading: t(`zfsPool.group.${group.class}`),
-      description: t("zfsPool.group.classic"),
+      description: t(`zfs.poolActions.groupAbout.${group.class}`),
     };
   };
 
@@ -558,11 +558,6 @@ export function ZfsPoolDisks({
               {reason}
             </p>
           ))}
-      {groups.some((g) => g.class !== "data") ? (
-        <p className="text-sm text-muted-foreground">
-          {t("zfsPool.disks.classesClassic")}
-        </p>
-      ) : null}
       {check.result === undefined ? (
         <p className="text-sm">
           <Link to="/storage/disks" className={routerLinkClass}>

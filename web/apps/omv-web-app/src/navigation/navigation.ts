@@ -545,7 +545,6 @@ export const CLASSIC = {
   smartDevices: "/#/storage/smart/devices",
   smartTasks: "/#/storage/smart/tasks",
   raid: "/#/storage/md",
-  zfs: "/#/storage/zfs/pools",
   firewall: "/#/network/firewall/rules",
   smbSettings: "/#/services/smb/settings",
   nfsSettings: "/#/services/nfs/settings",

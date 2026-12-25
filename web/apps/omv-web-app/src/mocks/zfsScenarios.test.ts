@@ -177,8 +177,8 @@ const OTHER_SCENARIOS = SCENARIOS.filter(
 );
 
 describe("the ZFS plugin in the mock", () => {
-  it("covers all nineteen Zfs operations of the contract", () => {
-    expect(ZFS_OPERATIONS).toHaveLength(19);
+  it("covers all twenty-four Zfs operations of the contract", () => {
+    expect(ZFS_OPERATIONS).toHaveLength(24);
   });
 
   it.each(OTHER_SCENARIOS)(
@@ -939,6 +939,7 @@ describe("the ZFS plugin in the mock", () => {
       "Pool tank",
       "Filesystem tank",
       "Filesystem tank/media",
+      "Volume tank/vm-disk",
       "Pool backup",
       "Filesystem backup",
       "Filesystem backup/archive",

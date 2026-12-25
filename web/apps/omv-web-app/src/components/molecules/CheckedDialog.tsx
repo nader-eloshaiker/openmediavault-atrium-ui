@@ -42,6 +42,7 @@ export function CheckedDialog({
   cancelLabel,
   closeLabel,
   error,
+  unavailable,
   onConfirm,
   openerRef,
 }: {
@@ -67,11 +68,17 @@ export function CheckedDialog({
   closeLabel: string;
   /** Why the act failed, as our sentence and the server's text; the dialog stays open. */
   error?: ReactNode;
+  /**
+   * Why the confirmation cannot be pressed with the choices the dialog holds ("Choose a disk"), shown
+   * above the buttons and given as the button's description (style guide 5.3).
+   */
+  unavailable?: string;
   onConfirm: () => void;
   openerRef?: RefObject<HTMLElement | null>;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const hintId = useId();
+  const unavailableId = useId();
   const [value, setValue] = useState("");
   // Open empty every time (reset on the opening edge, during render).
   const [wasOpen, setWasOpen] = useState(open);
@@ -87,7 +94,9 @@ export function CheckedDialog({
     (phase.kind === "confirm" &&
       (phase.rechecking === true || phase.running === true));
   const running = phase.kind === "confirm" && phase.running === true;
-  const matches = typed === undefined || typedMatches(value, typed.confirmText);
+  const matches =
+    unavailable === undefined &&
+    (typed === undefined || typedMatches(value, typed.confirmText));
 
   let shownTitle: ReactNode = title;
   let shownDescription: ReactNode = description;
@@ -153,6 +162,11 @@ export function CheckedDialog({
             {error}
           </div>
         ) : null}
+        {confirming && unavailable !== undefined ? (
+          <p id={unavailableId} className="text-sm">
+            {unavailable}
+          </p>
+        ) : null}
         <p role="status" className="sr-only">
           {running ? runningLabel : ""}
         </p>
@@ -171,7 +185,11 @@ export function CheckedDialog({
               disabled={!matches}
               focusableWhenDisabled
               aria-describedby={
-                matches || typed === undefined ? undefined : hintId
+                unavailable !== undefined
+                  ? unavailableId
+                  : matches || typed === undefined
+                    ? undefined
+                    : hintId
               }
               onClick={() => {
                 if (matches && !busy) {

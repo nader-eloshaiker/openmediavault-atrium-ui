@@ -6,7 +6,7 @@
 // technical details on request, and deleting it. Addressed by its full name, validated in the route; the row is
 // found in Zfs.listPools and every later call uses its fields (UI-4). What uses it is found by its
 // folder: FsTab.getByFsName refuses a ZFS name (HTTP 400, observed), so it is never called here. A
-// volume has no page. A normal user gets the "only administrators" page, and nothing is called first.
+// volume's address leads to the volume's own page. A normal user gets the "only administrators" page, and nothing is called first.
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -15,7 +15,6 @@ import {
   CopyButton,
   DeletePicture,
   EmptyState,
-  ExternalLink,
   FactList,
   FactListItem,
   FactListLabel,
@@ -31,7 +30,7 @@ import {
   StatusIcon,
   UsedByPanel,
 } from "@atrium-ui/react-ui-components";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, Navigate, useParams } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -45,7 +44,6 @@ import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import { useZfsFsDetails, useZfsSnapshots } from "../../hooks/useZfsReads.ts";
 import { useZfsPoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { handOverFs } from "../../sharedFolders/sharesSession.ts";
@@ -71,6 +69,7 @@ import { nameOnPool, otherFileSystems, poolSpace } from "../../zfs/zfsPages.ts";
 import { ZFS_SETTING_MODULES } from "../../zfs/zfsRun.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
 import { spaceBreakdown, type SpaceBreakdown } from "../../zfs/zfsSpace.ts";
+import { isVolumeAddress } from "../../zfs/zfsVolumes.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
@@ -192,7 +191,14 @@ function FsUsedByPanel({
         : t("zfsFs.usedBy.inside"),
       name: r.path,
       open: isVolumeRow(r)
-        ? undefined
+        ? isVolumeAddress(r.path)
+          ? {
+              render: (
+                <Link to="/storage/zfs/volumes/$" params={{ _splat: r.path }} />
+              ),
+              label: t("zfs.volumes.list.open", { volume: r.path }),
+            }
+          : undefined
         : {
             render: <Link to="/storage/zfs/fs/$" params={{ _splat: r.path }} />,
             label: t("zfsFs.usedBy.openFs", { fs: r.path }),
@@ -435,23 +441,15 @@ function ZfsFs({ address }: { address: string | null }) {
   }
   const poolName = poolOf(row);
   if (isVolumeRow(row)) {
-    return (
-      <Page>
-        <PageHeader
-          before={<ZfsCrumbs pool={poolName} current={row.path} />}
-          title={<PageTitle>{t("zfs.title")}</PageTitle>}
-        >
-          <EmptyState
-            action={
-              <ExternalLink href={CLASSIC.zfs} newTabLabel={t("app.newTab")}>
-                {t("classicTask.zfsVolumes")}
-              </ExternalLink>
-            }
-          >
-            {t("zfsFs.volumeNoPage")}
-          </EmptyState>
-        </PageHeader>
-      </Page>
+    // A volume has its own page (slice 23): the address of a listed volume leads there.
+    return isVolumeAddress(row.path) ? (
+      <Navigate
+        to="/storage/zfs/volumes/$"
+        params={{ _splat: row.path }}
+        replace
+      />
+    ) : (
+      <NotFound pool={poolName} />
     );
   }
 

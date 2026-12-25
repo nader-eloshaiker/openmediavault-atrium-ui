@@ -1954,6 +1954,11 @@ export function scenarioAnswers(
     zfsDeviceOffline: zfsAnswer("zfsDeviceOffline"),
     zfsDeviceOnline: zfsAnswer("zfsDeviceOnline"),
     zfsClearPool: zfsAnswer("zfsClearPool"),
+    zfsAddVdev: zfsAnswer("zfsAddVdev"),
+    zfsExpandPool: zfsAnswer("zfsExpandPool"),
+    zfsDeviceAttach: zfsAnswer("zfsDeviceAttach"),
+    zfsDeviceDetach: zfsAnswer("zfsDeviceDetach"),
+    zfsDoDiscoverBg: zfsAnswer("zfsDoDiscoverBg"),
     fileSystemMgmtEnumerateFilesystems: diskRead(
       "fileSystemMgmtEnumerateFilesystems",
     ),
