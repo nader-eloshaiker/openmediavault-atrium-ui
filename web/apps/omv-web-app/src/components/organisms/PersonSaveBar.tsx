@@ -187,11 +187,15 @@ function ProblemWords({
   const { t } = useTranslation();
   switch (problem.kind) {
     case "description":
-      return problem.key === "tooLong"
-        ? t("person.details.descriptionTooLong")
-        : t("person.details.descriptionChars");
+      return problem.key === "refused"
+        ? t("forms.refused")
+        : problem.key === "tooLong"
+          ? t("person.details.descriptionTooLong")
+          : t("person.details.descriptionChars");
     case "email":
-      return t("person.details.emailInvalid");
+      return problem.refused === true
+        ? t("forms.refused")
+        : t("person.details.emailInvalid");
     case "lastAccess":
       return t("personPage.save.lastAccess", {
         name: isolateName(name),

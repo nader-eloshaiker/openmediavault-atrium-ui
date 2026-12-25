@@ -4,7 +4,10 @@
 // the folder page's "Which computers?" (NfsReachChoice: "My home network" chosen when the NAS's own
 // network is known, 7.4) and what they can do. "Add" puts the entry in the page's list as a new row,
 // counted by the save bar; nothing is written here. 0.10's checks run on Add, and again on fresh reads
-// before the write. Folder names are text (UI-2).
+// before the write. The dialog's choices are held by the form layer (forms.md): nfsPage's checks for
+// their words, and the contract's NFS.setShare schema for the client under them. Folder names are text
+// (UI-2).
+import { NfsSetShareRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   ConfiguredFilesystem,
   NfsShareRow,
@@ -21,10 +24,13 @@ import {
   DialogTitle,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   addRefusal,
   firstFolderChoice,
@@ -43,6 +49,14 @@ import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { NfsReachChoice } from "./NfsReachChoice.tsx";
+
+/** The dialog's choices: the folder (null: the first one offered) and who can reach it. */
+interface ShareDraft extends NfsReachAnswer {
+  chosen: string | null;
+}
+
+/** What Add refused: nfsPage's refusal, or the contract's refusal of the client (forms.md 2). */
+type Refused = AddRefusal | { kind: "contract" };
 
 /** Why a folder cannot be shared over NFS, in words (0.10). */
 interface DialogProps {
@@ -85,12 +99,16 @@ function ShareForm({
 }: Omit<DialogProps, "open" | "onOpenChange"> & { onClose: () => void }) {
   const { t } = useTranslation();
   const choices = folders === undefined ? [] : nfsFolderChoices(folders);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<NfsReachAnswer>(() =>
-    firstNfsReach(homeNetwork),
-  );
-  const [refused, setRefused] = useState<AddRefusal | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // The first answer is the one when the dialog opened (7.4), not a later read's.
+  const [start] = useState<ShareDraft>(() => ({
+    chosen: null,
+    ...firstNfsReach(homeNetwork),
+  }));
+  const form = useAtriumForm<ShareDraft>({ defaultValues: start });
+  const { chosen, ...answer } = form.values;
+  const [refused, setRefused] = useState<Refused | null>(null);
+  // Each refused Add announces the words again.
+  const attempt = useStore(form.api.store, (s) => s.submissionAttempts);
   const uuid = chosen ?? firstFolderChoice(choices, shares, draft.added);
   const current = choices.find((c) => c.folder.uuid === uuid);
 
@@ -107,7 +125,14 @@ function ShareForm({
     });
     if ("refusal" in checked) {
       setRefused(checked.refusal);
-      setAttempt((n) => n + 1);
+      form.attempt();
+      return;
+    }
+    if (
+      !contractAccepts(NfsSetShareRequestSchema.entries.client, checked.client)
+    ) {
+      setRefused({ kind: "contract" });
+      form.attempt();
       return;
     }
     onAdd({ folderUuid: current.folder.uuid, ...answer });
@@ -128,6 +153,8 @@ function ShareForm({
       t("nfs.save.err.home")
     ) : refused.kind === "address" ? (
       t("nfs.save.err.address")
+    ) : refused.kind === "contract" ? (
+      t("forms.refused")
     ) : (
       t(REFUSAL_KEY[refused.refusal])
     );
@@ -171,7 +198,7 @@ function ShareForm({
             aria-label={t("nfs.share.folder")}
             value={uuid}
             onValueChange={(next) => {
-              setChosen(next);
+              form.edit({ chosen: next });
               setRefused(null);
             }}
           >
@@ -203,7 +230,7 @@ function ShareForm({
         <NfsReachChoice
           value={answer}
           onChange={(patch) => {
-            setAnswer((a) => ({ ...a, ...patch }));
+            form.edit(patch);
             setRefused(null);
           }}
           homeNetwork={homeNetwork}

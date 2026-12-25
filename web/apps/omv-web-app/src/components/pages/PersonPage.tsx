@@ -14,11 +14,14 @@
 // the description and the email address) is one draft (personDraft), counted and saved by one save bar
 // (3.8): while it holds anything the page does not read again on window focus, Refresh asks first, and
 // leaving asks through the router's block. A change of role or SSH is confirmed first (users 3.5).
+// The draft is held by the form layer (forms.md): the description and the email address are checked
+// by personPage's rules, with the contract's UserMgmt.setUser schema under them, when Save is pressed.
 // Password and Delete are dialogs outside the bar: a password typed in its dialog is never part of the
 // draft, and closing the dialog clears it (UI-6). The address's `#person-password` and
 // `#person-delete` (the Users list's row menu) move focus to that section's button; they never open
 // a dialog (UI-4). After a deletion its result takes the place of the page's content. The name is shown
 // with its bidirectional controls as "�" in the breadcrumb, the title and the document title.
+import { UserMgmtSetUserRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
@@ -42,6 +45,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm, type AtriumForm } from "../../forms/useAtriumForm.ts";
 import { homeState } from "../../homeFolders/homeModel.ts";
 import { usePersonSaveFlow } from "../../hooks/usePersonSaveFlow.ts";
 import {
@@ -67,6 +72,7 @@ import {
   personDeletes,
   type DeleteStep,
 } from "../../users/deletePersonFlow.ts";
+import { descriptionProblem } from "../../users/nameRules.ts";
 import {
   opensOf,
   personFolders,
@@ -93,8 +99,10 @@ import {
   type GroupKnown,
   type PersonBase,
   type PersonDraft,
+  type PersonProblem,
 } from "../../users/personDraft.ts";
 import {
+  emailProblem,
   PERSON_SECTIONS,
   personTodo,
   sshLineOf,
@@ -323,11 +331,36 @@ function Found({
   sessionName: string | null;
 }) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<PersonDraft>(EMPTY_PERSON_DRAFT);
+  // The page's one draft of changes (personDraft), held by the form layer; an edit that leaves none
+  // lets it go. The details' words are the rules', or the contract's where only it refuses.
+  const form = useAtriumForm<PersonDraft>({
+    defaultValues: EMPTY_PERSON_DRAFT,
+    isDirty: personHasChanges,
+    restWhenClean: true,
+    validate: (d) => {
+      const checks = detailChecks(d);
+      return {
+        description:
+          checks.description === undefined
+            ? undefined
+            : checks.description === "refused"
+              ? t("forms.refused")
+              : checks.description === "tooLong"
+                ? t("person.details.descriptionTooLong")
+                : t("person.details.descriptionChars"),
+        email:
+          checks.email === undefined
+            ? undefined
+            : checks.email === "refused"
+              ? t("forms.refused")
+              : t("person.details.emailInvalid"),
+      };
+    },
+  });
   const [deleted, setDeleted] = useState<Deleted | null>(null);
   const lastRowRef = useRef<UserAccount | undefined>(undefined);
   useMemoryStore(personDeletes);
-  const unsaved = personHasChanges(draft);
+  const unsaved = form.dirty;
   // While the page holds changes, nothing reads again on focus (2.1).
   const people = useUserAccounts({ focus: !unsaved });
 
@@ -378,8 +411,7 @@ function Found({
       refreshing={people.isFetching}
       refetchPeople={() => people.refetch().then(() => undefined)}
       sessionName={sessionName}
-      draft={draft}
-      setDraft={setDraft}
+      form={form}
       onDeleted={setDeleted}
     />
   );
@@ -395,6 +427,52 @@ const personHasChanges = (d: PersonDraft) =>
   d.description !== null ||
   d.email !== null;
 
+/** The setUser schema's fields for the details (the request sends the email address trimmed). */
+const SET_USER = UserMgmtSetUserRequestSchema.entries;
+
+/**
+ * The details' checks (forms.md 2), on the fields the draft changes: personPage's rules for their
+ * words, and the contract's UserMgmt.setUser schema under them.
+ */
+function detailChecks(d: PersonDraft): {
+  description?: "tooLong" | "chars" | "refused";
+  email?: "invalid" | "refused";
+} {
+  const out: ReturnType<typeof detailChecks> = {};
+  if (d.description !== null) {
+    out.description =
+      descriptionProblem(d.description)?.key ??
+      (contractAccepts(SET_USER.comment, d.description)
+        ? undefined
+        : "refused");
+  }
+  if (d.email !== null) {
+    const email = d.email.trim();
+    out.email = emailProblem(email)
+      ? "invalid"
+      : contractAccepts(SET_USER.email, email)
+        ? undefined
+        : "refused";
+  }
+  return out;
+}
+
+/** What only the contract refuses in the details, for the save's problems. */
+function refusedDetails(
+  d: PersonDraft,
+  changes: { description: boolean; email: boolean },
+): PersonProblem[] {
+  const checks = detailChecks(d);
+  return [
+    ...(changes.description && checks.description === "refused"
+      ? [{ kind: "description", key: "refused" } as const]
+      : []),
+    ...(changes.email && checks.email === "refused"
+      ? [{ kind: "email", refused: true } as const]
+      : []),
+  ];
+}
+
 function Sections({
   person,
   users,
@@ -402,8 +480,7 @@ function Sections({
   refreshing,
   refetchPeople,
   sessionName,
-  draft,
-  setDraft,
+  form,
   onDeleted,
 }: {
   person: UserAccount;
@@ -412,15 +489,16 @@ function Sections({
   refreshing: boolean;
   refetchPeople: () => Promise<void>;
   sessionName: string | null;
-  draft: PersonDraft;
-  setDraft: React.Dispatch<React.SetStateAction<PersonDraft>>;
+  form: AtriumForm<PersonDraft>;
   onDeleted: (deleted: Deleted) => void;
 }) {
   const { t } = useTranslation();
   const memory = useMemoryStore(usersSession);
   const listRef = useRef<HTMLDivElement>(null);
   const [askRefresh, setAskRefresh] = useState(false);
-  const unsaved = personHasChanges(draft);
+  const draft = form.values;
+  const setDraft = form.set;
+  const unsaved = form.dirty;
   const focus = { focus: !unsaved };
   const groups = useUserGroups(focus);
   const folders = useSharedFoldersAll(focus);
@@ -470,10 +548,12 @@ function Sections({
       home.refetch(),
     ]);
   };
+  const changes = personChanges(base, draft);
   const flow = usePersonSaveFlow({
     base,
     draft,
     setDraft,
+    refused: refusedDetails(draft, changes),
     self,
     adminGroup: known(adminGroup),
     sshGroup: known(sshGroup),
@@ -482,7 +562,6 @@ function Sections({
   });
   useFocusFromHash(true);
 
-  const changes = personChanges(base, draft);
   const edit = (next: (d: PersonDraft) => PersonDraft) => {
     if (flow.flow.kind !== "failed") {
       flow.reset();
@@ -599,6 +678,11 @@ function Sections({
   ];
   const descriptionProblemKey =
     problems.find((p) => p.kind === "description")?.key ?? null;
+  const emailProblemKey = problems.some((p) => p.kind === "email")
+    ? problems.some((p) => p.kind === "email" && p.refused === true)
+      ? "refused"
+      : "invalid"
+    : null;
   const folderName = (uuid: string) =>
     rows?.find((f) => f.folder.uuid === uuid)?.folder.name ?? uuid;
 
@@ -757,7 +841,7 @@ function Sections({
         emailChanged={changes.email}
         problems={{
           description: descriptionProblemKey,
-          email: problems.some((p) => p.kind === "email"),
+          email: emailProblemKey,
         }}
         emailPending={accountSectionPending(memory, id, "email", pending)}
         saving={flow.running}
@@ -775,7 +859,7 @@ function Sections({
             void refreshAll();
             return;
           }
-          setDraft(EMPTY_PERSON_DRAFT);
+          form.discard();
           onDeleted({ name, stoppedAt: at });
         }}
       />
@@ -790,7 +874,7 @@ function Sections({
         onSave={flow.save}
         onDiscard={() => {
           flow.reset();
-          setDraft(EMPTY_PERSON_DRAFT);
+          form.discard();
         }}
         onShowCurrent={showCurrent}
       />
@@ -815,7 +899,7 @@ function Sections({
         onConfirm={() => {
           setAskRefresh(false);
           flow.reset();
-          setDraft(EMPTY_PERSON_DRAFT);
+          form.discard();
           void refreshAll();
         }}
       />

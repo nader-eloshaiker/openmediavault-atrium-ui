@@ -7,7 +7,7 @@
 // typed). Checked on "Set password": not empty, no line break, the two the same. Then getUser re-read
 // (R4) and setUser with the row as read and the password set. Both fields are cleared as soon as the
 // request returns, whatever it returned, and when the dialog closes: the password lives only in this
-// component's state while typed, and in the one request (the transport takes it out of the reply). It
+// component's two secret fields while typed (useSecretField, never in a form's state), and in the one request (the transport takes it out of the reply). It
 // is never in a toast, a dialog's text, the address, storage or a log. For the signed-in person the
 // section points to Your account instead (0.8). Nothing retries by itself (UI-14).
 import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
@@ -32,6 +32,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";
 import { isolateName } from "../../format/isolate.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useUsersApi } from "../../hooks/useUsersApi.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { passwordProblem } from "../../users/addPersonFlow.ts";
@@ -74,8 +75,8 @@ export function PersonPasswordSection({
   const openRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState("");
-  const [again, setAgain] = useState("");
+  const password = useSecretField();
+  const again = useSecretField();
   const [checked, setChecked] = useState(false);
   const [mismatchShown, setMismatchShown] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,8 +93,8 @@ export function PersonPasswordSection({
   const slot = { name: <PersonNameText value={name} /> };
 
   const clear = () => {
-    setPassword("");
-    setAgain("");
+    password.clear();
+    again.clear();
   };
   const close = () => {
     clear();
@@ -103,7 +104,7 @@ export function PersonPasswordSection({
     setOpen(false);
   };
 
-  const problem = passwordProblem(password, again);
+  const problem = passwordProblem(password.value, again.value);
   const firstError =
     checked && problem === "empty"
       ? t("password.empty")
@@ -132,7 +133,7 @@ export function PersonPasswordSection({
     setBusy(true);
     setFailure(null);
     // Taken once, and the fields are cleared whatever the request returns (0.7, UI-6).
-    const typed = password;
+    const typed = password.value;
     let done = false;
     try {
       const outcome = await savePerson(api, person, () => ({
@@ -268,13 +269,15 @@ export function PersonPasswordSection({
             }}
           >
             <NewPasswordFields
+              // Cleared, the inputs start again empty (UI-6).
+              key={`${password.key}-${again.key}`}
               password={{
                 label: t("password.new"),
                 hint: <Trans i18nKey="password.newHint" components={slot} />,
                 error: firstError,
-                value: password,
+                value: password.value,
                 onValueChange: (v) => {
-                  setPassword(v);
+                  password.onChange(v);
                   setFailure(null);
                 },
                 inputRef: firstRef,
@@ -282,9 +285,9 @@ export function PersonPasswordSection({
               confirmation={{
                 label: t("password.again"),
                 error: secondError,
-                value: again,
-                onValueChange: setAgain,
-                onBlur: () => setMismatchShown(again !== ""),
+                value: again.value,
+                onValueChange: again.onChange,
+                onBlur: () => setMismatchShown(again.value !== ""),
               }}
               revealLabels={{
                 show: t("password.show"),

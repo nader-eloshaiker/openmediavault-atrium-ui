@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The code step of a `totp` challenge (A10). Nothing is sent while it shows except the code itself:
 // any other call would make OMV discard the pending login. The code may be pasted, with or without
-// spaces, and leaves form state the moment it is sent (UI-6).
+// spaces, and leaves form state the moment it is sent (UI-6): it is held apart in useSecretField and
+// taken out by the one call that sends it. The input stays controlled by that value, so emptying it
+// keeps the focus where it is while the code is checked.
 import {
   useSessionVerify,
   type SessionAuthenticated,
@@ -16,6 +18,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { codeOf } from "../../session/oneTimeCode.ts";
 import {
   signInProblemOf,
@@ -40,7 +43,7 @@ export function TotpForm({
 }: TotpFormProps) {
   const { t } = useTranslation();
   const verify = useSessionVerify({ mutation: { gcTime: 0 } });
-  const [code, setCode] = useState("");
+  const code = useSecretField();
   const [invalid, setInvalid] = useState(false);
   const [problem, setProblem] = useState<SignInProblem | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
@@ -54,13 +57,13 @@ export function TotpForm({
     if (verify.isPending) {
       return;
     }
-    const digits = codeOf(code);
+    const digits = codeOf(code.value);
     if (digits === null) {
       setInvalid(true);
       codeRef.current?.focus();
       return;
     }
-    setCode("");
+    code.clear();
     setProblem(null);
     try {
       onAuthenticated(await verify.mutateAsync({ data: { code: digits } }));
@@ -103,9 +106,9 @@ export function TotpForm({
           autoCorrect="off"
           spellCheck={false}
           className="h-10 font-mono tracking-widest"
-          value={code}
+          value={code.value}
           onChange={(event) => {
-            setCode(event.target.value);
+            code.onChange(event.target.value);
             setInvalid(false);
           }}
         />

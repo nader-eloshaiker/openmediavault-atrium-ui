@@ -82,14 +82,63 @@ The same checks feed TanStack Form's own field state (its `onChange` and `onSubm
 
 ## 5. Pages on the form layer
 
+Every form of the interface is on the layer, except the ones listed under "Not on the layer" with
+their reasons.
+
 Batch 1 (slice 21): SSH, SMB, NFS, rsync server, Web interface, Date and time, Monitoring, Network >
 General, Notifications, Power, and the dialogs for SSH keys, power jobs and SMART self-tests.
 
-Batch 2, still on the old pattern (a draft in `useState` beside the same model files):
+Batch 2 (slice 22):
 
-- Users: the person and group pages, the add pages, settings, the account pages.
-- Shared folders: the folder page, its access and the add page.
-- Network interfaces: the interface page and the add pages; the proxy and firewall pages.
-- Storage flows: file systems, RAID, ZFS, disks and SMART settings.
-- Jobs and updates: copy jobs and scheduled tasks (`CopyJobPage`, `CronJobPage`), Updates.
-- Plugin forms (`PluginForm`) and Page setup.
+- Users: the person page (one draft of changes for all its sections, its add-key dialog; the new
+  password in its dialog is two `useSecretField`s), the group page, Add a person and Add a group.
+- Shared folders: the folder page (the SMB hand-over still arrives as a change), Add a shared
+  folder, the NFS share dialog and the move dialog (`RepointDialog`).
+- Network: the interface form (Ethernet, Wi-Fi, bond, VLAN, bridge; the Wi-Fi password apart), the
+  proxy form (one `useSecretField` per proxy) and the firewall rule dialog. The firewall page's
+  rules stay a list's pending changes beside the dialog, as Power's jobs do.
+- Storage: file system settings and the mount dialog, SMART settings, a disk's monitoring and power
+  settings, a ZFS file system's settings and Add a ZFS file system.
+- Jobs and updates: the copy job page and Add a copy job (the rsync server password apart), a
+  scheduled task, the rsync module dialog (password and its repeat apart), the Updates settings.
+- Certificates and account: the create and import dialogs (an imported private key apart), the
+  account details. Sign-in and the one-time code keep their own flow; only their secret moved into
+  `useSecretField`, and the inputs keep their nodes so the focus stays put while the call runs.
+- Plugin forms (`PluginForm`, `PluginFormDialog`) and the Page setup dialogs. A plugin form's checks
+  are the plugin index's own field rules (`plugins/formModel.ts`), not the contract. Its secret
+  fields, as many as the index gives, are held apart by name in `plugins/useSecretValues.ts`, which
+  works as `useSecretField` does.
+
+Patterns met in batch 2:
+
+- A form whose problem hides while its field is edited (SMART numbers, a disk's temperature limit,
+  tags, a ZFS amount) sets the field's blur back with `form.api.setFieldMeta` on an edit, and blurs
+  the fields with a problem on Save instead of `form.attempt()`.
+- A form whose problems show under names that are not top-level fields of its draft (the interface
+  form's address parts, the proxy's `http.host`) names them through one narrow cast (`fieldName`).
+  TanStack Form keeps field state under any name. A typed field-name option in the layer would remove
+  the cast.
+- A form reset on each opening or on a new read calls `form.discard()` in a layout effect.
+
+Not on the layer, each for its reason:
+
+| Component                                    | Reason                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AddStoragePage`                             | Its flow is kept in session memory (`flowStore`) so a run outlives leaving the page. The layer keeps a draft for one mounted form only.                      |
+| SMART set-up (`SetUpFlow`)                   | A three-step wizard; its checks are the steps' decisions, not a draft of fields.                                                                             |
+| RAID add and create, ZFS create, ZFS replace | Wizards of choices (disks, a level, a confirmation), kept in `raidFlowStore` and `zfsFlowStore`. The answers are not a form.                                 |
+| `PasswordForm` (account)                     | The passwords are never in React state at all: they live in the inputs only, are read by name and emptied when sent. That is stronger than `useSecretField`. |
+| `DashboardItemsPage`                         | Its draft is the whole board (a set and the plugin index's offers), edited by switches and moves only, with no field to check.                               |
+| `PluginPageSetupPage`                        | The import is a file flow and the reset a one-shot confirmation; neither has a draft. Its dialogs are on the layer.                                          |
+| `SmbShareDialog`, the home folders choice    | One choice that navigates, or that a confirmation dialog writes. No draft of fields.                                                                         |
+
+Components with no draft of their own need no change: pages that only compose a form (the interface,
+proxy, file system, SMART settings, ZFS pages) and field molecules that take a value and `onChange`.
+
+Contract checks left out, each for its reason: the group page and Add a shared folder (the page's
+rules are already stricter than the request schema in every typed field), the disk power and Updates
+settings (choices only), plugin forms (the index's rules, above) and Page setup. Page setup's
+generated schema (`AtriumUiSetPageSetupCorrectionsRequestSchema`) writes the contract's `pages` and
+`calls` maps as empty strict objects, so it would refuse every real correction. The contract
+generator needs to carry `additionalProperties` through first; until then the dialogs check with
+`pageSetupModel`'s rules only.

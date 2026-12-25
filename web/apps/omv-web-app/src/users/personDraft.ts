@@ -297,8 +297,9 @@ export function personChanges(
 // ---- What refuses the save before anything is written ------------------------------------------------
 
 export type PersonProblem =
-  | { kind: "description"; key: "tooLong" | "chars" }
-  | { kind: "email" }
+  /** "refused": the rules let it through and the contract's setUser schema does not (forms.md 2). */
+  | { kind: "description"; key: "tooLong" | "chars" | "refused" }
+  | { kind: "email"; refused?: boolean }
   /** The folder would be left with nobody while shared over SMB with guest access off (0.10). */
   | { kind: "lastAccess"; uuid: string; folder: string }
   /** Taking away administrator rights from the reader, or from anyone while the reader is not known (0.8). */

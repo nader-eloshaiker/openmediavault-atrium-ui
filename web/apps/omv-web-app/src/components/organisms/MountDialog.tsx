@@ -3,9 +3,11 @@
 // mount entry and marks modules pending, nothing on the disk changes, so it is a dialog with a form
 // (Enter submits), not a confirmation. Saved, it closes, the lists are read again, the file system
 // moves to the main table as "Set up", and the band offers Apply (D7: the save-then-apply loop).
+import { FileSystemMgmtSetMountPointRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   DetectedFilesystem,
   DiskDevice,
+  FileSystemMgmtSetMountPointRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import { useFileSystemMgmtSetMountPoint } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
@@ -25,7 +27,12 @@ import {
   InlineAlert,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
-import { useState, type FormEvent, type RefObject } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   DEFAULT_LEVEL,
@@ -34,9 +41,31 @@ import {
 } from "../../filesystems/fsModel.ts";
 import { diskOf } from "../../filesystems/storageChoices.ts";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { FsTypeView } from "../atoms/FsNameView.tsx";
 import { LevelField, TagsField } from "../molecules/FsSettingFields.tsx";
+
+interface MountDraft {
+  level: number;
+  tags: string;
+}
+
+const NEW_MOUNT: MountDraft = { level: DEFAULT_LEVEL, tags: "" };
+
+/** FileSystemMgmt.setMountPoint for this file system and the dialog's two settings. */
+const mountRequest = (
+  fs: DetectedFilesystem,
+  draft: MountDraft,
+): FileSystemMgmtSetMountPointRequest => ({
+  id: fs.devicefile,
+  usagewarnthreshold: draft.level,
+  comment: tagsToSave(draft.tags),
+});
+
+/** What is wrong with the tags: fsModel's length rule, else the contract's refusal. */
+type TagsProblem = "tooLong" | "refused";
 
 export function MountDialog({
   fs,
@@ -58,21 +87,41 @@ export function MountDialog({
   const { t } = useTranslation();
   const words = useFsWords();
   const save = useFileSystemMgmtSetMountPoint();
-  const [level, setLevel] = useState(DEFAULT_LEVEL);
-  const [tags, setTags] = useState("");
-  const [tooLong, setTooLong] = useState(false);
+  // The two settings on the form layer (docs/design/forms.md). The level is a choice, so only the tags
+  // can hold a problem: it shows once Save finds it and hides while the tags are edited.
+  const form = useAtriumForm<MountDraft, TagsProblem>({
+    defaultValues: NEW_MOUNT,
+    validate: (draft) => ({
+      tags: tagsTooLong(draft.tags)
+        ? "tooLong"
+        : fs !== null &&
+            contractRefuses(
+              FileSystemMgmtSetMountPointRequestSchema,
+              mountRequest(fs, draft),
+            ).has("comment")
+          ? "refused"
+          : undefined,
+    }),
+  });
+  const { level, tags } = form.values;
+  const shownProblem = form.checked("tags") ? form.problems.tags : undefined;
 
   // Each opening starts afresh: the default level, no tags, no earlier failure.
   const [shown, setShown] = useState(fs);
   if (fs !== shown) {
     setShown(fs);
     if (fs !== null) {
-      setLevel(DEFAULT_LEVEL);
-      setTags("");
-      setTooLong(false);
       save.reset();
     }
   }
+  // The form's own reset runs before the opened dialog is painted (its store is not React state, so it
+  // is not changed during render).
+  const { discard } = form;
+  useLayoutEffect(() => {
+    if (fs !== null) {
+      discard();
+    }
+  }, [fs, discard]);
 
   const saving = save.isPending;
   const name = fs === null ? "" : words.nameText(fs);
@@ -84,18 +133,12 @@ export function MountDialog({
     if (fs === null || saving) {
       return;
     }
-    if (tagsTooLong(tags)) {
-      setTooLong(true);
+    if (form.problems.tags !== undefined) {
+      form.blur("tags");
       return;
     }
     save.mutate(
-      {
-        data: {
-          id: fs.devicefile,
-          usagewarnthreshold: level,
-          comment: tagsToSave(tags),
-        },
-      },
+      { data: mountRequest(fs, form.values) },
       { onSuccess: () => onSaved(name) },
     );
   };
@@ -181,15 +224,24 @@ export function MountDialog({
               ) : null}
             </InlineAlert>
           ) : null}
-          <LevelField value={level} onChange={setLevel} readOnly={saving} />
+          <LevelField
+            value={level}
+            onChange={(next) => form.edit({ level: next })}
+            readOnly={saving}
+          />
           <TagsField
             value={tags}
             onChange={(text) => {
-              setTags(text);
-              setTooLong(false);
+              form.edit({ tags: text });
+              // Edited, the tags' problem hides until Save finds it again.
+              form.api.setFieldMeta("tags", (meta) => ({
+                ...meta,
+                isBlurred: false,
+              }));
             }}
             readOnly={saving}
-            tooLong={tooLong}
+            tooLong={shownProblem === "tooLong"}
+            error={shownProblem === "refused" ? t("forms.refused") : undefined}
           />
           <DialogFooter>
             <DialogClose

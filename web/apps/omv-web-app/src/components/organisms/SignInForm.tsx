@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // User name and password (style guide 4.2: 40px controls on the sign-in form). Paste and password
 // managers work (autocomplete, WCAG 3.3.8). The password leaves form state the moment it is sent, and
-// the mutation keeps no copy once it settles (UI-6). A failed sign-in is never retried (UI-14).
+// the mutation keeps no copy once it settles (UI-6): it is held apart in useSecretField (docs/design/
+// forms.md 3), and the input keeps its node, so the focus stays where it is while the call runs. A
+// failed sign-in is never retried (UI-14).
 import {
   useSessionLogin,
   type SessionLoginReply,
@@ -17,6 +19,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import type { SignInNotice } from "../../session/sessionStore.ts";
 import {
   signInProblemOf,
@@ -42,7 +45,7 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
   const { t } = useTranslation();
   const login = useSessionLogin({ mutation: { gcTime: 0 } });
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const password = useSecretField();
   const [missing, setMissing] = useState({ username: false, password: false });
   const [problem, setProblem] = useState<SignInProblem | null>(null);
   const [rejections, setRejections] = useState(0);
@@ -59,7 +62,7 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
     if (login.isPending) {
       return;
     }
-    const secret = password;
+    const secret = password.value;
     const nextMissing = {
       username: username.trim() === "",
       password: secret === "",
@@ -69,7 +72,7 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       (nextMissing.username ? usernameRef : passwordRef).current?.focus();
       return;
     }
-    setPassword("");
+    password.clear();
     if (passwordRef.current) {
       passwordRef.current.value = "";
     }
@@ -146,7 +149,7 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
         className="[&_input]:h-10"
         error={missing.password ? t("signIn.missingPassword") : undefined}
         onChange={(event) => {
-          setPassword(event.target.value);
+          password.onChange(event.target.value);
           setMissing((m) => ({ ...m, password: false }));
         }}
       />

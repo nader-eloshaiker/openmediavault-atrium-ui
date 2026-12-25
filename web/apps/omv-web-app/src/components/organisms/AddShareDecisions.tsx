@@ -8,7 +8,10 @@
 // shows the error summary when something is refused, and otherwise starts the run at once: nothing is
 // erased, so no confirmation (UI-8). The run then happens in place: the questions stay, read only,
 // and the rail shows its steps, its decisions and its end (AddShareRun). Nothing here is chosen from
-// the address; the storage Flow A handed over is in memory (sharesSession).
+// the address; the storage Flow A handed over is in memory (sharesSession). The answers are one draft
+// held by the form layer (forms.md), checked by addForm's rules; those refuse everything the
+// contract's ShareMgmt.set schema refuses in the typed fields (a name counted in bytes, the same
+// forbidden characters, a description of at most 255 characters), so it adds no check here.
 import type {
   ConfiguredFilesystem,
   ShareCandidate,
@@ -26,6 +29,7 @@ import {
   ReachPicture,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useEffect,
@@ -36,6 +40,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   useAddShareWords,
   type AddShareFacts,
@@ -221,7 +226,7 @@ function AddShareForm_({
       smbBlocked,
       home,
     });
-  const [form, setForm] = useState<AddShareForm>(() => {
+  const [first, setFirst] = useState<AddShareForm>(() => {
     const saved = addFlowStore.getState().draft;
     // A form opened again keeps its answers, but guest access is never preselected (Q6) and sharing
     // cannot be chosen while the NAS's name forbids it.
@@ -229,7 +234,10 @@ function AddShareForm_({
       ? fresh()
       : { ...saved, smb: saved.smb && !smbBlocked, guest: false };
   });
-  const [attempt, setAttempt] = useState(0);
+  const answers = useAtriumForm<AddShareForm>({ defaultValues: first });
+  const form = answers.values;
+  // How many presses were refused: the error summary is announced again on each.
+  const attempt = useStore(answers.api.store, (s) => s.submissionAttempts);
   const [review, setReview] = useState(false);
   const [more, setMore] = useState<MoreOpen>({
     name: false,
@@ -310,7 +318,7 @@ function AddShareForm_({
   const items = words.consequences(shown, facts);
 
   const change = (patch: Partial<AddShareForm>) => {
-    setForm((f) => ({ ...f, ...patch }));
+    answers.edit(patch);
   };
 
   const press = () => {
@@ -330,7 +338,7 @@ function AddShareForm_({
       if (refused.some((p) => p.field === "comment")) {
         setMore((m) => ({ ...m, name: true }));
       }
-      setAttempt((a) => a + 1);
+      answers.attempt();
       return;
     }
     const start: AddChoices = {
@@ -374,8 +382,8 @@ function AddShareForm_({
   const again = () => {
     clearAddFlow();
     clearAddDraft();
-    setForm(fresh());
-    setAttempt(0);
+    setFirst(fresh());
+    answers.discard();
     setMore({ name: false, where: false, how: false });
     requestAnimationFrame(() => {
       refs.name.current?.focus();

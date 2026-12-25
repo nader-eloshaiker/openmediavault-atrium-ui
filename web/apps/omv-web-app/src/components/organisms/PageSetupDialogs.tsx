@@ -4,6 +4,11 @@
 // once; the tool checks it and answers the new setup or its reasons in words, and the dialog stays
 // open with what was entered when it refuses. A change that makes a confirmation ask less asks first,
 // in place, so the edit is kept when the reader goes back.
+//
+// Each dialog's edit is in the form layer (docs/design/forms.md), checked by pageSetupModel's length
+// limits and shown at once, as before. The contract's schema for AtriumUi.setPageSetupCorrections is
+// not used under them: it takes a page's or a call's corrections as an empty object, so it would
+// refuse every change; the plugin pages tool checks the corrections on the NAS.
 import type {
   PageSetup,
   PageSetupCall,
@@ -39,6 +44,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   callEditOf,
   callTitle,
@@ -236,7 +242,18 @@ function CallForm({
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const [edit, setEdit] = useState<CallEdit>(() => callEditOf(row));
+  const [start] = useState<CallEdit>(() => callEditOf(row));
+  const form = useAtriumForm<CallEdit>({
+    defaultValues: start,
+    validate: (e) => ({
+      lost:
+        e.lost.trim().length > LIMITS.lost
+          ? t("pageSetup.pageDialog.tooLong", { count: LIMITS.lost })
+          : undefined,
+    }),
+  });
+  const edit = form.values;
+  const setEdit = form.set;
   const [step, setStep] = useState<Step>("edit");
   const state = useSaveState();
   const kindId = useId();
@@ -246,7 +263,7 @@ function CallForm({
   const columnNames = new Map(
     view.pages.flatMap((p) => p.columns.map((c) => [c.prop, c.name] as const)),
   );
-  const lostTooLong = edit.lost.trim().length > LIMITS.lost;
+  const lostTooLong = form.problems.lost !== undefined;
 
   const send = () => {
     onRunning(true);
@@ -412,11 +429,7 @@ function CallForm({
           hint={t("pageSetup.callDialog.lostHint", {
             default: defaultLostOf(view, edit.kind),
           })}
-          error={
-            lostTooLong
-              ? t("pageSetup.pageDialog.tooLong", { count: LIMITS.lost })
-              : undefined
-          }
+          error={form.problems.lost}
           value={edit.lost}
           rows={2}
           maxRows={5}
@@ -538,7 +551,17 @@ function PageForm({
 }) {
   const { t } = useTranslation();
   const [original] = useState<PageEdit>(() => pageEditOf(row));
-  const [edit, setEdit] = useState<PageEdit>(original);
+  const form = useAtriumForm<PageEdit>({
+    defaultValues: original,
+    // pageSetupModel's limits, by the part of the edit they are in (a field's or a column's words
+    // are inside `fields` and `columns`); each place shows its own words below.
+    validate: (e) =>
+      Object.fromEntries(
+        tooLong(e, original).map((at) => [at.split(".")[0], at] as const),
+      ),
+  });
+  const edit = form.values;
+  const setEdit = form.set;
   const state = useSaveState();
   const over = new Set(tooLong(edit, original));
   const tooLongWords = (at: string, limit: number) =>
@@ -549,7 +572,7 @@ function PageForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (over.size > 0) {
+    if (!form.valid) {
       return;
     }
     onRunning(true);

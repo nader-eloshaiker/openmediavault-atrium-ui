@@ -28,6 +28,7 @@ import {
   selectWidthFor,
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
+import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -49,6 +50,7 @@ import {
   type PowerDraft,
 } from "../../disks/powerForm.ts";
 import { useFormat } from "../../format/useFormat.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   ALL_DISKS,
   useDeviceSettings,
@@ -102,7 +104,15 @@ function PowerForm({
   const device = useDeviceSettings(disk.devicefile);
   const pending = useSmartPending();
   const saved = disk.hdparm;
-  const [draft, setDraft] = useState<PowerDraft | null>(null);
+  // The draft on the form layer (docs/design/forms.md). Every field is a choice from a list or a box,
+  // so none can hold a refusal and there is nothing to check.
+  const form = useAtriumForm<PowerDraft>({
+    defaultValues: startingDraft(saved),
+    // Nothing saved yet: any edit is a change, as the starting values themselves are.
+    isDirty: (draft) => saved === undefined || isPowerDirty(saved, draft),
+  });
+  // Discard is offered once anything was edited, even back to what is saved.
+  const edited = useStore(form.api.store, (s) => s.isTouched);
   const [savedNotice, setSavedNotice] = useState(false);
   const [wasPending, setWasPending] = useState(pending);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -125,10 +135,9 @@ function PowerForm({
     }
   }, [focusFirst]);
 
-  const values = draft ?? startingDraft(saved);
+  const values = form.values;
   // Nothing saved yet: the starting values are themselves the change to save.
-  const dirty =
-    saved === undefined || (draft !== null && isPowerDirty(saved, draft));
+  const dirty = saved === undefined || form.dirty;
   const saving = save.isPending;
   const failure = save.error;
 
@@ -139,7 +148,7 @@ function PowerForm({
   }, [failure]);
 
   const edit = (change: Partial<PowerDraft>) => {
-    setDraft({ ...values, ...change });
+    form.edit(change);
     setSavedNotice(false);
   };
 
@@ -219,7 +228,7 @@ function PowerForm({
           // The reply is the stored object, which DiskMgmt.getList reports from now on (saved and
           // not applied, as captured); reading the list again here would add nothing, and on the
           // mock, which keeps nothing, it would undo the form's saved state.
-          setDraft(null);
+          form.discard();
           setSavedNotice(true);
         },
       },
@@ -227,7 +236,7 @@ function PowerForm({
   };
 
   const discard = () => {
-    setDraft(null);
+    form.discard();
     save.reset();
   };
 
@@ -240,7 +249,7 @@ function PowerForm({
       aria-label={t("disk.power.title")}
       className="flex max-w-[40rem] flex-col gap-5"
     >
-      <LeaveGuard when={draft !== null && dirty} />
+      <LeaveGuard when={form.dirty} />
       {failure ? (
         <InlineAlert
           ref={alertRef}
@@ -416,7 +425,7 @@ function PowerForm({
           <Button
             type="button"
             variant="neutral"
-            disabled={draft === null || saving}
+            disabled={!edited || saving}
             focusableWhenDisabled
             aria-describedby={dirty ? undefined : noChangesId}
             onClick={discard}

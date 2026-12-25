@@ -5,6 +5,7 @@
 // watched", and a save then creates the settings with OMV's new-object identifier. Any other failure is
 // an error, never taken for "off". Watching cannot be turned off while scheduled self-tests refer to
 // the disk (D13). The scheduled self-tests themselves follow the form (`children`, design 2.6).
+import { SmartSetDeviceSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   DiskDevice,
   SmartDeviceSettings,
@@ -52,6 +53,8 @@ import {
   type MonitoringDraft,
 } from "../../disks/monitoringForm.ts";
 import { useFormat } from "../../format/useFormat.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useDiskCheck } from "../../hooks/useDiskCheck.ts";
 import {
   useDeviceSettings,
@@ -126,8 +129,24 @@ function MonitoringForm({
   const schedule = useScheduleList();
   const check = useDiskCheck();
   const pending = useSmartPending();
-  const [draft, setDraft] = useState<MonitoringDraft | null>(null);
-  const [limitError, setLimitError] = useState(false);
+  // The draft on the form layer (docs/design/forms.md): monitoringForm's rule gives the limit's words,
+  // the contract's schema for Smart.setDeviceSettings is the floor under it. The limit's problem shows
+  // once the reader leaves it or Save finds it, and hides while it is edited, as before.
+  const form = useAtriumForm<MonitoringDraft>({
+    defaultValues: monitoringDraft(saved),
+    isDirty: (draft) => isMonitoringDirty(saved, draft),
+    validate: (draft) => ({
+      limit:
+        limitProblem(draft) !== null
+          ? t("disk.monitoring.tempRange")
+          : contractRefuses(
+                SmartSetDeviceSettingsRequestSchema,
+                monitoringRequest(disk, saved, draft),
+              ).has("tempmax")
+            ? t("forms.refused")
+            : undefined,
+    }),
+  });
   const [savedNotice, setSavedNotice] = useState(false);
   const [wasPending, setWasPending] = useState(pending);
   const alertRef = useRef<HTMLDivElement>(null);
@@ -141,8 +160,12 @@ function MonitoringForm({
     }
   }
 
-  const values = draft ?? monitoringDraft(saved);
-  const dirty = draft !== null && isMonitoringDirty(saved, draft);
+  const values = form.values;
+  const dirty = form.dirty;
+  const limitError = form.checked("limit") ? form.problems.limit : undefined;
+  /** Edited, the limit's problem hides until it is left or Save finds it again. */
+  const hideLimit = () =>
+    form.api.setFieldMeta("limit", (meta) => ({ ...meta, isBlurred: false }));
   const saving = save.isPending;
   const failure = save.error;
 
@@ -153,7 +176,7 @@ function MonitoringForm({
   }, [failure]);
 
   const edit = (change: Partial<MonitoringDraft>) => {
-    setDraft({ ...values, ...change });
+    form.edit(change);
     setSavedNotice(false);
   };
 
@@ -171,11 +194,12 @@ function MonitoringForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!dirty || saving || draft === null) {
+    if (!dirty || saving) {
       return;
     }
-    if (limitProblem(draft)) {
-      setLimitError(true);
+    const draft = values;
+    if (form.problems.limit !== undefined) {
+      form.blur("limit");
       limitRef.current?.focus();
       return;
     }
@@ -192,7 +216,7 @@ function MonitoringForm({
             _used: saved?._used ?? false,
           });
           void queryClient.invalidateQueries({ queryKey: key });
-          setDraft(null);
+          form.discard();
           setSavedNotice(true);
         },
       },
@@ -200,8 +224,7 @@ function MonitoringForm({
   };
 
   const discard = () => {
-    setDraft(null);
-    setLimitError(false);
+    form.discard();
     save.reset();
   };
 
@@ -280,7 +303,7 @@ function MonitoringForm({
             readOnly={saving}
             onValueChange={(mode) => {
               edit({ limitMode: mode === "own" ? "own" : "same" });
-              setLimitError(false);
+              hideLimit();
             }}
           >
             <RadioOption
@@ -302,9 +325,9 @@ function MonitoringForm({
                   readOnly={saving}
                   onValueChange={(limitText) => {
                     edit({ limit: limitText });
-                    setLimitError(false);
+                    hideLimit();
                   }}
-                  onBlur={() => setLimitError(limitProblem(values) !== null)}
+                  onBlur={() => form.blur("limit")}
                   hint={
                     limit === null
                       ? undefined
@@ -313,9 +336,7 @@ function MonitoringForm({
                         })
                   }
                   hintKind="must-see"
-                  error={
-                    limitError ? t("disk.monitoring.tempRange") : undefined
-                  }
+                  error={limitError}
                 />
               ) : null}
             </RadioOption>

@@ -3,6 +3,7 @@
 // on the file system's mount entry. Save reads the entry again first (R4), then writes it back with
 // every one of its own fields and only these two changed, so nothing else is ever overwritten; then the
 // save-then-apply loop of the band. The entry is found by the stable path OMV stored, from the row.
+import { FsTabSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getFileSystemMgmtGetListQueryKey,
   getFsTabGetByFsNameQueryOptions,
@@ -28,6 +29,8 @@ import {
   tagsTooLong,
 } from "../../filesystems/fsModel.ts";
 import { recordSettingsSaved } from "../../filesystems/fsSession.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useMountEntry } from "../../hooks/useFsReads.ts";
 import { ALL_CONFIGURED } from "../../hooks/useMonitoringReads.ts";
 import { LevelField, TagsField } from "../molecules/FsSettingFields.tsx";
@@ -103,6 +106,16 @@ const draftOf = (entry: MountEntry): Draft => ({
   tags: splitTags(entry.comment).join(", "),
 });
 
+/** What is wrong with the tags: fsModel's length rule, else the contract's refusal of FsTab.set's comment. */
+type TagsProblem = "tooLong" | "refused";
+
+const tagsProblem = (tags: string): TagsProblem | undefined =>
+  tagsTooLong(tags)
+    ? "tooLong"
+    : contractAccepts(FsTabSetRequestSchema.entries.comment, tagsToSave(tags))
+      ? undefined
+      : "refused";
+
 function Form({
   fs,
   saved,
@@ -115,8 +128,15 @@ function Form({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const set = useFsTabSet();
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [tooLong, setTooLong] = useState(false);
+  // The draft on the form layer (docs/design/forms.md). The level is a choice, so only the tags can
+  // hold a problem; it shows once Save finds it and hides while the tags are edited, as before.
+  const form = useAtriumForm<Draft, TagsProblem>({
+    defaultValues: draftOf(saved),
+    isDirty: (draft) =>
+      draft.level !== saved.usagewarnthreshold ||
+      tagsToSave(draft.tags) !== tagsToSave(saved.comment),
+    validate: (draft) => ({ tags: tagsProblem(draft.tags) }),
+  });
   const [rereading, setRereading] = useState(false);
   const [problem, setProblem] = useState<
     { kind: "removed" } | { kind: "failed"; error: unknown } | null
@@ -127,11 +147,9 @@ function Form({
   const saveRef = useRef<HTMLButtonElement>(null);
   const noChangesId = useId();
 
-  const values = draft ?? draftOf(saved);
-  const dirty =
-    draft !== null &&
-    (draft.level !== saved.usagewarnthreshold ||
-      tagsToSave(draft.tags) !== tagsToSave(saved.comment));
+  const values = form.values;
+  const dirty = form.dirty;
+  const shownProblem = form.checked("tags") ? form.problems.tags : undefined;
   const saving = rereading || set.isPending;
 
   useEffect(() => {
@@ -141,17 +159,18 @@ function Form({
   }, [problem]);
 
   const edit = (change: Partial<Draft>) => {
-    setDraft({ ...values, ...change });
+    form.edit(change);
     setSavedNotice(false);
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!dirty || saving || draft === null) {
+    if (!dirty || saving) {
       return;
     }
-    if (tagsTooLong(draft.tags)) {
-      setTooLong(true);
+    const draft = values;
+    if (form.problems.tags !== undefined) {
+      form.blur("tags");
       tagsRef.current?.focus();
       return;
     }
@@ -204,7 +223,7 @@ function Form({
             queryKey: getFileSystemMgmtGetListQueryKey(ALL_CONFIGURED),
           });
           recordSettingsSaved(address);
-          setDraft(null);
+          form.discard();
           setSavedNotice(true);
           saveRef.current?.focus();
         },
@@ -214,8 +233,7 @@ function Form({
   };
 
   const discard = () => {
-    setDraft(null);
-    setTooLong(false);
+    form.discard();
     setProblem(null);
   };
 
@@ -256,10 +274,15 @@ function Form({
         value={values.tags}
         onChange={(tags) => {
           edit({ tags });
-          setTooLong(false);
+          // Edited, the tags' problem hides until Save finds it again.
+          form.api.setFieldMeta("tags", (meta) => ({
+            ...meta,
+            isBlurred: false,
+          }));
         }}
         readOnly={saving}
-        tooLong={tooLong}
+        tooLong={shownProblem === "tooLong"}
+        error={shownProblem === "refused" ? t("forms.refused") : undefined}
         inputRef={tagsRef}
       />
       <div className="flex flex-col gap-2">

@@ -45,8 +45,9 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import {
@@ -582,22 +583,25 @@ function UpdatesSettingsForm({
   const setUpdates = useAptSetUpdatesSettings();
   const setSoftware = useAptSetSoftwareSettings();
   const save = useServiceSaveFlow();
-  const [overrides, setOverrides] = useState<Partial<UpdatesDraft>>({});
   const stored = toUpdatesDraft(updates, software);
-  const values: UpdatesDraft = { ...stored, ...overrides };
+  // The settings in the form layer (forms.md): a switch or a choice from a list each, so no field can
+  // hold a refusal, and no check is needed.
+  const form = useAtriumForm<UpdatesDraft>({
+    defaultValues: stored,
+    isDirty: (draft) => updatesChanges(stored, draft).length > 0,
+    restWhenClean: true,
+    onDirtyChange,
+  });
+  const values = form.values;
   const changed = updatesChanges(stored, values);
   const count = changed.length;
   const unattendedId = useId();
   const proposedId = useId();
   const partnerId = useId();
 
-  useEffect(() => {
-    onDirtyChange(count > 0);
-  }, [count, onDirtyChange]);
-
   const edit = (change: Partial<UpdatesDraft>) => {
     save.reset();
-    setOverrides((now) => ({ ...now, ...change }));
+    form.edit(change);
   };
 
   const onSave = () => {
@@ -648,7 +652,7 @@ function UpdatesSettingsForm({
         ]).catch(() => undefined);
       },
       onSaved: () => {
-        setOverrides({});
+        form.discard();
         toast.show({
           title: plan.includes("updates")
             ? t("services.save.saved")
@@ -753,7 +757,7 @@ function UpdatesSettingsForm({
         onSave={onSave}
         onDiscard={() => {
           save.reset();
-          setOverrides({});
+          form.discard();
         }}
       />
     </form>

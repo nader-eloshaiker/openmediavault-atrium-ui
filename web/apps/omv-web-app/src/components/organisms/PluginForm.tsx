@@ -7,6 +7,10 @@
 // A secret field opens empty and is never kept: left empty, the save sends the stored value read
 // just before it (UI-6). Leaving with changes asks first. From 1280px a form of more than one
 // section lays its sections out in two columns, each section whole.
+//
+// The draft is in the form layer (docs/design/forms.md), checked by the plugin index's own field rules
+// (formModel's problemsOf; a plugin's calls have no contract schema here). The secret fields stay
+// outside it (useSecretValues), cleared on Discard and once a save has sent them.
 import type {
   PluginIndexButton,
   PluginIndexField,
@@ -28,6 +32,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
 import { useProblemWords } from "../../hooks/usePluginProblemWords.ts";
 import {
@@ -54,6 +59,11 @@ import {
 import { keyed } from "../../plugins/keyed.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import { paramsOf, textOf } from "../../plugins/template.ts";
+import {
+  secretEdits,
+  useSecretValues,
+  withoutSecrets,
+} from "../../plugins/useSecretValues.ts";
 import { isObject } from "../../plugins/values.ts";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { PluginField } from "../molecules/PluginField.tsx";
@@ -151,11 +161,22 @@ function FormBody({
   const [initial, setInitial] = useState(() =>
     initialValues(fields, loaded, place.scope),
   );
-  const [values, setValues] = useState<FormValues>(initial);
+  // The secret fields, apart from the draft (UI-6).
+  const typedSecrets = useSecretValues();
+  /** The whole values: the draft, with the secrets as typed (or as they started). */
+  const joined = (draft: FormValues): FormValues => ({
+    ...initial,
+    ...draft,
+    ...typedSecrets.values,
+  });
+  const form = useAtriumForm<FormValues, FieldProblem>({
+    defaultValues: withoutSecrets(initial, secrets),
+    validate: (draft) => Object.fromEntries(problemsOf(fields, joined(draft))),
+  });
+  const values = joined(form.values);
   // A switch only switches: what it would hide stays in view, disabled, and it says why once.
   const switches = switchNames(fields);
   const holding = switchesHolding(fields, values, switches);
-  const [checked, setChecked] = useState(false);
   // Where the page goes once saved or cancelled: set first, followed once the question before
   // leaving is off (LeaveGuard), as a scheduled task's page does.
   const [leaving, setLeaving] = useState<PluginIndexLink | null>(null);
@@ -179,7 +200,7 @@ function FormBody({
   const scope = { ...place.scope, ...values };
   const changed = changedFields(fields, initial, values);
   const count = creating ? Math.max(changed.length, 1) : changed.length;
-  const problems = problemsOf(fields, values);
+  const problems = form.problems;
   const idOf = (name: string) => `${formId}-${name}`;
   const byName = new Map(valueFields(fields).map((f) => [f.name, f]));
 
@@ -190,7 +211,10 @@ function FormBody({
   const edit = (name: string, value: unknown) => {
     save.reset();
     const next = afterEdit(fields, values, name, value);
-    setValues(next);
+    for (const [secret, typed] of secretEdits(values, next, secrets)) {
+      typedSecrets.set(secret, typed);
+    }
+    form.set(withoutSecrets(next, secrets));
     onDirtyChange(changedFields(fields, initial, next).length > 0);
   };
 
@@ -210,22 +234,29 @@ function FormBody({
       : null;
 
   const onSave = () => {
-    setChecked(true);
+    form.attempt();
     const post = config.post;
     if (post === undefined) {
       return;
     }
-    const list: ServiceSaveProblem[] = [...problems].map(([name, problem]) => {
-      const field = byName.get(name);
-      return {
-        id: name,
-        message:
-          field === undefined
-            ? name
-            : `${textOf(field.label, scope) || name}: ${problemWords(field, problem)}`,
-        fieldId: idOf(name),
-      };
-    });
+    const list: ServiceSaveProblem[] = Object.entries(problems).flatMap(
+      ([name, problem]) => {
+        if (problem === undefined) {
+          return [];
+        }
+        const field = byName.get(name);
+        return [
+          {
+            id: name,
+            message:
+              field === undefined
+                ? name
+                : `${textOf(field.label, scope) || name}: ${problemWords(field, problem)}`,
+            fieldId: idOf(name),
+          },
+        ];
+      },
+    );
     void save.save({
       problems: list,
       steps: [
@@ -255,7 +286,8 @@ function FormBody({
         });
       },
       onSaved: () => {
-        setChecked(false);
+        // The typed secrets were sent: they leave the page (UI-6).
+        typedSecrets.clear();
         onDirtyChange(false);
         toast.show({
           title: textOf(config.notice, scope) || t("pluginPages.form.saved"),
@@ -270,7 +302,7 @@ function FormBody({
             ...Object.fromEntries(secrets.map((name) => [name, ""])),
           };
           setInitial(saved);
-          setValues(saved);
+          form.discard();
         }
       },
     });
@@ -421,7 +453,7 @@ function FormBody({
                     if (state.hidden) {
                       return null;
                     }
-                    const problem = problems.get(field.name);
+                    const problem = problems[field.name];
                     const reason = holding.has(field.name)
                       ? t(
                           holding.get(field.name) === true
@@ -434,7 +466,12 @@ function FormBody({
                       : undefined;
                     return (
                       <PluginField
-                        key={key}
+                        // A secret's input starts empty again once it is cleared.
+                        key={
+                          secrets.includes(field.name)
+                            ? `${key}:${String(typedSecrets.key)}`
+                            : key
+                        }
                         id={idOf(field.name)}
                         plugin={plugin.id}
                         field={field as PluginIndexField & { name: string }}
@@ -442,7 +479,7 @@ function FormBody({
                         values={values}
                         onChange={(value) => edit(field.name as string, value)}
                         error={
-                          checked && problem !== undefined
+                          form.tried && problem !== undefined
                             ? problemWords(field, problem)
                             : undefined
                         }
@@ -481,8 +518,8 @@ function FormBody({
             }
             onDiscard={() => {
               save.reset();
-              setChecked(false);
-              setValues(initial);
+              form.discard();
+              typedSecrets.clear();
               onDirtyChange(false);
             }}
           />

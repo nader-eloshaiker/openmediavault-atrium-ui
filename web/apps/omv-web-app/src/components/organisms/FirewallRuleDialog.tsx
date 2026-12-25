@@ -6,7 +6,10 @@
 // Its button ("Add to the list", "Change the rule") puts the rule into the page's draft
 // (redesign-network 7); the check shows what the list would do, and the page's save bar decides
 // whether it can be saved. The short choices are segmented and paired in two columns above a phone,
-// so the dialog fits a laptop screen without a scroll (owner, 2026-12-16).
+// so the dialog fits a laptop screen without a scroll (owner, 2026-12-16). The dialog's values are in
+// the form layer: firewallModel's checks give the words, and the contract's schema for Iptables.setRule
+// checks the rule they make under them.
+import { IptablesSetRuleRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   Button,
   ClientField,
@@ -38,6 +41,8 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import type { FirewallContext } from "../../hooks/useFirewallContext.ts";
 import type { FirewallRule } from "../../network/dto.ts";
 import { checkList, type ListCheck } from "../../network/firewallCheck.ts";
@@ -47,9 +52,11 @@ import {
   type FirewallEdit,
 } from "../../network/firewallEdits.ts";
 import {
+  changedRuleRequest,
   checkRuleDraft,
   draftOf,
   NEW_RULE_DRAFT,
+  newRuleRequest,
   parseOptions,
   type Direction,
   type Kind,
@@ -192,6 +199,36 @@ function draftOfForm(form: FormState): RuleDraft {
   };
 }
 
+/** A field's problem: firewallModel's, or the contract refusing what the rule would send. */
+type FieldProblem =
+  RuleProblem | { field: "port" | "other"; code: "forms.refused" };
+
+/**
+ * The fields the reader edits that the contract refuses in the rule's request: the port and the other
+ * computer, on the side the direction puts them (a value kept from the classic interface is not one).
+ */
+function refusedFields(
+  form: FormState,
+  refused: ReadonlySet<string>,
+): ("port" | "other")[] {
+  const out = form.direction === "out";
+  const fields: ("port" | "other")[] = [];
+  if (
+    form.portClassic === null &&
+    takesPort(form.kind) &&
+    refused.has(out ? "sport" : "dport")
+  ) {
+    fields.push("port");
+  }
+  if (
+    form.otherClassic === null &&
+    refused.has(out ? "destination" : "source")
+  ) {
+    fields.push("other");
+  }
+  return fields;
+}
+
 export interface RuleDialogSubmit {
   edit: FirewallEdit;
   plan: EditPlan;
@@ -226,21 +263,39 @@ export function FirewallRuleDialog({
   const { t, i18n } = useTranslation();
   const ports = knownPorts(context.names);
   const knownValues = ports.map((p) => String(p.port));
-  const [form, setForm] = useState<FormState>(() => {
+  const [start] = useState<FormState>(() => {
     if (mode.kind === "change") {
       return formOf(draftOf(mode.rule), { kind: "end" }, knownValues);
     }
-    const start = mode.prefill ?? {
+    const first = mode.prefill ?? {
       draft: NEW_RULE_DRAFT,
       where: { kind: "end" } as Where,
     };
-    return formOf(start.draft, start.where, knownValues);
+    return formOf(first.draft, first.where, knownValues);
   });
-  const [tried, setTried] = useState(false);
-  const [blurred, setBlurred] = useState<{ port: boolean; other: boolean }>({
-    port: false,
-    other: false,
+  const fields = useAtriumForm<FormState, FieldProblem>({
+    defaultValues: start,
+    validate: (values) => {
+      const ruleDraft = draftOfForm(values);
+      const found = checkRuleDraft(ruleDraft, family);
+      const problems: Partial<Record<keyof FormState, FieldProblem>> = {};
+      for (const p of found) {
+        problems[p.field] ??= p;
+      }
+      if (found.length === 0) {
+        const request =
+          mode.kind === "change"
+            ? changedRuleRequest(mode.rule, ruleDraft)
+            : newRuleRequest(ruleDraft, family);
+        const refused = contractRefuses(IptablesSetRuleRequestSchema, request);
+        for (const field of refusedFields(values, refused)) {
+          problems[field] = { field, code: "forms.refused" };
+        }
+      }
+      return problems;
+    },
   });
+  const form = fields.values;
   const cancelRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -265,16 +320,15 @@ export function FirewallRuleDialog({
       ?.focus();
   }, [askFocus]);
 
-  const edit = (change: Partial<FormState>) =>
-    setForm((f) => ({ ...f, ...change }));
+  const edit = (change: Partial<FormState>) => fields.edit(change);
 
   const draft = draftOfForm(form);
   const problems = checkRuleDraft(draft, family);
-  const problem = (field: RuleProblem["field"]) =>
-    problems.find((p) => p.field === field);
+  const problem = (field: RuleProblem["field"]) => fields.problems[field];
+  // Then shows its problem once a send is tried; the port and the other computer once left too.
   const show = (field: "action" | "port" | "other") =>
-    tried || (field !== "action" && blurred[field]);
-  const problemText = (p: RuleProblem | undefined): ReactNode => {
+    field === "action" ? fields.tried : fields.checked(field);
+  const problemText = (p: FieldProblem | undefined): ReactNode => {
     if (p === undefined) {
       return undefined;
     }
@@ -305,8 +359,13 @@ export function FirewallRuleDialog({
     if (saving) {
       return;
     }
-    if (firewallEdit === null || plan === null || impact === null) {
-      setTried(true);
+    if (
+      !fields.valid ||
+      firewallEdit === null ||
+      plan === null ||
+      impact === null
+    ) {
+      fields.attempt();
       setAskFocus((n) => n + 1);
       return;
     }
@@ -334,7 +393,7 @@ export function FirewallRuleDialog({
   const otherError = (choice: ClientChoiceOrRange) =>
     form.other.choice === choice &&
     otherProblem !== undefined &&
-    (choice !== "range" || otherProblem.code === "fwRule.err.address")
+    (choice !== "range" || otherProblem.code !== "fwRule.err.range")
       ? problemText(otherProblem)
       : undefined;
 
@@ -532,7 +591,7 @@ export function FirewallRuleDialog({
                   }),
                 }))}
                 error={show("port") ? problemText(problem("port")) : undefined}
-                onBlur={() => setBlurred((b) => ({ ...b, port: true }))}
+                onBlur={() => fields.blur("port")}
                 unavailableReason={
                   takesPort(form.kind) ? undefined : t("fwRule.portOnlyTcpUdp")
                 }
@@ -560,7 +619,7 @@ export function FirewallRuleDialog({
                     other.choice === null ? form.otherClassic : null,
                 })
               }
-              onBlur={() => setBlurred((b) => ({ ...b, other: true }))}
+              onBlur={() => fields.blur("other")}
               family={v6 ? "ipv6" : "ipv4"}
               any={{ label: t("fwRule.any") }}
               one={{

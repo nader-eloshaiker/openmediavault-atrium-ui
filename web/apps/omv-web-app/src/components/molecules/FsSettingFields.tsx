@@ -82,6 +82,7 @@ export function TagsField({
   onChange,
   readOnly,
   tooLong,
+  error,
   placeholder,
   inputRef,
 }: {
@@ -90,12 +91,17 @@ export function TagsField({
   readOnly?: boolean;
   /** The text is longer than the server keeps: said in words. */
   tooLong?: boolean;
+  /** Words for any other problem with the text: the contract's refusal (docs/design/forms.md 2). */
+  error?: string;
   placeholder?: string;
   inputRef?: Ref<HTMLInputElement>;
 }) {
   const { t } = useTranslation();
   return (
-    <Field invalid={tooLong ? true : undefined} className="max-w-[40rem]">
+    <Field
+      invalid={tooLong || error !== undefined ? true : undefined}
+      className="max-w-[40rem]"
+    >
       <FieldLabel>{t("filesystem.settings.tags")}</FieldLabel>
       <FieldControl
         width="wide"
@@ -110,6 +116,8 @@ export function TagsField({
       <FieldRule>{t("filesystem.settings.tagsHint")}</FieldRule>
       {tooLong ? (
         <FieldError match>{t("filesystem.settings.tagsTooLong")}</FieldError>
+      ) : error !== undefined ? (
+        <FieldError match>{error}</FieldError>
       ) : null}
     </Field>
   );
