@@ -76,8 +76,10 @@ interface NasAnswerProps extends Omit<
    */
   after?: React.ReactNode;
   /**
-   * A small drawing at the far end of the answer's row (the NAS's front, say), centred on the
-   * words. Under 48rem of the answer's own width it moves under them. The answer then takes the
+   * A drawing beside the words (the NAS's front, say), centred on them. The words take the width they
+   * need, up to 40rem, and the drawing the rest of the row, so the two read as one band with no gap
+   * between them (owner, 2026-12-25); a drawing that stops short of the room stands at the row's
+   * end. Under 48rem of the answer's own width it moves under the words. The answer then takes the
    * whole width of its row.
    */
   aside?: React.ReactNode;
@@ -207,12 +209,13 @@ function NasAnswer({
         </Crossfade>
       )}
       {hasAside ? (
-        // The words, then the drawing at the row's far end from 48rem; under that, under the words.
-        <div className="grid min-w-0 gap-y-3.5 @3xl/nas-answer:grid-cols-[minmax(0,1fr)_auto] @3xl/nas-answer:gap-x-8">
+        // The words at the width they need, then the drawing in the rest of the row from 48rem (at
+        // least 16rem of it); under that, under the words.
+        <div className="grid min-w-0 gap-y-3.5 @3xl/nas-answer:grid-cols-[minmax(0,max-content)_minmax(16rem,1fr)] @3xl/nas-answer:gap-x-10">
           {words}
           <div
             data-slot="nas-answer-aside"
-            className="w-full min-w-0 justify-self-start @3xl/nas-answer:w-auto @3xl/nas-answer:self-center @3xl/nas-answer:justify-self-end"
+            className="flex w-full min-w-0 justify-start @3xl/nas-answer:self-center @3xl/nas-answer:justify-end"
           >
             {aside}
           </div>

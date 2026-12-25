@@ -57,16 +57,12 @@ describe("nasFrontGroups", () => {
 });
 
 describe("nasFrontColumns", () => {
-  it("is a column per bay", () => {
-    expect(nasFrontColumns(5, 1)).toBe(5);
+  it("is a column per bay and per stick, in one row", () => {
+    expect(nasFrontColumns(5, 1)).toBe(6);
     expect(nasFrontColumns(3, 0)).toBe(3);
-  });
-
-  it("gives each stick a column of its own, side by side, up to four", () => {
-    expect(nasFrontColumns(1, 2)).toBe(2);
     expect(nasFrontColumns(0, 1)).toBe(1);
-    expect(nasFrontColumns(2, 6)).toBe(4);
-    expect(nasFrontColumns(6, 6)).toBe(6);
+    expect(nasFrontColumns(4, 2)).toBe(6);
+    expect(nasFrontColumns(2, 6)).toBe(8);
   });
 
   it("never has no column", () => {

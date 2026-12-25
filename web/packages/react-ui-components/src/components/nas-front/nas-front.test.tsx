@@ -101,7 +101,7 @@ describe("NasFront, large", () => {
       "ssd",
     ]);
     const stick = container.querySelector('[data-part="stick"]');
-    // One column of the board, as a bay is one of the chassis: sticks stand side by side.
+    // One column of the board, beside the bays: sticks stand side by side.
     expect(stick?.className).not.toMatch(/col-span-full/u);
     expect(stick?.parentElement).toHaveAttribute("data-part", "board");
     const picture = stick?.querySelector('[data-slot="drive-picture"]');
@@ -141,12 +141,28 @@ describe("NasFront, large", () => {
     expect(container.querySelector('[data-part="labels"]')).toBeNull();
   });
 
-  it("gives the chassis a column per bay, shared by the board and the words", () => {
-    const figure = large().container.querySelector<HTMLElement>(
+  it("lays every drive in one row: the bays, then the board beside them", () => {
+    const { container } = large();
+    const figure = container.querySelector<HTMLElement>(
       '[data-slot="nas-front"]',
     );
     // Set through the CSSOM by React, never written into markup (UI-1).
-    expect(figure?.style.getPropertyValue("--n")).toBe("5");
+    expect(figure?.style.getPropertyValue("--n")).toBe("6");
+    expect(figure?.style.getPropertyValue("--nb")).toBe("5");
+    expect(figure?.style.getPropertyValue("--ns")).toBe("1");
+    const row = container.querySelector<HTMLElement>('[data-part="row"]');
+    expect(
+      [...(row?.children ?? [])].map((c) => c.getAttribute("data-part")),
+    ).toEqual(["bays", "board"]);
+    // Each part as wide as its share of the drives, so a stick's column is a bay's.
+    expect(row?.style.gridTemplateColumns).toBe(
+      "minmax(0,5fr) minmax(min-content,1fr)",
+    );
+    // The brackets keep the same columns, so each sits under its own bays.
+    expect(
+      container.querySelector<HTMLElement>('[data-part="groups-row"]')?.style
+        .gridTemplateColumns,
+    ).toBe("minmax(0,5fr) minmax(min-content,1fr)");
   });
 
   it("places each bracket over the bays of its drive", () => {
@@ -188,6 +204,10 @@ describe("NasFront, large", () => {
   it("has no board without a stick", () => {
     const { container } = large({ board: [] });
     expect(container.querySelector('[data-part="board"]')).toBeNull();
+    expect(
+      container.querySelector<HTMLElement>('[data-part="row"]')?.style
+        .gridTemplateColumns,
+    ).toBe("minmax(0,1fr)");
     expect(
       container
         .querySelector<HTMLElement>('[data-slot="nas-front"]')
