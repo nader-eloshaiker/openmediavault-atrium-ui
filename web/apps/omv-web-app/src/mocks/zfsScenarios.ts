@@ -1740,11 +1740,9 @@ function objectRow(state: ZfsMockState, f: ZFs): Record<string, unknown> {
     parentid: root ? "root" : parentIdOf(f.path),
     name: root ? f.path : leaf(f.path),
     type: f.type,
-    icon: volume
-      ? f.thin === true
-        ? "images/zfs_thinvol.png"
-        : "images/save.png"
-      : "images/filesystem.png",
+    // The plugin gives every volume the same icon, thin or not (zfsListPools.withVolumes, plugin
+    // 8.1.7); its space breakdown tells a thin one.
+    icon: volume ? "images/save.png" : "images/filesystem.png",
     path: f.path,
     pool: f.pool,
     expanded: true,
@@ -2990,9 +2988,10 @@ export function zfsAnswers(
       if (g.kind !== "mirror" && g.kind !== "disks") {
         return fail(
           500,
+          // zpool attach exits with 255 here (zfsDeviceAttach.raidzMember).
           failed(
             command,
-            1,
+            255,
             `cannot attach ${newId} to ${oldPath}: can only attach to mirrors and top-level disks`,
           ),
         );

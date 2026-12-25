@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The volume rules (slice 23): the address, the size in whole binary units, thin or not by the plugin's
 // icon, a new size that only grows, and why a volume cannot be deleted now.
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ZfsObject,
   ZfsSnapshot,
@@ -99,16 +100,33 @@ describe("a volume's size", () => {
 });
 
 describe("thin or not", () => {
-  it("reads the plugin's icon", () => {
-    expect(thinOf(row({ icon: "images/zfs_thinvol.png" }))).toBe("thin");
-    expect(thinOf(row({ icon: "images/save.png" }))).toBe("full");
+  it.each([
+    ["the plugin's thin icon", { icon: "images/zfs_thinvol.png" }, "thin"],
+    [
+      "space set aside beyond the data",
+      { icon: "images/save.png", usedbyrefreservation: GIB },
+      "full",
+    ],
+    [
+      "no space set aside, with the icon every volume gets",
+      { icon: "images/save.png", usedbyrefreservation: 0 },
+      "thin",
+    ],
+    ["the plugin's other icon alone", { icon: "images/save.png" }, "unknown"],
+    ["an icon it does not know alone", { icon: "images/other.png" }, "unknown"],
+  ] as const)("%s", (_what, patch, want) => {
+    expect(thinOf(row(patch))).toBe(want);
   });
 
-  it("falls back on a reservation beyond the data, else says it is not known", () => {
-    expect(
-      thinOf(row({ icon: "images/other.png", usedbyrefreservation: GIB })),
-    ).toBe("full");
-    expect(thinOf(row({ icon: "images/other.png" }))).toBe("unknown");
+  it("tells the captured volumes apart (plugin 8.1.7)", () => {
+    // The example's rows are deeply read-only; thinOf reads two of their fields.
+    const rows = CONTRACT_EXAMPLES.zfsListPools.withVolumes.value.data.filter(
+      (r) => r.type === "Volume",
+    );
+    expect(rows.map((r) => [r.path, thinOf(r)])).toEqual([
+      ["tank/vm-disk", "full"],
+      ["tank/vm-thin", "thin"],
+    ]);
   });
 });
 

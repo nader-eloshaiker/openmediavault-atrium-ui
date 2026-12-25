@@ -5,8 +5,10 @@
 // thin, a new size that only grows, and why it cannot be deleted now.
 //
 // Read from the plugin's source (openmediavault-zfs, zfs.inc): a volume row of Zfs.listPools has
-// type "Volume", size = volsize, used = logicalused, mountpoint "n/a", and the icon
-// "images/zfs_thinvol.png" when its refreservation is "none" (thin), else "images/save.png". Its
+// type "Volume", size = volsize, used = logicalused and mountpoint "n/a". The plugin means its icon
+// to be "images/zfs_thinvol.png" for a thin volume, but it compares the parsable refreservation
+// ("0") with "none", so on the test VM (plugin 8.1.7) a thin volume has "images/save.png" like any
+// other; its usedbyrefreservation of 0 is what tells it (zfsListPools.withVolumes). Its
 // `haschildren` counts file systems and volumes only: listPools lists no snapshots. Deleting a
 // volume runs "zfs destroy" without -r: the plugin refuses one with anything inside it, and ZFS one
 // that has snapshots, so both are checked here first (design phase-5-zfs 0.10).
@@ -79,8 +81,10 @@ export function volumeSizeFields(bytes: number): VolumeSize {
 export type Thin = "thin" | "full" | "unknown";
 
 /**
- * Whether a volume is thin, by the plugin's icon (the only field that says it); with a plugin that
- * sends the space breakdown, a reservation beyond the data says "full" too.
+ * Whether a volume is thin. The space breakdown says it: a volume that is not thin sets aside space
+ * beyond its data (usedbyrefreservation above 0), a thin one sets aside none. The plugin's thin icon
+ * counts too, should a later plugin send it; its other icon says nothing, because the plugin gives it
+ * to thin volumes as well. Without the breakdown (an older plugin) it is not known.
  */
 export function thinOf(
   row: Pick<ZfsObject, "icon" | "usedbyrefreservation">,
@@ -88,13 +92,10 @@ export function thinOf(
   if (row.icon === "images/zfs_thinvol.png") {
     return "thin";
   }
-  if (row.icon === "images/save.png") {
-    return "full";
+  if (row.usedbyrefreservation === undefined) {
+    return "unknown";
   }
-  if (row.usedbyrefreservation !== undefined && row.usedbyrefreservation > 0) {
-    return "full";
-  }
-  return "unknown";
+  return row.usedbyrefreservation > 0 ? "full" : "thin";
 }
 
 export type VolumeSizeProblem = "invalid" | "notLarger";
