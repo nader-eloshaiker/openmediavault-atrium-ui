@@ -1,0 +1,32 @@
+<svg class="dg" viewBox="0 0 420 404" role="img" aria-labelledby="dg-plugins-t dg-plugins-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-plugins-t">How a plugin&#x27;s pages are checked</title>
+<desc id="dg-plugins-d">When a plugin is installed or upgraded, a package trigger runs offline. A tool reads the plugin&#x27;s own page files and writes a checked index. Pages it cannot draw safely keep their classic link. The transport module allows only the calls in the index.</desc>
+<rect class="dg-box " x="4" y="4" width="300" height="50" rx="6"/>
+<text class="dg-title" x="20" y="34.0" text-anchor="start">A plugin is installed</text>
+<path class="dg-line " d="M40 54 L40 76"/>
+<path class="dg-line" d="M35 70 L40 76 L45 70"/>
+<rect class="dg-box " x="4" y="78" width="300" height="58" rx="6"/>
+<text class="dg-title" x="20" y="102.5" text-anchor="start">A package trigger runs</text>
+<text class="dg-sub" x="20" y="124.5" text-anchor="start">offline, on the NAS</text>
+<path class="dg-line " d="M40 136 L40 158"/>
+<path class="dg-line" d="M35 152 L40 158 L45 152"/>
+<rect class="dg-box " x="4" y="160" width="300" height="58" rx="6"/>
+<text class="dg-title" x="20" y="184.5" text-anchor="start">The tool reads its page files</text>
+<text class="dg-sub" x="20" y="206.5" text-anchor="start">the plugin&#x27;s own YAML</text>
+<path class="dg-line " d="M304 189 L340 189 L340 214"/>
+<path class="dg-line" d="M335 208 L340 214 L345 208"/>
+<rect class="dg-box dg-plain" x="282" y="216" width="134" height="58" rx="6"/>
+<text class="dg-sub" x="349" y="240" text-anchor="middle">Cannot draw it?</text>
+<text class="dg-title dg-small" x="349" y="261" text-anchor="middle">Stays classic</text>
+<path class="dg-line " d="M40 218 L40 240"/>
+<path class="dg-line" d="M35 234 L40 240 L45 234"/>
+<rect class="dg-box dg-accent" x="4" y="242" width="260" height="76" rx="6"/>
+<text class="dg-title" x="20" y="266.0" text-anchor="start">A checked index</text>
+<text class="dg-sub dg-mono" x="20" y="288.0" text-anchor="start">index.json</text>
+<text class="dg-sub" x="20" y="307.0" text-anchor="start">own calls only</text>
+<path class="dg-line " d="M40 318 L40 340"/>
+<path class="dg-line" d="M35 334 L40 340 L45 334"/>
+<rect class="dg-box " x="4" y="342" width="412" height="58" rx="6"/>
+<text class="dg-title" x="20" y="366.5" text-anchor="start">The transport allows only listed calls</text>
+<text class="dg-sub" x="20" y="388.5" text-anchor="start">anything else is refused</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg class="dg" viewBox="0 0 420 384" role="img" aria-labelledby="dg-layers-t dg-layers-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-layers-t">The layers of the app</title>
+<desc id="dg-layers-d">Pages call the app&#x27;s hooks, which call the generated hooks, which call the transport module. Only the transport module calls rpc.php. Lint bans fetch everywhere above the transport.</desc>
+<rect class="dg-box " x="4" y="4" width="412" height="50" rx="6"/>
+<text class="dg-title" x="20" y="34.0" text-anchor="start">Pages</text>
+<text class="dg-sub" x="404" y="34" text-anchor="end">screens and forms</text>
+<path class="dg-line " d="M36 54 L36 76"/>
+<path class="dg-line" d="M31 70 L36 76 L41 70"/>
+<rect class="dg-box " x="4" y="78" width="412" height="50" rx="6"/>
+<text class="dg-title" x="20" y="108.0" text-anchor="start">App hooks</text>
+<text class="dg-sub" x="404" y="108" text-anchor="end">queries, tasks, the banner</text>
+<path class="dg-line " d="M36 128 L36 150"/>
+<path class="dg-line" d="M31 144 L36 150 L41 144"/>
+<rect class="dg-box " x="4" y="152" width="412" height="50" rx="6"/>
+<text class="dg-title" x="20" y="182.0" text-anchor="start">Generated hooks</text>
+<text class="dg-sub" x="404" y="182" text-anchor="end">one per operation, from orval</text>
+<path class="dg-line " d="M36 202 L36 254"/>
+<path class="dg-line" d="M31 248 L36 254 L41 248"/>
+<rect class="dg-box dg-accent" x="4" y="256" width="412" height="50" rx="6"/>
+<text class="dg-title" x="20" y="286.0" text-anchor="start">Transport module</text>
+<text class="dg-sub" x="404" y="286" text-anchor="end">the only code that knows rpc.php</text>
+<path class="dg-line " d="M36 306 L36 328"/>
+<path class="dg-line" d="M31 322 L36 328 L41 322"/>
+<rect class="dg-box " x="4" y="330" width="412" height="50" rx="6"/>
+<text class="dg-title dg-mono" x="20" y="360.0" text-anchor="start">rpc.php</text>
+<text class="dg-sub" x="404" y="360" text-anchor="end">openmediavault&#x27;s backend</text>
+<path class="dg-line dg-dash dg-ban" d="M4 228 L416 228"/>
+<text class="dg-sub dg-ban-text" x="52" y="220" text-anchor="start">no fetch above this line</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg class="dg" viewBox="0 0 420 254" role="img" aria-labelledby="dg-apply-t dg-apply-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-apply-t">Save, then apply</title>
+<desc id="dg-apply-d">Saving stores the change but does not apply it. A gold banner names what is waiting, with Undo and Apply. Apply puts the changes to work; Undo puts the saved settings back.</desc>
+<rect class="dg-box" x="150" y="4" width="120" height="44" rx="6"/>
+<text class="dg-title" x="210" y="32" text-anchor="middle">Save</text>
+<path class="dg-line " d="M210 48 L210 78"/>
+<path class="dg-line" d="M205 72 L210 78 L215 72"/>
+<rect class="dg-gold" x="4" y="80" width="412" height="64" rx="6"/>
+<circle class="dg-gold-dot" cx="24" cy="112" r="4"/>
+<text class="dg-title dg-gold-ink" x="38" y="106" text-anchor="start">2 changes to apply</text>
+<text class="dg-sub dg-gold-ink" x="38" y="126" text-anchor="start">saved, not in use yet</text>
+<rect class="dg-gold-undo" x="232" y="96" width="78" height="32" rx="5"/>
+<text class="dg-btn dg-gold-ink" x="271" y="117" text-anchor="middle">Undo</text>
+<rect class="dg-gold-apply" x="320" y="96" width="84" height="32" rx="5"/>
+<text class="dg-btn dg-apply-ink" x="362" y="117" text-anchor="middle">Apply</text>
+<path class="dg-line " d="M271 128 L271 160 L110 160 L110 190"/>
+<path class="dg-line" d="M105 184 L110 190 L115 184"/>
+<path class="dg-line " d="M362 128 L362 190"/>
+<path class="dg-line" d="M357 184 L362 190 L367 184"/>
+<rect class="dg-box " x="4" y="192" width="212" height="58" rx="6"/>
+<text class="dg-title" x="110.0" y="216.5" text-anchor="middle">Settings go back</text>
+<text class="dg-sub" x="110.0" y="238.5" text-anchor="middle">to what was in use</text>
+<rect class="dg-box " x="230" y="192" width="186" height="58" rx="6"/>
+<text class="dg-title" x="323.0" y="216.5" text-anchor="middle">Changes go live</text>
+<text class="dg-sub" x="323.0" y="238.5" text-anchor="middle">services restart</text>
+</svg>

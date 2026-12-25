@@ -1,0 +1,38 @@
+<svg class="dg" viewBox="0 0 420 416" role="img" aria-labelledby="dg-request-t dg-request-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg-request-t">How a request reaches openmediavault</title>
+<desc id="dg-request-d">The browser talks to nginx on the NAS. nginx serves the classic interface at /, Atrium UI&#x27;s static files at /ui/, and rpc.php, the backend both interfaces call with the same session. rpc.php hands the call to the openmediavault engine.</desc>
+<rect class="dg-box " x="110" y="4" width="200" height="58" rx="6"/>
+<text class="dg-title" x="210.0" y="28.5" text-anchor="middle">Your browser</text>
+<text class="dg-sub" x="210.0" y="50.5" text-anchor="middle">one session cookie</text>
+<path class="dg-line " d="M210 62 L210 92"/>
+<path class="dg-line" d="M205 86 L210 92 L215 86"/>
+<rect class="dg-box " x="110" y="94" width="200" height="50" rx="6"/>
+<text class="dg-title" x="210.0" y="124.0" text-anchor="middle">nginx on the NAS</text>
+<path class="dg-line " d="M210 144 L210 164 L68 164 L68 190"/>
+<path class="dg-line" d="M63 184 L68 190 L73 184"/>
+<path class="dg-line " d="M210 164 L210 190"/>
+<path class="dg-line" d="M205 184 L210 190 L215 184"/>
+<path class="dg-line " d="M210 164 L352 164 L352 190"/>
+<path class="dg-line" d="M347 184 L352 190 L357 184"/>
+<rect class="dg-box " x="4" y="192" width="128" height="76" rx="6"/>
+<text class="dg-title dg-mono" x="68.0" y="216.0" text-anchor="middle">/</text>
+<text class="dg-sub" x="68.0" y="238.0" text-anchor="middle">classic</text>
+<text class="dg-sub" x="68.0" y="257.0" text-anchor="middle">interface</text>
+<rect class="dg-box dg-accent" x="146" y="192" width="128" height="76" rx="6"/>
+<text class="dg-title dg-mono" x="210.0" y="216.0" text-anchor="middle">/ui/</text>
+<text class="dg-sub" x="210.0" y="238.0" text-anchor="middle">Atrium UI,</text>
+<text class="dg-sub" x="210.0" y="257.0" text-anchor="middle">static files</text>
+<rect class="dg-box " x="288" y="192" width="128" height="76" rx="6"/>
+<text class="dg-title dg-mono" x="352.0" y="216.0" text-anchor="middle">rpc.php</text>
+<text class="dg-sub" x="352.0" y="238.0" text-anchor="middle">shared</text>
+<text class="dg-sub" x="352.0" y="257.0" text-anchor="middle">by both</text>
+<path class="dg-line dg-dash" d="M68 268 L68 300 L330 300 L330 272"/>
+<path class="dg-line" d="M325 278 L330 272 L335 278"/>
+<path class="dg-line dg-dash" d="M210 268 L210 300"/>
+<text class="dg-sub" x="68" y="322" text-anchor="start">both call rpc.php with the same login</text>
+<path class="dg-line " d="M374 268 L374 352"/>
+<path class="dg-line" d="M369 346 L374 352 L379 346"/>
+<rect class="dg-box " x="214" y="354" width="202" height="58" rx="6"/>
+<text class="dg-title" x="315.0" y="378.5" text-anchor="middle">openmediavault engine</text>
+<text class="dg-sub" x="315.0" y="400.5" text-anchor="middle">config, services, disks</text>
+</svg>

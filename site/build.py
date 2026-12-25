@@ -6,7 +6,8 @@
 # Each src/*.html starts with "title: ..." and "description: ..." lines, then a line "---", then the
 # body. HTML comments in a body are notes for the author and are removed, so they are never published.
 # The pages run under the CSP in the <meta> below: no script, no inline style, nothing from another
-# origin. Keep them that way.
+# origin. Keep them that way. <x-shot ...> tags become <picture> elements (see shot() below), and
+# {{diagram:name}} inlines diagrams/name.svg, so the diagram's lines and words follow the site's theme.
 import html, pathlib, re, shutil, sys
 
 if len(sys.argv) != 2:
@@ -62,6 +63,31 @@ def index(current, sections):
     return (f'<div class="index" role="group" aria-labelledby="index-heading"><div class="masthead">{SVG.format(DRAW[current])}'
             f'<p class="masthead-name" id="index-heading">{name}</p></div><ul class="index-list">{links}</ul></div>')
 
+
+def diagram(m):
+    """Inline a diagram from diagrams/, so its lines and words take the page's colours in both themes."""
+    svg = (SITE / "diagrams" / f"{m.group(1)}.svg").read_text(encoding="utf-8")
+    return svg.replace(' xmlns="http://www.w3.org/2000/svg"', "").strip()
+
+def shot(m):
+    """<x-shot name="..." size="WxH" alt="..." [narrow="name:WxH"] [single]> -> <picture> with the
+    dark copy (name-dark.webp) for a dark system theme and, if given, a narrow copy for phones."""
+    a = dict(re.findall(r'([a-z]+)="([^"]*)"', m.group(1)))
+    single = re.search(r"(^|\s)single(\s|$)", re.sub(r'"[^"]*"', '""', m.group(1))) is not None
+    name, (w, h) = a["name"], a["size"].split("x")
+    src = lambda n, t: f"assets/{n}.webp" if single else f"assets/{n}-{t}.webp"
+    out = ["<picture>"]
+    if "narrow" in a:
+        nn, (nw, nh) = a["narrow"].split(":")[0], a["narrow"].split(":")[1].split("x")
+        if not single:
+            out.append(f'<source srcset="{src(nn, "dark")}" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="{nw}" height="{nh}">')
+        out.append(f'<source srcset="{src(nn, "light")}" media="(max-width: 640px)" width="{nw}" height="{nh}">')
+    if not single:
+        out.append(f'<source srcset="{src(name, "dark")}" media="(prefers-color-scheme: dark)">')
+    out.append(f'<img src="{src(name, "light")}" width="{w}" height="{h}" alt="{a["alt"]}" decoding="async">')
+    out.append("</picture>")
+    return "".join(out)
+
 FOOTER = f'''<footer class="footer">
 <ul class="footer-links">
 <li><a href="{REPO}" rel="noopener noreferrer">Source on GitHub</a></li>
@@ -78,6 +104,8 @@ for key, (fname, name) in PAGES.items():
     body = (SRC / f"{key}.html").read_text(encoding="utf-8")
     meta, body = body.split("\n---\n", 1)
     body = re.sub(r"<!--.*?-->\n?", "", body, flags=re.S)
+    body = re.sub(r"<x-shot ([^>]*)></x-shot>", shot, body)
+    body = re.sub(r"\{\{diagram:([a-z]+)\}\}", diagram, body)
     fields = dict(l.split(": ", 1) for l in meta.strip().splitlines())
     sections = re.findall(r'<section class="[^"]*section[^"]*" id="([^"]+)"[^>]*>\s*<h2[^>]*>(.*?)</h2>', body, re.S)
     sections = [(s, re.sub(r"<[^>]+>", "", t)) for s, t in sections]
@@ -115,5 +143,7 @@ for key, (fname, name) in PAGES.items():
     print(fname, len(sections), "sections")
 
 shutil.copy2(SITE / "site.css", OUT / "site.css")
-shutil.copytree(SITE / "assets", OUT / "assets", dirs_exist_ok=True)
+if (OUT / "assets").exists():
+    shutil.rmtree(OUT / "assets")
+shutil.copytree(SITE / "assets", OUT / "assets")
 print("site.css and assets/ copied")
