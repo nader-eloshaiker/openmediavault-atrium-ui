@@ -66,6 +66,10 @@
   --action-hover: var(--volt-400);
   --action-ink: var(--brand-950);
   --action-stroke: var(--volt-800);
+  --pending: #ffcd47;
+  --pending-ink: var(--brand-950);
+  --pending-stroke: #9e7b0b;
+  --dg-accent-fill: color-mix(in srgb, var(--brand-400) 9%, var(--surface));
 
   /* the rail is a piece of the dark theme in both themes */
   --rail: var(--graphite-900);
@@ -102,6 +106,8 @@
     --focus: var(--brand-300);
     --action-hover: var(--volt-200);
     --action-stroke: var(--volt-300);
+    --pending-stroke: var(--pending);
+    --dg-accent-fill: color-mix(in srgb, var(--brand-400) 14%, var(--surface));
   }
 }
 
@@ -607,7 +613,9 @@ strong {
 }
 
 .lead h1 {
-  max-width: 22ch;
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
+  line-height: 1.08;
 }
 
 .lead .standfirst {
@@ -663,14 +671,10 @@ strong {
   background: var(--action-hover);
 }
 
-.lead-picture {
-  margin-top: 2.5rem;
-}
-
 /* sections: space and a heading, a hairline between them; no cards */
 
 .section {
-  padding: 3rem 0;
+  padding: 3.5rem 0;
   border-top: 1px solid var(--border);
   scroll-margin-top: 1rem;
 }
@@ -694,40 +698,106 @@ strong {
   margin-top: 0;
 }
 
-/* a topic with its picture: on a phone the picture comes first, as in the interface */
+/* a topic with its picture. On a phone: heading, picture, then the line about it. From 1100px the
+   picture takes most of the width and the words sit beside it (.flip puts the picture on the left);
+   .wide sets the heading and the line in one row over a picture the full width of the page. */
 
 .topic {
   display: grid;
   gap: 1.25rem;
-  grid-template-areas:
-    "head"
-    "picture"
-    "words";
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .topic > h2 {
-  grid-area: head;
+  order: 1;
   margin: 0;
 }
 
-.topic > .picture {
-  grid-area: picture;
+.topic > .picture,
+.topic > .diagram {
+  order: 2;
 }
 
 .topic > .words {
-  grid-area: words;
+  order: 3;
 }
 
-@media (min-width: 1200px) {
+.topic > .after {
+  order: 4;
+}
+
+@media (min-width: 1100px) {
   .topic {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas:
-      "head picture"
-      "words picture";
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     grid-template-rows: auto 1fr;
     column-gap: 3rem;
     row-gap: 1rem;
     align-items: start;
+  }
+
+  .topic > h2 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .topic > .words {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .topic > .picture,
+  .topic > .diagram {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .topic.flip {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+
+  .topic.flip > h2,
+  .topic.flip > .words {
+    grid-column: 2;
+  }
+
+  .topic.flip > .picture,
+  .topic.flip > .diagram {
+    grid-column: 1;
+  }
+
+  .topic.wide {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    row-gap: 1.75rem;
+    align-items: end;
+  }
+
+  .topic.wide > h2 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .topic.wide > .words {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .topic.wide > .picture {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .topic > .after {
+    grid-column: 1 / -1;
+  }
+
+  /* a diagram is drawn narrow, so it reads on a phone; on a wide screen the words take the rest */
+  .topic.diagram-topic {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  }
+
+  .topic.diagram-topic.flip {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
   }
 }
 
@@ -735,7 +805,18 @@ strong {
   margin-top: 0.9rem;
 }
 
-/* pictures: the screenshot is the subject; one hairline so it parts from the page */
+.words p,
+.words li {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.topic.wide > .words p {
+  max-width: 44ch;
+}
+
+/* pictures: the screenshot is the subject; one hairline so it parts from the page. A collage is
+   laid out on the page ground already, so it takes no edge of its own (.bare). */
 
 .picture {
   margin: 0;
@@ -748,26 +829,43 @@ strong {
   background: var(--muted-strong);
 }
 
+.picture.bare img {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.picture-narrow {
+  max-width: 33rem;
+}
+
 .picture figcaption {
-  margin-top: 0.6rem;
-  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  font-size: 1rem;
   color: var(--fg-2);
   max-width: var(--measure);
 }
 
-.phones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  align-items: flex-start;
+.hero-picture {
+  margin-top: 2.75rem;
 }
 
-.phones .picture {
-  flex: 0 1 15rem;
+.hero-picture figcaption {
+  font-size: 1.125rem;
+  color: var(--fg);
 }
 
-.phones .picture img {
-  border-radius: 18px;
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border: 1px solid var(--border-control);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.9em;
+  line-height: 1.5;
+  text-align: center;
 }
 
 /* facts: label beside value, rows parted by a hairline */
@@ -851,22 +949,212 @@ th code {
   white-space: nowrap;
 }
 
-/* diagrams and code */
+/* diagrams: inline SVG drawn like the rail icons (1.5 strokes, square caps), so they take the
+   theme's inks. The words are SVG text, sized in the SVG's own units: 420 wide, so a phone shows them at about 85%. */
 
 .diagram {
-  margin: 1.25rem 0 0;
-  max-width: 64rem;
+  margin: 0;
 }
 
-.diagram figcaption {
-  margin-top: 0.6rem;
+.dg {
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  overflow: visible;
+}
+
+.dg text {
+  font-family: var(--sans);
+}
+
+.dg .dg-title {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--fg);
+}
+
+.dg .dg-small {
+  font-size: 15px;
+}
+
+.dg .dg-sub {
+  font-size: 14px;
+  font-weight: 400;
+  fill: var(--fg-2);
+}
+
+.dg .dg-mono {
+  font-family: var(--mono);
+}
+
+.dg .dg-sub.dg-mono {
+  font-size: 13.5px;
+}
+
+.dg-box {
+  fill: var(--surface);
+  stroke: var(--border-control);
+  stroke-width: 1.5;
+}
+
+.dg-box.dg-accent {
+  stroke: var(--link);
+  stroke-width: 2;
+  fill: var(--dg-accent-fill);
+}
+
+.dg-box.dg-plain {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--fg-2);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.dg-line.dg-dash {
+  stroke-dasharray: 3 5;
+}
+
+.dg-line.dg-ban {
+  stroke: var(--fg);
+}
+
+.dg .dg-ban-text {
+  fill: var(--fg);
+}
+
+.dg-gold {
+  fill: var(--pending);
+  stroke: var(--pending-stroke);
+  stroke-width: 1.5;
+}
+
+.dg .dg-gold-ink,
+.dg-gold-dot {
+  fill: var(--pending-ink);
+}
+
+.dg-gold-undo {
+  fill: none;
+  stroke: var(--pending-ink);
+  stroke-width: 1.5;
+}
+
+.dg-gold-apply {
+  fill: var(--pending-ink);
+}
+
+.dg .dg-btn {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dg .dg-apply-ink {
+  fill: #ffffff;
+}
+
+.contract-grid {
+  display: grid;
+  gap: 2rem;
+  margin: 2rem 0;
+  align-items: start;
+}
+
+.snippets {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .contract-grid {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+}
+
+/* snippets: a piece of the dark theme in both themes, like the rail */
+
+.snippet {
+  margin: 0;
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.snippet figcaption {
   font-size: 0.875rem;
   color: var(--fg-2);
-  max-width: var(--measure);
+  margin-bottom: 0.5rem;
 }
 
-.diagram pre {
+.snippet pre {
+  background: var(--rail);
+  border-color: var(--rail-edge);
+  color: var(--graphite-300);
   font-size: 0.8125rem;
+  line-height: 1.65;
+  padding: 1rem 1.25rem;
+}
+
+.snippet .hl {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.snippet .prompt {
+  color: var(--graphite-550);
+  user-select: none;
+}
+
+.snippet .comment {
+  color: var(--graphite-400);
+}
+
+.terminal pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.steps .snippet {
+  margin-top: 0.6rem;
+}
+
+/* colour swatches beside their job */
+
+.swatches > div {
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.chip {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.6rem;
+  vertical-align: -0.15em;
+  border-radius: 4px;
+  border: 1px solid var(--border-control);
+}
+
+.chip-graphite {
+  background: var(--graphite-800);
+}
+
+.chip-blue {
+  background: var(--brand-600);
+}
+
+.chip-volt {
+  background: var(--volt-300);
+}
+
+.chip-gold {
+  background: var(--pending);
 }
 
 /* steps where order is the content */
@@ -881,29 +1169,6 @@ th code {
 
 .steps pre {
   margin-top: 0.5rem;
-}
-
-/* two lists side by side, so a short list does not leave a wide empty column */
-
-.split {
-  display: grid;
-  gap: 2rem;
-  margin-top: 1.25rem;
-  max-width: 64rem;
-}
-
-@media (min-width: 860px) {
-  .split {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.split h3 {
-  margin-top: 0;
-}
-
-.split ul {
-  margin-top: 0.6rem;
 }
 
 /* hand-off to the other pages */

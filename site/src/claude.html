@@ -1,82 +1,74 @@
 title: Made with Claude: how Atrium UI was written
-description: The code, tests and documents of Atrium UI were written by Claude, Anthropic's AI model, under the direction of Nader Eloshaiker, who set the design, the rules and the standard.
+description: Claude, Anthropic's AI model, wrote the code of Atrium UI. Nader Eloshaiker, a lead front-end engineer, set the design, the rules and the standard.
 ---
 <header class="lead">
 <h1>Made with Claude</h1>
-<p class="standfirst">Claude, Anthropic's AI model, wrote the code, the tests and the documents of Atrium UI, working in Claude Code. I directed the work. The design, the rules and the standard it had to meet are mine.</p>
+<p class="standfirst">Claude, Anthropic's AI model, wrote the code and the tests. I set the design, the rules and the standard, and I checked every screen.</p>
 <p class="note">Nader Eloshaiker, author of Atrium UI</p>
 </header>
 
-<section class="section" id="why">
-<h2>Why I say so</h2>
-<p>You should know how the software on your NAS was made. openmediavault's own policy asks contributors to say when an AI helped with their work, and this project does the same.</p>
-<p>I also want the project to show something. An AI can build a product to a high standard when someone with the experience to set that standard holds it there every day. Left to its defaults, it produces the generated look that everyone has learned to recognise: the same cards, the same gradients, the same words. Most of my work on Atrium UI was keeping it away from those defaults.</p>
+<section class="section" id="me">
+<h2>Who's behind it</h2>
+<!-- OWNER: still to add: the companies whose front ends you built. build.py removes this comment. -->
+<p>I'm a lead front-end engineer in Melbourne. I founded <a href="https://wheelhub.io" rel="noopener noreferrer">WheelHub</a>, a rail start-up that tracks train wheel wear. My work history is on <a href="https://www.linkedin.com/in/nadereloshaiker" rel="noopener noreferrer">LinkedIn</a>, and I write on <a href="https://medium.com/@nader.eloshaiker" rel="noopener noreferrer">Medium</a>.</p>
+<p>I also build openmediavault plugins, for <a href="https://github.com/nader-eloshaiker/openmediavault-qnap" rel="noopener noreferrer">QNAP hardware</a>, <a href="https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement" rel="noopener noreferrer">NVIDIA GPUs</a>, <a href="https://github.com/nader-eloshaiker/openmediavault-spindown" rel="noopener noreferrer">disk spin-down</a> and a <a href="https://github.com/nader-eloshaiker/openmediavault-standbysystemdisk" rel="noopener noreferrer">standby system disk</a>, and I'm credited in <a href="https://github.com/search?q=repo%3Aopenmediavault%2Fopenmediavault+Eloshaiker&amp;type=commits" rel="noopener noreferrer">about 30 security fixes</a> upstream. That's why Atrium UI had security rules before it had a first screen.</p>
 </section>
 
-<section class="section" id="brought">
-<h2>What I brought</h2>
-<!-- OWNER: still to add: the companies whose front ends you built. build.py removes this comment. -->
-<p>I am a lead front-end engineer in Melbourne. I founded <a href="https://wheelhub.io" rel="noopener noreferrer">WheelHub</a>, a rail start-up whose web app tracks the wear of train wheels. Its front end is the reference that Atrium UI copies: one OpenAPI contract that generates the client and the mocks, TanStack Router and Query, Tailwind CSS, shadcn/ui and Storybook. My work history is on <a href="https://www.linkedin.com/in/nadereloshaiker" rel="noopener noreferrer">LinkedIn</a>, and I write on <a href="https://medium.com/@nader.eloshaiker" rel="noopener noreferrer">Medium</a>.</p>
-<p>openmediavault is where the rest of my time goes. I write plugins for it, for <a href="https://github.com/nader-eloshaiker/openmediavault-qnap" rel="noopener noreferrer">QNAP hardware</a>, <a href="https://github.com/nader-eloshaiker/openmediavault-nvidiamanagement" rel="noopener noreferrer">NVIDIA GPUs</a>, <a href="https://github.com/nader-eloshaiker/openmediavault-spindown" rel="noopener noreferrer">disk spin-down</a> and a <a href="https://github.com/nader-eloshaiker/openmediavault-standbysystemdisk" rel="noopener noreferrer">standby system disk</a>. I also find and patch security weaknesses in it. I am credited in <a href="https://github.com/search?q=repo%3Aopenmediavault%2Fopenmediavault+Eloshaiker&amp;type=commits" rel="noopener noreferrer">about 30 security and hardening commits</a> upstream, and thanked by name in the 8.9.4 release notes. That work is why Atrium UI had security rules before it had a first screen.</p>
-<p>I have worked on user interfaces for years, and this project is where that experience went. Before Claude wrote a screen, I wrote down what a screen must be:</p>
+<section class="section" id="why">
+<h2>Why say so</h2>
+<p>You should know how the software on your NAS was made. openmediavault asks contributors to say when an AI helped, and I'm happy to.</p>
+<p>Left to its defaults, an AI builds the generated look everyone now spots: the same cards, the same gradients, the same words. Most of my job was keeping it away from that.</p>
+</section>
+
+<section class="section topic" id="brought">
+<h2>What I set before any code</h2>
+<div class="words">
 <ul>
-<li><strong>A design language of its own.</strong> Graphite grounds, one interaction blue, one lime accent that means "do this" and nothing else, IBM Plex, and a navigation rail drawn like the front panel of a NAS. It had to look like neither the stock openmediavault 8 interface nor a generated page.</li>
-<li><strong>Rules for words.</strong> Every string in Simplified Technical English, for a reader who knows what RAID and SMB are and does not need them explained, and who must know exactly what a destructive action will lose.</li>
-<li><strong>Rules for state.</strong> The worst state first. Every list designed loading, empty, failed and full. The save-then-apply loop made visible. One confirmation per action, naming what is lost.</li>
-<li><strong>A list of what is banned.</strong> Twenty habits of generated design, by name: small uppercase labels over headings, pulsing status dots, glows behind a headline, three icon cards in a row, made-up statistics, and more. Later I added violet, glass, multi-hue gradients and hype words.</li>
-<li><strong>Security rules for the interface</strong>, written before the first screen, with a strict content security policy that rules out whole classes of shortcuts.</li>
-<li><strong>A decision for every open question</strong>, recorded with its date and its reason, so the next piece of work starts from what was settled.</li>
+<li><strong>A look of its own.</strong> Graphite, one blue for interaction, one lime for "do this", IBM Plex, and a rail drawn like a NAS front panel.</li>
+<li><strong>Rules for words.</strong> Plain, exact sentences for someone who knows what RAID is.</li>
+<li><strong>Rules for state.</strong> Problems first, every list designed empty and failed, one question per action.</li>
+<li><strong>A banned list.</strong> Twenty habits of generated design, by name, plus violet and glass.</li>
+<li><strong>Security rules</strong>, before the first screen.</li>
 </ul>
+</div>
+<figure class="picture bare picture-narrow">
+<x-shot name="rail-themes" size="700x835" single alt="The navigation in the light and the dark theme, side by side: the dark rail of areas, drawn like a NAS front panel, with Storage as the current area, beside the index of the Storage pages with Disks as the current page."></x-shot>
+</figure>
 </section>
 
 <section class="section" id="practice">
-<h2>Practice from products I admire</h2>
-<p>Much of what I asked for comes from studying well-made products. These are what I took from them, not claims about how they work:</p>
+<h2>Borrowed from products I admire</h2>
 <div class="table-wrap">
 <table>
-<thead><tr><th scope="col">Practice</th><th scope="col">Learnt from</th><th scope="col">The rule in Atrium UI</th></tr></thead>
+<thead><tr><th scope="col">Idea</th><th scope="col">From</th><th scope="col">In Atrium UI</th></tr></thead>
 <tbody>
-<tr><th scope="row">One signal colour on a monochrome stage</th><td>Teenage Engineering, Nothing, Linear</td><td>Volt: one lime fill per region on graphite, never a decoration</td></tr>
-<tr><th scope="row">Drawn objects, not stock pictograms</th><td>Apple's product pages, Stripe</td><td>The drawings of the NAS, its disks and the rail's areas</td></tr>
-<tr><th scope="row">Motion that shows where something went, once</th><td>Apple, Linear</td><td>The sliding selection; a state may loop, an event plays once</td></tr>
-<tr><th scope="row">Keyboard first, density by choice</th><td>Linear, Raycast, Superhuman</td><td>The command palette, the jump keys and the compact rows</td></tr>
-<tr><th scope="row">Chrome that frames, content that speaks</th><td>Vercel, Things</td><td>The dark rail; colour only where the reader is</td></tr>
-<tr><th scope="row">Type with character and a strict scale</th><td>IBM Carbon, Vercel Geist</td><td>IBM Plex on seven named steps</td></tr>
-<tr><th scope="row">Plain, specific words</th><td>GOV.UK, Mailchimp's voice and tone guide</td><td>Interface copy in Simplified Technical English</td></tr>
-<tr><th scope="row">Accessibility as a design quality</th><td>GOV.UK</td><td>WCAG 2.2 AA in the colour audit, colour-vision checks, reduced motion</td></tr>
+<tr><th scope="row">One signal colour on a dark stage</th><td>Teenage Engineering, Nothing</td><td>Volt lime on graphite</td></tr>
+<tr><th scope="row">Drawn objects, not stock icons</th><td>Apple, Stripe</td><td>The NAS, disk and rail drawings</td></tr>
+<tr><th scope="row">Keyboard first</th><td>Linear, Raycast</td><td>Command palette and jump keys</td></tr>
+<tr><th scope="row">Plain, specific words</th><td>GOV.UK</td><td>Simplified Technical English</td></tr>
 </tbody>
 </table>
 </div>
 </section>
 
-<section class="section" id="review">
+<section class="section topic wide" id="review">
 <h2>How I reviewed it</h2>
-<p>I looked at every screen myself: on the mock, at phone width and at desktop width, in light and in dark, and on a disposable openmediavault test machine. No slice of work merged before I had seen it. When the first install on hardware showed problems that the mock did not, those fixes went first.</p>
-<p>I rejected a lot. The first look was calm and neutral, and it was dull, so the palette, the type and the navigation were rebuilt. The first pass at plain-English copy was clipped until it was hard to read, and it was rewritten as natural sentences. A redesign of the services pages went back to the lab before I accepted it. Each time, the reason went into the rules, so the same mistake did not come back.</p>
-</section>
-
-<section class="section" id="claude">
-<h2>What Claude did</h2>
-<p>Claude wrote the code, the tests, the contract entries and the documents. It worked under binding instructions in <code>AGENTS.md</code> and the rule files in <code>.agents/</code>, which are in the repository for anyone to read. Among them: only the transport module talks to the backend; the contract is the source of every type; the security rules are not negotiable; no personal data from a NAS goes into the repository; and every change reaches the main branch through a pull request that passes its checks.</p>
-<p>The work was split between agents with narrow jobs. One reads openmediavault's own source to say what a backend method accepts and requires before its contract entry is written. One reviews a change against the design language and the colour audit. One drives a browser to check a screen in both themes and in every state. Claude proposed, and the checks and I decided.</p>
+<div class="words">
+<p>I saw every screen, on a phone and a desktop, light and dark, on a test NAS and on my own. Nothing merged before I'd seen it.</p>
+</div>
+<figure class="picture bare">
+<x-shot name="review" size="1476x851" single alt="One page as it comes up for review: the shared folder a4share on a phone in the light and the dark theme, and on a desktop in both themes."></x-shot>
+</figure>
+<p class="after">I sent a lot back. The first look was calm and dull, so the palette, type and navigation were rebuilt. Each time, the reason became a rule, so the mistake didn't come back.</p>
 </section>
 
 <section class="section" id="check">
-<h2>How to check the work</h2>
+<h2>Check the work</h2>
 <ul>
-<li>Commits that Claude helped with carry an <code>Assisted-by: Claude Code</code> trailer before their <code>Signed-off-by</code> line, as openmediavault's policy asks, and pull requests tick the AI box of the template. Earlier commits were written the same way, but the rules of the time allowed no attribution line, so they do not carry it. This page says it for them.</li>
-<li>The rules the AI worked under are in <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/AGENTS.md" rel="noopener noreferrer"><code>AGENTS.md</code></a> and <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/tree/main/.agents" rel="noopener noreferrer"><code>.agents/</code></a>.</li>
-<li>The decisions, and the questions I answered along the way, are in <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/01-decisions.md" rel="noopener noreferrer"><code>docs/01-decisions.md</code></a> and <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/journal.md" rel="noopener noreferrer"><code>docs/journal.md</code></a>.</li>
-<li>The <a href="storybook/">component library</a> shows every shared component in both themes.</li>
+<li>Every commit Claude helped with says so, in an <code>Assisted-by</code> line.</li>
+<li>The rules it worked under: <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/AGENTS.md" rel="noopener noreferrer"><code>AGENTS.md</code></a>.</li>
+<li>Every decision, with its date: <a href="https://github.com/nader-eloshaiker/openmediavault-atrium-ui/blob/main/docs/journal.md" rel="noopener noreferrer">the journal</a>.</li>
 </ul>
-<p>If you find something that does not meet the standard, open an issue. That is the test every screen had to pass with me.</p>
+<p>Find something below the standard? Open an issue.</p>
 <p class="signature">Nader Eloshaiker</p>
-</section>
-
-<section class="section" id="further">
-<h2>Read further</h2>
-<ul class="next">
-<li><a href="how-it-is-built.html"><span class="next-title">How it is built</span><span class="next-text">The contract, the generated client, the design system and the security rules.</span></a></li>
-<li><a href="index.html"><span class="next-title">What Atrium UI gives you</span><span class="next-text">The overview for NAS owners, and how to install it.</span></a></li>
-</ul>
 </section>
