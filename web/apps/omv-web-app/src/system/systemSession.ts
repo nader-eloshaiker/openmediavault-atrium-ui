@@ -38,6 +38,9 @@ export const EVENT_MODULES = [
   "syslog",
 ] as const;
 
+/** The module a remote logging save marks pending (read from source: engined/module/syslog.inc). */
+export const SYSLOG_MODULES = ["rsyslog"] as const;
+
 /** The module a scheduled task's save or deletion marks pending (read from source). */
 export const CRON_MODULES = ["cron"] as const;
 
@@ -78,6 +81,8 @@ export interface SystemSessionState {
   notificationSaved: boolean;
   /** This session saved or deleted a scheduled task, and no apply or undo has run since. */
   cronSaved: boolean;
+  /** This session saved the remote logging settings, and no apply or undo has run since. */
+  syslogSaved: boolean;
   /**
    * The task registry's id of this session's last run of each scheduled task, by the task's UUID, so
    * its page shows the run when it is opened again. Never the handle (UI-5).
@@ -100,6 +105,7 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   certificatesAdded: [],
   notificationSaved: false,
   cronSaved: false,
+  syslogSaved: false,
   cronRuns: {},
 });
 
@@ -280,3 +286,20 @@ export const forgetCronRun = (uuid: string): void => {
     return { cronRuns: rest };
   });
 };
+
+const syslogMarks = savedMarks.track(SYSLOG_MODULES, () =>
+  systemSession.set((s) => (s.syslogSaved ? { syslogSaved: false } : {})),
+);
+
+/** The remote logging settings were saved. */
+export const recordSyslogSaved = (): void => {
+  syslogMarks.saved();
+  systemSession.set((s) => (s.syslogSaved ? {} : { syslogSaved: true }));
+};
+
+/** The pending mark beside the remote logging status. */
+export const syslogPending = (
+  state: SystemSessionState,
+  pending: readonly string[],
+): boolean =>
+  state.syslogSaved && SYSLOG_MODULES.some((m) => pending.includes(m));

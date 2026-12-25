@@ -66,7 +66,6 @@ path in the address, so the links go to the list page instead.
 | Services > NFS > Settings | `/#/services/nfs/settings` |
 | Services > Rsync > Server > Settings | `/#/services/rsync/server/settings` |
 | Diagnostics > System logs > Logs (download, clear) | `/#/diagnostics/system-logs/logs` |
-| Diagnostics > System logs > Remote | `/#/diagnostics/system-logs/remote` |
 
 SSH is built in this interface, so its links are router links to `/services/ssh`.
 
@@ -750,10 +749,13 @@ state), not in the address (UI-4) and not in browser storage.
    10:12:04." With a search: "12 of 4,210 entries match." Nothing before the first read.
 5. The **table** (2.4).
 6. **Pagination** (`TablePagination`): rows per page 25, 50 (default), 100, 200.
-7. **Footer**, `text-sm`: "To download or clear a log, use the classic interface." with
-   `ExternalLink` "System logs in the classic interface" → `/#/diagnostics/system-logs/logs`; and a
-   second line: "To send logs to another server:" `ExternalLink` "Remote logging in the classic
-   interface" → `/#/diagnostics/system-logs/remote`.
+7. **Remote logging** (slice 23), a `PageSection` below the log: the answer line ("The system log
+   stays on this NAS only." or "The system log also goes over UDP to logs.example.org:514."), then
+   the switch "Send the log to another computer" and, under it and disabled while it is off with
+   one reason line, the log server (a host name or an IP address), the port and the protocol (UDP
+   or TCP). Save and apply as on the service pages (`Syslog.setSettings` marks `rsyslog`).
+8. **Footer**, `text-sm`: "To download or clear a log, use the classic interface." with
+   `ExternalLink` "System logs in the classic interface" → `/#/diagnostics/system-logs/logs`.
 
 ### 2.3 The log picker
 
@@ -915,8 +917,7 @@ focus stays on Refresh.
 | `logs.pageSize` | Rows per page |
 | `logs.classicNote` | To download or clear a log, use the classic interface. |
 | `logs.classicLink` | System logs in the classic interface |
-| `logs.remoteNote` | To send logs to another server: |
-| `logs.remoteLink` | Remote logging in the classic interface |
+| `logs.remote.*` | Remote logging (slice 23); the words are in the catalogue |
 
 Sorting and paging reuse Phase 3's `sharedFolders.sorted`, `.ascending`, `.descending`, `.range`,
 `.rangeMatching`, `.previous`, `.next`, `.firstPageReason` and `.lastPageReason` wording; the builder

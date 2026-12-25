@@ -553,5 +553,4 @@ export const CLASSIC = {
   rsyncTasks: "/#/services/rsync/tasks",
   sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
-  remoteLogging: "/#/diagnostics/system-logs/remote",
 } as const satisfies Record<string, `/#/${string}`>;

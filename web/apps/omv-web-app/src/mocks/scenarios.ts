@@ -23,6 +23,7 @@ import type {
   PowerMgmtGetScheduleListRequest,
   PowerMgmtSetRequest,
   PowerMgmtSetScheduledJobRequest,
+  SyslogSettings,
   SystemSetTimeSettingsRequest,
   WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
@@ -156,12 +157,14 @@ import {
   setPowerJobAnswer,
   setSoftwareSettingsAnswer,
   setSshKeyAnswer,
+  setSyslogAnswer,
   setTimeSettingsAnswer,
   setUpdatesSettingsAnswer,
   setWebGuiSettingsAnswer,
   softwareSettingsAnswer,
   sshKeyAnswer,
   sshKeysAnswer,
+  syslogAnswer,
   SYSTEM_DIRTY,
   SYSTEM_MODULES,
   timeSettingsAnswer,
@@ -2196,6 +2199,13 @@ export function scenarioAnswers(
         params as { enable: boolean },
       );
       systemDirty(SYSTEM_DIRTY.perfstats);
+      return answer;
+    }),
+    // Remote logging (System logs page): remembered; a save marks rsyslog, as OMV does.
+    syslogGetSettings: sharesRead(() => syslogAnswer(systemState)),
+    syslogSetSettings: sharesRead(({ params }) => {
+      const answer = setSyslogAnswer(systemState, params as SyslogSettings);
+      systemDirty(SYSTEM_DIRTY.remoteLog);
       return answer;
     }),
     // Certificates (systemScenarios.ts): the certificates and keys are remembered; each write marks

@@ -2449,7 +2449,42 @@
     },
     "filteredEmpty": "No entries match \"{{search}}\".",
     "classicNote": "Use the classic interface to download or clear a log.",
-    "remoteNote": "Remote logging sends the logs to another server."
+    "remote": {
+      "heading": "Remote logging",
+      "lead": "Send each line of the system log to a log server as it is written. The log on this NAS stays as it is.",
+      "loading": "Reading the remote logging settings…",
+      "loadFailed": "Cannot read the remote logging settings.",
+      "switch": "Send the log to another computer",
+      "host": "Log server",
+      "hostAbout": "The computer that collects the log, by its host name or its IP address.",
+      "hostPlaceholder": "logs.example.org",
+      "port": "Port",
+      "portAbout": "The port the log server listens on. Log servers usually use 514.",
+      "protocolLabel": "Protocol",
+      "protocolAbout": "UDP sends each line and does not wait. TCP makes sure each line arrives, as long as the log server can be reached.",
+      "protocol": {
+        "udp": "UDP",
+        "tcp": "TCP"
+      },
+      "answer": {
+        "on": "The system log also goes over {{protocol}} to",
+        "off": "The system log stays on this NAS only."
+      },
+      "problem": {
+        "host": "Enter the log server.",
+        "hostBad": "Enter a host name or an IP address.",
+        "port": "Enter a number from 1 to 65535."
+      },
+      "save": {
+        "step": "Save the remote logging settings",
+        "on": "Remote logging turned on, to {{host}}.",
+        "onNoHost": "Remote logging turned on.",
+        "off": "Remote logging turned off.",
+        "changed": "Remote logging settings changed.",
+        "offCut": "The log server gets no more lines from this NAS once the change is applied.",
+        "changedSince": "The remote logging settings changed on the NAS since this page read them. Check them and save again."
+      }
+    }
   },
   "processes": {
     "title": "Processes",
@@ -10170,7 +10205,6 @@
     "filePermissions": "Set file permissions",
     "openUser": "Open this user",
     "openGroup": "Open this group",
-    "remoteLogging": "Set up remote logging",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
     "snapshotSchedules": "Schedule snapshots",
