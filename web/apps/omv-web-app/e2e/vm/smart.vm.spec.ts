@@ -177,6 +177,9 @@ test.describe("an administrator", () => {
     const replies = recordReplies(page);
     const unexpected = recordUnexpectedFailures(page);
     await signIn(page, vm.admin);
+    // The three pages' own calls, from their load on: the dashboard reads each awake disk's kind
+    // (Smart.getInformation) before the loading screen goes, and that is the dashboard's rule.
+    const from = calls.length;
 
     await page.goto("/ui/storage/smart");
     await expect(page).toHaveURL(/\/ui\/storage\/smart\/overview$/);
@@ -238,8 +241,9 @@ test.describe("an administrator", () => {
       page.getByRole("button", { name: copy.common.save }),
     ).toHaveAttribute("aria-disabled", "true");
 
+    const pages = calls.slice(from);
     for (const call of [...WAKING, ...WRITES]) {
-      expect(calls, `${call} was called`).not.toContain(call);
+      expect(pages, `${call} was called`).not.toContain(call);
     }
     expect(unexpected).toEqual([]);
   });

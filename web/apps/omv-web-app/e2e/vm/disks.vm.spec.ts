@@ -133,6 +133,10 @@ test.describe("an administrator", () => {
     test.setTimeout(2 * 60_000);
     const seen = record(page);
     await signIn(page, vm.admin);
+    // The list's own reads, from its page load on. The dashboard read the kinds before, and page.goto
+    // is a new visit with an empty cache; a kind is only kept in the store when its read answered,
+    // and the VM's virtual disks answer it with a failure, so a new visit asks them again.
+    const listFrom = seen.calls.length;
     await page.goto("/ui/storage/disks");
     await expect(
       page.getByRole("heading", { level: 1, name: copy.disks.title }),
@@ -161,7 +165,9 @@ test.describe("an administrator", () => {
     // The kinds: only Smart.getInformation, once at most for each disk, each one the list reports
     // awake, by the device file it reported. A sleeping disk is never asked.
     await page.waitForLoadState("networkidle");
-    const listReads = seen.calls.filter((c) => WAKING.has(c.name));
+    const listReads = seen.calls
+      .slice(listFrom)
+      .filter((c) => WAKING.has(c.name));
     expect(
       listReads.filter((c) => c.name !== "Smart.getInformation"),
       "no other waking read on the list",
@@ -194,7 +200,7 @@ test.describe("an administrator", () => {
     );
     await page.waitForLoadState("networkidle");
     expect(
-      seen.calls.filter((c) => WAKING.has(c.name)).length,
+      seen.calls.slice(listFrom).filter((c) => WAKING.has(c.name)).length,
       "no waking read on opening the disk's page",
     ).toBe(listReads.length);
 

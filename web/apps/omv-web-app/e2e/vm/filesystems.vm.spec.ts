@@ -126,7 +126,10 @@ test.describe("file systems on the VM", () => {
     await expect(
       table.getByRole("link", { name: /^Open file system / }).first(),
     ).toBeVisible();
-    expect(seen.calls).toContain("FileSystemMgmt.getMountCandidates");
+    // Calls are counted on their reply; the table can be drawn before the candidates answer.
+    await expect
+      .poll(() => seen.calls, { timeout: 30_000 })
+      .toContain("FileSystemMgmt.getMountCandidates");
     expect(seen.calls).not.toContain("FileSystemMgmt.getCandidatesBg");
     expect(seen.calls).not.toContain("FileSystemMgmt.getDetails");
     for (const call of FORBIDDEN_ON_OPEN) {
@@ -162,8 +165,13 @@ test.describe("file systems on the VM", () => {
     await details
       .getByRole("button", { name: copy.filesystem.details.show })
       .click();
+    // A report it can read is drawn as its sections (a group, slice 17); any other text stays in the
+    // terminal block (a region).
+    const report = /^Technical details of /;
     await expect(
-      details.getByRole("region", { name: /^Technical details of / }),
+      details
+        .getByRole("group", { name: report })
+        .or(details.getByRole("region", { name: report })),
     ).toBeVisible({ timeout: 30_000 });
     for (const call of FORBIDDEN_ON_OPEN) {
       expect(seen.calls).not.toContain(call);

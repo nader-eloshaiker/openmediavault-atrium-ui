@@ -1168,10 +1168,10 @@ test.describe.serial("network on the VM", () => {
     await openProxy(page);
     http = proxyCard(page, copy.proxy.http);
     await expect(http.getByRole("switch")).not.toBeChecked(SLOW);
-    // Off: its fields are not shown.
-    await expect(
-      http.getByRole("textbox", { name: copy.proxy.host }),
-    ).toHaveCount(0);
+    // Off: its fields stay in view, disabled and empty (slice 18, a switch only switches).
+    const host = http.getByRole("textbox", { name: copy.proxy.host });
+    await expect(host).toBeDisabled();
+    await expect(host).toHaveValue("");
     const proxy = await reply(seen, "Network.getProxy");
     expect(field(proxy, "httpenable")).toBe(false);
     expect(field(proxy, "httphost")).toBe("");
