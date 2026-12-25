@@ -5,7 +5,13 @@
 //
 // Changing the tags reads the key just before and sends it back with only the tags replaced; no
 // private half is sent, and OMV keeps the stored one. An imported private key (UI-6) lives only in this
-// form's state while the dialog is open, masked, and is sent once.
+// dialog's state while it is open (useSecretField, never in the form library's state), masked, and is
+// sent once. Each form checks with certificateModel's rules for their words, and with the contract's
+// schema for the write under them; a problem shows once the reader has tried to send.
+import {
+  CertificateMgmtCreateSshRequestSchema,
+  CertificateMgmtSetSshRequestSchema,
+} from "@atrium-ui/react-api-omv/forms";
 import type { SshCertificateListDataItem } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
@@ -26,6 +32,12 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  contractAccepts,
+  contractRefuses,
+} from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useCertificateWrites } from "../../hooks/useCertificateWrites.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import {
@@ -105,9 +117,8 @@ const PROBLEM_WORD = {
   "comment.line": "system.certificates.ssh.dialog.problem.tagsLine",
 } as const satisfies Record<ProblemKey<SshProblem>, string>;
 
-/** The state every form here shares: tried, running and the failure, with one write. */
+/** The state every form here shares: running and the failure, with one write. */
 function useWriteForm(onRunning: (running: boolean) => void) {
-  const [tried, setTried] = useState(false);
   const [running, setRunning] = useState(false);
   const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const run = async (write: () => Promise<unknown>, done: () => void) => {
@@ -128,28 +139,32 @@ function useWriteForm(onRunning: (running: boolean) => void) {
     }
   };
   return {
-    tried,
     running,
     failure,
     clearFailure: () => setFailure(null),
-    tryNow: () => setTried(true),
     run,
   };
 }
 
-/** The catalogue key of the first problem with `field`, once the reader has tried to send. */
-function problemWord(
+const NOTHING_REFUSED: ReadonlySet<string> = new Set();
+
+/** The catalogue keys a field's words come from. */
+type WordKey =
+  (typeof PROBLEM_WORD)[keyof typeof PROBLEM_WORD] | "forms.refused";
+
+/** A field's words (their catalogue key): the model's first problem with it, else the contract's. */
+function fieldWord(
   problems: readonly SshProblem[],
-  tried: boolean,
+  refused: ReadonlySet<string>,
   field: SshProblem["field"],
-) {
-  if (!tried) {
-    return undefined;
-  }
+): WordKey | undefined {
   const found = problems.find((p) => p.field === field);
-  return found === undefined
-    ? undefined
-    : PROBLEM_WORD[`${found.field}.${found.code}` as ProblemKey<SshProblem>];
+  if (found !== undefined) {
+    return PROBLEM_WORD[
+      `${found.field}.${found.code}` as ProblemKey<SshProblem>
+    ];
+  }
+  return refused.has(field) ? "forms.refused" : undefined;
 }
 
 function TagsField({
@@ -218,32 +233,39 @@ function CreateForm({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const say = (key: WordKey | undefined) =>
+    key === undefined ? undefined : t(key);
   const toast = useToast();
   const writes = useCertificateWrites();
   const form = useWriteForm(onRunning);
   // The key types of the server this talks to (OMV 8.8.4 changed them).
   const information = useSystemInformation();
   const types = sshKeyTypes(omvVersion(information.data?.version));
-  const [chosen, setChosen] = useState<SshCreateDraft>({
-    type: types[0] ?? "rsa-3072",
-    comment: "",
+  const fields = useAtriumForm<SshCreateDraft>({
+    defaultValues: { type: types[0] ?? "rsa-3072", comment: "" },
+    validate: (draft) => {
+      const request = sshCreateRequest(draft);
+      const refused =
+        request === null
+          ? NOTHING_REFUSED
+          : contractRefuses(CertificateMgmtCreateSshRequestSchema, request);
+      return {
+        comment: say(fieldWord(sshCreateProblems(draft), refused, "comment")),
+      };
+    },
   });
+  const chosen = fields.values;
   // A type of the other set (the information arrived after the dialog opened) becomes this set's first.
   const draft: SshCreateDraft = types.includes(chosen.type)
     ? chosen
     : { ...chosen, type: types[0] ?? chosen.type };
   const typeId = useId();
-  const problems = sshCreateProblems(draft);
-  const wordOf = (field: SshProblem["field"]): string | undefined => {
-    const key = problemWord(problems, form.tried, field);
-    return key === undefined ? undefined : t(key);
-  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    form.tryNow();
+    fields.attempt();
     const data = sshCreateRequest(draft);
-    if (data === null) {
+    if (data === null || !fields.valid) {
       return;
     }
     void form.run(
@@ -283,18 +305,18 @@ function CreateForm({
           disabled={form.running}
           onValueChange={(type) => {
             form.clearFailure();
-            setChosen({ ...draft, type });
+            fields.set({ ...draft, type });
           }}
         />
       </div>
       <TagsField
         value={draft.comment}
         hint={t("system.certificates.ssh.dialog.tagsHint")}
-        error={wordOf("comment")}
+        error={fields.tried ? fields.problems.comment : undefined}
         readOnly={form.running}
         onChange={(comment) => {
           form.clearFailure();
-          setChosen({ ...draft, comment });
+          fields.set({ ...draft, comment });
         }}
       />
       <Footer
@@ -314,27 +336,68 @@ function ImportForm({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const say = (key: WordKey | undefined) =>
+    key === undefined ? undefined : t(key);
   const toast = useToast();
   const writes = useCertificateWrites();
   const form = useWriteForm(onRunning);
-  const [draft, setDraft] = useState<SshImportDraft>(NEW_SSH_IMPORT);
-  const [fileProblem, setFileProblem] = useState<string | null>(null);
-  const problems = sshImportProblems(draft);
-  const wordOf = (field: SshProblem["field"]): string | undefined => {
-    const key = problemWord(problems, form.tried, field);
-    return key === undefined ? undefined : t(key);
+  // The private half (UI-6) is kept apart from the form's state.
+  const privateKey = useSecretField();
+  /** The model's problems and the contract's refusals of the whole import. */
+  const checks = (draft: SshImportDraft) => {
+    const request = sshImportRequest(draft);
+    return {
+      problems: sshImportProblems(draft),
+      refused:
+        request === null
+          ? NOTHING_REFUSED
+          : contractRefuses(CertificateMgmtSetSshRequestSchema, request),
+    };
   };
+  const fields = useAtriumForm<Omit<SshImportDraft, "privatekey">>({
+    defaultValues: {
+      publickey: NEW_SSH_IMPORT.publickey,
+      comment: NEW_SSH_IMPORT.comment,
+    },
+    validate: (shown) => {
+      const { problems, refused } = checks({
+        ...shown,
+        privatekey: privateKey.value,
+      });
+      return {
+        publickey: say(fieldWord(problems, refused, "publickey")),
+        comment: say(fieldWord(problems, refused, "comment")),
+      };
+    },
+  });
+  const draft: SshImportDraft = {
+    ...fields.values,
+    privatekey: privateKey.value,
+  };
+  const whole = checks(draft);
+  const privateWord = say(
+    fieldWord(whole.problems, whole.refused, "privatekey"),
+  );
+  const wordOf = (field: "publickey" | "comment") =>
+    fields.tried ? fields.problems[field] : undefined;
+  const [fileProblem, setFileProblem] = useState<string | null>(null);
   const edit = (change: Partial<SshImportDraft>) => {
     form.clearFailure();
     setFileProblem(null);
-    setDraft((d) => ({ ...d, ...change }));
+    const { privatekey, ...rest } = change;
+    if (privatekey !== undefined) {
+      privateKey.onChange(privatekey);
+    }
+    if (Object.keys(rest).length > 0) {
+      fields.edit(rest);
+    }
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    form.tryNow();
+    fields.attempt();
     const data = sshImportRequest(draft);
-    if (data === null) {
+    if (data === null || !fields.valid || privateWord !== undefined) {
       return;
     }
     void form.run(
@@ -389,7 +452,7 @@ function ImportForm({
         label={t("system.certificates.ssh.dialog.privatekey")}
         what={t("system.certificates.file.privatekey")}
         hint={t("system.certificates.ssh.dialog.privatekeyHint")}
-        error={wordOf("privatekey")}
+        error={fields.tried ? privateWord : undefined}
         revealLabel={t("system.certificates.import.reveal")}
         disabled={form.running}
         onChange={(privatekey) => edit({ privatekey })}
@@ -421,20 +484,32 @@ function TagsForm({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const say = (key: WordKey | undefined) =>
+    key === undefined ? undefined : t(key);
   const toast = useToast();
   const writes = useCertificateWrites();
   const form = useWriteForm(onRunning);
-  const [comment, setComment] = useState(target.key.comment);
-  const problems = sshCreateProblems({ type: "ed25519", comment });
-  const wordOf = (field: SshProblem["field"]): string | undefined => {
-    const key = problemWord(problems, form.tried, field);
-    return key === undefined ? undefined : t(key);
-  };
+  const fields = useAtriumForm<{ comment: string }>({
+    defaultValues: { comment: target.key.comment },
+    validate: ({ comment: tags }) => {
+      const problems = sshCreateProblems({ type: "ed25519", comment: tags });
+      const refused =
+        problems.length === 0 &&
+        !contractAccepts(
+          CertificateMgmtSetSshRequestSchema.entries.comment,
+          tags.trim(),
+        )
+          ? new Set(["comment"])
+          : NOTHING_REFUSED;
+      return { comment: say(fieldWord(problems, refused, "comment")) };
+    },
+  });
+  const comment = fields.values.comment;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    form.tryNow();
-    if (problems.length > 0) {
+    fields.attempt();
+    if (!fields.valid) {
       return;
     }
     if (comment.trim() === target.key.comment.trim()) {
@@ -468,11 +543,11 @@ function TagsForm({
       <TagsField
         value={comment}
         hint={t("system.certificates.ssh.dialog.tagsOnlyHint")}
-        error={wordOf("comment")}
+        error={fields.tried ? fields.problems.comment : undefined}
         readOnly={form.running}
         onChange={(next) => {
           form.clearFailure();
-          setComment(next);
+          fields.edit({ comment: next });
         }}
       />
       <Footer

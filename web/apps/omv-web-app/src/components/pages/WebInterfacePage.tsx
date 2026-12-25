@@ -15,6 +15,7 @@
 // then setSettings with only the changed fields replaced. It goes to the pending band, which warns
 // that the page can lose its connection while the web server is pending. A normal user who types the
 // address gets the "only administrators" page, and nothing is called (UI-4).
+import { WebGuiSetSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getWebGuiGetSettingsQueryKey,
   getWebGuiGetSettingsQueryOptions,
@@ -52,8 +53,13 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AppWindow, CircleAlert, LockKeyhole } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import {
+  useAtriumForm,
+  type FieldProblems,
+} from "../../forms/useAtriumForm.ts";
 import { useWebPortsSettings } from "../../hooks/useNetworkReads.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
@@ -334,13 +340,38 @@ function WebForm({
   const setWeb = useWebGuiSetSettings();
   const save = useServiceSaveFlow();
   const timeoutWords = useTimeoutWords();
-  const [draft, setDraft] = useState<WebDraft | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const location = readPageLocation();
-  const values = draft ?? toWebDraft(stored);
+  // Each row's refusal is webModel's (shown at once, as before); the contract's schema for
+  // WebGui.setSettings is checked under them, once they find nothing.
+  const form = useAtriumForm<WebDraft>({
+    defaultValues: toWebDraft(stored),
+    isDirty: (draft) => webChanges(stored, draft).length > 0,
+    validate: (draft) => {
+      const out: FieldProblems<WebDraft> = {};
+      const found = webProblems(draft);
+      for (const problem of found) {
+        out[problem.field] ??= t(problem.code);
+      }
+      if (found.length === 0) {
+        for (const key of contractRefuses(
+          WebGuiSetSettingsRequestSchema,
+          fromWebDraft(draft),
+        )) {
+          if (key in draft) {
+            out[key as WebField] ??= t("forms.refused");
+          }
+        }
+      }
+      return out;
+    },
+    onDirtyChange,
+  });
+  const values = form.values;
   const changed = webChanges(stored, values);
   const count = changed.length;
   const problems = webProblems(values);
+  const refusals = Object.values(form.problems);
   const after = problems.length === 0 ? fromWebDraft(values) : null;
   const move = after === null ? null : pageMove(location, stored, after);
   const portId = useId();
@@ -353,19 +384,13 @@ function WebForm({
   const timeoutId = useId();
   const busy = save.running || review !== null;
 
-  useEffect(() => {
-    onDirtyChange(count > 0);
-  }, [count, onDirtyChange]);
-
   const edit = (change: Partial<WebDraft>) => {
     save.reset();
-    setDraft({ ...values, ...change });
+    form.edit(change);
   };
 
-  const problemOf = (field: WebProblem["field"]): string | undefined => {
-    const found = problems.find((p) => p.field === field);
-    return found === undefined ? undefined : t(found.code);
-  };
+  const problemOf = (field: WebProblem["field"]): string | undefined =>
+    form.problems[field];
 
   const list = certificates.data?.data ?? [];
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
@@ -467,7 +492,7 @@ function WebForm({
   };
 
   const done = () => {
-    setDraft(null);
+    form.discard();
     toast.show({ title: t("services.save.saved") });
   };
 
@@ -590,7 +615,7 @@ function WebForm({
         className="flex flex-col gap-group"
         onSubmit={(event) => {
           event.preventDefault();
-          if (problems.length > 0 || count === 0) {
+          if (refusals.length > 0 || count === 0) {
             return;
           }
           if (move === null) {
@@ -814,7 +839,9 @@ function WebForm({
           blocked={
             problems.length > 0
               ? problems.map((p) => t(p.code)).join(" ")
-              : undefined
+              : refusals.length > 0
+                ? refusals.join(" ")
+                : undefined
           }
           onSave={() => {
             if (move === null) {
@@ -825,7 +852,7 @@ function WebForm({
           }}
           onDiscard={() => {
             save.reset();
-            setDraft(null);
+            form.discard();
           }}
         />
       </form>

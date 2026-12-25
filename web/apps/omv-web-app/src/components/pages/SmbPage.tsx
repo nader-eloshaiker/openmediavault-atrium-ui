@@ -12,6 +12,7 @@
 // `workgroup` changed (services 0.11). Turning it on is refused while the NAS's name is longer than 15
 // characters (shares 4.4): the switch is unavailable with its reason, and the save reads the name
 // again. While the page holds changes nothing reads again on focus, and leaving asks first.
+import { SmbSetSettingsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   ServiceStatus,
   SmbSettings,
@@ -38,6 +39,8 @@ import { MonitorSmartphone } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm, type AtriumForm } from "../../forms/useAtriumForm.ts";
 import {
   ServiceSaveRefused,
   useServiceSaveFlow,
@@ -133,10 +136,31 @@ const PICTURE: Partial<Record<SmbState["kind"], PictureState>> = {
 
 function Smb() {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<SmbDraft>(EMPTY_SMB_DRAFT);
-  // While the page holds changes, nothing reads again on focus: the reader's work stays.
-  const focus = draft.enable === null && draft.workgroup === null;
+  const [focus, setFocus] = useState(true);
   const settings = useSmbSettings({ focus });
+  const stored = settings.data;
+  // The switch and the workgroup as one draft of changes (smbPage.ts); the workgroup is checked by
+  // smbModel's rule, with the contract's schema for SMB.setSettings under it.
+  const form = useAtriumForm<SmbDraft>({
+    defaultValues: EMPTY_SMB_DRAFT,
+    isDirty: (d) => d.enable !== null || d.workgroup !== null,
+    validate: (d) => {
+      const workgroup = d.workgroup ?? stored?.workgroup ?? "";
+      if (!workgroupValid(workgroup)) {
+        return { workgroup: t("smb.settings.workgroupErr") };
+      }
+      return d.workgroup !== null &&
+        stored !== undefined &&
+        contractRefuses(SmbSetSettingsRequestSchema, {
+          ...stored,
+          workgroup: d.workgroup,
+        }).has("workgroup")
+        ? { workgroup: t("forms.refused") }
+        : {};
+    },
+    // While the page holds changes, nothing reads again on focus: the reader's work stays.
+    onDirtyChange: (dirty) => setFocus(!dirty),
+  });
 
   if (settings.data === undefined) {
     if (settings.isError) {
@@ -163,25 +187,16 @@ function Smb() {
       />
     );
   }
-  return (
-    <SmbView
-      stored={settings.data}
-      draft={draft}
-      setDraft={setDraft}
-      focus={focus}
-    />
-  );
+  return <SmbView stored={settings.data} form={form} focus={focus} />;
 }
 
 function SmbView({
   stored,
-  draft,
-  setDraft,
+  form,
   focus,
 }: {
   stored: SmbSettings;
-  draft: SmbDraft;
-  setDraft: (draft: SmbDraft | ((d: SmbDraft) => SmbDraft)) => void;
+  form: AtriumForm<SmbDraft>;
   focus: boolean;
 }) {
   const { t } = useTranslation();
@@ -198,7 +213,7 @@ function SmbView({
   const system = useSharesSystem();
   const memory = useMemoryStore(sharesSession);
   const [sharing, setSharing] = useState(false);
-  const [checked, setChecked] = useState(false);
+  const draft = form.values;
   const workgroupId = useId();
   const pending = system.pending ?? [];
 
@@ -234,13 +249,13 @@ function SmbView({
   const changes = smbChanges(stored, draft);
   const enable = changes.enable ?? stored.enable;
   const workgroup = draft.workgroup ?? stored.workgroup ?? "";
-  const workgroupBad = !workgroupValid(workgroup);
+  const workgroupError = form.checked() ? form.problems.workgroup : undefined;
   const host = system.hostname === undefined ? null : hostRule(system.hostname);
   const blocked = !stored.enable && host !== null && !host.ok;
 
   const edit = (next: (d: SmbDraft) => SmbDraft) => {
     save.reset();
-    setDraft(next);
+    form.set(next);
   };
 
   // ---- The answer (2.1, 3) ----
@@ -324,7 +339,7 @@ function SmbView({
         };
 
   const onSave = () => {
-    setChecked(true);
+    form.attempt();
     const wanted = { enable: changes.enable, workgroup: changes.workgroup };
     void save.save({
       problems: smbProblems(wanted, system.hostname).map(toProblem),
@@ -351,8 +366,7 @@ function SmbView({
         );
       },
       onSaved: () => {
-        setDraft(EMPTY_SMB_DRAFT);
-        setChecked(false);
+        form.discard();
         toast.show({ title: t("services.save.saved") });
       },
     });
@@ -493,7 +507,7 @@ function SmbView({
             label={t("smb.settings.workgroup")}
             about={t("smb.settings.workgroupAbout")}
           >
-            <Field invalid={checked && workgroupBad ? true : undefined}>
+            <Field invalid={workgroupError !== undefined ? true : undefined}>
               <FieldLabel className="sr-only">
                 {t("smb.settings.workgroup")}
               </FieldLabel>
@@ -513,10 +527,10 @@ function SmbView({
                       value === (stored.workgroup ?? "") ? null : value,
                   }));
                 }}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("workgroup")}
               />
-              {checked && workgroupBad ? (
-                <FieldError>{t("smb.settings.workgroupErr")}</FieldError>
+              {workgroupError !== undefined ? (
+                <FieldError>{workgroupError}</FieldError>
               ) : null}
             </Field>
           </ServiceSettingRow>
@@ -535,8 +549,7 @@ function SmbView({
         onSave={onSave}
         onDiscard={() => {
           save.reset();
-          setChecked(false);
-          setDraft(EMPTY_SMB_DRAFT);
+          form.discard();
         }}
       />
 

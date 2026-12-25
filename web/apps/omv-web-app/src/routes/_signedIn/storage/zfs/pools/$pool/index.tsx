@@ -5,12 +5,13 @@
 // row's fields for every call, never the address.
 import { createFileRoute } from "@tanstack/react-router";
 import { ZfsPoolRoutePage } from "../../../../../../components/pages/ZfsPoolPage.tsx";
+import {
+  objectParam,
+  routeParams,
+} from "../../../../../../routing/routeParams.ts";
 import { isPoolAddress } from "../../../../../../zfs/zfsModel.ts";
 
 export const Route = createFileRoute("/_signedIn/storage/zfs/pools/$pool/")({
-  params: {
-    parse: ({ pool }) => ({ pool: isPoolAddress(pool) ? pool : null }),
-    stringify: ({ pool }) => ({ pool: pool ?? "" }),
-  },
+  params: routeParams({ pool: objectParam(isPoolAddress) }),
   component: ZfsPoolRoutePage,
 });

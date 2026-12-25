@@ -7,11 +7,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { InterfaceRoutePage } from "../../../../components/pages/InterfacePage.tsx";
 import { isInterfaceName } from "../../../../network/ifaceName.ts";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 
 export const Route = createFileRoute("/_signedIn/network/interfaces/$iface")({
-  params: {
-    parse: ({ iface }) => ({ iface: isInterfaceName(iface) ? iface : null }),
-    stringify: ({ iface }) => ({ iface: iface ?? "" }),
-  },
+  params: routeParams({ iface: objectParam(isInterfaceName) }),
   component: InterfaceRoutePage,
 });

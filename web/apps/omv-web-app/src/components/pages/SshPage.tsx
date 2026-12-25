@@ -14,6 +14,7 @@
 // SSH.get just before, then SSH.set with that whole reply and only the changed fields replaced. The
 // port is the one check that stops it (phase 3 design 3.3). While the page holds changes nothing reads
 // again on focus, and leaving asks first.
+import { SshSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getSshGetQueryKey,
   getSshGetQueryOptions,
@@ -43,6 +44,8 @@ import { Link } from "@tanstack/react-router";
 import { KeyRound, RectangleEllipsis } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useServiceWords } from "../../hooks/useServiceWords.ts";
 import {
@@ -54,6 +57,7 @@ import { useSshFirewallBlocks } from "../../hooks/useSshFirewall.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import {
+  fromDraft,
   linesSet,
   pagePort,
   portProblem,
@@ -108,9 +112,9 @@ const usersLink = <Link to="/usermgmt/users" className={routerLinkClass} />;
 
 function Ssh() {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<SshDraft | null>(null);
+  const [dirty, setDirty] = useState(false);
   // While the page holds changes, nothing reads again on focus: the reader's work stays.
-  const focus = draft === null;
+  const focus = !dirty;
   const ssh = useSshGet({ query: { refetchOnWindowFocus: focus } });
 
   if (ssh.data === undefined) {
@@ -137,9 +141,7 @@ function Ssh() {
       />
     );
   }
-  return (
-    <SshView saved={ssh.data} draft={draft} setDraft={setDraft} focus={focus} />
-  );
+  return <SshView saved={ssh.data} onDirtyChange={setDirty} focus={focus} />;
 }
 
 /** The bar's words for a changed field: "SSH turned off", "the port changed". */
@@ -165,13 +167,11 @@ const SAVE_WORD = {
 
 function SshView({
   saved,
-  draft,
-  setDraft,
+  onDirtyChange,
   focus,
 }: {
   saved: SshSettings;
-  draft: SshDraft | null;
-  setDraft: (draft: SshDraft | null) => void;
+  onDirtyChange: (dirty: boolean) => void;
   focus: boolean;
 }) {
   const { t } = useTranslation();
@@ -188,14 +188,38 @@ function SshView({
   const rootId = useId();
   const forwardingId = useId();
   const compressionId = useId();
-  const [checked, setChecked] = useState(false);
   const pending = system.pending ?? [];
   const sshPending = pending.includes(SSH_MODULE);
   // Pending when the page opened: what it shows is saved but not in effect yet.
   const [pendingOnArrival] = useState(sshPending);
   const webPort = pagePort(window.location);
 
-  const values = draft ?? toDraft(saved);
+  // ---- The form (forms.md): the port is the one check, the contract's schema under its words ----
+  const portMessage = (problem: PortProblem, port: string) =>
+    problem === "required"
+      ? t("ssh.settings.portRequired")
+      : problem === "range"
+        ? t("ssh.settings.portRange")
+        : t("ssh.settings.portInUse", { port: port.trim() });
+  const form = useAtriumForm<SshDraft>({
+    defaultValues: toDraft(saved),
+    isDirty: (draft) => sshChanged(saved, draft).length > 0,
+    restWhenClean: true,
+    validate: (draft) => {
+      if (!sshChanged(saved, draft).includes("port")) {
+        return {};
+      }
+      const problem = portProblem(draft.port, webPort);
+      if (problem !== null) {
+        return { port: portMessage(problem, draft.port) };
+      }
+      return contractRefuses(SshSetRequestSchema, fromDraft(draft)).has("port")
+        ? { port: t("forms.refused") }
+        : {};
+    },
+    onDirtyChange,
+  });
+  const values = form.values;
   const changed = sshChanged(saved, values);
   const warnings = sshWarnings(saved, values);
   const servicesRead: Read<ServiceStatus[]> = {
@@ -211,8 +235,7 @@ function SshView({
 
   const edit = (patch: Partial<SshDraft>) => {
     save.reset();
-    const next = { ...values, ...patch };
-    setDraft(sshChanged(saved, next).length === 0 ? null : next);
+    form.edit(patch);
   };
 
   // ---- The picture (1.1): the stored state, still with its word when nothing gets through ----
@@ -261,23 +284,15 @@ function SshView({
   );
 
   // ---- The save (2.4) ----
-  const portMessage = (problem: PortProblem) =>
-    problem === "required"
-      ? t("ssh.settings.portRequired")
-      : problem === "range"
-        ? t("ssh.settings.portRange")
-        : t("ssh.settings.portInUse", { port: values.port.trim() });
-  const problem = changed.includes("port")
-    ? portProblem(values.port, webPort)
-    : null;
+  const portError = form.problems.port;
 
   const onSave = () => {
-    setChecked(true);
+    form.attempt();
     void save.save({
       problems:
-        problem === null
+        portError === undefined
           ? []
-          : [{ id: "port", message: portMessage(problem), fieldId: portId }],
+          : [{ id: "port", message: portError, fieldId: portId }],
       steps: [{ id: "settings", label: t("ssh.save.step") }],
       write: async () => {
         // Read just before the write (0.11): only the fields changed here are replaced.
@@ -297,8 +312,7 @@ function SshView({
         ]).catch(() => undefined);
       },
       onSaved: () => {
-        setDraft(null);
-        setChecked(false);
+        form.discard();
         toast.show({ title: t("services.save.saved") });
       },
     });
@@ -326,7 +340,7 @@ function SshView({
   }
 
   const extraLines = linesSet(values.extraoptions);
-  const portBad = checked && problem !== null;
+  const portBad = form.checked("port") && portError !== undefined;
 
   return (
     <Page
@@ -469,9 +483,9 @@ function SshView({
                 value={values.port}
                 className="tabular-nums"
                 onChange={(event) => edit({ port: event.target.value })}
-                onBlur={() => setChecked(true)}
+                onBlur={() => form.blur("port")}
               />
-              {portBad ? <FieldError>{portMessage(problem)}</FieldError> : null}
+              {portBad ? <FieldError>{portError}</FieldError> : null}
             </Field>
           </ServiceSettingRow>
           <ServiceSettingRow
@@ -534,8 +548,7 @@ function SshView({
         onSave={onSave}
         onDiscard={() => {
           save.reset();
-          setChecked(false);
-          setDraft(null);
+          form.discard();
         }}
       />
 

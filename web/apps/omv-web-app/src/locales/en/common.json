@@ -52,6 +52,9 @@
     "dependentOff": "Turn on {{name}} to change this.",
     "dependentsOn": "Turn off {{name}} to change these."
   },
+  "forms": {
+    "refused": "The NAS does not accept this value."
+  },
   "leave": {
     "title": "Leave without saving?",
     "body": "Unsaved changes on this page are lost.",

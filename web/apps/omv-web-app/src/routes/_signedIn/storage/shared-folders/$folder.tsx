@@ -5,16 +5,12 @@
 // finds the row in ShareMgmt.getList and uses that row's fields for every call, never the address.
 import { createFileRoute } from "@tanstack/react-router";
 import { SharedFolderRoutePage } from "../../../../components/pages/SharedFolderPage.tsx";
+import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
 import { isFolderAddress } from "../../../../sharedFolders/folderAddress.ts";
 
 export const Route = createFileRoute(
   "/_signedIn/storage/shared-folders/$folder",
 )({
-  params: {
-    parse: ({ folder }) => ({
-      folder: isFolderAddress(folder) ? folder : null,
-    }),
-    stringify: ({ folder }) => ({ folder: folder ?? "" }),
-  },
+  params: routeParams({ folder: objectParam(isFolderAddress) }),
   component: SharedFolderRoutePage,
 });
