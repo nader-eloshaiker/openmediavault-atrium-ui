@@ -7,11 +7,13 @@
 //
 // "Save" re-reads the folder's row, the candidates, the file systems and the pending modules, checks
 // the rules again, then ShareMgmt.set with the new mount entry and path and mode 770 (0.10). Failed:
-// the dialog stays with the server's words.
+// the dialog stays with the server's words. The choices are held by the form layer (forms.md): the path
+// is checked by 0.5's rules for their words, with the contract's ShareMgmt.set schema under them.
 //
 // Focus starts on Cancel whether or not the file systems have been read yet, and Tab goes Cancel, the
 // fields in reading order, then Save (the destructive dialogs' Cancel-first order, 8.6), so a keyboard
 // user reaches the choices before the button that saves them.
+import { ShareMgmtSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   ConfiguredFilesystem,
   SharedFolder,
@@ -44,6 +46,8 @@ import { useRef, useState, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { isolate, isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
 import { useShareCandidates } from "../../hooks/useSharesReads.ts";
@@ -74,6 +78,20 @@ import { FsNameView } from "../atoms/FsNameView.tsx";
 
 type Problem =
   { kind: "refused"; refusal: Refusal } | { kind: "failed"; error: unknown };
+
+/** Where the folder is to point: the file system (null: its current one) and the folder on it. */
+interface RepointDraft {
+  mntentref: string | null;
+  whole: boolean;
+  path: string;
+}
+
+/** The form filled with where the folder points now. */
+const placed = (folder: SharedFolder): RepointDraft => ({
+  mntentref: null,
+  whole: isWholeFs(folder.reldirpath),
+  path: isWholeFs(folder.reldirpath) ? "" : displayPath(folder.reldirpath),
+});
 
 export function RepointDialog({
   open,
@@ -106,24 +124,17 @@ export function RepointDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   const fieldsRef = useRef<HTMLDivElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
-  const [mntentref, setMntentref] = useState<string | null>(null);
-  const [whole, setWhole] = useState(false);
-  const [path, setPath] = useState("");
-  const [touched, setTouched] = useState(false);
+  const [start, setStart] = useState(() => placed(folder));
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  // Fill the form with where it points now, on each opening, during render.
+  // Fill the form with where it points now, on each opening, during render. Each closing discards
+  // the reader's choices.
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setMntentref(null);
-      setWhole(isWholeFs(folder.reldirpath));
-      setPath(
-        isWholeFs(folder.reldirpath) ? "" : displayPath(folder.reldirpath),
-      );
-      setTouched(false);
+      setStart(placed(folder));
       setProblem(null);
     }
   }
@@ -132,18 +143,49 @@ export function RepointDialog({
     candidates.data === undefined || fileSystems === undefined
       ? undefined
       : fsChoices(candidates.data, fileSystems, folders, pending);
-  const chosen =
-    mntentref ??
+  const current =
     choices?.offered.find((o) => o.candidate.uuid === folder.mntentref)
-      ?.candidate.uuid ??
-    null;
-  const sent = whole ? WHOLE_FS : normalisePath(path);
-  const pathFault: PathProblem | null =
-    chosen === null ? null : pathProblem(sent, chosen, folders, folder.uuid);
+      ?.candidate.uuid ?? null;
+  const sentOf = (d: RepointDraft) =>
+    d.whole ? WHOLE_FS : normalisePath(d.path);
+  const form = useAtriumForm<RepointDraft>({
+    defaultValues: start,
+    validate: (d) => {
+      const on = d.mntentref ?? current;
+      if (on === null) {
+        return {};
+      }
+      const fault: PathProblem | null = pathProblem(
+        sentOf(d),
+        on,
+        folders,
+        folder.uuid,
+      );
+      return {
+        path:
+          fault !== null
+            ? t(fault.key, { other: "other" in fault ? fault.other : "" })
+            : contractAccepts(
+                  ShareMgmtSetRequestSchema.entries.reldirpath,
+                  sentOf(d),
+                )
+              ? undefined
+              : t("forms.refused"),
+      };
+    },
+  });
+  const { mntentref, whole, path } = form.values;
+  const chosen = mntentref ?? current;
+  const sent = sentOf(form.values);
+  const pathError = form.problems.path;
+  const close = () => {
+    form.discard();
+    onOpenChange(false);
+  };
 
   const save = async () => {
-    setTouched(true);
-    if (saving || chosen === null || pathFault !== null) {
+    form.attempt();
+    if (saving || chosen === null || pathError !== undefined) {
       return;
     }
     if (!beginAction(folder.uuid, "repoint")) {
@@ -202,7 +244,7 @@ export function RepointDialog({
           ),
         }),
       });
-      onOpenChange(false);
+      close();
       onSaved();
     } catch (error) {
       setProblem({ kind: "failed", error });
@@ -280,7 +322,7 @@ export function RepointDialog({
         <RadioGroupField
           legend={t("addShare.fs.legend")}
           value={chosen ?? ""}
-          onValueChange={(value) => setMntentref(value)}
+          onValueChange={(value) => form.edit({ mntentref: value })}
           disabled={saving}
         >
           {choices.offered.map((o) => {
@@ -308,12 +350,14 @@ export function RepointDialog({
           hintKind="must-see"
           checked={whole}
           disabled={saving}
-          onCheckedChange={setWhole}
+          onCheckedChange={(next) => form.edit({ whole: next })}
         />
         {/* A tick only ticks (owner, 2026-12-24): the path stays in view, disabled and "/" while the
             whole file system is chosen, as on the add form. */}
         <Field
-          invalid={!whole && touched && pathFault !== null ? true : undefined}
+          invalid={
+            !whole && form.tried && pathError !== undefined ? true : undefined
+          }
           disabled={whole}
           className="max-w-[40rem]"
         >
@@ -325,15 +369,11 @@ export function RepointDialog({
             readOnly={saving}
             disabled={whole}
             value={whole ? "/" : path}
-            onChange={(event) => setPath(event.target.value)}
+            onChange={(event) => form.edit({ path: event.target.value })}
           />
           <FieldHint>{t("addShare.path.hint")}</FieldHint>
-          {!whole && touched && pathFault !== null ? (
-            <FieldError match>
-              {t(pathFault.key, {
-                other: "other" in pathFault ? pathFault.other : "",
-              })}
-            </FieldError>
+          {!whole && form.tried && pathError !== undefined ? (
+            <FieldError match>{pathError}</FieldError>
           ) : null}
         </Field>
         {users.length > 0 ? (
@@ -350,7 +390,7 @@ export function RepointDialog({
       open={open}
       onOpenChange={(next) => {
         if (!next && !saving) {
-          onOpenChange(false);
+          close();
         }
       }}
     >
