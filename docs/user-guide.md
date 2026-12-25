@@ -68,8 +68,11 @@ their settings.
 
 ## What it covers
 
-Every page that comes with openmediavault opens in Atrium UI, with one exception:
-**Diagnostics > Performance statistics** opens in the classic interface.
+Every page that comes with openmediavault opens in Atrium UI. **Diagnostics > Performance
+statistics** shows the graphs that openmediavault draws from the statistics it collects: CPU, load,
+memory, network traffic, file system usage and uptime, for the last hour, day, week, month or year.
+**Redraw graphs** draws them now; openmediavault also draws them every 15 minutes by default. When
+the statistics are off, turn them on in **System > Monitoring**.
 
 **Add-ons** lists the plugins you installed. Their pages open in Atrium UI when Atrium UI can draw
 them: it reads each plugin's own settings pages when the plugin is installed, upgraded or removed.

@@ -75,10 +75,22 @@ describe("classicPageFor", () => {
       ["/account/settings", "/#/account/settings"],
       ["/account/password", "/#/account/settings"],
       ["/account/dashboard", "/#/dashboard/settings"],
-      // A page only the classic interface has: its entry of the menu.
+      // Performance statistics: each tab is a page of its own there too (slice 24).
       [
         "/diagnostics/performance-statistics",
         "/#/diagnostics/performance-statistics",
+      ],
+      [
+        "/diagnostics/performance-statistics/cpu",
+        "/#/diagnostics/performance-statistics/cpu",
+      ],
+      [
+        "/diagnostics/performance-statistics/network-interfaces",
+        "/#/diagnostics/performance-statistics/network-interfaces",
+      ],
+      [
+        "/diagnostics/performance-statistics/df",
+        "/#/diagnostics/performance-statistics/df",
       ],
     ];
     for (const [path, target] of own) {

@@ -21,9 +21,8 @@ This release is cut only when the release gate in
 
 ### What is in it
 
-Every page that comes with openmediavault, except Diagnostics > Performance statistics, which opens
-in the classic interface. Pages that other plugins add open here too, when they pass the checks of
-the plugin pages tool; the others open in the classic interface from **Add-ons**.
+Every page that comes with openmediavault. Pages that other plugins add open here too, when they
+pass the checks of the plugin pages tool; the others open in the classic interface from **Add-ons**.
 
 - **Dashboard:** the NAS front with disk activity, storage use, disk temperatures, services and a
   set-up checklist for a new NAS.
@@ -36,7 +35,8 @@ the plugin pages tool; the others open in the classic interface from **Add-ons**
   firewall and proxy.
 - **System:** date and time, monitoring, the web interface settings, notifications, certificates,
   updates, power, plugins and scheduled tasks.
-- **Diagnostics:** system information, the report, system logs, processes and service status.
+- **Diagnostics:** system information, the report, system logs, processes, service status and the
+  performance graphs.
 - **Your account:** password and settings, for every user.
 - **Other plugins' pages:** whenever a plugin is installed, upgraded or removed, the tool
   `omv-atrium-ui-plugins` reads the plugin's own settings pages and publishes the pages that pass
@@ -62,8 +62,12 @@ the plugin pages tool; the others open in the classic interface from **Add-ons**
 
 ### Known limits
 
-- Diagnostics > Performance statistics stays in the classic interface. OMV keeps that history only
-  as images, and showing them here would loosen the content security policy.
+- Diagnostics > Performance statistics shows the graph images that openmediavault draws, as the
+  classic interface does. OMV keeps that history only as images, so a graph shows no value under
+  the pointer.
+  An interface or a file system whose graph name has a character other than letters, digits, `-`
+  and `_` (a VLAN such as `eth0.10`) shows a note instead of its graph; the classic interface
+  shows it.
 - A page of another plugin opens here only when Atrium UI can draw every part of it and it calls
   only that plugin's own services. Any other page opens in the classic interface: graphs, links to
   other sites or to another part of the interface, pages that call another package's service, a

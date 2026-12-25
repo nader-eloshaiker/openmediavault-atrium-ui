@@ -12,7 +12,6 @@ import {
   usePerfStatsSet,
 } from "@atrium-ui/react-api-omv/generated";
 import {
-  ExternalLink,
   FlowPicture,
   Icon,
   Page,
@@ -22,6 +21,7 @@ import {
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ChartLine } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,6 @@ import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { usePerfStats } from "../../hooks/useSystemReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -234,12 +233,12 @@ function Monitoring() {
         }}
       />
       <footer className="text-sm text-muted-foreground">
-        <ExternalLink
-          href={CLASSIC.performanceStatistics}
-          newTabLabel={t("app.newTab")}
+        <Link
+          to="/diagnostics/performance-statistics/cpu"
+          className="text-link underline underline-offset-2 hover:no-underline"
         >
-          {t("classicTask.performanceGraphs")}
-        </ExternalLink>
+          {t("system.monitoring.graphsLink")}
+        </Link>
       </footer>
     </Page>
   );

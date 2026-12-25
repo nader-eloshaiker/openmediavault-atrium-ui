@@ -59,6 +59,27 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "add-ons/$plugin/$page/index": { path: "/ui/add-ons/ftp/shares" },
   "add-ons/$plugin/page-setup": { path: "/ui/add-ons/ftp/page-setup" },
   "add-ons/index": { path: "/ui/add-ons" },
+  "diagnostics/performance-statistics/index": {
+    path: "/ui/diagnostics/performance-statistics",
+  },
+  "diagnostics/performance-statistics/cpu": {
+    path: "/ui/diagnostics/performance-statistics/cpu",
+  },
+  "diagnostics/performance-statistics/load": {
+    path: "/ui/diagnostics/performance-statistics/load",
+  },
+  "diagnostics/performance-statistics/memory": {
+    path: "/ui/diagnostics/performance-statistics/memory",
+  },
+  "diagnostics/performance-statistics/network-interfaces": {
+    path: "/ui/diagnostics/performance-statistics/network-interfaces",
+  },
+  "diagnostics/performance-statistics/df": {
+    path: "/ui/diagnostics/performance-statistics/df",
+  },
+  "diagnostics/performance-statistics/uptime": {
+    path: "/ui/diagnostics/performance-statistics/uptime",
+  },
   "diagnostics/processes": { path: "/ui/diagnostics/processes" },
   "diagnostics/report": { path: "/ui/diagnostics/report" },
   "diagnostics/services/index": { path: "/ui/diagnostics/services" },
@@ -180,10 +201,10 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   "usermgmt/users/$name": { path: "/ui/usermgmt/users/alex" },
   "usermgmt/add-person": { path: "/ui/usermgmt/add-person" },
   "usermgmt/users/index": { path: "/ui/usermgmt/users" },
-  // The catch-alls: an address no page has ("not found"), and a menu page only the classic
-  // interface has so far.
+  // The catch-alls: an address no page has ("not found"), and a group's item no page has. Every
+  // menu page that comes with openmediavault is built here since slice 24.
   $: { path: "/ui/no/such/page" },
-  "$group/$item": { path: "/ui/diagnostics/performance-statistics" },
+  "$group/$item": { path: "/ui/diagnostics/no-such-item" },
 };
 
 /**

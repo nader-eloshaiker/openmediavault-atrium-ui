@@ -113,7 +113,7 @@ test("signed out, a user with a one-time code signs in and out", async ({
   expect(rpc.calls[login + 1]).toBe("Session.verify");
 });
 
-test("an administrator uses the shell: menus, a classic-only page, and applying pending changes", async ({
+test("an administrator uses the shell: menus, a page with tabs, and applying pending changes", async ({
   page,
   rpc,
 }) => {
@@ -138,34 +138,31 @@ test("an administrator uses the shell: menus, a classic-only page, and applying 
     page.getByRole("link", { name: new RegExp(copy.about.links.repo) }),
   ).toHaveAttribute("rel", /noopener/);
 
-  // A page only the classic interface has: a fixed link out, in the classic interface's hash form,
-  // and no call.
+  // A page with tabs (slice 24): the menu opens its first tab, which takes focus to its title, and
+  // the top bar's "Classic" opens the same tab there, in the hash form. Opening it draws nothing.
   const before = rpc.calls.length;
   const stats = copy.nav.items.diagnostics["performance-statistics"];
   await openNavGroup(page, "diagnostics");
   await page
     .getByRole("navigation", { name: copy.app.navigation })
-    .getByRole("link", { name: new RegExp(`^${stats}`) })
+    .getByRole("link", { name: stats, exact: true })
     .click();
-  await expect(page.getByRole("heading", { name: stats })).toBeFocused();
   await expect(
-    page.getByRole("link", {
-      name: `${copy.classicTask.openPage.replace("{{page}}", stats)} ${copy.app.newTab}`,
-    }),
-  ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
-  // The top bar's "Classic" opens the same page, in a new tab.
+    page.getByRole("heading", { level: 1, name: stats }),
+  ).toBeFocused();
+  await expect(page).toHaveURL(
+    /\/ui\/diagnostics\/performance-statistics\/cpu$/u,
+  );
   const classic = page
     .getByRole("banner")
     .getByRole("link", { name: `${copy.classic.thisPage} ${copy.app.newTab}` });
   await expect(classic).toHaveAttribute(
     "href",
-    "/#/diagnostics/performance-statistics",
+    "/#/diagnostics/performance-statistics/cpu",
   );
   await expect(classic).toHaveAttribute("target", "_blank");
   await expect(classic).toHaveAttribute("rel", "noopener noreferrer");
-  expect(
-    rpc.calls.slice(before).filter((c) => c !== "System.getInformation"),
-  ).toEqual([]);
+  expect(rpc.calls.slice(before)).not.toContain("Rrd.generate");
 
   // The pending band: the apply confirmation, then the task, then the band is gone.
   const band = page.getByRole("region", { name: copy.pending.label });

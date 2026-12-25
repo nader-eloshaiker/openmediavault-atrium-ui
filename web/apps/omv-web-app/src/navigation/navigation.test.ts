@@ -236,6 +236,7 @@ describe("the table", () => {
       "/diagnostics/system-logs",
       "/diagnostics/processes",
       "/diagnostics/services",
+      "/diagnostics/performance-statistics",
       "/diagnostics/report",
       "/account/settings",
       "/account/dashboard",
@@ -338,12 +339,21 @@ describe("isCurrentPage", () => {
     const disks = findNavPage("storage", "disks")!;
     const stats = findNavPage("diagnostics", "performance-statistics")!;
     expect(isCurrentPage("/storage/disks/sdb", disks)).toBe(true);
-    expect(isCurrentPage("/diagnostics/performance-statistics", stats)).toBe(
+    // Every tab of Performance statistics marks it (slice 24).
+    expect(
+      isCurrentPage("/diagnostics/performance-statistics/cpu", stats),
+    ).toBe(true);
+    expect(isCurrentPage("/diagnostics/performance-statistics/df", stats)).toBe(
       true,
     );
     expect(isCurrentPage("/diagnostics/performance-statistics", disks)).toBe(
       false,
     );
+    // A page with no route of its own is current at /group/item.
+    const classicOnly = { ...stats, route: undefined };
+    expect(
+      isCurrentPage("/diagnostics/performance-statistics", classicOnly),
+    ).toBe(true);
   });
 });
 

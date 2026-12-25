@@ -363,6 +363,16 @@ export const CONTRACT_EXAMPLES = {
         running: false,
       },
     },
+    rrdGenerateFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusRr4dGr4phNw7xQ2",
+        pos: 0,
+        output: "",
+        pendingOutput: false,
+        running: false,
+      },
+    },
     createExt4Finished: {
       status: 200,
       value: {
@@ -15304,6 +15314,12 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  rrdGenerate: {
+    started: {
+      status: 200,
+      value: "/tmp/bgstatusRr4dGr4phNw7xQ2",
+    },
+  },
   emailNotificationSet: {
     saved: {
       status: 200,
@@ -18280,6 +18296,7 @@ export const DEFAULT_EXAMPLE = {
   systemNoop: "answered",
   perfStatsGet: "enabled",
   perfStatsSet: "saved",
+  rrdGenerate: "started",
   emailNotificationSet: "saved",
   emailNotificationSendTestEmail: "null",
   notificationGetList: "configured",

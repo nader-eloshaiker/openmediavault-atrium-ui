@@ -41,6 +41,19 @@ const EXACT: Readonly<Record<string, ClassicTarget>> = {
   "/services/smb": CLASSIC.smbSettings,
   "/services/nfs": CLASSIC.nfsSettings,
   "/services/rsync/server": CLASSIC.rsyncServerSettings,
+  // Each Performance statistics tab is a page of its own in the classic interface too.
+  "/diagnostics/performance-statistics/cpu":
+    "/#/diagnostics/performance-statistics/cpu",
+  "/diagnostics/performance-statistics/load":
+    "/#/diagnostics/performance-statistics/load",
+  "/diagnostics/performance-statistics/memory":
+    "/#/diagnostics/performance-statistics/memory",
+  "/diagnostics/performance-statistics/network-interfaces":
+    "/#/diagnostics/performance-statistics/network-interfaces",
+  "/diagnostics/performance-statistics/df":
+    "/#/diagnostics/performance-statistics/df",
+  "/diagnostics/performance-statistics/uptime":
+    "/#/diagnostics/performance-statistics/uptime",
 };
 
 /** Menu entries whose pages (the list and each item's page) all open one stock sub-page. */

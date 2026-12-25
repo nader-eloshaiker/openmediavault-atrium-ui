@@ -33,6 +33,7 @@ import { networkSession } from "./network/networkSession.ts";
 import { newIfaceFocus } from "./network/newIfaceFocus.ts";
 import { connectSavedMarks } from "./pending/connectSavedMarks.ts";
 import { savedMarks } from "./pending/savedMarks.ts";
+import { perfStatsSession } from "./perfStats/perfStatsSession.ts";
 import { processesView } from "./processes/processesViewStore.ts";
 import { raidFlowStore } from "./raid/raidRun.ts";
 import { raidSession } from "./raid/raidSession.ts";
@@ -99,6 +100,7 @@ const SESSION_VIEW_STATE = [
   networkSession,
   newIfaceFocus,
   systemSession,
+  perfStatsSession,
   pluginsSession,
   savedMarks,
 ];

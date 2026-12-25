@@ -31,7 +31,8 @@ export {
   type PluginCallRefusal,
 } from "../transport/plugins.ts";
 
-// A plugin graph page's pictures: the transport alone builds their address (UI-10).
+// The graph pictures of a plugin's graph page and of Performance statistics: the transport alone
+// builds their address (UI-10).
 export {
   GRAPH_PERIODS,
   graphImageAddress,

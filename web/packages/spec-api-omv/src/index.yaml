@@ -43,6 +43,7 @@ tags:
   - name: PowerMgmt
   - name: Cron
   - name: PerfStats
+  - name: Rrd
   - name: Notification
   - name: Apt
   - name: Plugin
@@ -437,6 +438,8 @@ paths:
     $ref: ./operations/PerfStats/get.yaml
   /rpc/PerfStats/set:
     $ref: ./operations/PerfStats/set.yaml
+  /rpc/Rrd/generate:
+    $ref: ./operations/Rrd/generate.yaml
   /rpc/EmailNotification/set:
     $ref: ./operations/EmailNotification/set.yaml
   /rpc/EmailNotification/sendTestEmail:

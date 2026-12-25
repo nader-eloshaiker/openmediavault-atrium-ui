@@ -84,6 +84,7 @@ export type BuiltRoute =
   | "/diagnostics/system-logs"
   | "/diagnostics/processes"
   | "/diagnostics/services"
+  | "/diagnostics/performance-statistics"
   | "/diagnostics/report"
   | "/usermgmt/users"
   | "/usermgmt/groups"
@@ -354,6 +355,7 @@ export const NAV_PAGES = [
     item: "performance-statistics",
     labelKey: "nav.items.diagnostics.performance-statistics",
     classic: "/#/diagnostics/performance-statistics",
+    route: "/diagnostics/performance-statistics",
     roles: ADMIN,
   },
   {
@@ -419,7 +421,8 @@ export const builtRoute = (page: NavPage): BuiltRoute | undefined => page.route;
 /**
  * Whether the menu entry for `route` is the current page. `/account/password` is a second address of
  * the account page (the set-up checklist and stock users know it), so it marks "Your account"; every
- * tab of the Services page (`/diagnostics/services/smb`, ...) marks "Services"; a disk's page
+ * tab of the Services page (`/diagnostics/services/smb`, ...) marks "Services", and every tab of
+ * Performance statistics (`/diagnostics/performance-statistics/cpu`, ...) marks it; a disk's page
  * (`/storage/disks/sdb`) marks "Disks", and every Disk health page (`/storage/smart/overview`, the
  * set-up page) marks "Disk health"; a file system's page and the two add-storage flows mark "File
  * systems"; an array's page and the RAID flows mark "RAID"; a shared folder's page and "Add a shared
@@ -434,6 +437,8 @@ export function isCurrent(pathname: string, route: BuiltRoute): boolean {
     (route === "/account/settings" && pathname === "/account/password") ||
     (route === "/diagnostics/services" &&
       pathname.startsWith("/diagnostics/services/")) ||
+    (route === "/diagnostics/performance-statistics" &&
+      pathname.startsWith("/diagnostics/performance-statistics/")) ||
     (route === "/services/rsync" &&
       pathname.startsWith("/services/rsync/jobs/")) ||
     (route === "/system/cron" && pathname.startsWith("/system/cron/")) ||
@@ -534,7 +539,6 @@ export const CLASSIC_HTTPS_SETTINGS = "/#/system/workbench/settings";
  */
 export const CLASSIC = {
   updates: "/#/system/updatemgmt/updates",
-  performanceStatistics: "/#/diagnostics/performance-statistics",
   notifications: "/#/system/notification/settings",
   sharedFolders: "/#/storage/shared-folders",
   users: "/#/usermgmt/users",
