@@ -24,6 +24,8 @@ import {
   pluginNav,
   queryFits,
   readPageQuery,
+  sectionOf,
+  sectionPagesOf,
   topEntries,
 } from "./pluginIndex.ts";
 import { rowNameOf, sortRows, storeParams } from "./tableModel.ts";
@@ -283,6 +285,56 @@ describe("the plugin menu", () => {
     );
     expect(pluginGroupOf(index, "/add-ons/ftp/nope")).toBeNull();
     expect(pluginGroupOf(index, "/add-ons")).toBeNull();
+  });
+});
+
+describe("a plugin's own pages in the navigation", () => {
+  const topOf = (id: string, path: string) => {
+    const plugin = findPlugin(index, id);
+    const top = plugin && topEntries(plugin).find((m) => m.path === path);
+    if (plugin === undefined || top === undefined) {
+      throw new Error(`no ${path} in the index`);
+    }
+    return { plugin, top };
+  };
+
+  it("lists the pages under the home that open here, in the menu's order", () => {
+    const { plugin, top } = topOf("ftp", "services.ftp");
+    expect(sectionPagesOf(plugin, top).map((p) => p.page)).toEqual([
+      "settings",
+      "tls-settings",
+      "ban-rules",
+      "shares",
+    ]);
+  });
+
+  it("leaves out an entry that opens nowhere here", () => {
+    const { plugin, top } = topOf("k8s", "services.k8s");
+    const pages = sectionPagesOf(plugin, top).map((p) => p.text);
+    expect(pages).toContain("Resources");
+    expect(pages).not.toContain("Manifest");
+    expect(pages).not.toContain("Settings");
+  });
+
+  it("finds the page a reader is in: the home, a page, its add and edit pages, a page under it", () => {
+    const ftpTop = topOf("ftp", "services.ftp");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "home")).toBe("home");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "shares")).toBe("shares");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "shares-edit")).toBe("shares");
+    expect(sectionOf(ftpTop.plugin, ftpTop.top, "ban-rules-create")).toBe(
+      "ban-rules",
+    );
+    const k8s = topOf("k8s", "services.k8s");
+    expect(sectionOf(k8s.plugin, k8s.top, "resources-pod")).toBe("resources");
+    expect(sectionOf(k8s.plugin, k8s.top, "resources-pod-logs")).toBe(
+      "resources",
+    );
+  });
+
+  it("finds no page of the home for a page under another top entry", () => {
+    const { plugin, top } = topOf("ftp", "services.ftp");
+    expect(sectionOf(plugin, top, "diagnostics-services-ftp")).toBeNull();
+    expect(sectionOf(plugin, top, "nope")).toBeNull();
   });
 });
 

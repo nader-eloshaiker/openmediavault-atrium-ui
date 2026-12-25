@@ -244,6 +244,62 @@ export function pluginNav(
   return out;
 }
 
+/** One of a plugin's own pages under its home entry, as the navigation lists it. */
+export interface PluginSectionPage {
+  /** The page's slug, which its address carries. */
+  page: string;
+  text: string;
+  icon: string | null;
+}
+
+/**
+ * The pages right under a top entry that open here, in the menu's order: the plugin's sub-pages, as
+ * the index column nests them and the bar under a page's title lists them (owner, 2026-12-25). An
+ * entry that opens nowhere here (a classic page) is left out; the plugin's home page lists it.
+ */
+export function sectionPagesOf(
+  plugin: PluginIndexPlugin,
+  top: PluginIndexMenuEntry,
+): PluginSectionPage[] {
+  return childEntries(plugin, top).flatMap((entry) =>
+    entry.page !== null && findPage(plugin, entry.page) !== undefined
+      ? [{ page: entry.page, text: entry.text, icon: entry.icon }]
+      : [],
+  );
+}
+
+/**
+ * Which of a top entry's own pages a page is in: the top entry's own page (the plugin's home), a
+ * page right under it, or the one of those whose entry holds the page's entry (Pods for a pod's
+ * logs) or the page it belongs with (Shares for a share's edit page). Null when the page is under
+ * another top entry, or under one that opens nowhere here.
+ */
+export function sectionOf(
+  plugin: PluginIndexPlugin,
+  top: PluginIndexMenuEntry,
+  slug: string,
+): string | null {
+  const entry =
+    plugin.menu.find((m) => m.page === slug) ??
+    plugin.menu
+      .filter((m) => m.page !== null && slug.startsWith(`${m.page}-`))
+      .sort((a, b) => (b.page?.length ?? 0) - (a.page?.length ?? 0))[0];
+  if (entry === undefined) {
+    return top.page !== null && slug === top.page ? top.page : null;
+  }
+  if (entry.path === top.path) {
+    return top.page;
+  }
+  const under = sectionPagesOf(plugin, top).find((p) => {
+    const child = plugin.menu.find((m) => m.page === p.page);
+    return (
+      child !== undefined &&
+      (entry.path === child.path || entry.path.startsWith(`${child.path}.`))
+    );
+  });
+  return under?.page ?? null;
+}
+
 /**
  * The plugin's top entry a page belongs to, for the menu and the area colour: the entry of the page
  * itself, of a page under it, or of a page that links to it; else the plugin's first top entry.
