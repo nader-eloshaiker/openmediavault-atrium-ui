@@ -21,8 +21,8 @@ export type FieldProblems<TDraft, TProblem = string> = Partial<
 export interface AtriumFormOptions<TDraft extends object, TProblem> {
   /** The draft at rest: the model's toDraft of what the server holds, or an empty set of changes. */
   defaultValues: TDraft;
-  /** The model's comparison: whether this draft holds a change. */
-  isDirty: (draft: TDraft) => boolean;
+  /** The model's comparison: whether this draft holds a change. Without one, any edit is a change. */
+  isDirty?: (draft: TDraft) => boolean;
   /** An edit that leaves no change lets the draft go, so the form follows the server again. */
   restWhenClean?: boolean;
   /**
@@ -35,6 +35,7 @@ export interface AtriumFormOptions<TDraft extends object, TProblem> {
 }
 
 const NO_PROBLEMS = {};
+const anyEdit = () => true;
 
 /** Drops the fields with no problem, for TanStack Form's error map. */
 function present<TProblem>(
@@ -77,6 +78,8 @@ export interface AtriumForm<TDraft extends object, TProblem = string> {
   dirty: boolean;
   /** The checks on the values shown, every render. */
   problems: FieldProblems<TDraft, TProblem>;
+  /** No field has a problem. */
+  valid: boolean;
   /** Changes some fields of the draft. */
   edit: (patch: Partial<TDraft>) => void;
   /** Replaces the draft, or derives the next one from it (a set of changes edited as a whole). */
@@ -106,7 +109,7 @@ export interface AtriumForm<TDraft extends object, TProblem = string> {
 export function useAtriumForm<TDraft extends object, TProblem = string>(
   options: AtriumFormOptions<TDraft, TProblem>,
 ): AtriumForm<TDraft, TProblem> {
-  const { defaultValues, isDirty, onDirtyChange } = options;
+  const { defaultValues, isDirty = anyEdit, onDirtyChange } = options;
   const validate = options.validate;
   const check = (draft: TDraft) =>
     validate === undefined ? undefined : present(validate(draft));
@@ -135,7 +138,7 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
   latestRef.current = options;
   const [actions] = useState(() => {
     const set = (next: TDraft | ((draft: TDraft) => TDraft)) => {
-      const { isDirty: holds, restWhenClean: rests = false } =
+      const { isDirty: holds = anyEdit, restWhenClean: rests = false } =
         latestRef.current;
       const touchedNow = api.state.isTouched;
       // Untouched, TanStack Form keeps its values on the latest defaults (FormApi.update after each
@@ -186,6 +189,7 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
     values,
     dirty,
     problems,
+    valid: Object.values(problems).every((problem) => problem === undefined),
     ...actions,
     tried: attempts > 0,
     saveProblems: (fieldIds) =>

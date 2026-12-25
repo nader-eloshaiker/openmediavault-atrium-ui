@@ -43,6 +43,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "../../format/useFormat.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { usePowerWords } from "../../hooks/usePowerWords.ts";
 import {
   ServiceSaveRefused,
@@ -239,7 +240,12 @@ function PowerLoaded({
     null,
   );
   const stored = savedSettings ?? read;
-  const [draft, setDraft] = useState<PowerDraft | null>(null);
+  // The settings in the form layer (a choice from each list, so no field can hold a refusal); the
+  // scheduled jobs are a list's pending changes beside it, counted by the same save.
+  const form = useAtriumForm<PowerDraft>({
+    defaultValues: toPowerDraft(stored),
+    isDirty: (draft) => powerChanges(stored, draft).length > 0,
+  });
   const [jobsDraft, setJobsDraft] = useState<PowerJobsDraft>(NO_JOB_CHANGES);
   const [dialog, setDialog] = useState<PowerJobTarget | null>(null);
   const [deleting, setDeleting] = useState<PowerScheduledJobStored | null>(
@@ -247,7 +253,7 @@ function PowerLoaded({
   );
   const [nextKey, setNextKey] = useState(1);
 
-  const values = draft ?? toPowerDraft(stored);
+  const values = form.values;
   const changed = powerChanges(stored, values);
   const rows = useMemo(() => jobs.data?.data ?? [], [jobs.data]);
   const jobCount = jobChangeCount(jobsDraft, rows);
@@ -263,7 +269,7 @@ function PowerLoaded({
 
   const edit = (change: Partial<PowerDraft>) => {
     save.reset();
-    setDraft({ ...values, ...change });
+    form.edit(change);
   };
   const editJobs = (next: (d: PowerJobsDraft) => PowerJobsDraft) => {
     save.reset();
@@ -347,7 +353,7 @@ function PowerLoaded({
         const reply = await setPower.mutateAsync({ data });
         recordPowerSaved();
         setSavedSettings(reply);
-        setDraft(null);
+        form.discard();
         return;
       }
       case "add":
@@ -390,7 +396,7 @@ function PowerLoaded({
       steps,
       write,
       onSaved: () => {
-        setDraft(null);
+        form.discard();
         setJobsDraft(NO_JOB_CHANGES);
         toast.show({ title: t("services.save.saved") });
         void queryClient
@@ -402,7 +408,7 @@ function PowerLoaded({
 
   const onDiscard = () => {
     save.reset();
-    setDraft(null);
+    form.discard();
     setJobsDraft(NO_JOB_CHANGES);
   };
 

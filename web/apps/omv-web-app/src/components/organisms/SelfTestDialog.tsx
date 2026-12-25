@@ -4,6 +4,7 @@
 // Custom, and sent in the stock interface's exact forms (the contract's patterns are anchored). Save
 // sends all nine fields; a new test takes OMV's new-object identifier. A long test every hour is
 // refused (D14).
+import { SmartSetScheduledTestRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   DiskDevice,
   SmartScheduleEntry,
@@ -31,11 +32,10 @@ import {
   ServerMessage,
 } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { NEW_OBJECT_UUID } from "../../disks/diskWords.ts";
 import {
-  blocksSave,
   draftProblems,
   fromScheduleValue,
   isTestType,
@@ -50,6 +50,8 @@ import {
 } from "../../disks/schedule.ts";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { isolate } from "../../format/isolate.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { ALL_TESTS } from "../../hooks/useDiskReads.ts";
 import {
   hourText,
@@ -118,6 +120,12 @@ export function SelfTestDialog({
   );
 }
 
+/** The dialog's draft: the test, and the disk it runs on. */
+type DialogDraft = TestDraft & { devicefile: string };
+
+/** The request's schedule fields, which the dialog's one schedule field sets. */
+const SCHEDULE_KEYS = ["hour", "month", "dayofmonth", "dayofweek"] as const;
+
 function DialogForm({
   target,
   disks,
@@ -132,19 +140,55 @@ function DialogForm({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const save = useSmartSetScheduledTest();
-  const [draft, setDraft] = useState<TestDraft>(() =>
-    target.mode === "edit" ? toTestDraft(target.entry) : NEW_DRAFT,
-  );
   const firstWatched = disks.find((d) => d.watched)?.disk.devicefile ?? "";
-  const [devicefile, setDevicefile] = useState(() =>
-    target.mode === "edit"
-      ? target.devicefile
-      : (target.devicefile ?? firstWatched),
-  );
-  const [tried, setTried] = useState(false);
+  const requestOf = (test: DialogDraft) => ({
+    uuid: target.mode === "edit" ? target.entry.uuid : NEW_OBJECT_UUID,
+    enable: test.enable,
+    devicefile: test.devicefile,
+    comment: test.comment,
+    type: test.type,
+    ...scheduleOf(test),
+  });
+  // schedule.ts's checks for their words (shown at once, as before), the contract's schema for
+  // SMART.setScheduledTest under them on the request the dialog would send.
+  const form = useAtriumForm<DialogDraft>({
+    defaultValues: {
+      ...(target.mode === "edit" ? toTestDraft(target.entry) : NEW_DRAFT),
+      devicefile:
+        target.mode === "edit"
+          ? target.devicefile
+          : (target.devicefile ?? firstWatched),
+    },
+    validate: (test) => {
+      const found = draftProblems(test);
+      const refused =
+        test.devicefile === ""
+          ? new Set<string>()
+          : contractRefuses(
+              SmartSetScheduledTestRequestSchema,
+              requestOf(test),
+            );
+      return {
+        custom: found.longHourly
+          ? t("smart.tests.dialog.longHourly")
+          : found.oddValue !== null
+            ? t("smart.tests.dialog.oddValue", { value: found.oddValue })
+            : SCHEDULE_KEYS.some((key) => refused.has(key))
+              ? t("forms.refused")
+              : undefined,
+        comment: found.noteTooLong
+          ? t("smart.tests.dialog.noteTooLong")
+          : refused.has("comment")
+            ? t("forms.refused")
+            : undefined,
+      };
+    },
+  });
+  const draft = form.values;
+  const devicefile = draft.devicefile;
+  const tried = form.tried;
   const problems = draftProblems(draft);
-  const edit = (change: Partial<TestDraft>) =>
-    setDraft({ ...draft, ...change });
+  const edit = (change: Partial<DialogDraft>) => form.edit(change);
 
   const diskOptions: SelfTestOption[] = disks.map(({ disk, watched }) => {
     const size = parseByteCount(disk.size);
@@ -174,22 +218,13 @@ function DialogForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setTried(true);
-    if (save.isPending || blocksSave(problems) || noDisk) {
+    form.attempt();
+    if (save.isPending || !form.valid || noDisk) {
       return;
     }
     save.reset();
     save.mutate(
-      {
-        data: {
-          uuid: target.mode === "edit" ? target.entry.uuid : NEW_OBJECT_UUID,
-          enable: draft.enable,
-          devicefile,
-          comment: draft.comment,
-          type: draft.type,
-          ...scheduleOf(draft),
-        },
-      },
+      { data: requestOf(draft) },
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({
@@ -219,7 +254,7 @@ function DialogForm({
         label={t("smart.tests.dialog.disk")}
         value={devicefile}
         options={diskOptions}
-        onValueChange={setDevicefile}
+        onValueChange={(next) => edit({ devicefile: next })}
         disabled={saving}
         hint={
           anyUnwatched ? t("smart.tests.dialog.diskNotWatchedHint") : undefined
@@ -282,19 +317,15 @@ function DialogForm({
         weekdayShortNames={WEEKDAYS.map((w) => weekdayShortText(Number(w)))}
         monthNames={MONTHS.map((m) => monthText(Number(m)))}
         value={toScheduleValue(draft)}
-        onValueChange={(value) => setDraft(fromScheduleValue(value, draft))}
+        onValueChange={(value) =>
+          form.set((d) => ({ ...d, ...fromScheduleValue(value, d) }))
+        }
         precision="hour"
         frequencies={SELF_TEST_FREQUENCIES}
         offerManual={false}
         disabled={saving}
         formatNumber={(n, part) => (part === "hour" ? hourText(n) : String(n))}
-        errors={{
-          custom: problems.longHourly
-            ? t("smart.tests.dialog.longHourly")
-            : problems.oddValue !== null
-              ? t("smart.tests.dialog.oddValue", { value: problems.oddValue })
-              : undefined,
-        }}
+        errors={{ custom: form.problems.custom }}
       />
       {problems.longDaily ? (
         <p className="text-sm text-muted-foreground">
@@ -310,7 +341,7 @@ function DialogForm({
         onCheckedChange={(enable: boolean) => edit({ enable })}
       />
 
-      <Field invalid={problems.noteTooLong ? true : undefined}>
+      <Field invalid={form.problems.comment === undefined ? undefined : true}>
         <FieldLabel>{t("smart.tests.dialog.note")}</FieldLabel>
         <FieldControl
           width="full"
@@ -320,9 +351,9 @@ function DialogForm({
           value={draft.comment}
           onValueChange={(comment) => edit({ comment })}
         />
-        {problems.noteTooLong ? (
-          <FieldError>{t("smart.tests.dialog.noteTooLong")}</FieldError>
-        ) : null}
+        {form.problems.comment === undefined ? null : (
+          <FieldError>{form.problems.comment}</FieldError>
+        )}
       </Field>
 
       {save.error ? (
@@ -347,7 +378,7 @@ function DialogForm({
         <Button
           type="submit"
           loading={saving}
-          disabled={blocksSave(problems) || noDisk}
+          disabled={!form.valid || noDisk}
           focusableWhenDisabled
         >
           {saving ? t("common.saving") : t("smart.tests.dialog.save")}

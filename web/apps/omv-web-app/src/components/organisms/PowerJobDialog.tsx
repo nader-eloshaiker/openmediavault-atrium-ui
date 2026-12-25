@@ -5,6 +5,7 @@
 // The dialog writes nothing: the job goes into the page's draft, counted in the save bar with the
 // settings, and is saved with them. A schedule that runs every minute is refused, since a restart or
 // shut down every minute keeps the NAS from staying up.
+import { PowerMgmtSetScheduledJobRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type { PowerScheduledJobStored } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
@@ -25,11 +26,14 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useJobScheduleField } from "../../hooks/useJobScheduleField.ts";
 import { usePowerWords } from "../../hooks/usePowerWords.ts";
 import {
   jobProblems,
   NEW_POWER_JOB,
+  newJobRequest,
   POWER_FREQUENCIES,
   POWER_JOB_TYPES,
   toJobDraft,
@@ -97,6 +101,18 @@ export function PowerJobDialog({
   );
 }
 
+/** The request's schedule fields, which the dialog's one schedule field sets. */
+const SCHEDULE_KEYS = [
+  "minute",
+  "everynminute",
+  "hour",
+  "everynhour",
+  "dayofmonth",
+  "everyndayofmonth",
+  "month",
+  "dayofweek",
+] as const;
+
 function initialDraft(target: PowerJobTarget): PowerJobDraft {
   switch (target.mode) {
     case "add":
@@ -124,31 +140,55 @@ function JobForm({
   const { t } = useTranslation();
   const words = usePowerWords(nasZone);
   const field = useJobScheduleField(nasZone);
-  const [draft, setDraft] = useState<PowerJobDraft>(() => initialDraft(target));
+  const [start] = useState(() => initialDraft(target));
   const [initial] = useState(() =>
-    target.mode === "change" ? toJobDraft(target.stored) : draft,
+    target.mode === "change" ? toJobDraft(target.stored) : start,
   );
-  const [tried, setTried] = useState(false);
+  // powerModel's checks for their words; the contract's schema for PowerMgmt.setScheduledJob under
+  // them (the schedule only when the dialog sets it: a schedule kept from the classic interface is
+  // sent as stored). Shown once Add or Change is pressed.
+  const form = useAtriumForm<PowerJobDraft>({
+    defaultValues: start,
+    validate: (job) => {
+      const problems = jobProblems(job);
+      const refused = contractRefuses(
+        PowerMgmtSetScheduledJobRequestSchema,
+        newJobRequest(job),
+      );
+      const scheduleRefused =
+        !job.schedule.stored && SCHEDULE_KEYS.some((key) => refused.has(key));
+      return {
+        schedule: problems.includes("everyMinute")
+          ? t("system.power.dialog.everyMinute")
+          : scheduleRefused
+            ? t("forms.refused")
+            : undefined,
+        comment: problems.includes("commentTooLong")
+          ? t("system.power.dialog.noteTooLong")
+          : problems.includes("commentLine")
+            ? t("system.power.dialog.noteLine")
+            : refused.has("comment")
+              ? t("forms.refused")
+              : undefined,
+      };
+    },
+  });
+  const draft = form.values;
+  const tried = form.tried;
   const actionId = useId();
   const actionHintId = useId();
-  const problems = jobProblems(draft);
-  const edit = (change: Partial<PowerJobDraft>) =>
-    setDraft({ ...draft, ...change });
+  const edit = (change: Partial<PowerJobDraft>) => form.edit(change);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setTried(true);
-    if (problems.length > 0) {
+    form.attempt();
+    if (!form.valid) {
       return;
     }
     onDone(draft);
   };
 
-  const noteError = problems.includes("commentTooLong")
-    ? t("system.power.dialog.noteTooLong")
-    : problems.includes("commentLine")
-      ? t("system.power.dialog.noteLine")
-      : undefined;
+  const noteError = form.problems.comment;
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
@@ -201,10 +241,7 @@ function JobForm({
         storedNote={field.storedNote(draft.schedule, initial.schedule)}
         clock={field.clock}
         errors={{
-          custom:
-            tried && problems.includes("everyMinute")
-              ? t("system.power.dialog.everyMinute")
-              : undefined,
+          custom: tried ? form.problems.schedule : undefined,
         }}
       />
 
