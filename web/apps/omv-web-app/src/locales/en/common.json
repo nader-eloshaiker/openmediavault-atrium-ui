@@ -954,8 +954,7 @@
       "secureNoLink": "Open this page with an address that starts with https://.",
       "securePort": "The secure connection uses port <port></port>.",
       "readFailed": "Cannot read the web interface settings.",
-      "notDoneShort": "HTTPS is off.",
-      "notDoneWhy": "HTTPS needs a certificate. The classic interface can create one."
+      "notDoneShort": "HTTPS is off."
     },
     "email": {
       "title": "Email notifications",
@@ -2125,7 +2124,6 @@
       "title": "Stop letting {{client}} use {{folder}}?",
       "body": "Applying stops {{clientSentence}} from opening <folder></folder> over NFS. The files stay.",
       "last": "<folder></folder> is then not shared over NFS.",
-      "options": "Its NFS options from the classic interface are removed too.",
       "cancel": "Cancel",
       "confirm": "Stop letting them in"
     },
@@ -2406,7 +2404,6 @@
     "blocked": {
       "smb": "It is shared over SMB.",
       "smbDo": "Stop sharing it over SMB above. Then save and apply.",
-      "smbClassic": "Remove its SMB share in the classic interface first.",
       "unread": "Cannot check what uses this shared folder.",
       "running": "Wait for {{action}} to finish.",
       "notOk": "Its folder is not found.",
@@ -4864,7 +4861,6 @@
     "loading": "Loading the ZFS pools…",
     "loadFailed": "Cannot read the ZFS pools.",
     "empty": "There are no ZFS pools.",
-    "emptyImport": "Use the classic interface to import a pool from another NAS.",
     "rollUp_one": "{{number}} of {{count}} pool: {{status}}",
     "rollUp_other": "{{number}} of {{count}} pools: {{status}}",
     "tableLabel": "ZFS pools",
@@ -5773,7 +5769,6 @@
       "folder": "It is mounted at /{{pool}}.",
       "fs": "Make the file system <fs></fs> on it at /{{pool}}/{{name}}.",
       "save": "Then save and apply the pool's settings.",
-      "sharing": "Then share a folder on it in the classic interface.",
       "noProtectTitle": "This pool has no protection",
       "noProtectMany": "Every file on all {{count}} disks is lost if one disk fails. Keep a backup.",
       "noProtectOne": "Every file is lost if the disk fails. Keep a backup."
@@ -8618,8 +8613,7 @@
       "mode": {
         "backup": "Active-backup (failover)",
         "lacp": "802.3ad (LACP)",
-        "alb": "Balance-alb (no switch support)",
-        "classic": "{{mode}} (set in the classic interface)"
+        "alb": "Balance-alb (no switch support)"
       },
       "primary": "Primary port",
       "primaryNone": "None",
