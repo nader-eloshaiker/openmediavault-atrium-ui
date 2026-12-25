@@ -7,8 +7,12 @@
 // page never holds one, so the bar shows a field for each stored password, "Type the HTTP proxy
 // password again", with "Remove it" beside it; Save is unavailable until each is typed or removed.
 // Saving is Not affected for this page (0.5): straight to the band. The settings are read again just
-// before the save (R4). Typed passwords live in form state only until the request ends, whatever its
-// outcome; the write keeps nothing in the mutation cache (useNetworkApi) and the reply carries none.
+// before the save (R4). The settings are in the form layer, with proxyModel's checks for their words and
+// the contract's schema for Network.setProxy under them. A typed password never enters the form's
+// state (useSecretField, one per proxy): it lives only until the request ends, whatever its outcome,
+// and goes on Discard and when its stored password is removed; the write keeps nothing in the mutation
+// cache (useNetworkApi) and the reply carries none.
+import { NetworkSetProxyRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -27,6 +31,15 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import {
+  useAtriumForm,
+  type FieldProblems,
+} from "../../forms/useAtriumForm.ts";
+import {
+  useSecretField,
+  type SecretField as Secret,
+} from "../../forms/useSecretField.ts";
 import { useNetworkApi } from "../../hooks/useNetworkApi.ts";
 import type { PageLocation } from "../../network/connection.ts";
 import type { ProxyKind, ProxySettings } from "../../network/dto.ts";
@@ -51,11 +64,15 @@ import {
 } from "../molecules/ServiceSettingRow.tsx";
 import { NetworkSaveBar } from "./NetworkSaveBar.tsx";
 
-/** What the form was opened from, and what has been typed since. */
-interface Editing {
-  base: ProxySettings;
-  values: ProxyDraft;
-}
+/** A field of one proxy's row whose problem shows under it, by its place in the draft. */
+type ProxyField = `${ProxyKind}.${"host" | "port"}`;
+
+/**
+ * The layer's name for a row's field. The layer keeps problems and blurs by name; these are the
+ * draft's own nested paths, which its types (top-level fields only) do not list.
+ */
+const fieldName = (field: ProxyField) =>
+  field as string as keyof ProxyDraft & string;
 
 const NO_IMPACT: Impact = { class: "none", findings: [] };
 
@@ -69,6 +86,24 @@ const sameRead = (a: ProxySettings, b: ProxySettings): boolean =>
       a[`${k}username`] === b[`${k}username`] &&
       Boolean(a[`${k}password`]) === Boolean(b[`${k}password`]),
   );
+
+/** The draft with the passwords typed now: what the checks and the request take (never stored). */
+function withTyped(
+  draft: ProxyDraft,
+  typed: Record<ProxyKind, string>,
+): ProxyDraft {
+  const fill = (kind: ProxyKind): ProxyCardDraft => {
+    const card = draft[kind];
+    const p = card.password;
+    if (!p.stored) {
+      return { ...card, password: { stored: false, typed: typed[kind] } };
+    }
+    return p.choice === "keep"
+      ? { ...card, password: { ...p, typed: typed[kind] } }
+      : card;
+  };
+  return { http: fill("http"), https: fill("https"), ftp: fill("ftp") };
+}
 
 /** Every password back to its first state: none typed, no choice made (0.6). */
 function withoutPasswords(draft: ProxyDraft): ProxyDraft {
@@ -111,19 +146,62 @@ export function ProxyForm({
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const saveRef = useRef<HTMLButtonElement>(null);
-  const [editing, setEditing] = useState<Editing | null>(null);
-  // A new key empties every password field after a request or a discard (SecretField holds no value).
-  const [secretsKey, setSecretsKey] = useState(0);
-  const [tried, setTried] = useState(false);
-  const [blurred, setBlurred] = useState<ReadonlySet<string>>(() => new Set());
+  // What the form was opened from: the settings read when the first edit was made (R4).
+  const [opened, setOpened] = useState<ProxySettings | null>(null);
+  // The passwords typed, one per proxy, apart from the form's state (UI-6).
+  const http = useSecretField();
+  const https = useSecretField();
+  const ftp = useSecretField();
+  const secrets: Record<ProxyKind, Secret> = { http, https, ftp };
+  const typed = { http: http.value, https: https.value, ftp: ftp.value };
+  const clearSecrets = () => {
+    for (const kind of PROXY_KINDS) {
+      secrets[kind].clear();
+    }
+  };
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
   const [changedSince, setChangedSince] = useState(false);
   const [askFocus, setAskFocus] = useState(0);
 
-  const first = proxyDraft(saved);
-  const values = editing?.values ?? first;
-  const base = editing === null ? first : proxyDraft(editing.base);
+  const first = proxyDraft(opened ?? saved);
+  const form = useAtriumForm<ProxyDraft>({
+    defaultValues: first,
+    validate: (shown) => {
+      const problems: Partial<Record<ProxyField, string>> = {};
+      for (const p of checkProxy(withTyped(shown, typed))) {
+        if (p.field !== "passwords") {
+          problems[`${p.kind}.${p.field}` as const] ??= t(p.code);
+        }
+      }
+      // The contract's schema under the words, for what the checks let through.
+      for (const kind of PROXY_KINDS) {
+        const card = shown[kind];
+        const entries = NetworkSetProxyRequestSchema.entries;
+        const host = `${kind}.host` as const;
+        const port = `${kind}.port` as const;
+        if (
+          problems[host] === undefined &&
+          !contractAccepts(entries[`${kind}host` as const], card.host.trim())
+        ) {
+          problems[host] = t("forms.refused");
+        }
+        if (
+          problems[port] === undefined &&
+          !contractAccepts(
+            entries[`${kind}port` as const],
+            Number(card.port.trim()),
+          )
+        ) {
+          problems[port] = t("forms.refused");
+        }
+      }
+      return problems as FieldProblems<ProxyDraft>;
+    },
+  });
+  // The draft with the passwords typed: what is counted, checked and sent.
+  const values = withTyped(form.values, typed);
+  const base = first;
   const changes = PROXY_KINDS.map((kind) => ({
     kind,
     count: rowChanges(base[kind], values[kind]),
@@ -149,44 +227,58 @@ export function ProxyForm({
       ?.focus();
   }, [askFocus]);
 
-  const editCard = (kind: ProxyKind, change: Partial<ProxyCardDraft>) => {
+  /** The first edit fixes what the form was opened from. */
+  const begin = () => {
     setChangedSince(false);
     setFailure(null);
-    setEditing((e) => {
-      const from = e?.base ?? saved;
-      const current = e?.values ?? proxyDraft(from);
-      return {
-        base: from,
-        values: { ...current, [kind]: { ...current[kind], ...change } },
-      };
-    });
+    setOpened((o) => o ?? saved);
+  };
+  const editCard = (kind: ProxyKind, change: Partial<ProxyCardDraft>) => {
+    begin();
+    form.set((current) => ({
+      ...current,
+      [kind]: { ...current[kind], ...change },
+    }));
+  };
+  /** A password typed: the secret takes it; a stored one's choice becomes "type it again". */
+  const typePassword = (kind: ProxyKind, text: string) => {
+    begin();
+    secrets[kind].onChange(text);
+    const password = form.values[kind].password;
+    if (password.stored && password.choice !== "keep") {
+      editCard(kind, { password: { stored: true, choice: "keep", typed: "" } });
+    }
+  };
+  /** A stored password's choice: removed or undone, the typed one goes (its question changed). */
+  const choosePassword = (kind: ProxyKind, choice: "remove" | null) => {
+    secrets[kind].clear();
+    editCard(kind, { password: { stored: true, choice } });
   };
 
   const fieldError = (kind: ProxyKind, field: "host" | "port") => {
-    const shown = tried || blurred.has(`${kind}.${field}`);
-    const found = problems.find(
-      (p) => p.field === field && "kind" in p && p.kind === kind,
-    );
-    return shown && found !== undefined ? t(found.code) : undefined;
+    const name = fieldName(`${kind}.${field}` as const);
+    return form.checked(name) ? form.problems[name] : undefined;
   };
-  const blur = (key: string) =>
-    setBlurred((b) => (b.has(key) ? b : new Set([...b, key])));
+  const blur = (field: ProxyField) => form.blur(fieldName(field));
 
+  /** Back to what the server holds: no draft, nothing typed. */
+  const rest = () => {
+    form.discard();
+    setOpened(null);
+  };
   const discard = () => {
-    setEditing(null);
-    setTried(false);
-    setBlurred(new Set());
+    rest();
     setFailure(null);
     setChangedSince(false);
-    setSecretsKey((k) => k + 1);
+    clearSecrets();
   };
 
   const save = async () => {
-    if (saving || !dirty || need !== undefined || editing === null) {
+    if (saving || !dirty || need !== undefined || opened === null) {
       return;
     }
-    if (problems.length > 0) {
-      setTried(true);
+    if (!form.valid || problems.length > 0) {
+      form.attempt();
       setAskFocus((n) => n + 1);
       return;
     }
@@ -195,24 +287,20 @@ export function ProxyForm({
     setChangedSince(false);
     try {
       const now = await api.rereads.proxy();
-      if (!sameRead(now, editing.base)) {
-        setEditing(null);
+      if (!sameRead(now, opened)) {
+        rest();
         setChangedSince(true);
         return;
       }
-      await api.setProxy(setProxyRequest(editing.values));
-      setEditing(null);
-      setTried(false);
-      setBlurred(new Set());
+      await api.setProxy(setProxyRequest(values));
+      rest();
       toast.show({ title: t("proxy.saved") });
     } catch (cause) {
       setFailure(cause);
-      setEditing((e) =>
-        e === null ? null : { ...e, values: withoutPasswords(e.values) },
-      );
+      form.set((current) => withoutPasswords(current));
     } finally {
       setSaving(false);
-      setSecretsKey((k) => k + 1);
+      clearSecrets();
     }
   };
 
@@ -238,9 +326,7 @@ export function ProxyForm({
                 variant="neutral"
                 size="sm"
                 disabled={saving}
-                onClick={() =>
-                  editCard(kind, { password: { stored: true, choice: null } })
-                }
+                onClick={() => choosePassword(kind, null)}
               >
                 {t("proxy.undoRemove")}
               </Button>
@@ -248,35 +334,23 @@ export function ProxyForm({
           ) : (
             <div key={kind} className="flex flex-wrap items-end gap-2">
               <SecretField
-                key={`${kind}-${String(secretsKey)}`}
+                key={`${kind}-${String(secrets[kind].key)}`}
                 label={t("proxy.again", { kind: kindName(kind) })}
                 revealLabel={t("password.show")}
                 disabled={saving}
                 error={
-                  tried && need?.list.includes(kind) === true
+                  form.tried && need?.list.includes(kind) === true
                     ? t("proxy.needPassword")
                     : undefined
                 }
                 className="w-[18rem] max-w-full"
-                onChange={(event) =>
-                  editCard(kind, {
-                    password: {
-                      stored: true,
-                      choice: "keep",
-                      typed: event.target.value,
-                    },
-                  })
-                }
+                onChange={(event) => typePassword(kind, event.target.value)}
               />
               <Button
                 aria-label={t("proxy.removeName", { kind: kindName(kind) })}
                 variant="neutral"
                 disabled={saving}
-                onClick={() =>
-                  editCard(kind, {
-                    password: { stored: true, choice: "remove" },
-                  })
-                }
+                onClick={() => choosePassword(kind, "remove")}
               >
                 {t("proxy.removeIt")}
               </Button>
@@ -401,7 +475,7 @@ export function ProxyForm({
                     </p>
                   ) : (
                     <SecretField
-                      key={`${kind}-${String(secretsKey)}`}
+                      key={`${kind}-${String(secrets[kind].key)}`}
                       label={t("proxy.password")}
                       hint={t("proxy.passwordHint")}
                       hintKind="rule"
@@ -409,12 +483,7 @@ export function ProxyForm({
                       disabled={saving || off}
                       className="w-[16rem] max-w-full"
                       onChange={(event) =>
-                        editCard(kind, {
-                          password: {
-                            stored: false,
-                            typed: event.target.value,
-                          },
-                        })
+                        typePassword(kind, event.target.value)
                       }
                     />
                   )}

@@ -12,9 +12,19 @@
 // form (1.4), with Back returning to these values. Anything else is saved straight to the band, with a
 // toast and the pending mark. Refused changes (5.5, 0.8) keep Save unavailable with the reason.
 //
-// The Wi-Fi password (0.6, UI-6) is held only in this form's state while typed and in the one request
-// (or the change flow's write, which drops it once written). It is cleared after every request and when
-// the flow opens, and is never in a toast, the summary, the copied note, a query or a mutation cache.
+// The draft is in the form layer: ifaceForm's checks give the words, and the contract's schema for the
+// kind's set method checks the request they make under them. The Wi-Fi password (0.6, UI-6) never
+// enters the form's state (useSecretField): it is held only while typed and in the one request (or the
+// change flow's write, which drops it once written). It is cleared after every request, when the flow
+// opens and on Discard, and is never in a toast, the summary, the copied note, a query or a mutation
+// cache.
+import {
+  NetworkSetBondIfaceRequestSchema,
+  NetworkSetBridgeIfaceRequestSchema,
+  NetworkSetEthernetIfaceRequestSchema,
+  NetworkSetVlanIfaceRequestSchema,
+  NetworkSetWirelessIfaceRequestSchema,
+} from "@atrium-ui/react-api-omv/forms";
 import {
   useNetworkEnumerateBondSlaves,
   useNetworkEnumerateBridgeSlaves,
@@ -53,6 +63,12 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { contractRefuses } from "../../forms/contractRefuses.ts";
+import {
+  useAtriumForm,
+  type FieldProblems,
+} from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import { useNetworkApi } from "../../hooks/useNetworkApi.ts";
 import {
   storedList,
@@ -494,6 +510,48 @@ function focusField(form: HTMLElement | null, field: FormField) {
   target?.focus();
 }
 
+/** Each kind's set method, as the contract accepts its request. */
+const REQUEST_SCHEMA = {
+  ethernet: NetworkSetEthernetIfaceRequestSchema,
+  wifi: NetworkSetWirelessIfaceRequestSchema,
+  bond: NetworkSetBondIfaceRequestSchema,
+  vlan: NetworkSetVlanIfaceRequestSchema,
+  bridge: NetworkSetBridgeIfaceRequestSchema,
+} as const satisfies Record<InterfaceKind, unknown>;
+
+/**
+ * The request's fields the reader types, by the form field their refusal shows under. A choice from a
+ * list (the port, the members, the parent) and a value kept as read are not among them.
+ */
+const TYPED_FIELD: Readonly<Record<string, FormField>> = {
+  address: "address",
+  netmask: "size",
+  gateway: "gateway",
+  address6: "address6",
+  netmask6: "prefix6",
+  gateway6: "gateway6",
+  dnsnameservers: "dnsnameservers",
+  dnssearch: "dnssearch",
+  mtu: "mtu",
+  altmacaddress: "altmacaddress",
+  routemetric: "routemetric",
+  routemetric6: "routemetric6",
+  wpassid: "wpassid",
+  wpapsk: "wpapsk",
+  bondprimary: "bondprimary",
+  vlanid: "vlanid",
+};
+
+/** A field's problem: ifaceForm's, or the contract refusing what the request would send. */
+type IfaceProblem = FormProblem | { field: FormField; code: "forms.refused" };
+
+/**
+ * The layer's name for a form field. The layer keeps problems and blurs by name; a problem shows under
+ * a FormField, most inside the address part and one (the Wi-Fi password) outside the draft, which the
+ * layer's types (the draft's top-level fields) do not list.
+ */
+const fieldName = (field: string) => field as keyof IfaceFormDraft & string;
+
 const SAVED_KEY = {
   ethernet: "ifaceForm.saved",
   wifi: "wifi.saved",
@@ -568,15 +626,13 @@ function InterfaceFormBody({
   const isNew = read === null;
   // The settings the form was opened with; replaced by the newer ones when they changed elsewhere (5.8).
   const [base, setBase] = useState<IfaceSettings | null>(read);
-  const [draft, setDraft] = useState<IfaceFormDraft>(() =>
-    initialDraft(read, port),
+  // The Wi-Fi password, only while typed: cleared after every request, when the flow opens and on
+  // Discard (UI-6).
+  const secret = useSecretField();
+  const password = secret.value;
+  const [advancedOpen, setAdvancedOpen] = useState(() =>
+    advancedSet(initialDraft(read, port)),
   );
-  const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set());
-  const [checkAll, setCheckAll] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(() => advancedSet(draft));
-  // The Wi-Fi password, only while typed: cleared after every request and when the flow opens.
-  const [password, setPassword] = useState("");
-  const [secretKey, setSecretKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -607,14 +663,62 @@ function InterfaceFormBody({
     }
   }, [change]);
 
-  const clearPassword = () => {
-    setPassword("");
-    setSecretKey((k) => k + 1);
-  };
+  const clearPassword = () => secret.clear();
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const wide = useFormLayoutWide(layoutRef);
   const formId = useId();
+
+  /** The checks with these values: ifaceForm's for their words, the contract's schema under them. */
+  const checksOf = (shown: IfaceFormDraft) => {
+    const name = devicenameOf(kind, base, shown);
+    const parent =
+      kind === "vlan" ? (base?.vlanrawdevice ?? shown.vlanrawdevice) : null;
+    const checkWith = checkContext({
+      devicename: name,
+      devices,
+      stored,
+      vlanParent: parent,
+    });
+    const found = formProblems({
+      kind,
+      isNew,
+      draft: shown,
+      context: checkWith,
+      stored,
+      password,
+    });
+    const out: Partial<Record<FormField, IfaceProblem>> = {};
+    for (const p of found) {
+      out[p.field] ??= p;
+    }
+    if (found.length === 0) {
+      const write = writeOf({
+        kind,
+        read: base,
+        draft: shown,
+        context: checkWith,
+        stored,
+        password,
+      });
+      for (const key of contractRefuses(REQUEST_SCHEMA[kind], write.request)) {
+        const field = TYPED_FIELD[key];
+        if (field !== undefined) {
+          out[field] ??= { field, code: "forms.refused" };
+        }
+      }
+    }
+    return out;
+  };
+  const form = useAtriumForm<IfaceFormDraft, IfaceProblem>({
+    defaultValues: initialDraft(base, port),
+    isDirty: (shown) =>
+      base === null || draftChanges(initialDraft(base), shown).length > 0,
+    validate: (shown) =>
+      checksOf(shown) as FieldProblems<IfaceFormDraft, IfaceProblem>,
+  });
+  const draft = form.values;
+  const setDraft = form.set;
   const devicename = devicenameOf(kind, base, draft);
   const displayName =
     devicename !== ""
@@ -626,27 +730,26 @@ function InterfaceFormBody({
           : "";
   const vlanParent =
     kind === "vlan" ? (base?.vlanrawdevice ?? draft.vlanrawdevice) : null;
-  const context = checkContext({ devicename, devices, stored, vlanParent });
-  const problems = formProblems({
-    kind,
-    isNew,
-    draft,
-    context,
-    stored,
-    password,
-  });
-  const problemOf = (field: FormField): FormProblem | undefined =>
-    checkAll || shown.has(field)
-      ? problems.find((p) => p.field === field)
+  // In the order the fields are shown: the first is where Save moves focus.
+  const problems = Object.values(form.problems).filter(
+    (p): p is IfaceProblem => p !== undefined,
+  );
+  const problemOf = (field: FormField): IfaceProblem | undefined =>
+    form.checked(fieldName(field))
+      ? form.problems[fieldName(field)]
       : undefined;
   const messageOf = (field: FormField): ReactNode => {
     const problem = problemOf(field);
-    return problem === undefined ? undefined : (
+    if (problem === undefined) {
+      return undefined;
+    }
+    return problem.code === "forms.refused" ? (
+      t("forms.refused")
+    ) : (
       <IfaceProblemText problem={problem} />
     );
   };
-  const show = (field: string) =>
-    setShown((s) => (s.has(field) ? s : new Set([...s, field])));
+  const show = (field: string) => form.blur(fieldName(field));
 
   const live = devices.find((d) => d.devicename === devicename) ?? null;
   const after = afterOf(kind, base, draft);
@@ -695,12 +798,10 @@ function InterfaceFormBody({
 
   /** Take settings as the stored ones: after a save, or a fresh read while nothing is changed. */
   const adopt = (next: IfaceSettings) => {
-    const fresh = initialDraft(next);
     setBase(next);
-    setDraft(fresh);
-    setShown(new Set());
-    setCheckAll(false);
-    setAdvancedOpen(advancedSet(fresh));
+    // At rest the form shows the new settings (its defaults): no draft, no field left, no save tried.
+    form.discard();
+    setAdvancedOpen(advancedSet(initialDraft(next)));
   };
   const discard = () => {
     if (base !== null) {
@@ -745,7 +846,7 @@ function InterfaceFormBody({
     if (saving) {
       return;
     }
-    setCheckAll(true);
+    form.attempt();
     setNotice(null);
     setFailure(null);
     const first = problems[0];
@@ -789,13 +890,15 @@ function InterfaceFormBody({
           !sameSettings(withoutSecrets(fresh), withoutSecrets(base))
         ) {
           if (fresh !== null) {
-            const next = initialDraft(fresh);
             setBase(fresh);
-            setDraft(next);
-            setAdvancedOpen(advancedSet(next));
+            form.discard();
+            setAdvancedOpen(advancedSet(initialDraft(fresh)));
+          } else {
+            // The values stay; no field left and no save tried any more.
+            const kept = form.api.state.values;
+            form.discard();
+            form.set(kept);
           }
-          setShown(new Set());
-          setCheckAll(false);
           setNotice("changedElsewhere");
           return;
         }
@@ -1141,10 +1244,10 @@ function InterfaceFormBody({
             wpapsk: messageOf("wpapsk"),
           }}
           passwordStored={base?.wpapsk === true}
-          secretKey={secretKey}
+          secretKey={secret.key}
           onPasswordChange={(next) => {
             setFailure(null);
-            setPassword(next);
+            secret.onChange(next);
           }}
           disabled={disabled}
         />
