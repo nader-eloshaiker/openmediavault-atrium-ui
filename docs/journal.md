@@ -2937,6 +2937,52 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   2026-12-18 answer); downloading and clearing a log; the advanced SMB options of a share; NFS root
   access; ZFS import, export and encryption; importing accounts and quotas; and the plugin pages the
   renderer cannot draw yet.
-- **To confirm on the test VM:** real answers for every new operation (above all the file
-  permissions read for an account without an entry, `setFileACL`'s task output, and ZFS volume rows),
-  ZFS's own refusal messages, and that a remote logging save marks `rsyslog`.
+- **Confirmed on the test VM (2026-12-25, OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5
+  on aarch64).** Captured with the new `tools/contract-capture/fileacl.mjs` and `zfs-changes.mjs`
+  and three Syslog entries in `captures.json`; every example that was "Not yet captured" is now a
+  capture, edited down where the list is long.
+  - **File permissions:** `file` is the folder's whole path as getfacl prints it
+    (`srv/dev-disk-by-uuid-…/data/`), not the folder's name. The accounts with an entry come first;
+    every other user and group follows with `perms: null`, system accounts too (41 users and 66
+    groups on a fresh system, the web administrator `admin` among the system users). An entry left
+    by a deleted person is listed by its number (`"1004"`) with no `uid` and no `system`. A save
+    marks nothing dirty and its output is empty, also with Replace or Apply to everything inside.
+    Replace removes the default entries too. Apply to everything inside sets the owner, group and
+    entries on every file and folder inside. A name the system does not know makes setfacl refuse
+    the whole list and change nothing (the last poll fails with HTTP 500).
+  - **Not confirmed, and why:** a folder on a file system without POSIX ACLs. OMV cannot make a
+    shared folder on FAT (it fails to set the group), and the ZFS plugin's pools have
+    `acltype=posix`, which OMV reports as `posixacl: true`. The page's branch for `false` stays, as
+    read from the source.
+  - **Remote logging:** OMV's stored defaults are off, no host, UDP port 514. A save marks
+    `rsyslog`, also when nothing changed. OMV checks only the types (it stores any host text, also
+    an empty one with remote logging on); the classic interface asks for a host name or an
+    address, as the contract does, so the stricter check accepts what OMV stores.
+  - **ZFS volumes:** a volume is created, grown, changed and deleted as the contract says; a name
+    that is taken is answered with 200 and changes nothing (not refused by ZFS, as the contract had
+    it). A volume marks fstab, collectd, monit and quota when it is made; a size or compression
+    change marks nothing. ZFS refuses a size beyond the free space for a volume that is not thin,
+    and deleting a volume with a snapshot ("volume has children").
+  - **A bug found:** the plugin gives every volume the icon `images/save.png`, thin or not (it
+    compares the parsable refreservation "0" with "none"). The page read the icon and called every
+    thin volume full. `thinOf` now reads `usedbyrefreservation` (0 is thin), and the mock gives
+    every volume the plugin's icon.
+  - **Pool changes:** a cache, a spare, a special disk and a log were each added to a mirror, and a
+    second log joined the first as a mirror; nothing marked dirty. `getPoolDevices` names that log
+    mirror "mirror-2" like a data group; the report says it is the log, and the page reads the
+    report. A disk detached from a mirror, and attached again; a third disk attached. ZFS refuses:
+    detaching a single disk or a RAID-Z disk ("only applicable to mirror and replacing vdevs"),
+    attaching to a RAID-Z disk ("can only attach to mirrors and top-level disks"), and a basic
+    group added to a mirror ("mismatched replication level"). These are the mock's words already;
+    the attach refusal's exit code is now the captured 255.
+  - **Find ZFS file systems:** a file system made outside OMV is added; with Remove stale, one
+    destroyed outside OMV is removed. Either leaves fstab, collectd, monit and quota pending;
+    nothing to do marks nothing. The output is empty.
+  - **Not captured:** expanding a RAID-Z pool with a group of another kind (the disk was no longer
+    offered after the refused attach); the mirror's refusal has the same words.
+  - **The capture tool's scrubber** now also replaces a FAT volume ID inside OMV's mount folder
+    name (`/srv/dev-disk-by-uuid-1A2B-3C4D`), which it missed.
+  - **The pages on the VM:** the package built from this branch was installed and the file
+    permissions page (a change saved as a task and read back), remote logging (turned on and read
+    back), the ZFS pool page, both volumes, Add a volume and File systems were opened once in a
+    browser.
