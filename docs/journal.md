@@ -2871,3 +2871,32 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   a line break). On SSH, an edit back to the stored values also clears "a field was left", as
   Discard does. On Network > General, reads on focus resume once the name card holds no change, not
   only after a save or Discard.
+
+## 2026-12-25 — Slice 22: batch 2 on the form layer
+
+- **Forms:** the forms batch 1 left are on the layer ([forms](design/forms.md#5-pages-on-the-form-layer)):
+  the person and group pages, Add a person and Add a group, the shared folder page, Add a shared
+  folder and its NFS and move dialogs, the interface, proxy and firewall rule forms, the file system,
+  mount, SMART, disk monitoring and disk power settings, a ZFS file system's settings and Add a ZFS
+  file system, the copy job and scheduled task pages, Add a copy job, the rsync module dialog, the
+  Updates settings, the certificate dialogs, the account details, the plugin forms and the Page setup
+  dialogs. Their words, save bars and leave questions are unchanged, and the tests that existed pass
+  unchanged.
+- **Secrets:** every password and private key of these forms is outside the form state
+  (`useSecretField`; a plugin form's secret fields, as many as the plugin index gives, through
+  `useSecretValues`). The proxy's typed passwords and a plugin form's secrets were kept in the
+  draft before; they are not now. Sign-in and the one-time code keep their flow and inputs; only the
+  value moved.
+- **Left as they are, on purpose:** wizards of choices (Add storage, SMART set-up, RAID add and
+  create, ZFS create and replace), the account password form (its passwords are never in React
+  state), the dashboard items board and the Page setup import. The reasons are in
+  [forms](design/forms.md#5-pages-on-the-form-layer).
+- **Small differences, on purpose:** a value the page's rules let through and the contract refuses
+  now shows "The NAS does not accept this value." (for example a person's email address
+  `sam@example.1`). On a plugin form, Discard and a save now also empty a secret input on screen.
+  On a copy job, a change of side that hides the rsync server password also clears what was typed in
+  it. A ZFS file system's new read also clears a stale "amount" problem. The Updates draft, once
+  edited, holds all four settings.
+- **Follow-up:** the contract generator writes an `additionalProperties` map as an empty strict
+  object, so Page setup's generated request schema refuses every real correction. Page setup checks
+  with its own rules until the generator carries maps through.
