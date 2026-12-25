@@ -24,7 +24,17 @@ and tells you why, and OMV's site keeps working.
 Use one of these:
 
 - In the classic interface, click **New web interface** in the menu. It opens in a new tab.
-- Go to `/ui/` on your NAS, for example `https://nas.example.org/ui/`.
+- Type the address yourself. Start from the address you use for the classic interface. Keep its
+  `http://` or `https://`, its host name or IP address, and its port, if it has one. Delete everything
+  after that, including the `#/...` part, and add `/ui/`:
+
+  | Classic interface | Atrium UI |
+  | --- | --- |
+  | `http://192.0.2.10/#/dashboard` | `http://192.0.2.10/ui/` |
+  | `https://nas.example.org/#/storage/disks` | `https://nas.example.org/ui/` |
+  | `https://nas.example.org:8443/#/` | `https://nas.example.org:8443/ui/` |
+
+  Atrium UI pages have plain addresses, without `#`, for example `/ui/storage/disks`.
 
 Bookmark a page if you like: every page has its own address.
 

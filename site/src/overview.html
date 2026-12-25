@@ -125,7 +125,13 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <pre><code><span class="prompt" aria-hidden="true"># </span>apt install ./openmediavault-atrium-ui_&lt;version&gt;_all.deb</code></pre>
 </figure>
 </li>
-<li>Open <code>https://your-nas/ui/</code> and sign in as you always do.</li>
+<li>Click <strong>New web interface</strong> in the classic menu. Or take the address you use for openmediavault, delete everything after the host name and port (the <code>#/...</code> part), and add <code>/ui/</code>:
+<figure class="snippet terminal">
+<pre tabindex="0" aria-label="Examples of the classic address and the Atrium UI address"><code>http://192.0.2.10/#/dashboard        →  http://192.0.2.10/ui/
+https://nas.example.org:8443/#/      →  https://nas.example.org:8443/ui/</code></pre>
+</figure>
+</li>
+<li>Sign in as you always do.</li>
 </ol>
 <p>To remove it, run <code>apt remove openmediavault-atrium-ui</code>. Your NAS stays as it was.</p>
 </section>
