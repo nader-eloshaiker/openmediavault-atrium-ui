@@ -95,6 +95,8 @@ export interface AtriumForm<TDraft extends object, TProblem = string> {
   saveProblems: (
     fieldIds: Partial<Record<keyof TDraft & string, string>>,
   ) => ServiceSaveProblem[];
+  /** A save was tried since the form was last at rest (for a field kept outside the draft). */
+  tried: boolean;
   /** A save was pressed: every problem shows. The page's save flow then runs as before. */
   attempt: () => void;
   /** Back to rest: no draft, no field left, no save tried (Discard, a save that ended). */
@@ -185,6 +187,7 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
     dirty,
     problems,
     ...actions,
+    tried: attempts > 0,
     saveProblems: (fieldIds) =>
       Object.entries(problems).flatMap(([field, problem]) =>
         problem === undefined

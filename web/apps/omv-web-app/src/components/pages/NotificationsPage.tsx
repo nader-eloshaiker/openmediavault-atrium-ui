@@ -18,6 +18,7 @@
 // is unsaved and nothing OMV needs applied first is pending; the header says why when it is not.
 // Everything goes to the pending band. A normal user who types the address gets the "only
 // administrators" page, and nothing is called (UI-4).
+import { EmailNotificationSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   getEmailNotificationGetQueryKey,
   getEmailNotificationGetQueryOptions,
@@ -61,6 +62,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Inbox, Server } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  contractAccepts,
+  contractRefuses,
+} from "../../forms/contractRefuses.ts";
+import {
+  useAtriumForm,
+  type FieldProblems,
+} from "../../forms/useAtriumForm.ts";
+import { useSecretField } from "../../forms/useSecretField.ts";
 import {
   ServiceSaveRefused,
   useServiceSaveFlow,
@@ -549,16 +559,45 @@ function NotificationsForm({
   const setMail = useEmailNotificationSet({ mutation: { gcTime: 0 } });
   const setEvents = useNotificationSetList();
   const save = useServiceSaveFlow();
-  const [draft, setDraft] = useState<MailDraft | null>(null);
+  // The events are a set of choices in a list, kept beside the form (the save counts both).
   const [eventsDraft, setEventsDraft] = useState<EventsDraft>({});
-  // The password, only while typed: taken out as the write starts (UI-6).
-  const [password, setPassword] = useState("");
-  const [secretKey, setSecretKey] = useState(0);
-  const [touched, setTouched] = useState<ReadonlySet<MailProblemField>>(
-    () => new Set(),
-  );
-  const [tried, setTried] = useState(false);
-  const values = draft ?? toMailDraft(stored);
+  // The password, only while typed, outside the form's state: taken out as the write starts (UI-6).
+  const secret = useSecretField();
+  const password = secret.value;
+  // The mail settings: mailModel's checks while they hold a change, the contract's schema for
+  // EmailNotification.set under them; a field's problem shows once it is left or a save is tried.
+  const form = useAtriumForm<MailDraft>({
+    defaultValues: toMailDraft(stored),
+    isDirty: (draft) => mailChanges(stored, draft).length > 0,
+    validate: (draft) => {
+      const out: FieldProblems<MailDraft> = {};
+      if (mailChanges(stored, draft).length === 0) {
+        return out;
+      }
+      const found = mailProblems(draft, passwordAsk(stored, draft), password);
+      for (const problem of found) {
+        if (problem.field !== "password") {
+          out[problem.field] ??= t(problem.code);
+        }
+      }
+      const request =
+        found.length === 0
+          ? mailRequest(stored, stored, draft, password)
+          : null;
+      if (request !== null) {
+        for (const key of contractRefuses(
+          EmailNotificationSetRequestSchema,
+          request,
+        )) {
+          if (key in draft) {
+            out[key as keyof MailDraft] ??= t("forms.refused");
+          }
+        }
+      }
+      return out;
+    },
+  });
+  const values = form.values;
   const mailChanged = mailChanges(stored, values);
   const rows = events.data ?? [];
   const eventsChanged = eventChanges(rows, eventsDraft);
@@ -594,10 +633,7 @@ function NotificationsForm({
     onDirtyChange(count > 0);
   }, [count, onDirtyChange]);
 
-  const dropPassword = () => {
-    setPassword("");
-    setSecretKey((k) => k + 1);
-  };
+  const dropPassword = secret.clear;
 
   const edit = (change: Partial<MailDraft>) => {
     save.reset();
@@ -609,29 +645,45 @@ function NotificationsForm({
     ) {
       dropPassword();
     }
-    setDraft(next);
+    form.edit(change);
   };
-  const touch = (field: MailProblemField) =>
-    setTouched((s) => (s.has(field) ? s : new Set([...s, field])));
+  const touch = (field: Exclude<MailProblemField, "password">) =>
+    form.blur(field);
 
-  const errorOf = (field: MailProblemField): string | undefined => {
-    if (!tried && !touched.has(field)) {
-      return undefined;
-    }
-    const found = problems.find((p) => p.field === field);
-    return found === undefined ? undefined : t(found.code);
-  };
+  const errorOf = (
+    field: Exclude<MailProblemField, "password">,
+  ): string | undefined =>
+    form.checked(field) ? form.problems[field] : undefined;
+
+  // A password the contract refuses (a line break in it), once one is typed.
+  const passwordRefused =
+    ask !== "none" &&
+    password !== "" &&
+    !contractAccepts(
+      EmailNotificationSetRequestSchema.entries.password,
+      password,
+    );
+  const passwordProblem =
+    problems.find((p) => p.field === "password")?.code ??
+    (passwordRefused ? "forms.refused" : undefined);
 
   const onSave = () => {
-    setTried(true);
+    form.attempt();
     const plannedMail = mailChanged.length > 0;
     const plannedEvents = eventsChanged.length > 0;
     void save.save({
-      problems: problems.map((p, i) => ({
-        id: `${p.field}-${String(i)}`,
-        message: t(p.code),
-        fieldId: ids[p.field],
-      })),
+      problems: [
+        ...form.saveProblems(ids),
+        ...(passwordProblem === undefined
+          ? []
+          : [
+              {
+                id: "password",
+                message: t(passwordProblem),
+                fieldId: ids.password,
+              },
+            ]),
+      ],
       steps: [
         ...(plannedMail
           ? [{ id: "mail", label: t("system.notifications.save.mailStep") }]
@@ -647,8 +699,7 @@ function NotificationsForm({
       ],
       write: async (step) => {
         if (step.id === "mail") {
-          const typed = password;
-          dropPassword();
+          const typed = secret.take();
           // Read just before the write: only the fields changed here are replaced.
           const now = await queryClient.fetchQuery({
             ...getEmailNotificationGetQueryOptions(),
@@ -669,7 +720,7 @@ function NotificationsForm({
             setMail.reset();
           }
           recordNotificationSaved();
-          setDraft(null);
+          form.discard();
           await queryClient
             .invalidateQueries({ queryKey: getEmailNotificationGetQueryKey() })
             .catch(() => undefined);
@@ -691,10 +742,8 @@ function NotificationsForm({
           .catch(() => undefined);
       },
       onSaved: () => {
-        setDraft(null);
+        form.discard();
         setEventsDraft({});
-        setTouched(new Set());
-        setTried(false);
         toast.show({ title: t("services.save.saved") });
       },
     });
@@ -703,10 +752,8 @@ function NotificationsForm({
   const onDiscard = () => {
     save.reset();
     dropPassword();
-    setDraft(null);
+    form.discard();
     setEventsDraft({});
-    setTouched(new Set());
-    setTried(false);
   };
 
   // The save bar's sentence: what changed, in the page's order.
@@ -747,17 +794,13 @@ function NotificationsForm({
   }
 
   const passwordError =
-    tried && ask !== "none" && password === ""
-      ? t(
-          ask === "again"
-            ? "system.notifications.problem.passwordAgain"
-            : "system.notifications.problem.password",
-        )
+    form.tried && passwordProblem !== undefined
+      ? t(passwordProblem)
       : undefined;
   const passwordField =
     ask === "none" ? undefined : (
       <SecretField
-        key={secretKey}
+        key={secret.key}
         id={ids.password}
         label={
           ask === "again"
@@ -776,7 +819,7 @@ function NotificationsForm({
         error={passwordError}
         disabled={save.running}
         className="w-[18rem] max-w-full"
-        onChange={(event) => setPassword(event.target.value)}
+        onChange={(event) => secret.onChange(event.target.value)}
       />
     );
 
