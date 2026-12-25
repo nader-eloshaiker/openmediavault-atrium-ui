@@ -126,6 +126,9 @@ jobs:
             live="https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/"
             if [ -d release ]; then
               echo "Packages from the release run's artifact."
+              # GitHub stores a release asset with "~" as "." (8.0.0~beta1 becomes 8.0.0.beta1), and
+              # the release job names the file that way; an older artifact may still hold the "~" name.
+              for f in release/*~*.deb; do [ -e "$f" ] && mv "$f" "${f//\~/.}"; done
               for deb in $wanted; do cp "release/$deb" _site/apt/; done
             elif [ "$(curl -fsSL "${live}Packages" | sed -n 's|^Filename: \./||p' | sort)" = "$wanted" ]; then
               echo "Packages copied from the live site."
