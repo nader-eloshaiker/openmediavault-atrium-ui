@@ -551,3 +551,30 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
     expect(zfs).toHaveAttribute("data-holds-current");
   });
 });
+
+describe("staying in this interface (slice 20)", () => {
+  it("opens the scrub and snapshot schedules as the plugin's pages here", async () => {
+    answerPlugins();
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    expect(
+      await screen.findByRole("link", { name: "Schedule scrubs" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs");
+  });
+
+  it("opens a schedule in the classic interface when the plugin's page does not open here", async () => {
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const link = await screen.findByRole(
+      "link",
+      { name: /^Schedule scrubs/u },
+      LONG,
+    );
+    expect(link).toHaveAttribute("href", "/#/storage/zfs/scrubjobs");
+  });
+
+  it("gives a pool whose name has a space its own page", async () => {
+    await open("zfsHostile");
+    expect(
+      await screen.findByRole("link", { name: /my pool/u }, LONG),
+    ).toHaveAttribute("href", "/ui/storage/zfs/pools/my%20pool");
+  });
+});

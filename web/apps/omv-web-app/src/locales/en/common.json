@@ -152,7 +152,7 @@
     "signedInRole": "You are signed in with {{role}} rights.",
     "loadFailed": "Cannot read the system information.",
     "attention": {
-      "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
+      "restart": "Restart the NAS to finish installing updates.",
       "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
       "clockLink": "Check Date and time",
       "fsFull": "Delete or move files to make space.",
@@ -168,7 +168,8 @@
       "serviceLink": {
         "nfs": "Open NFS settings",
         "rsyncd": "Open the Rsync server",
-        "ssh": "Open SSH settings"
+        "ssh": "Open SSH settings",
+        "samba": "Open SMB settings"
       },
       "serviceLogs": "Find the cause in the system logs",
       "zfsDegraded": "A disk in the pool is missing or has failed. Open the pool to see which one.",
@@ -203,7 +204,9 @@
         "clock": "The clocks differ by {{duration}}"
       },
       "systemDrive": "The system disk",
-      "quoted": "“<name></name>”"
+      "quoted": "“<name></name>”",
+      "restartLink": "Open Power",
+      "zfsListLink": "Open ZFS"
     },
     "user": {
       "accountTitle": "Account",
@@ -2983,7 +2986,9 @@
     "stoppedBody": "The disk is partly wiped. Run a quick wipe.",
     "dismiss": "Dismiss",
     "fsOpen": "Open file system {{name}}",
-    "zfsPoolLink": "Open pool {{pool}}"
+    "zfsPoolLink": "Open pool {{pool}}",
+    "raidListLink": "Open RAID",
+    "zfsListLink": "Open ZFS"
   },
   "smart": {
     "title": "S.M.A.R.T.",
@@ -5611,7 +5616,8 @@
       "clone": "<fs></fs> is a clone of its snapshot <snapshot></snapshot>.",
       "cloneKind": "Clone of a snapshot",
       "sharedUnnamed": "A shared folder uses it but this page cannot find which one.",
-      "other": "Used by a plugin or setting not shown here."
+      "other": "Used by a plugin or setting not shown here.",
+      "openShared": "Open Shared folders"
     },
     "details": {
       "readsPool": "This reads the settings from the pool and can wake its disks.",
@@ -7325,7 +7331,7 @@
     "inside": "Folder inside it",
     "pathHint": "An rsync job cannot use a folder name with a space.",
     "key": "Key",
-    "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
+    "keyNoKeys": "The NAS has no SSH keys yet. Make one on the Certificates page.",
     "showKey": "Show the public key",
     "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from System > Certificates > SSH if the trial fails with \"Host key verification failed\".",
     "keyLink": "Open Certificates",
@@ -9062,11 +9068,11 @@
         "installing": "Installing {{name}}… Services can restart while it runs.",
         "removing": "Removing {{name}}… Services can restart while it runs.",
         "installed": "{{name}} is installed.",
-        "classicPages": "Its pages are in the classic interface.",
         "openHere": "Open {{page}}",
         "removed": "{{name}} is removed, with its settings.",
         "installFailed": "{{name}} did not install.",
-        "removeFailed": "{{name}} was not removed."
+        "removeFailed": "{{name}} was not removed.",
+        "openAddOns": "Open Add-ons"
       },
       "list": {
         "heading": "Plugins",
@@ -9100,7 +9106,7 @@
         "cancel": "Cancel",
         "install": {
           "title": "Install {{name}}?",
-          "text": "The NAS downloads the plugin with the packages it needs and installs it. Services can restart while it installs. Its pages are in the classic interface.",
+          "text": "The NAS downloads the plugin with the packages it needs and installs it. Services can restart while it installs.",
           "confirm": "Install plugin"
         },
         "remove": {
@@ -9108,7 +9114,7 @@
           "text": "The plugin is removed together with its settings. You cannot undo this.",
           "goes": "What goes",
           "goesSettings": "Its settings in openmediavault's configuration. If you install it again, it starts from its defaults.",
-          "goesPages": "Its pages in the classic interface.",
+          "goesPages": "Its pages, here and in the classic interface.",
           "goesPackages": "Packages that nothing else on the NAS needs any more.",
           "stays": "What stays",
           "staysFiles": "Your files on the disks and in the shared folders.",
@@ -10136,13 +10142,10 @@
     "remoteLogging": "Set up remote logging",
     "nfsVersion": "Choose an NFS version",
     "moveHomes": "Move home folders",
-    "pluginPages": "Open its pages",
     "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
     "snapshotSchedules": "Schedule snapshots",
     "scrubSchedules": "Schedule scrubs",
-    "restart": "Restart the NAS",
-    "smbSettings": "Check SMB settings",
     "signIn": "Open the classic sign-in"
   },
   "dashboardItems": {

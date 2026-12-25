@@ -214,14 +214,13 @@ function FsUsedByPanel({
               message: used.sharedUnnamed
                 ? t("zfsFs.usedBy.sharedUnnamed")
                 : t("zfsFs.usedBy.other"),
-              classicLink: (
-                <ExternalLink
-                  href={CLASSIC.fileSystems}
-                  newTabLabel={t("app.newTab")}
-                >
-                  {t("classicTask.fileSystems")}
-                </ExternalLink>
-              ),
+              // A shared folder it cannot name: the list of shared folders, where each says where it
+              // is. A plugin or setting: nothing here or in the classic interface names it.
+              classicLink: used.sharedUnnamed ? (
+                <Link to="/storage/shared-folders" className={routerLinkClass}>
+                  {t("zfsFs.usedBy.openShared")}
+                </Link>
+              ) : undefined,
             }
           : undefined
       }

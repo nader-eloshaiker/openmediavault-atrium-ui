@@ -8,7 +8,9 @@
 // When either ends, whatever the outcome, the plugin list and System.getInformation are read again: a
 // plugin's own package scripts can change the configuration. For openmediavault-md and
 // openmediavault-zfs the menu's probe is read once more too, so RAID or ZFS comes or goes in the menu.
-// Only that one probe: the interface never refetches or resets queries wholesale.
+// The plugin index is read again as well (slice 20): Atrium UI's package trigger wrote it again for
+// the plugin, so its pages open here at once. Only these reads: the interface never refetches or
+// resets queries wholesale.
 import {
   getMdMgmtGetCandidatesQueryOptions,
   getPluginGetListQueryKey,
@@ -17,6 +19,7 @@ import {
   usePluginInstall,
   usePluginRemove,
 } from "@atrium-ui/react-api-omv/generated";
+import { reloadPluginIndex } from "@atrium-ui/react-api-omv/plugins";
 import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -91,6 +94,7 @@ export function usePluginTasks() {
           queryKey: getSystemGetInformationQueryKey(),
         }),
         reprobe(name),
+        reloadPluginIndex(queryClient),
       ]).catch(() => undefined);
     });
   };

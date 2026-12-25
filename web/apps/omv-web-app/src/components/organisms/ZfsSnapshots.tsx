@@ -15,7 +15,6 @@ import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
-  ExternalLink,
   Identifier,
   InlineAlert,
   PageSection,
@@ -58,6 +57,7 @@ import {
   CheckedDialog,
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
+import { PluginPageLink } from "../molecules/PluginPageLink.tsx";
 import { SnapshotStrip } from "../molecules/SnapshotStrip.tsx";
 import { ZfsDeleteDialog, type DeleteCheck } from "./ZfsDeleteDialog.tsx";
 
@@ -66,7 +66,7 @@ const PAGE = 50;
 /** A sentence with its slots filled as plain text, for the polite announcement. */
 const plain = (sentence: string, values: Record<string, string>): string =>
   sentence.replace(/<(\w+)><\/\1>/g, (_, name: string) => values[name] ?? "");
-const SNAPSHOT_JOBS = "/#/storage/zfs/snapshotjobs";
+const SNAPSHOT_JOBS: `/#/${string}` = "/#/storage/zfs/snapshotjobs";
 
 export function ZfsSnapshots({
   id,
@@ -580,9 +580,13 @@ export function ZfsSnapshots({
       <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>
       {body}
       <p className="text-sm">
-        <ExternalLink href={SNAPSHOT_JOBS} newTabLabel={t("app.newTab")}>
+        <PluginPageLink
+          plugin="zfs"
+          page="snapshotjobs"
+          classic={SNAPSHOT_JOBS}
+        >
           {t("classicTask.snapshotSchedules")}
-        </ExternalLink>
+        </PluginPageLink>
       </p>
 
       <CheckedDialog

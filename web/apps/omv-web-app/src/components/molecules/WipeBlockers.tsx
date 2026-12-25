@@ -1,20 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Why a disk cannot be wiped, in words (phase 5 disks design 3.1; owner, P1, P3, P5): each blocker on
 // its own line in the page's order, with what to do. The only links are to the pages where the reader
-// can remove what blocks the wipe (a file system's page, an array's page, the classic ZFS pages); none
-// leads to a wipe that skips these checks (P3).
+// can remove what blocks the wipe (a file system's page, an array's page, a pool's page, or their
+// lists when the thing has no page of its own); none leads to a wipe that skips these checks (P3).
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
-import {
-  Button,
-  ExternalLink,
-  ServerMessage,
-} from "@atrium-ui/react-ui-components";
+import { Button, ServerMessage } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import type { FsRef, WipeBlocker } from "../../disks/diskUse.ts";
 import { inBlockerOrder } from "../../disks/wipe.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { arrayAddress } from "../../raid/raidModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { isPoolAddress } from "../../zfs/zfsModel.ts";
@@ -57,14 +52,13 @@ function FsSentence({
 function Line({ blocker }: { blocker: WipeBlocker }) {
   const { t } = useTranslation();
   const words = useFsWords();
-  const newTab = t("app.newTab");
   // The file system's page, where its unmount or removal and their own refusals are (file-systems
-  // design 9); the classic list only for one this interface has no page for.
+  // design 9); the File systems list for one that has no page of its own.
   const fsLink = (fs: FsRef) =>
     fs.address == null ? (
-      <ExternalLink href={CLASSIC.fileSystems} newTabLabel={newTab}>
-        {t("classicTask.fileSystems")}
-      </ExternalLink>
+      <Link to="/storage/filesystems" className={routerLinkClass}>
+        {t("array.holds.openList")}
+      </Link>
     ) : (
       <Link
         to="/storage/filesystems/$fs"
@@ -130,9 +124,9 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
           <p className="text-sm">
             {t("wipe.blocked.raidDo")}{" "}
             {address === null ? (
-              <ExternalLink href={CLASSIC.raid} newTabLabel={newTab}>
-                {t("classicTask.raid")}
-              </ExternalLink>
+              <Link to="/storage/md" className={routerLinkClass}>
+                {t("wipe.raidListLink")}
+              </Link>
             ) : (
               <Link
                 to="/storage/md/$array"
@@ -165,9 +159,9 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
           ) : (
             <p className="text-sm">
               {t("wipe.blocked.zfsDo")}{" "}
-              <ExternalLink href={CLASSIC.zfs} newTabLabel={newTab}>
-                {t("classicTask.zfs")}
-              </ExternalLink>
+              <Link to="/storage/zfs" className={routerLinkClass}>
+                {t("wipe.zfsListLink")}
+              </Link>
             </p>
           )}
         </>
