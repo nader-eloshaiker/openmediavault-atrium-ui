@@ -175,7 +175,7 @@ function NavRailItem({
         "aria-controls": isButton && expanded ? controls : undefined,
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
-          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
+          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-0.5 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
           "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
           "aria-expanded:not-aria-[current=true]:bg-muted-strong aria-expanded:text-foreground",
           "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:font-semibold aria-[current=true]:font-semibold",
@@ -190,7 +190,9 @@ function NavRailItem({
             >
               <NavIcon name={icon} />
             </span>
-            <span className="max-w-full [overflow-wrap:anywhere]">
+            {/* Breaks only between words, never inside one ("Diagnostic s"): the tile is narrow and the
+                current tile's label is bolder, so the letters sit a little closer to fit. */}
+            <span className="max-w-full tracking-tight break-normal hyphens-none [overflow-wrap:normal]">
               {children}
               {classicOnly ? (
                 <span className="sr-only">, {classicOnly.label}</span>
