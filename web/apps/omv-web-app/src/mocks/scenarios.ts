@@ -1026,6 +1026,8 @@ const SERVICES_TASK_OUTPUTS: Readonly<
   [CONTRACT_EXAMPLES.smbEmptyRecycleBin.started.value]:
     "emptyRecycleBinFinished",
   [CONTRACT_EXAMPLES.networkIdentify.started.value]: "identifyFinished",
+  // Redraw the performance graphs (slice 24): read from source, nothing printed.
+  [CONTRACT_EXAMPLES.rrdGenerate.started.value]: "rrdGenerateFinished",
 };
 
 // OMV's descriptions of the modules the file-system actions mark dirty (engined/module/*.inc,
@@ -2434,6 +2436,7 @@ export function scenarioAnswers(
       "systemd-networkd",
     ]),
     networkIdentify: guarded("started"),
+    rrdGenerate: guarded("started"),
     networkGetInformation: guarded("port"),
     networkGetInterfaceList: guarded("onePort"),
     networkGetInterface: guarded("dhcp"),

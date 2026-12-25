@@ -3005,3 +3005,35 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **A choice made here:** the key in `/usr/share/keyrings` is put in place by postinst and deleted
   on purge, not shipped at that path. apt fails every update for a source whose key is missing, and
   the source is a conffile that stays on `apt remove` (releasing.md, "Remove and purge").
+
+## 2026-12-26 — Performance statistics in Atrium UI (owner, 2026-12-25)
+
+- **Owner's decision (2026-12-25, in chat):** the core Diagnostics > Performance statistics page may
+  show openmediavault's own graph images in Atrium UI, under exactly the limits of the plugin graph
+  exception. This lifts the 2026-12-18 answer "Stay classic" for Performance statistics. UI-10 in
+  [05-security.md](05-security.md) has the third exception in words.
+- **The limits, as built (slice 24):** an `<img>` read with `GET` from `/download.php` for
+  `Rrd.getGraph` only; the address built only by the transport module's `graphImageAddress`; graph
+  names of letters, digits, `-` and `_` only; the period from the fixed list hour, day, week, month
+  and year. The names are a fixed list in code (`cpu-0`, `load`, `memory`, `uptime`) and the names
+  OMV's classic pages make from `Network.getInterfaceList` (`interface-<name>`) and
+  `FileSystemMgmt.enumerateMountedFilesystems` (`df-root`, else the mount point without its first
+  character, every `/` a `-`). No change to the Content Security Policy.
+- **A name the check refuses is not requested.** A VLAN's name has a dot (`eth0.10`), and a mount
+  point can have one; the page shows a note that this item has no graph here, and the top bar's
+  Classic control opens the classic page, which shows it.
+- **The interface list.** The classic page reads `Network.enumerateConfiguredDevices`, which stays
+  excluded (its rows carry the Wi-Fi password where `x-omv-omit` cannot reach). The page reads
+  `Network.getInterfaceList`, the same configured interfaces, as the Interfaces page does.
+- **Redraw graphs** runs `Rrd.generate` (the classic interface's "Reload": `omv-mkrrdgraph` as a
+  background task, administrators only, no parameters, nothing marked dirty, read from source on
+  OMV 8.9.4), which enters the contract with this slice and leaves `EXCLUDED.md`; `Rrd.getGraph`
+  stays out of the contract, since it is read only as a picture. When the task ends well, every
+  picture is read again with a new `time`. Not captured on the test VM yet: the task's output on
+  success is taken as empty, since the script sends rrdtool's output to `/dev/null`.
+- **When statistics are off** (`PerfStats.get`, `enable: false`), the page says so, links to
+  System > Monitoring, and shows no graph and no Redraw.
+- **Six routes, one per classic tab** (`cpu`, `load`, `memory`, `network-interfaces`, `df`,
+  `uptime`), so the Classic control opens the same tab there. Monitoring's link to the graphs now
+  opens this page. No page that comes with openmediavault is classic-only any more; the `$group/$item`
+  route and its classic-only page stay for a menu entry without a route of its own.

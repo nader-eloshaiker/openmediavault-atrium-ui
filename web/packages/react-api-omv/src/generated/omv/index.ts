@@ -18,6 +18,7 @@ export * from "./notification/notification.ts";
 export * from "./perf-stats/perf-stats.ts";
 export * from "./plugin/plugin.ts";
 export * from "./power-mgmt/power-mgmt.ts";
+export * from "./rrd/rrd.ts";
 export * from "./rsync/rsync.ts";
 export * from "./rsyncd/rsyncd.ts";
 export * from "./services/services.ts";

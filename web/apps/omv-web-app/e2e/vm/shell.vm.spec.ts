@@ -32,7 +32,9 @@ const USER_GROUPS: readonly string[] = [];
 const SSH = copy.nav.items.services.ssh;
 // A page only the classic interface has (SSH is built here since Phase 3, Scheduled tasks since
 // the System slice).
-const CLASSIC_ONLY = copy.nav.items.diagnostics["performance-statistics"];
+// A page with tabs whose first tab reads one setting: Performance statistics (slice 24; until then
+// a page only the classic interface had).
+const TABBED = copy.nav.items.diagnostics["performance-statistics"];
 
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: copy.app.navigation });
@@ -132,26 +134,30 @@ async function expectUserMenuNames(page: Page, username: string) {
   await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
-/** A page only the classic interface has: a fixed link out, and no call but the background poll. */
-async function openClassicOnlyPage(page: Page, rpcLog: RpcLog) {
+/** A page with tabs: the menu opens its first tab, which reads only its own setting. */
+async function openTabbedPage(page: Page, rpcLog: RpcLog) {
   const before = rpcLog.calls.length;
   await navigation(page)
-    .getByRole("link", { name: new RegExp(`^${CLASSIC_ONLY}`) })
+    .getByRole("link", { name: TABBED, exact: true })
     .click();
-  await expectClassicOnlyPage(page);
+  await expectTabbedPage(page);
   expect(
-    rpcLog.calls.slice(before).filter((c) => c !== "System.getInformation"),
+    rpcLog.calls
+      .slice(before)
+      .filter((c) => c !== "System.getInformation" && c !== "PerfStats.get"),
   ).toEqual([]);
 }
 
-async function expectClassicOnlyPage(page: Page) {
-  await expect(page.getByRole("heading", { name: CLASSIC_ONLY })).toBeFocused();
-  // The classic interface routes by hash: its pages are at /#/<group>/<item>.
+async function expectTabbedPage(page: Page) {
   await expect(
-    page.getByRole("link", {
-      name: `${copy.classicTask.openPage.replace("{{page}}", CLASSIC_ONLY)} ${copy.app.newTab}`,
+    page.getByRole("heading", { level: 1, name: TABBED }),
+  ).toBeFocused();
+  // The classic interface routes by hash: its pages are at /#/<group>/<item>/<tab>.
+  await expect(
+    page.getByRole("banner").getByRole("link", {
+      name: `${copy.classic.thisPage} ${copy.app.newTab}`,
     }),
-  ).toHaveAttribute("href", "/#/diagnostics/performance-statistics");
+  ).toHaveAttribute("href", "/#/diagnostics/performance-statistics/cpu");
 }
 
 /** Sign in with a second factor; nothing may be called between login and verify (A10). */
@@ -273,19 +279,19 @@ test.describe("an administrator without a second factor", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
 
-    // Back into the navigation, to a page only the classic interface has.
+    // Back into the navigation, to a page with tabs.
     const before = rpcLog.calls.length;
     await pressUntilFocused(
       page,
       "Shift+Tab",
-      navigation(page).getByRole("link", {
-        name: new RegExp(`^${CLASSIC_ONLY}`),
-      }),
+      navigation(page).getByRole("link", { name: TABBED, exact: true }),
     );
     await page.keyboard.press("Enter");
-    await expectClassicOnlyPage(page);
+    await expectTabbedPage(page);
     expect(
-      rpcLog.calls.slice(before).filter((c) => c !== "System.getInformation"),
+      rpcLog.calls
+        .slice(before)
+        .filter((c) => c !== "System.getInformation" && c !== "PerfStats.get"),
     ).toEqual([]);
 
     // The tasks menu opens with Enter and closes with Escape, back on its button.
@@ -333,7 +339,7 @@ test.describe("an administrator without a second factor", () => {
     await tasksButton(page).click();
     await expect(page.getByRole("menu")).toContainText(copy.tasks.none);
     await page.keyboard.press("Escape");
-    await openClassicOnlyPage(page, rpcLog);
+    await openTabbedPage(page, rpcLog);
     await signOut(page, rpcLog);
   });
 });
@@ -415,7 +421,7 @@ test.describe("with a second factor", () => {
     await signInWithCode(page, rpcLog, account);
     await expectShell(page, rpcLog, "admin");
     await expectUserMenuNames(page, account.username);
-    await openClassicOnlyPage(page, rpcLog);
+    await openTabbedPage(page, rpcLog);
     await signOut(page, rpcLog);
   });
 });

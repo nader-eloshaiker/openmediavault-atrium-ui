@@ -45,6 +45,7 @@ const FINISHES = {
   emptyRecycleBinFinished: "smbEmptyRecycleBin",
   emptyRecycleBinNothingFinished: "smbEmptyRecycleBin",
   identifyFinished: "networkIdentify",
+  rrdGenerateFinished: "rrdGenerate",
   aptUpdateFinished: "aptUpdate",
   aptUpgradeFinished: "aptUpgrade",
   aptChangeLogFinished: "aptGetChangeLog",

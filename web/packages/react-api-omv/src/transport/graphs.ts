@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A plugin graph page's pictures (UI-10, second exception, owner 2026-12-21), and the same pictures
-// as a plugin's dashboard items (owner, 2026-12-23): openmediavault's own graph images, shown as
-// <img>, read with GET from /download.php for Rrd.getGraph only, as the classic interface shows them. This is the one place that builds that address. The
-// graph's name comes from the checked plugin index and is checked again here; the period is one of
-// the fixed list; the time only makes the browser read the picture again. Nothing else enters the
-// address: no service, method or parameter from data, and no other host (UI-3, UI-7).
+// openmediavault's own graph images, shown as <img>, read with GET from /download.php for
+// Rrd.getGraph only, as the classic interface shows them (UI-10): a plugin's graph page (second
+// exception, owner 2026-12-21), the same pictures as a plugin's dashboard items (owner, 2026-12-23),
+// and the core Performance statistics page (third exception, owner 2026-12-25). This is the one place
+// that builds that address. The graph's name comes from the checked plugin index, or from the
+// Performance statistics page's fixed list and the names it makes from OMV's own list reads, and is
+// checked again here; the period is one of the fixed list; the time only makes the browser read the
+// picture again. Nothing else enters the address: no service, method or parameter from data, and no
+// other host (UI-3, UI-7).
 import { DOWNLOAD_ENDPOINT } from "./rpcClient.ts";
 
 /** The periods openmediavault draws each graph for, in the classic interface's order. */
@@ -12,7 +15,7 @@ export const GRAPH_PERIODS = ["hour", "day", "week", "month", "year"] as const;
 
 export type GraphPeriod = (typeof GRAPH_PERIODS)[number];
 
-/** A graph's name, as the plugin pages tool checks it: letters, digits, `-` and `_` only. */
+/** A graph's name, as the plugin pages tool checks it: letters, digits, `-` and `_` only (UI-10). */
 const GRAPH_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const isPeriod = (value: unknown): value is GraphPeriod =>

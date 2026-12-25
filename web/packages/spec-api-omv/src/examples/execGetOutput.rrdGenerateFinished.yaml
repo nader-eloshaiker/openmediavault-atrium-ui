@@ -1,0 +1,8 @@
+summary: "Read from source (OMV 8.9.4), not captured: the graphs drawn, nothing printed"
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusRr4dGr4phNw7xQ2
+  pos: 0
+  output: ""
+  pendingOutput: false
+  running: false

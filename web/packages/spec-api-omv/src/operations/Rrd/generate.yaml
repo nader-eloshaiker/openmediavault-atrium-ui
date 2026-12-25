@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: rrdGenerate
+  tags:
+    - Rrd
+  summary: Draw the performance graphs now
+  description: >-
+    Draw every performance graph again from the statistics collected so far, as a background task
+    (omv-mkrrdgraph), for all five periods: the classic interface's "Reload". OMV also draws them
+    every 15 minutes by default while statistics are collected. It takes no parameters. The task's
+    output is empty when it worked (the script sends rrdtool's output to /dev/null; read from
+    source); it has no result. The pictures themselves are not read here: the page shows them as
+    images from /download.php (UI-10). Changes no configuration.
+  x-omv-rpc:
+    service: Rrd
+    method: generate
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-task: {}
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/TaskHandle.yaml
+          examples:
+            started:
+              $ref: ../../examples/rrdGenerate.started.yaml

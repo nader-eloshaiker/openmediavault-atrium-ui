@@ -107,11 +107,16 @@ describe("the navigation: the rail and its index", () => {
         ),
       );
     }
-    // A page still in the classic interface keeps its mark.
+    // Every page that comes with openmediavault is built here now (slice 24): none has the mark.
     openGroup("Diagnostics");
-    expect(
-      within(nav()).getByRole("link", { name: /^Performance statistics/ }),
-    ).toHaveTextContent("Classic");
+    const stats = within(nav()).getByRole("link", {
+      name: "Performance statistics",
+    });
+    expect(stats).toHaveAttribute(
+      "href",
+      "/ui/diagnostics/performance-statistics",
+    );
+    expect(stats).not.toHaveTextContent("Classic");
     openGroup("Services");
     expect(
       within(nav()).getByRole("link", { name: "NFS" }),
@@ -137,8 +142,8 @@ describe("the navigation: the rail and its index", () => {
   });
 });
 
-describe("a page only the classic interface has", () => {
-  it("links to the same page there at a fixed address, calls nothing, and takes focus to its title", async () => {
+describe("a page with tabs, from the menu", () => {
+  it("opens its first tab, reads nothing but its own reads, and takes focus to its title", async () => {
     const { user } = await shell();
     await findDashboard();
     // The dashboard's last reads are each ZFS pool's disks, after the pool list (the default story
@@ -153,32 +158,39 @@ describe("a page only the classic interface has", () => {
     const before = seenCalls.length;
     openGroup("Diagnostics");
     await user.click(
-      within(nav()).getByRole("link", { name: /^Performance statistics/ }),
+      within(nav()).getByRole("link", { name: "Performance statistics" }),
     );
     const title = await screen.findByRole("heading", {
+      level: 1,
       name: "Performance statistics",
     });
     await waitFor(() => expect(title).toHaveFocus());
-    expect(document.title).toBe("Performance statistics – openmediavault");
+    await waitFor(() =>
+      expect(document.title).toBe(
+        "CPU – Performance statistics – openmediavault",
+      ),
+    );
     expect(window.location.pathname).toBe(
-      "/ui/diagnostics/performance-statistics",
+      "/ui/diagnostics/performance-statistics/cpu",
     );
-    // The classic interface routes by hash: its pages are at /#/<group>/<item>.
-    const link = screen.getByRole("link", {
-      name: "Open Performance statistics (opens in a new tab)",
+    // The top bar's "Classic" opens the same tab there, in the hash form.
+    const classic = screen.getByRole("link", {
+      name: "Classic interface: open this page (opens in a new tab)",
     });
-    expect(link).toHaveAttribute(
+    expect(classic).toHaveAttribute(
       "href",
-      "/#/diagnostics/performance-statistics",
+      "/#/diagnostics/performance-statistics/cpu",
     );
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
     // The drive-kind store may still be saving what the dashboard read before the jump; that is
     // the dashboard's write, not this page's.
+    await screen.findByRole("img", { name: /^Graph of CPU usage/u });
     expect(
       seenCalls
         .slice(before)
-        .filter((c) => c.call !== "WebGui.setLocalStorageItem"),
+        .map((c) => c.call)
+        .filter(
+          (c) => c !== "WebGui.setLocalStorageItem" && c !== "PerfStats.get",
+        ),
     ).toEqual([]);
   });
 
@@ -265,11 +277,14 @@ describe("loading a page", () => {
   it("sends no state-changing call (UI-4)", async () => {
     await shell({
       scenario: "pendingChanges",
-      path: "/diagnostics/performance-statistics",
+      path: "/diagnostics/performance-statistics/cpu",
     });
     await screen.findByRole("region", { name: "Pending changes" });
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(callNames().filter((c) => !READS.has(c))).toEqual([]);
+    // The page's own read: whether statistics are collected. Opening it never redraws a graph.
+    expect(
+      callNames().filter((c) => !READS.has(c) && c !== "PerfStats.get"),
+    ).toEqual([]);
   });
 });
 
@@ -553,7 +568,7 @@ describe("the user menu", () => {
 });
 
 describe("the command palette and the jump keys (foundation 13)", () => {
-  it("opens with /, lists every page with classic pages marked, and goes with Enter", async () => {
+  it("opens with /, lists every page, and goes with Enter", async () => {
     const { user, app } = await shell();
     await findDashboard();
     await user.keyboard("/");
@@ -561,10 +576,12 @@ describe("the command palette and the jump keys (foundation 13)", () => {
       name: "Search pages and actions",
     });
     await waitFor(() => expect(input).toHaveFocus());
+    // Every page that comes with openmediavault is built here (slice 24): none says "classic".
     const stats = screen.getByRole("option", {
       name: /Performance statistics/,
     });
-    expect(stats).toHaveTextContent("Diagnostics, classic interface");
+    expect(stats).toHaveTextContent("Diagnostics");
+    expect(stats).not.toHaveTextContent("classic interface");
     // The shortcut beside a page teaches it.
     expect(screen.getByRole("option", { name: /^Disks/ })).toHaveTextContent(
       "gd",
