@@ -232,6 +232,14 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
 - Realistic content: OMV-shaped labels, sizes with units, long share names. Values joined with
   commas or given their own labels, never `·`; headlines and messages as whole sentences, never
   fragments (style guide 10). Seed one story with markup-looking text to show it renders inert.
+- **The Foundations pages cover everything the stylesheet configures** (owner, 2026-12-26):
+  `src/foundations/*.stories.tsx` (Colour, Type, Spacing, Radius, Elevation, Motion, Utilities,
+  Class sets) draw their entries from `css-ui-style`'s `generated/foundations.json`, which
+  `scripts/foundations.mjs` reads out of `index.css`, `generated/tokens.css` and `src/*.css`
+  (`pnpm --filter @atrium-ui/css-ui-style tokens` writes it with the tokens; its `--check` runs in
+  `pnpm test`). `src/foundations/foundations-map.ts` only sorts the entries into groups and says
+  each job. A new token, `@utility`, `@custom-variant`, theme reset or `src/*.css` file needs its
+  group or words there: `src/foundations/foundations.test.ts` fails until it has them.
 - `build-storybook` stays green.
 
 ## 7. Charts and data display

@@ -2178,6 +2178,18 @@ export const OPERATIONS = {
       $ref: "PerfStatsSettings",
     },
   },
+  "/rpc/Rrd/generate": {
+    operationId: "rrdGenerate",
+    service: "Rrd",
+    method: "generate",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
   "/rpc/EmailNotification/set": {
     operationId: "emailNotificationSet",
     service: "EmailNotification",

@@ -23,8 +23,10 @@ This release is cut only when the release gate in
 
 ### What the new interface does
 
-Every page that comes with openmediavault opens in Atrium UI, except Diagnostics > Performance
-statistics. An administrator sees every page; another user sees only their own account pages.
+Every page that comes with openmediavault opens in Atrium UI. An administrator sees every page;
+another user sees only their own account pages. Pages that other plugins add open here too, when
+they pass the checks of the plugin pages tool; the others open in the classic interface from
+**Add-ons**.
 
 - **Dashboard:** what needs you at the top, then live disk activity and storage use, a map of the
   system, disk temperatures, services, shortcuts, and a set-up checklist for a new NAS.
@@ -37,7 +39,8 @@ statistics. An administrator sees every page; another user sees only their own a
   firewall and proxy.
 - **System:** date and time, monitoring, the web interface settings, notifications, certificates,
   updates, power, plugins and scheduled tasks.
-- **Diagnostics:** system information, the report, system logs, processes and service status.
+- **Diagnostics:** system information, the report, system logs, processes, service status and the
+  performance graphs.
 - **Your account:** password and settings, for every user.
 - **Pending changes:** a banner after you save, with Apply and Undo, shared with the classic
   interface.
@@ -120,7 +123,12 @@ browser.
 
 ### Known limits
 
-- Diagnostics > Performance statistics stays in the classic interface (see above).
+- Diagnostics > Performance statistics shows the graph images that openmediavault draws, as the
+  classic interface does. OMV keeps that history only as images, so a graph shows no value under
+  the pointer.
+  An interface or a file system whose graph name has a character other than letters, digits, `-`
+  and `_` (a VLAN such as `eth0.10`) shows a note instead of its graph; the classic interface
+  shows it.
 - A page of another plugin opens here only when Atrium UI can draw every part of it and it calls
   only that plugin's own services. Any other page opens in the classic interface: links to other
   sites or to a classic page that Atrium UI does not have, pages that call another package's

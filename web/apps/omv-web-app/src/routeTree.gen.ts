@@ -41,6 +41,13 @@ import { Route as SignedInUsermgmtAddGroupRouteImport } from './routes/_signedIn
 import { Route as SignedInUsermgmtAddPersonRouteImport } from './routes/_signedIn/usermgmt/add-person'
 import { Route as SignedInUsermgmtSettingsRouteImport } from './routes/_signedIn/usermgmt/settings'
 import { Route as SignedInAddOnsPluginPageSetupRouteImport } from './routes/_signedIn/add-ons/$plugin/page-setup'
+import { Route as SignedInDiagnosticsPerformanceStatisticsIndexRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/index'
+import { Route as SignedInDiagnosticsPerformanceStatisticsCpuRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/cpu'
+import { Route as SignedInDiagnosticsPerformanceStatisticsDfRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/df'
+import { Route as SignedInDiagnosticsPerformanceStatisticsLoadRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/load'
+import { Route as SignedInDiagnosticsPerformanceStatisticsMemoryRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/memory'
+import { Route as SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/network-interfaces'
+import { Route as SignedInDiagnosticsPerformanceStatisticsUptimeRouteImport } from './routes/_signedIn/diagnostics/performance-statistics/uptime'
 import { Route as SignedInDiagnosticsServicesIndexRouteImport } from './routes/_signedIn/diagnostics/services/index'
 import { Route as SignedInDiagnosticsServicesNfsRouteImport } from './routes/_signedIn/diagnostics/services/nfs'
 import { Route as SignedInDiagnosticsServicesSmbRouteImport } from './routes/_signedIn/diagnostics/services/smb'
@@ -263,6 +270,48 @@ const SignedInAddOnsPluginPageSetupRoute =
   SignedInAddOnsPluginPageSetupRouteImport.update({
     id: '/add-ons/$plugin/page-setup',
     path: '/add-ons/$plugin/page-setup',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsIndexRoute =
+  SignedInDiagnosticsPerformanceStatisticsIndexRouteImport.update({
+    id: '/diagnostics/performance-statistics/',
+    path: '/diagnostics/performance-statistics/',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsCpuRoute =
+  SignedInDiagnosticsPerformanceStatisticsCpuRouteImport.update({
+    id: '/diagnostics/performance-statistics/cpu',
+    path: '/diagnostics/performance-statistics/cpu',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsDfRoute =
+  SignedInDiagnosticsPerformanceStatisticsDfRouteImport.update({
+    id: '/diagnostics/performance-statistics/df',
+    path: '/diagnostics/performance-statistics/df',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsLoadRoute =
+  SignedInDiagnosticsPerformanceStatisticsLoadRouteImport.update({
+    id: '/diagnostics/performance-statistics/load',
+    path: '/diagnostics/performance-statistics/load',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsMemoryRoute =
+  SignedInDiagnosticsPerformanceStatisticsMemoryRouteImport.update({
+    id: '/diagnostics/performance-statistics/memory',
+    path: '/diagnostics/performance-statistics/memory',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute =
+  SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRouteImport.update({
+    id: '/diagnostics/performance-statistics/network-interfaces',
+    path: '/diagnostics/performance-statistics/network-interfaces',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInDiagnosticsPerformanceStatisticsUptimeRoute =
+  SignedInDiagnosticsPerformanceStatisticsUptimeRouteImport.update({
+    id: '/diagnostics/performance-statistics/uptime',
+    path: '/diagnostics/performance-statistics/uptime',
     getParentRoute: () => SignedInRoute,
   } as any)
 const SignedInDiagnosticsServicesIndexRoute =
@@ -598,6 +647,12 @@ export interface FileRoutesByFullPath {
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons/': typeof SignedInAddOnsIndexRoute
   '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
+  '/diagnostics/performance-statistics/cpu': typeof SignedInDiagnosticsPerformanceStatisticsCpuRoute
+  '/diagnostics/performance-statistics/df': typeof SignedInDiagnosticsPerformanceStatisticsDfRoute
+  '/diagnostics/performance-statistics/load': typeof SignedInDiagnosticsPerformanceStatisticsLoadRoute
+  '/diagnostics/performance-statistics/memory': typeof SignedInDiagnosticsPerformanceStatisticsMemoryRoute
+  '/diagnostics/performance-statistics/network-interfaces': typeof SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute
+  '/diagnostics/performance-statistics/uptime': typeof SignedInDiagnosticsPerformanceStatisticsUptimeRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -618,6 +673,7 @@ export interface FileRoutesByFullPath {
   '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
+  '/diagnostics/performance-statistics/': typeof SignedInDiagnosticsPerformanceStatisticsIndexRoute
   '/diagnostics/services/': typeof SignedInDiagnosticsServicesIndexRoute
   '/network/interfaces/': typeof SignedInNetworkInterfacesIndexRoute
   '/services/rsync/': typeof SignedInServicesRsyncIndexRoute
@@ -682,6 +738,12 @@ export interface FileRoutesByTo {
   '/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/add-ons': typeof SignedInAddOnsIndexRoute
   '/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
+  '/diagnostics/performance-statistics/cpu': typeof SignedInDiagnosticsPerformanceStatisticsCpuRoute
+  '/diagnostics/performance-statistics/df': typeof SignedInDiagnosticsPerformanceStatisticsDfRoute
+  '/diagnostics/performance-statistics/load': typeof SignedInDiagnosticsPerformanceStatisticsLoadRoute
+  '/diagnostics/performance-statistics/memory': typeof SignedInDiagnosticsPerformanceStatisticsMemoryRoute
+  '/diagnostics/performance-statistics/network-interfaces': typeof SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute
+  '/diagnostics/performance-statistics/uptime': typeof SignedInDiagnosticsPerformanceStatisticsUptimeRoute
   '/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -702,6 +764,7 @@ export interface FileRoutesByTo {
   '/system/cron/add': typeof SignedInSystemCronAddRoute
   '/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
+  '/diagnostics/performance-statistics': typeof SignedInDiagnosticsPerformanceStatisticsIndexRoute
   '/diagnostics/services': typeof SignedInDiagnosticsServicesIndexRoute
   '/network/interfaces': typeof SignedInNetworkInterfacesIndexRoute
   '/services/rsync': typeof SignedInServicesRsyncIndexRoute
@@ -768,6 +831,12 @@ export interface FileRoutesById {
   '/_signedIn/usermgmt/settings': typeof SignedInUsermgmtSettingsRoute
   '/_signedIn/add-ons/': typeof SignedInAddOnsIndexRoute
   '/_signedIn/add-ons/$plugin/page-setup': typeof SignedInAddOnsPluginPageSetupRoute
+  '/_signedIn/diagnostics/performance-statistics/cpu': typeof SignedInDiagnosticsPerformanceStatisticsCpuRoute
+  '/_signedIn/diagnostics/performance-statistics/df': typeof SignedInDiagnosticsPerformanceStatisticsDfRoute
+  '/_signedIn/diagnostics/performance-statistics/load': typeof SignedInDiagnosticsPerformanceStatisticsLoadRoute
+  '/_signedIn/diagnostics/performance-statistics/memory': typeof SignedInDiagnosticsPerformanceStatisticsMemoryRoute
+  '/_signedIn/diagnostics/performance-statistics/network-interfaces': typeof SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute
+  '/_signedIn/diagnostics/performance-statistics/uptime': typeof SignedInDiagnosticsPerformanceStatisticsUptimeRoute
   '/_signedIn/diagnostics/services/nfs': typeof SignedInDiagnosticsServicesNfsRoute
   '/_signedIn/diagnostics/services/smb': typeof SignedInDiagnosticsServicesSmbRoute
   '/_signedIn/diagnostics/services/ssh': typeof SignedInDiagnosticsServicesSshRoute
@@ -788,6 +857,7 @@ export interface FileRoutesById {
   '/_signedIn/system/cron/add': typeof SignedInSystemCronAddRoute
   '/_signedIn/usermgmt/groups/$group': typeof SignedInUsermgmtGroupsGroupRoute
   '/_signedIn/usermgmt/users/$name': typeof SignedInUsermgmtUsersNameRoute
+  '/_signedIn/diagnostics/performance-statistics/': typeof SignedInDiagnosticsPerformanceStatisticsIndexRoute
   '/_signedIn/diagnostics/services/': typeof SignedInDiagnosticsServicesIndexRoute
   '/_signedIn/network/interfaces/': typeof SignedInNetworkInterfacesIndexRoute
   '/_signedIn/services/rsync/': typeof SignedInServicesRsyncIndexRoute
@@ -854,6 +924,12 @@ export interface FileRouteTypes {
     | '/usermgmt/settings'
     | '/add-ons/'
     | '/add-ons/$plugin/page-setup'
+    | '/diagnostics/performance-statistics/cpu'
+    | '/diagnostics/performance-statistics/df'
+    | '/diagnostics/performance-statistics/load'
+    | '/diagnostics/performance-statistics/memory'
+    | '/diagnostics/performance-statistics/network-interfaces'
+    | '/diagnostics/performance-statistics/uptime'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -874,6 +950,7 @@ export interface FileRouteTypes {
     | '/system/cron/add'
     | '/usermgmt/groups/$group'
     | '/usermgmt/users/$name'
+    | '/diagnostics/performance-statistics/'
     | '/diagnostics/services/'
     | '/network/interfaces/'
     | '/services/rsync/'
@@ -938,6 +1015,12 @@ export interface FileRouteTypes {
     | '/usermgmt/settings'
     | '/add-ons'
     | '/add-ons/$plugin/page-setup'
+    | '/diagnostics/performance-statistics/cpu'
+    | '/diagnostics/performance-statistics/df'
+    | '/diagnostics/performance-statistics/load'
+    | '/diagnostics/performance-statistics/memory'
+    | '/diagnostics/performance-statistics/network-interfaces'
+    | '/diagnostics/performance-statistics/uptime'
     | '/diagnostics/services/nfs'
     | '/diagnostics/services/smb'
     | '/diagnostics/services/ssh'
@@ -958,6 +1041,7 @@ export interface FileRouteTypes {
     | '/system/cron/add'
     | '/usermgmt/groups/$group'
     | '/usermgmt/users/$name'
+    | '/diagnostics/performance-statistics'
     | '/diagnostics/services'
     | '/network/interfaces'
     | '/services/rsync'
@@ -1023,6 +1107,12 @@ export interface FileRouteTypes {
     | '/_signedIn/usermgmt/settings'
     | '/_signedIn/add-ons/'
     | '/_signedIn/add-ons/$plugin/page-setup'
+    | '/_signedIn/diagnostics/performance-statistics/cpu'
+    | '/_signedIn/diagnostics/performance-statistics/df'
+    | '/_signedIn/diagnostics/performance-statistics/load'
+    | '/_signedIn/diagnostics/performance-statistics/memory'
+    | '/_signedIn/diagnostics/performance-statistics/network-interfaces'
+    | '/_signedIn/diagnostics/performance-statistics/uptime'
     | '/_signedIn/diagnostics/services/nfs'
     | '/_signedIn/diagnostics/services/smb'
     | '/_signedIn/diagnostics/services/ssh'
@@ -1043,6 +1133,7 @@ export interface FileRouteTypes {
     | '/_signedIn/system/cron/add'
     | '/_signedIn/usermgmt/groups/$group'
     | '/_signedIn/usermgmt/users/$name'
+    | '/_signedIn/diagnostics/performance-statistics/'
     | '/_signedIn/diagnostics/services/'
     | '/_signedIn/network/interfaces/'
     | '/_signedIn/services/rsync/'
@@ -1305,6 +1396,55 @@ declare module '@tanstack/react-router' {
       path: '/add-ons/$plugin/page-setup'
       fullPath: '/add-ons/$plugin/page-setup'
       preLoaderRoute: typeof SignedInAddOnsPluginPageSetupRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/': {
+      id: '/_signedIn/diagnostics/performance-statistics/'
+      path: '/diagnostics/performance-statistics'
+      fullPath: '/diagnostics/performance-statistics/'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/cpu': {
+      id: '/_signedIn/diagnostics/performance-statistics/cpu'
+      path: '/diagnostics/performance-statistics/cpu'
+      fullPath: '/diagnostics/performance-statistics/cpu'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsCpuRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/df': {
+      id: '/_signedIn/diagnostics/performance-statistics/df'
+      path: '/diagnostics/performance-statistics/df'
+      fullPath: '/diagnostics/performance-statistics/df'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsDfRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/load': {
+      id: '/_signedIn/diagnostics/performance-statistics/load'
+      path: '/diagnostics/performance-statistics/load'
+      fullPath: '/diagnostics/performance-statistics/load'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsLoadRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/memory': {
+      id: '/_signedIn/diagnostics/performance-statistics/memory'
+      path: '/diagnostics/performance-statistics/memory'
+      fullPath: '/diagnostics/performance-statistics/memory'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsMemoryRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/network-interfaces': {
+      id: '/_signedIn/diagnostics/performance-statistics/network-interfaces'
+      path: '/diagnostics/performance-statistics/network-interfaces'
+      fullPath: '/diagnostics/performance-statistics/network-interfaces'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/diagnostics/performance-statistics/uptime': {
+      id: '/_signedIn/diagnostics/performance-statistics/uptime'
+      path: '/diagnostics/performance-statistics/uptime'
+      fullPath: '/diagnostics/performance-statistics/uptime'
+      preLoaderRoute: typeof SignedInDiagnosticsPerformanceStatisticsUptimeRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/diagnostics/services/': {
@@ -1698,6 +1838,12 @@ interface SignedInRouteChildren {
   SignedInUsermgmtSettingsRoute: typeof SignedInUsermgmtSettingsRoute
   SignedInAddOnsIndexRoute: typeof SignedInAddOnsIndexRoute
   SignedInAddOnsPluginPageSetupRoute: typeof SignedInAddOnsPluginPageSetupRoute
+  SignedInDiagnosticsPerformanceStatisticsCpuRoute: typeof SignedInDiagnosticsPerformanceStatisticsCpuRoute
+  SignedInDiagnosticsPerformanceStatisticsDfRoute: typeof SignedInDiagnosticsPerformanceStatisticsDfRoute
+  SignedInDiagnosticsPerformanceStatisticsLoadRoute: typeof SignedInDiagnosticsPerformanceStatisticsLoadRoute
+  SignedInDiagnosticsPerformanceStatisticsMemoryRoute: typeof SignedInDiagnosticsPerformanceStatisticsMemoryRoute
+  SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute: typeof SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute
+  SignedInDiagnosticsPerformanceStatisticsUptimeRoute: typeof SignedInDiagnosticsPerformanceStatisticsUptimeRoute
   SignedInDiagnosticsServicesNfsRoute: typeof SignedInDiagnosticsServicesNfsRoute
   SignedInDiagnosticsServicesSmbRoute: typeof SignedInDiagnosticsServicesSmbRoute
   SignedInDiagnosticsServicesSshRoute: typeof SignedInDiagnosticsServicesSshRoute
@@ -1718,6 +1864,7 @@ interface SignedInRouteChildren {
   SignedInSystemCronAddRoute: typeof SignedInSystemCronAddRoute
   SignedInUsermgmtGroupsGroupRoute: typeof SignedInUsermgmtGroupsGroupRoute
   SignedInUsermgmtUsersNameRoute: typeof SignedInUsermgmtUsersNameRoute
+  SignedInDiagnosticsPerformanceStatisticsIndexRoute: typeof SignedInDiagnosticsPerformanceStatisticsIndexRoute
   SignedInDiagnosticsServicesIndexRoute: typeof SignedInDiagnosticsServicesIndexRoute
   SignedInNetworkInterfacesIndexRoute: typeof SignedInNetworkInterfacesIndexRoute
   SignedInServicesRsyncIndexRoute: typeof SignedInServicesRsyncIndexRoute
@@ -1783,6 +1930,18 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInUsermgmtSettingsRoute: SignedInUsermgmtSettingsRoute,
   SignedInAddOnsIndexRoute: SignedInAddOnsIndexRoute,
   SignedInAddOnsPluginPageSetupRoute: SignedInAddOnsPluginPageSetupRoute,
+  SignedInDiagnosticsPerformanceStatisticsCpuRoute:
+    SignedInDiagnosticsPerformanceStatisticsCpuRoute,
+  SignedInDiagnosticsPerformanceStatisticsDfRoute:
+    SignedInDiagnosticsPerformanceStatisticsDfRoute,
+  SignedInDiagnosticsPerformanceStatisticsLoadRoute:
+    SignedInDiagnosticsPerformanceStatisticsLoadRoute,
+  SignedInDiagnosticsPerformanceStatisticsMemoryRoute:
+    SignedInDiagnosticsPerformanceStatisticsMemoryRoute,
+  SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute:
+    SignedInDiagnosticsPerformanceStatisticsNetworkInterfacesRoute,
+  SignedInDiagnosticsPerformanceStatisticsUptimeRoute:
+    SignedInDiagnosticsPerformanceStatisticsUptimeRoute,
   SignedInDiagnosticsServicesNfsRoute: SignedInDiagnosticsServicesNfsRoute,
   SignedInDiagnosticsServicesSmbRoute: SignedInDiagnosticsServicesSmbRoute,
   SignedInDiagnosticsServicesSshRoute: SignedInDiagnosticsServicesSshRoute,
@@ -1804,6 +1963,8 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSystemCronAddRoute: SignedInSystemCronAddRoute,
   SignedInUsermgmtGroupsGroupRoute: SignedInUsermgmtGroupsGroupRoute,
   SignedInUsermgmtUsersNameRoute: SignedInUsermgmtUsersNameRoute,
+  SignedInDiagnosticsPerformanceStatisticsIndexRoute:
+    SignedInDiagnosticsPerformanceStatisticsIndexRoute,
   SignedInDiagnosticsServicesIndexRoute: SignedInDiagnosticsServicesIndexRoute,
   SignedInNetworkInterfacesIndexRoute: SignedInNetworkInterfacesIndexRoute,
   SignedInServicesRsyncIndexRoute: SignedInServicesRsyncIndexRoute,

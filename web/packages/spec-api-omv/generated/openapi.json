@@ -103,6 +103,9 @@
       "name": "PerfStats"
     },
     {
+      "name": "Rrd"
+    },
+    {
       "name": "Notification"
     },
     {
@@ -578,6 +581,9 @@
                   },
                   "identifyFinished": {
                     "$ref": "#/components/examples/execGetOutput.identifyFinished"
+                  },
+                  "rrdGenerateFinished": {
+                    "$ref": "#/components/examples/execGetOutput.rrdGenerateFinished"
                   },
                   "createExt4Finished": {
                     "$ref": "#/components/examples/execGetOutput.createExt4Finished"
@@ -9818,6 +9824,38 @@
                 "examples": {
                   "saved": {
                     "$ref": "#/components/examples/perfStatsSet.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Rrd/generate": {
+      "post": {
+        "operationId": "rrdGenerate",
+        "tags": ["Rrd"],
+        "summary": "Draw the performance graphs now",
+        "description": "Draw every performance graph again from the statistics collected so far, as a background task (omv-mkrrdgraph), for all five periods: the classic interface's \"Reload\". OMV also draws them every 15 minutes by default while statistics are collected. It takes no parameters. The task's output is empty when it worked (the script sends rrdtool's output to /dev/null; read from source); it has no result. The pictures themselves are not read here: the page shows them as images from /download.php (UI-10). Changes no configuration.",
+        "x-omv-rpc": {
+          "service": "Rrd",
+          "method": "generate"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/rrdGenerate.started"
                   }
                 }
               }
@@ -23139,6 +23177,17 @@
         "x-omv-status": 200,
         "value": {
           "filename": "/tmp/bgstatus1pvd2p60r74b3ojaOlV",
+          "pos": 0,
+          "output": "",
+          "pendingOutput": false,
+          "running": false
+        }
+      },
+      "execGetOutput.rrdGenerateFinished": {
+        "summary": "Read from source (OMV 8.9.4), not captured: the graphs drawn, nothing printed",
+        "x-omv-status": 200,
+        "value": {
+          "filename": "/tmp/bgstatusRr4dGr4phNw7xQ2",
           "pos": 0,
           "output": "",
           "pendingOutput": false,
@@ -37727,6 +37776,11 @@
         "value": {
           "enable": true
         }
+      },
+      "rrdGenerate.started": {
+        "summary": "Read from source (OMV 8.9.4), not captured: the handle of the task",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusRr4dGr4phNw7xQ2"
       },
       "emailNotificationSet.saved": {
         "summary": "Read from source (OMV 8.6.1), not captured",

@@ -8,6 +8,7 @@ import {
   DEFAULT_EXAMPLE,
 } from "@atrium-ui/react-api-omv/examples";
 import type { Page, Request, Route } from "@playwright/test";
+import { graphPicture } from "../../src/mocks/graphPictures.ts";
 import {
   isPluginCall,
   newPluginMockState,
@@ -46,6 +47,8 @@ const APPLY_HANDLE = CONTRACT_EXAMPLES.configApplyChangesBg.applied.value;
 const SMART_HANDLE = CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value;
 /** The handle the contract's scheduled-task run example returns. */
 const CRON_HANDLE = CONTRACT_EXAMPLES.cronExecute.started.value;
+/** The handle the contract's "Redraw graphs" example returns. */
+const RRD_HANDLE = CONTRACT_EXAMPLES.rrdGenerate.started.value;
 
 /** The captured logs answer as captured; another stock log is empty, as smartd was on the VM. */
 const LOG_EXAMPLES: Readonly<
@@ -131,6 +134,35 @@ export class RpcMock {
 
   async install(page: Page, origin: string): Promise<void> {
     await page.route(`${origin}/rpc.php`, (route) => this.answer(route));
+    // A graph's picture (UI-10): Rrd.getGraph only, as download.php serves it; here a plain PNG.
+    await page.route(
+      (url) =>
+        url.origin === origin &&
+        url.pathname === "/download.php" &&
+        url.searchParams.get("service") === "Rrd" &&
+        url.searchParams.get("method") === "getGraph",
+      async (route) => {
+        const url = new URL(route.request().url());
+        const params = JSON.parse(url.searchParams.get("params") ?? "{}") as {
+          kind?: string;
+          period?: string;
+        };
+        const picture = await graphPicture(
+          params.kind ?? "",
+          params.period ?? "",
+        );
+        await route.fulfill({
+          status: 200,
+          contentType: "image/png",
+          headers: { "Cache-Control": "no-store" },
+          body: Buffer.from(
+            picture instanceof Uint8Array
+              ? picture
+              : new Uint8Array(await picture.arrayBuffer()),
+          ),
+        });
+      },
+    );
     await page.route(`${origin}/ui/plugins/index.json`, (route) =>
       route.fulfill({
         status: 200,
@@ -329,6 +361,9 @@ export class RpcMock {
         }
         if (params?.filename === CRON_HANDLE) {
           return exampleReply(operationId, "cronRunFinished");
+        }
+        if (params?.filename === RRD_HANDLE) {
+          return exampleReply(operationId, "rrdGenerateFinished");
         }
         this.dirty = false;
         return exampleReply(

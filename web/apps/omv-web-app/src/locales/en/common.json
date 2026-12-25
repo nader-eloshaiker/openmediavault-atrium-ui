@@ -2699,6 +2699,83 @@
     "loading": "Loading the system information…",
     "loadFailed": "Cannot read the system information."
   },
+  "perfStats": {
+    "title": "Performance statistics",
+    "documentTitle": "{{tab}} – Performance statistics",
+    "tabs": "Graphs",
+    "tab": {
+      "cpu": "CPU",
+      "load": "Load",
+      "memory": "Memory",
+      "network-interfaces": "Network",
+      "df": "File systems",
+      "uptime": "Uptime"
+    },
+    "heading": {
+      "cpu": "CPU usage",
+      "load": "Load average",
+      "memory": "Memory usage",
+      "network-interfaces": "Network traffic",
+      "df": "File system usage",
+      "uptime": "System uptime"
+    },
+    "what": {
+      "cpu": "The time the first CPU core spent on each kind of work, in percent. The graph shows the first core only.",
+      "load": "The average number of processes that run or wait for the CPU, over 1, 5 and 15 minutes.",
+      "memory": "How the memory is used: by programs, as buffer and page cache, and free.",
+      "network-interfaces": "The incoming and outgoing traffic of each interface, in bits per second.",
+      "df": "The used and free space of each mounted file system.",
+      "uptime": "How long the NAS has run since it last started, in days, with the longest and the average time."
+    },
+    "about": "openmediavault draws these graphs from the statistics it collects, every 15 minutes by default.",
+    "reading": "Reading whether statistics are collected…",
+    "readFailed": "Cannot read whether openmediavault collects performance statistics.",
+    "off": {
+      "title": "Performance statistics are off",
+      "text": "openmediavault draws no new graphs because it does not collect performance statistics now.",
+      "link": "Turn them on in Monitoring"
+    },
+    "choice": {
+      "network-interfaces": "Interface",
+      "df": "File system"
+    },
+    "system": "System",
+    "facts": {
+      "period": "Period",
+      "mountpoint": "Mount point",
+      "read": "Read at"
+    },
+    "list": {
+      "reading": {
+        "network-interfaces": "Reading the network interfaces…",
+        "df": "Reading the file systems…"
+      },
+      "failed": {
+        "network-interfaces": "Cannot read the network interfaces.",
+        "df": "Cannot read the mounted file systems."
+      },
+      "empty": {
+        "network-interfaces": "There is no traffic graph because no network interface is set up.",
+        "df": "There is no usage graph because no file system is mounted."
+      },
+      "emptyLink": {
+        "network-interfaces": "Set up an interface",
+        "df": "Open File systems"
+      }
+    },
+    "noAddress": {
+      "title": "No graph on this page",
+      "text": "The graph name of {{name}} has characters that this interface does not send. Open this page in the classic interface to see the graph."
+    },
+    "redraw": {
+      "label": "Redraw graphs",
+      "running": "Drawing the graphs…",
+      "task": "Drawing the performance graphs",
+      "done": "openmediavault drew the graphs at {{time}}.",
+      "failed": "openmediavault did not draw the graphs.",
+      "output": "Show the output"
+    }
+  },
   "serviceDetails": {
     "title": "Services",
     "tabs": "Services",
@@ -9214,6 +9291,7 @@
       "about": "The statistics are the data behind the graphs in Diagnostics: CPU, memory, network and disk use over days and weeks. The live figures on the dashboard do not depend on them.",
       "loading": "Reading the monitoring setting…",
       "loadFailed": "Cannot read the monitoring setting.",
+      "graphsLink": "See the performance graphs",
       "switch": "Collect performance statistics",
       "answer": {
         "on": "The NAS collects performance statistics for the graphs.",
@@ -10583,7 +10661,6 @@
     "moveFolders": "Move shared folders",
     "openUser": "Open this user",
     "openGroup": "Open this group",
-    "performanceGraphs": "See performance graphs",
     "rsyncModule": "Change these settings",
     "snapshotSchedules": "Schedule snapshots",
     "scrubSchedules": "Schedule scrubs",

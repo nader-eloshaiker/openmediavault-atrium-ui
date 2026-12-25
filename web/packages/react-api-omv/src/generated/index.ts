@@ -20,6 +20,7 @@ export * from "./omv/notification/notification.ts";
 export * from "./omv/perf-stats/perf-stats.ts";
 export * from "./omv/plugin/plugin.ts";
 export * from "./omv/power-mgmt/power-mgmt.ts";
+export * from "./omv/rrd/rrd.ts";
 export * from "./omv/rsync/rsync.ts";
 export * from "./omv/rsyncd/rsyncd.ts";
 export * from "./omv/services/services.ts";
