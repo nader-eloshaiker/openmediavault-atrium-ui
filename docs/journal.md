@@ -2900,3 +2900,43 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
 - **Follow-up:** the contract generator writes an `additionalProperties` map as an empty strict
   object, so Page setup's generated request schema refuses every real correction. Page setup checks
   with its own rules until the generator carries maps through.
+
+## 2026-12-25 — Slice 23: the remaining exits to the classic interface
+
+- **Owner's question (slice 20):** "Can't we provide an experience that is fully navigatable with
+  Atrium UI?" Slice 23 builds the pages that still sent the reader to the classic interface and that
+  need contract operations first.
+- **Contract additions:** `ShareMgmt.getFileACL` and `setFileACL` (a task; destructive when it
+  replaces entries or applies to everything inside), `Syslog.getSettings` and `setSettings`, and for
+  ZFS: volumes through `addObject`, `setProperties` and `deleteObjectBg`, `doDiscoverBg`, `addVdev`,
+  `expandPool`, `deviceAttach` and `deviceDetach`. The examples are written by hand and marked "Not
+  yet captured" until the test VM gives real ones.
+- **Decisions in the contract:**
+  - File permissions are read and written for the shared folder itself only (`file` is `/`).
+  - Remote logging: the contract accepts only a host name or address for the log server.
+  - A volume's size only grows (`volsize`), and a new size is a whole number of MiB, GiB or TiB.
+  - "Find ZFS file systems" always adds what is missing (`addMissing` true); removing stale entries
+    is a choice, off by default.
+- **The plugin guard** now hides the ZFS plugin's own pages for adding a cache, log, spare or special
+  disk, expanding a pool, attaching and detaching a disk, because those calls are in the contract and
+  have native pages. Its scrub job and snapshot job pages stay.
+- **The contract generator** writes an `additionalProperties` map as a valibot record, so Page
+  setup's corrections are now checked against the contract before they are saved.
+- **New pages and sections:**
+  - A shared folder's **File permissions** page (owner, group, Read, Write and Execute, and an entry
+    per user or group; "Replace existing entries" and "Apply to everything inside", with one
+    confirmation that says what is lost). The access sections link to it.
+  - **Remote logging** on the System logs page: the switch, the log server, the port and the
+    protocol, saved and applied as the service pages are.
+  - **ZFS volumes** (list, add, change, delete), the **pool changes** (add a cache, log, spare or
+    special disk; expand with a new disk group, which cannot be undone; attach and detach a disk),
+    and **Find ZFS file systems** on the File systems page.
+- **Small fix:** an interface's save bar no longer names what a new fixed address does to other
+  computers while the address field holds a value that is not an address.
+- **Still in the classic interface, and why:** performance statistics (UI-10, the owner's
+  2026-12-18 answer); downloading and clearing a log; the advanced SMB options of a share; NFS root
+  access; ZFS import, export and encryption; importing accounts and quotas; and the plugin pages the
+  renderer cannot draw yet.
+- **To confirm on the test VM:** real answers for every new operation (above all the file
+  permissions read for an account without an entry, `setFileACL`'s task output, and ZFS volume rows),
+  ZFS's own refusal messages, and that a remote logging save marks `rsyslog`.
