@@ -216,7 +216,7 @@ export function useSyslogGetSettings<
 }
 
 /**
- * Save whether the system log is also sent to another computer, and where. Nothing changes on the system until the pending changes are applied; it marks the rsyslog module dirty. Returns the stored settings.
+ * Save whether the system log is also sent to another computer, and where. Nothing changes on the system until the pending changes are applied; it marks the rsyslog module dirty, also when nothing changed (observed on the test VM). Returns the stored settings. OMV checks only the types: it stores any host text, also an empty one with remote logging on; its own interface asks for a host name or an address, as this contract does.
  * @summary Save remote logging settings
  */
 export const syslogSetSettings = (
@@ -287,7 +287,7 @@ export type SyslogSetSettingsMutationVariables = {
 };
 
 /**
- * Save whether the system log is also sent to another computer, and where. Nothing changes on the system until the pending changes are applied; it marks the rsyslog module dirty. Returns the stored settings.
+ * Save whether the system log is also sent to another computer, and where. Nothing changes on the system until the pending changes are applied; it marks the rsyslog module dirty, also when nothing changed (observed on the test VM). Returns the stored settings. OMV checks only the types: it stores any host text, also an empty one with remote logging on; its own interface asks for a host name or an address, as this contract does.
  * @summary Save remote logging settings
  */
 export const useSyslogSetSettings = <

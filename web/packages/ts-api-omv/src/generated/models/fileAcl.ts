@@ -9,7 +9,7 @@ import type { FileAclAcl } from './fileAclAcl.ts';
  */
 export interface FileAcl {
   /**
-     * The path getfacl names, display text.
+     * The folder's whole path as getfacl prints it, without the leading slash ("srv/dev-disk-by-uuid-…/data/"). Display text.
      * @nullable
      */
   file: string | null;

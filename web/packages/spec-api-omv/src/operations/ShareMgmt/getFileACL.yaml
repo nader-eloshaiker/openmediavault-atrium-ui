@@ -7,8 +7,9 @@ post:
   description: >-
     The file permissions of a shared folder's own folder on the disk: its owner and group, the
     owner's, group's and everyone else's permissions, and the entries of named users and groups
-    (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it
-    has no entry. These are not the shared folder's privileges (setPrivileges): privileges say
+    (POSIX access ACL). The accounts with an entry come first, then every other user and group
+    OMV knows, system accounts too, with null permissions. An entry whose account was deleted is
+    listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say
     whom the SMB and rsync servers let in; file permissions say what each account may do with
     the files. Changes nothing.
   x-omv-rpc:

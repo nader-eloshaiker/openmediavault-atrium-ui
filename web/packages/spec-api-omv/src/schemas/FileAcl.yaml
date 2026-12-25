@@ -8,7 +8,9 @@ properties:
   file:
     type: string
     nullable: true
-    description: The path getfacl names, display text.
+    description: >-
+      The folder's whole path as getfacl prints it, without the leading slash
+      ("srv/dev-disk-by-uuid-…/data/"). Display text.
   owner:
     type: string
     nullable: true

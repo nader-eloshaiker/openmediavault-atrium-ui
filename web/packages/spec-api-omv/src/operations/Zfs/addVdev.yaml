@@ -10,8 +10,9 @@ post:
     When the pool has a log or special disk already, the plugin attaches the new one to it as a
     mirror instead. A special disk becomes part of the pool: if it fails without a mirror, the
     pool is lost, and on a pool with RAID-Z it cannot be removed again; the plugin forces ZFS to
-    take a single special disk. ZFS refuses a disk in use (HTTP 500). Marks nothing dirty (read
-    from the source).
+    take a single special disk. ZFS refuses a disk in use (HTTP 500). On the test VM a cache, a
+    spare, a special disk and a log were each added to a mirror, and a second log joined the first
+    as a mirror; none marked anything dirty.
   x-omv-rpc:
     service: Zfs
     method: addVdev

@@ -1,7 +1,7 @@
-summary: "Written by hand from ShareMgmt::getFileACL (OMV 8.6.1) and the accounts of userMgmtEnumerateAllUsers.some and userMgmtEnumerateAllGroups.some: a folder owned by root and users, with entries of its own for alex (read and write) and family (read only). Not yet captured."
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed; the system accounts shortened to a few: a folder owned by root and users, with entries of its own for alex (read, write and enter) and family (read and enter). The accounts with an entry come first, in getfacl's order; every other account follows with null permissions."
 x-omv-status: 200
 value:
-  file: data
+  file: srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/
   owner: root
   group: users
   acl:
@@ -11,42 +11,50 @@ value:
     users:
       - name: alex
         perms: 7
-        uid: 1000
+        uid: 1003
         system: false
       - name: root
         perms: null
         uid: 0
         system: true
-      - name: backup
-        perms: null
-        uid: 34
-        system: true
       - name: www-data
         perms: null
         uid: 33
         system: true
+      - name: backup
+        perms: null
+        uid: 34
+        system: true
+      - name: admin
+        perms: null
+        uid: 994
+        system: true
+      - name: example-admin
+        perms: null
+        uid: 1000
+        system: false
       - name: sam
         perms: null
-        uid: 1001
+        uid: 1004
         system: false
     groups:
       - name: family
         perms: 5
-        gid: 1001
+        gid: 1000
         system: false
       - name: root
         perms: null
         gid: 0
         system: true
+      - name: www-data
+        perms: null
+        gid: 33
+        system: true
       - name: users
         perms: null
         gid: 100
         system: true
-      - name: docker
+      - name: sambashare
         perms: null
-        gid: 991
-        system: true
-      - name: www-data
-        perms: null
-        gid: 33
+        gid: 986
         system: true

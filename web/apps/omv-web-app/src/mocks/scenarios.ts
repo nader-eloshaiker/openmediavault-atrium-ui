@@ -1005,7 +1005,7 @@ const WIPE_HANDLE = CONTRACT_EXAMPLES.diskMgmtWipe.started.value;
 const SELF_TEST_HANDLE =
   CONTRACT_EXAMPLES.smartExecuteScheduledTest.started.value;
 // The file permissions save's handle (ShareMgmt.setFileACL). On success chown and setfacl print
-// nothing, so its last poll is an empty, finished output.
+// nothing, so its last poll is the captured empty, finished output.
 const FILE_ACL_HANDLE = CONTRACT_EXAMPLES.shareMgmtSetFileACL.started.value;
 // The file-system tasks' handles, and the last poll each answers with.
 const FS_TASK_OUTPUTS: Readonly<Record<string, ExampleName<"execGetOutput">>> =
@@ -1667,16 +1667,7 @@ export function scenarioAnswers(
         return guarded<ExampleName<"execGetOutput">>(selfTestOutput(name))();
       }
       if (filename === FILE_ACL_HANDLE) {
-        return guarded<ExampleName<"execGetOutput">>({
-          status: 200,
-          value: {
-            filename,
-            pos: 0,
-            output: "",
-            pendingOutput: false,
-            running: false,
-          },
-        })();
+        return guarded<ExampleName<"execGetOutput">>("fileAclFinished")();
       }
       const fsTask =
         typeof filename === "string"

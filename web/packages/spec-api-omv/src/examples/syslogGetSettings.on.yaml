@@ -1,4 +1,4 @@
-summary: "Written by hand from conf.system.syslog.remote (OMV 8.6.1): remote logging on, over TCP to a documentation address. Not yet captured."
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed: remote logging on, over TCP to a documentation address."
 x-omv-status: 200
 value:
   enable: true

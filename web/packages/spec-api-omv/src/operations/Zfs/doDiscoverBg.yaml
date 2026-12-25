@@ -10,8 +10,9 @@ post:
     with deleteStale, OMV's entry for one that is not found is removed. It fixes shared folders
     whose file system entry changed, and keeps a copy of OMV's configuration file first
     (/etc/openmediavault/config-zfs-<time>.xml, the 20 newest). It does not import a pool. A
-    new or removed entry leaves the fstab module pending (through FsTab.set and FsTab.delete).
-    The task's output is empty; it has no result. With deleteStale, the entries of a pool that
+    new or removed entry leaves the fstab, collectd, monit and quota modules pending; with
+    nothing to add or remove it marks nothing (observed on the test VM). The task's output is
+    empty; it has no result. With deleteStale, the entries of a pool that
     is not imported at the moment are removed too, so it is a service-level change.
   x-omv-rpc:
     service: Zfs

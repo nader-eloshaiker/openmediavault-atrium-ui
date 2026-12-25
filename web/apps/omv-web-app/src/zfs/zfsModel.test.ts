@@ -259,6 +259,35 @@ describe("the report (0.3, 0.4)", () => {
     expect(first?.kind === "disk" && first.disk.checksum).toBe(1200);
   });
 
+  it.each([
+    [
+      "mirrorWithCache",
+      [
+        ["data", "mirror-0", 2],
+        ["cache", null, 1],
+      ],
+    ],
+    [
+      "mirrorWithLogMirror",
+      [
+        ["data", "mirror-0", 2],
+        ["logs", "mirror-2", 2],
+      ],
+    ],
+  ] as const)(
+    "reads the captured %s report: a log's second disk joins the first as a mirror",
+    (name, want) => {
+      // getPoolDevices names a log mirror "mirror-2" like a data group; only the report has its class.
+      const r = report(name);
+      if (!r.known) {
+        throw new Error("not read");
+      }
+      expect(r.groups.map((g) => [g.class, g.vdev, g.entries.length])).toEqual(
+        want,
+      );
+    },
+  );
+
   it("treats hostile names as names", () => {
     const text = written(
       "  pool: x<img",

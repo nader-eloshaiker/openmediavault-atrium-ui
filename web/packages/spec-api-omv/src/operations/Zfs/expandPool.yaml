@@ -9,8 +9,8 @@ post:
     grows by the group's space and spreads new writes over all its groups. This cannot be
     undone on a pool with RAID-Z, and the pool is lost if any one group fails, so a "basic"
     group of one disk puts the whole pool at that disk's mercy. ZFS refuses a group whose
-    protection differs from the pool's, and a disk in use (HTTP 500). Marks nothing dirty (read
-    from the source).
+    protection differs from the pool's ("mismatched replication level"), and a disk in use (HTTP
+    500). Marks nothing dirty (observed on the test VM, a mirror added to a mirror).
   x-omv-rpc:
     service: Zfs
     method: expandPool
@@ -29,3 +29,13 @@ post:
   responses:
     "200":
       description: The method returns null.
+    "500":
+      description: >-
+        ZFS refused, such as a group whose protection differs from the pool's.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            mismatchMirror:
+              $ref: ../../examples/zfsExpandPool.mismatchMirror.yaml

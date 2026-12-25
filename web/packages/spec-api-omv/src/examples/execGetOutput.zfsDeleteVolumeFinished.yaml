@@ -1,0 +1,8 @@
+summary: "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a volume deleted. The output is empty."
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatusjurfpfe58hibcGTnGKk
+  pos: 0
+  output: ""
+  pendingOutput: false
+  running: false

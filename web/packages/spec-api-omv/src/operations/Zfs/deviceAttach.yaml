@@ -9,7 +9,8 @@ post:
     becomes a two-way mirror, and a mirror gets one more copy. ZFS then copies the data onto it
     in the background (resilver), as after a replacement; getObjectDetails shows it. ZFS
     refuses a disk smaller than the one it mirrors, a disk in use, and a disk in a RAID-Z group
-    (HTTP 500). Marks nothing dirty (read from the source).
+    (HTTP 500, "can only attach to mirrors and top-level disks"). Marks nothing dirty (observed on
+    the test VM).
   x-omv-rpc:
     service: Zfs
     method: deviceAttach
@@ -28,3 +29,13 @@ post:
   responses:
     "200":
       description: The method returns null.
+    "500":
+      description: >-
+        ZFS refused, such as a disk attached to a disk of a RAID-Z group.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            raidzMember:
+              $ref: ../../examples/zfsDeviceAttach.raidzMember.yaml

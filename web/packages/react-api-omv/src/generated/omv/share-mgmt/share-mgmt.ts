@@ -606,7 +606,7 @@ export const useShareMgmtSetPrivileges = <
   );
 };
 /**
- * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it has no entry. These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
  * @summary A shared folder's file permissions
  */
 export const shareMgmtGetFileACL = (
@@ -676,7 +676,7 @@ export type ShareMgmtGetFileACLQueryResult = NonNullable<
 export type ShareMgmtGetFileACLQueryError = ErrorType<unknown>;
 
 /**
- * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it has no entry. These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
  * @summary A shared folder's file permissions
  */
 export function useShareMgmtGetFileACL<
@@ -707,7 +707,7 @@ export function useShareMgmtGetFileACL<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it has no entry. These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
  * @summary A shared folder's file permissions
  */
 export function useShareMgmtGetFileACL<
@@ -738,7 +738,7 @@ export function useShareMgmtGetFileACL<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it has no entry. These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
  * @summary A shared folder's file permissions
  */
 export function useShareMgmtGetFileACL<
@@ -761,7 +761,7 @@ export function useShareMgmtGetFileACL<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). Every user and group OMV knows is listed, with null permissions when it has no entry. These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
+ * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
  * @summary A shared folder's file permissions
  */
 export function useShareMgmtGetFileACL<
@@ -797,7 +797,7 @@ export function useShareMgmtGetFileACL<
 }
 
 /**
- * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. The task's output is the commands' own words; it has no result. Marks nothing dirty.
+ * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. With `replace`, the default entries go too, so a folder left with no named entry has none (observed on the test VM). On success the task's output is empty (chown and setfacl print nothing); a name the system does not know makes setfacl refuse the whole list, change nothing, and the last poll fail with HTTP 500 and the command's words. Marks nothing dirty (observed on the test VM).
  * @summary Set a shared folder's file permissions
  */
 export const shareMgmtSetFileACL = (
@@ -869,7 +869,7 @@ export type ShareMgmtSetFileACLMutationVariables = {
 };
 
 /**
- * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. The task's output is the commands' own words; it has no result. Marks nothing dirty.
+ * Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. With `replace`, the default entries go too, so a folder left with no named entry has none (observed on the test VM). On success the task's output is empty (chown and setfacl print nothing); a name the system does not know makes setfacl refuse the whole list, change nothing, and the last poll fail with HTTP 500 and the command's words. Marks nothing dirty (observed on the test VM).
  * @summary Set a shared folder's file permissions
  */
 export const useShareMgmtSetFileACL = <

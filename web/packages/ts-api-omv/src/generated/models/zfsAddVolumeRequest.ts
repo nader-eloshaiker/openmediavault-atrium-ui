@@ -8,7 +8,7 @@ import type { ZfsNewFilesystemName } from './zfsNewFilesystemName.ts';
 import type { ZfsVolumeSize } from './zfsVolumeSize.ts';
 
 /**
- * A new volume: a block device of a fixed size on a pool or inside a file system, for a virtual machine's disk or an iSCSI target, not a folder for files. Its full name is path/name. The plugin creates every missing parent and does not refuse a name that is taken (ZFS does), so the interface checks the name itself.
+ * A new volume: a block device of a fixed size on a pool or inside a file system, for a virtual machine's disk or an iSCSI target, not a folder for files. Its full name is path/name. The plugin creates every missing parent and does not refuse a name that is taken (it answers 200 and changes nothing, observed on the test VM), so the interface checks the name itself.
  */
 export interface ZfsAddVolumeRequest {
   type: ZfsAddVolumeRequestType;

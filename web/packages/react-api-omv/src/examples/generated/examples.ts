@@ -415,6 +415,26 @@ export const CONTRACT_EXAMPLES = {
         running: false,
       },
     },
+    zfsDeleteVolumeFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusjurfpfe58hibcGTnGKk",
+        pos: 0,
+        output: "",
+        pendingOutput: false,
+        running: false,
+      },
+    },
+    zfsDiscoverFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatus3fks7jh5qd6k0TxL4lT",
+        pos: 0,
+        output: "",
+        pendingOutput: false,
+        running: false,
+      },
+    },
     rsyncRunFinished: {
       status: 200,
       value: {
@@ -525,6 +545,16 @@ export const CONTRACT_EXAMPLES = {
         running: false,
       },
     },
+    fileAclFinished: {
+      status: 200,
+      value: {
+        filename: "/tmp/bgstatusn2571bm8ktl5apxkeNH",
+        pos: 0,
+        output: "",
+        pendingOutput: false,
+        running: false,
+      },
+    },
     applyFailed: {
       status: 500,
       value: {
@@ -563,6 +593,14 @@ export const CONTRACT_EXAMPLES = {
         code: 0,
         message:
           'Cannot delete pool "tank": it has datasets. Delete them first.',
+      },
+    },
+    zfsDeleteVolumeWithSnapshotFailed: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs destroy 'tank/vm-disk' 2>&1' with exit code '1': cannot destroy 'tank/vm-disk': volume has children\nuse '-r' to destroy the following datasets:\ntank/vm-disk@2026-11-21_12-00-00",
       },
     },
     rsyncHostKeyFailed: {
@@ -635,6 +673,14 @@ export const CONTRACT_EXAMPLES = {
         code: 0,
         message:
           "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; export SHELL=/bin/sh; sudo --shell --non-interactive -- /var/lib/openmediavault/cron.d/samba-recycle-00000000-0000-4000-8000-00000000001f -f 2>&1' with exit code '127': /bin/sh: 1: /var/lib/openmediavault/cron.d/samba-recycle-00000000-0000-4000-8000-00000000001f: not found",
+      },
+    },
+    fileAclFailed: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; omv-exec-beneath '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' setfacl -M '/tmp/00pglhes95ja1tKGi9c' -- 2>&1' with exit code '2': setfacl: Invalid argument in line 1 of file /tmp/00pglhes95ja1tKGi9c",
       },
     },
   },
@@ -1629,7 +1675,7 @@ export const CONTRACT_EXAMPLES = {
     withEntries: {
       status: 200,
       value: {
-        file: "data",
+        file: "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
         owner: "root",
         group: "users",
         acl: {
@@ -1640,19 +1686,13 @@ export const CONTRACT_EXAMPLES = {
             {
               name: "alex",
               perms: 7,
-              uid: 1000,
+              uid: 1003,
               system: false,
             },
             {
               name: "root",
               perms: null,
               uid: 0,
-              system: true,
-            },
-            {
-              name: "backup",
-              perms: null,
-              uid: 34,
               system: true,
             },
             {
@@ -1662,9 +1702,27 @@ export const CONTRACT_EXAMPLES = {
               system: true,
             },
             {
+              name: "backup",
+              perms: null,
+              uid: 34,
+              system: true,
+            },
+            {
+              name: "admin",
+              perms: null,
+              uid: 994,
+              system: true,
+            },
+            {
+              name: "example-admin",
+              perms: null,
+              uid: 1000,
+              system: false,
+            },
+            {
               name: "sam",
               perms: null,
-              uid: 1001,
+              uid: 1004,
               system: false,
             },
           ],
@@ -1672,7 +1730,7 @@ export const CONTRACT_EXAMPLES = {
             {
               name: "family",
               perms: 5,
-              gid: 1001,
+              gid: 1000,
               system: false,
             },
             {
@@ -1682,21 +1740,21 @@ export const CONTRACT_EXAMPLES = {
               system: true,
             },
             {
+              name: "www-data",
+              perms: null,
+              gid: 33,
+              system: true,
+            },
+            {
               name: "users",
               perms: null,
               gid: 100,
               system: true,
             },
             {
-              name: "docker",
+              name: "sambashare",
               perms: null,
-              gid: 991,
-              system: true,
-            },
-            {
-              name: "www-data",
-              perms: null,
-              gid: 33,
+              gid: 986,
               system: true,
             },
           ],
@@ -1706,7 +1764,7 @@ export const CONTRACT_EXAMPLES = {
     plain: {
       status: 200,
       value: {
-        file: "data",
+        file: "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
         owner: "root",
         group: "users",
         acl: {
@@ -1721,15 +1779,126 @@ export const CONTRACT_EXAMPLES = {
               system: true,
             },
             {
-              name: "alex",
+              name: "www-data",
+              perms: null,
+              uid: 33,
+              system: true,
+            },
+            {
+              name: "backup",
+              perms: null,
+              uid: 34,
+              system: true,
+            },
+            {
+              name: "nobody",
+              perms: null,
+              uid: 65534,
+              system: true,
+            },
+            {
+              name: "admin",
+              perms: null,
+              uid: 994,
+              system: true,
+            },
+            {
+              name: "example-admin",
               perms: null,
               uid: 1000,
               system: false,
             },
             {
+              name: "alex",
+              perms: null,
+              uid: 1003,
+              system: false,
+            },
+            {
               name: "sam",
               perms: null,
-              uid: 1001,
+              uid: 1004,
+              system: false,
+            },
+          ],
+          groups: [
+            {
+              name: "root",
+              perms: null,
+              gid: 0,
+              system: true,
+            },
+            {
+              name: "www-data",
+              perms: null,
+              gid: 33,
+              system: true,
+            },
+            {
+              name: "users",
+              perms: null,
+              gid: 100,
+              system: true,
+            },
+            {
+              name: "sambashare",
+              perms: null,
+              gid: 986,
+              system: true,
+            },
+            {
+              name: "family",
+              perms: null,
+              gid: 1000,
+              system: false,
+            },
+          ],
+        },
+      },
+    },
+    unknownEntry: {
+      status: 200,
+      value: {
+        file: "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
+        owner: "alex",
+        group: "family",
+        acl: {
+          user: 7,
+          group: 5,
+          other: 0,
+          users: [
+            {
+              name: "alex",
+              perms: 5,
+              uid: 1003,
+              system: false,
+            },
+            {
+              name: "1004",
+              perms: 7,
+            },
+            {
+              name: "root",
+              perms: null,
+              uid: 0,
+              system: true,
+            },
+            {
+              name: "www-data",
+              perms: null,
+              uid: 33,
+              system: true,
+            },
+            {
+              name: "admin",
+              perms: null,
+              uid: 994,
+              system: true,
+            },
+            {
+              name: "example-admin",
+              perms: null,
+              uid: 1000,
               system: false,
             },
           ],
@@ -1749,41 +1918,8 @@ export const CONTRACT_EXAMPLES = {
             {
               name: "family",
               perms: null,
-              gid: 1001,
+              gid: 1000,
               system: false,
-            },
-          ],
-        },
-      },
-    },
-    unknownEntry: {
-      status: 200,
-      value: {
-        file: "data",
-        owner: "root",
-        group: "users",
-        acl: {
-          user: 7,
-          group: 7,
-          other: 0,
-          users: [
-            {
-              name: "1005",
-              perms: 7,
-            },
-            {
-              name: "alex",
-              perms: 5,
-              uid: 1000,
-              system: false,
-            },
-          ],
-          groups: [
-            {
-              name: "users",
-              perms: null,
-              gid: 100,
-              system: true,
             },
           ],
         },
@@ -1793,7 +1929,7 @@ export const CONTRACT_EXAMPLES = {
   shareMgmtSetFileACL: {
     started: {
       status: 200,
-      value: "/tmp/bgstatusEXAMPLEfileacl01",
+      value: "/tmp/bgstatusn2571bm8ktl5apxkeNH",
     },
   },
   shareMgmtDelete: {
@@ -12418,6 +12554,152 @@ export const CONTRACT_EXAMPLES = {
         ],
       },
     },
+    withVolumes: {
+      status: 200,
+      value: {
+        total: 4,
+        data: [
+          {
+            id: "root/pool-tank",
+            parentid: "root",
+            name: "tank",
+            type: "Pool",
+            icon: "images/raid.png",
+            expanded: true,
+            path: "tank",
+            origin: "n/a",
+            size: 8321499136,
+            used: 532480,
+            usedpercent: 0.006398847026209677,
+            available: 8320966656,
+            mountpoint: "/tank",
+            lastscrub: "Never",
+            state: "ONLINE",
+            status: "OK",
+            scrubstate: "none",
+            scrubactive: false,
+            removalstate: "none",
+            removalactive: false,
+            encryption: "OFF",
+            keystatus: "-",
+            autounlock: false,
+            hasshares: false,
+            fragmentation: 0,
+            dedup: "1.00",
+            capacity: 0,
+            devices:
+              "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1<br/>/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+            haschildren: true,
+          },
+          {
+            id: "root/poolfs-tank",
+            parentid: "root",
+            name: "tank",
+            type: "Filesystem",
+            icon: "images/filesystem.png",
+            path: "tank",
+            pool: "tank",
+            expanded: true,
+            origin: "n/a",
+            size: null,
+            used: 1093091328,
+            usedpercent: 13.559483936004163,
+            available: 6968360960,
+            mountpoint: "/tank",
+            lastscrub: "n/a",
+            state: "n/a",
+            status: "n/a",
+            scrubstate: "n/a",
+            scrubactive: false,
+            encryption: "OFF",
+            keystatus: "-",
+            autounlock: false,
+            isencryptionroot: false,
+            hasshares: false,
+            compression: "lz4",
+            compressratio: "1.00",
+            refer: 98304,
+            mounted: true,
+            poolroot: true,
+            usedbydataset: 98304,
+            usedbysnapshots: 0,
+            usedbychildren: 1092993024,
+            usedbyrefreservation: 0,
+            haschildren: true,
+          },
+          {
+            id: "root/pool-tank/vm-disk",
+            parentid: "root/pool-tank",
+            name: "vm-disk",
+            type: "Volume",
+            icon: "images/save.png",
+            path: "tank/vm-disk",
+            pool: "tank",
+            expanded: true,
+            origin: "n/a",
+            size: 1073741824,
+            used: 28672,
+            usedpercent: 0.0026702880859375,
+            available: 1073713152,
+            mountpoint: "n/a",
+            lastscrub: "n/a",
+            state: "n/a",
+            status: "n/a",
+            scrubstate: "n/a",
+            scrubactive: false,
+            encryption: "OFF",
+            keystatus: "-",
+            autounlock: false,
+            isencryptionroot: false,
+            hasshares: false,
+            compression: "lz4",
+            compressratio: "1.00",
+            refer: 57344,
+            mounted: false,
+            usedbydataset: 57344,
+            usedbysnapshots: 0,
+            usedbychildren: 0,
+            usedbyrefreservation: 1092558848,
+            haschildren: false,
+          },
+          {
+            id: "root/pool-tank/vm-thin",
+            parentid: "root/pool-tank",
+            name: "vm-thin",
+            type: "Volume",
+            icon: "images/save.png",
+            path: "tank/vm-thin",
+            pool: "tank",
+            expanded: true,
+            origin: "n/a",
+            size: 2147483648,
+            used: 28672,
+            usedpercent: 0.00133514404296875,
+            available: 2147454976,
+            mountpoint: "n/a",
+            lastscrub: "n/a",
+            state: "n/a",
+            status: "n/a",
+            scrubstate: "n/a",
+            scrubactive: false,
+            encryption: "OFF",
+            keystatus: "-",
+            autounlock: false,
+            isencryptionroot: false,
+            hasshares: false,
+            compression: "lz4",
+            compressratio: "1.00",
+            refer: 57344,
+            mounted: false,
+            usedbydataset: 57344,
+            usedbysnapshots: 0,
+            usedbychildren: 0,
+            usedbyrefreservation: 0,
+            haschildren: false,
+          },
+        ],
+      },
+    },
     none: {
       status: 200,
       value: {
@@ -13664,6 +13946,16 @@ export const CONTRACT_EXAMPLES = {
       value:
         "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\rconfig:\n\r\n\r\tNAME                                                         STATE     READ WRITE CKSUM\n\r\ttank                                                         ONLINE       0     0     0\n\r\t  mirror-0                                                   ONLINE       0     0     0\n\r\t    ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\t    ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0004  ONLINE       0     0     0\n\r\n\rerrors: No known data errors",
     },
+    mirrorWithCache: {
+      status: 200,
+      value:
+        "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\rconfig:\n\r\n\r\tNAME                                                                    STATE     READ WRITE CKSUM\n\r\ttank                                                                    ONLINE       0     0     0\n\r\t  mirror-0                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\tcache\n\r\t  scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004    ONLINE       0     0     0\n\r\n\rerrors: No known data errors",
+    },
+    mirrorWithLogMirror: {
+      status: 200,
+      value:
+        "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\r  scan: resilvered 0B in 00:00:00 with 0 errors on Sat Nov 21 12:00:00 2026\n\rremove: Removal of vdev 1 copied 0 in 0h0m, completed on Sat Nov 21 12:00:00 2026\n\rconfig:\n\r\n\r\tNAME                                                                    STATE     READ WRITE CKSUM\n\r\ttank                                                                    ONLINE       0     0     0\n\r\t  mirror-0                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\tlogs\n\r\t  mirror-2                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005  ONLINE       0     0     0\n\r\n\rerrors: No known data errors",
+    },
     mirrorChecking: {
       status: 200,
       value:
@@ -14010,6 +14302,72 @@ export const CONTRACT_EXAMPLES = {
         },
       ],
     },
+    mirrorWithCache: {
+      status: 200,
+      value: [
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1",
+          state: "ONLINE",
+          vdev: "mirror-0",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1  [mirror-0] [ONLINE]",
+        },
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+          state: "ONLINE",
+          vdev: "mirror-0",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1  [mirror-0] [ONLINE]",
+        },
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1",
+          state: "ONLINE",
+          vdev: "",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1  [stripe] [ONLINE]",
+        },
+      ],
+    },
+    mirrorWithLogMirror: {
+      status: 200,
+      value: [
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1",
+          state: "ONLINE",
+          vdev: "mirror-0",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1  [mirror-0] [ONLINE]",
+        },
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+          state: "ONLINE",
+          vdev: "mirror-0",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1  [mirror-0] [ONLINE]",
+        },
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1",
+          state: "ONLINE",
+          vdev: "mirror-2",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1  [mirror-2] [ONLINE]",
+        },
+        {
+          devicefile:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005-part1",
+          state: "ONLINE",
+          vdev: "mirror-2",
+          label:
+            "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005-part1  [mirror-2] [ONLINE]",
+        },
+      ],
+    },
   },
   zfsGetPoolStatus: {
     mirror: {
@@ -14331,6 +14689,14 @@ export const CONTRACT_EXAMPLES = {
           "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs set 'quota'='1G' 'tank/media' 2>&1' with exit code '255': cannot set property for 'tank/media': size is less than current used or reserved space",
       },
     },
+    volumeTooLarge: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs set 'volsize'='64G' 'tank/vm-disk' 2>&1' with exit code '255': cannot set property for 'tank/vm-disk': size is greater than available space",
+      },
+    },
     null: {
       status: 200,
       value: null,
@@ -14383,7 +14749,7 @@ export const CONTRACT_EXAMPLES = {
     },
     volume: {
       status: 200,
-      value: "/tmp/bgstatusEXAMPLEzfsvolume1",
+      value: "/tmp/bgstatusjurfpfe58hibcGTnGKk",
     },
   },
   zfsScrubPool: {
@@ -14445,18 +14811,42 @@ export const CONTRACT_EXAMPLES = {
     },
   },
   zfsExpandPool: {
+    mismatchMirror: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool add 'tank' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004' 2>&1' with exit code '1': invalid vdev specification\nuse '-f' to override the following errors:\nmismatched replication level: pool uses mirror and new vdev is disk",
+      },
+    },
     null: {
       status: 200,
       value: null,
     },
   },
   zfsDeviceAttach: {
+    raidzMember: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool attach 'tank' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005' 2>&1' with exit code '255': cannot attach /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005 to /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1: can only attach to mirrors and top-level disks",
+      },
+    },
     null: {
       status: 200,
       value: null,
     },
   },
   zfsDeviceDetach: {
+    notMirror: {
+      status: 500,
+      value: {
+        code: 0,
+        message:
+          "cannot detach /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1: only applicable to mirror and replacing vdevs",
+      },
+    },
     null: {
       status: 200,
       value: null,
@@ -14465,7 +14855,7 @@ export const CONTRACT_EXAMPLES = {
   zfsDoDiscoverBg: {
     started: {
       status: 200,
-      value: "/tmp/bgstatusEXAMPLEzfsdiscov1",
+      value: "/tmp/bgstatus3fks7jh5qd6k0TxL4lT",
     },
   },
   webGuiSetSettings: {

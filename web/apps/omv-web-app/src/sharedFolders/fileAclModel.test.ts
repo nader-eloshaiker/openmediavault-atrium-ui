@@ -44,12 +44,14 @@ describe("the read", () => {
   it("lists groups, then users, each with an entry first and then by name", () => {
     expect(WITH.entries.map((e) => e.id)).toEqual([
       "group:family",
-      "group:docker",
       "group:root",
+      "group:sambashare",
       "group:users",
       "group:www-data",
       "user:alex",
+      "user:admin",
       "user:backup",
+      "user:example-admin",
       "user:root",
       "user:sam",
       "user:www-data",
@@ -61,7 +63,7 @@ describe("the read", () => {
     expect(sam).toMatchObject({ system: false, known: true, sendable: true });
     const root = WITH.entries.find((e) => e.id === "user:root");
     expect(root).toMatchObject({ system: true, known: true });
-    const left = UNKNOWN.entries.find((e) => e.id === "user:1005");
+    const left = UNKNOWN.entries.find((e) => e.id === "user:1004");
     expect(left).toMatchObject({ known: false, stored: 7, sendable: true });
     expect(isSendableName("<img src=x>")).toBe(false);
     expect(isSendableName("alex")).toBe(true);
@@ -72,18 +74,23 @@ describe("the read", () => {
     expect(WITH.entries.filter(isMainEntry).map((e) => e.name)).toEqual([
       "family",
       "alex",
+      "example-admin",
       "sam",
     ]);
     expect(UNKNOWN.entries.filter(isMainEntry).map((e) => e.name)).toEqual([
-      "1005",
+      "family",
+      "1004",
       "alex",
+      "example-admin",
     ]);
   });
 
   it("offers the known accounts as owner and group, keeping the current one", () => {
     expect(accountChoices(WITH, "user", "root")).toEqual([
+      "admin",
       "alex",
       "backup",
+      "example-admin",
       "root",
       "sam",
       "www-data",
@@ -198,7 +205,7 @@ describe("the request", () => {
     expect(
       aclRequest(UUID, UNKNOWN, edit({ replace: true }, UNKNOWN)).users,
     ).toEqual([
-      { name: "1005", perms: 7 },
+      { name: "1004", perms: 7 },
       { name: "alex", perms: 5 },
     ]);
   });

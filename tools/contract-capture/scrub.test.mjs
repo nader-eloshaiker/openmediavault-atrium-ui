@@ -373,6 +373,7 @@ test("a FAT volume ID is replaced consistently, and verify reports one left in p
     date: "2026-11-19-05-53-43-00",
     upper: "3F2B1C4E-9A8D-4E7F-B6C5-1D2E3F4A5B6C",
     path: "/dev/disk/by-path/pci-0000:12:00.0-nvme-1",
+    dir: "/srv/dev-disk-by-uuid-1A2B-3C4D/photos",
   });
   assert.deepEqual(verify(out), []);
   assert.deepEqual(out, {
@@ -382,10 +383,16 @@ test("a FAT volume ID is replaced consistently, and verify reports one left in p
     date: "2026-11-19-05-53-43-00",
     upper: "00000000-0000-4000-8000-000000000001",
     path: "/dev/disk/by-path/pci-0000:12:00.0-nvme-1",
+    dir: "/srv/dev-disk-by-uuid-0000-0001/photos",
   });
   const text = verify({ a: "/dev/disk/by-uuid/1A2B-3C4D" }).join("\n");
   assert.ok(text.includes("FAT volume ID at $.a"), text);
   assert.ok(!text.includes("1A2B"), "a failure must not repeat the value");
+  assert.ok(
+    verify({ b: "/srv/dev-disk-by-uuid-1A2B-3C4D" })
+      .join("\n")
+      .includes("FAT volume ID at $.b"),
+  );
 });
 
 // ---- Software RAID (mdadm) ----------------------------------------------------------------------

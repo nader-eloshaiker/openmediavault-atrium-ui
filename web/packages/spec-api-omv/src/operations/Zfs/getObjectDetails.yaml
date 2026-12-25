@@ -35,6 +35,10 @@ post:
           examples:
             mirror:
               $ref: ../../examples/zfsGetObjectDetails.mirror.yaml
+            mirrorWithCache:
+              $ref: ../../examples/zfsGetObjectDetails.mirrorWithCache.yaml
+            mirrorWithLogMirror:
+              $ref: ../../examples/zfsGetObjectDetails.mirrorWithLogMirror.yaml
             mirrorChecking:
               $ref: ../../examples/zfsGetObjectDetails.mirrorChecking.yaml
             mirrorCheckStopped:

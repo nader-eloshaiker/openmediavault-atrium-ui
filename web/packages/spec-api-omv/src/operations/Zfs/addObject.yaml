@@ -8,10 +8,10 @@ post:
     Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it
     and register it with OMV as a file system; it inherits the pool's compression. Or create a
     volume: a block device of a fixed size (zfs create -V), thin or not, which OMV does not
-    mount. The plugin does not refuse a file system's name that is taken: it answers as if it
-    had created it and changes nothing (observed on the test VM), so the interface checks the
-    name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test
-    VM for a file system; the same call in the source for a volume).
+    mount. The plugin does not refuse a name that is taken, for a file system or a volume: it
+    answers as if it had created it and changes nothing (observed on the test VM), so the
+    interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty
+    (observed on the test VM, for both).
   x-omv-rpc:
     service: Zfs
     method: addObject

@@ -1,0 +1,8 @@
+summary: "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: Find ZFS file systems after a file system was made outside OMV. The output is empty; the new entry shows in FileSystemMgmt.getList."
+x-omv-status: 200
+value:
+  filename: /tmp/bgstatus3fks7jh5qd6k0TxL4lT
+  pos: 0
+  output: ""
+  pendingOutput: false
+  running: false

@@ -11,7 +11,8 @@ post:
     deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name
     it. The plugin refuses (the task fails with HTTP 500 and its words) a file system or volume
     with file systems or volumes inside it, a pool that holds any file system or volume, and a
-    file system or pool while a shared folder uses it; ZFS refuses a volume that has snapshots.
+    file system or pool while a shared folder uses it; ZFS refuses a volume that has snapshots
+    ("volume has children", naming them; observed on the test VM).
     The interface checks all of these itself first (design phase-5-zfs 0.10). The task's output
     is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a
     snapshot too (observed on the test VM).

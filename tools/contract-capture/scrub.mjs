@@ -89,8 +89,11 @@ export const KEY_PLACEHOLDERS = {
 const DOC_UUID = /^00000000-0000-4000-8000-[0-9a-f]{12}$/i;
 // A FAT or exFAT volume ID, which blkid reports as a file system's UUID ("7674-06C7"), and its
 // documentation form.
-// Not part of a longer run of hex digits and dashes, so a UUID's groups are never taken for one.
-const FAT_ID = /(?<![0-9A-Za-z-])[0-9A-F]{4}-[0-9A-F]{4}(?![0-9A-Za-z-])/g;
+// Not part of a longer run of hex digits and dashes, so a UUID's groups are never taken for one;
+// but also inside OMV's mount folder for it (/srv/dev-disk-by-uuid-7674-06C7), where a dash
+// comes before it.
+const FAT_ID =
+  /(?:(?<![0-9A-Za-z-])|(?<=by-uuid-))[0-9A-F]{4}-[0-9A-F]{4}(?![0-9A-Za-z-])/g;
 const DOC_FAT_ID = /^0000-[0-9A-F]{4}$/;
 // mdadm's array UUID: four groups of eight hex digits joined by colons ("UUID : 0a1b2c3d:…", the
 // `uuid` of MdMgmt.enumerateDevices, /dev/disk/by-id/md-uuid-…), and its documentation form.

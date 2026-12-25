@@ -70,7 +70,7 @@ describe("reading", () => {
     expect(choose("sam", "Not set")).toBeChecked();
     // System accounts wait behind their disclosure.
     expect(
-      screen.getByRole("button", { name: "7 system users and groups" }),
+      screen.getByRole("button", { name: "8 system users and groups" }),
     ).toBeVisible();
     // Nothing changed: no save bar, and nothing written on opening.
     expect(

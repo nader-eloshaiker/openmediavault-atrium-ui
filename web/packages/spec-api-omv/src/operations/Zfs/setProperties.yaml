@@ -7,9 +7,10 @@ post:
   description: >-
     Set a file system's size limit (quota) or compression, or a volume's size (volsize) or
     compression, at once. A new compression applies to what is written from then on. ZFS
-    refuses a limit below what the file system holds (HTTP 500), and then nothing changes. A
-    file system's change marks the collectd, monit and quota modules dirty (observed on the test
-    VM); a volume's marks nothing (read from the source).
+    refuses a limit below what the file system holds, and a size for a volume that is not thin
+    beyond the pool's free space (HTTP 500), and then nothing changes. ZFS takes a smaller volume
+    size too. A file system's change marks the collectd, monit and quota modules dirty; a
+    volume's marks nothing (both observed on the test VM).
   x-omv-rpc:
     service: Zfs
     method: setProperties
@@ -38,3 +39,5 @@ post:
           examples:
             belowUsed:
               $ref: ../../examples/zfsSetProperties.belowUsed.yaml
+            volumeTooLarge:
+              $ref: ../../examples/zfsSetProperties.volumeTooLarge.yaml
