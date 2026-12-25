@@ -44,6 +44,13 @@ describe("useAtriumForm", () => {
     expect(result.current.dirty).toBe(false);
   });
 
+  it("starts a draft from the latest read, not the first", () => {
+    const { result, rerender } = setup({ name: "", on: false });
+    rerender({ stored: SAVED });
+    act(() => result.current.edit({ on: true }));
+    expect(result.current.values).toEqual({ name: "media", on: true });
+  });
+
   it("keeps the reader's draft over a new read", () => {
     const { result, rerender } = setup(SAVED);
     act(() => result.current.edit({ on: true }));

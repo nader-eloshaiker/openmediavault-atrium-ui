@@ -136,9 +136,9 @@ export function useAtriumForm<TDraft extends object, TProblem = string>(
       const { isDirty: holds, restWhenClean: rests = false } =
         latestRef.current;
       const touchedNow = api.state.isTouched;
-      const now = touchedNow
-        ? api.state.values
-        : (api.options.defaultValues ?? latestRef.current.defaultValues);
+      // Untouched, TanStack Form keeps its values on the latest defaults (FormApi.update after each
+      // render), so they are what the page shows; touched, they are the draft.
+      const now = api.state.values;
       const after = typeof next === "function" ? next(now) : next;
       if (rests && !holds(after)) {
         api.reset();
