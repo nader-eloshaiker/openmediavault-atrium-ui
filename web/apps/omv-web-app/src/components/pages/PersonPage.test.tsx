@@ -248,6 +248,20 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     expect(calls("UserMgmt.setUser")).toHaveLength(0);
   });
 
+  it("refuses an email address the page's rule lets through and the contract does not", async () => {
+    const { user } = await personPage("usersSome", "sam");
+    await user.type(
+      screen.getByRole("textbox", { name: /^Email address/ }),
+      "sam@example.1",
+    );
+    await user.click(saveButton());
+    expect(
+      (await screen.findAllByText("The NAS does not accept this value."))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(calls("UserMgmt.setUser")).toHaveLength(0);
+  });
+
   it("stops when the person changed elsewhere since the page read them", async () => {
     const { user } = await personPage("usersSome", "sam", {
       userMgmtGetUser: {

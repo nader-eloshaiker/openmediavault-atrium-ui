@@ -124,6 +124,8 @@ export interface PersonSaveInput {
   base: PersonBase;
   draft: PersonDraft;
   setDraft: Dispatch<SetStateAction<PersonDraft>>;
+  /** What the contract refuses that the rules let through (forms.md 2), refused with them. */
+  refused?: readonly PersonProblem[];
   self: SelfReading;
   adminGroup: GroupKnown;
   sshGroup: GroupKnown;
@@ -306,14 +308,17 @@ export function usePersonSaveFlow(input: PersonSaveInput) {
       setFlow({ kind: "idle" });
       return;
     }
-    const problems = personProblems({
-      base,
-      draft,
-      changes,
-      self: input.self,
-      adminGroup: input.adminGroup,
-      sshGroup: input.sshGroup,
-    });
+    const problems = [
+      ...personProblems({
+        base,
+        draft,
+        changes,
+        self: input.self,
+        adminGroup: input.adminGroup,
+        sshGroup: input.sshGroup,
+      }),
+      ...(input.refused ?? []),
+    ];
     if (problems.length > 0) {
       setFlow({ kind: "problems", problems, attempt: attempt + 1 });
       return;

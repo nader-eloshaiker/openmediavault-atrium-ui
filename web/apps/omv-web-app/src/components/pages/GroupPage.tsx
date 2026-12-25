@@ -10,7 +10,9 @@
 // Who is in it, What it can open, Details, and Delete. The reader's unsaved work (who is in it, the
 // description, the access per folder) is one draft held here and counted by one save bar (6.5): while
 // it holds anything the page does not read again on window focus, Refresh asks first, and leaving asks
-// through the router's block. After a deletion its result takes the place of the page.
+// through the router's block. After a deletion its result takes the place of the page. The draft is held
+// by the form layer (forms.md); its one typed field, the description, keeps users 0.6's rule, which is
+// stricter than the contract's setGroup schema, so the schema adds no check of its own here.
 // The group's name is shown with its bidirectional controls as "�" (format/isolate.ts).
 import type { UserGroup } from "@atrium-ui/react-api-omv/generated";
 import {
@@ -26,9 +28,10 @@ import {
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { Link, Navigate, useNavigate, useParams } from "@tanstack/react-router";
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { useAtriumForm, type AtriumForm } from "../../forms/useAtriumForm.ts";
 import { groupDeleteOf, groupDeletes } from "../../groups/deleteGroupFlow.ts";
 import {
   draftEmpty,
@@ -231,7 +234,13 @@ function DeletedResult({ name, pending }: { name: string; pending: boolean }) {
 function Found({ address }: { address: string }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [draft, setDraft] = useState<GroupDraft>(EMPTY_GROUP_DRAFT);
+  // The page's one draft of changes (groupDraft), held by the form layer. It is kept as edited (its
+  // base and the lists the rows were opened on stay with it) until it is saved or discarded.
+  const form = useAtriumForm<GroupDraft>({
+    defaultValues: EMPTY_GROUP_DRAFT,
+    isDirty: (d) => !draftEmpty(d),
+  });
+  const draft = form.values;
   const [deleted, setDeleted] = useState<{ pending: boolean } | null>(null);
   useMemoryStore(groupDeletes);
 
@@ -314,15 +323,7 @@ function Found({ address }: { address: string }) {
     }
     return <NotFound name={address} />;
   }
-  return (
-    <Sections
-      group={row}
-      draft={draft}
-      setDraft={setDraft}
-      reads={reads}
-      onDone={onDone}
-    />
-  );
+  return <Sections group={row} form={form} reads={reads} onDone={onDone} />;
 }
 
 interface Reads {
@@ -361,14 +362,12 @@ const DESCRIPTION_FIELD = "group-description";
 
 function Sections({
   group,
-  draft,
-  setDraft,
+  form,
   reads,
   onDone,
 }: {
   group: UserGroup;
-  draft: GroupDraft;
-  setDraft: Dispatch<SetStateAction<GroupDraft>>;
+  form: AtriumForm<GroupDraft>;
   reads: Reads;
   onDone: (outcome: GroupDeleteOutcome) => void;
 }) {
@@ -380,6 +379,8 @@ function Sections({
   const picture = useGroupPicture();
   const accessRef = useRef<HTMLDivElement>(null);
   const [askRefresh, setAskRefresh] = useState(false);
+  const draft = form.values;
+  const setDraft = form.set;
   const { groups, users, folders, shares, fileSystems } = reads;
   const pending = system.pending ?? [];
 
@@ -616,7 +617,7 @@ function Sections({
         onSave={flow.save}
         onDiscard={() => {
           flow.reset();
-          setDraft(EMPTY_GROUP_DRAFT);
+          form.discard();
         }}
         onShowCurrent={showCurrent}
       />
@@ -631,7 +632,7 @@ function Sections({
         onConfirm={() => {
           setAskRefresh(false);
           flow.reset();
-          setDraft(EMPTY_GROUP_DRAFT);
+          form.discard();
           reread();
         }}
       />

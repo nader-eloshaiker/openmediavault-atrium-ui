@@ -4,7 +4,10 @@
 // one pasted public key, checked here (users/sshKeys.ts) before it joins the list. Adding and removing
 // are changes of the page's draft: the one save bar saves them with the account's setUser, and SSH is
 // then pending (OMV marks it on every change of a person). A key added and not saved says so. Every
-// part of a key is text (UI-2). Keys are public: nothing here is secret.
+// part of a key is text (UI-2). Keys are public: nothing here is secret. The dialog's one field is held
+// by the form layer (forms.md): sshKeys' rules for their words, the contract's UserMgmt.setUser schema
+// for a key under them, shown once Add is pressed.
+import { UserMgmtSetUserRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import {
   Button,
   Dialog,
@@ -21,6 +24,8 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { parseSshKey } from "../../account/account.ts";
 import { isolateName } from "../../format/isolate.ts";
+import { contractAccepts } from "../../forms/contractRefuses.ts";
+import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { keyProblem, storedKeyOf } from "../../users/sshKeys.ts";
 import { SshKey } from "../molecules/SshKeyList.tsx";
 
@@ -127,23 +132,33 @@ function AddKeyDialog({
   onAdd: (key: string) => void;
 }) {
   const { t } = useTranslation();
-  const [text, setText] = useState("");
-  const [tried, setTried] = useState(false);
-  const problem = keyProblem(text, keys);
+  const form = useAtriumForm<{ text: string }>({
+    defaultValues: { text: "" },
+    validate: ({ text }) => {
+      const problem = keyProblem(text, keys);
+      if (problem !== null) {
+        return { text: t(`personKeys.problem.${problem}`) };
+      }
+      const key = storedKeyOf(text);
+      return key !== null &&
+        !contractAccepts(UserMgmtSetUserRequestSchema.entries.sshpubkeys, [key])
+        ? { text: t("forms.refused") }
+        : {};
+    },
+  });
+  const text = form.values.text;
   const close = () => {
-    setText("");
-    setTried(false);
+    form.discard();
     onClose();
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setTried(true);
+    form.attempt();
     const key = storedKeyOf(text);
-    if (problem !== null || key === null) {
+    if (!form.valid || key === null) {
       return;
     }
-    setText("");
-    setTried(false);
+    form.discard();
     onAdd(key);
   };
   return (
@@ -170,18 +185,14 @@ function AddKeyDialog({
               label={t("personKeys.dialog.key")}
               hint={t("personKeys.dialog.keyHint")}
               hintKind="rule"
-              error={
-                tried && problem !== null
-                  ? t(`personKeys.problem.${problem}`)
-                  : undefined
-              }
+              error={form.tried ? form.problems.text : undefined}
               mono
               rows={3}
               maxRows={8}
               autoComplete="off"
               spellCheck={false}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => form.edit({ text: event.target.value })}
             />
             <DialogFooter>
               <Button type="button" variant="neutral" onClick={close}>

@@ -120,6 +120,7 @@ export function AddPersonQuestions({
   onChange,
   password,
   again,
+  passwordKey,
   onPassword,
   onAgain,
   errors,
@@ -142,6 +143,8 @@ export function AddPersonQuestions({
   onChange: (patch: Partial<AddPersonDraft>) => void;
   password: string;
   again: string;
+  /** A new one each time the caller clears the password: the fields start again empty (UI-6). */
+  passwordKey: string;
   onPassword: (value: string) => void;
   onAgain: (value: string) => void;
   /** Each field's words when it is refused, live or after a press. */
@@ -287,6 +290,7 @@ export function AddPersonQuestions({
 
       <FormSection question={t("addPersonForm.q.signIn")}>
         <NewPasswordFields
+          key={passwordKey}
           className="max-w-160"
           password={{
             label: t("addPerson.password.label"),
