@@ -1,0 +1,15 @@
+type: object
+description: >-
+  A volume's new size, as ZfsVolumeSize. ZFS takes a smaller size too and cuts off what is past
+  it; the interface only offers a larger one.
+required: [property, value, modified]
+properties:
+  property:
+    type: string
+    enum: [volsize]
+  value:
+    $ref: ./ZfsVolumeSize.yaml
+  modified:
+    type: boolean
+    enum: [true]
+additionalProperties: false

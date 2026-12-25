@@ -18,6 +18,7 @@ import {
   usePowerMgmtEnumerateStandbyModes,
   usePowerMgmtGet,
   usePowerMgmtGetScheduleList,
+  useSyslogGetSettings,
   useSystemGetCpuGovernors,
   useSystemGetTimeSettings,
   useSystemGetTimeZoneList,
@@ -57,6 +58,10 @@ export const useTimeZones = () =>
 /** Whether performance statistics are collected (3). */
 export const usePerfStats = (options: ReadOptions = {}) =>
   usePerfStatsGet({ query: onOpen(options) });
+
+/** Remote logging: whether the system log is also sent to another computer, and where. */
+export const useRemoteLogging = (options: ReadOptions = {}) =>
+  useSyslogGetSettings({ query: onOpen(options) });
 
 /** The power button, the standby mode and the CPU governor (5). */
 export const usePowerSettings = (options: ReadOptions = {}) =>

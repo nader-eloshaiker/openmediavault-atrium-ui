@@ -26,6 +26,7 @@ export * from "./share-mgmt/share-mgmt.ts";
 export * from "./smart/smart.ts";
 export * from "./smb/smb.ts";
 export * from "./ssh/ssh.ts";
+export * from "./syslog/syslog.ts";
 export * from "./system/system.ts";
 export * from "./user-mgmt/user-mgmt.ts";
 export * from "./web-gui/web-gui.ts";

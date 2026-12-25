@@ -49,10 +49,8 @@ describe("System logs", () => {
       "/#/diagnostics/system-logs/logs",
     );
     expect(
-      screen.getByRole("link", {
-        name: "Set up remote logging (opens in a new tab)",
-      }),
-    ).toHaveAttribute("href", "/#/diagnostics/system-logs/remote");
+      screen.queryByRole("link", { name: /remote logging/u }),
+    ).not.toBeInTheDocument();
   });
 
   it("offers the eleven stock logs in two named groups", async () => {

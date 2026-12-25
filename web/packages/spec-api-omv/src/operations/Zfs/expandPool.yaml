@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: zfsExpandPool
+  tags:
+    - Zfs
+  summary: Add a group of disks to a pool's data
+  description: >-
+    Erase the disks given and add them to a pool as a new group of its data, at once: the pool
+    grows by the group's space and spreads new writes over all its groups. This cannot be
+    undone on a pool with RAID-Z, and the pool is lost if any one group fails, so a "basic"
+    group of one disk puts the whole pool at that disk's mercy. ZFS refuses a group whose
+    protection differs from the pool's ("mismatched replication level"), and a disk in use (HTTP
+    500). Marks nothing dirty (observed on the test VM, a mirror added to a mirror).
+  x-omv-rpc:
+    service: Zfs
+    method: expandPool
+  x-omv-role: admin
+  x-omv-readonly: false
+  x-omv-destructive: data
+  x-omv-source:
+    datamodel: rpc.zfs.expandpool
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/ZfsExpandPoolRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.
+    "500":
+      description: >-
+        ZFS refused, such as a group whose protection differs from the pool's.
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            mismatchMirror:
+              $ref: ../../examples/zfsExpandPool.mismatchMirror.yaml

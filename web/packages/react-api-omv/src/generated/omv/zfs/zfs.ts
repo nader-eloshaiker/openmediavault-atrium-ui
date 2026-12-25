@@ -8,10 +8,14 @@ import type {
   TaskHandle,
   ZfsAddObjectRequest,
   ZfsAddPoolRequest,
+  ZfsAddVdevRequest,
   ZfsCandidateList,
   ZfsCompressionTypeList,
   ZfsDeleteObjectRequest,
+  ZfsDeviceAttachRequest,
   ZfsDeviceReplaceRequest,
+  ZfsDoDiscoverRequest,
+  ZfsExpandPoolRequest,
   ZfsGetObjectDetailsRequest,
   ZfsObjectList,
   ZfsPoolDeviceList,
@@ -1380,8 +1384,8 @@ export const useZfsAddPool = <
   return useMutation(getZfsAddPoolMutationOptions(options), queryClient);
 };
 /**
- * Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system. It inherits the pool's compression. The plugin does not refuse a name that is taken: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM).
- * @summary Create a file system on a pool
+ * Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system; it inherits the pool's compression. Or create a volume: a block device of a fixed size (zfs create -V), thin or not, which OMV does not mount. The plugin does not refuse a name that is taken, for a file system or a volume: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM, for both).
+ * @summary Create a file system or a volume on a pool
  */
 export const zfsAddObject = (
   zfsAddObjectRequest: BodyType<ZfsAddObjectRequest>,
@@ -1450,8 +1454,8 @@ export type ZfsAddObjectMutationVariables = {
 };
 
 /**
- * Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system. It inherits the pool's compression. The plugin does not refuse a name that is taken: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM).
- * @summary Create a file system on a pool
+ * Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system; it inherits the pool's compression. Or create a volume: a block device of a fixed size (zfs create -V), thin or not, which OMV does not mount. The plugin does not refuse a name that is taken, for a file system or a volume: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM, for both).
+ * @summary Create a file system or a volume on a pool
  */
 export const useZfsAddObject = <
   TError = ErrorType<unknown>,
@@ -1476,8 +1480,8 @@ export const useZfsAddObject = <
   return useMutation(getZfsAddObjectMutationOptions(options), queryClient);
 };
 /**
- * Set a file system's size limit (quota) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds (HTTP 500), and then nothing changes. Marks the collectd, monit and quota modules dirty (observed on the test VM).
- * @summary Set a file system's size limit or compression
+ * Set a file system's size limit (quota) or compression, or a volume's size (volsize) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds, and a size for a volume that is not thin beyond the pool's free space (HTTP 500), and then nothing changes. ZFS takes a smaller volume size too. A file system's change marks the collectd, monit and quota modules dirty; a volume's marks nothing (both observed on the test VM).
+ * @summary Set a file system's or a volume's size or compression
  */
 export const zfsSetProperties = (
   zfsSetPropertiesRequest: BodyType<ZfsSetPropertiesRequest>,
@@ -1547,8 +1551,8 @@ export type ZfsSetPropertiesMutationVariables = {
 };
 
 /**
- * Set a file system's size limit (quota) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds (HTTP 500), and then nothing changes. Marks the collectd, monit and quota modules dirty (observed on the test VM).
- * @summary Set a file system's size limit or compression
+ * Set a file system's size limit (quota) or compression, or a volume's size (volsize) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds, and a size for a volume that is not thin beyond the pool's free space (HTTP 500), and then nothing changes. ZFS takes a smaller volume size too. A file system's change marks the collectd, monit and quota modules dirty; a volume's marks nothing (both observed on the test VM).
+ * @summary Set a file system's or a volume's size or compression
  */
 export const useZfsSetProperties = <
   TError = ErrorType<RpcErrorDetail>,
@@ -1770,8 +1774,8 @@ export const useZfsRollbackSnapshot = <
   );
 };
 /**
- * Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system with file systems inside it, a pool that holds any file system or volume, and either while a shared folder uses it; the interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).
- * @summary Delete a snapshot, a file system or a pool
+ * Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; a volume with everything on it; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system or volume with file systems or volumes inside it, a pool that holds any file system or volume, and a file system or pool while a shared folder uses it; ZFS refuses a volume that has snapshots ("volume has children", naming them; observed on the test VM). The interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).
+ * @summary Delete a snapshot, a file system, a volume or a pool
  */
 export const zfsDeleteObjectBg = (
   zfsDeleteObjectRequest: BodyType<ZfsDeleteObjectRequest>,
@@ -1841,8 +1845,8 @@ export type ZfsDeleteObjectBgMutationVariables = {
 };
 
 /**
- * Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system with file systems inside it, a pool that holds any file system or volume, and either while a shared folder uses it; the interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).
- * @summary Delete a snapshot, a file system or a pool
+ * Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; a volume with everything on it; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system or volume with file systems or volumes inside it, a pool that holds any file system or volume, and a file system or pool while a shared folder uses it; ZFS refuses a volume that has snapshots ("volume has children", naming them; observed on the test VM). The interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).
+ * @summary Delete a snapshot, a file system, a volume or a pool
  */
 export const useZfsDeleteObjectBg = <
   TError = ErrorType<unknown>,
@@ -2443,4 +2447,479 @@ export const useZfsClearPool = <
   TContext
 > => {
   return useMutation(getZfsClearPoolMutationOptions(options), queryClient);
+};
+/**
+ * Erase a disk and add it to a pool in a supporting role, at once: a read cache, a log for synchronous writes, a spare, or a special disk for the pool's metadata and small blocks. When the pool has a log or special disk already, the plugin attaches the new one to it as a mirror instead. A special disk becomes part of the pool: if it fails without a mirror, the pool is lost, and on a pool with RAID-Z it cannot be removed again; the plugin forces ZFS to take a single special disk. ZFS refuses a disk in use (HTTP 500). On the test VM a cache, a spare, a special disk and a log were each added to a mirror, and a second log joined the first as a mirror; none marked anything dirty.
+ * @summary Add a cache, log, spare or special disk to a pool
+ */
+export const zfsAddVdev = (
+  zfsAddVdevRequest: BodyType<ZfsAddVdevRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/Zfs/addVdev`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: zfsAddVdevRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getZfsAddVdevMutationKey = () => ["zfsAddVdev"] as const;
+
+export const getZfsAddVdevMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof zfsAddVdev>>,
+    TError,
+    ZfsAddVdevMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof zfsAddVdev>>,
+  TError,
+  ZfsAddVdevMutationVariables,
+  TContext
+> => {
+  const mutationKey = getZfsAddVdevMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof zfsAddVdev>>,
+    ZfsAddVdevMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return zfsAddVdev(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ZfsAddVdevMutationResult = NonNullable<
+  Awaited<ReturnType<typeof zfsAddVdev>>
+>;
+export type ZfsAddVdevMutationBody = BodyType<ZfsAddVdevRequest>;
+export type ZfsAddVdevMutationError = ErrorType<unknown>;
+export type ZfsAddVdevMutationVariables = { data: BodyType<ZfsAddVdevRequest> };
+
+/**
+ * Erase a disk and add it to a pool in a supporting role, at once: a read cache, a log for synchronous writes, a spare, or a special disk for the pool's metadata and small blocks. When the pool has a log or special disk already, the plugin attaches the new one to it as a mirror instead. A special disk becomes part of the pool: if it fails without a mirror, the pool is lost, and on a pool with RAID-Z it cannot be removed again; the plugin forces ZFS to take a single special disk. ZFS refuses a disk in use (HTTP 500). On the test VM a cache, a spare, a special disk and a log were each added to a mirror, and a second log joined the first as a mirror; none marked anything dirty.
+ * @summary Add a cache, log, spare or special disk to a pool
+ */
+export const useZfsAddVdev = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof zfsAddVdev>>,
+      TError,
+      ZfsAddVdevMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof zfsAddVdev>>,
+  TError,
+  ZfsAddVdevMutationVariables,
+  TContext
+> => {
+  return useMutation(getZfsAddVdevMutationOptions(options), queryClient);
+};
+/**
+ * Erase the disks given and add them to a pool as a new group of its data, at once: the pool grows by the group's space and spreads new writes over all its groups. This cannot be undone on a pool with RAID-Z, and the pool is lost if any one group fails, so a "basic" group of one disk puts the whole pool at that disk's mercy. ZFS refuses a group whose protection differs from the pool's ("mismatched replication level"), and a disk in use (HTTP 500). Marks nothing dirty (observed on the test VM, a mirror added to a mirror).
+ * @summary Add a group of disks to a pool's data
+ */
+export const zfsExpandPool = (
+  zfsExpandPoolRequest: BodyType<ZfsExpandPoolRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/Zfs/expandPool`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: zfsExpandPoolRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getZfsExpandPoolMutationKey = () => ["zfsExpandPool"] as const;
+
+export const getZfsExpandPoolMutationOptions = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof zfsExpandPool>>,
+    TError,
+    ZfsExpandPoolMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof zfsExpandPool>>,
+  TError,
+  ZfsExpandPoolMutationVariables,
+  TContext
+> => {
+  const mutationKey = getZfsExpandPoolMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof zfsExpandPool>>,
+    ZfsExpandPoolMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return zfsExpandPool(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ZfsExpandPoolMutationResult = NonNullable<
+  Awaited<ReturnType<typeof zfsExpandPool>>
+>;
+export type ZfsExpandPoolMutationBody = BodyType<ZfsExpandPoolRequest>;
+export type ZfsExpandPoolMutationError = ErrorType<RpcErrorDetail>;
+export type ZfsExpandPoolMutationVariables = {
+  data: BodyType<ZfsExpandPoolRequest>;
+};
+
+/**
+ * Erase the disks given and add them to a pool as a new group of its data, at once: the pool grows by the group's space and spreads new writes over all its groups. This cannot be undone on a pool with RAID-Z, and the pool is lost if any one group fails, so a "basic" group of one disk puts the whole pool at that disk's mercy. ZFS refuses a group whose protection differs from the pool's ("mismatched replication level"), and a disk in use (HTTP 500). Marks nothing dirty (observed on the test VM, a mirror added to a mirror).
+ * @summary Add a group of disks to a pool's data
+ */
+export const useZfsExpandPool = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof zfsExpandPool>>,
+      TError,
+      ZfsExpandPoolMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof zfsExpandPool>>,
+  TError,
+  ZfsExpandPoolMutationVariables,
+  TContext
+> => {
+  return useMutation(getZfsExpandPoolMutationOptions(options), queryClient);
+};
+/**
+ * Erase a new disk and attach it to a disk of the pool as its mirror, at once: a single disk becomes a two-way mirror, and a mirror gets one more copy. ZFS then copies the data onto it in the background (resilver), as after a replacement; getObjectDetails shows it. ZFS refuses a disk smaller than the one it mirrors, a disk in use, and a disk in a RAID-Z group (HTTP 500, "can only attach to mirrors and top-level disks"). Marks nothing dirty (observed on the test VM).
+ * @summary Attach a disk to a pool's disk as its mirror
+ */
+export const zfsDeviceAttach = (
+  zfsDeviceAttachRequest: BodyType<ZfsDeviceAttachRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/Zfs/deviceAttach`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: zfsDeviceAttachRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getZfsDeviceAttachMutationKey = () => ["zfsDeviceAttach"] as const;
+
+export const getZfsDeviceAttachMutationOptions = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof zfsDeviceAttach>>,
+    TError,
+    ZfsDeviceAttachMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof zfsDeviceAttach>>,
+  TError,
+  ZfsDeviceAttachMutationVariables,
+  TContext
+> => {
+  const mutationKey = getZfsDeviceAttachMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof zfsDeviceAttach>>,
+    ZfsDeviceAttachMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return zfsDeviceAttach(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ZfsDeviceAttachMutationResult = NonNullable<
+  Awaited<ReturnType<typeof zfsDeviceAttach>>
+>;
+export type ZfsDeviceAttachMutationBody = BodyType<ZfsDeviceAttachRequest>;
+export type ZfsDeviceAttachMutationError = ErrorType<RpcErrorDetail>;
+export type ZfsDeviceAttachMutationVariables = {
+  data: BodyType<ZfsDeviceAttachRequest>;
+};
+
+/**
+ * Erase a new disk and attach it to a disk of the pool as its mirror, at once: a single disk becomes a two-way mirror, and a mirror gets one more copy. ZFS then copies the data onto it in the background (resilver), as after a replacement; getObjectDetails shows it. ZFS refuses a disk smaller than the one it mirrors, a disk in use, and a disk in a RAID-Z group (HTTP 500, "can only attach to mirrors and top-level disks"). Marks nothing dirty (observed on the test VM).
+ * @summary Attach a disk to a pool's disk as its mirror
+ */
+export const useZfsDeviceAttach = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof zfsDeviceAttach>>,
+      TError,
+      ZfsDeviceAttachMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof zfsDeviceAttach>>,
+  TError,
+  ZfsDeviceAttachMutationVariables,
+  TContext
+> => {
+  return useMutation(getZfsDeviceAttachMutationOptions(options), queryClient);
+};
+/**
+ * Take a disk out of a mirror for good, at once: the mirror keeps one copy fewer, and a two-way mirror becomes a single disk with no protection. ZFS refuses a disk that is not in a mirror, a single disk or a disk of a RAID-Z group ("only applicable to mirror and replacing vdevs"), and the last disk that holds a copy (HTTP 500, with ZFS's words). The disk keeps ZFS's partition table. Marks nothing dirty (observed on the test VM).
+ * @summary Detach a disk from a mirror
+ */
+export const zfsDeviceDetach = (
+  zfsPoolDeviceRequest: BodyType<ZfsPoolDeviceRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<void>(
+    {
+      url: `/rpc/Zfs/deviceDetach`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: zfsPoolDeviceRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getZfsDeviceDetachMutationKey = () => ["zfsDeviceDetach"] as const;
+
+export const getZfsDeviceDetachMutationOptions = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof zfsDeviceDetach>>,
+    TError,
+    ZfsDeviceDetachMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof zfsDeviceDetach>>,
+  TError,
+  ZfsDeviceDetachMutationVariables,
+  TContext
+> => {
+  const mutationKey = getZfsDeviceDetachMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof zfsDeviceDetach>>,
+    ZfsDeviceDetachMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return zfsDeviceDetach(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ZfsDeviceDetachMutationResult = NonNullable<
+  Awaited<ReturnType<typeof zfsDeviceDetach>>
+>;
+export type ZfsDeviceDetachMutationBody = BodyType<ZfsPoolDeviceRequest>;
+export type ZfsDeviceDetachMutationError = ErrorType<RpcErrorDetail>;
+export type ZfsDeviceDetachMutationVariables = {
+  data: BodyType<ZfsPoolDeviceRequest>;
+};
+
+/**
+ * Take a disk out of a mirror for good, at once: the mirror keeps one copy fewer, and a two-way mirror becomes a single disk with no protection. ZFS refuses a disk that is not in a mirror, a single disk or a disk of a RAID-Z group ("only applicable to mirror and replacing vdevs"), and the last disk that holds a copy (HTTP 500, with ZFS's words). The disk keeps ZFS's partition table. Marks nothing dirty (observed on the test VM).
+ * @summary Detach a disk from a mirror
+ */
+export const useZfsDeviceDetach = <
+  TError = ErrorType<RpcErrorDetail>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof zfsDeviceDetach>>,
+      TError,
+      ZfsDeviceDetachMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof zfsDeviceDetach>>,
+  TError,
+  ZfsDeviceDetachMutationVariables,
+  TContext
+> => {
+  return useMutation(getZfsDeviceDetachMutationOptions(options), queryClient);
+};
+/**
+ * Bring OMV's list of file systems in line with the ZFS file systems of the pools that are imported now, as a background task: a ZFS file system OMV has no entry for gets one, and with deleteStale, OMV's entry for one that is not found is removed. It fixes shared folders whose file system entry changed, and keeps a copy of OMV's configuration file first (/etc/openmediavault/config-zfs-<time>.xml, the 20 newest). It does not import a pool. A new or removed entry leaves the fstab, collectd, monit and quota modules pending; with nothing to add or remove it marks nothing (observed on the test VM). The task's output is empty; it has no result. With deleteStale, the entries of a pool that is not imported at the moment are removed too, so it is a service-level change.
+ * @summary Find ZFS file systems
+ */
+export const zfsDoDiscoverBg = (
+  zfsDoDiscoverRequest: BodyType<ZfsDoDiscoverRequest>,
+  options?: SecondParameter<typeof rpcClient>,
+  signal?: AbortSignal,
+) => {
+  return rpcClient<TaskHandle>(
+    {
+      url: `/rpc/Zfs/doDiscoverBg`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: zfsDoDiscoverRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getZfsDoDiscoverBgMutationKey = () => ["zfsDoDiscoverBg"] as const;
+
+export const getZfsDoDiscoverBgMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof zfsDoDiscoverBg>>,
+    TError,
+    ZfsDoDiscoverBgMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof rpcClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof zfsDoDiscoverBg>>,
+  TError,
+  ZfsDoDiscoverBgMutationVariables,
+  TContext
+> => {
+  const mutationKey = getZfsDoDiscoverBgMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof zfsDoDiscoverBg>>,
+    ZfsDoDiscoverBgMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return zfsDoDiscoverBg(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ZfsDoDiscoverBgMutationResult = NonNullable<
+  Awaited<ReturnType<typeof zfsDoDiscoverBg>>
+>;
+export type ZfsDoDiscoverBgMutationBody = BodyType<ZfsDoDiscoverRequest>;
+export type ZfsDoDiscoverBgMutationError = ErrorType<unknown>;
+export type ZfsDoDiscoverBgMutationVariables = {
+  data: BodyType<ZfsDoDiscoverRequest>;
+};
+
+/**
+ * Bring OMV's list of file systems in line with the ZFS file systems of the pools that are imported now, as a background task: a ZFS file system OMV has no entry for gets one, and with deleteStale, OMV's entry for one that is not found is removed. It fixes shared folders whose file system entry changed, and keeps a copy of OMV's configuration file first (/etc/openmediavault/config-zfs-<time>.xml, the 20 newest). It does not import a pool. A new or removed entry leaves the fstab, collectd, monit and quota modules pending; with nothing to add or remove it marks nothing (observed on the test VM). The task's output is empty; it has no result. With deleteStale, the entries of a pool that is not imported at the moment are removed too, so it is a service-level change.
+ * @summary Find ZFS file systems
+ */
+export const useZfsDoDiscoverBg = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof zfsDoDiscoverBg>>,
+      TError,
+      ZfsDoDiscoverBgMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof rpcClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof zfsDoDiscoverBg>>,
+  TError,
+  ZfsDoDiscoverBgMutationVariables,
+  TContext
+> => {
+  return useMutation(getZfsDoDiscoverBgMutationOptions(options), queryClient);
 };

@@ -1,0 +1,15 @@
+type: object
+description: >-
+  A disk of a pool and a new disk to attach to it as its mirror (rpc.zfs.pooltwodevices): a
+  single disk becomes a two-way mirror, a mirror gets one more copy. Stricter than the plugin,
+  which checks nothing: the disk in the pool by the by-id name Zfs.getPoolDevices gives for it,
+  the new one by the by-id name Zfs.getEmptyCandidates gives.
+required: [pool, olddevice, newdevice]
+properties:
+  pool:
+    $ref: ./ZfsPoolName.yaml
+  olddevice:
+    $ref: ./ZfsDiskById.yaml
+  newdevice:
+    $ref: ./ZfsDiskById.yaml
+additionalProperties: false

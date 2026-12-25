@@ -304,5 +304,15 @@
     "message": "$.type: accepts \"ecdsa-521\", which OMV does not",
     "before": "8.8.4",
     "reason": "These are the key types of OMV 8.8.4 and later. The contract serves 8.6 and later, so it accepts both sets; the client offers only the set of the server it talks to (certificateModel.ts, sshKeyTypes)."
+  },
+  {
+    "where": "zfsExpandPool (Zfs.expandPool)",
+    "message": "$.devices[]: its pattern differs from OMV's",
+    "reason": "The contract takes a disk only by its stable /dev/disk/by-id/ name, a letter or digit first and no further \"/\" (ZfsDiskById), as Zfs.getEmptyCandidates gives it, as for Zfs.addPool (D12); every such value also matches OMV's devicefile format."
+  },
+  {
+    "where": "zfsDoDiscoverBg (Zfs.doDiscoverBg)",
+    "message": "/rpc/Zfs/doDiscoverBg has a request body but no x-omv-source",
+    "reason": "OMVRpcServiceZFS::doDiscover validates no datamodel: it reads addMissing (default true) and deleteStale (default false) from its params. The contract requires both, addMissing as true only."
   }
 ]

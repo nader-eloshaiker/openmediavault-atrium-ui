@@ -276,8 +276,19 @@ function valibotOf(schema, contract, seen = []) {
           const inner = valibotOf(s, contract, seen);
           return `${JSON.stringify(k)}: ${required.has(k) ? inner : `v.optional(${inner})`}`;
         });
-        // Strict: the form sends exactly the fields the contract names, never more.
-        expr = `v.strictObject({ ${fields.join(", ")} })`;
+        const rest = schema.additionalProperties;
+        if (rest !== undefined && rest !== false && rest !== true) {
+          // A map (additionalProperties: <schema>): any key, each value as that schema; with
+          // named fields too, those keep their own schemas.
+          const value = valibotOf(rest, contract, seen);
+          expr =
+            fields.length === 0
+              ? `v.record(v.string(), ${value})`
+              : `v.objectWithRest({ ${fields.join(", ")} }, ${value})`;
+        } else {
+          // Strict: the form sends exactly the fields the contract names, never more.
+          expr = `v.strictObject({ ${fields.join(", ")} })`;
+        }
         break;
       }
       default:

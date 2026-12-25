@@ -3,6 +3,7 @@
 // import or an export is, built from what the tool answered. Users see "page setup", never
 // "contract" or "fragment". The document is changed here and sent whole; the tool keeps only what
 // differs from the plugin's own reading and its packaged page setup. Pure.
+import { AtriumUiSetPageSetupCorrectionsRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   PageSetup,
   PageSetupCall,
@@ -11,6 +12,7 @@ import type {
   PageSetupKind,
   PageSetupPage,
 } from "@atrium-ui/react-api-omv/generated";
+import { contractRefuses } from "../forms/contractRefuses.ts";
 
 /** How much a kind asks: a plain confirmation for access and service, a typed name for data. */
 const KIND_RANK: Readonly<Record<PageSetupKind, number>> = {
@@ -217,6 +219,17 @@ export function withoutEmpty<T>(value: T): T {
   }
   return out as T;
 }
+
+/**
+ * Whether the contract's request schema refuses a page setup as the corrections that would be sent
+ * (AtriumUi.setPageSetupCorrections, docs/design/forms.md section 2): the page's rules come first,
+ * this is the second layer, so a dialog never sends more than the service accepts.
+ */
+export const contractRefusesCorrections = (doc: PageSetupDocument): boolean =>
+  contractRefuses(AtriumUiSetPageSetupCorrectionsRequestSchema, {
+    package: doc.package,
+    corrections: withoutEmpty(doc),
+  }).size > 0;
 
 /** The export's file name: `<package>.page-setup.json`. */
 export const exportFileName = (pkg: string): string => `${pkg}.page-setup.json`;

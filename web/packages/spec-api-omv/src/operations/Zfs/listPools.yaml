@@ -36,6 +36,8 @@ post:
           examples:
             mirror:
               $ref: ../../examples/zfsListPools.mirror.yaml
+            withVolumes:
+              $ref: ../../examples/zfsListPools.withVolumes.yaml
             none:
               $ref: ../../examples/zfsListPools.none.yaml
             mirrorWithFs:

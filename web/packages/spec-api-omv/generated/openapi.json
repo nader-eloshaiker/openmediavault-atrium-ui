@@ -76,6 +76,9 @@
       "name": "LogFile"
     },
     {
+      "name": "Syslog"
+    },
+    {
       "name": "DiskMgmt"
     },
     {
@@ -591,6 +594,12 @@
                   "zfsDeletePoolFinished": {
                     "$ref": "#/components/examples/execGetOutput.zfsDeletePoolFinished"
                   },
+                  "zfsDeleteVolumeFinished": {
+                    "$ref": "#/components/examples/execGetOutput.zfsDeleteVolumeFinished"
+                  },
+                  "zfsDiscoverFinished": {
+                    "$ref": "#/components/examples/execGetOutput.zfsDiscoverFinished"
+                  },
                   "rsyncRunFinished": {
                     "$ref": "#/components/examples/execGetOutput.rsyncRunFinished"
                   },
@@ -620,6 +629,9 @@
                   },
                   "cronRunFinished": {
                     "$ref": "#/components/examples/execGetOutput.cronRunFinished"
+                  },
+                  "fileAclFinished": {
+                    "$ref": "#/components/examples/execGetOutput.fileAclFinished"
                   }
                 }
               }
@@ -648,6 +660,9 @@
                   "zfsDeletePoolWithFsFailed": {
                     "$ref": "#/components/examples/execGetOutput.zfsDeletePoolWithFsFailed"
                   },
+                  "zfsDeleteVolumeWithSnapshotFailed": {
+                    "$ref": "#/components/examples/execGetOutput.zfsDeleteVolumeWithSnapshotFailed"
+                  },
                   "rsyncHostKeyFailed": {
                     "$ref": "#/components/examples/execGetOutput.rsyncHostKeyFailed"
                   },
@@ -674,6 +689,9 @@
                   },
                   "emptyRecycleBinSmbOffFailed": {
                     "$ref": "#/components/examples/execGetOutput.emptyRecycleBinSmbOffFailed"
+                  },
+                  "fileAclFailed": {
+                    "$ref": "#/components/examples/execGetOutput.fileAclFailed"
                   }
                 }
               }
@@ -1055,6 +1073,104 @@
                   },
                   "adminRefused": {
                     "$ref": "#/components/examples/shareMgmtSetPrivileges.adminRefused"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/ShareMgmt/getFileACL": {
+      "post": {
+        "operationId": "shareMgmtGetFileACL",
+        "tags": ["ShareMgmt"],
+        "summary": "A shared folder's file permissions",
+        "description": "The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "ShareMgmt",
+          "method": "getFileACL"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.sharemgmt.getfileacl",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareMgmtGetFileAclRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileAcl"
+                },
+                "examples": {
+                  "withEntries": {
+                    "$ref": "#/components/examples/shareMgmtGetFileACL.withEntries"
+                  },
+                  "plain": {
+                    "$ref": "#/components/examples/shareMgmtGetFileACL.plain"
+                  },
+                  "unknownEntry": {
+                    "$ref": "#/components/examples/shareMgmtGetFileACL.unknownEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/ShareMgmt/setFileACL": {
+      "post": {
+        "operationId": "shareMgmtSetFileACL",
+        "tags": ["ShareMgmt"],
+        "summary": "Set a shared folder's file permissions",
+        "description": "Set the owner, the group and the file permissions of a shared folder's own folder on the disk, as a background task, at once (no pending change). Each named user and group sent gets an access entry and a default entry, which new files and folders inside inherit. With `replace`, every named entry the folder had is removed first. With `recursive`, everything inside gets the same owner, group and permissions, and what each file and folder had before is overwritten. Either can take access away from accounts, and neither can be undone. With `replace`, the default entries go too, so a folder left with no named entry has none (observed on the test VM). On success the task's output is empty (chown and setfacl print nothing); a name the system does not know makes setfacl refuse the whole list, change nothing, and the last poll fail with HTTP 500 and the command's words. Marks nothing dirty (observed on the test VM).",
+        "x-omv-rpc": {
+          "service": "ShareMgmt",
+          "method": "setFileACL"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-task": {},
+        "x-omv-destructive": "access",
+        "x-omv-source": {
+          "datamodel": "rpc.sharemgmt.setfileacl",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareMgmtSetFileAclRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/shareMgmtSetFileACL.started"
                   }
                 }
               }
@@ -5384,6 +5500,86 @@
         }
       }
     },
+    "/rpc/Syslog/getSettings": {
+      "post": {
+        "operationId": "syslogGetSettings",
+        "tags": ["Syslog"],
+        "summary": "Remote logging settings",
+        "description": "Whether the system log is also sent to another computer, and where. Changes nothing.",
+        "x-omv-rpc": {
+          "service": "Syslog",
+          "method": "getSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": true,
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyslogSettings"
+                },
+                "examples": {
+                  "off": {
+                    "$ref": "#/components/examples/syslogGetSettings.off"
+                  },
+                  "on": {
+                    "$ref": "#/components/examples/syslogGetSettings.on"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Syslog/setSettings": {
+      "post": {
+        "operationId": "syslogSetSettings",
+        "tags": ["Syslog"],
+        "summary": "Save remote logging settings",
+        "description": "Save whether the system log is also sent to another computer, and where. Nothing changes on the system until the pending changes are applied; it marks the rsyslog module dirty, also when nothing changed (observed on the test VM). Returns the stored settings. OMV checks only the types: it stores any host text, also an empty one with remote logging on; its own interface asks for a host name or an address, as this contract does.",
+        "x-omv-rpc": {
+          "service": "Syslog",
+          "method": "setSettings"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-source": {
+          "datamodel": "rpc.syslog.setsettings",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyslogSetSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyslogSettings"
+                },
+                "examples": {
+                  "saved": {
+                    "$ref": "#/components/examples/syslogSetSettings.saved"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/rpc/System/getTopInfo": {
       "post": {
         "operationId": "systemGetTopInfo",
@@ -7637,6 +7833,9 @@
                   "mirror": {
                     "$ref": "#/components/examples/zfsListPools.mirror"
                   },
+                  "withVolumes": {
+                    "$ref": "#/components/examples/zfsListPools.withVolumes"
+                  },
                   "none": {
                     "$ref": "#/components/examples/zfsListPools.none"
                   },
@@ -7723,6 +7922,12 @@
                 "examples": {
                   "mirror": {
                     "$ref": "#/components/examples/zfsGetObjectDetails.mirror"
+                  },
+                  "mirrorWithCache": {
+                    "$ref": "#/components/examples/zfsGetObjectDetails.mirrorWithCache"
+                  },
+                  "mirrorWithLogMirror": {
+                    "$ref": "#/components/examples/zfsGetObjectDetails.mirrorWithLogMirror"
                   },
                   "mirrorChecking": {
                     "$ref": "#/components/examples/zfsGetObjectDetails.mirrorChecking"
@@ -7852,6 +8057,12 @@
                   },
                   "single": {
                     "$ref": "#/components/examples/zfsGetPoolDevices.single"
+                  },
+                  "mirrorWithCache": {
+                    "$ref": "#/components/examples/zfsGetPoolDevices.mirrorWithCache"
+                  },
+                  "mirrorWithLogMirror": {
+                    "$ref": "#/components/examples/zfsGetPoolDevices.mirrorWithLogMirror"
                   }
                 }
               }
@@ -8072,8 +8283,8 @@
       "post": {
         "operationId": "zfsAddObject",
         "tags": ["Zfs"],
-        "summary": "Create a file system on a pool",
-        "description": "Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system. It inherits the pool's compression. The plugin does not refuse a name that is taken: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM).",
+        "summary": "Create a file system or a volume on a pool",
+        "description": "Create a file system at the top of a pool, in its default folder (/<pool>/<name>), mount it and register it with OMV as a file system; it inherits the pool's compression. Or create a volume: a block device of a fixed size (zfs create -V), thin or not, which OMV does not mount. The plugin does not refuse a name that is taken, for a file system or a volume: it answers as if it had created it and changes nothing (observed on the test VM), so the interface checks the name itself. Marks the fstab, collectd, monit and quota modules dirty (observed on the test VM, for both).",
         "x-omv-rpc": {
           "service": "Zfs",
           "method": "addObject"
@@ -8106,8 +8317,8 @@
       "post": {
         "operationId": "zfsSetProperties",
         "tags": ["Zfs"],
-        "summary": "Set a file system's size limit or compression",
-        "description": "Set a file system's size limit (quota) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds (HTTP 500), and then nothing changes. Marks the collectd, monit and quota modules dirty (observed on the test VM).",
+        "summary": "Set a file system's or a volume's size or compression",
+        "description": "Set a file system's size limit (quota) or compression, or a volume's size (volsize) or compression, at once. A new compression applies to what is written from then on. ZFS refuses a limit below what the file system holds, and a size for a volume that is not thin beyond the pool's free space (HTTP 500), and then nothing changes. ZFS takes a smaller volume size too. A file system's change marks the collectd, monit and quota modules dirty; a volume's marks nothing (both observed on the test VM).",
         "x-omv-rpc": {
           "service": "Zfs",
           "method": "setProperties"
@@ -8143,6 +8354,9 @@
                 "examples": {
                   "belowUsed": {
                     "$ref": "#/components/examples/zfsSetProperties.belowUsed"
+                  },
+                  "volumeTooLarge": {
+                    "$ref": "#/components/examples/zfsSetProperties.volumeTooLarge"
                   }
                 }
               }
@@ -8252,8 +8466,8 @@
       "post": {
         "operationId": "zfsDeleteObjectBg",
         "tags": ["Zfs"],
-        "summary": "Delete a snapshot, a file system or a pool",
-        "description": "Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system with file systems inside it, a pool that holds any file system or volume, and either while a shared folder uses it; the interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).",
+        "summary": "Delete a snapshot, a file system, a volume or a pool",
+        "description": "Delete, as a background task: a snapshot; a file system with everything in it, all its snapshots and its mount entry; a volume with everything on it; or a pool, destroying it and clearing ZFS's marks from its partitions (the disks keep ZFS's partition table). Everything deleted is lost and cannot be recovered. Also removes the plugin's scheduled jobs that name it. The plugin refuses (the task fails with HTTP 500 and its words) a file system or volume with file systems or volumes inside it, a pool that holds any file system or volume, and a file system or pool while a shared folder uses it; ZFS refuses a volume that has snapshots (\"volume has children\", naming them; observed on the test VM). The interface checks all of these itself first (design phase-5-zfs 0.10). The task's output is empty; it has no result. Marks the fstab, collectd, monit and quota modules dirty, for a snapshot too (observed on the test VM).",
         "x-omv-rpc": {
           "service": "Zfs",
           "method": "deleteObjectBg"
@@ -8297,6 +8511,9 @@
                   },
                   "poolWithFs": {
                     "$ref": "#/components/examples/zfsDeleteObjectBg.poolWithFs"
+                  },
+                  "volume": {
+                    "$ref": "#/components/examples/zfsDeleteObjectBg.volume"
                   }
                 }
               }
@@ -8531,6 +8748,231 @@
         "responses": {
           "200": {
             "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/Zfs/addVdev": {
+      "post": {
+        "operationId": "zfsAddVdev",
+        "tags": ["Zfs"],
+        "summary": "Add a cache, log, spare or special disk to a pool",
+        "description": "Erase a disk and add it to a pool in a supporting role, at once: a read cache, a log for synchronous writes, a spare, or a special disk for the pool's metadata and small blocks. When the pool has a log or special disk already, the plugin attaches the new one to it as a mirror instead. A special disk becomes part of the pool: if it fails without a mirror, the pool is lost, and on a pool with RAID-Z it cannot be removed again; the plugin forces ZFS to take a single special disk. ZFS refuses a disk in use (HTTP 500). On the test VM a cache, a spare, a special disk and a log were each added to a mirror, and a second log joined the first as a mirror; none marked anything dirty.",
+        "x-omv-rpc": {
+          "service": "Zfs",
+          "method": "addVdev"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "data",
+        "x-omv-source": {
+          "datamodel": "rpc.zfs.addvdev",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZfsAddVdevRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
+    "/rpc/Zfs/expandPool": {
+      "post": {
+        "operationId": "zfsExpandPool",
+        "tags": ["Zfs"],
+        "summary": "Add a group of disks to a pool's data",
+        "description": "Erase the disks given and add them to a pool as a new group of its data, at once: the pool grows by the group's space and spreads new writes over all its groups. This cannot be undone on a pool with RAID-Z, and the pool is lost if any one group fails, so a \"basic\" group of one disk puts the whole pool at that disk's mercy. ZFS refuses a group whose protection differs from the pool's (\"mismatched replication level\"), and a disk in use (HTTP 500). Marks nothing dirty (observed on the test VM, a mirror added to a mirror).",
+        "x-omv-rpc": {
+          "service": "Zfs",
+          "method": "expandPool"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "data",
+        "x-omv-source": {
+          "datamodel": "rpc.zfs.expandpool",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZfsExpandPoolRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          },
+          "500": {
+            "description": "ZFS refused, such as a group whose protection differs from the pool's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcErrorDetail"
+                },
+                "examples": {
+                  "mismatchMirror": {
+                    "$ref": "#/components/examples/zfsExpandPool.mismatchMirror"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Zfs/deviceAttach": {
+      "post": {
+        "operationId": "zfsDeviceAttach",
+        "tags": ["Zfs"],
+        "summary": "Attach a disk to a pool's disk as its mirror",
+        "description": "Erase a new disk and attach it to a disk of the pool as its mirror, at once: a single disk becomes a two-way mirror, and a mirror gets one more copy. ZFS then copies the data onto it in the background (resilver), as after a replacement; getObjectDetails shows it. ZFS refuses a disk smaller than the one it mirrors, a disk in use, and a disk in a RAID-Z group (HTTP 500, \"can only attach to mirrors and top-level disks\"). Marks nothing dirty (observed on the test VM).",
+        "x-omv-rpc": {
+          "service": "Zfs",
+          "method": "deviceAttach"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "data",
+        "x-omv-source": {
+          "datamodel": "rpc.zfs.pooltwodevices",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZfsDeviceAttachRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          },
+          "500": {
+            "description": "ZFS refused, such as a disk attached to a disk of a RAID-Z group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcErrorDetail"
+                },
+                "examples": {
+                  "raidzMember": {
+                    "$ref": "#/components/examples/zfsDeviceAttach.raidzMember"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Zfs/deviceDetach": {
+      "post": {
+        "operationId": "zfsDeviceDetach",
+        "tags": ["Zfs"],
+        "summary": "Detach a disk from a mirror",
+        "description": "Take a disk out of a mirror for good, at once: the mirror keeps one copy fewer, and a two-way mirror becomes a single disk with no protection. ZFS refuses a disk that is not in a mirror, a single disk or a disk of a RAID-Z group (\"only applicable to mirror and replacing vdevs\"), and the last disk that holds a copy (HTTP 500, with ZFS's words). The disk keeps ZFS's partition table. Marks nothing dirty (observed on the test VM).",
+        "x-omv-rpc": {
+          "service": "Zfs",
+          "method": "deviceDetach"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-destructive": "service",
+        "x-omv-source": {
+          "datamodel": "rpc.zfs.pooldevice",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZfsPoolDeviceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          },
+          "500": {
+            "description": "ZFS refused: the disk is not in a mirror (a single disk, or a disk of a RAID-Z group).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcErrorDetail"
+                },
+                "examples": {
+                  "notMirror": {
+                    "$ref": "#/components/examples/zfsDeviceDetach.notMirror"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/Zfs/doDiscoverBg": {
+      "post": {
+        "operationId": "zfsDoDiscoverBg",
+        "tags": ["Zfs"],
+        "summary": "Find ZFS file systems",
+        "description": "Bring OMV's list of file systems in line with the ZFS file systems of the pools that are imported now, as a background task: a ZFS file system OMV has no entry for gets one, and with deleteStale, OMV's entry for one that is not found is removed. It fixes shared folders whose file system entry changed, and keeps a copy of OMV's configuration file first (/etc/openmediavault/config-zfs-<time>.xml, the 20 newest). It does not import a pool. A new or removed entry leaves the fstab, collectd, monit and quota modules pending; with nothing to add or remove it marks nothing (observed on the test VM). The task's output is empty; it has no result. With deleteStale, the entries of a pool that is not imported at the moment are removed too, so it is a service-level change.",
+        "x-omv-rpc": {
+          "service": "Zfs",
+          "method": "doDiscoverBg"
+        },
+        "x-omv-role": "admin",
+        "x-omv-readonly": false,
+        "x-omv-dirty": true,
+        "x-omv-task": {},
+        "x-omv-destructive": "service",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZfsDoDiscoverRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHandle"
+                },
+                "examples": {
+                  "started": {
+                    "$ref": "#/components/examples/zfsDoDiscoverBg.started"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -11366,6 +11808,185 @@
             "maxItems": 10000,
             "items": {
               "$ref": "#/components/schemas/SharedFolderPrivilegeEntry"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FileAclPath": {
+        "type": "string",
+        "description": "The file or folder inside the shared folder, relative to it. Accepted only \"/\", the shared folder itself. Stricter than OMV, which takes any path without \"..\".",
+        "enum": ["/"]
+      },
+      "ShareMgmtGetFileAclRequest": {
+        "type": "object",
+        "description": "Whose file permissions to read (rpc.sharemgmt.getfileacl): a shared folder's own folder.",
+        "required": ["uuid", "file"],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "file": {
+            "$ref": "#/components/schemas/FileAclPath"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FileAclAccount": {
+        "type": "object",
+        "description": "A user or a group of the NAS, with its own permissions on the folder or null when it has no entry. OMV lists every account it knows, system accounts too; an entry on the disk whose name OMV does not know has no id and no system flag.",
+        "required": ["name", "perms"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The account's name. Shown as text."
+          },
+          "perms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7,
+            "nullable": true
+          },
+          "uid": {
+            "type": "integer",
+            "description": "A user's number. Absent on a group and on an entry OMV does not know."
+          },
+          "gid": {
+            "type": "integer",
+            "description": "A group's number. Absent on a user and on an entry OMV does not know."
+          },
+          "system": {
+            "type": "boolean",
+            "description": "Whether it is a system account rather than one made in OMV."
+          }
+        }
+      },
+      "FileAcl": {
+        "type": "object",
+        "description": "A folder's file permissions on the disk, as getfacl reads them (access entries only, not the default entries). These are not the shared folder's privileges: privileges say whom the SMB and rsync servers let in, file permissions say what each account may do with the files.",
+        "required": ["file", "owner", "group", "acl"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "nullable": true,
+            "description": "The folder's whole path as getfacl prints it, without the leading slash (\"srv/dev-disk-by-uuid-…/data/\"). Display text."
+          },
+          "owner": {
+            "type": "string",
+            "nullable": true,
+            "description": "The owning user's name."
+          },
+          "group": {
+            "type": "string",
+            "nullable": true,
+            "description": "The owning group's name."
+          },
+          "acl": {
+            "type": "object",
+            "required": ["user", "group", "other", "users", "groups"],
+            "properties": {
+              "user": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7,
+                "nullable": true,
+                "description": "The owner's permissions."
+              },
+              "group": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7,
+                "nullable": true,
+                "description": "The owning group's permissions."
+              },
+              "other": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7,
+                "nullable": true,
+                "description": "Everyone else's permissions."
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FileAclAccount"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FileAclAccount"
+                }
+              }
+            }
+          }
+        }
+      },
+      "FileAclPerms": {
+        "type": "integer",
+        "description": "Permission bits as one octal digit: 4 read, 2 write, 1 execute (enter, for a folder), added together. 7 is read, write and enter; 5 read and enter; 0 nothing.",
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
+      },
+      "FileAclNamedEntry": {
+        "type": "object",
+        "description": "One user or group with its own permissions on the folder. OMV writes it as an access entry and as a default entry, which new files and folders inside inherit.",
+        "required": ["name", "perms"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Username"
+          },
+          "perms": {
+            "$ref": "#/components/schemas/FileAclPerms"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShareMgmtSetFileAclRequest": {
+        "type": "object",
+        "description": "New file permissions for a shared folder's own folder (rpc.sharemgmt.setfileacl). An owner, group or permission digit left out is not changed. Stricter than OMV: only the shared folder itself (\"/\"); at most 10,000 named entries of each kind; and `users` and `groups` are required, because OMV reads both lists whether they are sent or not.",
+        "required": ["uuid", "file", "recursive", "replace", "users", "groups"],
+        "properties": {
+          "uuid": {
+            "$ref": "#/components/schemas/ObjectUuid"
+          },
+          "file": {
+            "$ref": "#/components/schemas/FileAclPath"
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "Whether everything inside the folder gets the same owner, group and permissions. What each file and folder inside had before is overwritten."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Whether every named entry the folder has now is removed first, so only the entries sent are left."
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Username"
+          },
+          "group": {
+            "$ref": "#/components/schemas/Username"
+          },
+          "userperms": {
+            "$ref": "#/components/schemas/FileAclPerms"
+          },
+          "groupperms": {
+            "$ref": "#/components/schemas/FileAclPerms"
+          },
+          "otherperms": {
+            "$ref": "#/components/schemas/FileAclPerms"
+          },
+          "users": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/components/schemas/FileAclNamedEntry"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/components/schemas/FileAclNamedEntry"
             }
           }
         },
@@ -17163,6 +17784,101 @@
           }
         }
       },
+      "SyslogSettings": {
+        "type": "object",
+        "description": "Sending the system log to another computer (conf.system.syslog.remote). Off by default, to UDP port 514 with no host.",
+        "required": ["enable", "host", "port", "protocol"],
+        "properties": {
+          "enable": {
+            "type": "boolean"
+          },
+          "host": {
+            "type": "string",
+            "description": "The computer the log goes to; empty when none is set. Shown as text."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "protocol": {
+            "type": "string",
+            "enum": ["udp", "tcp"]
+          }
+        }
+      },
+      "SyslogHost": {
+        "type": "string",
+        "description": "The computer to send the log to: a host name (RFC 1123), an IPv4 address or an IPv6 address. The contract accepts only a host name or address.",
+        "minLength": 1,
+        "maxLength": 253,
+        "pattern": "^(?:[a-zA-Z0-9](?:[-a-zA-Z0-9]{0,61}[a-zA-Z0-9])?(?:[.][a-zA-Z0-9](?:[-a-zA-Z0-9]{0,61}[a-zA-Z0-9])?)*|(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}|[0-9A-Fa-f]{1,4}:(?::[0-9A-Fa-f]{1,4}){1,6}|:(?:(?::[0-9A-Fa-f]{1,4}){1,7}|:)))$"
+      },
+      "SyslogSetSettingsOn": {
+        "type": "object",
+        "description": "Remote logging on, to a host.",
+        "required": ["enable", "host", "port", "protocol"],
+        "properties": {
+          "enable": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "host": {
+            "$ref": "#/components/schemas/SyslogHost"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "protocol": {
+            "type": "string",
+            "enum": ["udp", "tcp"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SyslogHostOrEmpty": {
+        "type": "string",
+        "description": "As SyslogHost, or empty: kept while remote logging is off.",
+        "maxLength": 253,
+        "pattern": "^(?:[a-zA-Z0-9](?:[-a-zA-Z0-9]{0,61}[a-zA-Z0-9])?(?:[.][a-zA-Z0-9](?:[-a-zA-Z0-9]{0,61}[a-zA-Z0-9])?)*|(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}|[0-9A-Fa-f]{1,4}:(?::[0-9A-Fa-f]{1,4}){1,6}|:(?:(?::[0-9A-Fa-f]{1,4}){1,7}|:)))?$"
+      },
+      "SyslogSetSettingsOff": {
+        "type": "object",
+        "description": "Remote logging off; the host, port and protocol are kept for later.",
+        "required": ["enable", "host", "port", "protocol"],
+        "properties": {
+          "enable": {
+            "type": "boolean",
+            "enum": [false]
+          },
+          "host": {
+            "$ref": "#/components/schemas/SyslogHostOrEmpty"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "protocol": {
+            "type": "string",
+            "enum": ["udp", "tcp"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SyslogSetSettingsRequest": {
+        "description": "Remote logging settings (rpc.syslog.setsettings). Stricter than OMV: when on, the host is a host name or an address; when off, it is one or empty.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SyslogSetSettingsOn"
+          },
+          {
+            "$ref": "#/components/schemas/SyslogSetSettingsOff"
+          }
+        ]
+      },
       "SystemGetTopInfoRequest": {
         "type": "object",
         "description": "The reply's form (rpc.system.gettopinfo). OMV also offers \"text\", top's output as one string; the contract asks only for \"json\", the parsed form.",
@@ -19298,9 +20014,9 @@
         "description": "The name of a new file system at the top of a pool, without the pool's name (design phase-5-zfs 0.7): 1 to 64 letters, digits, \"-\", \"_\" or \".\", a letter or digit first (so never \".\" or \"..\"), and no \"/\", because the plugin creates every missing parent (\"zfs create -p\"). Stricter than the plugin, which refuses only a space. The plugin does not refuse a name that is taken: it answers as if it had created it (observed on the test VM), so that is the interface's own check.",
         "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
       },
-      "ZfsAddObjectRequest": {
+      "ZfsAddFilesystemRequest": {
         "type": "object",
-        "description": "A new file system at the top of a pool (rpc.zfs.addobject). Stricter than the plugin, which also makes snapshots, volumes and clones with this method: only a file system, on an existing pool, in its default folder, with no property of its own (it inherits the pool's compression).",
+        "description": "A new file system at the top of a pool: on an existing pool, in its default folder, with no property of its own (it inherits the pool's compression).",
         "required": ["type", "path", "name", "mountpoint"],
         "properties": {
           "type": {
@@ -19321,6 +20037,54 @@
           }
         },
         "additionalProperties": false
+      },
+      "ZfsVolumeSize": {
+        "type": "string",
+        "description": "A volume's size as a whole number of MiB, GiB or TiB (\"512M\", \"20G\", \"2T\"); ZFS reads M, G and T as binary units. Stricter than the plugin, which passes any text to ZFS after taking out spaces and \"i\".",
+        "pattern": "^[1-9][0-9]{0,6}[MGT]$"
+      },
+      "ZfsAddVolumeRequest": {
+        "type": "object",
+        "description": "A new volume: a block device of a fixed size on a pool or inside a file system, for a virtual machine's disk or an iSCSI target, not a folder for files. Its full name is path/name. The plugin creates every missing parent and does not refuse a name that is taken (it answers 200 and changes nothing, observed on the test VM), so the interface checks the name itself.",
+        "required": ["type", "path", "name", "size", "thinvol"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["volume"]
+          },
+          "path": {
+            "$ref": "#/components/schemas/ZfsDatasetName"
+          },
+          "name": {
+            "$ref": "#/components/schemas/ZfsNewFilesystemName"
+          },
+          "size": {
+            "$ref": "#/components/schemas/ZfsVolumeSize"
+          },
+          "thinvol": {
+            "type": "boolean",
+            "description": "Whether the volume is thin (sparse): its space is not set aside on the pool, so writes to it can fail when the pool is full. A volume that is not thin sets aside its whole size at once."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsAddObjectRequest": {
+        "description": "What to create (rpc.zfs.addobject): a file system at the top of a pool, or a volume. Stricter than the plugin, which also makes snapshots and clones with this method.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ZfsAddFilesystemRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ZfsAddVolumeRequest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "filesystem": "#/components/schemas/ZfsAddFilesystemRequest",
+            "volume": "#/components/schemas/ZfsAddVolumeRequest"
+          }
+        }
       },
       "ZfsQuotaProperty": {
         "type": "object",
@@ -19362,9 +20126,9 @@
         },
         "additionalProperties": false
       },
-      "ZfsSetPropertiesRequest": {
+      "ZfsSetFilesystemPropertiesRequest": {
         "type": "object",
-        "description": "New values for a file system's properties (rpc.zfs.setproperties). Stricter than the plugin, which sets any property of a pool, file system, volume or snapshot: only a file system's size limit and compression, one of each at most, each marked modified, which the plugin requires though its datamodel does not declare it (an item not marked is skipped).",
+        "description": "New values for a file system's properties: its size limit and compression, one of each at most, each marked modified.",
         "required": ["type", "name", "properties"],
         "properties": {
           "type": {
@@ -19398,6 +20162,86 @@
           }
         },
         "additionalProperties": false
+      },
+      "ZfsVolumeName": {
+        "type": "string",
+        "description": "An existing volume by its full name (\"tank/vm-disk\"), as Zfs.listPools gives it in `path` for a row of type \"Volume\": as ZfsDatasetName, with at least one part after the pool's name.",
+        "maxLength": 255,
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}){1,8}$"
+      },
+      "ZfsVolsizeProperty": {
+        "type": "object",
+        "description": "A volume's new size, as ZfsVolumeSize. ZFS takes a smaller size too and cuts off what is past it; the interface only offers a larger one.",
+        "required": ["property", "value", "modified"],
+        "properties": {
+          "property": {
+            "type": "string",
+            "enum": ["volsize"]
+          },
+          "value": {
+            "$ref": "#/components/schemas/ZfsVolumeSize"
+          },
+          "modified": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsSetVolumePropertiesRequest": {
+        "type": "object",
+        "description": "New values for a volume's properties: its size and its compression, one of each at most, each marked modified (an item not marked is skipped). A volume's change marks nothing dirty.",
+        "required": ["type", "name", "properties"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["Volume"]
+          },
+          "name": {
+            "$ref": "#/components/schemas/ZfsVolumeName"
+          },
+          "properties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ZfsVolsizeProperty"
+                },
+                {
+                  "$ref": "#/components/schemas/ZfsCompressionProperty"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "property",
+                "mapping": {
+                  "volsize": "#/components/schemas/ZfsVolsizeProperty",
+                  "compression": "#/components/schemas/ZfsCompressionProperty"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsSetPropertiesRequest": {
+        "description": "New values for a file system's or a volume's properties (rpc.zfs.setproperties). Stricter than the plugin, which sets any property of a pool, file system, volume or snapshot: a file system's size limit and compression, or a volume's size and compression, each marked modified, which the plugin requires though its datamodel does not declare it (an item not marked is skipped). The plugin sets them one at a time, so when ZFS refuses one, those before it stay set.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ZfsSetFilesystemPropertiesRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ZfsSetVolumePropertiesRequest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "Filesystem": "#/components/schemas/ZfsSetFilesystemPropertiesRequest",
+            "Volume": "#/components/schemas/ZfsSetVolumePropertiesRequest"
+          }
+        }
       },
       "ZfsQuickSnapshotRequest": {
         "type": "object",
@@ -19513,8 +20357,23 @@
         },
         "additionalProperties": false
       },
+      "ZfsDeleteVolumeRequest": {
+        "type": "object",
+        "description": "A volume to delete, by its full name. Everything on it is lost. ZFS refuses a volume that has snapshots, and the plugin one with anything inside it.",
+        "required": ["type", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["Volume"]
+          },
+          "name": {
+            "$ref": "#/components/schemas/ZfsVolumeName"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZfsDeleteObjectRequest": {
-        "description": "What to delete (rpc.zfs.deleteobject): a snapshot, a file system other than a pool's own folder, or a pool. Stricter than the plugin, which also deletes volumes and deletes recursively: never a volume, never recursive, and each name in the form of its kind.",
+        "description": "What to delete (rpc.zfs.deleteobject): a snapshot, a file system other than a pool's own folder, a volume, or a pool. Stricter than the plugin, which also deletes recursively: never recursive, and each name in the form of its kind.",
         "oneOf": [
           {
             "$ref": "#/components/schemas/ZfsDeleteSnapshotRequest"
@@ -19524,6 +20383,9 @@
           },
           {
             "$ref": "#/components/schemas/ZfsDeletePoolRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ZfsDeleteVolumeRequest"
           }
         ],
         "discriminator": {
@@ -19531,7 +20393,8 @@
           "mapping": {
             "Snapshot": "#/components/schemas/ZfsDeleteSnapshotRequest",
             "Filesystem": "#/components/schemas/ZfsDeleteFilesystemRequest",
-            "Pool": "#/components/schemas/ZfsDeletePoolRequest"
+            "Pool": "#/components/schemas/ZfsDeletePoolRequest",
+            "Volume": "#/components/schemas/ZfsDeleteVolumeRequest"
           }
         }
       },
@@ -19562,6 +20425,96 @@
           },
           "device": {
             "$ref": "#/components/schemas/ZfsDiskById"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsAddVdevRequest": {
+        "type": "object",
+        "description": "A disk to add to a pool in a supporting role (rpc.zfs.addvdev): a read cache (cache), a log for synchronous writes (log), a spare that takes over from a failed disk (spare), or a disk for the pool's metadata and small blocks (special). When the pool has a log or special disk already, the plugin attaches the new one to it as a mirror. Stricter than the plugin, which checks nothing: the pool by its name, the disk by the by-id name Zfs.getEmptyCandidates gives, named by its by-id name.",
+        "required": ["pool", "vdevtype", "device", "devalias"],
+        "properties": {
+          "pool": {
+            "$ref": "#/components/schemas/ZfsPoolName"
+          },
+          "vdevtype": {
+            "type": "string",
+            "enum": ["cache", "log", "spare", "special"]
+          },
+          "device": {
+            "$ref": "#/components/schemas/ZfsDiskById"
+          },
+          "devalias": {
+            "type": "string",
+            "description": "How ZFS is to name the disk. Accepted only \"id\", its stable by-id name (D12).",
+            "enum": ["id"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsExpandPoolRequest": {
+        "type": "object",
+        "description": "A new group of disks to add to a pool's data (rpc.zfs.expandpool), as \"mirror\" (every disk a copy), \"raidz1\" to \"raidz3\" (one to three disks' worth of parity) or \"basic\" (no protection). The least number of disks is 2 for mirror, 3, 4 and 5 for raidz1 to raidz3, and 1 for basic. Stricter than the plugin: the disks by the by-id names Zfs.getEmptyCandidates gives, each once, named by their by-id names, and never forced.",
+        "required": ["name", "vdevtype", "devices", "force", "devalias"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ZfsPoolName"
+          },
+          "vdevtype": {
+            "type": "string",
+            "enum": ["basic", "mirror", "raidz1", "raidz2", "raidz3"]
+          },
+          "devices": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ZfsDiskById"
+            }
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Whether ZFS may add a group whose protection differs from the pool's. Accepted only false (D12): ZFS refuses such a group, and says why.",
+            "enum": [false]
+          },
+          "devalias": {
+            "type": "string",
+            "description": "How ZFS is to name the disks. Accepted only \"id\" (D12).",
+            "enum": ["id"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsDeviceAttachRequest": {
+        "type": "object",
+        "description": "A disk of a pool and a new disk to attach to it as its mirror (rpc.zfs.pooltwodevices): a single disk becomes a two-way mirror, a mirror gets one more copy. Stricter than the plugin, which checks nothing: the disk in the pool by the by-id name Zfs.getPoolDevices gives for it, the new one by the by-id name Zfs.getEmptyCandidates gives.",
+        "required": ["pool", "olddevice", "newdevice"],
+        "properties": {
+          "pool": {
+            "$ref": "#/components/schemas/ZfsPoolName"
+          },
+          "olddevice": {
+            "$ref": "#/components/schemas/ZfsDiskById"
+          },
+          "newdevice": {
+            "$ref": "#/components/schemas/ZfsDiskById"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZfsDoDiscoverRequest": {
+        "type": "object",
+        "description": "How to bring OMV's list of file systems in line with the ZFS file systems the pools have (rpc.zfs.dodiscover takes no datamodel; the plugin reads these two fields with these defaults). Stricter than the plugin: both are required, and addMissing is always true.",
+        "required": ["addMissing", "deleteStale"],
+        "properties": {
+          "addMissing": {
+            "type": "boolean",
+            "description": "Whether a ZFS file system OMV has no entry for gets one, so it can hold shared folders. Accepted only true.",
+            "enum": [true]
+          },
+          "deleteStale": {
+            "type": "boolean",
+            "description": "Whether OMV's entry for a ZFS file system that is not found now is removed. A pool that is exported or not imported at the moment counts as not found, so its entries go too, and the shared folders on them lose their place."
           }
         },
         "additionalProperties": false
@@ -22247,6 +23200,28 @@
           "running": false
         }
       },
+      "execGetOutput.zfsDeleteVolumeFinished": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a volume deleted. The output is empty.",
+        "x-omv-status": 200,
+        "value": {
+          "filename": "/tmp/bgstatusjurfpfe58hibcGTnGKk",
+          "pos": 0,
+          "output": "",
+          "pendingOutput": false,
+          "running": false
+        }
+      },
+      "execGetOutput.zfsDiscoverFinished": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: Find ZFS file systems after a file system was made outside OMV. The output is empty; the new entry shows in FileSystemMgmt.getList.",
+        "x-omv-status": 200,
+        "value": {
+          "filename": "/tmp/bgstatus3fks7jh5qd6k0TxL4lT",
+          "pos": 0,
+          "output": "",
+          "pendingOutput": false,
+          "running": false
+        }
+      },
       "execGetOutput.rsyncRunFinished": {
         "summary": "Captured from the test VM (OMV 8.6.1), scrubbed",
         "x-omv-status": 200,
@@ -22357,6 +23332,17 @@
           "running": false
         }
       },
+      "execGetOutput.fileAclFinished": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: a file permissions save (ShareMgmt.setFileACL) that ended well. chown and setfacl print nothing, so the output is empty; the same for a save with Apply to everything inside, with Replace existing entries, and with nothing to change.",
+        "x-omv-status": 200,
+        "value": {
+          "filename": "/tmp/bgstatusn2571bm8ktl5apxkeNH",
+          "pos": 0,
+          "output": "",
+          "pendingOutput": false,
+          "running": false
+        }
+      },
       "execGetOutput.applyFailed": {
         "summary": "Written by hand from the A6 observation (OMV 8.6.1): a failed apply makes getOutput itself fail with HTTP 500, and the message is the whole Salt log. This one is shortened, with documentation names only.",
         "x-omv-status": 500,
@@ -22395,6 +23381,14 @@
         "value": {
           "code": 0,
           "message": "Cannot delete pool \"tank\": it has datasets. Delete them first."
+        }
+      },
+      "execGetOutput.zfsDeleteVolumeWithSnapshotFailed": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: deleting a volume that has a snapshot. ZFS refuses (zfs destroy without -r) and names the snapshot; nothing is deleted.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs destroy 'tank/vm-disk' 2>&1' with exit code '1': cannot destroy 'tank/vm-disk': volume has children\nuse '-r' to destroy the following datasets:\ntank/vm-disk@2026-11-21_12-00-00"
         }
       },
       "execGetOutput.rsyncHostKeyFailed": {
@@ -22467,6 +23461,14 @@
         "value": {
           "code": 0,
           "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; export SHELL=/bin/sh; sudo --shell --non-interactive -- /var/lib/openmediavault/cron.d/samba-recycle-00000000-0000-4000-8000-00000000001f -f 2>&1' with exit code '127': /bin/sh: 1: /var/lib/openmediavault/cron.d/samba-recycle-00000000-0000-4000-8000-00000000001f: not found"
+        }
+      },
+      "execGetOutput.fileAclFailed": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: a file permissions save with an entry for a name the system does not know. setfacl refuses the whole list and changes nothing; the last poll fails with HTTP 500 and the command's words. An owner the system does not know fails the same way, in chown.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; omv-exec-beneath '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' '/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/' setfacl -M '/tmp/00pglhes95ja1tKGi9c' -- 2>&1' with exit code '2': setfacl: Invalid argument in line 1 of file /tmp/00pglhes95ja1tKGi9c"
         }
       },
       "execIsRunning.running": {
@@ -23410,6 +24412,267 @@
           "code": 0,
           "message": "The user 'admin' is not allowed."
         }
+      },
+      "shareMgmtGetFileACL.withEntries": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed; the system accounts shortened to a few: a folder owned by root and users, with entries of its own for alex (read, write and enter) and family (read and enter). The accounts with an entry come first, in getfacl's order; every other account follows with null permissions.",
+        "x-omv-status": 200,
+        "value": {
+          "file": "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
+          "owner": "root",
+          "group": "users",
+          "acl": {
+            "user": 7,
+            "group": 7,
+            "other": 5,
+            "users": [
+              {
+                "name": "alex",
+                "perms": 7,
+                "uid": 1003,
+                "system": false
+              },
+              {
+                "name": "root",
+                "perms": null,
+                "uid": 0,
+                "system": true
+              },
+              {
+                "name": "www-data",
+                "perms": null,
+                "uid": 33,
+                "system": true
+              },
+              {
+                "name": "backup",
+                "perms": null,
+                "uid": 34,
+                "system": true
+              },
+              {
+                "name": "admin",
+                "perms": null,
+                "uid": 994,
+                "system": true
+              },
+              {
+                "name": "example-admin",
+                "perms": null,
+                "uid": 1000,
+                "system": false
+              },
+              {
+                "name": "sam",
+                "perms": null,
+                "uid": 1004,
+                "system": false
+              }
+            ],
+            "groups": [
+              {
+                "name": "family",
+                "perms": 5,
+                "gid": 1000,
+                "system": false
+              },
+              {
+                "name": "root",
+                "perms": null,
+                "gid": 0,
+                "system": true
+              },
+              {
+                "name": "www-data",
+                "perms": null,
+                "gid": 33,
+                "system": true
+              },
+              {
+                "name": "users",
+                "perms": null,
+                "gid": 100,
+                "system": true
+              },
+              {
+                "name": "sambashare",
+                "perms": null,
+                "gid": 986,
+                "system": true
+              }
+            ]
+          }
+        }
+      },
+      "shareMgmtGetFileACL.plain": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed; the system accounts shortened to a few of the 41 users and 66 groups OMV lists on a fresh system: a new shared folder's folder (mode 775), owned by root and users, with no entry of its own for any account. `file` is the folder's whole path as getfacl prints it, without the leading slash.",
+        "x-omv-status": 200,
+        "value": {
+          "file": "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
+          "owner": "root",
+          "group": "users",
+          "acl": {
+            "user": 7,
+            "group": 7,
+            "other": 5,
+            "users": [
+              {
+                "name": "root",
+                "perms": null,
+                "uid": 0,
+                "system": true
+              },
+              {
+                "name": "www-data",
+                "perms": null,
+                "uid": 33,
+                "system": true
+              },
+              {
+                "name": "backup",
+                "perms": null,
+                "uid": 34,
+                "system": true
+              },
+              {
+                "name": "nobody",
+                "perms": null,
+                "uid": 65534,
+                "system": true
+              },
+              {
+                "name": "admin",
+                "perms": null,
+                "uid": 994,
+                "system": true
+              },
+              {
+                "name": "example-admin",
+                "perms": null,
+                "uid": 1000,
+                "system": false
+              },
+              {
+                "name": "alex",
+                "perms": null,
+                "uid": 1003,
+                "system": false
+              },
+              {
+                "name": "sam",
+                "perms": null,
+                "uid": 1004,
+                "system": false
+              }
+            ],
+            "groups": [
+              {
+                "name": "root",
+                "perms": null,
+                "gid": 0,
+                "system": true
+              },
+              {
+                "name": "www-data",
+                "perms": null,
+                "gid": 33,
+                "system": true
+              },
+              {
+                "name": "users",
+                "perms": null,
+                "gid": 100,
+                "system": true
+              },
+              {
+                "name": "sambashare",
+                "perms": null,
+                "gid": 986,
+                "system": true
+              },
+              {
+                "name": "family",
+                "perms": null,
+                "gid": 1000,
+                "system": false
+              }
+            ]
+          }
+        }
+      },
+      "shareMgmtGetFileACL.unknownEntry": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed; the system accounts shortened to a few: after Apply to everything inside made alex and family the owners, and the person sam was deleted. sam's entry stays on the disk under sam's number, with no uid and no system flag, because no account has that name now.",
+        "x-omv-status": 200,
+        "value": {
+          "file": "srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/",
+          "owner": "alex",
+          "group": "family",
+          "acl": {
+            "user": 7,
+            "group": 5,
+            "other": 0,
+            "users": [
+              {
+                "name": "alex",
+                "perms": 5,
+                "uid": 1003,
+                "system": false
+              },
+              {
+                "name": "1004",
+                "perms": 7
+              },
+              {
+                "name": "root",
+                "perms": null,
+                "uid": 0,
+                "system": true
+              },
+              {
+                "name": "www-data",
+                "perms": null,
+                "uid": 33,
+                "system": true
+              },
+              {
+                "name": "admin",
+                "perms": null,
+                "uid": 994,
+                "system": true
+              },
+              {
+                "name": "example-admin",
+                "perms": null,
+                "uid": 1000,
+                "system": false
+              }
+            ],
+            "groups": [
+              {
+                "name": "root",
+                "perms": null,
+                "gid": 0,
+                "system": true
+              },
+              {
+                "name": "users",
+                "perms": null,
+                "gid": 100,
+                "system": true
+              },
+              {
+                "name": "family",
+                "perms": null,
+                "gid": 1000,
+                "system": false
+              }
+            ]
+          }
+        }
+      },
+      "shareMgmtSetFileACL.started": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: the handle of the background task.",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusn2571bm8ktl5apxkeNH"
       },
       "shareMgmtDelete.removed": {
         "summary": "Captured from the test VM (OMV 8.6.1), scrubbed",
@@ -31200,6 +32463,36 @@
           "message": "Unknown log file specification (id=no-such-log)."
         }
       },
+      "syslogGetSettings.off": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: OMV's defaults, remote logging off with no host.",
+        "x-omv-status": 200,
+        "value": {
+          "enable": false,
+          "host": "",
+          "port": 514,
+          "protocol": "udp"
+        }
+      },
+      "syslogGetSettings.on": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: remote logging on, over TCP to a documentation address.",
+        "x-omv-status": 200,
+        "value": {
+          "enable": true,
+          "host": "192.0.2.20",
+          "port": 6514,
+          "protocol": "tcp"
+        }
+      },
+      "syslogSetSettings.saved": {
+        "summary": "Captured from the test VM (OMV 8.9.4), scrubbed: the stored settings it returns. The save marks rsyslog dirty, also when nothing changed.",
+        "x-omv-status": 200,
+        "value": {
+          "enable": true,
+          "host": "logs.example.org",
+          "port": 514,
+          "protocol": "udp"
+        }
+      },
       "systemGetTopInfo.json": {
         "summary": "Captured from the test VM (OMV 8.6.1), scrubbed; processes shortened to its first 8 of 174",
         "x-omv-status": 200,
@@ -33857,6 +35150,152 @@
           ]
         }
       },
+      "zfsListPools.withVolumes": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a mirror of two with a volume of 1 GiB that is not thin (its usedbyrefreservation is the space set aside) and a thin one of 2 GiB (none set aside). The plugin gives both the icon images/save.png.",
+        "x-omv-status": 200,
+        "value": {
+          "total": 4,
+          "data": [
+            {
+              "id": "root/pool-tank",
+              "parentid": "root",
+              "name": "tank",
+              "type": "Pool",
+              "icon": "images/raid.png",
+              "expanded": true,
+              "path": "tank",
+              "origin": "n/a",
+              "size": 8321499136,
+              "used": 532480,
+              "usedpercent": 0.006398847026209677,
+              "available": 8320966656,
+              "mountpoint": "/tank",
+              "lastscrub": "Never",
+              "state": "ONLINE",
+              "status": "OK",
+              "scrubstate": "none",
+              "scrubactive": false,
+              "removalstate": "none",
+              "removalactive": false,
+              "encryption": "OFF",
+              "keystatus": "-",
+              "autounlock": false,
+              "hasshares": false,
+              "fragmentation": 0,
+              "dedup": "1.00",
+              "capacity": 0,
+              "devices": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1<br/>/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+              "haschildren": true
+            },
+            {
+              "id": "root/poolfs-tank",
+              "parentid": "root",
+              "name": "tank",
+              "type": "Filesystem",
+              "icon": "images/filesystem.png",
+              "path": "tank",
+              "pool": "tank",
+              "expanded": true,
+              "origin": "n/a",
+              "size": null,
+              "used": 1093091328,
+              "usedpercent": 13.559483936004163,
+              "available": 6968360960,
+              "mountpoint": "/tank",
+              "lastscrub": "n/a",
+              "state": "n/a",
+              "status": "n/a",
+              "scrubstate": "n/a",
+              "scrubactive": false,
+              "encryption": "OFF",
+              "keystatus": "-",
+              "autounlock": false,
+              "isencryptionroot": false,
+              "hasshares": false,
+              "compression": "lz4",
+              "compressratio": "1.00",
+              "refer": 98304,
+              "mounted": true,
+              "poolroot": true,
+              "usedbydataset": 98304,
+              "usedbysnapshots": 0,
+              "usedbychildren": 1092993024,
+              "usedbyrefreservation": 0,
+              "haschildren": true
+            },
+            {
+              "id": "root/pool-tank/vm-disk",
+              "parentid": "root/pool-tank",
+              "name": "vm-disk",
+              "type": "Volume",
+              "icon": "images/save.png",
+              "path": "tank/vm-disk",
+              "pool": "tank",
+              "expanded": true,
+              "origin": "n/a",
+              "size": 1073741824,
+              "used": 28672,
+              "usedpercent": 0.0026702880859375,
+              "available": 1073713152,
+              "mountpoint": "n/a",
+              "lastscrub": "n/a",
+              "state": "n/a",
+              "status": "n/a",
+              "scrubstate": "n/a",
+              "scrubactive": false,
+              "encryption": "OFF",
+              "keystatus": "-",
+              "autounlock": false,
+              "isencryptionroot": false,
+              "hasshares": false,
+              "compression": "lz4",
+              "compressratio": "1.00",
+              "refer": 57344,
+              "mounted": false,
+              "usedbydataset": 57344,
+              "usedbysnapshots": 0,
+              "usedbychildren": 0,
+              "usedbyrefreservation": 1092558848,
+              "haschildren": false
+            },
+            {
+              "id": "root/pool-tank/vm-thin",
+              "parentid": "root/pool-tank",
+              "name": "vm-thin",
+              "type": "Volume",
+              "icon": "images/save.png",
+              "path": "tank/vm-thin",
+              "pool": "tank",
+              "expanded": true,
+              "origin": "n/a",
+              "size": 2147483648,
+              "used": 28672,
+              "usedpercent": 0.00133514404296875,
+              "available": 2147454976,
+              "mountpoint": "n/a",
+              "lastscrub": "n/a",
+              "state": "n/a",
+              "status": "n/a",
+              "scrubstate": "n/a",
+              "scrubactive": false,
+              "encryption": "OFF",
+              "keystatus": "-",
+              "autounlock": false,
+              "isencryptionroot": false,
+              "hasshares": false,
+              "compression": "lz4",
+              "compressratio": "1.00",
+              "refer": 57344,
+              "mounted": false,
+              "usedbydataset": 57344,
+              "usedbysnapshots": 0,
+              "usedbychildren": 0,
+              "usedbyrefreservation": 0,
+              "haschildren": false
+            }
+          ]
+        }
+      },
       "zfsListPools.none": {
         "summary": "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: no pool.",
         "x-omv-status": 200,
@@ -35102,6 +36541,16 @@
         "x-omv-status": 200,
         "value": "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\rconfig:\n\r\n\r\tNAME                                                         STATE     READ WRITE CKSUM\n\r\ttank                                                         ONLINE       0     0     0\n\r\t  mirror-0                                                   ONLINE       0     0     0\n\r\t    ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\t    ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0004  ONLINE       0     0     0\n\r\n\rerrors: No known data errors"
       },
+      "zfsGetObjectDetails.mirrorWithCache": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a mirror of two with a cache disk.",
+        "x-omv-status": 200,
+        "value": "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\rconfig:\n\r\n\r\tNAME                                                                    STATE     READ WRITE CKSUM\n\r\ttank                                                                    ONLINE       0     0     0\n\r\t  mirror-0                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\tcache\n\r\t  scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004    ONLINE       0     0     0\n\r\n\rerrors: No known data errors"
+      },
+      "zfsGetObjectDetails.mirrorWithLogMirror": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a mirror of two after addVdev log twice: the two log disks are a mirror under \"logs\". The remove line is from the cache, spare and special disks removed before (zpool remove, not in the contract).",
+        "x-omv-status": 200,
+        "value": "Pool status (zpool status -v):\n\r\n\r  pool: tank\n\r state: ONLINE\n\r  scan: resilvered 0B in 00:00:00 with 0 errors on Sat Nov 21 12:00:00 2026\n\rremove: Removal of vdev 1 copied 0 in 0h0m, completed on Sat Nov 21 12:00:00 2026\n\rconfig:\n\r\n\r\tNAME                                                                    STATE     READ WRITE CKSUM\n\r\ttank                                                                    ONLINE       0     0     0\n\r\t  mirror-0                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003  ONLINE       0     0     0\n\r\tlogs\n\r\t  mirror-2                                                              ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004  ONLINE       0     0     0\n\r\t    scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005  ONLINE       0     0     0\n\r\n\rerrors: No known data errors"
+      },
       "zfsGetObjectDetails.mirrorChecking": {
         "summary": "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: the mirror holding 5 GiB, a check just started.",
         "x-omv-status": 200,
@@ -35401,6 +36850,60 @@
             "state": "ONLINE",
             "vdev": "",
             "label": "/dev/disk/by-id/ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003-part1  [stripe] [ONLINE]"
+          }
+        ]
+      },
+      "zfsGetPoolDevices.mirrorWithCache": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a mirror of two with a cache disk, which has an empty vdev.",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-0",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1  [mirror-0] [ONLINE]"
+          },
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-0",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1  [mirror-0] [ONLINE]"
+          },
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1",
+            "state": "ONLINE",
+            "vdev": "",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1  [stripe] [ONLINE]"
+          }
+        ]
+      },
+      "zfsGetPoolDevices.mirrorWithLogMirror": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a mirror of two after addVdev log twice. The second log disk joined the first as a mirror, which this list names \"mirror-2\" like a data group; only the report (getObjectDetails) says it is the log.",
+        "x-omv-status": 200,
+        "value": [
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-0",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1  [mirror-0] [ONLINE]"
+          },
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-0",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0003-part1  [mirror-0] [ONLINE]"
+          },
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-2",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004-part1  [mirror-2] [ONLINE]"
+          },
+          {
+            "devicefile": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005-part1",
+            "state": "ONLINE",
+            "vdev": "mirror-2",
+            "label": "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005-part1  [mirror-2] [ONLINE]"
           }
         ]
       },
@@ -35710,6 +37213,14 @@
           "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs set 'quota'='1G' 'tank/media' 2>&1' with exit code '255': cannot set property for 'tank/media': size is less than current used or reserved space"
         }
       },
+      "zfsSetProperties.volumeTooLarge": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a volume that is not thin grown past the pool's free space. ZFS refuses and nothing changes. A thin volume takes any size.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs set 'volsize'='64G' 'tank/vm-disk' 2>&1' with exit code '255': cannot set property for 'tank/vm-disk': size is greater than available space"
+        }
+      },
       "zfsQuickSnapshot.sameSecond": {
         "summary": "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: a second snapshot of tank/media in the same second.",
         "x-omv-status": 500,
@@ -35746,6 +37257,11 @@
         "x-omv-status": 200,
         "value": "/tmp/bgstatus2l6j2kcfihsseF7POy4"
       },
+      "zfsDeleteObjectBg.volume": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7), scrubbed: the handle of deleting a volume.",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatusjurfpfe58hibcGTnGKk"
+      },
       "zfsStopScrub.notChecking": {
         "summary": "Captured from the test VM (OMV 8.6.1, openmediavault-zfs 8.1.4 with OpenZFS 2.4.4), scrubbed: stopping a check when none is in progress.",
         "x-omv-status": 500,
@@ -35761,6 +37277,35 @@
           "code": 0,
           "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool offline 'tank' '/dev/disk/by-id/ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003-part1' 2>&1' with exit code '1': cannot offline /dev/disk/by-id/ata-VMware_Virtual_SATA_Hard_Drive_EXAMPLE-SERIAL-0003-part1: no valid replicas"
         }
+      },
+      "zfsExpandPool.mismatchMirror": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a \"basic\" group of one disk added to a mirror, not forced. ZFS refuses and names the mismatch; nothing changes.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool add 'tank' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0004' 2>&1' with exit code '1': invalid vdev specification\nuse '-f' to override the following errors:\nmismatched replication level: pool uses mirror and new vdev is disk"
+        }
+      },
+      "zfsDeviceAttach.raidzMember": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: a disk attached to a disk of a RAID-Z1 group. ZFS refuses.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zpool attach 'tank' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1' '/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005' 2>&1' with exit code '255': cannot attach /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0005 to /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1: can only attach to mirrors and top-level disks"
+        }
+      },
+      "zfsDeviceDetach.notMirror": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: detaching the single disk left of a pool that was a mirror. ZFS refuses; the same words for a disk of a RAID-Z group.",
+        "x-omv-status": 500,
+        "value": {
+          "code": 0,
+          "message": "cannot detach /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_EXAMPLE-SERIAL-0002-part1: only applicable to mirror and replacing vdevs"
+        }
+      },
+      "zfsDoDiscoverBg.started": {
+        "summary": "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7), scrubbed: the handle of the background task.",
+        "x-omv-status": 200,
+        "value": "/tmp/bgstatus3fks7jh5qd6k0TxL4lT"
       },
       "webGuiSetSettings.saved": {
         "summary": "Read from source (OMV 8.6.1), not captured: HTTPS on with a certificate, the session timeout 5 minutes",

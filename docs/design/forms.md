@@ -137,8 +137,18 @@ proxy, file system, SMART settings, ZFS pages) and field molecules that take a v
 
 Contract checks left out, each for its reason: the group page and Add a shared folder (the page's
 rules are already stricter than the request schema in every typed field), the disk power and Updates
-settings (choices only), plugin forms (the index's rules, above) and Page setup. Page setup's
-generated schema (`AtriumUiSetPageSetupCorrectionsRequestSchema`) writes the contract's `pages` and
-`calls` maps as empty strict objects, so it would refuse every real correction. The contract
-generator needs to carry `additionalProperties` through first; until then the dialogs check with
-`pageSetupModel`'s rules only.
+settings (choices only) and plugin forms (the index's rules, above).
+
+The generator writes an `additionalProperties` map as a valibot record (`v.record`, or
+`v.objectWithRest` when the object also names fields), so Page setup's generated schema
+(`AtriumUiSetPageSetupCorrectionsRequestSchema`) now takes the `pages` and `calls` maps. The Page
+setup dialogs check the corrections against it after `pageSetupModel`'s limits
+(`contractRefusesCorrections`): the call dialog shows "The NAS does not accept this value." under its
+words, the page dialog above its settings (slice 23).
+
+Slice 23 adds three forms on the layer, each with the page's rules first and the contract's request
+schema after them: remote logging on the System logs page (`RemoteLoggingSection`,
+`logs/remoteLogModel.ts`, `SyslogSetSettingsRequestSchema`), a shared folder's file permissions
+(`FileAclEditor`, `sharedFolders/fileAclModel.ts`) and a ZFS volume's settings (`ZfsVolumeSettings`,
+`zfs/zfsVolumes.ts`). The create-a-volume page and the pool change dialogs are wizards of choices,
+left as they are for the reason above.

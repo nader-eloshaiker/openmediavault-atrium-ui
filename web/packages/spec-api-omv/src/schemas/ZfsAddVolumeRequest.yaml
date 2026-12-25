@@ -1,0 +1,23 @@
+type: object
+description: >-
+  A new volume: a block device of a fixed size on a pool or inside a file system, for a virtual
+  machine's disk or an iSCSI target, not a folder for files. Its full name is path/name. The plugin
+  creates every missing parent and does not refuse a name that is taken (it answers 200 and
+  changes nothing, observed on the test VM), so the interface checks the name itself.
+required: [type, path, name, size, thinvol]
+properties:
+  type:
+    type: string
+    enum: [volume]
+  path:
+    $ref: ./ZfsDatasetName.yaml
+  name:
+    $ref: ./ZfsNewFilesystemName.yaml
+  size:
+    $ref: ./ZfsVolumeSize.yaml
+  thinvol:
+    type: boolean
+    description: >-
+      Whether the volume is thin (sparse): its space is not set aside on the pool, so writes to it
+      can fail when the pool is full. A volume that is not thin sets aside its whole size at once.
+additionalProperties: false

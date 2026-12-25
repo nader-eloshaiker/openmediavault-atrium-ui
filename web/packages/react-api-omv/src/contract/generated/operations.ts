@@ -180,6 +180,30 @@ export const OPERATIONS = {
       $ref: "SharedFolderSaved",
     },
   },
+  "/rpc/ShareMgmt/getFileACL": {
+    operationId: "shareMgmtGetFileACL",
+    service: "ShareMgmt",
+    method: "getFileACL",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "FileAcl",
+    },
+  },
+  "/rpc/ShareMgmt/setFileACL": {
+    operationId: "shareMgmtSetFileACL",
+    service: "ShareMgmt",
+    method: "setFileACL",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    task: {},
+    destructive: "access",
+    response: {
+      $ref: "TaskHandle",
+    },
+  },
   "/rpc/ShareMgmt/delete": {
     operationId: "shareMgmtDelete",
     service: "ShareMgmt",
@@ -1174,6 +1198,28 @@ export const OPERATIONS = {
       $ref: "LogRowList",
     },
   },
+  "/rpc/Syslog/getSettings": {
+    operationId: "syslogGetSettings",
+    service: "Syslog",
+    method: "getSettings",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "SyslogSettings",
+    },
+  },
+  "/rpc/Syslog/setSettings": {
+    operationId: "syslogSetSettings",
+    service: "Syslog",
+    method: "setSettings",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    response: {
+      $ref: "SyslogSettings",
+    },
+  },
   "/rpc/System/getTopInfo": {
     operationId: "systemGetTopInfo",
     service: "System",
@@ -1858,6 +1904,59 @@ export const OPERATIONS = {
     readonly: false,
     dirty: false,
     response: null,
+  },
+  "/rpc/Zfs/addVdev": {
+    operationId: "zfsAddVdev",
+    service: "Zfs",
+    method: "addVdev",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "data",
+    response: null,
+  },
+  "/rpc/Zfs/expandPool": {
+    operationId: "zfsExpandPool",
+    service: "Zfs",
+    method: "expandPool",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "data",
+    response: null,
+  },
+  "/rpc/Zfs/deviceAttach": {
+    operationId: "zfsDeviceAttach",
+    service: "Zfs",
+    method: "deviceAttach",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "data",
+    response: null,
+  },
+  "/rpc/Zfs/deviceDetach": {
+    operationId: "zfsDeviceDetach",
+    service: "Zfs",
+    method: "deviceDetach",
+    role: "admin",
+    readonly: false,
+    dirty: false,
+    destructive: "service",
+    response: null,
+  },
+  "/rpc/Zfs/doDiscoverBg": {
+    operationId: "zfsDoDiscoverBg",
+    service: "Zfs",
+    method: "doDiscoverBg",
+    role: "admin",
+    readonly: false,
+    dirty: true,
+    task: {},
+    destructive: "service",
+    response: {
+      $ref: "TaskHandle",
+    },
   },
   "/rpc/WebGui/setSettings": {
     operationId: "webGuiSetSettings",
@@ -3213,6 +3312,84 @@ export const SCHEMAS: SchemaTable = {
         $ref: "TaskHandle",
       },
       running: {
+        type: "boolean",
+      },
+    },
+  },
+  FileAcl: {
+    type: "object",
+    required: ["file", "owner", "group", "acl"],
+    properties: {
+      file: {
+        type: "string",
+        nullable: true,
+      },
+      owner: {
+        type: "string",
+        nullable: true,
+      },
+      group: {
+        type: "string",
+        nullable: true,
+      },
+      acl: {
+        type: "object",
+        required: ["user", "group", "other", "users", "groups"],
+        properties: {
+          user: {
+            type: "integer",
+            nullable: true,
+            minimum: 0,
+            maximum: 7,
+          },
+          group: {
+            type: "integer",
+            nullable: true,
+            minimum: 0,
+            maximum: 7,
+          },
+          other: {
+            type: "integer",
+            nullable: true,
+            minimum: 0,
+            maximum: 7,
+          },
+          users: {
+            type: "array",
+            items: {
+              $ref: "FileAclAccount",
+            },
+          },
+          groups: {
+            type: "array",
+            items: {
+              $ref: "FileAclAccount",
+            },
+          },
+        },
+      },
+    },
+  },
+  FileAclAccount: {
+    type: "object",
+    required: ["name", "perms"],
+    properties: {
+      name: {
+        type: "string",
+      },
+      perms: {
+        type: "integer",
+        nullable: true,
+        minimum: 0,
+        maximum: 7,
+      },
+      uid: {
+        type: "integer",
+      },
+      gid: {
+        type: "integer",
+      },
+      system: {
         type: "boolean",
       },
     },
@@ -7390,6 +7567,27 @@ export const SCHEMAS: SchemaTable = {
             type: "string",
           },
         },
+      },
+    },
+  },
+  SyslogSettings: {
+    type: "object",
+    required: ["enable", "host", "port", "protocol"],
+    properties: {
+      enable: {
+        type: "boolean",
+      },
+      host: {
+        type: "string",
+      },
+      port: {
+        type: "integer",
+        minimum: 1,
+        maximum: 65535,
+      },
+      protocol: {
+        type: "string",
+        enum: ["udp", "tcp"],
       },
     },
   },

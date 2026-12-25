@@ -1,0 +1,24 @@
+type: object
+description: >-
+  A user or a group of the NAS, with its own permissions on the folder or null when it has no
+  entry. OMV lists every account it knows, system accounts too; an entry on the disk whose name
+  OMV does not know has no id and no system flag.
+required: [name, perms]
+properties:
+  name:
+    type: string
+    description: The account's name. Shown as text.
+  perms:
+    type: integer
+    minimum: 0
+    maximum: 7
+    nullable: true
+  uid:
+    type: integer
+    description: A user's number. Absent on a group and on an entry OMV does not know.
+  gid:
+    type: integer
+    description: A group's number. Absent on a user and on an entry OMV does not know.
+  system:
+    type: boolean
+    description: Whether it is a system account rather than one made in OMV.

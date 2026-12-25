@@ -1,0 +1,17 @@
+type: object
+description: Remote logging on, to a host.
+required: [enable, host, port, protocol]
+properties:
+  enable:
+    type: boolean
+    enum: [true]
+  host:
+    $ref: ./SyslogHost.yaml
+  port:
+    type: integer
+    minimum: 1
+    maximum: 65535
+  protocol:
+    type: string
+    enum: [udp, tcp]
+additionalProperties: false

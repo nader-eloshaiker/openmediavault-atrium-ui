@@ -61,6 +61,10 @@ post:
               $ref: ../../examples/execGetOutput.zfsDeleteFilesystemFinished.yaml
             zfsDeletePoolFinished:
               $ref: ../../examples/execGetOutput.zfsDeletePoolFinished.yaml
+            zfsDeleteVolumeFinished:
+              $ref: ../../examples/execGetOutput.zfsDeleteVolumeFinished.yaml
+            zfsDiscoverFinished:
+              $ref: ../../examples/execGetOutput.zfsDiscoverFinished.yaml
             rsyncRunFinished:
               $ref: ../../examples/execGetOutput.rsyncRunFinished.yaml
             rsyncTrialFinished:
@@ -81,6 +85,8 @@ post:
               $ref: ../../examples/execGetOutput.aptChangeLogFinished.yaml
             cronRunFinished:
               $ref: ../../examples/execGetOutput.cronRunFinished.yaml
+            fileAclFinished:
+              $ref: ../../examples/execGetOutput.fileAclFinished.yaml
     "500":
       description: "The task failed: the message is the task's whole output (for an apply, the Salt log). Also the answer for a handle the server has already deleted (A6)."
       content:
@@ -98,6 +104,8 @@ post:
               $ref: ../../examples/execGetOutput.createBtrfsFailed.yaml
             zfsDeletePoolWithFsFailed:
               $ref: ../../examples/execGetOutput.zfsDeletePoolWithFsFailed.yaml
+            zfsDeleteVolumeWithSnapshotFailed:
+              $ref: ../../examples/execGetOutput.zfsDeleteVolumeWithSnapshotFailed.yaml
             rsyncHostKeyFailed:
               $ref: ../../examples/execGetOutput.rsyncHostKeyFailed.yaml
             rsyncWrongPasswordFailed:
@@ -116,3 +124,5 @@ post:
               $ref: ../../examples/execGetOutput.emptyRecycleBinBinOffFailed.yaml
             emptyRecycleBinSmbOffFailed:
               $ref: ../../examples/execGetOutput.emptyRecycleBinSmbOffFailed.yaml
+            fileAclFailed:
+              $ref: ../../examples/execGetOutput.fileAclFailed.yaml

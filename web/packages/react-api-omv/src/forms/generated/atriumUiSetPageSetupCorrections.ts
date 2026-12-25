@@ -23,8 +23,52 @@ export const AtriumUiSetPageSetupCorrectionsRequestSchema = v.strictObject({
         below: v.optional(v.string()),
       }),
     ),
-    pages: v.optional(v.strictObject({})),
-    calls: v.optional(v.strictObject({})),
+    pages: v.optional(
+      v.record(
+        v.string(),
+        v.strictObject({
+          opensHere: v.optional(v.boolean()),
+          title: v.optional(v.pipe(v.string(), v.maxLength(80))),
+          emptyText: v.optional(v.pipe(v.string(), v.maxLength(200))),
+          fields: v.optional(
+            v.record(
+              v.string(),
+              v.strictObject({
+                label: v.optional(v.pipe(v.string(), v.maxLength(80))),
+                hint: v.optional(v.pipe(v.string(), v.maxLength(600))),
+              }),
+            ),
+          ),
+          columns: v.optional(
+            v.record(
+              v.string(),
+              v.strictObject({
+                name: v.optional(v.pipe(v.string(), v.maxLength(80))),
+              }),
+            ),
+          ),
+        }),
+      ),
+    ),
+    calls: v.optional(
+      v.record(
+        v.string(),
+        v.strictObject({
+          destructive: v.optional(
+            v.strictObject({
+              kind: v.picklist(["none", "access", "service", "data"]),
+              lost: v.optional(v.pipe(v.string(), v.maxLength(300))),
+              typeField: v.optional(v.string()),
+            }),
+          ),
+          readonly: v.optional(v.boolean()),
+          omit: v.optional(v.array(v.string())),
+          presence: v.optional(v.array(v.string())),
+          int64: v.optional(v.array(v.string())),
+          coerce: v.optional(v.array(v.string())),
+        }),
+      ),
+    ),
     serviceStatus: v.optional(
       v.strictObject({
         call: v.string(),

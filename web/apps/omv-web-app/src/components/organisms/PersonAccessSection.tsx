@@ -3,7 +3,7 @@
 // when this session saved access that is not applied (0.4), one line of what the choices do, the count
 // ("3 of 5 can be opened", from the route that decides each folder), then the folder rows
 // (PersonFolderRows, the same rows as in "Add a person"), and "Why can alex still not open a folder?"
-// with the file-permissions sentence and its classic link. Its states: the reads (loading, failed with
+// with the file-permissions sentence and a link to each folder's File permissions page. Its states: the reads (loading, failed with
 // the server's words and Try again), and no shared folders ("Add a shared folder"). The rows are the
 // page's draft; the page's one save bar saves them.
 import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
@@ -11,7 +11,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  ExternalLink,
   Icon,
   PageSection,
   Skeleton,
@@ -20,7 +19,6 @@ import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type { Access } from "../../sharedFolders/accessModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import {
@@ -29,6 +27,7 @@ import {
   type PersonFolder,
 } from "../../users/personAccess.ts";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { FileAclLinks } from "../molecules/FileAclLinks.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { PersonFolderRows } from "./PersonFolderRows.tsx";
 
@@ -124,12 +123,12 @@ export function PersonAccessSection({
           <DisclosurePanel>
             <p className="max-w-prose text-sm text-muted-foreground">
               {t("access.network")}{" "}
-              <ExternalLink
-                href={CLASSIC.sharedFolders}
-                newTabLabel={t("app.newTab")}
-              >
-                {t("classicTask.filePermissions")}
-              </ExternalLink>
+              <FileAclLinks
+                folders={folders.map((f) => ({
+                  uuid: f.folder.uuid,
+                  name: f.folder.name,
+                }))}
+              />
             </p>
           </DisclosurePanel>
         </Disclosure>

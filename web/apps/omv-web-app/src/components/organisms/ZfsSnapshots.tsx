@@ -5,7 +5,8 @@
 // only (ZFS refuses an older one), and "Delete…" on each. Rolling back and deleting are red, with the
 // name typed; both read again first. Deleting applies the change it leaves pending (P15). A narrow
 // table stacks: the name on top, what it holds a line under it, then its buttons. What they hold
-// together is ZFS's usedbysnapshots, when the plugin sends it; never the sum of the rows.
+// together is ZFS's usedbysnapshots, when the plugin sends it; never the sum of the rows. A volume's
+// snapshots (slice 23) say "data" where a file system's say "files", and there is no folder to open.
 import type {
   SharedFolder,
   ZfsObject,
@@ -77,6 +78,7 @@ export function ZfsSnapshots({
   snapshots,
   shares,
   onChanged,
+  volume = false,
 }: {
   id: string;
   row: ZfsObject;
@@ -92,6 +94,8 @@ export function ZfsSnapshots({
   };
   shares: readonly SharedFolder[] | undefined;
   onChanged: () => void;
+  /** The row is a volume: its words say "data", not "files". */
+  volume?: boolean;
 }) {
   const { t } = useTranslation();
   const page = useZfsPageWords();
@@ -311,7 +315,11 @@ export function ZfsSnapshots({
           </p>
           <p>
             <Trans
-              i18nKey="zfsSnap.del.consequence"
+              i18nKey={
+                volume
+                  ? "zfs.volumes.snap.delConsequence"
+                  : "zfsSnap.del.consequence"
+              }
               components={{ fs: <IdentifierText value={fs} /> }}
             />
           </p>
@@ -577,7 +585,7 @@ export function ZfsSnapshots({
         </InlineAlert>
       )}
       {/* Getting one file back, in body text (5.2). */}
-      <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>
+      {volume ? null : <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>}
       {body}
       <p className="text-sm">
         <PluginPageLink
@@ -604,7 +612,11 @@ export function ZfsSnapshots({
         title={t("zfsSnap.rb.title", { fs, snapshot: rollback?.name ?? "" })}
         description={
           <Trans
-            i18nKey="zfsSnap.rb.consequence"
+            i18nKey={
+              volume
+                ? "zfs.volumes.snap.rbConsequence"
+                : "zfsSnap.rb.consequence"
+            }
             components={{ fs: <IdentifierText value={fs} /> }}
           />
         }

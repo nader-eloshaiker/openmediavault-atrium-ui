@@ -2,40 +2,76 @@
 import * as v from "valibot";
 
 /** The request body of Zfs.setProperties, as the contract accepts it. */
-export const ZfsSetPropertiesRequestSchema = v.strictObject({
-  type: v.picklist(["Filesystem"]),
-  name: v.pipe(
-    v.string(),
-    v.maxLength(255),
-    v.regex(
-      new RegExp(
-        "^[A-Za-z][A-Za-z0-9_.:-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}){0,8}$",
-        "u",
+export const ZfsSetPropertiesRequestSchema = v.union([
+  v.strictObject({
+    type: v.picklist(["Filesystem"]),
+    name: v.pipe(
+      v.string(),
+      v.maxLength(255),
+      v.regex(
+        new RegExp(
+          "^[A-Za-z][A-Za-z0-9_.:-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}){0,8}$",
+          "u",
+        ),
       ),
     ),
-  ),
-  properties: v.pipe(
-    v.array(
-      v.union([
-        v.strictObject({
-          property: v.picklist(["quota"]),
-          value: v.pipe(
-            v.string(),
-            v.regex(new RegExp("^(?:none|[1-9][0-9]{0,5}[GT])$", "u")),
-          ),
-          modified: v.literal(true),
-        }),
-        v.strictObject({
-          property: v.picklist(["compression"]),
-          value: v.picklist(["lz4", "off"]),
-          modified: v.literal(true),
-        }),
-      ]),
+    properties: v.pipe(
+      v.array(
+        v.union([
+          v.strictObject({
+            property: v.picklist(["quota"]),
+            value: v.pipe(
+              v.string(),
+              v.regex(new RegExp("^(?:none|[1-9][0-9]{0,5}[GT])$", "u")),
+            ),
+            modified: v.literal(true),
+          }),
+          v.strictObject({
+            property: v.picklist(["compression"]),
+            value: v.picklist(["lz4", "off"]),
+            modified: v.literal(true),
+          }),
+        ]),
+      ),
+      v.minLength(1),
+      v.maxLength(2),
     ),
-    v.minLength(1),
-    v.maxLength(2),
-  ),
-});
+  }),
+  v.strictObject({
+    type: v.picklist(["Volume"]),
+    name: v.pipe(
+      v.string(),
+      v.maxLength(255),
+      v.regex(
+        new RegExp(
+          "^[A-Za-z][A-Za-z0-9_.:-]{0,63}(?:/[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}){1,8}$",
+          "u",
+        ),
+      ),
+    ),
+    properties: v.pipe(
+      v.array(
+        v.union([
+          v.strictObject({
+            property: v.picklist(["volsize"]),
+            value: v.pipe(
+              v.string(),
+              v.regex(new RegExp("^[1-9][0-9]{0,6}[MGT]$", "u")),
+            ),
+            modified: v.literal(true),
+          }),
+          v.strictObject({
+            property: v.picklist(["compression"]),
+            value: v.picklist(["lz4", "off"]),
+            modified: v.literal(true),
+          }),
+        ]),
+      ),
+      v.minLength(1),
+      v.maxLength(2),
+    ),
+  }),
+]);
 
 export type ZfsSetPropertiesFormValues = v.InferOutput<
   typeof ZfsSetPropertiesRequestSchema

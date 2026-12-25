@@ -5,8 +5,9 @@
 import type { ZfsDeleteFilesystemRequest } from './zfsDeleteFilesystemRequest.ts';
 import type { ZfsDeletePoolRequest } from './zfsDeletePoolRequest.ts';
 import type { ZfsDeleteSnapshotRequest } from './zfsDeleteSnapshotRequest.ts';
+import type { ZfsDeleteVolumeRequest } from './zfsDeleteVolumeRequest.ts';
 
 /**
- * What to delete (rpc.zfs.deleteobject): a snapshot, a file system other than a pool's own folder, or a pool. Stricter than the plugin, which also deletes volumes and deletes recursively: never a volume, never recursive, and each name in the form of its kind.
+ * What to delete (rpc.zfs.deleteobject): a snapshot, a file system other than a pool's own folder, a volume, or a pool. Stricter than the plugin, which also deletes recursively: never recursive, and each name in the form of its kind.
  */
-export type ZfsDeleteObjectRequest = ZfsDeleteSnapshotRequest | ZfsDeleteFilesystemRequest | ZfsDeletePoolRequest;
+export type ZfsDeleteObjectRequest = ZfsDeleteSnapshotRequest | ZfsDeleteFilesystemRequest | ZfsDeletePoolRequest | ZfsDeleteVolumeRequest;

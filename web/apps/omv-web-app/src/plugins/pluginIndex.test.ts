@@ -67,6 +67,9 @@ describe("the plugin routes", () => {
       "pools-device-replace",
       "pools-device-offline",
       "pools-expand",
+      "pools-add-vdev",
+      "pools-device-attach",
+      "pools-device-detach",
     ]) {
       expect(findPage(zfs, slug)).toBeUndefined();
     }

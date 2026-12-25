@@ -12,10 +12,14 @@ import { validate } from "../transport/schema.ts";
 import {
   ZfsAddObjectRequestSchema,
   ZfsAddPoolRequestSchema,
+  ZfsAddVdevRequestSchema,
   ZfsClearPoolRequestSchema,
+  ZfsDeviceAttachRequestSchema,
+  ZfsDeviceDetachRequestSchema,
   ZfsDeviceOfflineRequestSchema,
   ZfsDeviceOnlineRequestSchema,
   ZfsDeviceReplaceRequestSchema,
+  ZfsExpandPoolRequestSchema,
   ZfsQuickSnapshotRequestSchema,
   ZfsRollbackSnapshotRequestSchema,
   ZfsScrubPoolRequestSchema,
@@ -466,11 +470,16 @@ describe("deleting (a task: read from the contract)", () => {
       recursive: false,
     },
     { type: "Pool", name: "tank", mp: "/tank", recursive: false },
+    { type: "Volume", name: "tank/vm-disk" },
   ])("accepts a $type", (body) => {
     expect(accepts("ZfsDeleteObjectRequest", body)).toBe(true);
   });
   it.each([
-    ["a volume", { type: "Volume", name: "tank/vm", mp: "", recursive: false }],
+    [
+      "a volume with a folder and recursive",
+      { type: "Volume", name: "tank/vm", mp: "", recursive: false },
+    ],
+    ["a pool as a volume", { type: "Volume", name: "tank" }],
     [
       "recursively",
       {
@@ -535,5 +544,174 @@ describe("deleting (a task: read from the contract)", () => {
     ],
   ])("rejects %s", (_why, body) => {
     expect(accepts("ZfsDeleteObjectRequest", body)).toBe(false);
+  });
+});
+
+describe("a volume: adding, its size and compression (slice 23)", () => {
+  const volume = (over: Record<string, unknown> = {}) => ({
+    type: "volume",
+    path: "tank",
+    name: "vm-disk",
+    size: "20G",
+    thinvol: false,
+    ...over,
+  });
+  it.each(["512M", "20G", "2T", "1G", "9999999M"])(
+    "accepts the size %s",
+    (size) => {
+      expect(ok(ZfsAddObjectRequestSchema, volume({ size }))).toBe(true);
+    },
+  );
+  it.each(["0G", "20", "20GiB", "20 G", "1.5G", "20K", "-1G", "10000000M", ""])(
+    "refuses the size %j",
+    (size) => {
+      expect(ok(ZfsAddObjectRequestSchema, volume({ size }))).toBe(false);
+    },
+  );
+  it("accepts a thin volume inside a file system", () => {
+    expect(
+      ok(
+        ZfsAddObjectRequestSchema,
+        volume({ path: "tank/vms", thinvol: true }),
+      ),
+    ).toBe(true);
+  });
+  it.each([
+    ["no thin flag", { thinvol: undefined }],
+    ["a name with a slash", { name: "a/b" }],
+    ["a folder", { mountpoint: "" }],
+  ])("refuses %s", (_why, over) => {
+    expect(ok(ZfsAddObjectRequestSchema, volume(over))).toBe(false);
+  });
+  it("still accepts a file system", () => {
+    expect(
+      ok(ZfsAddObjectRequestSchema, {
+        type: "filesystem",
+        path: "tank",
+        name: "media",
+        mountpoint: "",
+      }),
+    ).toBe(true);
+  });
+  const set = (properties: unknown[], name = "tank/vm-disk") => ({
+    type: "Volume",
+    name,
+    properties,
+  });
+  it("accepts a new size and compression", () => {
+    expect(
+      ok(
+        ZfsSetPropertiesRequestSchema,
+        set([
+          { property: "volsize", value: "40G", modified: true },
+          { property: "compression", value: "off", modified: true },
+        ]),
+      ),
+    ).toBe(true);
+  });
+  it.each([
+    [
+      "a size limit on a volume",
+      [{ property: "quota", value: "1G", modified: true }],
+    ],
+    ["a volume size on a file system", null],
+    [
+      "an unmarked size",
+      [{ property: "volsize", value: "40G", modified: false }],
+    ],
+    [
+      "a size in bytes",
+      [{ property: "volsize", value: "42949672960", modified: true }],
+    ],
+  ])("refuses %s", (_why, properties) => {
+    const body =
+      properties === null
+        ? {
+            type: "Filesystem",
+            name: "tank/media",
+            properties: [{ property: "volsize", value: "40G", modified: true }],
+          }
+        : set(properties);
+    expect(ok(ZfsSetPropertiesRequestSchema, body)).toBe(false);
+  });
+});
+
+describe("a pool's supporting disks, a new data group, attach and detach (slice 23)", () => {
+  it.each(["cache", "log", "spare", "special"])(
+    "adds a %s disk",
+    (vdevtype) => {
+      expect(
+        ok(ZfsAddVdevRequestSchema, {
+          pool: "tank",
+          vdevtype,
+          device: SDD,
+          devalias: "id",
+        }),
+      ).toBe(true);
+    },
+  );
+  it.each([
+    ["a data group", { vdevtype: "mirror" }],
+    ["a kernel name", { device: "/dev/sdd" }],
+    ["a path name", { devalias: "path" }],
+  ])("refuses %s as a supporting disk", (_why, over) => {
+    expect(
+      ok(ZfsAddVdevRequestSchema, {
+        pool: "tank",
+        vdevtype: "cache",
+        device: SDD,
+        devalias: "id",
+        ...over,
+      }),
+    ).toBe(false);
+  });
+  const expand = (over: Record<string, unknown> = {}) => ({
+    name: "tank",
+    vdevtype: "mirror",
+    devices: [SDC, SDD],
+    force: false,
+    devalias: "id",
+    ...over,
+  });
+  it("adds a mirror group", () => {
+    expect(ok(ZfsExpandPoolRequestSchema, expand())).toBe(true);
+  });
+  it.each([
+    ["forced", { force: true }],
+    ["no disks", { devices: [] }],
+    ["one disk twice", { devices: [SDC, SDC] }],
+    ["a cache group", { vdevtype: "cache" }],
+  ])("refuses a new group %s", (_why, over) => {
+    expect(ok(ZfsExpandPoolRequestSchema, expand(over))).toBe(false);
+  });
+  it("attaches a new disk to a pool's disk, and detaches one", () => {
+    expect(
+      ok(ZfsDeviceAttachRequestSchema, {
+        pool: "tank",
+        olddevice: SDB,
+        newdevice: SDD,
+      }),
+    ).toBe(true);
+    expect(
+      ok(ZfsDeviceDetachRequestSchema, { pool: "tank", device: SDB }),
+    ).toBe(true);
+    expect(
+      ok(ZfsDeviceDetachRequestSchema, { pool: "tank", device: "/dev/sdb" }),
+    ).toBe(false);
+  });
+  it("finds file systems only adding what is missing, removing stale entries by choice", () => {
+    expect(
+      accepts("ZfsDoDiscoverRequest", { addMissing: true, deleteStale: false }),
+    ).toBe(true);
+    expect(
+      accepts("ZfsDoDiscoverRequest", { addMissing: true, deleteStale: true }),
+    ).toBe(true);
+    expect(
+      accepts("ZfsDoDiscoverRequest", {
+        addMissing: false,
+        deleteStale: false,
+      }),
+    ).toBe(false);
+    expect(accepts("ZfsDoDiscoverRequest", { addMissing: true })).toBe(false);
   });
 });

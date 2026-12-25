@@ -1,0 +1,5 @@
+summary: "Captured from the test VM (OMV 8.9.4, openmediavault-zfs 8.1.7 with OpenZFS 2.4.5), scrubbed: deleting a volume that has a snapshot. ZFS refuses (zfs destroy without -r) and names the snapshot; nothing is deleted."
+x-omv-status: 500
+value:
+  code: 0
+  message: "Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LC_ALL=C.UTF-8; export LANGUAGE=; zfs destroy 'tank/vm-disk' 2>&1' with exit code '1': cannot destroy 'tank/vm-disk': volume has children\nuse '-r' to destroy the following datasets:\ntank/vm-disk@2026-11-21_12-00-00"

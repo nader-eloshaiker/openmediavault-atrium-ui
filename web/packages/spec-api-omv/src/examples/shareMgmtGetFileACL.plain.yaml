@@ -1,0 +1,64 @@
+summary: "Captured from the test VM (OMV 8.9.4), scrubbed; the system accounts shortened to a few of the 41 users and 66 groups OMV lists on a fresh system: a new shared folder's folder (mode 775), owned by root and users, with no entry of its own for any account. `file` is the folder's whole path as getfacl prints it, without the leading slash."
+x-omv-status: 200
+value:
+  file: srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000001/data/
+  owner: root
+  group: users
+  acl:
+    user: 7
+    group: 7
+    other: 5
+    users:
+      - name: root
+        perms: null
+        uid: 0
+        system: true
+      - name: www-data
+        perms: null
+        uid: 33
+        system: true
+      - name: backup
+        perms: null
+        uid: 34
+        system: true
+      - name: nobody
+        perms: null
+        uid: 65534
+        system: true
+      - name: admin
+        perms: null
+        uid: 994
+        system: true
+      - name: example-admin
+        perms: null
+        uid: 1000
+        system: false
+      - name: alex
+        perms: null
+        uid: 1003
+        system: false
+      - name: sam
+        perms: null
+        uid: 1004
+        system: false
+    groups:
+      - name: root
+        perms: null
+        gid: 0
+        system: true
+      - name: www-data
+        perms: null
+        gid: 33
+        system: true
+      - name: users
+        perms: null
+        gid: 100
+        system: true
+      - name: sambashare
+        perms: null
+        gid: 986
+        system: true
+      - name: family
+        perms: null
+        gid: 1000
+        system: false

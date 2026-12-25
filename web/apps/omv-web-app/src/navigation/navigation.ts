@@ -545,7 +545,6 @@ export const CLASSIC = {
   smartDevices: "/#/storage/smart/devices",
   smartTasks: "/#/storage/smart/tasks",
   raid: "/#/storage/md",
-  zfs: "/#/storage/zfs/pools",
   firewall: "/#/network/firewall/rules",
   smbSettings: "/#/services/smb/settings",
   nfsSettings: "/#/services/nfs/settings",
@@ -553,5 +552,4 @@ export const CLASSIC = {
   rsyncTasks: "/#/services/rsync/tasks",
   sslCertificates: "/#/system/certificate/ssl",
   rsyncServerModules: "/#/services/rsync/server/modules",
-  remoteLogging: "/#/diagnostics/system-logs/remote",
 } as const satisfies Record<string, `/#/${string}`>;

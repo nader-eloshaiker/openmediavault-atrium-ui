@@ -700,17 +700,19 @@ export function otherEffects(
     const m1 = methodOf(after, family);
     const a0 = addressOf(before, family);
     const a1 = addressOf(after, family);
+    // A new address that is not one (the field shows its problem) has no consequence to tell yet.
+    const next = canonicalAddress(a1);
+    if (next === null) {
+      continue;
+    }
     if (m0 === "static" && m1 === "static" && !sameAddress(a0, a1)) {
       effects.push({
         code: "ifaceForm.other.address",
         old: canonicalAddress(a0) ?? a0.trim(),
-        new: canonicalAddress(a1) ?? a1.trim(),
+        new: next,
       });
     } else if (m0 !== "static" && m1 === "static") {
-      effects.push({
-        code: "ifaceForm.other.dhcpPool",
-        address: canonicalAddress(a1) ?? a1.trim(),
-      });
+      effects.push({ code: "ifaceForm.other.dhcpPool", address: next });
     }
   }
   const mac0 = (before.altmacaddress ?? "").trim().toLowerCase();

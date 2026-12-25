@@ -4,9 +4,10 @@
 // folder), what it holds, its snapshot count, and how many shared folders use it; the pool's own folder
 // last. The snapshot list is read once when the page opens, as a file system's page reads it (0.6: a
 // read that may touch the disks only on a page the reader opened, never polled); until it answers the
-// count this session's file-system pages saw stands, and a failed read says so in words. "Add a
-// file system" under it, in the accent while the pool holds none, unavailable with the reason when
-// refused. "What is a file system?" once, as a disclosure. A narrow table stacks: the name on top, each
+// count this session's file-system pages saw stands, and a failed read says so in words. A volume's
+// row opens its page and says how its space is held (slice 23). "Add a file system" and "Create a
+// volume" under it, the first in the accent while the pool holds none, unavailable with the reason
+// when refused. "What is a file system?" once, as a disclosure. A narrow table stacks: the name on top, each
 // other column a line under it after its word.
 import type {
   SharedFolder,
@@ -51,6 +52,7 @@ import {
 } from "../../zfs/zfsModel.ts";
 import type { PoolSpace } from "../../zfs/zfsPages.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
+import { isVolumeAddress, thinOf } from "../../zfs/zfsVolumes.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PoolSpaceBar } from "../molecules/PoolSpaceBar.tsx";
 
@@ -66,7 +68,21 @@ export function FsName({ row }: { row: ZfsObject }) {
     ) : (
       <Identifier dir="auto">{row.path}</Identifier>
     );
-  if (isVolumeRow(row) || !hasPage(row)) {
+  if (isVolumeRow(row)) {
+    return isVolumeAddress(row.path) ? (
+      <RowLink
+        render={
+          <Link to="/storage/zfs/volumes/$" params={{ _splat: row.path }} />
+        }
+        aria-label={t("zfs.volumes.list.open", { volume: row.path })}
+      >
+        {name}
+      </RowLink>
+    ) : (
+      <span>{name}</span>
+    );
+  }
+  if (!hasPage(row)) {
     return <span>{name}</span>;
   }
   return (
@@ -86,11 +102,8 @@ export function FsName({ row }: { row: ZfsObject }) {
 export function FsState({ row }: { row: ZfsObject }) {
   const { t } = useTranslation();
   if (isVolumeRow(row)) {
-    return (
-      <span className="text-muted-foreground">
-        {t("zfsPool.fs.volumeClassic")}
-      </span>
-    );
+    // A volume is not mounted: how its space is held is what tells one from another.
+    return <span>{t(`zfs.volumes.list.state.${thinOf(row)}`)}</span>;
   }
   if (hasNoFolder(row)) {
     return <span>{t("zfsPool.fs.noFolder")}</span>;
@@ -162,7 +175,7 @@ export function ZfsPoolFileSystems({
   const usedText = (row: ZfsObject) =>
     row.poolroot === true && space !== null
       ? formatBytes(space.own)
-      : row.size !== null && !isVolumeRow(row)
+      : row.size !== null
         ? t("zfsPool.fs.usedOf", {
             used: formatBytes(row.used),
             limit: formatBytes(row.size),
@@ -214,7 +227,7 @@ export function ZfsPoolFileSystems({
                 >
                   <span className="flex items-start gap-2">
                     <Icon
-                      name="file-system"
+                      name={isVolumeRow(row) ? "disk" : "file-system"}
                       size={16}
                       className="mt-0.5 flex-none text-muted-foreground"
                     />
@@ -276,6 +289,16 @@ export function ZfsPoolFileSystems({
           >
             <Icon name="file-system" mark="create" size={16} />
             {t("zfsPool.fs.add")}
+          </Link>
+        ) : null}
+        {addBlocker === null ? (
+          <Link
+            to="/storage/zfs/pools/$pool/add-volume"
+            params={{ pool }}
+            className={buttonClass({ variant: "neutral" })}
+          >
+            <Icon name="disk" mark="create" size={16} />
+            {t("zfs.volumes.list.add")}
           </Link>
         ) : (
           <>

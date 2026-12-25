@@ -46,6 +46,7 @@ import {
 } from "../organisms/ZfsCheckSection.tsx";
 import { ZfsDetails } from "../organisms/ZfsDetails.tsx";
 import { ZfsNowCard } from "../organisms/ZfsNowCard.tsx";
+import { ZfsPoolChanges } from "../organisms/ZfsPoolChanges.tsx";
 import {
   ZfsPoolDeleteRun,
   ZfsPoolDeleteSection,
@@ -410,6 +411,14 @@ function ZfsPool({ address }: { address: string | null }) {
           changing={changing}
           onChanged={() => void refresh()}
           handle={disksRef}
+        />
+        <ZfsPoolChanges
+          id={POOL_SECTIONS.changes}
+          view={view}
+          disks={v.disks}
+          omvDisks={omvDisks.data?.data}
+          changing={changing}
+          onChanged={() => void refresh()}
         />
         <ZfsCheckSection
           id={POOL_SECTIONS.check}

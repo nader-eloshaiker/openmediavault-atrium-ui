@@ -733,6 +733,24 @@ describe("5.6, 7.2: what it does to other computers", () => {
     ["a new bond", null, { type: "bond" }, ["bond.newMac"]],
     ["a new bridge", null, { type: "bridge" }, ["bridge.newMac"]],
     ["the DNS", STATIC, { dnsnameservers: "192.0.2.53" }, []],
+    [
+      "automatic to fixed with an address that is not one",
+      DHCP,
+      { method: "static", address: "192.0.2.300" },
+      [],
+    ],
+    [
+      "automatic to fixed with the address still empty",
+      DHCP,
+      { method: "static", address: "" },
+      [],
+    ],
+    [
+      "a fixed address changed to one that is not one",
+      STATIC,
+      { address: "192.0.2" },
+      [],
+    ],
   ])("%s", (_what, before, over, codes) => {
     const base = before ?? settings("");
     expect(

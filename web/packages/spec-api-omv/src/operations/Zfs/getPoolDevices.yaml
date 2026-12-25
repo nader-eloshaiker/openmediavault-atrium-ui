@@ -57,3 +57,7 @@ post:
               $ref: ../../examples/zfsGetPoolDevices.stripe.yaml
             single:
               $ref: ../../examples/zfsGetPoolDevices.single.yaml
+            mirrorWithCache:
+              $ref: ../../examples/zfsGetPoolDevices.mirrorWithCache.yaml
+            mirrorWithLogMirror:
+              $ref: ../../examples/zfsGetPoolDevices.mirrorWithLogMirror.yaml

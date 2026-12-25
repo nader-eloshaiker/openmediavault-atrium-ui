@@ -1,18 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Diagnostics > System logs (phase 5 design 2), for administrators: what the NAS has recorded. Reading
-// only; downloading and clearing a log stay in the classic interface (owner). A normal user who types
-// the address gets the "only administrators" page, and nothing is called first (UI-4).
-import {
-  ExternalLink,
-  Page,
-  PageHeader,
-  PageSection,
-} from "@atrium-ui/react-ui-components";
+// Diagnostics > System logs (phase 5 design 2), for administrators: what the NAS has recorded, and
+// whether the system log is also sent to another computer (remote logging, slice 23). Downloading
+// and clearing a log stay in the classic interface (owner). A normal user who types the address gets
+// the "only administrators" page, and nothing is called first (UI-4).
+import { Page, PageHeader, PageSection } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { LogViewer } from "../organisms/LogViewer.tsx";
+import { RemoteLoggingSection } from "../organisms/RemoteLoggingSection.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function SystemLogsPage() {
@@ -33,17 +29,9 @@ export function SystemLogsPage() {
       <PageSection>
         <LogViewer />
       </PageSection>
-      <footer className="flex flex-col gap-pair text-sm">
-        <p className="text-muted-foreground">{t("logs.classicNote")}</p>
-        <p>
-          {t("logs.remoteNote")}{" "}
-          <ExternalLink
-            href={CLASSIC.remoteLogging}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("classicTask.remoteLogging")}
-          </ExternalLink>
-        </p>
+      <RemoteLoggingSection />
+      <footer className="text-sm text-muted-foreground">
+        <p>{t("logs.classicNote")}</p>
       </footer>
     </Page>
   );

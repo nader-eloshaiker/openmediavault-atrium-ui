@@ -1519,7 +1519,7 @@ const refuse = (blocker: DiskBlocker): DiskDecision => ({
 });
 
 /** What every change to a disk needs first: a known, usable pool whose disks this page can name. */
-function diskGate(
+export function diskGate(
   state: PoolState,
   disks: PoolDisks,
   changing: boolean,
@@ -1628,6 +1628,8 @@ export type DeleteBlocker =
   | { kind: "fileSystems"; rows: ZfsObject[] }
   | { kind: "volumes"; rows: ZfsObject[] }
   | { kind: "clone"; clone: ZfsObject }
+  /** A volume's snapshots: ZFS deletes a volume only without them (zfs destroy without -r). */
+  | { kind: "snapshots"; count: number }
   | { kind: "locked" }
   | { kind: "unread"; error: unknown }
   | { kind: "unknown" }

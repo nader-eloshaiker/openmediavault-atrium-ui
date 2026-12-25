@@ -1,27 +1,14 @@
-type: object
 description: >-
-  New values for a file system's properties (rpc.zfs.setproperties). Stricter than the plugin,
-  which sets any property of a pool, file system, volume or snapshot: only a file system's size
-  limit and compression, one of each at most, each marked modified, which the plugin requires
-  though its datamodel does not declare it (an item not marked is skipped).
-required: [type, name, properties]
-properties:
-  type:
-    type: string
-    enum: [Filesystem]
-  name:
-    $ref: ./ZfsDatasetName.yaml
-  properties:
-    type: array
-    minItems: 1
-    maxItems: 2
-    items:
-      oneOf:
-        - $ref: ./ZfsQuotaProperty.yaml
-        - $ref: ./ZfsCompressionProperty.yaml
-      discriminator:
-        propertyName: property
-        mapping:
-          quota: ./ZfsQuotaProperty.yaml
-          compression: ./ZfsCompressionProperty.yaml
-additionalProperties: false
+  New values for a file system's or a volume's properties (rpc.zfs.setproperties). Stricter than
+  the plugin, which sets any property of a pool, file system, volume or snapshot: a file system's
+  size limit and compression, or a volume's size and compression, each marked modified, which the
+  plugin requires though its datamodel does not declare it (an item not marked is skipped). The
+  plugin sets them one at a time, so when ZFS refuses one, those before it stay set.
+oneOf:
+  - $ref: ./ZfsSetFilesystemPropertiesRequest.yaml
+  - $ref: ./ZfsSetVolumePropertiesRequest.yaml
+discriminator:
+  propertyName: type
+  mapping:
+    Filesystem: ./ZfsSetFilesystemPropertiesRequest.yaml
+    Volume: ./ZfsSetVolumePropertiesRequest.yaml

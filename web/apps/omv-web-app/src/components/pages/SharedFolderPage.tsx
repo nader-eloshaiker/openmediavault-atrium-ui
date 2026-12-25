@@ -107,7 +107,7 @@ import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function SharedFolderRoutePage() {
   const { folder } = useParams({
-    from: "/_signedIn/storage/shared-folders/$folder",
+    from: "/_signedIn/storage/shared-folders/$folder/",
   });
   return <SharedFolderPage address={folder} />;
 }

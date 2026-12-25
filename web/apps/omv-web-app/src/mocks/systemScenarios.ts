@@ -29,6 +29,7 @@ import type {
   PowerScheduledJobStored,
   SshCertificate,
   SslCertificate,
+  SyslogSettings,
   SystemSetTimeSettingsRequest,
   WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
@@ -52,6 +53,7 @@ export const SYSTEM_MODULES = {
   apt: "Package management.",
   apticron: "Notifications about pending package updates.",
   syslog: "The system and kernel log.",
+  rsyslog: "Rsyslog, the system log daemon.",
 } as const;
 
 export const SYSTEM_DIRTY = {
@@ -74,12 +76,16 @@ export const SYSTEM_DIRTY = {
   events: ["apt", "apticron", "monit", "smartmontools", "syslog"],
   // Cron.set and Cron.delete: cron listens to conf.system.cron.job.
   cron: ["cron"],
+  // Syslog.setSettings: rsyslog listens to conf.system.syslog.remote (engined/module/syslog.inc).
+  remoteLog: ["rsyslog"],
 } as const satisfies Record<string, readonly (keyof typeof SYSTEM_MODULES)[]>;
 
 export interface SystemMockState {
   time: SystemSetTimeSettingsRequest;
   /** Whether performance statistics are collected (PerfStats). */
   perfstats: boolean;
+  /** Remote logging (Syslog): off, as OMV ships it. */
+  syslog: SyslogSettings;
   /** The power settings (PowerMgmt), the standby mode with them. */
   power: PowerMgmtSetRequest;
   /** Every scheduled job of the power kinds, as stored (comma-separated fields). */
@@ -159,6 +165,7 @@ export function newSystemMockState(
   return {
     time: { timezone, ntpenable, ntptimeservers, ntpclients },
     perfstats: CONTRACT_EXAMPLES.perfStatsGet.enabled.value.enable,
+    syslog: { ...CONTRACT_EXAMPLES.syslogGetSettings.off.value },
     power: {
       ...(CONTRACT_EXAMPLES.powerMgmtGet.default.value as PowerMgmtSetRequest),
     },
@@ -260,6 +267,26 @@ export function setPerfStatsAnswer(
 ): FixedAnswer {
   state.perfstats = params.enable;
   return { status: 200, value: { enable: params.enable } };
+}
+
+/** Syslog.getSettings: the remote logging settings as stored. */
+export const syslogAnswer = (state: SystemMockState): FixedAnswer => ({
+  status: 200,
+  value: { ...state.syslog },
+});
+
+/** Syslog.setSettings: stores the settings and returns them, as OMV does. */
+export function setSyslogAnswer(
+  state: SystemMockState,
+  params: SyslogSettings,
+): FixedAnswer {
+  state.syslog = {
+    enable: params.enable,
+    host: params.host,
+    port: params.port,
+    protocol: params.protocol,
+  };
+  return { status: 200, value: { ...state.syslog } };
 }
 
 // ---- Power (docs/design/redesign-system.md 5) -----------------------------------------------------

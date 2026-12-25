@@ -1,0 +1,43 @@
+type: object
+description: >-
+  New file permissions for a shared folder's own folder (rpc.sharemgmt.setfileacl). An owner,
+  group or permission digit left out is not changed. Stricter than OMV: only the shared folder
+  itself ("/"); at most 10,000 named entries of each kind; and `users` and `groups` are required,
+  because OMV reads both lists whether they are sent or not.
+required: [uuid, file, recursive, replace, users, groups]
+properties:
+  uuid:
+    $ref: ./ObjectUuid.yaml
+  file:
+    $ref: ./FileAclPath.yaml
+  recursive:
+    type: boolean
+    description: >-
+      Whether everything inside the folder gets the same owner, group and permissions. What each
+      file and folder inside had before is overwritten.
+  replace:
+    type: boolean
+    description: >-
+      Whether every named entry the folder has now is removed first, so only the entries sent are
+      left.
+  owner:
+    $ref: ./Username.yaml
+  group:
+    $ref: ./Username.yaml
+  userperms:
+    $ref: ./FileAclPerms.yaml
+  groupperms:
+    $ref: ./FileAclPerms.yaml
+  otherperms:
+    $ref: ./FileAclPerms.yaml
+  users:
+    type: array
+    maxItems: 10000
+    items:
+      $ref: ./FileAclNamedEntry.yaml
+  groups:
+    type: array
+    maxItems: 10000
+    items:
+      $ref: ./FileAclNamedEntry.yaml
+additionalProperties: false
