@@ -3,7 +3,8 @@
 // page's section around the add form's question, ShareAccessChoice, so a folder is changed with what
 // it was made with. The section adds what only a page has: its heading with the pending mark, the
 // reads of the people and groups (loading, and their failure with the server's words), the guest
-// line's link to the Windows and Mac section, and "Why can someone still not open it?".
+// line's link to the Windows and Mac section, "Why can someone still not open it?", and the link to
+// the folder's File permissions page.
 //
 // The rows are the page's draft: a change here is counted by the save bar, which saves it with the
 // rest (3.7). When the save is refused because nobody may open a folder shared with Windows and Mac
@@ -15,7 +16,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  ExternalLink,
   Icon,
   PageSection,
   Skeleton,
@@ -23,12 +23,12 @@ import {
 import { CircleAlert } from "lucide-react";
 import type { Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import type {
   Access,
   AccessModel,
   Choices,
 } from "../../sharedFolders/accessModel.ts";
+import { FileAclLink } from "../atoms/FileAclLink.tsx";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
@@ -137,16 +137,13 @@ export function FolderAccessSection({
           </DisclosureTrigger>
           <DisclosurePanel>
             <p className="max-w-prose text-sm text-muted-foreground">
-              {t("access.network")}{" "}
-              <ExternalLink
-                href={CLASSIC.sharedFolders}
-                newTabLabel={t("app.newTab")}
-              >
-                {t("classicTask.filePermissions")}
-              </ExternalLink>
+              {t("access.network")}
             </p>
           </DisclosurePanel>
         </Disclosure>
+        <p>
+          <FileAclLink uuid={folder.uuid} name={folder.name} />
+        </p>
       </div>
     </PageSection>
   );

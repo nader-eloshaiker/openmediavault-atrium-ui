@@ -58,7 +58,6 @@ import { Route as SignedInStorageFilesystemsAddMultiRouteImport } from './routes
 import { Route as SignedInStorageMdIndexRouteImport } from './routes/_signedIn/storage/md/index'
 import { Route as SignedInStorageMdCreateRouteImport } from './routes/_signedIn/storage/md/create'
 import { Route as SignedInStorageSharedFoldersIndexRouteImport } from './routes/_signedIn/storage/shared-folders/index'
-import { Route as SignedInStorageSharedFoldersFolderRouteImport } from './routes/_signedIn/storage/shared-folders/$folder'
 import { Route as SignedInStorageSharedFoldersAddRouteImport } from './routes/_signedIn/storage/shared-folders/add'
 import { Route as SignedInStorageSmartIndexRouteImport } from './routes/_signedIn/storage/smart/index'
 import { Route as SignedInStorageSmartOverviewRouteImport } from './routes/_signedIn/storage/smart/overview'
@@ -85,6 +84,8 @@ import { Route as SignedInServicesRsyncJobsJobRouteImport } from './routes/_sign
 import { Route as SignedInServicesRsyncJobsAddRouteImport } from './routes/_signedIn/services/rsync/jobs/add'
 import { Route as SignedInStorageMdArrayIndexRouteImport } from './routes/_signedIn/storage/md/$array/index'
 import { Route as SignedInStorageMdArrayAddRouteImport } from './routes/_signedIn/storage/md/$array/add'
+import { Route as SignedInStorageSharedFoldersFolderIndexRouteImport } from './routes/_signedIn/storage/shared-folders/$folder/index'
+import { Route as SignedInStorageSharedFoldersFolderPermissionsRouteImport } from './routes/_signedIn/storage/shared-folders/$folder/permissions'
 import { Route as SignedInStorageZfsFsSplatRouteImport } from './routes/_signedIn/storage/zfs/fs/$'
 import { Route as SignedInStorageZfsPoolsPoolIndexRouteImport } from './routes/_signedIn/storage/zfs/pools/$pool/index'
 import { Route as SignedInStorageZfsPoolsPoolAddRouteImport } from './routes/_signedIn/storage/zfs/pools/$pool/add'
@@ -362,12 +363,6 @@ const SignedInStorageSharedFoldersIndexRoute =
     path: '/storage/shared-folders/',
     getParentRoute: () => SignedInRoute,
   } as any)
-const SignedInStorageSharedFoldersFolderRoute =
-  SignedInStorageSharedFoldersFolderRouteImport.update({
-    id: '/storage/shared-folders/$folder',
-    path: '/storage/shared-folders/$folder',
-    getParentRoute: () => SignedInRoute,
-  } as any)
 const SignedInStorageSharedFoldersAddRoute =
   SignedInStorageSharedFoldersAddRouteImport.update({
     id: '/storage/shared-folders/add',
@@ -520,6 +515,18 @@ const SignedInStorageMdArrayAddRoute =
     path: '/storage/md/$array/add',
     getParentRoute: () => SignedInRoute,
   } as any)
+const SignedInStorageSharedFoldersFolderIndexRoute =
+  SignedInStorageSharedFoldersFolderIndexRouteImport.update({
+    id: '/storage/shared-folders/$folder/',
+    path: '/storage/shared-folders/$folder/',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInStorageSharedFoldersFolderPermissionsRoute =
+  SignedInStorageSharedFoldersFolderPermissionsRouteImport.update({
+    id: '/storage/shared-folders/$folder/permissions',
+    path: '/storage/shared-folders/$folder/permissions',
+    getParentRoute: () => SignedInRoute,
+  } as any)
 const SignedInStorageZfsFsSplatRoute =
   SignedInStorageZfsFsSplatRouteImport.update({
     id: '/storage/zfs/fs/$',
@@ -587,7 +594,6 @@ export interface FileRoutesByFullPath {
   '/storage/filesystems/add': typeof SignedInStorageFilesystemsAddRoute
   '/storage/filesystems/add-multi': typeof SignedInStorageFilesystemsAddMultiRoute
   '/storage/md/create': typeof SignedInStorageMdCreateRoute
-  '/storage/shared-folders/$folder': typeof SignedInStorageSharedFoldersFolderRoute
   '/storage/shared-folders/add': typeof SignedInStorageSharedFoldersAddRoute
   '/storage/smart/overview': typeof SignedInStorageSmartOverviewRoute
   '/storage/smart/self-tests': typeof SignedInStorageSmartSelfTestsRoute
@@ -619,9 +625,11 @@ export interface FileRoutesByFullPath {
   '/services/rsync/jobs/$job': typeof SignedInServicesRsyncJobsJobRoute
   '/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
+  '/storage/shared-folders/$folder/permissions': typeof SignedInStorageSharedFoldersFolderPermissionsRoute
   '/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
   '/add-ons/$plugin/$page/': typeof SignedInAddOnsPluginPageIndexRoute
   '/storage/md/$array/': typeof SignedInStorageMdArrayIndexRoute
+  '/storage/shared-folders/$folder/': typeof SignedInStorageSharedFoldersFolderIndexRoute
   '/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
   '/storage/zfs/pools/$pool/': typeof SignedInStorageZfsPoolsPoolIndexRoute
@@ -668,7 +676,6 @@ export interface FileRoutesByTo {
   '/storage/filesystems/add': typeof SignedInStorageFilesystemsAddRoute
   '/storage/filesystems/add-multi': typeof SignedInStorageFilesystemsAddMultiRoute
   '/storage/md/create': typeof SignedInStorageMdCreateRoute
-  '/storage/shared-folders/$folder': typeof SignedInStorageSharedFoldersFolderRoute
   '/storage/shared-folders/add': typeof SignedInStorageSharedFoldersAddRoute
   '/storage/smart/overview': typeof SignedInStorageSmartOverviewRoute
   '/storage/smart/self-tests': typeof SignedInStorageSmartSelfTestsRoute
@@ -700,9 +707,11 @@ export interface FileRoutesByTo {
   '/services/rsync/jobs/$job': typeof SignedInServicesRsyncJobsJobRoute
   '/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
+  '/storage/shared-folders/$folder/permissions': typeof SignedInStorageSharedFoldersFolderPermissionsRoute
   '/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
   '/add-ons/$plugin/$page': typeof SignedInAddOnsPluginPageIndexRoute
   '/storage/md/$array': typeof SignedInStorageMdArrayIndexRoute
+  '/storage/shared-folders/$folder': typeof SignedInStorageSharedFoldersFolderIndexRoute
   '/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
   '/storage/zfs/pools/$pool': typeof SignedInStorageZfsPoolsPoolIndexRoute
@@ -751,7 +760,6 @@ export interface FileRoutesById {
   '/_signedIn/storage/filesystems/add': typeof SignedInStorageFilesystemsAddRoute
   '/_signedIn/storage/filesystems/add-multi': typeof SignedInStorageFilesystemsAddMultiRoute
   '/_signedIn/storage/md/create': typeof SignedInStorageMdCreateRoute
-  '/_signedIn/storage/shared-folders/$folder': typeof SignedInStorageSharedFoldersFolderRoute
   '/_signedIn/storage/shared-folders/add': typeof SignedInStorageSharedFoldersAddRoute
   '/_signedIn/storage/smart/overview': typeof SignedInStorageSmartOverviewRoute
   '/_signedIn/storage/smart/self-tests': typeof SignedInStorageSmartSelfTestsRoute
@@ -783,9 +791,11 @@ export interface FileRoutesById {
   '/_signedIn/services/rsync/jobs/$job': typeof SignedInServicesRsyncJobsJobRoute
   '/_signedIn/services/rsync/jobs/add': typeof SignedInServicesRsyncJobsAddRoute
   '/_signedIn/storage/md/$array/add': typeof SignedInStorageMdArrayAddRoute
+  '/_signedIn/storage/shared-folders/$folder/permissions': typeof SignedInStorageSharedFoldersFolderPermissionsRoute
   '/_signedIn/storage/zfs/fs/$': typeof SignedInStorageZfsFsSplatRoute
   '/_signedIn/add-ons/$plugin/$page/': typeof SignedInAddOnsPluginPageIndexRoute
   '/_signedIn/storage/md/$array/': typeof SignedInStorageMdArrayIndexRoute
+  '/_signedIn/storage/shared-folders/$folder/': typeof SignedInStorageSharedFoldersFolderIndexRoute
   '/_signedIn/storage/zfs/pools/$pool/add': typeof SignedInStorageZfsPoolsPoolAddRoute
   '/_signedIn/storage/zfs/pools/$pool/replace': typeof SignedInStorageZfsPoolsPoolReplaceRoute
   '/_signedIn/storage/zfs/pools/$pool/': typeof SignedInStorageZfsPoolsPoolIndexRoute
@@ -834,7 +844,6 @@ export interface FileRouteTypes {
     | '/storage/filesystems/add'
     | '/storage/filesystems/add-multi'
     | '/storage/md/create'
-    | '/storage/shared-folders/$folder'
     | '/storage/shared-folders/add'
     | '/storage/smart/overview'
     | '/storage/smart/self-tests'
@@ -866,9 +875,11 @@ export interface FileRouteTypes {
     | '/services/rsync/jobs/$job'
     | '/services/rsync/jobs/add'
     | '/storage/md/$array/add'
+    | '/storage/shared-folders/$folder/permissions'
     | '/storage/zfs/fs/$'
     | '/add-ons/$plugin/$page/'
     | '/storage/md/$array/'
+    | '/storage/shared-folders/$folder/'
     | '/storage/zfs/pools/$pool/add'
     | '/storage/zfs/pools/$pool/replace'
     | '/storage/zfs/pools/$pool/'
@@ -915,7 +926,6 @@ export interface FileRouteTypes {
     | '/storage/filesystems/add'
     | '/storage/filesystems/add-multi'
     | '/storage/md/create'
-    | '/storage/shared-folders/$folder'
     | '/storage/shared-folders/add'
     | '/storage/smart/overview'
     | '/storage/smart/self-tests'
@@ -947,9 +957,11 @@ export interface FileRouteTypes {
     | '/services/rsync/jobs/$job'
     | '/services/rsync/jobs/add'
     | '/storage/md/$array/add'
+    | '/storage/shared-folders/$folder/permissions'
     | '/storage/zfs/fs/$'
     | '/add-ons/$plugin/$page'
     | '/storage/md/$array'
+    | '/storage/shared-folders/$folder'
     | '/storage/zfs/pools/$pool/add'
     | '/storage/zfs/pools/$pool/replace'
     | '/storage/zfs/pools/$pool'
@@ -997,7 +1009,6 @@ export interface FileRouteTypes {
     | '/_signedIn/storage/filesystems/add'
     | '/_signedIn/storage/filesystems/add-multi'
     | '/_signedIn/storage/md/create'
-    | '/_signedIn/storage/shared-folders/$folder'
     | '/_signedIn/storage/shared-folders/add'
     | '/_signedIn/storage/smart/overview'
     | '/_signedIn/storage/smart/self-tests'
@@ -1029,9 +1040,11 @@ export interface FileRouteTypes {
     | '/_signedIn/services/rsync/jobs/$job'
     | '/_signedIn/services/rsync/jobs/add'
     | '/_signedIn/storage/md/$array/add'
+    | '/_signedIn/storage/shared-folders/$folder/permissions'
     | '/_signedIn/storage/zfs/fs/$'
     | '/_signedIn/add-ons/$plugin/$page/'
     | '/_signedIn/storage/md/$array/'
+    | '/_signedIn/storage/shared-folders/$folder/'
     | '/_signedIn/storage/zfs/pools/$pool/add'
     | '/_signedIn/storage/zfs/pools/$pool/replace'
     | '/_signedIn/storage/zfs/pools/$pool/'
@@ -1387,13 +1400,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInStorageSharedFoldersIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/storage/shared-folders/$folder': {
-      id: '/_signedIn/storage/shared-folders/$folder'
-      path: '/storage/shared-folders/$folder'
-      fullPath: '/storage/shared-folders/$folder'
-      preLoaderRoute: typeof SignedInStorageSharedFoldersFolderRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signedIn/storage/shared-folders/add': {
       id: '/_signedIn/storage/shared-folders/add'
       path: '/storage/shared-folders/add'
@@ -1576,6 +1582,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInStorageMdArrayAddRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/storage/shared-folders/$folder/': {
+      id: '/_signedIn/storage/shared-folders/$folder/'
+      path: '/storage/shared-folders/$folder'
+      fullPath: '/storage/shared-folders/$folder/'
+      preLoaderRoute: typeof SignedInStorageSharedFoldersFolderIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/storage/shared-folders/$folder/permissions': {
+      id: '/_signedIn/storage/shared-folders/$folder/permissions'
+      path: '/storage/shared-folders/$folder/permissions'
+      fullPath: '/storage/shared-folders/$folder/permissions'
+      preLoaderRoute: typeof SignedInStorageSharedFoldersFolderPermissionsRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signedIn/storage/zfs/fs/$': {
       id: '/_signedIn/storage/zfs/fs/$'
       path: '/storage/zfs/fs/$'
@@ -1648,7 +1668,6 @@ interface SignedInRouteChildren {
   SignedInStorageFilesystemsAddRoute: typeof SignedInStorageFilesystemsAddRoute
   SignedInStorageFilesystemsAddMultiRoute: typeof SignedInStorageFilesystemsAddMultiRoute
   SignedInStorageMdCreateRoute: typeof SignedInStorageMdCreateRoute
-  SignedInStorageSharedFoldersFolderRoute: typeof SignedInStorageSharedFoldersFolderRoute
   SignedInStorageSharedFoldersAddRoute: typeof SignedInStorageSharedFoldersAddRoute
   SignedInStorageSmartOverviewRoute: typeof SignedInStorageSmartOverviewRoute
   SignedInStorageSmartSelfTestsRoute: typeof SignedInStorageSmartSelfTestsRoute
@@ -1680,9 +1699,11 @@ interface SignedInRouteChildren {
   SignedInServicesRsyncJobsJobRoute: typeof SignedInServicesRsyncJobsJobRoute
   SignedInServicesRsyncJobsAddRoute: typeof SignedInServicesRsyncJobsAddRoute
   SignedInStorageMdArrayAddRoute: typeof SignedInStorageMdArrayAddRoute
+  SignedInStorageSharedFoldersFolderPermissionsRoute: typeof SignedInStorageSharedFoldersFolderPermissionsRoute
   SignedInStorageZfsFsSplatRoute: typeof SignedInStorageZfsFsSplatRoute
   SignedInAddOnsPluginPageIndexRoute: typeof SignedInAddOnsPluginPageIndexRoute
   SignedInStorageMdArrayIndexRoute: typeof SignedInStorageMdArrayIndexRoute
+  SignedInStorageSharedFoldersFolderIndexRoute: typeof SignedInStorageSharedFoldersFolderIndexRoute
   SignedInStorageZfsPoolsPoolAddRoute: typeof SignedInStorageZfsPoolsPoolAddRoute
   SignedInStorageZfsPoolsPoolReplaceRoute: typeof SignedInStorageZfsPoolsPoolReplaceRoute
   SignedInStorageZfsPoolsPoolIndexRoute: typeof SignedInStorageZfsPoolsPoolIndexRoute
@@ -1731,8 +1752,6 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInStorageFilesystemsAddMultiRoute:
     SignedInStorageFilesystemsAddMultiRoute,
   SignedInStorageMdCreateRoute: SignedInStorageMdCreateRoute,
-  SignedInStorageSharedFoldersFolderRoute:
-    SignedInStorageSharedFoldersFolderRoute,
   SignedInStorageSharedFoldersAddRoute: SignedInStorageSharedFoldersAddRoute,
   SignedInStorageSmartOverviewRoute: SignedInStorageSmartOverviewRoute,
   SignedInStorageSmartSelfTestsRoute: SignedInStorageSmartSelfTestsRoute,
@@ -1766,9 +1785,13 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInServicesRsyncJobsJobRoute: SignedInServicesRsyncJobsJobRoute,
   SignedInServicesRsyncJobsAddRoute: SignedInServicesRsyncJobsAddRoute,
   SignedInStorageMdArrayAddRoute: SignedInStorageMdArrayAddRoute,
+  SignedInStorageSharedFoldersFolderPermissionsRoute:
+    SignedInStorageSharedFoldersFolderPermissionsRoute,
   SignedInStorageZfsFsSplatRoute: SignedInStorageZfsFsSplatRoute,
   SignedInAddOnsPluginPageIndexRoute: SignedInAddOnsPluginPageIndexRoute,
   SignedInStorageMdArrayIndexRoute: SignedInStorageMdArrayIndexRoute,
+  SignedInStorageSharedFoldersFolderIndexRoute:
+    SignedInStorageSharedFoldersFolderIndexRoute,
   SignedInStorageZfsPoolsPoolAddRoute: SignedInStorageZfsPoolsPoolAddRoute,
   SignedInStorageZfsPoolsPoolReplaceRoute:
     SignedInStorageZfsPoolsPoolReplaceRoute,

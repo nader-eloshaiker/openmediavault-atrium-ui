@@ -198,7 +198,8 @@ the group every person belongs to may read and write, and nobody else may. So fo
 access as shown here is what decides. For a folder made elsewhere, its file permissions on the disk
 may stop someone the access list lets in, or (with guest access) let in more than intended; this page
 cannot read them without `ShareMgmt.getFileACL` (11.0). The page says it once, in 3.1, with
-`ExternalLink` "File permissions in the classic interface".
+`ExternalLink` "File permissions in the classic interface". (Slice 23: the file permissions now have a
+page here, section 20; the link opens it.)
 
 **Guests and folders made here.** A guest is let in as the NAS's guest account, which is not in the
 group a 770 folder allows. So **a guest can see a folder made here but not open it** **[verify]** on
@@ -2008,3 +2009,32 @@ Other decisions taken while building, each within the agreed design:
   (`access.blockedByGroup`), the running action's name (`shares.action.*`), the add flow's step-1
   refusals and its read-only file-system reason, the delete's and the share form's failure messages,
   and the SMB turn-off dialog with no folder shared.
+
+## 20. File permissions on the disk (slice 23)
+
+The scope table's "left to the classic interface" line for file permissions, and the classic links of
+2 and 3.1, are replaced by a page here: **`/storage/shared-folders/$folder/permissions`**
+(`FileAclPage`, `FileAclEditor`, `sharedFolders/fileAclModel.ts`). The folder page's access section,
+and the "Why…" disclosure on a person's and a group's page, link to it in the app.
+
+- **Reads and writes:** `ShareMgmt.getFileACL` for the folder itself (`file` is always `/`), and
+  `ShareMgmt.setFileACL`, a task, followed by the task helper; only the registry's id is kept, in
+  memory (`fileAclRuns`, UI-5, UI-13). The page reads the permissions again after every run.
+- **One line on the difference:** "Who can open it decides whom the SMB and rsync servers let in. File
+  permissions decide what each user and group can do with the files on the disk."
+- **What it changes:** the owner and group; Read, Write and Execute for the owner, the group and
+  everyone else; and an entry per user or group (Read and write, Read-only, No access, Not set). System
+  accounts are behind a disclosure; a stored digit outside the four choices keeps its own row value.
+- **Two options of the save**, checkboxes: "Replace existing entries" and "Apply to everything inside".
+  OMV only adds or changes named entries unless Replace is on, so clearing an entry holds the save
+  back, and says so, until Replace is on. Owner and group are sent only when changed, because with
+  "Apply to everything inside" they are set on every file inside.
+- **One confirmation** (destructive look when something is lost) with "What changes" and "What is
+  lost": removed entries, lost access, and, with "Apply to everything inside", the permissions every
+  file and folder inside has now (UI-8).
+- **States:** loading, read error with Try again, a folder that does not exist, a file system that is
+  not mounted or missing (no read), and a file system without ACL support (a notice, as OMV does).
+- **[verify] on the VM:** the task's output on success and failure; whether `--remove-all` also
+  removes the default entries; what a recursive run does to files (not folders); `perms` null for an
+  account without an entry; how an entry of a deleted account reads; and the time a large recursive
+  run takes.

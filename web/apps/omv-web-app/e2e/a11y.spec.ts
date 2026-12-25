@@ -118,8 +118,11 @@ const PAGES: Readonly<Record<string, PageCheck>> = {
   },
   "storage/md/create": { path: "/ui/storage/md/create", scenario: "admin" },
   "storage/md/index": { path: "/ui/storage/md", scenario: "raidMirror" },
-  "storage/shared-folders/$folder": {
+  "storage/shared-folders/$folder/index": {
     path: "/ui/storage/shared-folders/00000000-0000-4000-8000-000000000001",
+  },
+  "storage/shared-folders/$folder/permissions": {
+    path: "/ui/storage/shared-folders/00000000-0000-4000-8000-000000000001/permissions",
   },
   "storage/shared-folders/add": { path: "/ui/storage/shared-folders/add" },
   "storage/shared-folders/index": { path: "/ui/storage/shared-folders" },

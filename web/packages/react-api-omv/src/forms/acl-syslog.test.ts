@@ -86,12 +86,10 @@ describe("a shared folder's file permissions", () => {
     ["a path inside the folder", { file: "/photos" }],
     ["no recursive", { recursive: undefined }],
   ])("refuses %s", (_why, over) => {
-    const body: Record<string, unknown> = acl(over);
-    for (const [k, value] of Object.entries(over)) {
-      if (value === undefined) {
-        delete body[k];
-      }
-    }
+    // A field set to undefined is left out of the request altogether.
+    const body = Object.fromEntries(
+      Object.entries(acl(over)).filter(([, value]) => value !== undefined),
+    );
     expect(accepts("ShareMgmtSetFileAclRequest", body)).toBe(false);
   });
 });

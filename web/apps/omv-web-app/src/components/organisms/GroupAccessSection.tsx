@@ -17,7 +17,6 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  ExternalLink,
   Icon,
   PageSection,
   PeoplePicker,
@@ -32,7 +31,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { membersWithOwnChoice } from "../../groups/groupDraft.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   ACCESS_VALUES,
   GIVES_ACCESS,
@@ -51,6 +49,7 @@ import {
 } from "../../users/accessByAccount.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { FileAclLinks } from "../molecules/FileAclLinks.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 
 /** More folders than this open as the table (as a folder's access rows do). */
@@ -423,12 +422,12 @@ export function GroupAccessSection({
           <DisclosurePanel>
             <p className="max-w-prose text-sm text-muted-foreground">
               {t("group.page.open.whyBody")}{" "}
-              <ExternalLink
-                href={CLASSIC.sharedFolders}
-                newTabLabel={t("app.newTab")}
-              >
-                {t("classicTask.filePermissions")}
-              </ExternalLink>
+              <FileAclLinks
+                folders={(read.rows ?? []).map((r) => ({
+                  uuid: r.folder.uuid,
+                  name: r.folder.name,
+                }))}
+              />
             </p>
           </DisclosurePanel>
         </Disclosure>

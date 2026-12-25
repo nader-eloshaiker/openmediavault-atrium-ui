@@ -4,12 +4,15 @@
 // page shows as "This shared folder does not exist" without a folder-specific call (UI-4). The page
 // finds the row in ShareMgmt.getList and uses that row's fields for every call, never the address.
 import { createFileRoute } from "@tanstack/react-router";
-import { SharedFolderRoutePage } from "../../../../components/pages/SharedFolderPage.tsx";
-import { objectParam, routeParams } from "../../../../routing/routeParams.ts";
-import { isFolderAddress } from "../../../../sharedFolders/folderAddress.ts";
+import { SharedFolderRoutePage } from "../../../../../components/pages/SharedFolderPage.tsx";
+import {
+  objectParam,
+  routeParams,
+} from "../../../../../routing/routeParams.ts";
+import { isFolderAddress } from "../../../../../sharedFolders/folderAddress.ts";
 
 export const Route = createFileRoute(
-  "/_signedIn/storage/shared-folders/$folder",
+  "/_signedIn/storage/shared-folders/$folder/",
 )({
   params: routeParams({ folder: objectParam(isFolderAddress) }),
   component: SharedFolderRoutePage,

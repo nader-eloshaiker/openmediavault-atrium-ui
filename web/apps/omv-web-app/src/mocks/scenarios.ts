@@ -1004,6 +1004,9 @@ const SMART_HANDLE = CONTRACT_EXAMPLES.smartGetListBg.smartDevices.value;
 const WIPE_HANDLE = CONTRACT_EXAMPLES.diskMgmtWipe.started.value;
 const SELF_TEST_HANDLE =
   CONTRACT_EXAMPLES.smartExecuteScheduledTest.started.value;
+// The file permissions save's handle (ShareMgmt.setFileACL). On success chown and setfacl print
+// nothing, so its last poll is an empty, finished output.
+const FILE_ACL_HANDLE = CONTRACT_EXAMPLES.shareMgmtSetFileACL.started.value;
 // The file-system tasks' handles, and the last poll each answers with.
 const FS_TASK_OUTPUTS: Readonly<Record<string, ExampleName<"execGetOutput">>> =
   {
@@ -1663,6 +1666,18 @@ export function scenarioAnswers(
       if (filename === SELF_TEST_HANDLE) {
         return guarded<ExampleName<"execGetOutput">>(selfTestOutput(name))();
       }
+      if (filename === FILE_ACL_HANDLE) {
+        return guarded<ExampleName<"execGetOutput">>({
+          status: 200,
+          value: {
+            filename,
+            pos: 0,
+            output: "",
+            pendingOutput: false,
+            running: false,
+          },
+        })();
+      }
       const fsTask =
         typeof filename === "string"
           ? (FS_TASK_OUTPUTS[filename] ?? SERVICES_TASK_OUTPUTS[filename])
@@ -1985,6 +2000,11 @@ export function scenarioAnswers(
       "systemd",
       "task",
     ]),
+    // A shared folder's file permissions (slice 23): the folder with entries of its own in every
+    // story; a save is a task that marks nothing and finishes with no output (FILE_ACL_HANDLE). The
+    // mock holds no file permissions, so a read after a save shows the example again.
+    shareMgmtGetFileACL: guarded("withEntries"),
+    shareMgmtSetFileACL: guarded("started"),
     userMgmtGetUserList: guarded<never>({
       status: 200,
       value: { total: LISTED_PEOPLE.length, data: LISTED_PEOPLE },
