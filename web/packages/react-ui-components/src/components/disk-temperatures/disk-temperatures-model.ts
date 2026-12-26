@@ -306,16 +306,19 @@ const KIND_ORDER: readonly (DrivePictureKind | null)[] = [
   "hdd",
   "ssd",
   "nvme",
+  "emmc",
+  "usb",
   null,
 ];
 
 /**
  * Each array (in device order), then each pool (by name), each with the disks it is made of, whatever
- * their kind; then the disks in no array or pool, by kind: hard disks, SSDs, NVMe SSDs, and last
- * those whose kind was not read ("kind:unknown"). Every disk is in exactly one
- * group, in device order within it, and a group with no disk is left out. A member is found by
- * `canonicaldevicefile` (an array's) or `devicelinks` (a pool's), a partition belongs to the disk it
- * is on, a member that matches no disk is left out, and a disk in two volumes is in the first only.
+ * their kind; then the disks in no array or pool, by kind: hard disks, SSDs, NVMe SSDs, eMMC and SD
+ * cards, USB flash drives, and last those whose kind was not read ("kind:unknown"). Every disk is in
+ * exactly one group, in device order within it, and a group with no disk is left out. A member is
+ * found by `canonicaldevicefile` (an array's) or `devicelinks` (a pool's), a partition belongs to the
+ * disk it is on, a member that matches no disk is left out, and a disk in two volumes is in the first
+ * only.
  */
 export function diskGroups(
   disks: readonly DiskTemperature[],

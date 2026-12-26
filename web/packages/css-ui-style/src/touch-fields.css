@@ -1,0 +1,31 @@
+/* Text fields on a touch screen (slice 28; owner, 2026-12-26, on an iPhone: "Mobile rendering is not
+ * confined to the screen dimensions which is causing a horizontal scroll").
+ *
+ * Safari on iOS zooms the page in when a field whose text is smaller than 16px takes focus, and it
+ * keeps that zoom after the field lets go. The body step is 15px (13px compact), so typing a user name
+ * on the sign-in page left every later screen, the loading screen first, wider than the phone: its
+ * right edge cut off and a sideways scroll. On a touch screen a field's text is therefore at least
+ * 16px, the size Safari reads without zooming; with a mouse it keeps the body step.
+ *
+ * Not in a layer, so it wins over a field's own text-size utility, which is the point. Pinch zoom is
+ * untouched: the viewport sets no maximum-scale (WCAG 1.4.4).
+ */
+@media (pointer: coarse) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="image"],
+    [type="hidden"]
+  ),
+  select,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    font-size: max(1rem, 1em);
+  }
+}

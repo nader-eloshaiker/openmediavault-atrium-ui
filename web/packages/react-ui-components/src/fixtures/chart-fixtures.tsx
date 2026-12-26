@@ -391,6 +391,8 @@ const BY_ID: Record<DrivePictureKind, string> = {
   hdd: "ata-EXAMPLE_Hard_Disk",
   ssd: "ata-EXAMPLE_SSD",
   nvme: "nvme-EXAMPLE_NVMe_SSD",
+  emmc: "mmc-EXAMPLE_0x00000001",
+  usb: "usb-EXAMPLE_Flash_Drive-0:0",
 };
 
 /** What Smart.getInformation says of a disk's `rotationrate`; NVMe disks are known by their name. */
@@ -398,6 +400,8 @@ const ROTATION: Record<DrivePictureKind, string | undefined> = {
   hdd: "7200 rpm",
   ssd: "Solid State Device",
   nvme: undefined,
+  emmc: undefined,
+  usb: undefined,
 };
 
 export interface DemoDisk {
@@ -628,12 +632,16 @@ const KIND_TITLE: Record<DrivePictureKind, string> = {
   hdd: "Hard disks",
   ssd: "SSDs",
   nvme: "NVMe SSDs, on the mainboard",
+  emmc: "eMMC and SD cards",
+  usb: "USB flash drives",
 };
 
 export const KIND_NAME: Record<DrivePictureKind, string> = {
   hdd: "Hard disk",
   ssd: "SSD",
   nvme: "NVMe SSD",
+  emmc: "eMMC or SD card",
+  usb: "USB flash drive",
 };
 
 export function groupTitle(g: DiskGroup): string {

@@ -7,6 +7,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Activity,
+  CardSim,
   Check,
   Columns2,
   Copy,
@@ -69,6 +70,7 @@ const NAMES: Record<IconName, string> = {
   "disk-ssd": "SSD",
   "disk-nvme": "NVMe drive",
   "disk-usb": "USB disk",
+  "disk-card": "eMMC or SD card",
   "disk-optical": "CD or DVD drive",
   disk: "Disk",
   "file-system": "Storage (file system)",
@@ -110,6 +112,7 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   "disk-ssd": HardDrive,
   "disk-nvme": MemoryStick,
   "disk-usb": Usb,
+  "disk-card": CardSim,
   "disk-optical": Disc3,
   disk: HardDrive,
   "file-system": Database,

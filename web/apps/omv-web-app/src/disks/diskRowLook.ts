@@ -6,29 +6,30 @@ import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 import type { DiskUse } from "./diskUse.ts";
 import { tempStatus } from "./diskWords.ts";
 
-/** The kinds a row names: from the drive kinds (useDriveKinds), else eMMC by its kernel name. */
+/** The kinds a row names: from the drive kinds (useDriveKinds), else MMC flash by its kernel name. */
 export type DiskRowKind = "hdd" | "ssd" | "nvme" | "emmc" | "other";
 
 /**
- * A disk's kind for its row. An NVMe, SSD or hard disk as useDriveKinds knows it; an eMMC card by
- * its kernel name ("mmcblk0"); anything else, or a sleeping disk whose kind is not known yet, `other`.
+ * A disk's kind for its row. An NVMe, SSD, hard disk or MMC flash (an eMMC or an SD card) as
+ * useDriveKinds knows it; MMC flash also by its kernel name ("mmcblk0"); anything else, or a sleeping
+ * disk whose kind is not known yet, `other`.
  */
 export function diskRowKind(
   devicename: string,
   kind: DrivePictureKind | null | undefined,
 ): DiskRowKind {
-  if (kind === "nvme" || kind === "ssd" || kind === "hdd") {
+  if (kind === "nvme" || kind === "ssd" || kind === "hdd" || kind === "emmc") {
     return kind;
   }
   return /^mmcblk\d/u.test(devicename) ? "emmc" : "other";
 }
 
-/** The custom icon of a kind: the eMMC card and an unknown disk take the plain disk. */
+/** The custom icon of a kind: MMC flash takes the card, an unknown disk the plain disk. */
 export const KIND_ICON = {
   hdd: "disk-hdd",
   ssd: "disk-ssd",
   nvme: "disk-nvme",
-  emmc: "disk",
+  emmc: "disk-card",
   other: "disk",
 } as const satisfies Record<DiskRowKind, string>;
 

@@ -76,9 +76,11 @@ describe("a disk's kind", () => {
     const asked = disks.filter((d) => !d.devicename.startsWith("nvme"));
     // Every awake disk read once, and what they gave stored.
     await waitFor(() => expect(reads()).toHaveLength(asked.length));
-    const learned = asked.filter(
-      (d) => typeof first.result.current.kinds.get(d.devicename) === "string",
-    );
+    // What a read taught is stored; a USB flash drive is known by its links and never stored.
+    const learned = asked.filter((d) => {
+      const kind = first.result.current.kinds.get(d.devicename);
+      return typeof kind === "string" && kind !== "usb";
+    });
     expect(learned.length).toBeGreaterThan(0);
     await waitFor(() => {
       const last = writes().at(-1)?.params as { value: string } | undefined;
@@ -132,10 +134,10 @@ describe("a disk's form", () => {
       expect(result.current.forms.get("sda")).toBe("hdd");
       expect(result.current.forms.get("sdi")).toBe("usb");
     });
-    // The kinds are the forms': an SSD either way, and no kind for the flash drive.
+    // The kinds are the forms': an SSD either way, and a USB flash drive its own.
     expect(result.current.kinds.get("sdc")).toBe("ssd");
     expect(result.current.kinds.get("sde")).toBe("ssd");
-    expect(result.current.kinds.get("sdi")).toBeNull();
+    expect(result.current.kinds.get("sdi")).toBe("usb");
     // sdh is asleep and never read; only a spinning disk spins down, so it is a hard disk.
     const sdh = result.current.disks?.find((d) => d.devicename === "sdh");
     expect(sdh?.powermode).toBe("STANDBY");

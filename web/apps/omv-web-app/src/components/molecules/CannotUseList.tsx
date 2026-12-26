@@ -31,6 +31,8 @@ const KIND_ICON: Record<DrivePictureKind | "disk", IconName> = {
   hdd: "disk-hdd",
   ssd: "disk-ssd",
   nvme: "disk-nvme",
+  emmc: "disk-card",
+  usb: "disk-usb",
   disk: "disk",
 };
 

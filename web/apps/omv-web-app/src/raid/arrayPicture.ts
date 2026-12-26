@@ -2,6 +2,7 @@
 // The pure parts of the RAID pictures (docs/design/redesign-raid.md 1): how an mdadm level lays
 // blocks of files on its disks, for its glyph and the array's bracket, and where each member of an
 // array stands. The pictures are drawings; the words beside them say the same facts.
+import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 import type { KnownLevel } from "./raidModel.ts";
 
 /** A block on a disk: a letter is a piece of a file, the same letter twice a copy; P and Q parity. */
@@ -144,7 +145,7 @@ export interface PictureMember {
   id: string;
   role: PictureRole;
   /** The drive's kind, `disk` when not known. */
-  shape: "hdd" | "ssd" | "nvme" | "disk";
+  shape: DrivePictureKind | "disk";
   /** Being added now (Add a disk's preview): outlined in the action stroke, as a joining disk is. */
   adding?: boolean;
   /** 0 to 100, a rebuilding member's progress. */

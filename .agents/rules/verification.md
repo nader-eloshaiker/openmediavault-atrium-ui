@@ -81,6 +81,22 @@ pnpm exec playwright test --config e2e/playwright.config.ts e2e/a11y.spec.ts --w
 `A11Y_SHOTS=<dir>` also saves each page at 390 and 1280 wide, in each theme, for a visual pass.
 Fix a violation in the shared component when the defect is shared. Do not turn a rule off.
 
+## Phone width - every page
+
+`e2e/phone-width.spec.ts` in the same suite opens every page of `e2e/support/pages.ts`, the sign-in
+page, the loading screen and the dashboard of several NAS shapes at 360 and 393 wide, as a phone
+with a touch screen: no page may be wider than the screen, and no text field's text may be under
+16px (Safari on iOS zooms the page in on such a field and keeps the zoom). The WebKit run, as an
+iPhone, is local only, since CI installs Chromium alone:
+
+```
+pnpm exec playwright install webkit      # once
+ATRIUM_WEBKIT=1 pnpm exec playwright test --config e2e/playwright.config.ts e2e/phone-width.spec.ts --project iphone-webkit --workers=2
+```
+
+Fix a page that is too wide in the shared component when the defect is shared: a long value wraps or
+truncates with the full value available, a grid column is `minmax(0, 1fr)`, a drawing scales down.
+
 ## Accessibility - the dashboard's library pieces
 
 After changing the map, the answer, what needs you, the first steps, the segment bar, the live

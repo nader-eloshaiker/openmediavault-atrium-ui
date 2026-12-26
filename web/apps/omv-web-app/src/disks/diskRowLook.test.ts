@@ -7,6 +7,7 @@ describe("diskRowKind", () => {
     ["nvme0n1", "nvme", "nvme"],
     ["sda", "ssd", "ssd"],
     ["sdb", "hdd", "hdd"],
+    ["mmcblk0", "emmc", "emmc"],
     ["mmcblk0", null, "emmc"],
     ["sdc", null, "other"],
     ["sde", undefined, "other"],
@@ -14,8 +15,8 @@ describe("diskRowKind", () => {
     expect(diskRowKind(name, kind)).toBe(expected);
   });
 
-  it("draws an eMMC card and an unknown disk as the plain disk", () => {
-    expect(KIND_ICON.emmc).toBe("disk");
+  it("draws an eMMC or SD card as the card, and an unknown disk as the plain disk", () => {
+    expect(KIND_ICON.emmc).toBe("disk-card");
     expect(KIND_ICON.other).toBe("disk");
     expect(KIND_ICON.nvme).toBe("disk-nvme");
   });

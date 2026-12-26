@@ -7,8 +7,11 @@ import { Skeleton } from "../skeleton/skeleton";
 import { StatusIcon } from "../status/status";
 import { STATUS_DRAWING, type HealthStatus } from "../status/status-kinds";
 
-/** The caddy's face. `disk` is the generic one, for when what the disk is is not known. */
-type DriveKind = "hdd" | "ssd" | "nvme" | "usb" | "disk";
+/**
+ * The caddy's face. `disk` is the generic one, for when what the disk is is not known; `emmc` is flash
+ * on the MMC bus, an eMMC or an SD card, drawn as a flash card.
+ */
+type DriveKind = "hdd" | "ssd" | "nvme" | "usb" | "emmc" | "disk";
 type Tone = "ok" | "warning" | "critical" | "unknown";
 const toneOf = (status: HealthStatus): Tone =>
   STATUS_DRAWING[status].tone as Tone;
@@ -26,8 +29,8 @@ interface DriveSlot {
   /** The device, in mono: "sdb". */
   device: string;
   /**
-   * What it is, which changes the caddy's face: a hard disk, an SSD, an NVMe stick, a USB stick, or
-   * `disk`, a plain face that claims neither, when the type is not known (never guess). The chassis
+   * What it is, which changes the caddy's face: a hard disk, an SSD, an NVMe stick, a USB stick, an
+   * eMMC or SD card (`emmc`, a flash card in either bay), or `disk`, a plain face that claims neither, when the type is not known (never guess). The chassis
    * draws an NVMe stick with the SSD's face; the bare bay, too small for vents, draws each kind as
    * its own shape (a platter, flash chips, a stick).
    */
@@ -136,7 +139,8 @@ const turn =
  * The bare bay's faces (the NAS map's rows), drawn about 18px wide: too small for the chassis's
  * vents, which there leave a hard disk looking like the plain `disk`. Each kind is its own shape, as
  * in the lab's map and the drive pictures: a hard disk's platter and hub, an SSD's flash chips and
- * controller, an NVMe stick with its contacts and mounting hole, and the plain drive's blank plate.
+ * controller, an NVMe stick with its contacts and mounting hole, an eMMC or SD card as a flash card
+ * with its corner cut and its contacts, and the plain drive's blank plate.
  * The lines keep their width at this size.
  */
 function BareFace({ kind }: { kind: Exclude<DriveKind, "usb"> }) {
@@ -220,6 +224,30 @@ function BareFace({ kind }: { kind: Exclude<DriveKind, "usb"> }) {
           />
         </>
       );
+    case "emmc":
+      return (
+        <>
+          <path
+            d="M14 26h20l10 10v36a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V28a2 2 0 0 1 2-2Z"
+            className={part}
+            {...line}
+          />
+          <path
+            d="M18 31v7M23 31v7M28 31v7M33 31v7"
+            className="stroke-art-faint"
+            {...line}
+          />
+          <rect
+            x="18"
+            y="48"
+            width="20"
+            height="16"
+            rx="2"
+            className={part}
+            {...line}
+          />
+        </>
+      );
     case "disk":
       return (
         <>
@@ -273,7 +301,7 @@ function Caddy({
         vectorEffect="non-scaling-stroke"
         className={cn(bodyClass({ tone }), turn)}
       />
-      {variant === "bare" && kind !== "usb" ? (
+      {(variant === "bare" && kind !== "usb") || kind === "emmc" ? (
         <BareFace kind={kind} />
       ) : kind === "disk" ? (
         <>

@@ -422,6 +422,7 @@ export function nasDiskKind(
       return "ssd";
     case "hdd":
     case "nvme":
+    case "emmc":
       return form;
     default:
       return kind ?? "disk";
