@@ -22,6 +22,7 @@ const KINDS: readonly DrivePictureShape[] = [
   "nvme",
   "m2-sata",
   "usb",
+  "emmc",
   "disk",
 ];
 const NAME: Record<DrivePictureShape, string> = {
@@ -77,6 +78,12 @@ export const M2SataStick: Story = { args: { kind: "m2-sata", size: "large" } };
 
 /** A USB flash drive standing up, its plug at the foot. */
 export const UsbFlashDrive: Story = { args: { kind: "usb", size: "large" } };
+
+/**
+ * Flash on the MMC bus, an eMMC or an SD card (OMV does not tell them apart): a card with its corner
+ * cut, its contacts along the top and one chip.
+ */
+export const FlashCard: Story = { args: { kind: "emmc", size: "large" } };
 
 /** The stick standing upright, its contact fingers at the foot, as the temperatures draw it. */
 export const NvmeStickUpright: Story = {

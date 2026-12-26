@@ -15,7 +15,7 @@ import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 import { listWords, type Sentence } from "./model.ts";
 
 /** The lab's disks have a kind or none; it draws no M.2 SATA stick or USB flash drive. */
-type LabShape = DrivePictureKind | "disk";
+type LabShape = Exclude<DrivePictureKind, "emmc" | "usb"> | "disk";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────────────────────
 

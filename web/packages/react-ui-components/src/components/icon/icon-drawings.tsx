@@ -120,6 +120,25 @@ const OBJECTS = {
       </>
     ),
   },
+  // Flash on the MMC bus: an eMMC or an SD card, as a card with its corner cut and its contacts.
+  "disk-card": {
+    kind: "object",
+    draw: () => (
+      <>
+        <rect
+          data-part="plane"
+          x={8.5}
+          y={11.5}
+          width={7}
+          height={6}
+          rx={1.25}
+        />
+        <path d="M7.5 2.5h7l4 4v13a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z" />
+        <path d="M8.5 5.5v2.5M11 5.5v2.5M13.5 5.5v2.5" />
+        <rect x={8.5} y={11.5} width={7} height={6} rx={1.25} />
+      </>
+    ),
+  },
   "disk-optical": {
     kind: "object",
     draw: () => (

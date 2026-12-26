@@ -19,6 +19,7 @@
     "src/segments.css",
     "src/shell.css",
     "src/theme-reset.css",
+    "src/touch-fields.css",
     "src/visuals.css"
   ],
   "tokens": [
@@ -9134,6 +9135,40 @@
       "slots": [],
       "parts": [],
       "attributes": [],
+      "viewTransitions": [],
+      "keyframes": [],
+      "utilities": [],
+      "tokens": [],
+      "variables": []
+    },
+    {
+      "file": "src/touch-fields.css",
+      "classes": [],
+      "slots": [],
+      "parts": [],
+      "attributes": [
+        {
+          "name": "type",
+          "values": [
+            "checkbox",
+            "radio",
+            "range",
+            "color",
+            "file",
+            "button",
+            "submit",
+            "reset",
+            "image",
+            "hidden"
+          ]
+        },
+        {
+          "name": "contenteditable",
+          "values": [
+            "false"
+          ]
+        }
+      ],
       "viewTransitions": [],
       "keyframes": [],
       "utilities": [],

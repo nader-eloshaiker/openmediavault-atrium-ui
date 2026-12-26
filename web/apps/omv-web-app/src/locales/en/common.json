@@ -448,6 +448,7 @@
       "ssd": "SSD",
       "nvme": "NVMe SSD",
       "usb": "USB disk",
+      "emmc": "eMMC or SD card",
       "disk": "Disk",
       "unknown": "Unknown kind"
     },
@@ -458,6 +459,7 @@
       "m2-sata": "M.2 SATA SSD",
       "nvme": "M.2 NVMe SSD",
       "usb": "USB flash drive",
+      "emmc": "eMMC or SD card",
       "disk": "Disk"
     },
     "now": {
@@ -498,6 +500,8 @@
         "hdd": "Hard disks",
         "ssd": "SSDs",
         "nvme": "NVMe SSDs, on the mainboard",
+        "emmc": "eMMC and SD cards",
+        "usb": "USB flash drives",
         "unknown": "Disks of unknown kind"
       },
       "poolTitle": "{{name}}, ZFS pool ({{layout}})",
@@ -2909,7 +2913,7 @@
       "hdd": "Hard disk",
       "ssd": "SSD",
       "nvme": "NVMe SSD",
-      "emmc": "eMMC"
+      "emmc": "eMMC or SD card"
     },
     "temperature": {
       "warning": "{{value}}, hot",
@@ -4119,6 +4123,7 @@
       "nvme": "NVMe SSD",
       "m2-sata": "M.2 SATA SSD",
       "usb": "USB flash drive",
+      "emmc": "eMMC or SD card",
       "disk": "disk",
       "raid": "RAID array"
     },
@@ -4496,6 +4501,8 @@
         "hdd": "hard disk",
         "ssd": "SSD",
         "nvme": "NVMe disk",
+        "emmc": "eMMC or SD card",
+        "usb": "USB flash drive",
         "disk": "disk"
       },
       "sizedKind": "{{size}} {{kind}}",

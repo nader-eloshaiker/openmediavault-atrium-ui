@@ -36,7 +36,7 @@ export const NAS_LANES: readonly NasLane[] = [
 export const NAS_READS: readonly NasRead[] = [...NAS_LANES, "health", "system"];
 
 /** The drawing of a disk; `disk` claims no kind (never guess). */
-export type NasDiskKind = "hdd" | "ssd" | "nvme" | "usb" | "disk";
+export type NasDiskKind = "hdd" | "ssd" | "nvme" | "usb" | "emmc" | "disk";
 
 export interface NasDisk {
   /** Stable and unique among the disks: DiskMgmt.getList `devicename`. */

@@ -27,6 +27,7 @@ const FORM: Record<DrivePictureShape, string> = {
   "m2-sata": "M.2 SATA SSD",
   nvme: "M.2 NVMe SSD",
   usb: "USB flash drive",
+  emmc: "eMMC or SD card",
   disk: "Disk",
 };
 

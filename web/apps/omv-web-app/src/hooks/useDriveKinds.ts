@@ -15,8 +15,8 @@
 //   stick, which calls itself rotational, is caught by its links first. This is never stored, so
 //   the disk's own read, once it is awake, replaces it.
 // The store is asked first, and a read waits for its answer, so a stored form is never read again.
-// The kind (hard disk, SSD, NVMe SSD) is the form's (`driveKindOfForm`), for the pages that group or
-// draw by kind.
+// The kind (hard disk, SSD, NVMe SSD, eMMC or SD card, USB flash drive) is the form's
+// (`driveKindOfForm`), for the pages that group or draw by kind.
 //
 // The read shares the generated cache entry of a disk's details, so a disk page opened later shows
 // what was read here, and a press there teaches the store too. It starts by itself only while the
@@ -184,7 +184,7 @@ export function formWithoutRead(
 
 /**
  * The kinds known so far, by `devicename`, from the forms (`useDriveForms`, the same reads): a disk
- * not in the map has no kind yet, and null is a disk read that said none (a USB flash drive too).
+ * not in the map has no kind yet, and null is a disk read that said none.
  */
 export function useDriveKinds(
   disks: readonly DiskDevice[] | undefined,

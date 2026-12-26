@@ -16,7 +16,7 @@ import {
   isUsbDisk,
 } from "./drive-picture-model";
 
-const KINDS = ["hdd", "ssd", "nvme", "m2-sata", "usb", "disk"] as const;
+const KINDS = ["hdd", "ssd", "nvme", "m2-sata", "usb", "emmc", "disk"] as const;
 const SIZES = ["marker", "tile", "large"] as const;
 
 describe("DrivePicture", () => {
@@ -31,7 +31,7 @@ describe("DrivePicture", () => {
       </>,
     );
     const svgs = container.querySelectorAll("svg[data-slot=drive-picture]");
-    expect(svgs).toHaveLength(18);
+    expect(svgs).toHaveLength(KINDS.length * SIZES.length);
     for (const kind of KINDS) {
       for (const size of SIZES) {
         const svg = container.querySelector(
@@ -70,20 +70,21 @@ describe("DrivePicture", () => {
 
   it("makes every drive as tall as the others at its size, as wide as its device's proportion", () => {
     for (const size of ["tile", "large"] as const) {
-      const { hdd, ssd, disk, usb } = DRIVE_PICTURE_BOX[size];
+      const { hdd, ssd, disk, usb, emmc } = DRIVE_PICTURE_BOX[size];
       const stick = drivePictureBox("nvme", size, "upright");
       const sata = drivePictureBox("m2-sata", size, "upright");
-      for (const box of [ssd, disk, stick, sata, usb]) {
+      for (const box of [ssd, disk, stick, sata, usb, emmc]) {
         expect(box.h).toBe(hdd.h);
       }
       // 3.5" 101.6 x 147mm and 2.5" 69.85 x 100mm: one proportion; M.2 2280: 22 x 80mm, NVMe or
-      // SATA; a USB flash drive about 20 x 58mm with its plug.
+      // SATA; a USB flash drive about 20 x 58mm with its plug; an SD card 24 x 32mm.
       expect(ssd.w).toBe(hdd.w);
       expect(sata).toEqual(stick);
       expect(stick.w / stick.h).toBeGreaterThan(0.25);
       expect(stick.w / stick.h).toBeLessThan(0.3);
       expect(usb.w / usb.h).toBeGreaterThan(0.33);
       expect(usb.w / usb.h).toBeLessThan(0.38);
+      expect(emmc.w / emmc.h).toBe(0.75);
     }
     expect(DRIVE_PICTURE_BOX.marker.ssd).toEqual(DRIVE_PICTURE_BOX.marker.hdd);
     expect(DRIVE_PICTURE_BOX.tile.hdd.h).toBe(56);
@@ -274,24 +275,60 @@ describe("a drive's form", () => {
 
   it("gives each form its kind for the temperatures and its picture", () => {
     expect(
-      (["hdd", "ssd", "sata-ssd", "m2-sata", "nvme", "usb", null] as const).map(
-        (form) => [driveKindOfForm(form), drivePictureShapeOf(form)],
-      ),
+      (
+        [
+          "hdd",
+          "ssd",
+          "sata-ssd",
+          "m2-sata",
+          "nvme",
+          "usb",
+          "emmc",
+          null,
+        ] as const
+      ).map((form) => [driveKindOfForm(form), drivePictureShapeOf(form)]),
     ).toEqual([
       ["hdd", "hdd"],
       ["ssd", "ssd"],
       ["ssd", "ssd"],
       ["ssd", "m2-sata"],
       ["nvme", "nvme"],
-      [null, "usb"],
+      ["usb", "usb"],
+      ["emmc", "emmc"],
       [null, "disk"],
     ]);
+  });
+});
+
+describe("flash on the MMC bus", () => {
+  it("is an eMMC or an SD card by its name alone: OMV lists no model and no type for it", () => {
+    // DiskMgmt.getList's row for the mainboard's eMMC: no model, no vendor, an mmc- link.
+    const mmc = {
+      devicename: "mmcblk0",
+      devicefile: "/dev/disk/by-id/mmc-EXAMPLE_0x00000001",
+      devicelinks: ["/dev/disk/by-id/mmc-EXAMPLE_0x00000001"],
+    };
+    expect(driveFormOf(mmc)).toBe("emmc");
+    // Even when smartctl says something, the name decides, as for NVMe.
+    expect(driveFormOf(mmc, { rotationrate: "7200 rpm" })).toBe("emmc");
+    // A partition's name or a look-alike is not one.
+    expect(driveKindOf({ devicename: "mmcblk" })).toBeNull();
+    expect(driveKindOf({ devicename: "sdmmcblk0" })).toBeNull();
+  });
+
+  it("is drawn as a flash card: its cut corner, its contacts and one chip", () => {
+    const { container } = render(<DrivePicture kind="emmc" size="tile" />);
+    const svg = container.querySelector("svg[data-kind=emmc]");
+    expect(svg?.querySelectorAll("[data-part=body]")).toHaveLength(1);
+    expect(svg?.querySelectorAll("[data-part=faint]")).toHaveLength(6);
+    expect(svg?.querySelectorAll("[data-part=chip]")).toHaveLength(1);
   });
 });
 
 describe("driveKindOf", () => {
   it("knows an NVMe SSD by its name and the others by Smart.getInformation, and never guesses", () => {
     expect(driveKindOf({ devicename: "nvme0n1" })).toBe("nvme");
+    expect(driveKindOf({ devicename: "mmcblk0" })).toBe("emmc");
     expect(
       driveKindOf(
         { devicename: "sda" },

@@ -733,7 +733,7 @@ and the skip link stand.
   lines for a model name. A list in a cell shows two lines and "Show N more" (`CellList`).
 - **A row draws what it says** (owner, 2026-12-24: the Disks table was "boring to look at"). A row
   leads with its thing's icon (`RowIcon`); the Disks list adds the disk's kind under its device as
-  a word (Hard disk, SSD, NVMe SSD, eMMC), each use that is a thing as a chip with its icon (a pool, an
+  a word (Hard disk, SSD, NVMe SSD, eMMC or SD card), each use that is a thing as a chip with its icon (a pool, an
   array, a file system, the system), as text in a hairline frame and never pressable, a moon beside
   a disk that is spun down, and a hot temperature in the warning or critical ink with its icon and
   the word ("46 °C, hot"), never colour alone. A temperature that is fine stays in the secondary

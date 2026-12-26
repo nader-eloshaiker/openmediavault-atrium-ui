@@ -3095,3 +3095,36 @@ The same NAS showed only "Not connected" ports in the dashboard's network band w
 - Set up in OMV: the row carries the interface's own settings (`uuid` is not OMV's placeholder and it has a `method`; read from source: enumerateDevices merges the configuration object only when one exists), or it is a bond's member (`_readonly`).
 - The band now draws set up and connected first, then set up and not connected (still Critical: a real problem), then not set up but connected. A port that is neither set up nor connected is a spare: it is not drawn, and one quiet line counts them ("5 unused ports"), off the band's connectors. The network chart and the scan line take the first connected port in the same order.
 - The Network > Interfaces page already draws connection in neutral words and raises "set up but has no link" only for ports with settings, so it is unchanged.
+
+## 2026-12-26 — Slice 28: the interface on a phone, and eMMC
+
+- **Owner, on an iPhone:** "Mobile rendering is not confined to the screen dimensions which is
+  causing a horizontal scroll." Every screen from the loading screen after sign-in on was cut off at
+  the right: the top bar's account button, the status tiles, the services band, the add-ons notice.
+- **Cause: Safari's focus zoom.** Safari on iOS zooms the page in when a text field whose text is
+  smaller than 16px takes focus, and keeps the zoom after the field lets go. The body step is 15px
+  (13px compact), so typing the user name on the sign-in page left the page zoomed in, and the
+  zoom carried over to every later screen. No page is wider than the screen: every route, the
+  sign-in page, the loading screen and the dashboard of four NAS shapes (one shaped like the
+  owner's) fit 360 and 393 CSS pixels in Chromium as a phone, and 393 in WebKit 27.2 with Safari's
+  iPhone settings; the sign-in page and two dashboards also fit 320 to 393 in WebKit 26.0. A driven
+  browser does not perform the focus zoom, so no test can show it; the size that causes it is what
+  the tests check.
+- **Fix:** on a touch screen (`pointer: coarse`) a text field's text is at least 16px
+  (`css-ui-style` `src/touch-fields.css`, outside any layer so a field's own size cannot undo it).
+  With a mouse the fields keep the body step. Pinch zoom is untouched: no `maximum-scale` in the
+  viewport (WCAG 1.4.4).
+- **Test:** `e2e/phone-width.spec.ts`. In CI (Chromium): every page of `support/pages.ts`, the
+  sign-in page, the loading screen and four dashboards, at 360 and 393 wide with a touch screen; no
+  page is wider than the screen and no text field is under 16px. Locally with `ATRIUM_WEBKIT=1` (CI
+  installs Chromium only): the same screens but the pages, in WebKit as an iPhone 15.
+- **eMMC or SD card.** A disk named `mmcblk…` is flash on the MMC bus. OMV's MMC backend reads only
+  the name: no model (sysfs `device/model` does not exist for MMC), no vendor, and nothing that says
+  an eMMC soldered to the mainboard from an SD card in a slot (sysfs `device/type` would, but no OMV
+  call returns it). So it is its own kind, known by its name as NVMe is, never read with smartctl,
+  and its word is "eMMC or SD card" ("eMMC and SD cards" for the temperatures' group), drawn as a
+  flash card with its corner cut, its contacts and a chip; the icon `disk-card`. It no longer shows
+  as "Disk" in the drawing or under "Disks of unknown kind".
+- **USB flash drives** (known by their udev links since slice 26) now have a kind of their own too,
+  so the temperatures draw a USB stick as one, under "USB flash drives", and not as a plain disk
+  under "Disks of unknown kind". That group is left for a disk nothing is known of.

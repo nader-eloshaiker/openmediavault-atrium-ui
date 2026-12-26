@@ -30,5 +30,21 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "off",
   },
-  projects: [{ name: "snippet-headers" }],
+  projects: [
+    { name: "snippet-headers" },
+    // A phone as the owner holds it: WebKit with Safari's iPhone settings (a touch screen, the
+    // viewport meta honoured, three device pixels to a CSS pixel). Local only: CI installs Chromium
+    // alone, so this project exists only when ATRIUM_WEBKIT=1 asks for it (`pnpm exec playwright
+    // install webkit` once). Its specs are the phone-width checks; the Chromium phone widths of the
+    // same spec run in CI under snippet-headers.
+    ...(process.env.ATRIUM_WEBKIT === "1"
+      ? [
+          {
+            name: "iphone-webkit",
+            testMatch: "phone-width.spec.ts",
+            use: { ...devices["iPhone 15"] },
+          },
+        ]
+      : []),
+  ],
 });

@@ -657,6 +657,12 @@ export const SET_ABOUT: Readonly<Record<string, SetAbout>> = {
       "Components/Form/Erase picture",
     ],
   },
+  "src/touch-fields.css": {
+    name: "Text fields on a touch screen",
+    about:
+      "On a touch screen a text field's text is at least 16px, so Safari on iOS does not zoom the page in when one takes focus and leave every later page wider than the phone. Outside any layer, so a field's own text size cannot undo it.",
+    stories: ["Components/Field"],
+  },
   "src/segments.css": {
     name: "Group selectors",
     about:
