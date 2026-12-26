@@ -29,7 +29,11 @@ they pass the checks of the plugin pages tool; the others open in the classic in
 **Add-ons**.
 
 - **Dashboard:** what needs you at the top, then live disk activity and storage use, a map of the
-  system, disk temperatures, services, shortcuts, and a set-up checklist for a new NAS.
+  system, disk temperatures, services, shortcuts, and a set-up checklist for a new NAS. The drawing
+  of the NAS groups the drives by the pool, array or file system they belong to, marks the system
+  disk, and draws each drive as what it is: hard disk, SATA SSD, M.2 SATA SSD, M.2 NVMe SSD, USB
+  flash drive, or eMMC or SD card. The network band shows the ports that are set up first and
+  counts spare ports in one line.
 - **Storage:** disks and their health (S.M.A.R.T. overview, self-tests, set-up and settings), file
   systems and Add storage, RAID, ZFS (when the ZFS plugin is installed) with real snapshot space and
   an overdue scrub, and shared folders with their permissions.
@@ -99,8 +103,6 @@ browser.
 
 ### What stays in the classic interface
 
-- Diagnostics > Performance statistics. OMV keeps that history only as images, and showing them
-  here would loosen the content security policy.
 - Plugin pages that do not pass the checks of `omv-atrium-ui-plugins` (see the known limits below).
   They open from **Add-ons** in a new tab.
 - Some tasks inside pages that Atrium UI has. Each page links to the task by name: downloading or
