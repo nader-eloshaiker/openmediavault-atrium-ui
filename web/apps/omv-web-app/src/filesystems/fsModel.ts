@@ -199,9 +199,15 @@ export type FsMountState =
   "ok" | "setUpPending" | "notMounted" | "creating" | "missing";
 
 export function fsState(
-  row: Pick<ConfiguredFilesystem, "status" | "mounted">,
+  row: Pick<ConfiguredFilesystem, "status" | "mounted" | "mountpoint">,
   pending: readonly string[],
 ): FsMountState {
+  // The NAS runs from the file system at "/", so it is mounted whatever its entry says. An entry for
+  // "/" that names a file system not found (status 3) is out of date, not a missing disk: shared
+  // folders on it work, because OMV finds them by their folder (ShareMgmt.getList).
+  if (row.mountpoint === "/") {
+    return "ok";
+  }
   if (row.status === 2) {
     return "creating";
   }

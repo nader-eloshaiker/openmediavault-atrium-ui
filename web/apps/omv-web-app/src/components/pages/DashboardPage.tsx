@@ -95,6 +95,7 @@ import {
 import {
   attentionRows,
   missingFileSystems,
+  missingUse,
   storageItems,
 } from "../../dashboard/dashboard.ts";
 import {
@@ -128,6 +129,7 @@ import { useNasFrontWords } from "../../hooks/useNasFront.tsx";
 import { useNasWords } from "../../hooks/useNasWords.ts";
 import { useNow } from "../../hooks/useNow.ts";
 import { useSmartWatched } from "../../hooks/useSmartWatched.ts";
+import { useSystemEntry } from "../../hooks/useSystemEntry.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -453,6 +455,9 @@ function AdminDashboard({ username }: { username: string | null }) {
     .filter((d) => watch.of(d.devicefile).state === "notWatched")
     .map((d) => d.devicename);
 
+  // OMV's entry for "/" naming a file system that is not found: a Warning row of its own, never a
+  // missing disk (the NAS runs from it).
+  const systemEntry = useSystemEntry(r.configured.data?.data);
   const storage =
     r.mounted.data === undefined
       ? undefined
@@ -461,11 +466,13 @@ function AdminDashboard({ username }: { username: string | null }) {
           missingFileSystems(configured),
           (fs) => addressIn(configured, fs),
           r.zfsPlugin === "installed",
+          (fs) => missingUse(fs, r.folders.data?.data),
         );
   const rows = attentionRows({
     info,
     receivedAtMs: r.info.dataUpdatedAt,
     storage,
+    systemEntry,
     disks: result
       ? { devices: result.list.data, readAt: result.readAt }
       : undefined,

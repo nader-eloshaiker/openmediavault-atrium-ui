@@ -10,13 +10,17 @@
 // Warning, with the pool's page as the next step, where "Scrub now…" is. Disk health not watched,
 // and data disks not watched, are Warnings with the monitoring set-up as the next step. The disks at or over their
 // temperature alert limit are one Warning row, in the temperatures' own sentence, with the Disks page
-// as the next step. A clock difference is advice with no health to report, so it is Unknown.
+// as the next step. A clock difference is advice with no health to report, so it is Unknown. OMV's
+// entry for "/" naming a file system that is not found is a Warning, never a missing disk: the NAS
+// runs from it. Its next step is the Plugins page when the Share root file system plugin can make a
+// new entry, else the File systems page.
 import type { AttentionItem } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { IdentifierText } from "../components/atoms/IdentifierText.tsx";
 import { AttentionTitle } from "../components/molecules/AttentionTitle.tsx";
+import { SystemEntryText } from "../components/molecules/SystemEntryText.tsx";
 import { isCoreService, type AttentionRow } from "../dashboard/dashboard.ts";
 import { isDiskName } from "../disks/diskWords.ts";
 import { isolate } from "../format/isolate.ts";
@@ -29,6 +33,13 @@ const ZFS_BODY = {
   degraded: "dashboard.attention.zfsDegraded",
   unusable: "dashboard.attention.zfsUnusable",
   damaged: "dashboard.attention.zfsDamaged",
+} as const;
+
+/** A missing file system's sentence after "Check that its disk is connected", by what is on it. */
+const MISSING_BODY = {
+  folders: "dashboard.attention.fsMissing",
+  other: "dashboard.attention.fsMissingOther",
+  none: "dashboard.attention.fsMissingUnused",
 } as const;
 
 /** Where a row's next step goes: a route of this interface. */
@@ -142,8 +153,25 @@ export function useAttentionItems(
       case "fsMissing":
         return {
           health: "critical",
-          body: t("dashboard.attention.fsMissing"),
+          body: t(MISSING_BODY[row.use]),
           next: fsNext(row),
+        };
+      case "systemEntryStale":
+        return {
+          health: "warning",
+          body: <SystemEntryText fix={row.fix} />,
+          next:
+            row.fix === "generic"
+              ? {
+                  kind: "route",
+                  link: <Link to="/storage/filesystems" />,
+                  words: t("dashboard.storage.link"),
+                }
+              : {
+                  kind: "route",
+                  link: <Link to="/system/plugins" />,
+                  words: t("systemEntry.pluginsLink"),
+                },
         };
       case "fsWarning":
         return {

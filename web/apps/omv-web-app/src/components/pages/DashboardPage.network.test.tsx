@@ -37,4 +37,19 @@ describe("the map's network band", () => {
     );
     await act(() => app.router.navigate({ to: "/" }));
   });
+
+  it("draws the port set up in OMV first and counts spare ports, none as Not connected", async () => {
+    await renderApp({ signedIn: true, scenario: "networkSparePorts" });
+    const map = await screen.findByRole(
+      "region",
+      { name: "System map" },
+      { timeout: 8000 },
+    );
+    await within(map).findByRole("button", { name: /^enp16s0f1/ });
+    expect(map).toHaveTextContent("5 unused ports");
+    expect(map).not.toHaveTextContent("Not connected");
+    expect(within(map).queryByRole("button", { name: /^enp7s0/ })).toBeNull();
+    // The scan line's network area names the working port.
+    expect(screen.getAllByText(/enp16s0f1/).length).toBeGreaterThan(0);
+  });
 });

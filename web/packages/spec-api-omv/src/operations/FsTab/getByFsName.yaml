@@ -34,3 +34,5 @@ post:
               $ref: ../../examples/fsTabGetByFsName.entry.yaml
             none:
               $ref: ../../examples/fsTabGetByFsName.none.yaml
+            sharerootfsStale:
+              $ref: ../../examples/fsTabGetByFsName.sharerootfsStale.yaml

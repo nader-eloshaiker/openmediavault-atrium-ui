@@ -53,6 +53,7 @@ import {
   useReadFileSystemsAgain,
 } from "../../hooks/useFsReads.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
+import { useSystemEntry } from "../../hooks/useSystemEntry.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useZfsPlugin } from "../../hooks/useZfsReads.ts";
 import { pendingModules } from "../../pending/modules.ts";
@@ -64,6 +65,7 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { Slotted } from "../atoms/Slotted.tsx";
 import { ReadAtRefresh } from "../molecules/ReadAtRefresh.tsx";
+import { SystemEntryText } from "../molecules/SystemEntryText.tsx";
 import { FileSystemsTable } from "../organisms/FileSystemsTable.tsx";
 import { MountDialog } from "../organisms/MountDialog.tsx";
 import { ZfsDiscover } from "../organisms/ZfsDiscover.tsx";
@@ -100,6 +102,10 @@ function FileSystems() {
 
   const pending = pendingModules(info.data?.dirtyModules);
   const rows = configured.data ? listRows(configured.data.data) : undefined;
+  // The list draws the system drive from what is mounted and leaves out OMV's entries for "/"
+  // (listRows). One of them that names a file system not found is said in the summary and the notice
+  // under it, never as a missing row with Mount or Remove: the NAS runs from it.
+  const systemEntry = useSystemEntry(configured.data?.data);
   const system = mounted.data?.find((fs) => fs.mountpoint === "/");
   const diskRows = disks.data?.data;
   // The kinds as kept or read this session; this page never reads a disk for one.
@@ -172,7 +178,7 @@ function FileSystems() {
             facts={
               items === undefined
                 ? undefined
-                : listSummary(items, found?.length)
+                : listSummary(items, found?.length, systemEntry !== undefined)
             }
             loading={rows === undefined && !configured.isError}
           />
@@ -187,6 +193,20 @@ function FileSystems() {
           ) : null}
         </div>
 
+        {systemEntry === undefined ? null : (
+          <InlineAlert tone="neutral" icon="warning">
+            <p>
+              <SystemEntryText fix={systemEntry} />
+            </p>
+            {systemEntry === "generic" ? null : (
+              <p className="mt-2">
+                <Link to="/system/plugins" className={routerLinkClass}>
+                  {t("systemEntry.pluginsLink")}
+                </Link>
+              </p>
+            )}
+          </InlineAlert>
+        )}
         {notMounted.map((fs) => (
           <InlineAlert key={`nm:${fs.uuid}:${fs.devicefile}`} tone="neutral">
             <p>
@@ -330,6 +350,8 @@ function Summary({
         });
       case "found":
         return t("filesystems.summary.found", { count: fact.count });
+      case "systemEntryStale":
+        return t("filesystems.summary.systemEntryStale");
       case "several":
         return t(`filesystems.summary.several.${fact.problem}`, {
           count: fact.count,
@@ -366,12 +388,18 @@ function Summary({
           // A space after each sentence, so assistive technology reads them apart; at the end of a
           // flex item it draws nothing, and the gap spaces them on the screen.
           const space = i < all.length - 1 ? " " : null;
-          return fact.kind === "one" || fact.kind === "several" ? (
+          const status =
+            fact.kind === "one" || fact.kind === "several"
+              ? fact.status
+              : fact.kind === "systemEntryStale"
+                ? "warning"
+                : null;
+          return status !== null ? (
             <span
               key={keyOf(fact)}
-              className={`inline-flex items-baseline gap-1.5 font-semibold ${TONE[fact.status]}`}
+              className={`inline-flex items-baseline gap-1.5 font-semibold ${TONE[status]}`}
             >
-              <StatusIcon status={fact.status} className="size-4 self-center" />
+              <StatusIcon status={status} className="size-4 self-center" />
               <span>
                 {sentence(fact)}
                 {space}

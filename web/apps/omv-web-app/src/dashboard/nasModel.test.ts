@@ -402,6 +402,24 @@ describe("the map's input", () => {
     });
   });
 
+  it("draws no missing storage for an out-of-date entry for /: the NAS runs from it", () => {
+    const stale = {
+      ...mounted("sdx1"),
+      devicefile: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000041",
+      mountpoint: "/",
+      status: 3,
+      mounted: false,
+    } as unknown as ConfiguredFilesystem;
+    const { input: nas } = nasModel(
+      input({
+        mounted: [mounted("nvme0n1p2", { mountpoint: "/", label: "" })],
+        configured: [stale],
+      }),
+      WORDS,
+    );
+    expect(nas.storage.map((s) => s.system ?? false)).toEqual([true]);
+  });
+
   it("reaches a folder by SMB only while Windows and Mac sharing is on", () => {
     const photos = folder("Photos", "/srv/sda1");
     const smb = [{ enable: true, sharedfolderref: photos.uuid } as never];
@@ -517,6 +535,49 @@ describe("the live charts", () => {
       ]),
     ).toBe("enp2s0");
     expect(liveInterface([dev("enp1s0", false)])).toBeNull();
+  });
+});
+
+describe("the network band (owner, 2026-12-26)", () => {
+  it("draws the port set up in OMV and counts the spare ones, none as Not connected", () => {
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const spare = (name: string) =>
+      ({
+        uuid: NEW,
+        devicename: name,
+        type: "ethernet",
+        link: false,
+        speed: -1,
+        address: "",
+        _readonly: false,
+      }) as unknown as NetworkDevice;
+    const main = {
+      uuid: "00000000-0000-4000-8000-000000000001",
+      devicename: "enp16s0f1",
+      type: "ethernet",
+      method: "dhcp",
+      link: true,
+      speed: 10000,
+      address: "192.0.2.10",
+      _readonly: false,
+    } as unknown as NetworkDevice;
+    const { input: nas } = nasModel(
+      input({
+        interfaces: [
+          spare("enp7s0"),
+          spare("enp8s0"),
+          spare("enp11s0"),
+          spare("enp12s0"),
+          spare("enp16s0f0"),
+          main,
+        ],
+      }),
+      WORDS,
+    );
+    expect(nas.interfaces.map((i) => [i.name, i.up])).toEqual([
+      ["enp16s0f1", true],
+    ]);
+    expect(nas.unusedInterfaces).toBe(5);
   });
 });
 

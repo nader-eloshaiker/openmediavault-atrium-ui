@@ -215,6 +215,11 @@ export type SummaryFact =
       status: "critical" | "warning" | "unknown";
       count: number;
     }
+  /**
+   * OMV's entry for the system file system names one that is not found (a Warning): the list draws
+   * the system drive from what is mounted, so this is said here and in the notice under it.
+   */
+  | { kind: "systemEntryStale" }
   /** "The fullest is 10% full.", when nothing is full or past its level. */
   | { kind: "fullest"; percent: number }
   /** "2 more were found on the disks and are not mounted." */
@@ -230,12 +235,14 @@ const STATUS_OF: Record<SummaryProblem, "critical" | "warning" | "unknown"> = {
 
 /**
  * What the summary says (2): how many are mounted, what is wrong worst first (one by name, several
- * counted), how full the fullest is, and how many more were found. `found` is undefined while it is
- * read or when it could not be.
+ * counted), the system file system's out-of-date entry, how full the fullest is, and how many more
+ * were found. `found` is undefined while it is read or when it could not be.
  */
 export function listSummary(
   mounted: readonly MountedItem[],
   found: number | undefined,
+  /** OMV's entry for "/" is out of date (`staleSystemEntry`). */
+  staleSystemEntry = false,
 ): SummaryFact[] {
   const facts: SummaryFact[] = [];
   const storage = mounted.filter((item) => item.kind !== "system");
@@ -260,6 +267,9 @@ export function listSummary(
             count: items.length,
           },
     );
+  }
+  if (staleSystemEntry) {
+    facts.push({ kind: "systemEntryStale" });
   }
   const filling = mounted.some(
     (item) => item.state.reason === "full" || item.state.reason === "pastLevel",

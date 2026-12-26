@@ -3067,3 +3067,31 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   spinning disk spins down, so `powermode` standby or sleep is the sign. The USB links win first,
   since a USB stick calls itself rotational. This guess is never stored; the disk's own read, once
   it is awake, replaces it. Only when nothing is known is it "Disk".
+
+## 2026-12-26 — Slice 27: an out-of-date entry for the system file system is not a missing disk
+
+A real NAS showed "The system disk is missing" on the dashboard. The row came from the hidden mount entry that the Share root file system plugin (openmediavault-sharerootfs) makes for "/" at install. The system file system was replaced later, so the entry names a file system that is not found: FileSystemMgmt.getList returns it with mountpoint "/", status 3, not mounted and `_used` false. The NAS runs normally.
+
+Read from source (OMV 8.9.4 and the plugin in the same tree):
+
+- getList returns hidden entries, but neither `hidden` nor the entry's own UUID. On a missing row, `uuid` comes from `fsname` (empty for a `/dev/disk/by-uuid/...` path, which goes to `devicefile`). `_used` is true when any `mntentref` in the configuration names the entry: shared folders, NFS settings or a plugin's.
+- FsTab.getByFsName with the row's `devicefile` returns the entry, with its UUID and `hidden`.
+- The fstab, monit and quota states skip hidden entries, so start-up is not affected.
+- OMV finds a shared folder by its mount entry's folder (ShareMgmt.getList), so folders on such an entry still work.
+- Plugin.remove runs `apt-get --auto-remove --purge remove`. The plugin's postrm deletes the entry on purge only when nothing refers to it. Its postinst makes the entry only when none with its fixed UUID exists.
+- The classic interface does not hide hidden entries on its File systems page.
+
+What the interface does now:
+
+- A getList row for "/" with status 3 is never a missing file system: no Critical row, no missing item in the drawing of the NAS, no "Missing" on the File systems page. `fsState` takes every "/" row as mounted, so a shared folder on the system disk is judged by its own status.
+- The dashboard gives it one Warning row, "OMV's entry for the system file system is out of date". The fix names the plugin only when the entry has the plugin's UUID: remove the plugin and install it again when nothing uses the entry; when something does, it says the reinstall makes a new entry only when no shared folder or setting uses the entry. Any other entry gets a sentence with no plugin advice.
+- The File systems page keeps drawing the system disk from what is mounted and leaves the entries for "/" out of its rows, as before. It says the out-of-date entry in its summary (a Warning) and a notice with the same words, with no Mount or Remove. So the entry stays visible in both places.
+- A missing file system says "Computers cannot open its shared folders" only when shared folders are on it (by the shared folders read, else `_used`). With something else using it: "The settings that use it do not work until then". With nothing: "Remove it from OMV if the disk is gone for good".
+
+## 2026-12-26 — Slice 27: spare network ports are not a problem
+
+The same NAS showed only "Not connected" ports in the dashboard's network band while it was online. Network.enumerateDevicesList listed five ports that are neither set up in OMV nor connected before the only port set up (DHCP, 10 Gbit/s). The band kept the server's order and drew the first three, so the working port was cut off and three spare ports showed as critical.
+
+- Set up in OMV: the row carries the interface's own settings (`uuid` is not OMV's placeholder and it has a `method`; read from source: enumerateDevices merges the configuration object only when one exists), or it is a bond's member (`_readonly`).
+- The band now draws set up and connected first, then set up and not connected (still Critical: a real problem), then not set up but connected. A port that is neither set up nor connected is a spare: it is not drawn, and one quiet line counts them ("5 unused ports"), off the band's connectors. The network chart and the scan line take the first connected port in the same order.
+- The Network > Interfaces page already draws connection in neutral words and raises "set up but has no link" only for ports with settings, so it is unchanged.
