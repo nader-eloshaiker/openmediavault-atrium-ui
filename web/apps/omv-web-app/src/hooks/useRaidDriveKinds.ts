@@ -6,7 +6,7 @@
 // store (UI-4's one exception is the dashboard's). A kind the Disks page or a disk's page learned this
 // session is in the store's session copy, so it shows here too.
 import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
-import { driveKindOf } from "@atrium-ui/react-ui-components";
+import { driveKindOf, driveKindOfForm } from "@atrium-ui/react-ui-components";
 import { diskKindKey } from "../disks/driveKindStore.ts";
 import { diskOf } from "../raid/raidChoices.ts";
 import type { ShapeOf } from "../raid/raidPages.ts";
@@ -27,7 +27,8 @@ export function useRaidDriveKinds(
     if (byName !== null) {
       return byName;
     }
+    // The store keeps each disk's form; these pictures draw its kind.
     const key = diskKindKey(disk);
-    return (key === null ? undefined : kinds.get(key)) ?? "disk";
+    return driveKindOfForm(key === null ? undefined : kinds.get(key)) ?? "disk";
   };
 }

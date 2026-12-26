@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The dashboard's own scenarios of the mock (rethink 6.5; the states the owner sees as screenshots):
-// a new NAS, all OK, needs you, 24 disks and loading. Development and test code only (UI-11).
+// a new NAS, all OK, needs you, 24 disks, a mixed NAS and loading. Development and test code only
+// (UI-11). The mixed NAS has the shape of a real one the owner checked (2026-12-26), with neutral
+// names and documentation values only.
 //
 // WRITTEN BY HAND from the captured shapes (the contract's examples) and OMV's source, for the reads
 // the dashboard may make (journal 2026-11-27): DiskMgmt.getList, Smart.getInformation for the disks
@@ -31,6 +33,7 @@ export const DASHBOARD_SCENARIOS = [
   "dashboardAllOk",
   "dashboardNeedsYou",
   "dashboard24Disks",
+  "dashboardMixed",
   "dashboardLoading",
 ] as const;
 export type DashboardScenarioName = (typeof DASHBOARD_SCENARIOS)[number];
@@ -43,6 +46,8 @@ export const DASHBOARD_SCENARIO_LABELS: Record<DashboardScenarioName, string> =
       "Dashboard: needs you (press Check disk health for the disk)",
     dashboard24Disks:
       "Dashboard: 24 disks, some hot, some asleep, a RAID array and a ZFS pool",
+    dashboardMixed:
+      "Dashboard: a RAID-Z1 pool on sda, sdb, sdg and sdh, an SSD mirror, an M.2 system disk and two USB sticks",
     dashboardLoading: "Dashboard: the reads never arrive",
   };
 
@@ -73,49 +78,60 @@ const uuidOf = (n: number) =>
 
 // ─── Disks ──────────────────────────────────────────────────────────────────────────────────────
 
-type Kind = "hdd" | "ssd" | "nvme" | "unknown";
+/** `m2`: an M.2 SATA SSD; `usb`: a USB flash drive. */
+type Kind = "hdd" | "ssd" | "m2" | "nvme" | "usb" | "unknown";
 
 interface DiskPlan {
   name: string;
   kind: Kind;
-  /** "" for a disk asleep. */
+  /** "" for a disk asleep, or for a USB flash drive, which reports none. */
   temperature: string;
   raid?: boolean;
   root?: boolean;
   size?: string;
+  model?: string;
 }
 
 const MODEL: Record<Kind, string> = {
   hdd: "Example HDD 4TB",
   ssd: "Example SSD 1TB",
+  m2: "Example M.2 SATA SSD 500GB",
   nvme: "Example NVMe SSD 250GB",
+  usb: "Example USB Flash Drive",
   unknown: "Example Disk",
+};
+
+const SIZE: Record<Kind, string> = {
+  hdd: TIB4,
+  ssd: "1000204886016",
+  m2: "500107862016",
+  nvme: "256060514304",
+  usb: "123010547712",
+  unknown: TIB4,
 };
 
 function disk(plan: DiskPlan, n: number): DiskDevice {
   const serial = `EXAMPLE-SERIAL-${String(n).padStart(4, "0")}`;
-  const model = MODEL[plan.kind];
-  const prefix = plan.kind === "nvme" ? "nvme" : "ata";
-  const byId = `/dev/disk/by-id/${prefix}-${model.replace(/[^A-Za-z0-9]+/g, "_")}_${serial}`;
-  const asleep = plan.temperature === "";
+  const model = plan.model ?? MODEL[plan.kind];
+  const prefix =
+    plan.kind === "nvme" ? "nvme" : plan.kind === "usb" ? "usb" : "ata";
+  const byId = `/dev/disk/by-id/${prefix}-${model.replace(/[^A-Za-z0-9]+/g, "_")}_${serial}${plan.kind === "usb" ? "-0:0" : ""}`;
+  const usb = plan.kind === "usb";
+  const asleep = plan.temperature === "" && !usb;
   return {
     devicename: plan.name,
     canonicaldevicefile: `/dev/${plan.name}`,
     devicefile: byId,
-    devicelinks: [
-      byId,
-      `/dev/disk/by-id/wwn-EXAMPLE-WWN-${String(n).padStart(4, "0")}`,
-    ],
+    devicelinks: usb
+      ? [
+          byId,
+          `/dev/disk/by-path/pci-0000:00:14.0-usb-0:${String(n % 10)}:1.0-scsi-0:0:0:0`,
+        ]
+      : [byId, `/dev/disk/by-id/wwn-EXAMPLE-WWN-${String(n).padStart(4, "0")}`],
     model,
-    size:
-      plan.size ??
-      (plan.kind === "nvme"
-        ? "256060514304"
-        : plan.kind === "ssd"
-          ? "1000204886016"
-          : TIB4),
+    size: plan.size ?? SIZE[plan.kind],
     description: `${model} [/dev/${plan.name}]`,
-    vendor: plan.kind === "nvme" ? "" : "ATA",
+    vendor: plan.kind === "nvme" ? "" : usb ? "Example" : "ATA",
     serialnumber: serial,
     wwn: `EXAMPLE-WWN-${String(n).padStart(4, "0")}`,
     israid: plan.raid === true,
@@ -123,11 +139,11 @@ function disk(plan: DiskPlan, n: number): DiskDevice {
     isreadonly: false,
     powermode: asleep
       ? "STANDBY"
-      : plan.kind === "nvme"
+      : plan.kind === "nvme" || usb
         ? "UNKNOWN"
         : "ACTIVE or IDLE",
     temperature: plan.temperature,
-    hotpluggable: false,
+    hotpluggable: usb,
   };
 }
 
@@ -135,7 +151,18 @@ function disk(plan: DiskPlan, n: number): DiskDevice {
 const ROTATION: Record<Kind, string | undefined> = {
   hdd: "7200 rpm",
   ssd: "Solid State Device",
+  m2: "Solid State Device",
   nvme: undefined,
+  usb: undefined,
+  unknown: undefined,
+};
+/** And its `formfactor`, smartctl's "Form Factor" line; NVMe reports none. */
+const FORM_FACTOR: Record<Kind, string | undefined> = {
+  hdd: "3.5 inches",
+  ssd: "2.5 inches",
+  m2: "M.2",
+  nvme: undefined,
+  usb: undefined,
   unknown: undefined,
 };
 
@@ -504,6 +531,92 @@ function twentyFourNas(): NasPlan {
   };
 }
 
+/**
+ * The mixed NAS, the shape of a real one (2026-12-26) with neutral names: the RAID-Z1 pool bulk on
+ * four 12 TB hard disks whose names are not neighbours (sda, sdb, sdg, sdh; sdh asleep), the pool
+ * apps a mirror of two 2.5" SATA SSDs (sde, sdf), the system on an M.2 SATA SSD (sdc), a second M.2
+ * SATA SSD with nothing mounted (sdd) and two USB flash drives (sdi, sdj) with no S.M.A.R.T.
+ */
+function mixedNas(): NasPlan {
+  const hdd12 = {
+    kind: "hdd" as const,
+    size: "12000138625024",
+    model: "Example HDD 12TB",
+  };
+  return {
+    disks: [
+      { name: "sda", ...hdd12, temperature: "34" },
+      { name: "sdb", ...hdd12, temperature: "35" },
+      { name: "sdc", kind: "m2", temperature: "38", root: true },
+      { name: "sdd", kind: "m2", temperature: "37" },
+      { name: "sde", kind: "ssd", temperature: "31" },
+      { name: "sdf", kind: "ssd", temperature: "32" },
+      { name: "sdg", ...hdd12, temperature: "36" },
+      { name: "sdh", ...hdd12, temperature: "" },
+      { name: "sdi", kind: "usb", temperature: "" },
+      { name: "sdj", kind: "usb", temperature: "" },
+    ],
+    fs: [
+      {
+        ...SYSTEM,
+        device: "sdc2",
+        parent: "sdc",
+        size: 440 * GIB,
+        percentage: 6,
+      },
+      {
+        device: "bulk",
+        label: "bulk",
+        type: "zfs",
+        size: 32.7 * TIB,
+        percentage: 47,
+        threshold: 0,
+        n: 521,
+      },
+      {
+        device: "apps",
+        label: "apps",
+        type: "zfs",
+        size: 0.9 * TIB,
+        percentage: 22,
+        threshold: 0,
+        n: 522,
+      },
+    ],
+    folders: (m) => {
+      const on = (label: string) =>
+        m.find((f) => f.label === label) ?? (m[0] as MountedFilesystem);
+      return [
+        { name: "Media", on: on("bulk"), smb: true, nfs: true },
+        { name: "Backups", on: on("bulk"), smb: true },
+        { name: "Photos", on: on("bulk"), smb: true },
+        { name: "Containers", on: on("apps") },
+      ];
+    },
+    services: SERVICES_ON,
+    pools: [
+      {
+        status: { name: "apps", state: "ONLINE", status: "OK", capacity: 22 },
+        members: [
+          { disk: "sde", vdev: "mirror-0" },
+          { disk: "sdf", vdev: "mirror-0" },
+        ],
+      },
+      {
+        status: { name: "bulk", state: "ONLINE", status: "OK", capacity: 47 },
+        members: ["sda", "sdb", "sdg", "sdh"].map((d) => ({
+          disk: d,
+          vdev: "raidz1-0",
+        })),
+      },
+    ],
+    health: {},
+    tempmax: 45,
+    // The USB sticks report no S.M.A.R.T., so monitoring has no settings for them.
+    unwatched: ["sdi", "sdj"],
+  };
+}
+
 function planOf(name: DashboardScenarioName): NasPlan {
   switch (name) {
     case "dashboardNewNas":
@@ -512,6 +625,8 @@ function planOf(name: DashboardScenarioName): NasPlan {
       return { ...sixDiskNas(92), health: { sdb: "BAD_SECTOR" } };
     case "dashboard24Disks":
       return twentyFourNas();
+    case "dashboardMixed":
+      return mixedNas();
     case "dashboardAllOk":
     case "dashboardLoading":
       return sixDiskNas(62);
@@ -556,7 +671,16 @@ export function dashboardAnswers(
     if (d === undefined || p === undefined) {
       return { status: 500, message: "No such device.", code: 0 };
     }
+    if (p.kind === "usb") {
+      // smartctl cannot read a USB flash drive behind its bridge, and OMV answers with its error.
+      return {
+        status: 500,
+        message: `Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LANG=C.UTF-8; export LANGUAGE=; smartctl --attributes --format=brief --info --health --log=selftest '${d.devicefile}' 2>&1' with exit code '1': /dev/${p.name}: Unknown USB bridge [0x0000:0x0000 (0x000)]`,
+        code: 0,
+      };
+    }
     const rotation = ROTATION[p.kind];
+    const formfactor = FORM_FACTOR[p.kind];
     const info: Record<string, unknown> = {
       ...SATA_INFO,
       devicefile: d.devicefile,
@@ -566,9 +690,11 @@ export function dashboardAnswers(
       temperature: d.temperature,
     };
     delete info.rotationrate;
-    return ok(
-      rotation === undefined ? info : { ...info, rotationrate: rotation },
-    );
+    return ok({
+      ...info,
+      ...(rotation === undefined ? {} : { rotationrate: rotation }),
+      ...(formfactor === undefined ? {} : { formfactor }),
+    });
   };
   // Smart.getDeviceSettings: OMV's reply for a disk with no settings saved, else a watched disk.
   const deviceSettingsOf = ({ params }: { params: unknown }): FixedAnswer => {

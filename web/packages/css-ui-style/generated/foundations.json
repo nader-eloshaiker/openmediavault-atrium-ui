@@ -5421,8 +5421,7 @@
         "@keyframes rise",
         "@keyframes settle-in",
         "@keyframes form-count",
-        "@keyframes nas-front-into-bay",
-        "@keyframes nas-front-onto-board",
+        "@keyframes nas-front-onto-base",
         "@keyframes nas-map-drop",
         "@keyframes nas-map-rise",
         "@keyframes slot-in"
@@ -7838,11 +7837,7 @@
       "file": "src/icons.css"
     },
     {
-      "name": "nas-front-into-bay",
-      "file": "src/nas-front.css"
-    },
-    {
-      "name": "nas-front-onto-board",
+      "name": "nas-front-onto-base",
       "file": "src/nas-front.css"
     },
     {
@@ -8768,10 +8763,8 @@
         "nas-front"
       ],
       "parts": [
-        "bay",
-        "caddy",
-        "stick-picture",
-        "bracket",
+        "picture",
+        "base",
         "device",
         "fact",
         "group-name",
@@ -8785,14 +8778,14 @@
           ]
         },
         {
-          "name": "data-landed",
-          "values": []
-        },
-        {
           "name": "dir",
           "values": [
             "rtl"
           ]
+        },
+        {
+          "name": "data-landed",
+          "values": []
         },
         {
           "name": "data-motion",
@@ -8803,8 +8796,7 @@
       ],
       "viewTransitions": [],
       "keyframes": [
-        "nas-front-into-bay",
-        "nas-front-onto-board",
+        "nas-front-onto-base",
         "nas-front-wipe",
         "nas-front-wipe-rtl"
       ],

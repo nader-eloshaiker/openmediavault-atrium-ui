@@ -6990,6 +6990,12 @@ export const SCHEMAS: SchemaTable = {
       modelfamily: {
         type: "string",
       },
+      rotationrate: {
+        type: "string",
+      },
+      formfactor: {
+        type: "string",
+      },
       smartsupportis: {
         type: "string",
       },

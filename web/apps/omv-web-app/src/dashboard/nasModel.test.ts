@@ -31,6 +31,8 @@ const WORDS: NasModelWords = {
   asleep: "Asleep",
   celsius: (c) => `${String(c)} °C`,
   diskSummary: (kind, size) => `${kind}, ${size ?? "?"}`,
+  poolLayout: (l) =>
+    l.kinds.join(" and ") || (l.members === 1 ? "single" : "stripe"),
   storageState: (s) => s,
   poolState: (s) => s,
   systemDrive: "System drive",
@@ -300,6 +302,83 @@ describe("the map's input", () => {
       WORDS,
     );
     expect(nas.disks.map((d) => d.kind)).toEqual(["hdd", "disk"]);
+  });
+
+  it("carries each disk's form into its words, knows a USB disk by its links and marks the system disk", () => {
+    const usb = "/dev/disk/by-id/usb-Example_Flash_Drive_EXAMPLE-0:0";
+    const { input: nas } = nasModel(
+      input({
+        disks: [
+          disk("sdc", { isroot: true }),
+          disk("sdd"),
+          disk("sde"),
+          disk("sdi", { devicefile: usb, devicelinks: [usb], temperature: "" }),
+        ],
+        kinds: new Map([
+          ["sdc", "ssd"],
+          ["sdd", "ssd"],
+          ["sde", "ssd"],
+          ["sdi", null],
+        ]),
+        forms: new Map([
+          ["sdc", "m2-sata"],
+          ["sdd", "m2-sata"],
+          ["sde", "sata-ssd"],
+          ["sdi", "usb"],
+        ]),
+      }),
+      WORDS,
+    );
+    expect(
+      nas.disks.map((d) => [
+        d.id,
+        d.kind,
+        d.form,
+        d.summary?.replace(/\u00a0/gu, " "),
+        d.system ?? false,
+        d.removable ?? false,
+      ]),
+    ).toEqual([
+      ["sdc", "ssd", "m2-sata", "m2-sata, 3.6 TiB", true, false],
+      ["sdd", "ssd", "m2-sata", "m2-sata, 3.6 TiB", false, false],
+      ["sde", "ssd", "sata-ssd", "sata-ssd, 3.6 TiB", false, false],
+      ["sdi", "usb", "usb", "usb, 3.6 TiB", false, true],
+    ]);
+  });
+
+  it("marks the disk with the root file system as the system disk, and gives a pool its layout", () => {
+    const root = mounted("sdc2", {
+      mountpoint: "/",
+      parentdevicefile: "/dev/sdc",
+      devicefiles: ["/dev/sdc2"],
+    });
+    const zfs = mounted("bulk", {
+      type: "zfs",
+      devicefile: "bulk",
+      canonicaldevicefile: "bulk",
+      uuid: null,
+      mountpoint: "/bulk",
+    });
+    const member = (name: string) => ({
+      devicefile: `/dev/disk/by-id/ata-EXAMPLE_${name}-part1`,
+      state: "ONLINE",
+      vdev: "raidz1-0",
+      label: "",
+    });
+    const { input: nas } = nasModel(
+      input({
+        disks: [disk("sda"), disk("sdc")],
+        mounted: [root, zfs],
+        pools: [{ name: "bulk", state: "ONLINE", status: "OK", capacity: 0 }],
+        poolDevices: new Map([["bulk", [member("sda"), member("sdg")]]]),
+      }),
+      WORDS,
+    );
+    expect(nas.disks.map((d) => [d.id, d.system ?? false])).toEqual([
+      ["sda", false],
+      ["sdc", true],
+    ]);
+    expect(nas.storage.find((s) => s.id === "zfs:bulk")?.layout).toBe("raidz1");
   });
 
   it("calls a missing file system Missing, never fine, and lists the system drive by name", () => {

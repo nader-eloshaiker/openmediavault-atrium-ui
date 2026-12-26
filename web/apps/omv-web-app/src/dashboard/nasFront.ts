@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The drawing of the NAS's front and the scan line under the answer, from the map's own input
+// The drawing of the NAS's drives and the scan line under the answer, from the map's own input
 // (dashboard/nasModel.ts), so the three never disagree (journal 2026-11-27, the dashboard design).
 // Pure: the words come in from the catalogue (hooks/useNasFront.ts), every figure from a read.
 import type {
+  DriveForm,
   NasDisk,
-  NasFrontBay,
+  NasDiskKind,
   NasFrontGroup,
-  NasFrontStick,
+  NasFrontRun,
   NasHealth,
   NasMapInput,
+  NasStorage,
   ScanLineArea,
   ScanLineTone,
 } from "@atrium-ui/react-ui-components";
-import { nasFrontGroups } from "@atrium-ui/react-ui-components";
-import type { ReactNode } from "react";
+import {
+  drivePictureShapeOf,
+  nasFrontGroups,
+} from "@atrium-ui/react-ui-components";
 
 /** The ids of the parts of the page the scan line lands on. */
 export const DASHBOARD_TARGETS = {
@@ -25,59 +29,87 @@ export interface NasFrontWords {
   raid: string;
   unused: string;
   ready: string;
-  /** The words beside the stick: "On the mainboard, NVMe SSD, 238.5 GiB" and the storage it holds. */
-  stick: (summary: string | undefined, holds: string | undefined) => ReactNode;
+  /** The group of the disk the system is on: "System". */
+  system: string;
+  /** A pool's term with its layout: "ZFS pool, RAID-Z1". */
+  poolTech: (tech: string, layout: string) => string;
+  /** What a drive is: "M.2 SATA SSD", "Hard disk", "Disk". */
+  form: (form: DriveForm | NasDiskKind) => string;
 }
 
-export interface NasFrontParts {
-  bays: NasFrontBay[];
-  board: NasFrontStick[];
-  groups: NasFrontGroup[];
-}
+const STORAGE_RANK = { zfs: "pool", raid: "array", fs: "fs" } as const;
+
+/** What a storage's group says under its name: its term, and a pool's layout. */
+const techOf = (s: NasStorage, words: NasFrontWords) =>
+  s.layout === undefined ? s.tech : words.poolTech(s.tech, s.layout);
 
 /**
- * The bays hold every disk but the NVMe sticks, in device order (the dashboard reads no bay
- * positions, so none is claimed); the sticks stand on the board. A USB disk is drawn as a disk.
+ * The groups of the drawing (owner, 2026-12-26): each disk with what it belongs to, never by its
+ * device name, so every member of a pool stands in its one group. A disk the system is on is
+ * "System" (DiskMgmt.getList `isroot`, or the root file system on it), whatever else it holds; a disk
+ * in a pool, an array or a file system stands with it (a pool first, where it is in more than one);
+ * a RAID member stands with the RAID array (the dashboard does not read the arrays); the rest are not
+ * in use, or ready for storage on a new NAS. The order is `nasFrontGroups`': the pools by name, the
+ * arrays, the file systems, the system, the rest, a USB disk last in its group.
  */
 export function nasFrontParts(
   input: Pick<NasMapInput, "disks" | "storage">,
   newNas: boolean,
   words: NasFrontWords,
-): NasFrontParts {
-  const holds = (d: NasDisk) =>
-    input.storage.find((s) => d.storage.includes(s.id));
-  const inBays = input.disks.filter((d) => d.kind !== "nvme");
-  const bays = inBays.map((d): NasFrontBay => ({
-    id: d.id,
-    device: d.device,
-    kind: d.kind === "usb" ? "disk" : d.kind,
-    summary: d.summary,
-    detail: d.detail,
-    busy: d.awake === true,
-  }));
-  const board = input.disks
-    .filter((d) => d.kind === "nvme")
-    .map((d): NasFrontStick => ({
-      id: d.id,
-      device: d.device,
-      busy: d.awake === true,
-      detail: words.stick(d.summary, holds(d)?.name),
-    }));
-  const groups = nasFrontGroups(inBays, (d) => {
-    const storage = holds(d);
+): NasFrontGroup[] {
+  const system = input.storage.find((s) => s.system === true);
+  const runOf = (d: NasDisk): NasFrontRun => {
+    if (d.system === true) {
+      return {
+        id: "system",
+        name: words.system,
+        ...(system === undefined ? {} : { tech: system.tech }),
+        rank: "system",
+      };
+    }
+    const held = input.storage.filter(
+      (s) => s.system !== true && d.storage.includes(s.id),
+    );
+    const storage = held.find((s) => s.kind === "zfs") ?? held[0];
     if (storage) {
-      return { id: storage.id, name: storage.name, tech: storage.tech };
+      return {
+        id: storage.id,
+        name: storage.name,
+        tech: techOf(storage, words),
+        rank: STORAGE_RANK[storage.kind],
+      };
     }
     if (d.raidMember === true) {
-      return { id: "raid", name: words.raid };
+      return { id: "raid", name: words.raid, rank: "array" };
     }
     return {
-      id: "unused",
+      id: "loose",
       name: newNas ? words.ready : words.unused,
-      dashed: true,
+      rank: "loose",
     };
-  });
-  return { bays, board, groups };
+  };
+  return nasFrontGroups(
+    input.disks,
+    runOf,
+    (d) => ({
+      id: d.id,
+      device: d.device,
+      // The form where it was read; else the kind's picture, the plain disk when neither is known.
+      shape: d.form === undefined ? d.kind : drivePictureShapeOf(d.form),
+      kindWords: words.form(d.form ?? d.kind),
+      ...(d.size === undefined ? {} : { size: d.size }),
+      ...(d.detail === undefined ? {} : { detail: d.detail }),
+      busy: d.awake === true,
+    }),
+    (d) => d.removable === true,
+  );
+}
+
+/** The disks the drawing counts as free on a new NAS: those in no storage and not the system's. */
+export function freeDiskCount(groups: readonly NasFrontGroup[]): number {
+  return groups
+    .filter((g) => g.rank === "loose")
+    .reduce((n, g) => n + g.drives.length, 0);
 }
 
 /** How the disks came out of the last check, as the map shows each one. */

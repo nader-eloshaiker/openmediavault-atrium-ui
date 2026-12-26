@@ -46,7 +46,7 @@ before(async () => {
 describe("the NAS front's motions", () => {
   it("are compiled into the stylesheet", () => {
     assert.match(css, /\[data-slot="nas-front"\]\[data-assemble="full"\]/);
-    assert.match(css, /@keyframes nas-front-into-bay/);
+    assert.match(css, /@keyframes nas-front-onto-base/);
     assert.match(css, /@keyframes nas-front-wipe/);
   });
 

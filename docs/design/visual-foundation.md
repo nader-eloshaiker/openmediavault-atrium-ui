@@ -654,8 +654,8 @@ words.
   tick across it (owner, 2026-12-23): the twenty segments it had told the reader nothing.
 - **Ring**: for a few capacities side by side (Sky) and for roll-ups (the health ring: one segment
   per area in its status fill, Unknown dashed). Always with the figure inside and the words beside.
-- **Disk**: drawn as a slot in a NAS front panel (section 9). Temperature as a number; no light of
-  any kind on the drawing (OMV gives no per-disk activity, and a coloured dot is a "live dot").
+- **Disk**: drawn as its own form on its storage's shared base (section 9). Temperature as a
+  number; no light of any kind on the drawing (OMV gives no per-disk activity, and a coloured dot is a "live dot").
 - **Map**: disks, file systems, shared folders, ways of sharing and people, by rows, with traced
   lineage.
 - At most four categorical series, labelled directly (style guide 3.9 holds).
@@ -708,7 +708,7 @@ see section 15):
 
 | Drawing                                                                                  | Removes the question                                                |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Drive bay: the NAS front with one caddy per disk, device, health icon and word, and role | "Which disk is which, and which one is the problem?"                |
+| Drives: each disk as its form on its storage's shared base, device and words under it    | "Which disk is which, and which disks belong together?"             |
 | Arrangement: blocks on disks for mirror, stripe and parity, with "Show a disk failing"   | "What do I lose if a disk dies?", before anyone commits to a layout |
 | Map: disks, file systems, folders, sharing and people, by rows, traceable                | "What depends on this?", "Who can reach this folder, and how?"      |
 | Copy direction: from one place to the other, with a travelling dash                      | "Which way does this job copy?"                                     |
