@@ -14,7 +14,7 @@ import {
 } from "../mocks/scenarios.ts";
 import { answer, seenCalls } from "../test/server.ts";
 import { useDiskList } from "./useDiskReads.ts";
-import { useDriveKinds } from "./useDriveKinds.ts";
+import { useDriveForms, useDriveKinds } from "./useDriveKinds.ts";
 
 const reads = () =>
   seenCalls
@@ -25,7 +25,7 @@ const writes = () =>
 
 function render(
   session: MockSession,
-  scenario: "disksNas" | "disksAsleep" = "disksNas",
+  scenario: "disksNas" | "disksAsleep" | "dashboardMixed" = "disksNas",
   overrides = {},
 ) {
   answer({ ...scenarioAnswers(scenario, session), ...overrides });
@@ -39,6 +39,7 @@ function render(
       return {
         disks: list.data?.data,
         kinds: useDriveKinds(list.data?.data, true),
+        forms: useDriveForms(list.data?.data, true),
       };
     },
     { wrapper },
@@ -115,6 +116,33 @@ describe("a disk's kind", () => {
     });
     await waitFor(() => expect(result.current.kinds.get("sda")).toBe("hdd"));
     expect(writes()).toHaveLength(0);
+  });
+});
+
+describe("a disk's form", () => {
+  it("tells an M.2 SATA SSD from a 2.5-inch one, and knows a USB flash drive whose read fails", async () => {
+    const { result } = render(newMockSession(true), "dashboardMixed");
+    await waitFor(() => {
+      expect(result.current.forms.get("sdc")).toBe("m2-sata");
+      expect(result.current.forms.get("sde")).toBe("sata-ssd");
+      expect(result.current.forms.get("sda")).toBe("hdd");
+      expect(result.current.forms.get("sdi")).toBe("usb");
+    });
+    // The kinds are the forms': an SSD either way, and no kind for the flash drive.
+    expect(result.current.kinds.get("sdc")).toBe("ssd");
+    expect(result.current.kinds.get("sde")).toBe("ssd");
+    expect(result.current.kinds.get("sdi")).toBeNull();
+    // sdh is asleep and never read; its form is not known.
+    expect(reads().some((d) => d.includes("SERIAL-0108"))).toBe(false);
+    expect(result.current.forms.has("sdh")).toBe(false);
+    // The forms are stored, never the flash drives'.
+    await waitFor(() => expect(writes().length).toBeGreaterThan(0));
+    const last = writes().at(-1)?.params as { value: string };
+    const stored = Object.values(
+      (JSON.parse(last.value) as { kinds: Record<string, string> }).kinds,
+    );
+    expect(stored).toContain("m2-sata");
+    expect(stored).not.toContain("usb");
   });
 });
 

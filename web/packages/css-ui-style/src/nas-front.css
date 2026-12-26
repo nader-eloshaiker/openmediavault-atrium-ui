@@ -1,15 +1,15 @@
-/* The drawing of the NAS's front: its two motions (journal 2026-11-27), in the stylesheet so nothing
+/* The drawing of the NAS's drives: its two motions (journal 2026-11-27), in the stylesheet so nothing
  * is inserted at run time (UI-1). The drawing is react-ui-components' `NasFront`; its parts are named
- * with `data-slot` and `data-part`, and the only geometry from data is a bay's and a bracket's place
- * in the assembly, `--i`, set through React's `style`. Its look is Tailwind in the component.
+ * with `data-slot` and `data-part`, and the only geometry from data is a drive's place in the
+ * assembly, `--i`, set through React's `style`. Its look is Tailwind in the component.
  *
  * Two motions, each answering a cause and running once:
- *   - the first visit (or "Show me around"): the disks rise into their bays left to right, the stick
- *     goes down into its socket, the brackets draw under the drives they make. Every fade runs on
- *     --duration-fast and is done by about 240ms; the movement carries on at full opacity to about
- *     880ms (rethink 7.10).
- *   - a disk health check's result arriving on the page: on the small drawing each caddy's solid
- *     outline wipes over its dashed one, disk by disk.
+ *   - the first visit (or "Show me around"): the drives rise onto their bases group by group, left to
+ *     right, and each base draws out under its drive, so a group's shared base runs on from one drive
+ *     to the next. Every fade runs on --duration-fast and is done by about 240ms; the movement carries
+ *     on at full opacity to about 880ms (rethink 7.10).
+ *   - a disk health check's result arriving on the page: on the small drawing each base's solid line
+ *     wipes over its dashed one, drive by drive.
  *
  * Durations and curves are the motion tokens. Under reduced motion every part lands at once with the
  * short fade: the system setting through the base rule in index.css, the "Animations: Reduced"
@@ -18,23 +18,20 @@
  */
 @layer components {
   /* ─── The first visit ───────────────────────────────────────────────────────────────────────── */
-  [data-slot="nas-front"][data-assemble="full"]
-    [data-part="bay"]
-    [data-part="caddy"] {
+  [data-slot="nas-front"][data-assemble="full"] [data-part="picture"] {
     animation:
       fade-in var(--duration-fast) var(--ease-standard) calc(var(--i, 0) * 20ms)
         both,
-      nas-front-into-bay var(--duration-slow) var(--ease-settle)
-        calc(100ms + var(--i, 0) * 70ms) both;
+      nas-front-onto-base var(--duration-slow) var(--ease-settle)
+        calc(100ms + var(--i, 0) * 60ms) both;
   }
-  [data-slot="nas-front"][data-assemble="full"] [data-part="stick-picture"] {
-    animation:
-      fade-in var(--duration-fast) var(--ease-standard) 60ms both,
-      nas-front-onto-board var(--duration-slow) var(--ease-settle) 380ms both;
-  }
-  [data-slot="nas-front"][data-assemble="full"] [data-part="bracket"] {
+  [data-slot="nas-front"][data-assemble="full"] [data-part="base"] {
+    transform-origin: left center;
     animation: grow-x var(--duration-base) var(--ease-standard)
-      calc(400ms + var(--i, 0) * 60ms) both;
+      calc(60ms + var(--i, 0) * 60ms) both;
+  }
+  [dir="rtl"] [data-slot="nas-front"][data-assemble="full"] [data-part="base"] {
+    transform-origin: right center;
   }
   [data-slot="nas-front"][data-assemble="full"]
     :is(
@@ -47,16 +44,16 @@
   }
 
   /* ─── A check's result arrives ──────────────────────────────────────────────────────────────── */
-  /* The dashed line over the solid one is drawn by the component (the caddy's ::after); here it
-     wipes away along the line, one disk a stagger step after the one before, and stays gone. */
-  [data-slot="nas-front"][data-landed] [data-part="caddy"]::after {
+  /* The dashed line over the solid one is drawn by the component (the base's ::after); here it
+     wipes away along the line, one drive a stagger step after the one before, and stays gone. */
+  [data-slot="nas-front"][data-landed] [data-part="base"]::after {
     /* At rest it is wiped away, so with no motion at all the line lands solid at once. */
     clip-path: inset(0 0 0 100%);
     animation: nas-front-wipe var(--duration-slow) var(--ease-standard)
       calc(var(--i, 0) * var(--motion-stagger)) both;
   }
   /* Right to left, it wipes away towards the left. */
-  [dir="rtl"] [data-slot="nas-front"][data-landed] [data-part="caddy"]::after {
+  [dir="rtl"] [data-slot="nas-front"][data-landed] [data-part="base"]::after {
     clip-path: inset(0 100% 0 0);
     animation-name: nas-front-wipe-rtl;
   }
@@ -68,14 +65,8 @@
   }
 }
 
-/* A disk rises into its bay from below, at full opacity (its fade is separate). */
-@keyframes nas-front-into-bay {
-  from {
-    translate: 0 calc(var(--motion-rise) * 3);
-  }
-}
-/* The stick goes down into its socket from above. */
-@keyframes nas-front-onto-board {
+/* A drive comes down onto its base from above, at full opacity (its fade is separate). */
+@keyframes nas-front-onto-base {
   from {
     translate: 0 calc(var(--motion-rise) * -3);
   }

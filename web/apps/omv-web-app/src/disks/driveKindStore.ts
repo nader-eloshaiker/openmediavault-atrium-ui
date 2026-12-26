@@ -9,7 +9,12 @@
 // DiskMgmt.getList gives without waking a disk. The model alone is not enough: virtual disks and USB
 // enclosures share one. The hash is not a cryptographic one: Web Crypto needs HTTPS, and many a NAS
 // is reached over plain HTTP. It only keeps the serial out of sight.
-import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
+//
+// Version 2 (2026-12-26) keeps each drive's form (`DriveForm`: an M.2 SATA SSD apart from a 2.5"
+// one), not only its kind. A version 1 store's hard disks and NVMe SSDs are read as they are, since
+// their form is their kind; its SSDs are left out, so each is read once more, while awake, for its
+// form. A USB flash drive is never stored: its links say it without a read.
+import type { DriveForm } from "@atrium-ui/react-ui-components";
 
 /** The key in the store. No dot: OMV would read one as a path into nested objects. */
 export const DRIVE_KINDS_KEY = "atriumui_drivekinds";
@@ -18,8 +23,16 @@ export const STORE_DEVICE_TYPE = "desktop";
 /** The most disks kept; the oldest go first. Far more than a NAS holds, so it only bounds the file. */
 export const MAX_STORED_KINDS = 256;
 
-const VERSION = 1;
-const KINDS: readonly DrivePictureKind[] = ["hdd", "ssd", "nvme"];
+const VERSION = 2;
+const FORMS: readonly DriveForm[] = [
+  "hdd",
+  "ssd",
+  "sata-ssd",
+  "m2-sata",
+  "nvme",
+];
+/** What version 1 kept that is already a form. */
+const V1_FORMS: readonly DriveForm[] = ["hdd", "nvme"];
 
 /** cyrb53: a fast 53-bit string hash with good spread. Not for secrets; see the top. */
 function hash53(text: string): string {
@@ -52,17 +65,19 @@ export function diskKindKey(disk: {
   return hash53(`${disk.model.trim()}\u0000${serial}`);
 }
 
-const isKind = (value: unknown): value is DrivePictureKind =>
-  KINDS.includes(value as DrivePictureKind);
+const isForm = (
+  value: unknown,
+  forms: readonly DriveForm[],
+): value is DriveForm => forms.includes(value as DriveForm);
 
 /**
- * The kinds in the store's reply, by key, oldest first. Anything else in the store, or a value this
- * version does not read, gives none: the kinds are then learned again.
+ * The forms in the store's reply, by key, oldest first. Anything else in the store, or a value this
+ * version does not read, gives none: the forms are then learned again.
  */
 export function readStoredKinds(
   items: unknown,
-): ReadonlyMap<string, DrivePictureKind> {
-  const kinds = new Map<string, DrivePictureKind>();
+): ReadonlyMap<string, DriveForm> {
+  const kinds = new Map<string, DriveForm>();
   if (items === null || typeof items !== "object" || Array.isArray(items)) {
     return kinds;
   }
@@ -80,11 +95,16 @@ export function readStoredKinds(
     return kinds;
   }
   const { v, kinds: stored } = parsed as { v?: unknown; kinds?: unknown };
-  if (v !== VERSION || stored === null || typeof stored !== "object") {
+  if (
+    (v !== VERSION && v !== 1) ||
+    stored === null ||
+    typeof stored !== "object"
+  ) {
     return kinds;
   }
+  const known = v === VERSION ? FORMS : V1_FORMS;
   for (const [key, kind] of Object.entries(stored)) {
-    if (isKind(kind)) {
+    if (isForm(kind, known)) {
       kinds.set(key, kind);
     }
   }
@@ -92,12 +112,12 @@ export function readStoredKinds(
 }
 
 /**
- * The stored kinds with the newly learned ones added at the end, as the value to store, or `null`
- * when nothing is new. Past `MAX_STORED_KINDS` the oldest are dropped.
+ * The stored forms with the newly learned ones added at the end, as the value to store (always this
+ * version's), or `null` when nothing is new. Past `MAX_STORED_KINDS` the oldest are dropped.
  */
 export function withLearnedKinds(
-  stored: ReadonlyMap<string, DrivePictureKind>,
-  learned: Iterable<readonly [string, DrivePictureKind]>,
+  stored: ReadonlyMap<string, DriveForm>,
+  learned: Iterable<readonly [string, DriveForm]>,
 ): string | null {
   const next = new Map(stored);
   let changed = false;

@@ -447,6 +447,15 @@
       "disk": "Disk",
       "unknown": "Unknown kind"
     },
+    "form": {
+      "hdd": "Hard disk",
+      "ssd": "SSD",
+      "sata-ssd": "SATA SSD",
+      "m2-sata": "M.2 SATA SSD",
+      "nvme": "M.2 NVMe SSD",
+      "usb": "USB flash drive",
+      "disk": "Disk"
+    },
     "now": {
       "title": "Live usage",
       "percentTitle": "Processor and memory",
@@ -589,7 +598,8 @@
     },
     "drawn": {
       "picture": "The disks in {{host}} and their file systems",
-      "board": "On the mainboard",
+      "system": "System",
+      "poolTech": "{{tech}}, {{layout}}",
       "raid": "RAID array",
       "unused": "Not in use",
       "ready": "Ready for storage",
@@ -4092,6 +4102,8 @@
       "hdd": "hard disk",
       "ssd": "SSD",
       "nvme": "NVMe SSD",
+      "m2-sata": "M.2 SATA SSD",
+      "usb": "USB flash drive",
       "disk": "disk",
       "raid": "RAID array"
     },

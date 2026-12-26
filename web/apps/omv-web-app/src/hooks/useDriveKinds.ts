@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Each disk's kind (journal 2026-11-27, item 1, and 2026-11-28). In order:
+// Each disk's form and kind (journal 2026-11-27, item 1, and 2026-11-28; the form 2026-12-26). In
+// order:
 // - an NVMe disk is known by its name, and needs nothing;
-// - a kind kept in OMV's per-user store (useStoredDriveKinds) is drawn from there, awake or asleep,
+// - a form kept in OMV's per-user store (useStoredDriveKinds) is drawn from there, awake or asleep,
 //   and the disk is not read for it again;
-// - otherwise Smart.getInformation, which can wake a sleeping disk, is read once and only for a disk
-//   that is awake: DiskMgmt.getList reports it awake, or the session's disk-health check read it in
-//   the last five minutes. What it gives is kept in the store. A sleeping disk not in the store has no kind.
-// The store is asked first, and a read waits for its answer, so a stored kind is never read again.
+// - otherwise Smart.getInformation, which can wake a sleeping disk (OMV runs smartctl on it without
+//   `-n standby`), is read once and only for a disk that is awake: DiskMgmt.getList reports it awake,
+//   or the session's disk-health check read it in the last five minutes. Its `rotationrate` gives the
+//   kind and its `formfactor` an SSD's form (`driveFormOf`); what it gives is kept in the store. A
+//   sleeping disk not in the store has no form;
+// - a disk on USB (its by-id or by-path link) that reports no kind is a USB flash drive, read or not.
+// The store is asked first, and a read waits for its answer, so a stored form is never read again.
+// The kind (hard disk, SSD, NVMe SSD) is the form's (`driveKindOfForm`), for the pages that group or
+// draw by kind.
 //
 // The read shares the generated cache entry of a disk's details, so a disk page opened later shows
 // what was read here, and a press there teaches the store too. It starts by itself only while the
@@ -22,7 +28,11 @@ import {
   smartGetInformation,
 } from "@atrium-ui/react-api-omv/generated";
 import {
+  driveFormOf,
   driveKindOf,
+  driveKindOfForm,
+  isUsbDisk,
+  type DriveForm,
   type DrivePictureKind,
 } from "@atrium-ui/react-ui-components";
 import { useQueries } from "@tanstack/react-query";
@@ -57,15 +67,15 @@ interface DriveKindsOptions {
 }
 
 /**
- * The kinds known so far, by `devicename`. A disk not in the map has no kind yet: it is asleep and
- * not in the store, its read failed or has not come back. `enabled` false calls nothing (a normal
- * user).
+ * The forms known so far, by `devicename`. A disk not in the map has no form yet: it is asleep and
+ * not in the store, its read failed or has not come back. Null: it was read and said nothing. `enabled`
+ * false calls nothing (a normal user).
  */
-export function useDriveKinds(
+export function useDriveForms(
   disks: readonly DiskDevice[] | undefined,
   enabled: boolean,
   { read = true }: DriveKindsOptions = {},
-): ReadonlyMap<string, DrivePictureKind | null> {
+): ReadonlyMap<string, DriveForm | null> {
   const list = disks ?? [];
   const stored = useStoredDriveKinds(enabled);
   const check = useMemoryStore(diskHealth).result;
@@ -101,11 +111,11 @@ export function useDriveKinds(
     }),
   });
 
-  const kinds = new Map<string, DrivePictureKind | null>();
-  const learned: [string, DrivePictureKind][] = [];
+  const kinds = new Map<string, DriveForm | null>();
+  const learned: [string, DriveForm][] = [];
   for (const disk of list) {
     if (byName(disk)) {
-      kinds.set(disk.devicename, driveKindOf(disk));
+      kinds.set(disk.devicename, driveFormOf(disk));
       continue;
     }
     const known = storedKind(disk);
@@ -118,13 +128,23 @@ export function useDriveKinds(
     if (data === undefined) {
       return;
     }
-    const kind = driveKindOf(disk, { rotationrate: data.rotationrate });
-    kinds.set(disk.devicename, kind);
+    const form = driveFormOf(disk, {
+      rotationrate: data.rotationrate,
+      formfactor: data.formfactor,
+    });
+    kinds.set(disk.devicename, form);
     const key = diskKindKey(disk);
-    if (kind !== null && key !== null) {
-      learned.push([key, kind]);
+    // A USB flash drive is known by its links, so it is never stored.
+    if (form !== null && form !== "usb" && key !== null) {
+      learned.push([key, form]);
     }
   });
+  // A disk on USB whose read has not answered, or said nothing, is a USB flash drive.
+  for (const disk of list) {
+    if ((kinds.get(disk.devicename) ?? null) === null && isUsbDisk(disk)) {
+      kinds.set(disk.devicename, "usb");
+    }
+  }
 
   // What was read and is not yet stored, as one write. The string keeps the effect from running
   // again for the same kinds; the store's merge makes a repeat harmless anyway.
@@ -132,9 +152,30 @@ export function useDriveKinds(
   const { learn, settled } = stored;
   useEffect(() => {
     if (settled && toLearn !== "[]") {
-      learn(JSON.parse(toLearn) as [string, DrivePictureKind][]);
+      learn(JSON.parse(toLearn) as [string, DriveForm][]);
     }
   }, [toLearn, settled, learn]);
 
   return kinds;
+}
+
+/**
+ * The kinds known so far, by `devicename`, from the forms (`useDriveForms`, the same reads): a disk
+ * not in the map has no kind yet, and null is a disk read that said none (a USB flash drive too).
+ */
+export function useDriveKinds(
+  disks: readonly DiskDevice[] | undefined,
+  enabled: boolean,
+  options: DriveKindsOptions = {},
+): ReadonlyMap<string, DrivePictureKind | null> {
+  return kindsOfForms(useDriveForms(disks, enabled, options));
+}
+
+/** The kinds of the forms, by `devicename`. */
+export function kindsOfForms(
+  forms: ReadonlyMap<string, DriveForm | null>,
+): ReadonlyMap<string, DrivePictureKind | null> {
+  return new Map(
+    [...forms].map(([name, form]) => [name, driveKindOfForm(form)]),
+  );
 }

@@ -32,16 +32,30 @@ describe("a disk's key in the store", () => {
   });
 });
 
-describe("the stored kinds", () => {
+describe("the stored forms", () => {
   const stored = (value: unknown) => ({ [DRIVE_KINDS_KEY]: value });
 
   it("are read from the store's JSON string", () => {
+    const kinds = readStoredKinds(
+      stored(
+        '{"v":2,"kinds":{"abc":"hdd","def":"m2-sata","ghi":"nvme","jkl":"sata-ssd","mno":"ssd"}}',
+      ),
+    );
+    expect([...kinds]).toEqual([
+      ["abc", "hdd"],
+      ["def", "m2-sata"],
+      ["ghi", "nvme"],
+      ["jkl", "sata-ssd"],
+      ["mno", "ssd"],
+    ]);
+  });
+
+  it("keep a version 1 store's hard disks and NVMe SSDs, and leave its SSDs to be read for their form", () => {
     const kinds = readStoredKinds(
       stored('{"v":1,"kinds":{"abc":"hdd","def":"ssd","ghi":"nvme"}}'),
     );
     expect([...kinds]).toEqual([
       ["abc", "hdd"],
-      ["def", "ssd"],
       ["ghi", "nvme"],
     ]);
   });
@@ -54,26 +68,28 @@ describe("the stored kinds", () => {
       "x",
       stored(42),
       stored("{not json"),
-      stored('{"v":2,"kinds":{"abc":"hdd"}}'),
-      stored('{"v":1}'),
-      stored({ v: 1, kinds: { abc: "hdd" } }),
+      stored('{"v":3,"kinds":{"abc":"hdd"}}'),
+      stored('{"v":2}'),
+      stored({ v: 2, kinds: { abc: "hdd" } }),
     ]) {
       expect(readStoredKinds(items).size).toBe(0);
     }
   });
 
-  it("leave out a kind they do not know", () => {
+  it("leave out a form they do not know, and never a USB flash drive", () => {
     const kinds = readStoredKinds(
-      stored('{"v":1,"kinds":{"abc":"tape","def":"ssd"}}'),
+      stored('{"v":2,"kinds":{"abc":"tape","def":"ssd","ghi":"usb"}}'),
     );
     expect([...kinds]).toEqual([["def", "ssd"]]);
   });
 });
 
-describe("learning kinds", () => {
-  it("adds what is new to what is stored", () => {
-    const value = withLearnedKinds(new Map([["abc", "hdd"]]), [["def", "ssd"]]);
-    expect(value).toBe('{"v":1,"kinds":{"abc":"hdd","def":"ssd"}}');
+describe("learning forms", () => {
+  it("adds what is new to what is stored, as version 2", () => {
+    const value = withLearnedKinds(new Map([["abc", "hdd"]]), [
+      ["def", "m2-sata"],
+    ]);
+    expect(value).toBe('{"v":2,"kinds":{"abc":"hdd","def":"m2-sata"}}');
   });
 
   it("writes nothing when nothing is new", () => {

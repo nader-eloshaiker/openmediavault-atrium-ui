@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The three kinds of disk drawn as what they are (owner, 2026-11-26): a 3.5" hard disk seen from above
-// with its platter, spindle and head arm; a 2.5" SSD with its flash chips, controller and SATA
-// connector; an M.2 NVMe stick with its contact fingers and key notch at one end and the half-round
-// mounting cut-out at the other. They follow the icon set's disk-hdd, disk-ssd and disk-nvme. A disk
-// whose kind was not read is drawn as a plain drive with a blank label, claiming none (2026-11-27).
-// The stick lies flat where it sits on the mainboard, and stands upright beside the other drives in
-// the temperatures (owner, 2026-11-27), its fingers at the foot.
+// The kinds of drive drawn as what they are (owner, 2026-11-26 and 2026-12-26): a 3.5" hard disk seen
+// from above with its platter, spindle and head arm; a 2.5" SSD with its flash chips, controller and
+// SATA connector; an M.2 stick with its contact fingers and the half-round mounting cut-out, keyed as
+// the two kinds are: one notch (M key) for NVMe, two notches (B and M keys) for SATA; and a USB flash
+// drive with its plug. They follow the icon set's disk-hdd, disk-ssd and disk-nvme. A disk whose kind
+// was not read is drawn as a plain drive with a blank label, claiming none (2026-11-27). A stick lies
+// flat where it sits on the mainboard, and stands upright beside the other drives, its fingers at the
+// foot (owner, 2026-11-27).
 //
 // Each comes in three sizes, each drawn for its size on a pixel grid (the viewBox is the size), not
 // scaled from one drawing: the marker for a key or a line of text, the tile in the temperatures and
@@ -15,9 +16,10 @@
 //
 // `busy`: the disk is awake, a state that holds now, so it is drawn at work for as long as it holds
 // (owner, 2026-12-07; visual foundation 7.2): the hard disk's head swings across the platter and
-// settles, seeking; the flash chips of an SSD or a stick brighten one at a time, out of order. The
-// motion is css-ui-style's `src/drive-motion.css`, keyed on `data-busy`, the size and the parts,
-// with the arm's pivot there per size, so the drawing carries no style. Asleep or not read, the drive is still.
+// settles, seeking; the flash chips of an SSD, a stick or a flash drive brighten one at a time, out of
+// order. The motion is css-ui-style's `src/drive-motion.css`, keyed on `data-busy`, the size and the
+// parts, with the arm's pivot there per size, so the drawing carries no style. Asleep or not read,
+// the drive is still.
 import type * as React from "react";
 import { Fragment } from "react";
 import { cn } from "../../utils";
@@ -27,6 +29,7 @@ import {
   type DrivePictureOrientation,
   type DrivePictureShape,
   type DrivePictureSize,
+  isStickShape,
 } from "./drive-picture-model";
 
 /** The inks of each part, from the text and divider tokens only. */
@@ -316,33 +319,57 @@ function Ssd({ size }: { size: DrivePictureSize }) {
 
 // ─── NVMe SSD: an M.2 stick lying down ─────────────────────────────────────────────────────────
 
-/** The board's outline: the key notch cut into the connector end, the half-round cut-out opposite. */
+/**
+ * The board's outline: the key notches cut into the connector end, the half-round cut-out opposite.
+ * The notches are listed from the top of the drawing down.
+ */
 function stickPath(
   w: number,
   h: number,
   sw: number,
-  notch: { y: number; h: number; depth: number },
+  notches: readonly { y: number; h: number; depth: number }[],
   cut: number,
 ): string {
   const i = sw / 2;
   const cy = h / 2;
   const f = (n: number) => n.toFixed(2);
+  // Up the connector edge from the foot, round each notch from the lowest.
+  const edge = [...notches]
+    .sort((a, b) => b.y - a.y)
+    .map((n) => `V${f(n.y + n.h)}H${f(i + n.depth)}V${f(n.y)}H${f(i)}`)
+    .join("");
   return (
     `M${f(i)} ${f(i)}H${f(w - i)}V${f(cy - cut)}` +
     `A${f(cut)} ${f(cut)} 0 0 0 ${f(w - i)} ${f(cy + cut)}` +
-    `V${f(h - i)}H${f(i)}V${f(notch.y + notch.h)}` +
-    `H${f(i + notch.depth)}V${f(notch.y)}H${f(i)}Z`
+    `V${f(h - i)}H${f(i)}${edge}Z`
   );
 }
 
-function NvmeStick({ size }: { size: DrivePictureSize }) {
+/** Where the key notches are cut: the M key alone (NVMe), or the B key as well (SATA). */
+function notchesOf(
+  size: DrivePictureSize,
+  h: number,
+  sata: boolean,
+): { y: number; h: number; depth: number }[] {
+  const m =
+    size === "marker"
+      ? { y: 1.1, h: 1.2, depth: 2 }
+      : size === "large"
+        ? { y: 4, h: 2, depth: 5.5 }
+        : { y: 3.3, h: 1.6, depth: 4.2 };
+  return sata ? [m, { ...m, y: h - m.y - m.h }] : [m];
+}
+
+/** An M.2 2280 stick lying down: NVMe with the M key, or SATA with the B and M keys. */
+function M2Stick({ size, sata }: { size: DrivePictureSize; sata: boolean }) {
   const { w, h } = DRIVE_PICTURE_BOX[size].nvme;
   const sw = STROKE[size] * (size === "marker" ? 0.95 : 0.85);
+  const notches = notchesOf(size, h, sata);
   if (size === "marker") {
     return (
       <>
         <path
-          d={stickPath(w, h, sw, { y: 1.1, h: 1.2, depth: 2 }, 1.3)}
+          d={stickPath(w, h, sw, notches, 1.3)}
           {...part("body")}
           strokeWidth={sw}
         />
@@ -359,14 +386,11 @@ function NvmeStick({ size }: { size: DrivePictureSize }) {
     );
   }
   const large = size === "large";
-  const notch = large
-    ? { y: 4, h: 2, depth: 5.5 }
-    : { y: 3.3, h: 1.6, depth: 4.2 };
   const fingers = large ? 6 : 4.5;
   const pitch = large ? 2 : 1.8;
   const lines: string[] = [];
   for (let y = sw + 1; y < h - sw - 0.5; y += pitch) {
-    if (y > notch.y - 0.8 && y < notch.y + notch.h + 0.8) {
+    if (notches.some((n) => y > n.y - 0.8 && y < n.y + n.h + 0.8)) {
       continue;
     }
     lines.push(
@@ -376,7 +400,7 @@ function NvmeStick({ size }: { size: DrivePictureSize }) {
   return (
     <>
       <path
-        d={stickPath(w, h, sw, notch, large ? 3 : 2.4)}
+        d={stickPath(w, h, sw, notches, large ? 3 : 2.4)}
         {...part("body")}
         strokeWidth={sw}
       />
@@ -441,6 +465,108 @@ function NvmeStick({ size }: { size: DrivePictureSize }) {
   );
 }
 
+// ─── USB flash drive: a stick with its plug, standing up ───────────────────────────────────────
+
+/**
+ * A USB flash drive upright, its USB-A plug at the foot: the body with its lanyard hole and one
+ * memory chip, the plug's shell with the two windows of its contacts.
+ */
+function UsbDrive({ size }: { size: DrivePictureSize }) {
+  const { w, h } = DRIVE_PICTURE_BOX[size].usb;
+  const sw = STROKE[size];
+  const i = sw / 2;
+  if (size === "marker") {
+    return (
+      <>
+        <rect
+          x={1}
+          y={9}
+          width={w - 2}
+          height={h - 9 - i}
+          rx={0.5}
+          {...part("conn")}
+          strokeWidth={0.9}
+        />
+        <rect
+          x={i}
+          y={i}
+          width={w - sw}
+          height={9.5}
+          rx={1.25}
+          {...part("body")}
+          strokeWidth={sw}
+        />
+      </>
+    );
+  }
+  const large = size === "large";
+  const body = large ? 47 : 36.5;
+  const plug = large ? { x: 5, w: 16 } : { x: 4, w: 12 };
+  const hole = large ? 3.5 : 2.6;
+  const holeY = body + (large ? 7 : 5.5);
+  return (
+    <>
+      <rect
+        x={plug.x}
+        y={body - 2}
+        width={plug.w}
+        height={h - body + 2 - i}
+        rx={1}
+        {...part("conn")}
+        strokeWidth={large ? 1.25 : 1}
+      />
+      <rect
+        x={plug.x + plug.w * 0.2}
+        y={holeY}
+        width={hole}
+        height={hole}
+        rx={0.4}
+        {...part("ink")}
+      />
+      <rect
+        x={plug.x + plug.w * 0.8 - hole}
+        y={holeY}
+        width={hole}
+        height={hole}
+        rx={0.4}
+        {...part("ink")}
+      />
+      <rect
+        x={i}
+        y={i}
+        width={w - sw}
+        height={body - i}
+        rx={large ? 5 : 4}
+        {...part("body")}
+        strokeWidth={sw}
+      />
+      <circle
+        cx={w / 2}
+        cy={large ? 7.5 : 5.75}
+        r={large ? 2.25 : 1.75}
+        {...part("pin")}
+        strokeWidth={large ? 1.25 : 1}
+      />
+      <rect
+        x={large ? 6 : 4.5}
+        y={large ? 15 : 11.5}
+        width={large ? 14 : 11}
+        height={large ? 12 : 9.5}
+        rx={large ? 1 : 0.8}
+        {...part("ink")}
+      />
+      <rect
+        x={large ? 6 : 4.5}
+        y={large ? 30 : 23.5}
+        width={large ? 14 : 11}
+        height={large ? 10 : 8}
+        rx={large ? 1 : 0.8}
+        {...part("chip")}
+      />
+    </>
+  );
+}
+
 // ─── A drive of no known kind: a plain body with a blank label ─────────────────────────────────
 
 /**
@@ -501,8 +627,11 @@ function Drawing({
   if (kind === "ssd") {
     return <Ssd size={size} />;
   }
-  if (kind === "nvme") {
-    return <NvmeStick size={size} />;
+  if (kind === "nvme" || kind === "m2-sata") {
+    return <M2Stick size={size} sata={kind === "m2-sata"} />;
+  }
+  if (kind === "usb") {
+    return <UsbDrive size={size} />;
   }
   return <HardDisk size={size} />;
 }
@@ -512,8 +641,9 @@ interface DrivePictureProps extends Omit<
   "children" | "width" | "height" | "viewBox"
 > {
   /**
-   * What the disk is: a hard disk, an SATA SSD or an NVMe SSD; or `disk`, a plain drive that claims
-   * no kind, for a disk whose kind was not read (`driveKindOf` gave null).
+   * What the disk is: a hard disk, a 2.5" SATA SSD, an M.2 NVMe or M.2 SATA SSD, a USB flash drive;
+   * or `disk`, a plain drive that claims no kind, for a disk whose kind was not read
+   * (`drivePictureShapeOf`).
    */
   kind: DrivePictureShape;
   /**
@@ -522,7 +652,7 @@ interface DrivePictureProps extends Omit<
    */
   size?: DrivePictureSize;
   /**
-   * The NVMe stick only: `lying` flat as it sits on the mainboard (the default), or `upright`, its
+   * The M.2 sticks only: `lying` flat as it sits on the mainboard (the default), or `upright`, its
    * contact fingers at the foot, as tall as the other drives at its size. The other kinds always
    * stand upright and ignore it.
    */
@@ -546,7 +676,7 @@ function DrivePicture({
   const { w, h } = drivePictureBox(kind, size, orientation);
   // The stick standing up is the same drawing turned a quarter round, its fingers at the foot: a
   // transform in the drawing's own coordinates, not a style.
-  const upright = kind === "nvme" && orientation === "upright";
+  const upright = isStickShape(kind) && orientation === "upright";
   return (
     <svg
       aria-hidden="true"
@@ -554,7 +684,7 @@ function DrivePicture({
       data-slot="drive-picture"
       data-kind={kind}
       data-size={size}
-      data-orientation={kind === "nvme" ? orientation : undefined}
+      data-orientation={isStickShape(kind) ? orientation : undefined}
       data-busy={busy && size !== "marker" ? "" : undefined}
       width={w}
       height={h}

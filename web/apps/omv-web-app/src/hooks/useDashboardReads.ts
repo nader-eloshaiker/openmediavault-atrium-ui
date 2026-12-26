@@ -4,7 +4,7 @@
 // - System.getInformation from the shell's poll (a background call, UI-14);
 // - the mounted file systems (polled every 20 s in the background) and every configured one (once
 //   per visit), the services (polled), the interfaces (the shell's poll);
-// - DiskMgmt.getList and Smart.getSettings, once per visit; each disk's kind (useDriveKinds);
+// - DiskMgmt.getList and Smart.getSettings, once per visit; each disk's form and kind (useDriveForms);
 // - the shared folders and the SMB and NFS share lists, once per visit;
 // - with the ZFS plugin installed, Zfs.getPoolStatus, each pool's Zfs.getPoolDevices and Zfs.listPools
 //   (each pool's last scrub, for the overdue rows), once per visit, never polled. On the test VM none
@@ -30,7 +30,7 @@ import {
 import type { NasLane } from "@atrium-ui/react-ui-components";
 import { useDiskCheck } from "./useDiskCheck.ts";
 import { ALL_DISKS, useDiskList, useSmartSettings } from "./useDiskReads.ts";
-import { useDriveKinds } from "./useDriveKinds.ts";
+import { kindsOfForms, useDriveForms } from "./useDriveKinds.ts";
 import {
   ALL_CONFIGURED,
   ALL_INTERFACES,
@@ -71,7 +71,8 @@ export function useDashboardReads() {
   const pools = useZfsPoolHealth(zfsPlugin === "installed");
   const zfsList = useZfsList(zfsPlugin === "installed");
   const check = useDiskCheck();
-  const kinds = useDriveKinds(diskList.data?.data, true);
+  const forms = useDriveForms(diskList.data?.data, true);
+  const kinds = kindsOfForms(forms);
 
   const poolDevices = usePoolDevices(
     (pools.data ?? []).map((p) => p.name),
@@ -130,6 +131,7 @@ export function useDashboardReads() {
     zfsList,
     poolDevices,
     check,
+    forms,
     kinds,
     retry,
     fetching,

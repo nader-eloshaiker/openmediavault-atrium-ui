@@ -100,6 +100,7 @@ import {
 import {
   DASHBOARD_TARGETS,
   diskTally,
+  freeDiskCount,
   nasFrontParts,
   scanAreas,
 } from "../../dashboard/nasFront.ts";
@@ -412,6 +413,7 @@ function AdminDashboard({ username }: { username: string | null }) {
     {
       disks: r.diskList.data?.data,
       kinds: r.kinds,
+      forms: r.forms,
       health: result?.list.data,
       mounted: r.mounted.data,
       configured: r.configured.data?.data,
@@ -988,12 +990,7 @@ function AdminDashboard({ username }: { username: string | null }) {
             </h1>
             <p className="mt-4.5 max-w-[34rem] text-xl text-pretty text-foreground compact:mt-2 compact:text-section">
               {newNas
-                ? fw.welcome.newLead(
-                    input.disks.length,
-                    front.groups
-                      .filter((g) => g.dashed === true)
-                      .reduce((n, g) => n + g.span, 0),
-                  )
+                ? fw.welcome.newLead(input.disks.length, freeDiskCount(front))
                 : fw.welcome.existingLead(
                     input.disks.length,
                     input.storage.length,
@@ -1017,10 +1014,7 @@ function AdminDashboard({ username }: { username: string | null }) {
           </div>
           <NasFront
             key={replays}
-            host={host}
-            bays={front.bays}
-            board={front.board}
-            groups={front.groups}
+            groups={front}
             size="large"
             label={fw.welcome.picture(host)}
             assemble
@@ -1044,9 +1038,7 @@ function AdminDashboard({ username }: { username: string | null }) {
             aside={
               welcome || newNas || loading || host === undefined ? undefined : (
                 <NasFront
-                  host={host}
-                  bays={front.bays}
-                  board={front.board}
+                  groups={front}
                   size="small"
                   label={fw.welcome.mini(
                     host,

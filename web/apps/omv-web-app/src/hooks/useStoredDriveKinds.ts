@@ -9,7 +9,7 @@ import {
   useWebGuiGetLocalStorageItems,
   webGuiSetLocalStorageItem,
 } from "@atrium-ui/react-api-omv/generated";
-import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
+import type { DriveForm } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import {
@@ -30,12 +30,12 @@ const ONCE = {
 } as const;
 
 export interface StoredDriveKinds {
-  /** The stored kinds by key; empty until the store answers. */
-  kinds: ReadonlyMap<string, DrivePictureKind>;
+  /** The stored forms by key (`DriveForm`); empty until the store answers. */
+  kinds: ReadonlyMap<string, DriveForm>;
   /** Whether the store has answered or failed, so a read it would spare can be decided. */
   settled: boolean;
   /** Store the kinds learned, by key; nothing is written when none is new or the store failed. */
-  learn: (learned: Iterable<readonly [string, DrivePictureKind]>) => void;
+  learn: (learned: Iterable<readonly [string, DriveForm]>) => void;
 }
 
 /** `enabled` false calls nothing (a normal user, or a page that shows no kinds). */
@@ -45,7 +45,7 @@ export function useStoredDriveKinds(enabled: boolean): StoredDriveKinds {
     query: { enabled, ...ONCE },
   });
   const learn = useCallback(
-    (learned: Iterable<readonly [string, DrivePictureKind]>) => {
+    (learned: Iterable<readonly [string, DriveForm]>) => {
       const key = getWebGuiGetLocalStorageItemsQueryKey(STORE);
       const state = queryClient.getQueryState(key);
       if (state?.status !== "success") {

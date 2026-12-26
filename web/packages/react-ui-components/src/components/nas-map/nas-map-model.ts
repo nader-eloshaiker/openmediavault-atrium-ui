@@ -8,6 +8,8 @@
 // the app maps each read in a line or two (the mapping is in each field's comment). The library does
 // not import the generated types (it is app-agnostic), as with `DriveSlot` and `HealthListItem`.
 
+import type { DriveForm } from "../drive-picture/drive-picture-model";
+
 /** A thing's state of health. `unknown` is "not checked" or "no reading", never fine. */
 export type NasHealth = "ok" | "warning" | "critical" | "unknown";
 
@@ -49,6 +51,18 @@ export interface NasDisk {
    */
   kind: NasDiskKind;
   /**
+   * Its form, where known (`driveFormOf`: the kind, an SSD's Smart.getInformation `formfactor`, a USB
+   * link): for the drawing of the NAS and its words ("M.2 SATA SSD"). Left out when not read.
+   */
+  form?: DriveForm;
+  /** On USB (`isUsbDisk`): drawn after the other disks of its group. */
+  removable?: boolean;
+  /**
+   * The system is on it: DiskMgmt.getList `isroot`, or it holds the file system mounted at "/". The
+   * drawing of the NAS names it "System", never "Not in use".
+   */
+  system?: boolean;
+  /**
    * Awake (DiskMgmt.getList `powermode` not standby or sleeping): the drawing of the NAS shows it at
    * work, its head moving or its chips lighting. Left out or false, it is drawn still.
    */
@@ -64,6 +78,8 @@ export interface NasDisk {
   detail?: string;
   /** What it is, for its name: "Hard disk, 3.6 TiB" (DiskMgmt.getList `size`). */
   summary?: string;
+  /** Its size alone, formatted by the app: "3.6 TiB" (DiskMgmt.getList `size`). */
+  size?: string;
   /**
    * The storage it is part of, by `NasStorage.id`; empty for a disk in none. From
    * FileSystemMgmt.getList `devicefiles` (matched by `canonicaldevicefile`), MdMgmt member devices,
@@ -87,6 +103,8 @@ export interface NasStorage {
   name: string;
   /** The technical term, secondary: FileSystemMgmt.getList `type` ("EXT4"), the RAID level, "ZFS pool". */
   tech: string;
+  /** A pool's layout in words, from Zfs.getPoolDevices `vdev` ("RAID-Z1", "mirror"); none unread. */
+  layout?: string;
   kind: NasStorageKind;
   /** Used, 0 to 1: FileSystemMgmt.getList `percentage` / 100; null when it is -1 (no reading). */
   used: number | null;
