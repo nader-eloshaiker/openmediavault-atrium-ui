@@ -1,3 +1,12 @@
+openmediavault-atrium-ui (8.0.0~beta5) stable; urgency=low
+
+  * On a phone, a text field no longer makes Safari zoom in and leave
+    every page wider than the screen.
+  * eMMC and SD cards, and USB flash drives, have their own kind and
+    drawing on the dashboard and in the disk temperatures.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sun, 27 Dec 2026 20:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta4) stable; urgency=low
 
   * The dashboard no longer calls the system disk missing when OMV's entry

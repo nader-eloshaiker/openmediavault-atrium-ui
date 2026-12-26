@@ -400,6 +400,24 @@ describe("a disk whose kind was not read (owner, 2026-11-27)", () => {
     ]);
   });
 
+  it("gives eMMC or SD cards and USB flash drives their own groups, after NVMe and before the disks of no kind", () => {
+    const groups = diskGroups(
+      [
+        unknown("sde", null),
+        { ...temp("sdd", null), kind: "usb" },
+        { ...temp("mmcblk0", null), kind: "emmc" },
+        { ...temp("nvme0n1"), kind: "nvme" },
+      ],
+      none,
+    );
+    expect(groups.map((g) => [g.id, names(g)])).toEqual([
+      ["kind:nvme", ["nvme0n1"]],
+      ["kind:emmc", ["mmcblk0"]],
+      ["kind:usb", ["sdd"]],
+      ["kind:unknown", ["sde"]],
+    ]);
+  });
+
   it("keeps a disk with no kind in its array or pool", () => {
     const groups = dashboardTemperatureGroups(DISKS_24, VOLUMES_24, [
       "sdb",

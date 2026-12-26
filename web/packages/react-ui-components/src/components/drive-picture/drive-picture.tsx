@@ -3,7 +3,8 @@
 // from above with its platter, spindle and head arm; a 2.5" SSD with its flash chips, controller and
 // SATA connector; an M.2 stick with its contact fingers and the half-round mounting cut-out, keyed as
 // the two kinds are: one notch (M key) for NVMe, two notches (B and M keys) for SATA; and a USB flash
-// drive with its plug. They follow the icon set's disk-hdd, disk-ssd and disk-nvme. A disk whose kind
+// drive with its plug; flash on the MMC bus (an eMMC or an SD card) as a flash card. They follow the
+// icon set's disk-hdd, disk-ssd and disk-nvme. A disk whose kind
 // was not read is drawn as a plain drive with a blank label, claiming none (2026-11-27). A stick lies
 // flat where it sits on the mainboard, and stands upright beside the other drives, its fingers at the
 // foot (owner, 2026-11-27).
@@ -567,6 +568,81 @@ function UsbDrive({ size }: { size: DrivePictureSize }) {
   );
 }
 
+// ─── Flash on the MMC bus: an eMMC or an SD card, drawn as a flash card ────────────────────────
+
+/** The card's outline, its top right corner cut off as an SD card's is. */
+function cardPath(w: number, h: number, inset: number, cut: number, r: number) {
+  const x0 = inset;
+  const y0 = inset;
+  const x1 = w - inset;
+  const y1 = h - inset;
+  return [
+    `M${String(x0 + r)} ${String(y0)}`,
+    `H${String(x1 - cut)}`,
+    `L${String(x1)} ${String(y0 + cut)}`,
+    `V${String(y1 - r)}`,
+    `Q${String(x1)} ${String(y1)} ${String(x1 - r)} ${String(y1)}`,
+    `H${String(x0 + r)}`,
+    `Q${String(x0)} ${String(y1)} ${String(x0)} ${String(y1 - r)}`,
+    `V${String(y0 + r)}`,
+    `Q${String(x0)} ${String(y0)} ${String(x0 + r)} ${String(y0)}`,
+    "Z",
+  ].join("");
+}
+
+/**
+ * Flash on the MMC bus (`mmcblk0`) upright: a card with its corner cut, the row of contact pads along
+ * its top edge and one memory chip. An SD card is that card; the mainboard's eMMC is a chip of the
+ * same flash, and OMV does not say which one a NAS has, so the one drawing stands for both and the
+ * words say "eMMC or SD card".
+ */
+function FlashCard({ size }: { size: DrivePictureSize }) {
+  const { w, h } = DRIVE_PICTURE_BOX[size].emmc;
+  const sw = STROKE[size];
+  const i = sw / 2;
+  if (size === "marker") {
+    return (
+      <path d={cardPath(w, h, i, 3, 1)} {...part("body")} strokeWidth={sw} />
+    );
+  }
+  const large = size === "large";
+  const cut = large ? 12 : 9;
+  const pad = large
+    ? { x: 6, y: 6, w: 3.5, h: 9, gap: 2 }
+    : { x: 4.5, y: 5, w: 2.75, h: 7, gap: 1.5 };
+  const chip = large
+    ? { x: 12, y: 28, w: 30, h: 26, rx: 1.5 }
+    : { x: 9, y: 22, w: 24, h: 20, rx: 1.2 };
+  return (
+    <>
+      <path
+        d={cardPath(w, h, i, cut, large ? 3.5 : 3)}
+        {...part("body")}
+        strokeWidth={sw}
+      />
+      {[0, 1, 2, 3, 4, 5].map((n) => (
+        <rect
+          key={n}
+          x={pad.x + n * (pad.w + pad.gap)}
+          y={pad.y}
+          width={pad.w}
+          height={pad.h}
+          rx={0.5}
+          {...part("faint")}
+        />
+      ))}
+      <rect
+        x={chip.x}
+        y={chip.y}
+        width={chip.w}
+        height={chip.h}
+        rx={chip.rx}
+        {...part("chip")}
+      />
+    </>
+  );
+}
+
 // ─── A drive of no known kind: a plain body with a blank label ─────────────────────────────────
 
 /**
@@ -633,6 +709,9 @@ function Drawing({
   if (kind === "usb") {
     return <UsbDrive size={size} />;
   }
+  if (kind === "emmc") {
+    return <FlashCard size={size} />;
+  }
   return <HardDisk size={size} />;
 }
 
@@ -641,8 +720,8 @@ interface DrivePictureProps extends Omit<
   "children" | "width" | "height" | "viewBox"
 > {
   /**
-   * What the disk is: a hard disk, a 2.5" SATA SSD, an M.2 NVMe or M.2 SATA SSD, a USB flash drive;
-   * or `disk`, a plain drive that claims no kind, for a disk whose kind was not read
+   * What the disk is: a hard disk, a 2.5" SATA SSD, an M.2 NVMe or M.2 SATA SSD, a USB flash drive,
+   * flash on the MMC bus (`emmc`: an eMMC or an SD card, drawn as a flash card); or `disk`, a plain drive that claims no kind, for a disk whose kind was not read
    * (`drivePictureShapeOf`).
    */
   kind: DrivePictureShape;

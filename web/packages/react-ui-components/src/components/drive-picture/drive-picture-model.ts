@@ -2,8 +2,12 @@
 // The drive pictures' kinds and sizes, and how a disk's kind is read from the contract's rows, apart
 // from the drawing so the temperatures can lay out a tile without drawing one.
 
-/** What a disk is, for its picture and its group only: never a colour and never a figure. */
-export type DrivePictureKind = "hdd" | "ssd" | "nvme";
+/**
+ * What a disk is, for its picture and its group only: never a colour and never a figure. `emmc` is
+ * flash on an MMC bus (`mmcblk0`): the mainboard's eMMC or an SD card, which OMV does not tell apart;
+ * `usb` a USB flash drive (its form, `driveFormOf`).
+ */
+export type DrivePictureKind = "hdd" | "ssd" | "nvme" | "emmc" | "usb";
 
 /**
  * What a drive is, as far as its form can be told (owner, 2026-12-26: "identify the difference
@@ -13,14 +17,18 @@ export type DrivePictureKind = "hdd" | "ssd" | "nvme";
  * - `m2-sata`: a SATA SSD on an M.2 stick (`formfactor` "M.2"), a `sdX` disk;
  * - `ssd`: an SSD whose form smartctl does not report;
  * - `nvme`: an NVMe SSD, known by its kernel name, drawn as the M.2 stick it is on a NAS;
- * - `usb`: a USB flash drive: a disk on USB (its by-id or by-path link) that reports no kind.
+ * - `usb`: a USB flash drive: a disk on USB (its by-id or by-path link) that reports no kind;
+ * - `emmc`: flash on the MMC bus, known by its kernel name (`mmcblk0`): an eMMC soldered to the
+ *   mainboard or an SD card in a slot. OMV reads neither a model nor a type for it (its MMC backend
+ *   has only the name), so the two cannot be told apart and the words say both.
  */
-export type DriveForm = "hdd" | "ssd" | "sata-ssd" | "m2-sata" | "nvme" | "usb";
+export type DriveForm =
+  "hdd" | "ssd" | "sata-ssd" | "m2-sata" | "nvme" | "usb" | "emmc";
 
 /**
  * What a picture draws: a kind, the M.2 SATA stick (`m2-sata`), the USB flash drive (`usb`), or
  * `disk`, a plain drive that claims no kind (never guess), for a disk whose kind was not read, as the
- * drive bay's and the NAS map's `disk`.
+ * drive bay's and the NAS map's `disk`. `emmc` is drawn as a flash card.
  */
 export type DrivePictureShape = DrivePictureKind | "m2-sata" | "usb" | "disk";
 
@@ -35,6 +43,7 @@ export type DrivePictureSize = "marker" | "tile" | "large";
  * The plain `disk` has the hard disk's box. At `marker` the stick keeps a box of its own, as it is only
  * ever drawn lying, beside a word. The M.2 SATA stick is the NVMe stick's size (both are 2280). A USB
  * flash drive is about 20 by 58mm with its plug, upright: as tall as the others and a third as wide.
+ * The flash card is an SD card's 24 by 32mm, upright: as tall as the others and three quarters as wide.
  */
 export const DRIVE_PICTURE_BOX: Readonly<
   Record<DrivePictureSize, Record<DrivePictureShape, { w: number; h: number }>>
@@ -45,6 +54,7 @@ export const DRIVE_PICTURE_BOX: Readonly<
     nvme: { w: 16, h: 6 },
     "m2-sata": { w: 16, h: 6 },
     usb: { w: 6, h: 15 },
+    emmc: { w: 11, h: 15 },
     disk: { w: 12, h: 15 },
   },
   tile: {
@@ -53,6 +63,7 @@ export const DRIVE_PICTURE_BOX: Readonly<
     nvme: { w: 56, h: 16 },
     "m2-sata": { w: 56, h: 16 },
     usb: { w: 20, h: 56 },
+    emmc: { w: 42, h: 56 },
     disk: { w: 40, h: 56 },
   },
   large: {
@@ -61,6 +72,7 @@ export const DRIVE_PICTURE_BOX: Readonly<
     nvme: { w: 72, h: 20 },
     "m2-sata": { w: 72, h: 20 },
     usb: { w: 26, h: 72 },
+    emmc: { w: 54, h: 72 },
     disk: { w: 52, h: 72 },
   },
 };
@@ -89,8 +101,8 @@ export function drivePictureBox(
 }
 
 /**
- * A disk's kind from what the contract gives: an NVMe SSD by its kernel name (DiskMgmt.getList or
- * Smart.getList `devicename`, "nvme0n1"); otherwise Smart.getInformation's `rotationrate`, "Solid
+ * A disk's kind from what the contract gives: an NVMe SSD or MMC flash by its kernel name
+ * (DiskMgmt.getList or Smart.getList `devicename`, "nvme0n1", "mmcblk0"); otherwise Smart.getInformation's `rotationrate`, "Solid
  * State Device" for an SSD or a speed such as "7200 rpm" for a hard disk. Null when neither says,
  * so the caller decides rather than the picture guessing.
  */
@@ -100,6 +112,9 @@ export function driveKindOf(
 ): DrivePictureKind | null {
   if (/^nvme\d/u.test(disk.devicename)) {
     return "nvme";
+  }
+  if (/^mmcblk\d/u.test(disk.devicename)) {
+    return "emmc";
   }
   const rate = information?.rotationrate;
   if (typeof rate === "string") {
@@ -147,7 +162,7 @@ export function driveFormOf(
   information?: { rotationrate?: unknown; formfactor?: unknown } | null,
 ): DriveForm | null {
   const kind = driveKindOf(disk, information);
-  if (kind === "nvme" || kind === "hdd") {
+  if (kind === "nvme" || kind === "hdd" || kind === "emmc") {
     return kind;
   }
   if (kind === "ssd") {
@@ -165,13 +180,15 @@ export function driveFormOf(
   return isUsbDisk(disk) ? "usb" : null;
 }
 
-/** The kind a form is of, for the temperatures' groups: a USB flash drive has none. */
+/** The kind a form is of, for the temperatures' groups. */
 export function driveKindOfForm(
   form: DriveForm | null | undefined,
 ): DrivePictureKind | null {
   switch (form) {
     case "hdd":
     case "nvme":
+    case "emmc":
+    case "usb":
       return form;
     case "ssd":
     case "sata-ssd":

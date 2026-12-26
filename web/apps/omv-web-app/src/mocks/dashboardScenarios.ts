@@ -34,6 +34,7 @@ export const DASHBOARD_SCENARIOS = [
   "dashboardNeedsYou",
   "dashboard24Disks",
   "dashboardMixed",
+  "dashboardSmallNas",
   "dashboardLoading",
 ] as const;
 export type DashboardScenarioName = (typeof DASHBOARD_SCENARIOS)[number];
@@ -48,6 +49,8 @@ export const DASHBOARD_SCENARIO_LABELS: Record<DashboardScenarioName, string> =
       "Dashboard: 24 disks, some hot, some asleep, a RAID array and a ZFS pool",
     dashboardMixed:
       "Dashboard: a RAID-Z1 pool on sda, sdb, sdg and sdh, an SSD mirror, an M.2 system disk and two USB sticks",
+    dashboardSmallNas:
+      "Dashboard: a phone's NAS: NVMe mirror, hard-disk mirror, eMMC, a USB stick, one 2.5 Gbit/s port",
     dashboardLoading: "Dashboard: the reads never arrive",
   };
 
@@ -78,8 +81,8 @@ const uuidOf = (n: number) =>
 
 // ─── Disks ──────────────────────────────────────────────────────────────────────────────────────
 
-/** `m2`: an M.2 SATA SSD; `usb`: a USB flash drive. */
-type Kind = "hdd" | "ssd" | "m2" | "nvme" | "usb" | "unknown";
+/** `m2`: an M.2 SATA SSD; `usb`: a USB flash drive; `emmc`: on-board flash (mmcblk). */
+type Kind = "hdd" | "ssd" | "m2" | "nvme" | "usb" | "emmc" | "unknown";
 
 interface DiskPlan {
   name: string;
@@ -98,6 +101,8 @@ const MODEL: Record<Kind, string> = {
   m2: "Example M.2 SATA SSD 500GB",
   nvme: "Example NVMe SSD 250GB",
   usb: "Example USB Flash Drive",
+  // OMV reads an MMC device's model from sysfs `device/model`, which the MMC bus does not have.
+  emmc: "",
   unknown: "Example Disk",
 };
 
@@ -107,17 +112,28 @@ const SIZE: Record<Kind, string> = {
   m2: "500107862016",
   nvme: "256060514304",
   usb: "123010547712",
+  emmc: "3959422976",
   unknown: TIB4,
 };
 
 function disk(plan: DiskPlan, n: number): DiskDevice {
   const serial = `EXAMPLE-SERIAL-${String(n).padStart(4, "0")}`;
   const model = plan.model ?? MODEL[plan.kind];
+  const emmc = plan.kind === "emmc";
   const prefix =
-    plan.kind === "nvme" ? "nvme" : plan.kind === "usb" ? "usb" : "ata";
-  const byId = `/dev/disk/by-id/${prefix}-${model.replace(/[^A-Za-z0-9]+/g, "_")}_${serial}${plan.kind === "usb" ? "-0:0" : ""}`;
+    plan.kind === "nvme"
+      ? "nvme"
+      : plan.kind === "usb"
+        ? "usb"
+        : emmc
+          ? "mmc"
+          : "ata";
+  // udev names an MMC device after the card's own name: mmc-<name>_<serial>.
+  const byId = emmc
+    ? `/dev/disk/by-id/mmc-EXAMPLE_0x${String(n).padStart(8, "0")}`
+    : `/dev/disk/by-id/${prefix}-${model.replace(/[^A-Za-z0-9]+/g, "_")}_${serial}${plan.kind === "usb" ? "-0:0" : ""}`;
   const usb = plan.kind === "usb";
-  const asleep = plan.temperature === "" && !usb;
+  const asleep = plan.temperature === "" && !usb && !emmc;
   return {
     devicename: plan.name,
     canonicaldevicefile: `/dev/${plan.name}`,
@@ -131,7 +147,7 @@ function disk(plan: DiskPlan, n: number): DiskDevice {
     model,
     size: plan.size ?? SIZE[plan.kind],
     description: `${model} [/dev/${plan.name}]`,
-    vendor: plan.kind === "nvme" ? "" : usb ? "Example" : "ATA",
+    vendor: plan.kind === "nvme" || emmc ? "" : usb ? "Example" : "ATA",
     serialnumber: serial,
     wwn: `EXAMPLE-WWN-${String(n).padStart(4, "0")}`,
     israid: plan.raid === true,
@@ -139,7 +155,7 @@ function disk(plan: DiskPlan, n: number): DiskDevice {
     isreadonly: false,
     powermode: asleep
       ? "STANDBY"
-      : plan.kind === "nvme" || usb
+      : plan.kind === "nvme" || usb || emmc
         ? "UNKNOWN"
         : "ACTIVE or IDLE",
     temperature: plan.temperature,
@@ -154,6 +170,7 @@ const ROTATION: Record<Kind, string | undefined> = {
   m2: "Solid State Device",
   nvme: undefined,
   usb: undefined,
+  emmc: undefined,
   unknown: undefined,
 };
 /** And its `formfactor`, smartctl's "Form Factor" line; NVMe reports none. */
@@ -163,6 +180,7 @@ const FORM_FACTOR: Record<Kind, string | undefined> = {
   m2: "M.2",
   nvme: undefined,
   usb: undefined,
+  emmc: undefined,
   unknown: undefined,
 };
 
@@ -318,6 +336,8 @@ interface NasPlan {
   tempmax: number;
   /** The disks with no monitoring set, by name; every other disk is watched. */
   unwatched?: string[];
+  /** Network.enumerateDevicesList's rows; the contract's default example when absent. */
+  network?: unknown[];
 }
 
 const SERVICES_ON: ServiceStatus[] = [
@@ -617,6 +637,127 @@ function mixedNas(): NasPlan {
   };
 }
 
+const PORT_BASE = asDto<Record<string, unknown>>(
+  CONTRACT_EXAMPLES.networkEnumerateDevicesList.ethernetAndLoopback.value
+    .data[0],
+);
+const LOOPBACK =
+  CONTRACT_EXAMPLES.networkEnumerateDevicesList.ethernetAndLoopback.value
+    .data[1];
+
+/**
+ * A small NAS as the owner checked it on a phone (2026-12-26), with neutral names and documentation
+ * addresses: the pool apps a mirror of two NVMe SSDs, the pool bulk a mirror of two hard disks
+ * (asleep), the system on sdc (asleep, as a standby system disk is), a USB flash drive, and the
+ * mainboard's eMMC (mmcblk0), which OMV lists with no model. One port at 2.5 Gbit/s with the longest
+ * IPv4 address there is, a second port not set up, SSH the only service on, and two shared folders
+ * shared nowhere.
+ */
+function smallNas(): NasPlan {
+  const nvme = {
+    kind: "nvme" as const,
+    size: "250059350016",
+    temperature: "40",
+  };
+  return {
+    disks: [
+      { name: "mmcblk0", kind: "emmc", temperature: "" },
+      { name: "nvme0n1", ...nvme },
+      { name: "nvme1n1", ...nvme },
+      { name: "sda", kind: "hdd", temperature: "" },
+      { name: "sdb", kind: "hdd", temperature: "" },
+      { name: "sdc", kind: "ssd", temperature: "", root: true },
+      { name: "sdd", kind: "usb", temperature: "", size: "124017180672" },
+    ],
+    fs: [
+      {
+        ...SYSTEM,
+        device: "sdc1",
+        parent: "sdc",
+        size: 110 * GIB,
+        percentage: 9,
+      },
+      {
+        device: "apps",
+        label: "apps",
+        type: "zfs",
+        size: 225 * GIB,
+        percentage: 31,
+        threshold: 0,
+        n: 531,
+      },
+      {
+        device: "bulk",
+        label: "bulk",
+        type: "zfs",
+        size: 10.9 * TIB,
+        percentage: 58,
+        threshold: 0,
+        n: 532,
+      },
+    ],
+    folders: (m) => {
+      const on = (label: string) =>
+        m.find((f) => f.label === label) ?? (m[0] as MountedFilesystem);
+      return [
+        { name: "Media", on: on("bulk") },
+        { name: "appdata", on: on("apps") },
+      ];
+    },
+    services: CONTRACT_EXAMPLES.servicesGetStatus.sshOnly.value
+      .data as unknown as ServiceStatus[],
+    pools: [
+      {
+        status: { name: "apps", state: "ONLINE", status: "OK", capacity: 31 },
+        members: [
+          { disk: "nvme0n1", vdev: "mirror-0" },
+          { disk: "nvme1n1", vdev: "mirror-0" },
+        ],
+      },
+      {
+        status: { name: "bulk", state: "ONLINE", status: "OK", capacity: 58 },
+        members: [
+          { disk: "sda", vdev: "mirror-0" },
+          { disk: "sdb", vdev: "mirror-0" },
+        ],
+      },
+    ],
+    health: {},
+    tempmax: 45,
+    unwatched: ["mmcblk0", "sdd"],
+    network: [
+      {
+        ...PORT_BASE,
+        devicename: "enp5s0",
+        address: "198.51.100.101",
+        gateway: "198.51.100.1",
+        ether: "00:00:5e:00:53:05",
+        speed: 2500,
+        description: "enp5s0 [00:00:5e:00:53:05]",
+      },
+      {
+        ...PORT_BASE,
+        uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+        devicename: "enp6s0",
+        method: undefined,
+        method6: undefined,
+        address: "",
+        netmask: "",
+        prefix: -1,
+        gateway: "",
+        address6: "",
+        prefix6: -1,
+        ether: "00:00:5e:00:53:06",
+        state: "DOWN",
+        link: false,
+        speed: -1,
+        description: "enp6s0 [00:00:5e:00:53:06]",
+      },
+      LOOPBACK,
+    ],
+  };
+}
+
 function planOf(name: DashboardScenarioName): NasPlan {
   switch (name) {
     case "dashboardNewNas":
@@ -627,6 +768,8 @@ function planOf(name: DashboardScenarioName): NasPlan {
       return twentyFourNas();
     case "dashboardMixed":
       return mixedNas();
+    case "dashboardSmallNas":
+      return smallNas();
     case "dashboardAllOk":
     case "dashboardLoading":
       return sixDiskNas(62);
@@ -670,6 +813,14 @@ export function dashboardAnswers(
     const p = plan.disks[i];
     if (d === undefined || p === undefined) {
       return { status: 500, message: "No such device.", code: 0 };
+    }
+    if (p.kind === "emmc") {
+      // smartctl knows no MMC device, and OMV answers with its error.
+      return {
+        status: 500,
+        message: `Failed to execute command 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; export LANG=C.UTF-8; export LANGUAGE=; smartctl --attributes --format=brief --info --health --log=selftest '${d.devicefile}' 2>&1' with exit code '1': ${d.devicefile}: Unable to detect device type`,
+        code: 0,
+      };
     }
     if (p.kind === "usb") {
       // smartctl cannot read a USB flash drive behind its bridge, and OMV answers with its error.
@@ -755,6 +906,9 @@ export function dashboardAnswers(
     smbGetShareList: list(smb),
     nfsGetShareList: list(nfs),
     servicesGetStatus: list(plan.services),
+    ...(plan.network === undefined
+      ? {}
+      : { networkEnumerateDevicesList: list(plan.network) }),
     zfsListCompressionTypes:
       plan.pools === null ? notInstalled : ok(["gzip", "lz4", "zstd"]),
     zfsGetPoolStatus:

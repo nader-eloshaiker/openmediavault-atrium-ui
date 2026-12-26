@@ -38,6 +38,8 @@
 @import "./src/firewall-lanes.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
+/* Text fields at 16px on a touch screen, so Safari on iOS does not zoom the page in on focus. */
+@import "./src/touch-fields.css";
 /* Group selectors: the corners of an item that touches a corner of its track. */
 @import "./src/segments.css";
 /* The navigation's drawings (the palette splash, the LED) and the index's arrival. */

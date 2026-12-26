@@ -71,6 +71,24 @@ describe("DriveBay", () => {
     expect(container.querySelectorAll("path.stroke-art-faint")).toHaveLength(1);
   });
 
+  it("draws an eMMC or SD card as a flash card in either bay: its outline, its contacts and its chip", () => {
+    for (const variant of ["bare", "chassis"] as const) {
+      const { container, unmount } = render(
+        <DriveBay
+          aria-label="Disks"
+          variant={variant}
+          slots={[{ ...(SLOTS[0] as DriveSlot), kind: "emmc" }]}
+        />,
+      );
+      const face = container.querySelector("svg[data-kind=emmc]");
+      expect(face).not.toBeNull();
+      // The caddy and the chip; the card's outline and its contacts.
+      expect(face?.querySelectorAll("rect")).toHaveLength(2);
+      expect(face?.querySelectorAll("path")).toHaveLength(2);
+      unmount();
+    }
+  });
+
   it("draws an NVMe stick with the SSD's face on the chassis", () => {
     const { container } = render(
       <DriveBay

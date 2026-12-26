@@ -84,6 +84,8 @@ const KIND_ICON = {
   hdd: "disk-hdd",
   ssd: "disk-ssd",
   nvme: "disk-nvme",
+  emmc: "disk-card",
+  usb: "disk-usb",
   disk: "disk",
 } as const;
 
