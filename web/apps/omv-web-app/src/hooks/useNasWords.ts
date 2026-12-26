@@ -34,17 +34,37 @@ export function useNasWords() {
       ? t(`dashboard.answer.numbers.${String(n) as "2"}`)
       : String(n);
 
+  const layoutWords = (l: PoolLayout): string => {
+    if (l.kinds.length === 0) {
+      return t(
+        l.members === 1
+          ? "dashboard.temps.layout.single"
+          : "dashboard.temps.layout.stripe",
+      );
+    }
+    const kinds = list(
+      l.kinds.map((k) =>
+        i18n.exists(`dashboard.temps.layout.${k}`)
+          ? t(`dashboard.temps.layout.${k as "mirror"}`)
+          : k,
+      ),
+    );
+    return l.groups === 1
+      ? kinds
+      : t("dashboard.temps.layout.groups", { kinds, count: l.groups });
+  };
+
   const model: NasModelWords = {
     health: (state) => t(`health.${state}`),
     notChecked: t("dashboard.map.notChecked"),
     noReading: t("dashboard.map.noReading"),
     asleep: t("dashboard.map.asleep"),
     celsius,
-    diskSummary: (kind, size) =>
+    diskSummary: (form, size) =>
       size === null
-        ? t(`dashboard.kind.${kind}`)
+        ? t(`dashboard.form.${form}`)
         : t("dashboard.map.diskSummary", {
-            kind: t(`dashboard.kind.${kind}`),
+            kind: t(`dashboard.form.${form}`),
             size,
           }),
     storageState: (state) =>
@@ -54,6 +74,7 @@ export function useNasWords() {
     poolState: (state) => t(`dashboard.map.poolState.${state}`),
     systemDrive: t("dashboard.storage.systemDrive"),
     zfsPool: t("dashboard.map.zfsPool"),
+    poolLayout: layoutWords,
     fsType: (type) => {
       const key = `fsType.${type.toLowerCase()}`;
       return i18n.exists(key) ? t(key as "fsType.ext4") : type.toUpperCase();
@@ -281,26 +302,6 @@ export function useNasWords() {
       }`,
     }),
   });
-
-  const layoutWords = (l: PoolLayout): string => {
-    if (l.kinds.length === 0) {
-      return t(
-        l.members === 1
-          ? "dashboard.temps.layout.single"
-          : "dashboard.temps.layout.stripe",
-      );
-    }
-    const kinds = list(
-      l.kinds.map((k) =>
-        i18n.exists(`dashboard.temps.layout.${k}`)
-          ? t(`dashboard.temps.layout.${k as "mirror"}`)
-          : k,
-      ),
-    );
-    return l.groups === 1
-      ? kinds
-      : t("dashboard.temps.layout.groups", { kinds, count: l.groups });
-  };
 
   const groupTitle = (g: DiskGroup): string => {
     switch (g.from) {

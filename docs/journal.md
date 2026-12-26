@@ -3037,3 +3037,33 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   `uptime`), so the Classic control opens the same tab there. Monitoring's link to the graphs now
   opens this page. No page that comes with openmediavault is classic-only any more; the `$group/$item`
   route and its classic-only page stay for a menu entry without a route of its own.
+
+## 2026-12-26 — The drawing of the drives groups by storage, with no cage (owner)
+
+- **Owner, on the real NAS:** the drawing split one RAID-Z1 pool into two groups and drew spinning
+  disks as SSDs; the drive-bay cage round each disk was busy; and an M.2 SATA SSD must read
+  differently from a 2.5-inch SATA SSD.
+- **The groups are by what a disk belongs to**, never by its name or its place in the list: each
+  pool, array and file system is one group, then the disk the system is on ("System", from
+  `DiskMgmt.getList` `isroot` or the disk under the root file system), then the disks in none ("Not in
+  use"). Pools first, by name; arrays; file systems by name; System; the rest. In a group, devices in
+  the kernel's order (`sdz` before `sdaa`), USB flash drives last.
+- **No chassis, no bays.** Each drive is drawn as its own form, all at one height, and a storage's
+  drives stand side by side on one shared filled base, its name and layout above it ("bulk", "ZFS
+  pool, RAID-Z1"). A disk in no storage stands on its own outline base. Under each drive: its
+  device, what it is in words, its size and its temperature. The small drawing beside the answer
+  keeps the drives, the bases and the device names; the bases are dashed until the health check.
+- **The form, in words and in the drawing:** "Hard disk", "SATA SSD", "M.2 SATA SSD", "M.2 NVMe SSD",
+  "USB flash drive", "SSD" when the form factor is not known, and "Disk" when nothing is. An M.2
+  SATA stick has the B and M key notches, an NVMe stick the M key only.
+- **Where the form comes from**, with no new reads: `Smart.getInformation` `formfactor` ("2.5
+  inches", "M.2") and `rotationrate`, read once from an awake disk only and kept in the per-user
+  drive store (now version 2, which keeps the form; a version 1 store keeps its hard disks and NVMe
+  SSDs, and its SSDs are read again once). A device name `nvme…` is an NVMe SSD. A USB disk is known
+  from its udev links (`by-id/usb-…`, `by-path/…-usb-…`), never from `hotpluggable`, which OMV also
+  sets for SAS and hot-plug SATA ports. The contract now documents `formfactor` and `rotationrate`.
+- **An asleep disk never read is a hard disk** (owner's NAS: its hard disks sleep under the spindown
+  plugin). No OMV call gives `rotational` (`DiskMgmt.getList` has no such field), but only a
+  spinning disk spins down, so `powermode` standby or sleep is the sign. The USB links win first,
+  since a USB stick calls itself rotational. This guess is never stored; the disk's own read, once
+  it is awake, replaces it. Only when nothing is known is it "Disk".

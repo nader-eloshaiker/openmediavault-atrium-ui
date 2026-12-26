@@ -10859,6 +10859,33 @@ export const CONTRACT_EXAMPLES = {
           "exiting. To continue, add one or more '-T permissive' options.",
       },
     },
+    m2Sata: {
+      status: 200,
+      value: {
+        devicefile:
+          "/dev/disk/by-id/ata-Example_M.2_SATA_SSD_500GB_EXAMPLE-SERIAL-0203",
+        devicemodel: "Example M.2 SATA SSD 500GB",
+        serialnumber: "EXAMPLE-SERIAL-0203",
+        wwn: "EXAMPLE-WWN-0203",
+        firmwareversion: "X0TA1B0",
+        usercapacity: "500,107,862,016 bytes [500 GB]",
+        modelfamily: "Example SATA SSD family",
+        luwwndeviceid: "EXAMPLE-WWN-0203",
+        sectorsize: "512 bytes logical/physical",
+        rotationrate: "Solid State Device",
+        formfactor: "M.2",
+        trimcommand: "Available, deterministic, zeroed",
+        deviceis: "In smartctl database 7.3/5528",
+        ataversionis: "ACS-4 T13/BSR INCITS 529 revision 5",
+        sataversionis: "SATA 3.3, 6.0 Gb/s (current: 6.0 Gb/s)",
+        localtimeis: "Sat Dec 26 09:12:40 2026 UTC",
+        smartsupportis: "Enabled",
+        smartoverallhealthselfassessmenttestresult: "PASSED",
+        temperature: "38",
+        powercycles: "214",
+        poweronhours: "18310",
+      },
+    },
     ataFailing: {
       status: 200,
       value: {

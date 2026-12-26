@@ -11,8 +11,11 @@
 // `FileSystemMgmt.enumerateFilesystems`; the array from `MdMgmt.enumerateDevices`; which devices are
 // offered from `FileSystemMgmt.getCandidatesBg` with the disk-use model (phase-5 6.3). The space a new
 // file system gives is an estimate made in the browser and said with "about" (phase-5 D18).
-import type { DrivePictureShape } from "@atrium-ui/react-ui-components";
+import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 import { listWords, type Sentence } from "./model.ts";
+
+/** The lab's disks have a kind or none; it draws no M.2 SATA stick or USB flash drive. */
+type LabShape = DrivePictureKind | "disk";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────────────────────
 
@@ -23,7 +26,7 @@ export interface StorageDevice {
   id: string;
   group: DeviceGroup;
   /** The disk's kind from the drive-kind store; `disk` when it was never set; `raid` for an array. */
-  kind: DrivePictureShape | "raid";
+  kind: LabShape | "raid";
   sizeGiB: number;
   model?: string;
   serial?: string;
@@ -36,7 +39,7 @@ export interface StorageDevice {
 /** A disk that cannot be used, with the disks slice's blocker sentence (phase-5 6.3). */
 export interface BlockedDevice {
   id: string;
-  kind: DrivePictureShape;
+  kind: LabShape;
   sizeGiB: number;
   model: string;
   reason: string;

@@ -16,9 +16,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const KINDS: readonly DrivePictureShape[] = ["hdd", "ssd", "nvme", "disk"];
+const KINDS: readonly DrivePictureShape[] = [
+  "hdd",
+  "ssd",
+  "nvme",
+  "m2-sata",
+  "usb",
+  "disk",
+];
 const NAME: Record<DrivePictureShape, string> = {
   ...KIND_NAME,
+  nvme: "M.2 NVMe SSD",
+  "m2-sata": "M.2 SATA SSD",
+  usb: "USB flash drive",
   disk: "Kind not known",
 };
 const SIZES: readonly { size: DrivePictureSize; name: string }[] = [
@@ -61,6 +71,12 @@ export const Sheet: Story = {
 export const HardDisk: Story = { args: { kind: "hdd", size: "large" } };
 export const Ssd: Story = { args: { kind: "ssd", size: "large" } };
 export const NvmeStick: Story = { args: { kind: "nvme", size: "large" } };
+
+/** An M.2 SATA SSD: the same 2280 stick keyed twice (B and M keys), where NVMe has the M key only. */
+export const M2SataStick: Story = { args: { kind: "m2-sata", size: "large" } };
+
+/** A USB flash drive standing up, its plug at the foot. */
+export const UsbFlashDrive: Story = { args: { kind: "usb", size: "large" } };
 
 /** The stick standing upright, its contact fingers at the foot, as the temperatures draw it. */
 export const NvmeStickUpright: Story = {

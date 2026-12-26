@@ -36,5 +36,7 @@ post:
               $ref: ../../examples/smartGetInformation.nvme.yaml
             sata:
               $ref: ../../examples/smartGetInformation.sata.yaml
+            m2Sata:
+              $ref: ../../examples/smartGetInformation.m2Sata.yaml
             ataFailing:
               $ref: ../../examples/smartGetInformation.ataFailing.yaml

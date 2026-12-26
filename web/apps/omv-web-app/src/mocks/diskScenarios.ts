@@ -625,18 +625,25 @@ const healthyInfo = (disk: Disk) =>
 /**
  * The default scenario's (`admin`) disks, the VM capture, as the kinds a NAS has, so every picture of the NAS
  * draws each disk as its kind on the first page (owner, 2026-12-07: "I cannot see it due to the
- * scenario"): sda and sdb hard disks, sdc and sdd SSDs, by their `rotationrate`, keyed on the capture's serial. sr0 is the VM's CD
- * drive: no kind, drawn as a plain drive. Only Smart.getInformation changes; the rest stays as captured.
- * sde to sdg, the ZFS pools' disks (zfsScenarios.ts), are hard disks.
+ * scenario"): sda and sdb 3.5" hard disks, sdc an M.2 SATA SSD and sdd a 2.5" SATA SSD (owner,
+ * 2026-12-26: "the difference between an M.2 SSD and a SATA SSD"), by their `rotationrate` and
+ * `formfactor`, keyed on the capture's serial. sr0 is the VM's CD drive: no kind, drawn as a plain
+ * drive. Only Smart.getInformation changes; the rest stays as captured. sde to sdg, the ZFS pools'
+ * disks (zfsScenarios.ts), are hard disks.
  */
-const VM_ROTATION: Readonly<Record<string, string>> = {
-  "SERIAL-0002": "7200 rpm",
-  "SERIAL-0003": "7200 rpm",
-  "SERIAL-0004": "Solid State Device",
-  "SERIAL-0005": "Solid State Device",
-  "SERIAL-0007": "7200 rpm",
-  "SERIAL-0008": "7200 rpm",
-  "SERIAL-0009": "7200 rpm",
+const VM_ROTATION: Readonly<
+  Record<string, { rotationrate: string; formfactor: string }>
+> = {
+  "SERIAL-0002": { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
+  "SERIAL-0003": { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
+  "SERIAL-0004": { rotationrate: "Solid State Device", formfactor: "M.2" },
+  "SERIAL-0005": {
+    rotationrate: "Solid State Device",
+    formfactor: "2.5 inches",
+  },
+  "SERIAL-0007": { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
+  "SERIAL-0008": { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
+  "SERIAL-0009": { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
 };
 
 function vmInfo(params: unknown): Reply | undefined {
@@ -654,7 +661,7 @@ function vmInfo(params: unknown): Reply | undefined {
     ...INFO_FAILING,
     devicefile,
     smartoverallhealthselfassessmenttestresult: "PASSED",
-    rotationrate: rotation,
+    ...rotation,
   });
 }
 

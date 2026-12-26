@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The drive pictures: every kind at every size, decorative, drawn in the neutral inks from classes
-// alone (no colour written into the drawing), at the pixel size of their box; the NVMe stick lying
-// flat or standing upright; and the kind read from the contract's rows, never guessed.
+// alone (no colour written into the drawing), at the pixel size of their box; the M.2 sticks lying
+// flat or standing upright, keyed as NVMe or SATA; and the kind and form read from the contract's
+// rows, never guessed.
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DrivePicture } from "./drive-picture";
 import {
   DRIVE_PICTURE_BOX,
+  driveFormOf,
   driveKindOf,
+  driveKindOfForm,
   drivePictureBox,
+  drivePictureShapeOf,
+  isUsbDisk,
 } from "./drive-picture-model";
 
-const KINDS = ["hdd", "ssd", "nvme", "disk"] as const;
+const KINDS = ["hdd", "ssd", "nvme", "m2-sata", "usb", "disk"] as const;
 const SIZES = ["marker", "tile", "large"] as const;
 
 describe("DrivePicture", () => {
@@ -26,7 +31,7 @@ describe("DrivePicture", () => {
       </>,
     );
     const svgs = container.querySelectorAll("svg[data-slot=drive-picture]");
-    expect(svgs).toHaveLength(12);
+    expect(svgs).toHaveLength(18);
     for (const kind of KINDS) {
       for (const size of SIZES) {
         const svg = container.querySelector(
@@ -65,21 +70,26 @@ describe("DrivePicture", () => {
 
   it("makes every drive as tall as the others at its size, as wide as its device's proportion", () => {
     for (const size of ["tile", "large"] as const) {
-      const { hdd, ssd, disk } = DRIVE_PICTURE_BOX[size];
+      const { hdd, ssd, disk, usb } = DRIVE_PICTURE_BOX[size];
       const stick = drivePictureBox("nvme", size, "upright");
-      for (const box of [ssd, disk, stick]) {
+      const sata = drivePictureBox("m2-sata", size, "upright");
+      for (const box of [ssd, disk, stick, sata, usb]) {
         expect(box.h).toBe(hdd.h);
       }
-      // 3.5" 101.6 x 147mm and 2.5" 69.85 x 100mm: one proportion; M.2 2280: 22 x 80mm.
+      // 3.5" 101.6 x 147mm and 2.5" 69.85 x 100mm: one proportion; M.2 2280: 22 x 80mm, NVMe or
+      // SATA; a USB flash drive about 20 x 58mm with its plug.
       expect(ssd.w).toBe(hdd.w);
+      expect(sata).toEqual(stick);
       expect(stick.w / stick.h).toBeGreaterThan(0.25);
       expect(stick.w / stick.h).toBeLessThan(0.3);
+      expect(usb.w / usb.h).toBeGreaterThan(0.33);
+      expect(usb.w / usb.h).toBeLessThan(0.38);
     }
     expect(DRIVE_PICTURE_BOX.marker.ssd).toEqual(DRIVE_PICTURE_BOX.marker.hdd);
     expect(DRIVE_PICTURE_BOX.tile.hdd.h).toBe(56);
   });
 
-  it("stands the NVMe stick upright on request, its lying box turned on its side, and leaves the others as they are", () => {
+  it("stands the M.2 sticks upright on request, its lying box turned on its side, and leaves the others as they are", () => {
     const { container } = render(
       <>
         {KINDS.flatMap((kind) =>
@@ -94,15 +104,17 @@ describe("DrivePicture", () => {
         )}
       </>,
     );
-    for (const size of SIZES) {
-      const lying = DRIVE_PICTURE_BOX[size].nvme;
-      expect(drivePictureBox("nvme", size, "upright")).toEqual({
+    for (const [size, stick] of SIZES.flatMap((z) =>
+      (["nvme", "m2-sata"] as const).map((k) => [z, k] as const),
+    )) {
+      const lying = DRIVE_PICTURE_BOX[size][stick];
+      expect(drivePictureBox(stick, size, "upright")).toEqual({
         w: lying.h,
         h: lying.w,
       });
-      expect(drivePictureBox("nvme", size)).toEqual(lying);
+      expect(drivePictureBox(stick, size)).toEqual(lying);
       const svg = container.querySelector(
-        `svg[data-kind="nvme"][data-size="${size}"]`,
+        `svg[data-kind="${stick}"][data-size="${size}"]`,
       );
       expect(svg).toHaveAttribute("data-orientation", "upright");
       expect(svg).toHaveAttribute("width", String(lying.h));
@@ -114,7 +126,7 @@ describe("DrivePicture", () => {
       );
       expect(turn?.getAttribute("class")).toBeNull();
       expect(turn?.getAttribute("style")).toBeNull();
-      for (const kind of ["hdd", "ssd", "disk"] as const) {
+      for (const kind of ["hdd", "ssd", "usb", "disk"] as const) {
         const other = container.querySelector(
           `svg[data-kind="${kind}"][data-size="${size}"]`,
         );
@@ -155,6 +167,125 @@ describe("DrivePicture", () => {
         ),
       );
     }
+  });
+});
+
+describe("the M.2 sticks", () => {
+  it("cut one key notch for NVMe (M key) and two for SATA (B and M keys)", () => {
+    for (const size of SIZES) {
+      const { container } = render(
+        <>
+          <DrivePicture kind="nvme" size={size} />
+          <DrivePicture kind="m2-sata" size={size} />
+        </>,
+      );
+      // Each notch is two steps across the connector edge in the outline.
+      const steps = (kind: string) =>
+        (
+          container
+            .querySelector(`svg[data-kind="${kind}"] [data-part="body"]`)
+            ?.getAttribute("d")
+            ?.match(/H/gu) ?? []
+        ).length;
+      expect(steps("m2-sata") - steps("nvme")).toBe(2);
+    }
+  });
+});
+
+describe("a drive's form", () => {
+  const sata = (formfactor?: string) => ({
+    rotationrate: "Solid State Device",
+    ...(formfactor === undefined ? {} : { formfactor }),
+  });
+  const usbLinks = {
+    devicefile: "/dev/disk/by-id/usb-Example_Flash_Drive_EXAMPLE-0:0",
+    devicelinks: [
+      "/dev/disk/by-id/usb-Example_Flash_Drive_EXAMPLE-0:0",
+      "/dev/disk/by-path/pci-0000:00:14.0-usb-0:3:1.0-scsi-0:0:0:0",
+    ],
+  };
+
+  it("tells an M.2 SATA SSD from a 2.5-inch SATA SSD by smartctl's form factor", () => {
+    expect(driveFormOf({ devicename: "sdc" }, sata("M.2"))).toBe("m2-sata");
+    expect(driveFormOf({ devicename: "sde" }, sata("2.5 inches"))).toBe(
+      "sata-ssd",
+    );
+    expect(driveFormOf({ devicename: "sde" }, sata("mSATA"))).toBe("sata-ssd");
+    // An SSD whose form smartctl does not say is an SSD, no more.
+    expect(driveFormOf({ devicename: "sdf" }, sata())).toBe("ssd");
+    expect(driveFormOf({ devicename: "sdf" }, sata(""))).toBe("ssd");
+  });
+
+  it("knows NVMe by its name, a hard disk by its speed, whatever its form factor", () => {
+    expect(driveFormOf({ devicename: "nvme0n1" })).toBe("nvme");
+    expect(
+      driveFormOf(
+        { devicename: "sda" },
+        { rotationrate: "7200 rpm", formfactor: "3.5 inches" },
+      ),
+    ).toBe("hdd");
+    expect(
+      driveFormOf(
+        { devicename: "sda" },
+        { rotationrate: "5400 rpm", formfactor: "2.5 inches" },
+      ),
+    ).toBe("hdd");
+  });
+
+  it("calls a disk on USB that reports no kind a USB flash drive, and a USB disk that does its kind", () => {
+    expect(driveFormOf({ devicename: "sdi", ...usbLinks })).toBe("usb");
+    expect(driveFormOf({ devicename: "sdi", ...usbLinks }, {})).toBe("usb");
+    expect(
+      driveFormOf(
+        { devicename: "sdk", ...usbLinks },
+        { rotationrate: "5400 rpm" },
+      ),
+    ).toBe("hdd");
+  });
+
+  it("never guesses: no read and no USB link is no form", () => {
+    expect(driveFormOf({ devicename: "sdc" })).toBeNull();
+    expect(
+      driveFormOf({
+        devicename: "sdc",
+        devicefile: "/dev/disk/by-id/ata-Example_SSD_EXAMPLE-SERIAL-0004",
+        devicelinks: ["/dev/disk/by-path/pci-0000:00:17.0-ata-3"],
+      }),
+    ).toBeNull();
+  });
+
+  it("knows a disk on USB by its by-id or its by-path link only", () => {
+    expect(isUsbDisk(usbLinks)).toBe(true);
+    expect(
+      isUsbDisk({
+        devicelinks: [
+          "/dev/disk/by-path/pci-0000:00:14.0-usb-0:3:1.0-scsi-0:0:0:0",
+        ],
+      }),
+    ).toBe(true);
+    expect(
+      isUsbDisk({
+        devicefile: "/dev/disk/by-id/ata-Example_usb-ish_name",
+        devicelinks: ["/dev/disk/by-id/wwn-0x5000"],
+      }),
+    ).toBe(false);
+    expect(isUsbDisk({})).toBe(false);
+  });
+
+  it("gives each form its kind for the temperatures and its picture", () => {
+    expect(
+      (["hdd", "ssd", "sata-ssd", "m2-sata", "nvme", "usb", null] as const).map(
+        (form) => [driveKindOfForm(form), drivePictureShapeOf(form)],
+      ),
+    ).toEqual([
+      ["hdd", "hdd"],
+      ["ssd", "ssd"],
+      ["ssd", "ssd"],
+      ["ssd", "m2-sata"],
+      ["nvme", "nvme"],
+      [null, "usb"],
+      [null, "disk"],
+    ]);
   });
 });
 

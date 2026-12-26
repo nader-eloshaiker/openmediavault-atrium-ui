@@ -15,6 +15,10 @@ export interface SmartInformation {
   /** Display text, such as "8,589,934,592 bytes [8.58 GB]"; empty for an NVMe disk. */
   usercapacity: string;
   modelfamily?: string;
+  /** Display text from smartctl's "Rotation Rate" line: a speed such as "7200 rpm" for a hard disk, "Solid State Device" for an SSD. Absent when smartctl does not report it (an NVMe disk, many USB flash drives). */
+  rotationrate?: string;
+  /** Display text from smartctl's "Form Factor" line, such as "3.5 inches", "2.5 inches" or "M.2" (an M.2 stick on SATA, a /dev/sdX disk). Absent when smartctl does not report it, as for an NVMe disk. */
+  formfactor?: string;
   /** Display text, such as "Enabled", or "Unavailable - device lacks SMART capability." (observed for the test VM's virtual SATA disks). */
   smartsupportis?: string;
   /** Display text, "PASSED" or "FAILED!". */

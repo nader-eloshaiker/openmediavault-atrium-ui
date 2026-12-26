@@ -5,8 +5,9 @@
 //
 // What the dashboard reads, and so what it can say:
 // - DiskMgmt.getList for the disks, their temperature and power state; it wakes nothing.
-// - A disk's kind from Smart.getInformation, read only for the disks that list reports awake; a
-//   sleeping disk has no kind (null), and an NVMe disk is known by its name (`driveKindOf`).
+// - A disk's kind and form from Smart.getInformation, read only for the disks that list reports
+//   awake; a sleeping disk has no kind (null) until the store knows it, an NVMe disk is known by its
+//   name and a USB flash drive by its links (`driveFormOf`, hooks/useDriveKinds.ts).
 // - FileSystemMgmt.enumerateMountedFilesystems and FileSystemMgmt.getList for the storage. A file
 //   system on a RAID array (md) is an ordinary row with no disk attached: MdMgmt is never read here,
 //   and a disk that DiskMgmt.getList marks `israid` is a RAID member, never unused.
@@ -32,8 +33,11 @@ import type {
 import {
   diskGroups,
   diskTemperatureOf,
+  isUsbDisk,
   memberOnDisk,
+  poolLayoutOf,
   type DiskGroup,
+  type DriveForm,
   type DrivePictureKind,
   type LivePoint,
   type NasDisk,
@@ -47,6 +51,7 @@ import {
   type NasStorage,
   type NasWay,
   type NasWayId,
+  type PoolLayout,
 } from "@atrium-ui/react-ui-components";
 import { isAsleep } from "../disks/diskWords.ts";
 import { formatBytes, parseByteCount } from "../format/format.ts";
@@ -96,8 +101,8 @@ export interface NasModelWords {
   asleep: string;
   /** "36 °C". */
   celsius: (c: number) => string;
-  /** "Hard disk, 3.6 TiB". */
-  diskSummary: (kind: NasDiskKind, size: string | null) => string;
+  /** "Hard disk, 3.6 TiB", "M.2 SATA SSD, 465.8 GiB": the form's words, else the kind's. */
+  diskSummary: (form: DriveForm | NasDiskKind, size: string | null) => string;
   /** A storage's state: "Full", "Almost full", "No reading", "Missing". */
   storageState: (state: FsState | "missing") => string;
   /** A pool's state from Zfs.getPoolStatus. */
@@ -106,6 +111,8 @@ export interface NasModelWords {
   systemDrive: string;
   /** "ZFS pool". */
   zfsPool: string;
+  /** A pool's layout: "RAID-Z1", "mirror", "stripe". */
+  poolLayout: (layout: PoolLayout) => string;
   /** The file system type for people: "EXT4". */
   fsType: (type: string) => string;
   /** A file system on a RAID array: "Its disks are listed on the RAID page." */
@@ -360,7 +367,9 @@ export function buildStorage(
       folders: [],
       ...(devices === "failed"
         ? { disksNote: words.poolDisksUnread, disksUnread: true }
-        : {}),
+        : devices === undefined || devices.length === 0
+          ? {}
+          : { layout: words.poolLayout(poolLayoutOf(devices)) }),
     });
     facts.set(id, { ...own, open: { kind: "pool", pool } });
     const on = Array.isArray(devices) ? devices.map((d) => d.devicefile) : [];
@@ -382,6 +391,8 @@ export interface DiskInput {
   disks: readonly DiskDevice[];
   /** Each disk's kind by `devicename`; a disk missing from here was not read (asleep, or failed). */
   kinds: ReadonlyMap<string, DrivePictureKind | null>;
+  /** Each disk's form by `devicename` (`useDriveForms`), where known; it says the kind too. */
+  forms?: ReadonlyMap<string, DriveForm | null>;
   /** The session's disk-health reading, when the person asked for one. */
   health: readonly SmartDevice[] | undefined;
 }
@@ -393,8 +404,21 @@ export interface DiskInput {
  */
 export function nasDiskKind(
   kind: DrivePictureKind | null | undefined,
+  form?: DriveForm | null,
 ): NasDiskKind {
-  return kind ?? "disk";
+  switch (form) {
+    case "usb":
+      return "usb";
+    case "sata-ssd":
+    case "m2-sata":
+    case "ssd":
+      return "ssd";
+    case "hdd":
+    case "nvme":
+      return form;
+    default:
+      return kind ?? "disk";
+  }
 }
 
 export function buildDisks(
@@ -418,12 +442,22 @@ export function buildDisks(
           : words.health(state);
     const asleep = isAsleep(disk.powermode);
     const c = asleep ? null : diskTemperature(disk.temperature);
-    const kind = nasDiskKind(input.kinds.get(disk.devicename));
+    const form = input.forms?.get(disk.devicename) ?? undefined;
+    const kind = nasDiskKind(input.kinds.get(disk.devicename), form);
     const size = parseByteCount(disk.size);
+    const holds = storage.storage
+      .filter((s) => storage.members.get(s.id)?.(disk) === true)
+      .map((s) => s.id);
+    const system =
+      disk.isroot ||
+      storage.storage.some((s) => s.system === true && holds.includes(s.id));
     return {
       id: disk.devicename,
       device: disk.devicename,
       kind,
+      ...(form === undefined || form === null ? {} : { form }),
+      ...(isUsbDisk(disk) ? { removable: true } : {}),
+      ...(system ? { system: true } : {}),
       awake: !asleep,
       health: state,
       healthLabel,
@@ -433,12 +467,11 @@ export function buildDisks(
           ? {}
           : { detail: words.celsius(c) }),
       summary: words.diskSummary(
-        kind,
+        form ?? kind,
         size === null ? null : formatBytes(size),
       ),
-      storage: storage.storage
-        .filter((s) => storage.members.get(s.id)?.(disk) === true)
-        .map((s) => s.id),
+      ...(size === null ? {} : { size: formatBytes(size) }),
+      storage: holds,
       ...(disk.israid ? { raidMember: true } : {}),
     };
   });
@@ -556,6 +589,8 @@ export function buildInterfaces(
 export interface NasInput {
   disks: readonly DiskDevice[] | undefined;
   kinds: ReadonlyMap<string, DrivePictureKind | null>;
+  /** Each disk's form (`useDriveForms`); left out, the disks have their kind only. */
+  forms?: ReadonlyMap<string, DriveForm | null>;
   health: readonly SmartDevice[] | undefined;
   mounted: readonly MountedFilesystem[] | undefined;
   configured: readonly ConfiguredFilesystem[] | undefined;
@@ -597,7 +632,12 @@ export function nasModel(input: NasInput, words: NasModelWords): NasModel {
     words,
   );
   const disks = buildDisks(
-    { disks: input.disks ?? [], kinds: input.kinds, health: input.health },
+    {
+      disks: input.disks ?? [],
+      kinds: input.kinds,
+      ...(input.forms === undefined ? {} : { forms: input.forms }),
+      health: input.health,
+    },
     built,
     words,
   );

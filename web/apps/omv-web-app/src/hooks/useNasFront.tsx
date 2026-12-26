@@ -22,17 +22,9 @@ export function useNasFrontWords() {
     raid: t("dashboard.drawn.raid"),
     unused: t("dashboard.drawn.unused"),
     ready: t("dashboard.drawn.ready"),
-    stick: (summary, holds) => (
-      <>
-        {[t("dashboard.drawn.board"), summary].filter(Boolean).join(", ")}
-        {holds === undefined ? null : (
-          <>
-            {", "}
-            <strong>{holds}</strong>
-          </>
-        )}
-      </>
-    ),
+    system: t("dashboard.drawn.system"),
+    poolTech: (tech, layout) => t("dashboard.drawn.poolTech", { tech, layout }),
+    form: (form) => t(`dashboard.form.${form}`),
   };
 
   const scan: ScanWords = {
