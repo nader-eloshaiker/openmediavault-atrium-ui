@@ -7,9 +7,13 @@
 // - otherwise Smart.getInformation, which can wake a sleeping disk (OMV runs smartctl on it without
 //   `-n standby`), is read once and only for a disk that is awake: DiskMgmt.getList reports it awake,
 //   or the session's disk-health check read it in the last five minutes. Its `rotationrate` gives the
-//   kind and its `formfactor` an SSD's form (`driveFormOf`); what it gives is kept in the store. A
-//   sleeping disk not in the store has no form;
-// - a disk on USB (its by-id or by-path link) that reports no kind is a USB flash drive, read or not.
+//   kind and its `formfactor` an SSD's form (`driveFormOf`); what it gives is kept in the store;
+// - a disk with no form yet is given one without a read (`formWithoutRead`): on USB (its by-id or
+//   by-path link) a USB flash drive, read or not; asleep, a hard disk. OMV gives no `rotational` in
+//   any call, but a disk only sleeps when it spins down: the spin-down timers of OMV and of the
+//   spindown plugin are for spinning disks, so an SSD in standby is rare and only by hand. A USB
+//   stick, which calls itself rotational, is caught by its links first. This is never stored, so
+//   the disk's own read, once it is awake, replaces it.
 // The store is asked first, and a read waits for its answer, so a stored form is never read again.
 // The kind (hard disk, SSD, NVMe SSD) is the form's (`driveKindOfForm`), for the pages that group or
 // draw by kind.
@@ -39,6 +43,7 @@ import { useQueries } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { diskHealth } from "../dashboard/diskHealth.ts";
 import { isAwake } from "../dashboard/nasModel.ts";
+import { isAsleep } from "../disks/diskWords.ts";
 import { diskKindKey } from "../disks/driveKindStore.ts";
 import { useMemoryStore } from "../shell/memoryStore.ts";
 import { useStoredDriveKinds } from "./useStoredDriveKinds.ts";
@@ -139,10 +144,14 @@ export function useDriveForms(
       learned.push([key, form]);
     }
   });
-  // A disk on USB whose read has not answered, or said nothing, is a USB flash drive.
+  // A disk with no form from its name, the store or a read takes what can be told without one.
   for (const disk of list) {
-    if ((kinds.get(disk.devicename) ?? null) === null && isUsbDisk(disk)) {
-      kinds.set(disk.devicename, "usb");
+    if ((kinds.get(disk.devicename) ?? null) !== null) {
+      continue;
+    }
+    const guess = formWithoutRead(disk);
+    if (guess !== null) {
+      kinds.set(disk.devicename, guess);
     }
   }
 
@@ -157,6 +166,20 @@ export function useDriveForms(
   }, [toLearn, settled, learn]);
 
   return kinds;
+}
+
+/**
+ * A disk's form from DiskMgmt.getList alone, for a disk whose read has not answered or said nothing:
+ * on USB a USB flash drive (its links win, since a stick calls itself rotational); asleep a hard
+ * disk (only a spinning disk spins down); else not known. NVMe is known by its name before this.
+ */
+export function formWithoutRead(
+  disk: Pick<DiskDevice, "devicefile" | "devicelinks" | "powermode">,
+): DriveForm | null {
+  if (isUsbDisk(disk)) {
+    return "usb";
+  }
+  return isAsleep(disk.powermode) ? "hdd" : null;
 }
 
 /**

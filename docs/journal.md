@@ -3062,3 +3062,8 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
   SSDs, and its SSDs are read again once). A device name `nvme…` is an NVMe SSD. A USB disk is known
   from its udev links (`by-id/usb-…`, `by-path/…-usb-…`), never from `hotpluggable`, which OMV also
   sets for SAS and hot-plug SATA ports. The contract now documents `formfactor` and `rotationrate`.
+- **An asleep disk never read is a hard disk** (owner's NAS: its hard disks sleep under the spindown
+  plugin). No OMV call gives `rotational` (`DiskMgmt.getList` has no such field), but only a
+  spinning disk spins down, so `powermode` standby or sleep is the sign. The USB links win first,
+  since a USB stick calls itself rotational. This guess is never stored; the disk's own read, once
+  it is awake, replaces it. Only when nothing is known is it "Disk".

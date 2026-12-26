@@ -14,7 +14,11 @@ import {
 } from "../mocks/scenarios.ts";
 import { answer, seenCalls } from "../test/server.ts";
 import { useDiskList } from "./useDiskReads.ts";
-import { useDriveForms, useDriveKinds } from "./useDriveKinds.ts";
+import {
+  formWithoutRead,
+  useDriveForms,
+  useDriveKinds,
+} from "./useDriveKinds.ts";
 
 const reads = () =>
   seenCalls
@@ -132,9 +136,12 @@ describe("a disk's form", () => {
     expect(result.current.kinds.get("sdc")).toBe("ssd");
     expect(result.current.kinds.get("sde")).toBe("ssd");
     expect(result.current.kinds.get("sdi")).toBeNull();
-    // sdh is asleep and never read; its form is not known.
-    expect(reads().some((d) => d.includes("SERIAL-0108"))).toBe(false);
-    expect(result.current.forms.has("sdh")).toBe(false);
+    // sdh is asleep and never read; only a spinning disk spins down, so it is a hard disk.
+    const sdh = result.current.disks?.find((d) => d.devicename === "sdh");
+    expect(sdh?.powermode).toBe("STANDBY");
+    expect(reads()).not.toContain(sdh?.devicefile);
+    expect(result.current.forms.get("sdh")).toBe("hdd");
+    expect(result.current.kinds.get("sdh")).toBe("hdd");
     // The forms are stored, never the flash drives'.
     await waitFor(() => expect(writes().length).toBeGreaterThan(0));
     const last = writes().at(-1)?.params as { value: string };
@@ -143,6 +150,38 @@ describe("a disk's form", () => {
     );
     expect(stored).toContain("m2-sata");
     expect(stored).not.toContain("usb");
+  });
+});
+
+describe("a disk's form with no read", () => {
+  const plain = {
+    devicefile: "/dev/disk/by-id/ata-EXAMPLE_HDD_EXAMPLE-SERIAL-0001",
+    devicelinks: ["/dev/disk/by-id/ata-EXAMPLE_HDD_EXAMPLE-SERIAL-0001"],
+  };
+  const usb = {
+    devicefile:
+      "/dev/disk/by-id/usb-Example_Flash_Drive_EXAMPLE-SERIAL-0002-0:0",
+    devicelinks: [
+      "/dev/disk/by-id/usb-Example_Flash_Drive_EXAMPLE-SERIAL-0002-0:0",
+      "/dev/disk/by-path/pci-0000:00:14.0-usb-0:2:1.0-scsi-0:0:0:0",
+    ],
+  };
+
+  it("is a hard disk when the disk is asleep, since only a spinning disk spins down", () => {
+    expect(formWithoutRead({ ...plain, powermode: "STANDBY" })).toBe("hdd");
+    expect(formWithoutRead({ ...plain, powermode: "SLEEP" })).toBe("hdd");
+  });
+
+  it("is a USB flash drive on USB, asleep or not: a stick calls itself rotational", () => {
+    expect(formWithoutRead({ ...usb, powermode: "STANDBY" })).toBe("usb");
+    expect(formWithoutRead({ ...usb, powermode: "UNKNOWN" })).toBe("usb");
+  });
+
+  it("is not known for an awake disk, which is read instead", () => {
+    expect(
+      formWithoutRead({ ...plain, powermode: "ACTIVE or IDLE" }),
+    ).toBeNull();
+    expect(formWithoutRead({ ...plain, powermode: "UNKNOWN" })).toBeNull();
   });
 });
 
