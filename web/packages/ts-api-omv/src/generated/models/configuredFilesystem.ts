@@ -8,7 +8,7 @@ import type { ConfiguredFilesystemStatus } from './configuredFilesystemStatus.ts
  * A file system configured in OMV, or one being created, with its state in `status`. A configured file system that is not detected (status 3) or still being created (status 2) has no usage: its sizes are "-1", its percentage -1 and most device fields empty. A ZFS file system (type "zfs", from the openmediavault-zfs plugin) has its full name ("tank/media") as devicename, devicefile, predictabledevicefile, canonicaldevicefile and label, no UUID (null), no devlinks, its pool's disks as devicefiles and the first of them as parentdevicefile, and its sizes as JSON numbers (observed on the test VM).
  */
 export interface ConfiguredFilesystem {
-  /** 1 available (detected, and online when mounted), 2 being created, 3 missing (configured but not detected: its disk may be disconnected or have failed). */
+  /** 1 available (detected, and online when mounted), 2 being created, 3 missing (configured but not detected: its disk may be disconnected or have failed). A row for "/" with status 3 is an out-of-date entry, not a missing disk: a hidden entry (such as the one the Share root file system plugin makes) still names a system file system that was replaced. The row says neither the entry's own UUID nor that it is hidden (read from source, OMV 8.9.4). */
   status: ConfiguredFilesystemStatus;
   /** The kernel's name for the partition or device, such as "sda1"; empty unless available. */
   devicename: string;

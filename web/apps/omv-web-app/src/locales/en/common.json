@@ -160,6 +160,8 @@
       "clockLink": "Check Date and time",
       "fsFull": "Delete or move files to make space.",
       "fsMissing": "Check that its disk is connected. Computers cannot open its shared folders until then.",
+      "fsMissingOther": "Check that its disk is connected. The settings that use it do not work until then.",
+      "fsMissingUnused": "Check that its disk is connected. Remove it from OMV if the disk is gone for good.",
       "fsWarning": "It is {{percent}} full and has reached its warning level of {{threshold}}.",
       "diskUnmonitored": "The NAS sends no email about this disk because S.M.A.R.T. monitoring is off.",
       "diskReadAt": "Read at {{time}}.",
@@ -677,6 +679,16 @@
       "moreTiles_other": "{{count}} more are on the add-on's page.",
       "graphOff": "openmediavault draws this graph only while it collects performance statistics."
     }
+  },
+  "systemEntry": {
+    "title": "OMV's entry for the system file system is out of date",
+    "cause": "The entry still names the system file system that was there before. OMV shows it as missing, but the NAS runs normally.",
+    "fix": {
+      "plugin": "Remove the <plugin>openmediavault-sharerootfs</plugin> plugin and install it again to make a new entry.",
+      "pluginInUse": "The <plugin>openmediavault-sharerootfs</plugin> plugin made this entry. Removing and installing it again makes a new entry only when no shared folder or setting uses the entry.",
+      "generic": "This interface cannot change the entry. Correct it with the add-on that made it."
+    },
+    "pluginsLink": "Open Plugins"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -3662,6 +3674,7 @@
         "pastLevel": "{{count}} file systems are past their warning level.",
         "unread": "Cannot read how full {{count}} file systems are."
       },
+      "systemEntryStale": "OMV's entry for the system file system is out of date.",
       "fullest": "The fullest is {{percent}} full.",
       "found_one": "1 more on a disk is not mounted.",
       "found_other": "{{count}} more on the disks are not mounted."

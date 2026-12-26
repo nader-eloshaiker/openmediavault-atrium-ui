@@ -82,6 +82,8 @@ export function AttentionTitle({ row }: { row: AttentionRow }) {
           components={{ device: <IdentifierText value={row.device} /> }}
         />
       );
+    case "systemEntryStale":
+      return t("systemEntry.title");
     case "smartOff":
       return t("dashboard.attention.title.smartOff");
     case "disksUnwatched": {

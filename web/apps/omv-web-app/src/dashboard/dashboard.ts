@@ -183,7 +183,14 @@ export type StorageItem =
       /** The file system's page in this interface, when it has one (file-systems design 9). */
       address: string | null;
     }
-  | { kind: "missing"; key: string; name: FsName; address: string | null }
+  | {
+      kind: "missing";
+      key: string;
+      name: FsName;
+      address: string | null;
+      /** What is on it: shared folders, something else, or nothing (`missingUse`). */
+      use: MissingUse;
+    }
   | {
       kind: "zfsPool";
       key: string;
@@ -211,6 +218,9 @@ export function storageItems(
   }) => string | null = () => null,
   /** Whether a ZFS pool's item links to its page (the plugin is known to be installed). */
   zfsLinked = false,
+  /** What is on a missing file system; by default from its `_used` alone. */
+  onItOf: (fs: ConfiguredFilesystem) => MissingUse = (fs) =>
+    missingUse(fs, undefined),
 ): StorageItem[] {
   const zfs = new Map<string, MountedFilesystem[]>();
   for (const fs of mounted) {
@@ -251,6 +261,7 @@ export function storageItems(
       key: `missing:${fs.uuid || fs.devicefile}:${fs.mountpoint}`,
       name: fileSystemName(fs),
       address: addressOf(fs),
+      use: onItOf(fs),
     })),
   ];
   const rank = (item: StorageItem) =>
@@ -275,10 +286,82 @@ export function storageItems(
   );
 }
 
-/** Configured file systems whose disk is not detected (`FileSystemMgmt.getList` status 3). */
+/**
+ * Configured file systems whose disk is not detected (`FileSystemMgmt.getList` status 3). An entry for
+ * "/" is never one of them: the NAS runs from the system file system, so such an entry is out of date
+ * (`staleSystemEntry`), not a missing disk.
+ */
 export const missingFileSystems = (
   configured: readonly ConfiguredFilesystem[],
-): ConfiguredFilesystem[] => configured.filter((fs) => fs.status === 3);
+): ConfiguredFilesystem[] =>
+  configured.filter((fs) => fs.status === 3 && fs.mountpoint !== "/");
+
+/**
+ * What is on a missing file system, for the sentence after "Check that its disk is connected":
+ * shared folders, something else that refers to it, or nothing. `_used` counts every reference to
+ * the mount entry (a shared folder, an NFS share, a plugin's setting; FileSystemMgmt.getList). The
+ * shared folders, when they were read, name which: a folder on it by its mount entry's folder or
+ * stable path, as ShareMgmt.getList reports it. Unread, `_used` is taken to mean shared folders,
+ * since they are what refers to a file system in nearly every case.
+ */
+export type MissingUse = "folders" | "other" | "none";
+
+export function missingUse(
+  fs: Pick<ConfiguredFilesystem, "_used" | "mountpoint" | "devicefile">,
+  folders:
+    readonly { mntent?: { dir?: string; fsname?: string } }[] | undefined,
+): MissingUse {
+  if (folders === undefined) {
+    return fs._used ? "folders" : "none";
+  }
+  const on = folders.some(
+    (f) =>
+      (fs.mountpoint !== "" && f.mntent?.dir === fs.mountpoint) ||
+      (fs.devicefile !== "" && f.mntent?.fsname === fs.devicefile),
+  );
+  if (on) {
+    return "folders";
+  }
+  return fs._used ? "other" : "none";
+}
+
+/**
+ * The fixed UUID of the mount entry the Share root file system plugin (openmediavault-sharerootfs)
+ * makes for "/" when it is installed (its postinst). Its postrm deletes the entry on purge, only when
+ * nothing refers to it, and OMV removes a plugin with purge (Plugin.remove).
+ */
+export const SHAREROOTFS_ENTRY = "79684322-3eac-11ea-a974-63a080abab18";
+
+/**
+ * OMV's entry for "/" when it names a file system that is not found (getList status 3): the system
+ * file system was replaced or set up again after the entry was made. The NAS is running from "/",
+ * so nothing is missing; OMV skips such hidden entries when it writes the mounts, so start-up is not
+ * affected either.
+ */
+export const staleSystemEntry = (
+  configured: readonly ConfiguredFilesystem[],
+): ConfiguredFilesystem | undefined =>
+  configured.find((fs) => fs.mountpoint === "/" && fs.status === 3);
+
+/**
+ * How the out-of-date entry for "/" is put right. `plugin`: the Share root file system plugin made
+ * it and nothing refers to it, so removing the plugin (which deletes the entry) and installing it
+ * again makes a new one for the current system file system. `pluginInUse`: the plugin made it but
+ * something refers to it, so the purge keeps it and the plugin cannot make a new one. `generic`:
+ * another add-on made it, or its mount entry is not read (yet); no plugin advice then.
+ */
+export type SystemEntryFix = "plugin" | "pluginInUse" | "generic";
+
+export function systemEntryFix(
+  fs: Pick<ConfiguredFilesystem, "_used">,
+  /** FsTab.getByFsName for the entry's stable path: the entry, false for none, undefined unread. */
+  entry: { uuid: string } | false | undefined,
+): SystemEntryFix {
+  if (!entry || entry.uuid.toLowerCase() !== SHAREROOTFS_ENTRY) {
+    return "generic";
+  }
+  return fs._used ? "pluginInUse" : "plugin";
+}
 
 /**
  * How many file systems the Storage card draws as rings before "Show all" (dashboard spec 7, 3.5):
@@ -475,7 +558,14 @@ export function zfsPoolHealth(pool: {
 
 export type AttentionRow =
   | { kind: "fsFull"; key: string; name: FsName; address: string | null }
-  | { kind: "fsMissing"; key: string; name: FsName; address: string | null }
+  | {
+      kind: "fsMissing";
+      key: string;
+      name: FsName;
+      address: string | null;
+      use: MissingUse;
+    }
+  | { kind: "systemEntryStale"; key: string; fix: SystemEntryFix }
   | {
       kind: "diskCritical" | "diskWarning";
       key: string;
@@ -537,6 +627,11 @@ export interface AttentionInput {
   receivedAtMs: number;
   /** The Storage card's items, when read. */
   storage?: readonly StorageItem[];
+  /**
+   * OMV's entry for "/" names a file system that is not found (`staleSystemEntry`), with how it is
+   * put right: a Warning row, never a missing disk.
+   */
+  systemEntry?: SystemEntryFix;
   /** The session's last disk-health result, when there is one. */
   disks?: { devices: readonly SmartDevice[]; readAt: number };
   /** Services.getStatus, when read. */
@@ -573,8 +668,8 @@ export interface AttentionInput {
 /**
  * The rows of the attention list, worst first, then in a fixed order of kinds so rows do not change
  * places between polls: file system full, missing, disk failing, services down, file system nearly
- * full, scrub overdue, disk health not watched, data disks not watched, disk warning, disks at or
- * over their temperature alert limit, restart, clock.
+ * full, the system file system's entry out of date, scrub overdue, disk health not watched, data
+ * disks not watched, disk warning, disks at or over their temperature alert limit, restart, clock.
  * No row for Unknown, and none for "disk health not checked".
  *
  * The hot disks are one Warning row naming them all, from the same readings and the same rule
@@ -597,6 +692,7 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
         key: item.key,
         name: item.name,
         address: item.address,
+        use: item.use,
       });
     } else if (item.state === "critical") {
       full.push({
@@ -720,6 +816,15 @@ export function attentionRows(input: AttentionInput): AttentionRow[] {
     ...failing,
     ...down,
     ...nearlyFull,
+    ...(input.systemEntry === undefined
+      ? []
+      : [
+          {
+            kind: "systemEntryStale" as const,
+            key: "system-entry",
+            fix: input.systemEntry,
+          },
+        ]),
     ...scrubs,
     ...unwatched,
     ...warned,

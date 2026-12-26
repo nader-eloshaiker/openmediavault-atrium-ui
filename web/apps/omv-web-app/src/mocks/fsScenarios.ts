@@ -65,6 +65,7 @@ export const FS_SCENARIOS = [
   "fsNone",
   "fsListFails",
   "fsSharesFail",
+  "fsSystemEntryStale",
 ] as const;
 export type FsScenarioName = (typeof FS_SCENARIOS)[number];
 
@@ -95,6 +96,8 @@ export const FS_SCENARIO_LABELS: Record<FsScenarioName, string> = {
   fsNone: "File systems: none set up, only the system drive",
   fsListFails: "File systems: reading the list fails",
   fsSharesFail: "File systems: reading the shared folders fails",
+  fsSystemEntryStale:
+    "File systems: the sharerootfs entry for / names a replaced system file system (hand-written)",
 };
 
 export const isFsScenario = (name: string): name is FsScenarioName =>
@@ -136,6 +139,13 @@ const CREATED = asDto<DetectedFilesystem[]>(
 const NEW_FS = CREATED[0] as DetectedFilesystem;
 const CD = CREATED[1] as DetectedFilesystem;
 const ENTRY = asDto<MountEntry>(CONTRACT_EXAMPLES.fsTabGetByFsName.entry.value);
+/** The hidden entry the Share root file system plugin made for "/", naming a replaced file system. */
+const STALE_ROOT = asDto<ConfiguredFilesystem>(
+  CONTRACT_EXAMPLES.fileSystemMgmtGetList.staleSystemEntry.value.data[1],
+);
+const STALE_ROOT_ENTRY = asDto<MountEntry>(
+  CONTRACT_EXAMPLES.fsTabGetByFsName.sharerootfsStale.value,
+);
 const FREE = asDto<FilesystemCandidate[]>(
   JSON.parse(CONTRACT_EXAMPLES.execGetOutput.fsCandidatesFinished.value.output),
 );
@@ -445,6 +455,10 @@ export function newFsMockState(name: string): FsMockState {
     zfs: usesZfsMock(name) ? newZfsMockState(name) : undefined,
   };
   switch (name) {
+    case "fsSystemEntryStale":
+      state.configured.push(clone(STALE_ROOT));
+      state.entries[STALE_ROOT.devicefile] = clone(STALE_ROOT_ENTRY);
+      break;
     case "fsReuse": {
       // sdd holds an NTFS file system from another computer: not offered by the server, offered by
       // the interface as "Erase and reuse".

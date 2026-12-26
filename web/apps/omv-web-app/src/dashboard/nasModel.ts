@@ -292,8 +292,15 @@ export function buildStorage(
     });
   }
 
+  // A configured file system whose disk is not found, drawn as missing. Never the entry for "/": the
+  // NAS runs from the system file system, drawn above, so that entry is only out of date (the
+  // attention list says so).
   for (const fs of input.configured) {
-    if (fs.status !== 3 || input.mounted.some((m) => sameFs(m, fs))) {
+    if (
+      fs.status !== 3 ||
+      fs.mountpoint === "/" ||
+      input.mounted.some((m) => sameFs(m, fs))
+    ) {
       continue;
     }
     const id = fsId(fs);

@@ -46,3 +46,5 @@ post:
               $ref: ../../examples/fileSystemMgmtGetList.withTags.yaml
             zfs:
               $ref: ../../examples/fileSystemMgmtGetList.zfs.yaml
+            staleSystemEntry:
+              $ref: ../../examples/fileSystemMgmtGetList.staleSystemEntry.yaml

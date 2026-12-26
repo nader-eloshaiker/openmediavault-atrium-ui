@@ -153,8 +153,8 @@ describe("the order", () => {
 });
 
 describe("the summary", () => {
-  const kinds = (items: MountedItem[], found?: number) =>
-    listSummary(items, found).map((f) =>
+  const kinds = (items: MountedItem[], found?: number, stale = false) =>
+    listSummary(items, found, stale).map((f) =>
       f.kind === "one" || f.kind === "several"
         ? `${f.kind}:${f.problem}:${f.status}`
         : f.kind === "count"
@@ -210,5 +210,16 @@ describe("the summary", () => {
     expect(
       kinds(mountedItems(ROOT, [row("gone", 0, { status: 3 })], []), 0),
     ).toEqual(["count:2", "one:missing:critical", "fullest:10"]);
+  });
+
+  it("says the system file system's entry is out of date after the problems, before the fullest", () => {
+    expect(
+      kinds(mountedItems(ROOT, [row("gone", 0, { status: 3 })], []), 0, true),
+    ).toEqual([
+      "count:2",
+      "one:missing:critical",
+      "systemEntryStale",
+      "fullest:10",
+    ]);
   });
 });

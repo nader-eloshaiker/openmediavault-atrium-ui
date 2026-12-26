@@ -1,0 +1,13 @@
+summary: 'Written by hand from the source (openmediavault-sharerootfs postinst, OMV 8.9.4 FsTab::getByFsName): the hidden entry the plugin makes for "/", with the plugin''s fixed UUID, naming a system file system that was replaced later.'
+x-omv-status: 200
+value:
+  uuid: "79684322-3eac-11ea-a974-63a080abab18"
+  fsname: /dev/disk/by-uuid/00000000-0000-4000-8000-000000000041
+  dir: /
+  type: ext4
+  opts: errors=remount-ro
+  freq: 0
+  passno: 1
+  hidden: true
+  usagewarnthreshold: 0
+  comment: ""

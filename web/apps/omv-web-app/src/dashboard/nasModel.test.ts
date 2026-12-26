@@ -402,6 +402,24 @@ describe("the map's input", () => {
     });
   });
 
+  it("draws no missing storage for an out-of-date entry for /: the NAS runs from it", () => {
+    const stale = {
+      ...mounted("sdx1"),
+      devicefile: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000041",
+      mountpoint: "/",
+      status: 3,
+      mounted: false,
+    } as unknown as ConfiguredFilesystem;
+    const { input: nas } = nasModel(
+      input({
+        mounted: [mounted("nvme0n1p2", { mountpoint: "/", label: "" })],
+        configured: [stale],
+      }),
+      WORDS,
+    );
+    expect(nas.storage.map((s) => s.system ?? false)).toEqual([true]);
+  });
+
   it("reaches a folder by SMB only while Windows and Mac sharing is on", () => {
     const photos = folder("Photos", "/srv/sda1");
     const smb = [{ enable: true, sharedfolderref: photos.uuid } as never];
