@@ -1,3 +1,14 @@
+openmediavault-atrium-ui (8.0.0~beta4) stable; urgency=low
+
+  * The dashboard no longer calls the system disk missing when OMV's entry
+    for the system file system is out of date. It says what the entry is
+    and how to renew it.
+  * The dashboard's network band shows the ports that are set up first,
+    and counts spare ports with no cable in one line instead of marking
+    each one "Not connected".
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sun, 27 Dec 2026 15:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta3) stable; urgency=low
 
   * The NAS drawing on the dashboard groups the drives by the pool, array

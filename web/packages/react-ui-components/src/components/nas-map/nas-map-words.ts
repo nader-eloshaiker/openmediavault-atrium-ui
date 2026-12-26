@@ -148,6 +148,8 @@ export interface NasMapWords {
   }) => string;
   /** An interface that is down: "Not connected". */
   notConnected: string;
+  /** The spare ports, neither set up nor connected: "5 unused ports". */
+  unusedPorts: (count: number) => string;
   /** Where the band ends: "Your network". */
   world: string;
 

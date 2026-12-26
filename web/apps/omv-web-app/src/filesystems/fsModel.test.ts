@@ -219,6 +219,14 @@ describe("state and usage (0.2)", () => {
     expect(fsState(row(fs), pending)).toBe(want);
   });
 
+  it("takes the entry for / as mounted even when it names a file system not found", () => {
+    // The NAS runs from "/": an out-of-date entry for it is not a missing disk, and shared folders on
+    // it are found by their folder.
+    expect(
+      fsState(row({ mountpoint: "/", status: 3, mounted: false }), []),
+    ).toBe("ok");
+  });
+
   it("reads usage only for a mounted file system, by the dashboard's rule", () => {
     expect(fsUsage(row())).toBe("below");
     expect(fsUsage(row({ mounted: false }))).toBe("none");

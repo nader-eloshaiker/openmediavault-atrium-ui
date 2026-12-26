@@ -236,6 +236,7 @@ export const SCENARIOS = [
   "servicePending",
   "networkTwoPorts",
   "networkVirtual",
+  "networkSparePorts",
   "networkNoIpv6",
   "networkWifiDown",
   "logsLarge",
@@ -334,6 +335,8 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   servicePending: "Services: SMB/CIFS saved, not applied",
   networkTwoPorts: "Network: two ports, one unplugged",
   networkVirtual: "Network: twelve virtual interfaces",
+  networkSparePorts:
+    "Network: five spare ports listed before the one set up at 10 Gbit/s, and 25 virtual ones",
   networkNoIpv6: "Network: no IPv6, speed not reported",
   networkWifiDown: "Network: a Wi-Fi interface",
   logsLarge: "System logs: 12,000 entries, the newest 5,000 read",
@@ -718,6 +721,35 @@ const devices = (...rows: unknown[]): FixedAnswer => ({
   status: 200,
   value: { total: rows.length, data: rows },
 });
+/** A port with no settings in OMV (its placeholder identifier, no method) and no cable. */
+function spare(devicename: string, i: number): Record<string, unknown> {
+  const {
+    method: _m,
+    method6: _m6,
+    ...rest
+  } = ETH as Device & {
+    method?: string;
+    method6?: string;
+  };
+  const mac = `00:00:5e:00:53:${String(20 + i)}`;
+  return {
+    ...rest,
+    uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
+    devicename,
+    address: "",
+    netmask: "",
+    prefix: -1,
+    gateway: "",
+    address6: "",
+    prefix6: -1,
+    ether: mac,
+    state: "DOWN",
+    link: false,
+    speed: -1,
+    description: `${devicename} [${mac}]`,
+  };
+}
+
 const DASHBOARD_NETWORK: Partial<Record<ScenarioName, FixedAnswer | "wifi">> = {
   networkTwoPorts: devices(...DEVICES, {
     ...ETH,
@@ -742,6 +774,27 @@ const DASHBOARD_NETWORK: Partial<Record<ScenarioName, FixedAnswer | "wifi">> = {
       state: "UP",
       speed: 10000,
     })),
+  ),
+  // Six ports: the first five neither set up in OMV nor connected, then the only one set up (DHCP,
+  // 10 Gbit/s); then many containers' interfaces and loopback, in the order a real NAS listed them.
+  networkSparePorts: devices(
+    ...["enp7s0", "enp8s0", "enp11s0", "enp12s0", "enp16s0f0"].map((name, i) =>
+      spare(name, i),
+    ),
+    {
+      ...ETH,
+      devicename: "enp16s0f1",
+      speed: 10000,
+      description: "enp16s0f1 [00:00:5e:00:53:10]",
+    },
+    ...Array.from({ length: 25 }, (_, i) => ({
+      ...DEVICES[1],
+      devicename: `veth${String(i).padStart(4, "0")}b`,
+      type: "virtual",
+      state: "UP",
+      speed: 10000,
+    })),
+    DEVICES[1],
   ),
   networkNoIpv6: devices(
     {

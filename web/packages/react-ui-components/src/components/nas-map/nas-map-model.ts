@@ -186,6 +186,11 @@ export interface NasMapInput {
   folders: readonly NasFolder[];
   ways: readonly NasWay[];
   interfaces: readonly NasInterface[];
+  /**
+   * Ports neither set up nor connected: spares, counted in one quiet line under the interfaces and
+   * never drawn as "Not connected" (owner, 2026-12-26). The app leaves them out of `interfaces`.
+   */
+  unusedInterfaces?: number;
   reads: NasReads;
 }
 
@@ -277,6 +282,8 @@ export interface NasMapView {
   /** The ways in that are on (as items) and those that are off (one line). */
   ways: { on: NasWay[]; off: NasWay[] };
   interfaces: NasInterface[];
+  /** How many spare ports the band counts under its interfaces. */
+  unusedInterfaces: number;
   reads: NasReads;
   /** Every key on the map and what it stands for. */
   items: ReadonlyMap<string, NasMapItem>;
@@ -616,6 +623,7 @@ export function nasMapView(
     rows,
     ways: { on, off: input.ways.filter((w) => !w.enabled) },
     interfaces,
+    unusedInterfaces: input.unusedInterfaces ?? 0,
     reads: input.reads,
     items,
   };

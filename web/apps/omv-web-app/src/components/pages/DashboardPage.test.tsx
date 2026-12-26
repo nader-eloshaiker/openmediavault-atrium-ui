@@ -103,6 +103,34 @@ describe("the answer", () => {
     expect(needs()).toHaveTextContent(/Disk \/dev\/sdb reported a problem/);
   });
 
+  it("calls an out-of-date entry for the system file system a Warning, never a missing disk", async () => {
+    await dashboard({ scenario: "fsSystemEntryStale" });
+    await waitFor(
+      () =>
+        expect(needs()).toHaveTextContent(
+          "OMV's entry for the system file system is out of date",
+        ),
+      LONG,
+    );
+    const rows = within(needs()!).getAllByRole("listitem");
+    const entry = rows.find((r) => /entry for the system/.test(r.textContent));
+    expect(entry).toHaveTextContent(/^Warning:/);
+    expect(entry).toHaveTextContent(
+      "The entry still names the system file system that was there before. OMV shows it as missing, but the NAS runs normally. Remove the openmediavault-sharerootfs plugin and install it again to make a new entry.",
+    );
+    expect(
+      within(entry!).getByRole("link", { name: "Open Plugins" }),
+    ).toHaveAttribute("href", "/ui/system/plugins");
+    expect(needs()).not.toHaveTextContent(/system disk is missing/i);
+    expect(needs()).not.toHaveTextContent(/Check that its disk is connected/);
+    // The entry is read by the stable path getList reports, to see which plugin made it.
+    expect(
+      seenCalls.find((c) => c.call === "FsTab.getByFsName")?.params,
+    ).toEqual({
+      fsname: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000041",
+    });
+  });
+
   it("gives a pool whose last scrub is overdue a Warning row with its page, from one list read", async () => {
     await dashboard({ scenario: "zfsScrubOverdue" });
     await waitFor(

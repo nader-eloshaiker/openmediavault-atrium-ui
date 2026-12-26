@@ -138,6 +138,20 @@ export const NewNasWithExample: Story = {
   },
 };
 
+/**
+ * Spare ports (owner, 2026-12-26): the port that carries the traffic is drawn, and five ports neither
+ * set up nor connected are one quiet count under it, never five "Not connected".
+ */
+export const SparePorts: Story = {
+  args: {
+    input: {
+      ...baseNas(),
+      interfaces: baseNas().interfaces.filter((i) => i.up),
+      unusedInterfaces: 5,
+    },
+  },
+};
+
 /** 24 disks, 8 storage: a strip for the healthy disks beyond six, "+4 more" folders, "3 more" rows. */
 export const Many: Story = { args: { input: manyNas() } };
 

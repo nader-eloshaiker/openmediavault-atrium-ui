@@ -182,6 +182,22 @@ describe("a folder's state (0.3, 2.4)", () => {
     });
   });
 
+  it("goes by the folder alone on the system disk when OMV's entry for / is out of date", () => {
+    // The NAS runs from "/": the entry naming a replaced file system is not a missing disk, and OMV
+    // finds a folder on it by its folder (ShareMgmt.getList), so its own status stands.
+    const root = {
+      ...SDD1,
+      mountpoint: "/",
+      status: 3 as const,
+      mounted: false,
+    };
+    expect(folderState(PHOTOS, root)).toEqual({ pill: "ok" });
+    expect(folderState({ status: "ENOENT" }, root)).toEqual({
+      pill: "critical",
+      reason: "ENOENT",
+    });
+  });
+
   it.each([
     ["ENOENT_DB_MNTENT", SDD1, undefined, true, false, "fsGone"],
     [

@@ -17,6 +17,7 @@ import { addressIn } from "../filesystems/fsModel.ts";
 import {
   addressWithPrefix,
   attentionRows,
+  bandInterfaces,
   clockDifferenceSeconds,
   dashboardAnswer,
   diskState,
@@ -30,11 +31,15 @@ import {
   knownAreas,
   memoryUsage,
   missingFileSystems,
+  missingUse,
   overallStatus,
   serviceState,
   serviceSummary,
+  SHAREROOTFS_ENTRY,
   sortDisks,
+  staleSystemEntry,
   storageItems,
+  systemEntryFix,
   visibleInterfaces,
   type AreaInput,
 } from "./dashboard.ts";
@@ -469,6 +474,67 @@ describe("visibleInterfaces", () => {
     ]);
     expect(shown.map((d) => d.devicename)).toEqual(["enp2s0"]);
     expect(virtualCount).toBe(12);
+  });
+
+  it("draws the ports set up in OMV first and counts the spare ones, never as Not connected", () => {
+    // A real NAS's order: five ports neither set up nor connected, then the only one set up.
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const spare = (name: string): NetworkDevice => ({
+      ...ETH,
+      uuid: NEW,
+      method: undefined,
+      method6: undefined,
+      devicename: name,
+      link: false,
+      state: "DOWN",
+      speed: -1,
+      address: "",
+    });
+    const up = { ...ETH, devicename: "enp16s0f1", speed: 10000 };
+    const { shown, unused, virtualCount } = bandInterfaces([
+      spare("enp7s0"),
+      spare("enp8s0"),
+      spare("enp11s0"),
+      spare("enp12s0"),
+      spare("enp16s0f0"),
+      up,
+      { ...ETH, devicename: "veth0", type: "virtual" },
+      LIST[1]!,
+    ]);
+    expect(shown.map((d) => d.devicename)).toEqual(["enp16s0f1"]);
+    expect(unused).toBe(5);
+    expect(virtualCount).toBe(1);
+  });
+
+  it("orders set up and connected, set up and not connected, then connected and not set up", () => {
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const row = (
+      name: string,
+      setUp: boolean,
+      link: boolean,
+      change: Partial<NetworkDevice> = {},
+    ): NetworkDevice => ({
+      ...ETH,
+      devicename: name,
+      link,
+      ...(setUp ? {} : { uuid: NEW, method: undefined }),
+      ...change,
+    });
+    const { shown, unused } = bandInterfaces([
+      row("plugged", false, true),
+      row("cut", true, false),
+      row("spare", false, false),
+      row("main", true, true),
+      // A bond's port carries no method of its own, but the bond's settings: set up.
+      row("member", false, false, { _readonly: true }),
+    ]);
+    expect(shown.map((d) => d.devicename)).toEqual([
+      "main",
+      "cut",
+      "member",
+      "plugged",
+    ]);
+    expect(unused).toBe(1);
   });
 
   it("names the kinds it knows and nothing else", () => {
@@ -932,5 +998,117 @@ describe("attentionRows: disk monitoring (owner, 2026-12-24)", () => {
     expect(kinds.indexOf("smartOff")).toBeGreaterThan(
       kinds.indexOf("zfsScrubOverdue"),
     );
+  });
+});
+
+describe("the system file system's out-of-date entry", () => {
+  const configured = CONTRACT_EXAMPLES.fileSystemMgmtGetList.staleSystemEntry
+    .value.data as unknown as ConfiguredFilesystem[];
+  const stale = configured[1] as ConfiguredFilesystem;
+  const entry = CONTRACT_EXAMPLES.fsTabGetByFsName.sharerootfsStale.value;
+
+  it("is never a missing file system: the NAS runs from it", () => {
+    expect(missingFileSystems(configured)).toEqual([]);
+    expect(staleSystemEntry(configured)).toBe(stale);
+  });
+
+  it("is not there when the entry for / is found, or there is none", () => {
+    const fine = { ...stale, status: 1 as const, mounted: true };
+    expect(staleSystemEntry([fine])).toBeUndefined();
+    expect(
+      staleSystemEntry(
+        CONTRACT_EXAMPLES.fileSystemMgmtGetList.missing.value
+          .data as unknown as ConfiguredFilesystem[],
+      ),
+    ).toBeUndefined();
+  });
+
+  it("is put right with the plugin only when the plugin made it and nothing uses it", () => {
+    expect(entry.uuid).toBe(SHAREROOTFS_ENTRY);
+    expect(systemEntryFix(stale, entry)).toBe("plugin");
+    expect(systemEntryFix({ _used: true }, entry)).toBe("pluginInUse");
+    expect(
+      systemEntryFix(stale, { uuid: SHAREROOTFS_ENTRY.toUpperCase() }),
+    ).toBe("plugin");
+    expect(
+      systemEntryFix(stale, { uuid: "00000000-0000-4000-8000-000000000042" }),
+    ).toBe("generic");
+    expect(systemEntryFix(stale, false)).toBe("generic");
+    expect(systemEntryFix(stale, undefined)).toBe("generic");
+  });
+
+  it("is one Warning row after the nearly full file systems, never a missing disk", () => {
+    const storage = storageItems(
+      [
+        fs({
+          uuid: "w",
+          label: "warn",
+          percentage: 90,
+          usagewarnthreshold: 85,
+        }),
+        ROOT_FS,
+      ],
+      missingFileSystems(configured),
+    );
+    const rows = attentionRows({
+      info: undefined,
+      receivedAtMs: 0,
+      storage,
+      systemEntry: "plugin",
+      smartMonitoring: false,
+    });
+    expect(rows.map((r) => r.kind)).toEqual([
+      "fsWarning",
+      "systemEntryStale",
+      "smartOff",
+    ]);
+    expect(rows[1]).toEqual({
+      kind: "systemEntryStale",
+      key: "system-entry",
+      fix: "plugin",
+    });
+  });
+});
+
+describe("missingUse", () => {
+  const row = (used: boolean) => ({
+    _used: used,
+    mountpoint: "/srv/dev-disk-by-uuid-00000000-0000-4000-8000-000000000031",
+    devicefile: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000031",
+  });
+
+  it("names shared folders on it by their mount entry's folder or stable path", () => {
+    expect(
+      missingUse(row(true), [{ mntent: { dir: row(true).mountpoint } }]),
+    ).toBe("folders");
+    expect(
+      missingUse(row(true), [{ mntent: { fsname: row(true).devicefile } }]),
+    ).toBe("folders");
+  });
+
+  it("tells something else using it from nothing using it", () => {
+    expect(missingUse(row(true), [{ mntent: { dir: "/srv/other" } }])).toBe(
+      "other",
+    );
+    expect(missingUse(row(false), [])).toBe("none");
+  });
+
+  it("takes a reference for shared folders while they are not read", () => {
+    expect(missingUse(row(true), undefined)).toBe("folders");
+    expect(missingUse(row(false), undefined)).toBe("none");
+  });
+
+  it("carries what is on it into the missing item and its row", () => {
+    const configured = CONTRACT_EXAMPLES.fileSystemMgmtGetList.missing.value
+      .data as unknown as ConfiguredFilesystem[];
+    const storage = storageItems(
+      [DATA_FS],
+      missingFileSystems(configured),
+      undefined,
+      false,
+      (f) => missingUse(f, []),
+    );
+    const rows = attentionRows({ info: undefined, receivedAtMs: 0, storage });
+    expect(rows).toMatchObject([{ kind: "fsMissing", use: "other" }]);
   });
 });

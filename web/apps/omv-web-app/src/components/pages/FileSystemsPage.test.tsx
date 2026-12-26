@@ -553,4 +553,29 @@ describe("Storage > File systems", () => {
       screen.getByRole("link", { name: "Share a folder on it" }),
     ).toHaveAttribute("href", `/ui/storage/filesystems/${SDA1.uuid}`);
   });
+
+  it("says an out-of-date entry for the system file system above the list, with no row of its own", async () => {
+    await list({ scenario: "fsSystemEntryStale" });
+    const system = await rowOf("System disk");
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "OMV's entry for the system file system is out of date.",
+      ),
+    );
+    expect(summary()).not.toHaveTextContent(/missing/);
+    const notice = await screen.findByText(
+      /^The entry still names the system file system that was there before\./,
+    );
+    expect(notice).toHaveTextContent(
+      "OMV shows it as missing, but the NAS runs normally. Remove the openmediavault-sharerootfs plugin and install it again to make a new entry.",
+    );
+    expect(screen.getByRole("link", { name: "Open Plugins" })).toHaveAttribute(
+      "href",
+      "/ui/system/plugins",
+    );
+    // The system drive is one row, as mounted, with nothing to mount or remove.
+    expect(system).toHaveTextContent("OK");
+    expect(within(system).queryByRole("button")).toBeNull();
+    expect(within(table()).queryByText("Missing")).toBeNull();
+  });
 });
