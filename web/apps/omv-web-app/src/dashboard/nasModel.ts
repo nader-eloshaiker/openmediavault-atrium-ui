@@ -57,11 +57,11 @@ import { isAsleep } from "../disks/diskWords.ts";
 import { formatBytes, parseByteCount } from "../format/format.ts";
 import type { SystemSample, TrafficSample } from "../live/liveSamples.ts";
 import {
+  bandInterfaces,
   diskState,
   diskTemperature,
   fileSystemState,
   interfaceKind,
-  visibleInterfaces,
   zfsPoolHealth,
   type FsState,
 } from "./dashboard.ts";
@@ -578,7 +578,7 @@ export function buildInterfaces(
   devices: readonly NetworkDevice[],
   words: NasModelWords,
 ): NasInterface[] {
-  return visibleInterfaces(devices).shown.map((d) => {
+  return bandInterfaces(devices).shown.map((d) => {
     const speed = d.link ? words.speed(d.speed) : null;
     return {
       id: d.devicename,
@@ -658,6 +658,7 @@ export function nasModel(input: NasInput, words: NasModelWords): NasModel {
       folders,
       ways: buildWays(services, words),
       interfaces: buildInterfaces(input.interfaces ?? [], words),
+      unusedInterfaces: bandInterfaces(input.interfaces ?? []).unused,
       reads: input.reads,
     },
     facts: built.facts,
@@ -782,12 +783,10 @@ export function liveSeries(
 
 /**
  * The interface the network chart shows: the first connected one that is neither loopback nor
- * virtual, in the server's order; null when none is connected.
+ * virtual, those set up in OMV first (`bandInterfaces`); null when none is connected.
  */
 export function liveInterface(
   devices: readonly NetworkDevice[],
 ): string | null {
-  return (
-    visibleInterfaces(devices).shown.find((d) => d.link)?.devicename ?? null
-  );
+  return bandInterfaces(devices).shown.find((d) => d.link)?.devicename ?? null;
 }

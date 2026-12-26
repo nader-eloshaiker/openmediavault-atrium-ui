@@ -254,6 +254,7 @@ export function useNasWords() {
         : t("dashboard.map.wayStopped", { name, over: via });
     },
     notConnected: t("dashboard.map.notConnected"),
+    unusedPorts: (count) => t("dashboard.map.unusedPorts", { count }),
     world: t("dashboard.map.world"),
     laneError: (lane) => t(`dashboard.map.laneError.${lane}`),
     retry: t("common.tryAgain"),

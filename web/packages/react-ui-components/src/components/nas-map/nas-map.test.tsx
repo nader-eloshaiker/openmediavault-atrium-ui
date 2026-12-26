@@ -584,4 +584,23 @@ describe("NasMap", () => {
       }
     }
   });
+
+  it("counts spare ports in one quiet line, off the list and never as Not connected", () => {
+    const base = baseNas();
+    const { container } = renderMap({
+      ...base,
+      interfaces: base.interfaces.filter((i) => i.up),
+      unusedInterfaces: 5,
+    });
+    expect(screen.getByText("5 unused ports")).toBeInTheDocument();
+    expect(screen.queryByText("Not connected")).toBeNull();
+    expect(
+      container.querySelector('[data-part="unused-interfaces"]')?.closest("ul"),
+    ).toBeNull();
+  });
+
+  it("draws no spare-port line when there is none", () => {
+    renderMap(baseNas());
+    expect(screen.queryByText(/unused port/)).toBeNull();
+  });
 });

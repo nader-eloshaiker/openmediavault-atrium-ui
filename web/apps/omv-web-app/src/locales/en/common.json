@@ -388,6 +388,8 @@
       "wayStopped": "{{name}}: not running{{over}}",
       "wayOver": ", over {{list}}",
       "notConnected": "Not connected",
+      "unusedPorts_one": "{{count}} unused port",
+      "unusedPorts_other": "{{count}} unused ports",
       "world": "Local network",
       "laneError": {
         "disks": "Cannot read the disks",

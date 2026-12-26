@@ -180,6 +180,8 @@ export const NAS_MAP_WORDS: NasMapWords = {
   wayLabel: ({ name, tech, running, over }) =>
     `${tech ? `${name}, ${tech}` : name}: ${running ? "running" : "not running"}${over.length > 0 ? `, over ${listWords(over)}` : ""}`,
   notConnected: "Not connected",
+  unusedPorts: (count) =>
+    count === 1 ? "1 unused port" : `${String(count)} unused ports`,
   world: "Your network",
   laneError: (lane) =>
     `Could not read ${lane === "ways" ? "the ways in" : lane === "network" ? "the network" : `the ${READ_NAMES[lane]}`}`,

@@ -17,6 +17,7 @@ import { addressIn } from "../filesystems/fsModel.ts";
 import {
   addressWithPrefix,
   attentionRows,
+  bandInterfaces,
   clockDifferenceSeconds,
   dashboardAnswer,
   diskState,
@@ -473,6 +474,67 @@ describe("visibleInterfaces", () => {
     ]);
     expect(shown.map((d) => d.devicename)).toEqual(["enp2s0"]);
     expect(virtualCount).toBe(12);
+  });
+
+  it("draws the ports set up in OMV first and counts the spare ones, never as Not connected", () => {
+    // A real NAS's order: five ports neither set up nor connected, then the only one set up.
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const spare = (name: string): NetworkDevice => ({
+      ...ETH,
+      uuid: NEW,
+      method: undefined,
+      method6: undefined,
+      devicename: name,
+      link: false,
+      state: "DOWN",
+      speed: -1,
+      address: "",
+    });
+    const up = { ...ETH, devicename: "enp16s0f1", speed: 10000 };
+    const { shown, unused, virtualCount } = bandInterfaces([
+      spare("enp7s0"),
+      spare("enp8s0"),
+      spare("enp11s0"),
+      spare("enp12s0"),
+      spare("enp16s0f0"),
+      up,
+      { ...ETH, devicename: "veth0", type: "virtual" },
+      LIST[1]!,
+    ]);
+    expect(shown.map((d) => d.devicename)).toEqual(["enp16s0f1"]);
+    expect(unused).toBe(5);
+    expect(virtualCount).toBe(1);
+  });
+
+  it("orders set up and connected, set up and not connected, then connected and not set up", () => {
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const row = (
+      name: string,
+      setUp: boolean,
+      link: boolean,
+      change: Partial<NetworkDevice> = {},
+    ): NetworkDevice => ({
+      ...ETH,
+      devicename: name,
+      link,
+      ...(setUp ? {} : { uuid: NEW, method: undefined }),
+      ...change,
+    });
+    const { shown, unused } = bandInterfaces([
+      row("plugged", false, true),
+      row("cut", true, false),
+      row("spare", false, false),
+      row("main", true, true),
+      // A bond's port carries no method of its own, but the bond's settings: set up.
+      row("member", false, false, { _readonly: true }),
+    ]);
+    expect(shown.map((d) => d.devicename)).toEqual([
+      "main",
+      "cut",
+      "member",
+      "plugged",
+    ]);
+    expect(unused).toBe(1);
   });
 
   it("names the kinds it knows and nothing else", () => {

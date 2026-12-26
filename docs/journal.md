@@ -3087,3 +3087,11 @@ What the interface does now:
 - The dashboard gives it one Warning row, "OMV's entry for the system file system is out of date". The fix names the plugin only when the entry has the plugin's UUID: remove the plugin and install it again when nothing uses the entry; when something does, it says the reinstall makes a new entry only when no shared folder or setting uses the entry. Any other entry gets a sentence with no plugin advice.
 - The File systems page keeps drawing the system disk from what is mounted and leaves the entries for "/" out of its rows, as before. It says the out-of-date entry in its summary (a Warning) and a notice with the same words, with no Mount or Remove. So the entry stays visible in both places.
 - A missing file system says "Computers cannot open its shared folders" only when shared folders are on it (by the shared folders read, else `_used`). With something else using it: "The settings that use it do not work until then". With nothing: "Remove it from OMV if the disk is gone for good".
+
+## 2026-12-26 — Slice 27: spare network ports are not a problem
+
+The same NAS showed only "Not connected" ports in the dashboard's network band while it was online. Network.enumerateDevicesList listed five ports that are neither set up in OMV nor connected before the only port set up (DHCP, 10 Gbit/s). The band kept the server's order and drew the first three, so the working port was cut off and three spare ports showed as critical.
+
+- Set up in OMV: the row carries the interface's own settings (`uuid` is not OMV's placeholder and it has a `method`; read from source: enumerateDevices merges the configuration object only when one exists), or it is a bond's member (`_readonly`).
+- The band now draws set up and connected first, then set up and not connected (still Critical: a real problem), then not set up but connected. A port that is neither set up nor connected is a spare: it is not drawn, and one quiet line counts them ("5 unused ports"), off the band's connectors. The network chart and the scan line take the first connected port in the same order.
+- The Network > Interfaces page already draws connection in neutral words and raises "set up but has no link" only for ports with settings, so it is unchanged.

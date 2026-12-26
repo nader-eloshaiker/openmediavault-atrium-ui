@@ -1622,6 +1622,17 @@ function Band({
             ))}
           </ul>
         )}
+        {netRead !== "failed" &&
+        netRead !== "loading" &&
+        view.unusedInterfaces > 0 ? (
+          // Spare ports are not a problem: one quiet line, off the bus, never "Not connected".
+          <p
+            data-part="unused-interfaces"
+            className="mt-1 ps-2.5 text-xs text-tertiary-foreground"
+          >
+            {words.unusedPorts(view.unusedInterfaces)}
+          </p>
+        ) : null}
       </div>
       <Bus column="col-start-4" count={view.interfaces.length} />
       <div

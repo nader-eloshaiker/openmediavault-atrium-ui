@@ -21,6 +21,7 @@ import {
   parseDecimal,
   percentOf,
 } from "../format/format.ts";
+import { hasNoSettings } from "../network/connection.ts";
 import { scrubAge } from "../zfs/zfsScrubAge.ts";
 
 /** Memory in use, from `memUsed` and `memTotal`, so the three figures shown always agree. */
@@ -519,6 +520,39 @@ export function visibleInterfaces(devices: readonly NetworkDevice[]): {
     shown.push(device);
   }
   return { shown, virtualCount };
+}
+
+/**
+ * The interfaces the dashboard draws, the ones that carry the NAS's traffic first (owner,
+ * 2026-12-26): set up in OMV and connected, then set up and not connected (a real problem), then not
+ * set up but connected. A port that is neither set up in OMV nor connected is a spare, not a problem:
+ * it is only counted (`unused`), never drawn as "Not connected". Within each group, the server's
+ * order. Loopback is left out and virtual interfaces are counted, as in `visibleInterfaces`.
+ *
+ * Set up in OMV: Network.enumerateDevicesList carries the interface's own settings (`hasNoSettings`
+ * is false), or it is a member of a bond (`_readonly`), whose settings are the bond's.
+ */
+export function bandInterfaces(devices: readonly NetworkDevice[]): {
+  shown: NetworkDevice[];
+  unused: number;
+  virtualCount: number;
+} {
+  const { shown, virtualCount } = visibleInterfaces(devices);
+  const rank = (d: NetworkDevice) => {
+    const setUp = !hasNoSettings(d) || d._readonly;
+    if (setUp) {
+      return d.link ? 0 : 1;
+    }
+    return d.link ? 2 : 3;
+  };
+  const ranked = shown
+    .map((d, i) => ({ d, i, r: rank(d) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i);
+  return {
+    shown: ranked.filter((x) => x.r < 3).map((x) => x.d),
+    unused: ranked.filter((x) => x.r === 3).length,
+    virtualCount,
+  };
 }
 
 /** An address with its prefix, or null when the interface has none. */

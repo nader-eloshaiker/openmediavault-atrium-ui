@@ -538,6 +538,49 @@ describe("the live charts", () => {
   });
 });
 
+describe("the network band (owner, 2026-12-26)", () => {
+  it("draws the port set up in OMV and counts the spare ones, none as Not connected", () => {
+    const NEW = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+    const spare = (name: string) =>
+      ({
+        uuid: NEW,
+        devicename: name,
+        type: "ethernet",
+        link: false,
+        speed: -1,
+        address: "",
+        _readonly: false,
+      }) as unknown as NetworkDevice;
+    const main = {
+      uuid: "00000000-0000-4000-8000-000000000001",
+      devicename: "enp16s0f1",
+      type: "ethernet",
+      method: "dhcp",
+      link: true,
+      speed: 10000,
+      address: "192.0.2.10",
+      _readonly: false,
+    } as unknown as NetworkDevice;
+    const { input: nas } = nasModel(
+      input({
+        interfaces: [
+          spare("enp7s0"),
+          spare("enp8s0"),
+          spare("enp11s0"),
+          spare("enp12s0"),
+          spare("enp16s0f0"),
+          main,
+        ],
+      }),
+      WORDS,
+    );
+    expect(nas.interfaces.map((i) => [i.name, i.up])).toEqual([
+      ["enp16s0f1", true],
+    ]);
+    expect(nas.unusedInterfaces).toBe(5);
+  });
+});
+
 describe("the data disks (owner, 2026-12-24)", () => {
   const listed = ["sda", "sdb", "sdc", "sdd", "sde"].map((n) => disk(n));
   const nasDisk = (id: string, storage: string[], raidMember?: boolean) =>
