@@ -10,7 +10,7 @@
 import type { Locator, Page } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { breakThePolicy, CANARY_VIOLATIONS } from "../support/observer.ts";
-import { expectDashboard } from "../support/shell.ts";
+import { expectDashboard, openNavGroup } from "../support/shell.ts";
 import { readSnippet } from "../support/snippetServer.ts";
 import { freshTotp } from "./support/totp.ts";
 import { expect, target, test, type RpcLog } from "./support/vmFixtures.ts";
@@ -24,12 +24,17 @@ test.skip(
 type Role = "admin" | "user";
 
 const ACCOUNT = new RegExp(`^${copy.user.menu.split("{{name}}")[0] ?? ""}`);
-// Account holds one page, so the menu shows it as a link, not a group.
-const ADMIN_GROUPS = Object.values(copy.nav.groups).filter(
-  (name) => name !== copy.nav.groups.account,
-);
-const USER_GROUPS: readonly string[] = [];
+// The rail's areas for each role (design language 6): an administrator has every area, a normal user
+// only Account. Each is a tile: a button that lists the area's pages in the index, or a link when the
+// area holds one page (Account, unless a plugin adds a page to it).
+const ADMIN_AREAS: readonly string[] = Object.values(copy.nav.groups);
+const USER_AREAS: readonly string[] = [copy.nav.groups.account];
 const SSH = copy.nav.items.services.ssh;
+/** The shell's background polls (UI-14, src/live/useLive.ts): the pending changes and the ports' counters. */
+const SHELL_POLLS = new Set([
+  "System.getInformation",
+  "Network.enumerateDevicesList",
+]);
 // A page only the classic interface has (SSH is built here since Phase 3, Scheduled tasks since
 // the System slice).
 // A page with tabs whose first tab reads one setting: Performance statistics (slice 24; until then
@@ -100,14 +105,15 @@ async function expectShell(page: Page, rpcLog: RpcLog, role: Role) {
   await expect(
     nav.getByRole("link", { name: copy.nav.dashboard }),
   ).toBeVisible();
-  const groups = role === "admin" ? ADMIN_GROUPS : USER_GROUPS;
-  await expect(nav.getByRole("group")).toHaveCount(groups.length);
-  for (const name of groups) {
-    await expect(nav.getByRole("group", { name })).toBeVisible();
+  const areas = role === "admin" ? ADMIN_AREAS : USER_AREAS;
+  for (const name of Object.values(copy.nav.groups)) {
+    const tile = nav
+      .getByRole("button", { name, exact: true })
+      .or(nav.getByRole("link", { name, exact: true }));
+    await expect(tile).toHaveCount(areas.includes(name) ? 1 : 0);
   }
-  await expect(
-    nav.getByRole("link", { name: copy.nav.groups.account, exact: true }),
-  ).toBeVisible();
+  // The dashboard has no index: no area's pages are listed until a tile is pressed.
+  await expect(nav.getByRole("group")).toHaveCount(0);
   await expect(
     nav.getByRole("link", { name: new RegExp(`^${copy.nav.addOns}`) }),
   ).toHaveCount(role === "admin" ? 1 : 0);
@@ -134,9 +140,31 @@ async function expectUserMenuNames(page: Page, username: string) {
   await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
+/**
+ * Wait until the page has made no call for a second and a half: the dashboard's once-per-visit reads
+ * (the ZFS plugin's among them) can still be on their way when the test moves on.
+ */
+async function callsSettle(rpcLog: RpcLog) {
+  let last = -1;
+  await expect
+    .poll(
+      () => {
+        const now = rpcLog.calls.length;
+        const settled = now === last;
+        last = now;
+        return settled;
+      },
+      { intervals: [1_500], timeout: 30_000 },
+    )
+    .toBe(true);
+}
+
 /** A page with tabs: the menu opens its first tab, which reads only its own setting. */
 async function openTabbedPage(page: Page, rpcLog: RpcLog) {
+  // The dashboard's own reads are done first, so what follows is the tabbed page's.
+  await callsSettle(rpcLog);
   const before = rpcLog.calls.length;
+  await openNavGroup(page, "diagnostics");
   await navigation(page)
     .getByRole("link", { name: TABBED, exact: true })
     .click();
@@ -144,7 +172,7 @@ async function openTabbedPage(page: Page, rpcLog: RpcLog) {
   expect(
     rpcLog.calls
       .slice(before)
-      .filter((c) => c !== "System.getInformation" && c !== "PerfStats.get"),
+      .filter((c) => !SHELL_POLLS.has(c) && c !== "PerfStats.get"),
   ).toEqual([]);
 }
 
@@ -189,14 +217,15 @@ function focusedRegion(page: Page): Promise<Region> {
     if (element.matches('[data-slot="skip-link"]')) {
       return "skip";
     }
+    // The content first: a page's own header is inside it, and is not the top bar.
+    if (element.closest("main")) {
+      return "main";
+    }
     if (element.closest("header")) {
       return "top";
     }
     if (element.closest("nav")) {
       return "nav";
-    }
-    if (element.closest("main")) {
-      return "main";
     }
     return "other";
   });
@@ -279,19 +308,29 @@ test.describe("an administrator without a second factor", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
 
-    // Back into the navigation, to a page with tabs.
+    // Back into the navigation: the Diagnostics tile lists its pages in the index, which follows the
+    // rail, and one of them is a page with tabs.
+    await callsSettle(rpcLog);
     const before = rpcLog.calls.length;
+    const diagnostics = navigation(page).getByRole("button", {
+      name: copy.nav.groups.diagnostics,
+      exact: true,
+    });
+    await pressUntilFocused(page, "Shift+Tab", diagnostics);
+    await page.keyboard.press("Enter");
+    await expect(diagnostics).toHaveAttribute("aria-expanded", "true");
     await pressUntilFocused(
       page,
-      "Shift+Tab",
+      "Tab",
       navigation(page).getByRole("link", { name: TABBED, exact: true }),
+      20,
     );
     await page.keyboard.press("Enter");
     await expectTabbedPage(page);
     expect(
       rpcLog.calls
         .slice(before)
-        .filter((c) => c !== "System.getInformation" && c !== "PerfStats.get"),
+        .filter((c) => !SHELL_POLLS.has(c) && c !== "PerfStats.get"),
     ).toEqual([]);
 
     // The tasks menu opens with Enter and closes with Escape, back on its button.
@@ -427,6 +466,8 @@ test.describe("with a second factor", () => {
 });
 
 test.describe("the idle warning", () => {
+  // The warning is what this test waits for: no one answers it but the test.
+  test.use({ staySignedIn: false });
   test("appears before the session ends, and Stay signed in keeps it", async ({
     page,
     rpcLog,

@@ -37,6 +37,7 @@ data:
         label: _("Group")
         valueField: name
         textField: name
+        filterable: true
         store:
           proxy:
             service: UserMgmt

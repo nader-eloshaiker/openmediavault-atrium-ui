@@ -12,7 +12,7 @@ Rules-Requires-Root: no
 
 Package: openmediavault-atrium-ui
 Architecture: all
-Depends: openmediavault (>= 8.6),
+Depends: openmediavault (>= 8.9),
          python3,
          python3-yaml,
          ${misc:Depends}

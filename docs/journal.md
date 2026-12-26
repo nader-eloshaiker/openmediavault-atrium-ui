@@ -2525,6 +2525,132 @@ as the rule; [design/help-margin.md](design/help-margin.md) is marked built.
   its (?) branch is gone. ESLint refuses importing the four names (in the one
   `no-restricted-imports` of `eslint.security.js`, with a test). The lab's (i) became visible lines.
 
+## 2026-12-24 — Release 8.0.0 preparation
+
+The release gate was run on branch `release/8.0.0`, from `phase15/help-sweep` at a41beea, for the
+owner's sign-off. The release is not cut: no tag, and the review items (row 7) are not signed. Each
+result is in the [release checklist](release-checklist.md).
+
+- **Row 1, `make test`:** pass. Lint, typecheck, format, contract, 151 tool tests, build-check,
+  colour (990 pairs, 0 failed), drift at 8.6.2 (213 agree, 58 accepted); unit 2550 + 1045 + 6941.
+  The plugin pages tool's 157 tests also pass on Debian 13's Python 3.13 and PyYAML 6.0.2, with the
+  golden summary at the pinned refs.
+- **Row 1a, the browser suite with axe:** 310 passed, with two workers.
+- **Row 1b, the library's stories with axe:** 628 of 628 passed, with two workers (17.7 minutes).
+- **Row 3, contract drift:** clean against 8.6.2 (the pinned `OMV_REF`) and 8.9.4 (213 agree, 56
+  accepted), each with openmediavault-zfs 8.1.4. 8.9.4 is the newest 8.x in OMV's repository today;
+  the local OMV source tree is at the same version.
+- **Row 4, `pnpm audit`:** no known vulnerabilities. **Row 5, the colour audit:** 0 failed of 990
+  pairs. **Row 8:** no journal entry is marked blocking.
+- **Row 6, the package test on the VM:** pass. The package 8.0.0 was built with `make docker-deb`
+  (its container test and lintian pass). On the VM's snapshot "fresh" (OMV 8.9.1) the lifecycle test
+  passed its 141 checks. openmediavault was then upgraded from its repository to 8.9.4 with the
+  package installed (`tools/package-test/run.sh <vm> omv-upgrade`, 74 checks), and the lifecycle test
+  passed again at 8.9.4.
+- **Row 2, the VM browser suite:** not passed. Over HTTP, at 8.9.1: 8 passed, 29 failed, 7 skipped
+  and 9 did not run as found; 22 passed, 15 failed, 7 skipped and 9 did not run after the first spec
+  fixes. At 8.9.4, with more fixes: 25 passed, 10 failed, 9 skipped and 9 did not run. No failure is
+  a fault of the interface. The suite was last made green on the earlier VMware VM and has not
+  followed the move to UTM or the later redesigns:
+  - The VM's set-up: the suite expects the RAID and ZFS plugins, a mounted data file system and the
+    ports enp2s0, enp3s0 and enp26s0. The snapshot "fresh" has no plugin, no data file system and
+    one port, so the RAID, ZFS, network and two file system tests fail or do not run.
+  - Specs older than a design change, not fixed here: the Disks page now reads each awake disk's
+    kind once per visit (journal, 2026-11-28), which the disks spec counts as waking a disk; the two
+    shell specs look for the old menu's groups, not the rail and the index; the users journey waits
+    for a password message whose words changed.
+  - Fixed on this branch, in the specs only: the menu asks whether the ZFS and RAID plugins are
+    installed, and OMV answers 404 for a plugin that is not, which the specs did not allow (the
+    fixture now allows it only for `Zfs.*` and `MdMgmt.*` calls, and fails on any other 404); the
+    pending band can stand shrunk in the top bar's pill after a save, so the SSH journey reveals it
+    before Apply; a run of a copy job that deletes asks for the destination's name (journal,
+    2026-12-21), so the services journey types it; and the Rsync page has two links to the job.
+    After the last fix, the services journey passed alone at 8.9.1 on the VM restored to "fresh"
+    (6.1 minutes): a share over NFS and the rsync server, a copy job that deletes, run with the typed
+    name to its end, and everything removed.
+  - **Not tested at the lowest supported version.** The package needs `openmediavault (>= 8.6)`, but
+    8.6 cannot be installed on the VM: OMV's repository offers only 8.9.4, and the VM has no
+    snapshot older than 8.9.1. The evidence for 8.6 is the drift check at 8.6.2, the container test
+    with a stand-in at 8.6.0, and the development runs on 8.6.1.
+- **Row 9, plugin pages:** on the VM at 8.9.4, with 15 plugins that have pages (FTP, compose, md,
+  NUT, ClamAV, spindown, standbysystemdisk, cputemp, diskstats, WeTTY, File Browser, wbprefs, SFTP,
+  2FA TOTP and omv-extras), `omv-atrium-ui-plugins status` publishes 11 plugins and 75 of 81 pages.
+  omv-extras, File Browser and WeTTY stay classic for a link to another site, and diskstats for
+  graphs named from an answer. Earlier, the owner's server was used for row 9 under the owner's
+  explicit exception of 2026-12-23 to ground rule 2 (a package install on the owner's server): 7 of
+  14 plugins and 54 of 88 pages opened there, before slice 8. It was not used again for this run.
+- **Release files:** `debian/changelog` has the entry 8.0.0, the release notes are complete for
+  8.0.0 with the date "2026-12-24 (pending the owner's sign-off)", and the user guide's install
+  paragraph and its way to the classic interface were brought up to date. The checklist's review
+  items gained two lines for the owner's signature: `UserMgmt.enumerateAllGroups` out of
+  `EXCLUDED.md`, and plugin table links to `/externalRedirect` left out (both slice 8). The UI-8
+  reading for staged changes was already there.
+- **The VM** was restored to its snapshot "fresh" after the runs and stopped.
+
+## 2026-12-24 — Supported floor raised to 8.9 (implementer's decision under the owner's delivery handover; for the owner's sign-off in the release PR)
+
+The package now depends on `openmediavault (>= 8.9)`, raised from 8.6. OMV's repository no longer
+serves 8.6.x: its pool answers 404 for `openmediavault_8.6.1-1` and `8.6.2-1`, while `8.9.1-1` and
+`8.9.4-1` are still there. So 8.6 cannot be installed on a fresh VM, and release gate row 2 cannot
+run at it. The floor is now the lowest version the gate tests. A NAS on 8.6 to 8.8 gets 8.9.4 from
+the same repository: apt upgrades openmediavault when it installs the plugin.
+
+- Changed to match: `debian/control`, the container package test's stand-in (8.9.0-1), the release
+  notes' table of supported versions (8.6 was tested during development, but is no longer
+  installable from OMV's repository), the user guide's install step, docs/06, checklist rows 2 and
+  6, the bug report template's example, and a review item for the owner.
+- The CI pin `OMV_REF` moved from `babf50d` (8.6.2) to `2d08652`, the commit OMV 8.9.4 was released
+  from (upstream `master`, "Update i18n files", the last commit before 8.9.5's "Bump version"; OMV
+  has no release tags). The owner agreed to test a newer OMV. At the new pin the contract drift
+  check is clean: 213 operations agree, 56 accepted divergences (58 at 8.6.2; no new divergence).
+  `OMV_ZFS_REF` stays at openmediavault-zfs 8.1.4.
+- The plugin pages tool's golden test failed once at the new pin: the OneDrive plugin's form gained
+  `filterable: true` on its user picker, a setting OMV 8.9 added with its move to Material 3 (a
+  search box over a select's options). The tool kept the page classic for a setting it did not
+  know. It now reads `filterable` on a select, checks that it is true or false, and leaves it out:
+  the select offers the same choices without the search box. A select in the synthetic plugin
+  epsilon has it, with a test. The golden summary is unchanged, and the tool's 158 tests pass at
+  the new pin (locally with PyYAML 6.0.5; Python 3.15 has no wheel of the pinned 6.0.2).
+
+## 2026-12-24 — Release gate row 2: the VM browser suite green at 8.9.1 and 8.9.4
+
+The VM suite now runs from a snapshot of a fresh install to the end with nothing failed, at the
+lowest supported version and at the newest. What it needed, and what it found:
+
+- **Provisioning.** `tools/vm-provision` (`make vm-provision NAS=<vm>`) makes the state the suite
+  needs on a disposable VM, and refuses to run without `VM_PROVISION_DISPOSABLE=yes`: the RAID and
+  ZFS plugins (with the newest kernel and its headers when Debian no longer offers the running
+  kernel's), a mounted EXT4 data file system with a shared folder, SMB on, two extra Ethernet ports
+  on a network of their own with a DHCP server, the apt timers off, and, when the caller's
+  environment has one, an administrator with a second factor made up for the run (its password and
+  secret reach the VM on standard input and are kept in no file). A second pass makes a ZFS pool by
+  hand and a two-minute session timeout for the three tests that cannot share a run with the rest.
+  docs/08 describes it, with both snapshots.
+- **The specs read the VM's facts** (this page's port, the extra ports, the scratch disks) instead
+  of the earlier VM's names, and checks that predated later changes now read the copy: the rail
+  and index menu, the drive kind on Disks, the shrunk pending band, the save bar's and the done
+  pages' sentences, the RAID grow summary. A long RAID wait is watched with background calls only
+  (UI-14), so OMV ends the session; the fixtures answer the idle warning as a person would, except
+  in its own test.
+- **A fault in the interface, fixed.** Right after a disk is added back to a mirror, the kernel can
+  still say `clean, degraded` with nothing in progress while mdadm's report already lists the disk
+  as rebuilding. The page read that as "a disk is missing", did not poll, and stood at "Replace the
+  disk" until it was opened again. A disk the report lists as rebuilding now makes it a rebuild, so
+  the page polls and sees it end (`raidModel`, with tests; design phase-5-raid 0.2).
+- **On the VM.** For 30 seconds after a boot monit does not answer, and each reload restarts the
+  wait, so an apply then fails every retry: provisioning waits for monit. The first start of Samba
+  after it is turned on raced with its own restart once: provisioning turns SMB on and restarts it
+  once when it did not settle.
+- **Results.** Run 1, OMV 8.9.1 (snapshot `fresh`): package test 141 checks; first pass 49 passed,
+  0 failed, 4 skipped; second pass 3 passed. Its first second pass failed once, because another
+  client on the VM restarted OMV's engine during the idle test; it was repeated on the same VM.
+  Run 2, the same start upgraded to 8.9.4 with the package installed (`omv-upgrade`, 73 checks):
+  first pass 49 passed, 0 failed, 4 skipped; second pass 3 passed. Its first attempt had one
+  failure when the host slept, and was repeated in full with the host kept awake. The four skips:
+  the move of this page's own port, by hand (design 18.2 #5), and the three second-pass tests.
+- **Snapshots.** The VM keeps `fresh` (8.9.1, the lowest supported) and now `fresh-8.9.4` (the
+  same with only openmediavault upgraded to 8.9.4); `fresh` is restored after the runs.
+
 ## 2026-12-24 — Slice 16: row highlight, richer Disks, plugin lists and reports, one ZFS, loading screen
 
 The owner's list after the real-hardware install. Decided by the implementer, as delegated.
@@ -2986,6 +3112,51 @@ glow is the one row glow; an outer glow, a leading bar and a fill stay out (styl
     permissions page (a change saved as a task and read back), remote logging (turned on and read
     back), the ZFS pool page, both volumes, Add a volume and File systems were opened once in a
     browser.
+
+## 2026-12-25 — Release gate row 2 again, after slices 16 to 23
+
+Slices 16 to 23 reached the release branch after the row-2 run of 2026-12-24, so the VM suite ran
+again from the snapshots, in the same way: `make vm-provision`, `make package-test`, then both
+passes, over HTTP. OMV's repository now offers 8.9.5, so the upgrade from `fresh` went to 8.9.5;
+the `fresh-8.9.4` snapshot gave the run at 8.9.4.
+
+- **First run, OMV 8.9.1, package built at 931c96a8:** 41 passed, 7 failed, 3 skipped, 2 did not
+  run (the network journeys after the proxy failure); second pass 3 passed. Two of the failures were
+  faults in the interface, five were checks that predated slices 16 to 18.
+- **Fault: an arrival focus was lost on a fresh load (fixed, `467a1905`).** The loading screen
+  (slice 16) holds the app's root inert until it goes, and `focus()` inside an inert element does
+  nothing. On a fresh load the sign-in form no longer started on the user name, and the password
+  form's own address (`/account/password`, the stock address the set-up checklist links to) no
+  longer moved focus to "Change password". `shell/focusWhenLive.ts` focuses at once when it can,
+  else waits until no ancestor is inert and focuses only when nothing else took focus meanwhile.
+  The sign-in form and the account page use it. Table-driven unit tests, and two mock tests in
+  `e2e/boot-screen.spec.ts` that load each page fresh; both failed before the fix.
+- **Checks brought up to date (`c67fb1f9`).** Disks and S.M.A.R.T. count the page's own reads from
+  its load: the dashboard now reads each awake disk's kind before the loading screen goes, and a new
+  load asks again for a kind whose read failed (the VM's virtual disks answer it with a failure, so
+  nothing is stored; a real disk's kind is stored and not read again). File systems: the mount
+  candidates are polled for, because a call is counted on its reply and the table can be drawn
+  first; the ext4 report is drawn as its sections (slice 17). Proxy: off, its fields stay in view,
+  disabled and empty (slice 18). The add routes (`/usermgmt/add-person`, `/usermgmt/add-group`)
+  were already in the specs since slice 20.
+- **Package 8.0.0 built at `c67fb1f9`** (`make build`, `make docker-deb` with its container test and
+  lintian). `make test` passed on that tree: unit 1053 + 2698 + 7362, colour 754 pairs 0 failed,
+  drift at 8.9.4. The full mock browser suite passed, 327 tests with two workers.
+- **Results with that package, each from a snapshot of a fresh install:**
+  - OMV 8.9.1 (`fresh`): package test 141 checks; first pass 49 passed, 0 failed, 4 skipped; second
+    pass 3 passed.
+  - OMV 8.9.5 (`fresh`, the package test's 141 checks, then `omv-upgrade` from 8.9.1 to 8.9.5 with
+    the package installed, 73 checks; then provisioned): first pass 49 passed, 0 failed, 4 skipped;
+    second pass 3 passed.
+  - OMV 8.9.4 (`fresh-8.9.4`): package test 141 checks; first pass 49 passed, 0 failed, 4 skipped;
+    second pass 3 passed. Its second pass was started again on the same VM: the first start never
+    reached the VM, because the host's SSH agent refused to sign for a while.
+  - The four skips, as before: the move of this page's own port (by hand, design 18.2 #5) and the
+    three tests of the second pass.
+- **Contract drift:** 222 operations agree, 58 accepted, at OMV 8.9.1, 8.9.4 and 8.9.5, each with
+  openmediavault-zfs 8.1.4 at `OMV_ZFS_REF` (213 and 56 on 2026-12-24; slices 19 to 23 added the
+  operations and two accepted divergences).
+- The VM was left stopped with `fresh` restored.
 
 ## 2026-12-26 — A signed beta channel before OMV-Extras (owner)
 

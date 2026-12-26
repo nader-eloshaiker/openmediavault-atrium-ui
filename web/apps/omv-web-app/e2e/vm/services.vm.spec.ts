@@ -25,8 +25,9 @@
 import type { Page, Response } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { expectDashboard, revealPendingBand } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expectDashboard } from "../support/shell.ts";
+import { applyFromBand as applyPending } from "./support/pendingBand.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -120,7 +121,7 @@ function watch(page: Page): Watch {
       }
       const expected =
         response.status() === 401 ||
-        (response.status() === 404 && name === "MdMgmt.enumerateDevices") ||
+        (response.status() === 404 && isPluginProbe(name)) ||
         (response.status() === 500 && name === "Smart.getDeviceSettings");
       if (!expected) {
         seen.unexpected.push(`${name} ${String(response.status())}`);
@@ -179,21 +180,6 @@ const pendingCount = (seen: Watch) => {
       ? dirty.length
       : -1;
 };
-
-/** Apply what is pending through the band, and wait until it has gone. */
-async function applyPending(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
 
 /** A sentence with names inside it, each optionally isolated (FSI and PDI) as the pages show them. */
 const sentence = (text: string) =>
@@ -693,10 +679,12 @@ test.describe("services on the VM", () => {
     ).toBeVisible({ timeout: 300_000 });
     expect(seen.calls.filter((c) => c === "Rsync.set")).toHaveLength(2);
     await page.getByRole("button", { name: copy.addJob.runNow }).click();
-    await page
-      .getByRole("alertdialog")
+    // A run that deletes asks for the destination's name (UI-8; journal, 2026-12-21).
+    const run = page.getByRole("alertdialog");
+    await run.getByRole("textbox").fill(DEST);
+    await run
       .getByRole("button", { name: copy.runJob.delete.confirm, exact: true })
-      .click();
+      .click({ timeout: 30_000 });
     // The run is followed in the top bar's tasks; its end is announced there.
     await expect(
       page
@@ -715,7 +703,8 @@ test.describe("services on the VM", () => {
     ).toBeVisible({ timeout: 300_000 });
 
     await page.goto("/ui/services/rsync");
-    await page.getByRole("link", { name: JOB, exact: true }).click();
+    // The row's own link and the link in its line both open the job's page.
+    await page.getByRole("link", { name: JOB, exact: true }).first().click();
     await expect(
       page.getByRole("heading", { level: 1, name: JOB }),
     ).toBeVisible({ timeout: 30_000 });

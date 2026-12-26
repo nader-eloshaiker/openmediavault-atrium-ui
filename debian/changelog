@@ -1,3 +1,78 @@
+openmediavault-atrium-ui (8.0.0~beta6) stable; urgency=low
+
+  * The release notes describe the new drive drawing and the network band,
+    and no longer list Performance statistics as classic-only.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Mon, 28 Dec 2026 09:00:00 +1100
+
+openmediavault-atrium-ui (8.0.0~beta5) stable; urgency=low
+
+  * On a phone, a text field no longer makes Safari zoom in and leave
+    every page wider than the screen.
+  * eMMC and SD cards, and USB flash drives, have their own kind and
+    drawing on the dashboard and in the disk temperatures.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sun, 27 Dec 2026 20:00:00 +1100
+
+openmediavault-atrium-ui (8.0.0~beta4) stable; urgency=low
+
+  * The dashboard no longer calls the system disk missing when OMV's entry
+    for the system file system is out of date. It says what the entry is
+    and how to renew it.
+  * The dashboard's network band shows the ports that are set up first,
+    and counts spare ports with no cable in one line instead of marking
+    each one "Not connected".
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sun, 27 Dec 2026 15:00:00 +1100
+
+openmediavault-atrium-ui (8.0.0~beta3) stable; urgency=low
+
+  * The NAS drawing on the dashboard groups the drives by the pool, array
+    or file system they belong to, so a pool is never split, and marks the
+    disk that holds the system. Each drive is drawn as what it is: hard
+    disk, SATA SSD, M.2 SATA SSD, M.2 NVMe SSD or USB flash drive.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sun, 27 Dec 2026 09:00:00 +1100
+
+openmediavault-atrium-ui (8.0.0~beta2) stable; urgency=low
+
+  * Diagnostics > Performance statistics opens in Atrium UI: the graphs
+    openmediavault draws for the processor, load, memory, uptime, each
+    network interface and each file system, for each period, with Redraw
+    graphs. Nothing stays in the classic interface from OMV's own menu.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 26 Dec 2026 18:00:00 +1100
+
+openmediavault-atrium-ui (8.0.0~beta1) stable; urgency=low
+
+  * Beta. Installed from the plugin's own signed package repository, so
+    new betas show up in System > Update Management.
+  * First release: a new web interface for openmediavault 8 at /ui/,
+    beside the classic interface, on OMV's own backend, login and
+    settings. Every page that comes with openmediavault opens in it,
+    except Diagnostics > Performance statistics.
+  * Other plugins' pages open under Add-ons when they pass the checks of
+    the new tool omv-atrium-ui-plugins, run when a plugin is installed,
+    upgraded or removed. An administrator corrects how they ask before an
+    action on the plugin's Page setup page.
+  * The dashboard shows the plugins' dashboard items; Your account >
+    Choose dashboard items sets which show and in which order.
+  * Classic in the top bar opens the current page in the classic
+    interface. Notes stand beside a setting in the help margin, or
+    behind Show help on a narrow window.
+  * Command output (S.M.A.R.T., RAID, ZFS, file system, the diagnostic
+    report, certificates, service status) shows as a report, with the
+    raw text one click away.
+  * A plugin's pages sit under it in the menu, with a bar to move
+    between them. ZFS schedules, volumes and pool changes, file
+    permissions, SSH keys, NFS versions, home folders and remote logging
+    open in the new interface.
+  * Forms check each value with the contract's rules before it is sent.
+  * See docs/release-notes.md for the supported versions and known
+    limits.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 26 Dec 2026 09:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~dev2) stable; urgency=low
 
   * Development build, not a release: every page that comes with

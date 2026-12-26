@@ -472,7 +472,13 @@ export function arrayState(
     return { ...base, kind: "unrecognised", status: "unknown" };
   }
   const degraded = has("degraded") || (short !== null && short > 0);
-  if (degraded && (has("recovering") || sync === "recover")) {
+  // Right after a disk is added back, the kernel can still say "clean, degraded" with nothing in
+  // progress while the report already lists the disk as rebuilding: that is a rebuild too, so the
+  // page polls (0.5) and sees it end, rather than standing at "a disk is missing".
+  if (
+    degraded &&
+    (has("recovering") || sync === "recover" || rebuildingOnto !== null)
+  ) {
     return { ...base, kind: "rebuilding", status: "critical" };
   }
   if (degraded) {

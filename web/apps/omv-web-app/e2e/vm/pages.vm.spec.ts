@@ -11,7 +11,11 @@
 // nothing is pending before it starts: it never applies a change it did not make.
 import type { Locator, Page } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { expectDashboard, openNavGroup } from "../support/shell.ts";
+import {
+  expectDashboard,
+  openNavGroup,
+  revealPendingBand,
+} from "../support/shell.ts";
 import { expect, target, test, type RpcLog } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -76,24 +80,30 @@ async function setCompression(page: Page, on: boolean) {
     name: copy.ssh.settings.compression,
   });
   await expect(compress).toBeChecked({ checked: !on });
-  await compress.click();
+  await compress.click({ timeout: 30_000 });
   await expect(compress).toBeChecked({ checked: on });
   await page
     .getByRole("region", { name: copy.services.save.region })
     .getByRole("button", { name: copy.services.save.save_one })
-    .click();
+    .click({ timeout: 30_000 });
   await expect(page.getByText(copy.services.save.saved).first()).toBeVisible();
   await expect(page.getByText(copy.pending.itemMark)).toBeVisible();
 
   await expect(band(page)).toContainText(copy.modules.ssh);
+  // The band may stand shrunk in the top bar's pill after the save.
+  await revealPendingBand(page);
   const apply = band(page).getByRole("button", { name: /^Apply \d+ change/ });
-  const applyName = (await apply.textContent()) ?? "";
-  await apply.click();
+  // Each action fails on its own step rather than at the test's timeout, which the session's idle
+  // timeout would reach first and hide behind the sign-in page.
+  const applyName = (await apply.textContent({ timeout: 30_000 })) ?? "";
+  await apply.click({ timeout: 30_000 });
   const confirm = page.getByRole("alertdialog");
   await expect(
     confirm.getByRole("button", { name: copy.pending.cancel }),
   ).toBeFocused();
-  await confirm.getByRole("button", { name: applyName.trim() }).click();
+  await confirm
+    .getByRole("button", { name: applyName.trim() })
+    .click({ timeout: 30_000 });
 
   // The task: the band reports it running (it may be quick), then goes when it has finished.
   await expect(band(page)).toHaveCount(0, { timeout: 180_000 });
@@ -164,6 +174,7 @@ test.describe("an administrator", () => {
         await setCompression(page, original);
       } else if ((await band(page).count()) > 0) {
         // Saved but not applied: undo it rather than apply.
+        await revealPendingBand(page);
         const undo = band(page).getByRole("button", { name: /^Undo/ });
         const undoName = (await undo.textContent()) ?? "";
         await undo.click();
