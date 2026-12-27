@@ -231,7 +231,7 @@ export interface NasStorageRow {
   folders: { shown: NasFolder[]; hidden: NasFolder[] };
   /** The worst of its disks and the storage, when either is in trouble. */
   tone: NasRowTone | null;
-  /** A disk on the row is in trouble: the connector from the disks takes the tone. */
+  /** A disk on the row is in trouble, so the row's tone comes (at least in part) from its disks. */
   diskTrouble: boolean;
 }
 

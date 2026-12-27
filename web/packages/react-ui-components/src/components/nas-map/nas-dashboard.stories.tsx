@@ -30,7 +30,7 @@ export const AllOk: Story = { args: { state: "all-ok" } };
 /** Four things need you, worst first, three then "1 more"; the problem rows of the map lead. */
 export const NeedsYou: Story = { args: { state: "needs-you" } };
 
-/** A disk is failing: the critical row first, its connector and storage at risk. */
+/** A disk is failing: the critical row first, its storage at risk. */
 export const DiskCritical: Story = { args: { state: "disk-critical" } };
 
 /** 24 disks in 8 storage: the eight-disk array folds its healthy disks into a strip, rows beyond six fold. */
@@ -51,7 +51,7 @@ export const LaneFailing: Story = { args: { state: "lane-failed" } };
 /** "Show tips" off on a new NAS: no example row and no captions; first steps become Shortcuts. */
 export const TipsOff: Story = { args: { state: "new-nas", tips: false } };
 
-/** At 390px: each row stacks, its connectors vertical; the band stacks. */
+/** At 390px: each row stacks; the band stacks. */
 export const Phone390: Story = {
   args: { state: "needs-you" },
   decorators: [(Story) => <Phone>{Story()}</Phone>],
@@ -64,9 +64,9 @@ export const Phone390NewNas: Story = {
 };
 
 /**
- * The first visit: the NAS assembles row by row (fades done within 400ms, slides and connectors to
- * about 900ms), once. "Show me around" plays it again. "A problem arrives" draws its row's
- * connectors again and the answer's words crossfade; "It resolves" folds the row away.
+ * The first visit: the NAS assembles row by row (fades done within 400ms, slides and the band's bus to
+ * about 900ms), once. "Show me around" plays it again. "A problem arrives" moves its row up with its
+ * icon and the answer's words crossfade; "It resolves" folds the row away.
  */
 export const FirstVisitAndCauses: Story = {
   args: { state: "all-ok", seen: false, causes: true },
