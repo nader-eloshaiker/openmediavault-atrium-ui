@@ -1486,21 +1486,23 @@ tiles; ways in to network converge three into one. Curves cross, run in parallel
 leave the eye nowhere to start. Hovering a node dimmed the others but dropped the lines, so tracing
 showed less, not more. The right two lanes were short, so the map's right half was mostly empty.
 
-**The fix: let position do the connecting.** What hangs together sits on one row. A line is only
-ever drawn between neighbours on the same row, straight, short, and never crossing another.
+**The fix: let position do the connecting.** What hangs together sits on one row. The rows draw no
+line at all (owner, 2026-12-27: the short connectors between a row's disks, storage and folders
+lacked meaning, and their length only filled the disks column, so they were removed); the row and
+the column headings say what belongs together. The one path drawn is the network band's.
 
-1. **One row per storage.** Left to right on the row: its disks (bay slots, small) → a short straight
-   connector → the storage (name, technical term in secondary text, usage bar, free space, state) → a short
-   straight connector → its shared folders as a wrapping group of folder chips. Each folder chip
+1. **One row per storage.** Left to right on the row, in three columns set apart as a table's are: its
+   disks (bay slots, small), the storage (name, technical term in secondary text, usage bar, free
+   space, state), its shared folders as a wrapping group of folder chips. Each folder chip
    carries the icons of the ways it is reached by (Windows and Mac, Linux, rsync) and its state;
    "Not shared" in tertiary text when none. A storage with no folders says "No shared folders" and,
    for the system drive, "Holds the system".
-2. **Problems flow right along their row.** A disk's Warning colours its connector and marks the
+2. **Problems stay on their row.** A disk's Warning starts the row with its icon and marks the
    storage and every folder on that row "At risk" (warning tone, icon and word); a full storage
    marks its folders. The row's left edge carries a 3px tone bar so the problem row is found from
    across the room. Nothing on other rows changes, so there is nothing to follow.
-3. **Unused disks** get their own row at the bottom: "Not in use: sdf, sdg" → a dashed connector →
-   a dashed ghost storage reading "Add storage" (the lane's action, accent when it is the first
+3. **Unused disks** get their own row at the bottom: "Not in use: sdf, sdg", and in the storage
+   column a dashed ghost storage reading "Add storage" (the lane's action, accent when it is the first
    step). A newcomer sees exactly where a new disk goes.
 4. **Ways in and network become one band under the rows**, a small left-to-right diagram with a
    single fan-in that is easy to read: the ways in that are on, as tiles (name, technical term,
@@ -1530,7 +1532,7 @@ ever drawn between neighbours on the same row, straight, short, and never crossi
    its tooltip and a small link mark; no line between rows.
 11. **Narrow**: at 900 the row keeps disks and storage side by side and the folders wrap under the
    storage, still inside the row's box. At 390 each row is a card: disks across the top, the storage,
-   then folder chips, with the connectors vertical. The band stacks: ways in as a list, then the
+   then folder chips, stacked with a small gap. The band stacks: ways in as a list, then the
    network. No disclosures needed; rows are short.
 12. **New NAS**: one real row "Not in use: sda, sdb" → ghost "Add storage" (accent), and one ghost
    example row under it (EXAMPLE tag: disk → "Data drive" → "Photos [Windows and Mac]") with the
@@ -1544,7 +1546,7 @@ ever drawn between neighbours on the same row, straight, short, and never crossi
    dashboard makes gives one (owner, 2026-11-27).
 
 **The first visit (owner Q2):** the NAS assembles row by row, top to bottom: each row's disks slide
-into their slots, its connector draws, the bar fills, the folder chips rise; then the band's tiles
+into their slots, the bar fills, the folder chips rise; then the band's tiles
 settle and their connectors draw into the network. About 900ms, every part usable as it lands.
 Remembered per browser (`atrium-ui.seen.dashboard-welcome`, a non-sensitive preference, UI-13).
 **It can be seen again**: "Show me around" in the dashboard's footer (beside This NAS) and in the

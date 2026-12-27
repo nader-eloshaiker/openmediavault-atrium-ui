@@ -18,12 +18,7 @@ import { NAS_MAP_WORDS } from "../../fixtures/nas-words";
 import { Phone } from "../../fixtures/story-frames";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
-import {
-  NasMap,
-  NasMapFolderChip,
-  NasMapStorageCell,
-  NasMapWire,
-} from "./nas-map";
+import { NasMap, NasMapFolderChip, NasMapStorageCell } from "./nas-map";
 import { nasMapView, type NasLane, type NasMapInput } from "./nas-map-model";
 
 const BACKUP = baseNas().storage.find((s) => s.id === "backup");
@@ -89,11 +84,10 @@ export const Rows: Story = {};
 
 /**
  * The row in focus (owner, 2026-12-07 and 2026-12-19): the pointer is on Data drive's row, between its
- * things. The row takes no fill and no other row recedes: its connectors light, and one pulse runs
- * along them from the disks to the storage to the folders, then they stay lit. Its disk, its storage
- * and each folder show a plate, and the storage, which the row's own space belongs to, is the one
- * target: the full fill swept in from its start and the chevron at its end. Move the pointer onto a
- * folder to make it the target, or Tab into the rows: focus lights a row the same way.
+ * things. The row takes no fill, no other row recedes and no line joins its things (owner, 2026-12-27).
+ * Its disk, its storage and each folder show a plate, and the storage, which the row's own space
+ * belongs to, is the one target: the full fill and the chevron at its end, at once. Move the pointer
+ * onto a folder to make it the target, or Tab into the rows: focus lights a row the same way.
  */
 export const RowInFocus: Story = {
   play: async ({ canvasElement }) => {
@@ -111,21 +105,24 @@ export const RowInFocus: Story = {
         (row as HTMLElement).querySelector('[data-slot="nas-map-storage"]'),
       ).toHaveAttribute("data-target", "");
     });
-    // Its wires light in the trace's path colour; the row itself takes no fill.
-    const wire = (row as HTMLElement).querySelector('[data-part="wire"]');
-    await expect(wire).not.toBeNull();
+    // Its things show their plates; the row itself takes no fill and draws no connector.
+    const plate = (row as HTMLElement).querySelector("[data-plate]");
+    await expect(plate).not.toBeNull();
     await waitFor(async () => {
-      await expect(getComputedStyle(wire as Element, "::before").opacity).toBe(
+      await expect(getComputedStyle(plate as Element, "::before").opacity).toBe(
         "1",
       );
     });
+    await expect(
+      (row as HTMLElement).querySelector('[data-part="wire"]'),
+    ).toBeNull();
     await expect(getComputedStyle(row as HTMLElement).backgroundColor).toBe(
       "rgba(0, 0, 0, 0)",
     );
   },
 };
 
-/** A failing disk: its row first, its icon at the start, its connectors and storage in its tone. */
+/** A failing disk: its row first, its icon at the start, its storage at risk. */
 export const ADiskFailing: Story = { args: { input: diskCriticalNas() } };
 
 /** A new NAS: the unused disks end in "Add storage", the example row and every caption. */
@@ -157,14 +154,14 @@ export const Many: Story = { args: { input: manyNas() } };
 
 /**
  * As the dashboard reads the NAS (owner, 2026-11-27): it never reads the RAID arrays, so Backup is a
- * file system with no disk attached and says where its disks are, with no connector, and sdb and sdc
+ * file system with no disk attached and says where its disks are, and sdb and sdc
  * stand on a row of their own after the system drive. Neither is called unused: only sde is.
  */
 export const DashboardReads: Story = { args: { input: dashboardReadsNas() } };
 
 /**
- * A RAID member reports a problem: its row moves up with the problems, starts with the warning icon
- * and its connector takes the tone. sdb's word shows in place.
+ * A RAID member reports a problem: its row moves up with the problems and starts with the warning
+ * icon. sdb's word shows in place.
  */
 export const RaidMemberWarning: Story = {
   args: { input: withSdbWarning(dashboardReadsNas()) },
@@ -190,18 +187,17 @@ export const DisksUnread: Story = { args: { input: laneFailedNas() } };
 /** The first read in flight: still placeholder rows. */
 export const Loading: Story = { args: { input: loadingNas() } };
 
-/** At 390px the rows stack and the connectors run down. */
+/** At 390px each row's disks, storage and folders stack. */
 export const Narrow: Story = {
   args: { input: diskCriticalNas() },
   decorators: [(Story) => <Phone>{Story()}</Phone>],
 };
 
-/** The parts, alone: a storage cell with its meter slot, a folder chip, the connectors. */
+/** The parts, alone: a storage cell with its meter slot and a folder chip, real and ghost. */
 export const Parts: Story = {
   render: () => (
     <div className="@container/nasmap flex max-w-2xl flex-col gap-4">
-      <div className="flex items-center">
-        <NasMapWire tone="warning" />
+      <div className="flex items-center gap-8">
         <div className="w-60 shrink-0">
           <NasMapStorageCell
             kind="raid"
@@ -212,14 +208,12 @@ export const Parts: Story = {
             action={{}}
           />
         </div>
-        <NasMapWire place="folders" tone="warning" />
         <NasMapFolderChip
           name="Time Machine"
           ways={[{ id: "smb", label: "Windows and Mac" }]}
         />
       </div>
-      <div className="flex items-center">
-        <NasMapWire tone="ghost" />
+      <div className="flex items-center gap-8">
         <div className="w-60 shrink-0">
           <NasMapStorageCell
             variant="ghost"
@@ -228,7 +222,6 @@ export const Parts: Story = {
             tech="EXT4"
           />
         </div>
-        <NasMapWire place="folders" tone="ghost" />
         <NasMapFolderChip
           variant="ghost"
           name="Photos"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The NAS map's motions (src/nas-map.css, rethink 6.8, 7.2, 7.6, 7.10): each runs on the motion
-// tokens, only in answer to a cause (the first visit, a problem arriving, a ghost becoming real),
-// once, and with no colour of its own.
+// The NAS map's motions (src/nas-map.css, rethink 6.8, 7.2, 7.10): each runs on the motion tokens,
+// only in answer to a cause (the first visit, a ghost becoming real), once, and with no colour of its
+// own. The rows draw no connectors (owner, 2026-12-27).
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -56,13 +56,13 @@ describe("the NAS map's motions", () => {
     assert.match(css, /@keyframes nas-map-rise/);
   });
 
-  it("run only on a cause: the first visit, a problem arriving or a ghost becoming real", () => {
+  it("run only on a cause: the first visit or a ghost becoming real", () => {
     for (const [, selector] of source.matchAll(
       /\n\s*([^{}@/]+)\{\s*\n\s*animation:/g,
     )) {
       assert.match(
         selector,
-        /data-assemble="full"|data-arrival|data-fresh/,
+        /data-assemble="full"|data-fresh/,
         `an animation without a cause: ${selector.trim()}`,
       );
     }
@@ -111,9 +111,14 @@ describe("the NAS map's motions", () => {
     // No glow, blur, edge or colour of its own: the selected tint, from the tokens.
     assert.match(source, /background-color: var\(--theme-selected\);/);
     assert.doesNotMatch(source, /blur|box-shadow/);
-    // The plates have no edge of their own (the lit wires draw a line, the plates never do).
+    // The plates have no edge of their own: a change of ink only.
     for (const [, body] of source.matchAll(/\[data-plate\][^{]*\{([^}]*)\}/g)) {
       assert.doesNotMatch(body, /border(?!-radius)/);
     }
+  });
+
+  it("draw no connector on the rows: no wire rule and no pulse is left (owner, 2026-12-27)", () => {
+    assert.doesNotMatch(source, /data-part="wire"|--wire-|nas-map-pulse/);
+    assert.doesNotMatch(css, /nas-map-pulse/);
   });
 });

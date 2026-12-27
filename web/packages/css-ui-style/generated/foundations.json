@@ -6181,8 +6181,7 @@
         }
       ],
       "readBy": [
-        "--color-warning-stroke",
-        "src/nas-map.css"
+        "--color-warning-stroke"
       ]
     },
     {
@@ -6242,8 +6241,7 @@
         }
       ],
       "readBy": [
-        "--color-critical-stroke",
-        "src/nas-map.css"
+        "--color-critical-stroke"
       ]
     },
     {
@@ -7004,8 +7002,7 @@
         }
       ],
       "readBy": [
-        "--color-art-path",
-        "src/nas-map.css"
+        "--color-art-path"
       ]
     },
     {
@@ -7552,61 +7549,6 @@
       ]
     },
     {
-      "name": "--wire-lit",
-      "file": "src/nas-map.css",
-      "declared": [
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"]",
-          "value": "var(--theme-art-path)"
-        },
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"][data-tone=\"warning\"]",
-          "value": "var(--theme-warning-stroke)"
-        },
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"][data-tone=\"critical\"]",
-          "value": "var(--theme-critical-stroke)"
-        }
-      ],
-      "readBy": [
-        "src/nas-map.css"
-      ]
-    },
-    {
-      "name": "--wire-time",
-      "file": "src/nas-map.css",
-      "declared": [
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"]",
-          "value": "var(--duration-slow)"
-        },
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"][data-place=\"folders\"]",
-          "value": "var(--duration-base)"
-        }
-      ],
-      "readBy": [
-        "src/nas-map.css"
-      ]
-    },
-    {
-      "name": "--wire-delay",
-      "file": "src/nas-map.css",
-      "declared": [
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"]",
-          "value": "0ms"
-        },
-        {
-          "where": "[data-slot=\"nas-map-row\"] [data-part=\"wire\"][data-place=\"folders\"]",
-          "value": "calc(var(--duration-slow) + var(--duration-press))"
-        }
-      ],
-      "readBy": [
-        "src/nas-map.css"
-      ]
-    },
-    {
       "name": "--row-glow",
       "file": "src/rows.css",
       "declared": [
@@ -7848,14 +7790,6 @@
     {
       "name": "nas-front-wipe-rtl",
       "file": "src/nas-front.css"
-    },
-    {
-      "name": "nas-map-pulse",
-      "file": "src/nas-map.css"
-    },
-    {
-      "name": "nas-map-pulse-rtl",
-      "file": "src/nas-map.css"
     },
     {
       "name": "nas-map-drop",
@@ -8809,8 +8743,8 @@
       "file": "src/nas-map.css",
       "classes": [],
       "slots": [
-        "nas-map",
         "nas-map-band",
+        "nas-map",
         "nas-map-row",
         "drive-slot",
         "nas-map-storage",
@@ -8818,7 +8752,6 @@
         "nas-map-folder"
       ],
       "parts": [
-        "wire",
         "bus",
         "more-rows",
         "band-head",
@@ -8830,38 +8763,18 @@
       ],
       "attributes": [
         {
-          "name": "dir",
-          "values": [
-            "rtl"
-          ]
-        },
-        {
           "name": "data-assemble",
           "values": [
             "full"
           ]
         },
         {
-          "name": "data-place",
-          "values": [
-            "folders"
-          ]
-        },
-        {
-          "name": "data-arrival",
-          "values": []
-        },
-        {
           "name": "data-fresh",
           "values": []
         },
         {
-          "name": "data-tone",
-          "values": [
-            "warning",
-            "critical",
-            "ghost"
-          ]
+          "name": "data-plate",
+          "values": []
         },
         {
           "name": "data-focus",
@@ -8870,24 +8783,12 @@
           ]
         },
         {
-          "name": "data-motion",
-          "values": [
-            "reduced"
-          ]
-        },
-        {
-          "name": "data-plate",
-          "values": []
-        },
-        {
           "name": "data-target",
           "values": []
         }
       ],
       "viewTransitions": [],
       "keyframes": [
-        "nas-map-pulse",
-        "nas-map-pulse-rtl",
         "nas-map-drop",
         "nas-map-rise",
         "nas-map-solidify"
@@ -8896,10 +8797,7 @@
       "tokens": [],
       "variables": [
         "--nas-move",
-        "--nas-fade",
-        "--wire-lit",
-        "--wire-time",
-        "--wire-delay"
+        "--nas-fade"
       ]
     },
     {
