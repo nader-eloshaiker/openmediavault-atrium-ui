@@ -31,6 +31,7 @@ import {
   moveSection,
   sameBoard,
   showItem,
+  shownElsewhereOf,
   showSection,
   withAllSeen,
   type Board,
@@ -250,6 +251,11 @@ function DashboardItems() {
           {current.plugins.map((p, pi) => {
             const home = primaryEntry(p.offer.plugin);
             const classic = p.offer.plugin.dashboard?.classic ?? [];
+            const elsewhere = shownElsewhereOf(p.offer.plugin, "admin");
+            const names = (list: readonly { title: string }[]) =>
+              new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+                list.map((c) => shortTitle(c.title, p.offer.title)),
+              );
             return (
               <Panel
                 key={p.offer.plugin.id}
@@ -329,15 +335,19 @@ function DashboardItems() {
                     );
                   })}
                 </List>
+                {elsewhere.length === 0 ? null : (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {t("dashboardItems.addons.elsewhere", {
+                      count: elsewhere.length,
+                      names: names(elsewhere),
+                    })}
+                  </p>
+                )}
                 {classic.length === 0 ? null : (
                   <p className="mt-3 text-sm text-muted-foreground">
                     {t("dashboardItems.addons.classic", {
                       count: classic.length,
-                      names: new Intl.ListFormat(undefined, {
-                        type: "conjunction",
-                      }).format(
-                        classic.map((c) => shortTitle(c.title, p.offer.title)),
-                      ),
+                      names: names(classic),
                     })}
                   </p>
                 )}

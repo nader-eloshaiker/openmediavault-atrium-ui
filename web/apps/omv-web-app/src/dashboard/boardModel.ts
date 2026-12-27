@@ -23,6 +23,7 @@ import type {
   PluginIndexDashboardItem,
   PluginIndexPlugin,
 } from "@atrium-ui/react-api-omv/generated";
+import { itemMakesContractCall } from "@atrium-ui/react-api-omv/plugins";
 import { pluginTitle } from "../plugins/pluginIndex.ts";
 
 /** Atrium UI's key in the store. No dot: OMV would read one as a path. */
@@ -172,7 +173,10 @@ export function offersOf(
   const out: PluginOffer[] = [];
   for (const plugin of index?.plugins ?? []) {
     const items = (plugin.dashboard?.items ?? [])
-      .filter((item) => item.roles.includes(role))
+      .filter(
+        (item) =>
+          item.roles.includes(role) && !itemMakesContractCall(plugin, item),
+      )
       .map((item, i) => ({ item, i }))
       .sort(
         (a, b) => KIND_RANK[a.item.kind] - KIND_RANK[b.item.kind] || a.i - b.i,
@@ -183,6 +187,19 @@ export function offersOf(
     }
   }
   return out.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/**
+ * A plugin's items for a role that the board does not offer because they make a call of the built
+ * contract (itemMakesContractCall): Atrium UI shows that information on its own pages.
+ */
+export function shownElsewhereOf(
+  plugin: PluginIndexPlugin,
+  role: "admin" | "user",
+): PluginIndexDashboardItem[] {
+  return (plugin.dashboard?.items ?? []).filter(
+    (item) => item.roles.includes(role) && itemMakesContractCall(plugin, item),
+  );
 }
 
 /** `items` in the order `order` gives them, those it does not name after, in their own order. */
