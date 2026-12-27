@@ -1,3 +1,13 @@
+openmediavault-atrium-ui (8.0.0~beta7) stable; urgency=low
+
+  * The System map draws no lines between a row's disks, storage and
+    shared folders: the columns stand under their headings.
+  * A plugin's dashboard item that reads what Atrium UI shows on its own
+    pages (the ZFS plugin's pool status) is not offered, so it no longer
+    shows "A plugin page cannot make this call."
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Mon, 28 Dec 2026 10:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta6) stable; urgency=low
 
   * The release notes describe the new drive drawing and the network band,

@@ -85,6 +85,8 @@ gauges, tables, tiles, single figures and graph pictures. **Your account > Choos
 sets which items show and in which order, for Atrium UI's own sections too. The first time, the
 choice comes from the dashboard of the classic interface. A notice names items that are new since
 your last visit. This is for administrators; the choice is kept per user on the NAS.
+An item that reads what Atrium UI already shows on its own pages, such as the ZFS plugin's pool
+status, is not offered; Choose dashboard items names it under its plugin.
 
 ### The Classic link
 
