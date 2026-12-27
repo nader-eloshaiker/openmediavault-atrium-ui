@@ -60,6 +60,34 @@ describe("NasMap", () => {
     );
   });
 
+  it("draws no line between a row's disks, storage and folders, on any kind of row (owner, 2026-12-27)", () => {
+    const kinds = new Set<string>();
+    for (const [input, props] of [
+      [baseNas(), {}],
+      [withSdbWarning(dashboardReadsNas()), {}],
+      [
+        newNas(),
+        {
+          example: true,
+          addStorage: <button type="button">Add storage</button>,
+        },
+      ],
+      [loadingNas(), {}],
+    ] as const) {
+      const { container, unmount } = renderMap(input, props);
+      const all = container.querySelectorAll('[data-slot="nas-map-row"]');
+      expect(all.length).toBeGreaterThan(0);
+      for (const row of all) {
+        kinds.add(row.getAttribute("data-kind") ?? "");
+        expect(row.querySelector('[data-part="wire"]')).toBeNull();
+      }
+      unmount();
+    }
+    expect([...kinds].sort()).toEqual(
+      ["example", "raid", "skeleton", "storage", "unused"].sort(),
+    );
+  });
+
   it("puts each storage's meter, the page's own, in its row", () => {
     renderMap(baseNas());
     expect(screen.getAllByTestId("meter").map((m) => m.textContent)).toEqual([
@@ -70,14 +98,14 @@ describe("NasMap", () => {
     ]);
   });
 
-  it("lets a disk's problem flow along its row: its icon, the connectors' tone and At risk", () => {
+  it("keeps a disk's problem on its row: the row's tone, its icon at the start and At risk", () => {
     const { container } = renderMap(diskCriticalNas());
     const row = rows()[0];
     expect(row).toHaveAttribute("data-tone", "critical");
     expect(within(row as HTMLElement).getByText("At risk")).toBeVisible();
-    expect(
-      row?.querySelectorAll('[data-part="wire"][data-tone="critical"]'),
-    ).toHaveLength(2);
+    const edge = row?.querySelector('[data-part="edge"]');
+    expect(edge).toHaveClass("text-critical-label");
+    expect(edge?.querySelector("[data-icon]")).not.toBeNull();
     // Nothing on the other rows changes.
     expect(
       container.querySelectorAll(
@@ -208,11 +236,8 @@ describe("NasMap", () => {
     const { container } = renderMap(baseNas());
     fireEvent.pointerEnter(rows()[0]!);
     expect(rows()[0]).toHaveAttribute("data-focus", "in");
-    // The row takes no fill of its own (owner, 2026-12-19): its connectors are the highlight.
+    // The row takes no fill of its own (owner, 2026-12-19): its things' plates are the highlight.
     expect(rows()[0]!.className).not.toMatch(/bg-selected/u);
-    expect(
-      rows()[0]!.querySelectorAll('[data-part="wire"]').length,
-    ).toBeGreaterThan(0);
     for (const other of rows().slice(1)) {
       expect(other).not.toHaveAttribute("data-focus");
       expect(other).not.toHaveAttribute("data-trace");
@@ -478,7 +503,7 @@ describe("NasMap", () => {
     ).not.toHaveAttribute("data-assemble");
   });
 
-  it("draws a row's connectors again when a problem arrives on it", () => {
+  it("marks the row a problem arrives on", () => {
     const { container } = renderMap(diskCriticalNas(), {
       arrival: { id: "sda", n: 1 },
     });
@@ -488,7 +513,7 @@ describe("NasMap", () => {
     );
   });
 
-  it("says where an array's disks are in their place, with no connector to nothing", () => {
+  it("says where an array's disks are in their place", () => {
     renderMap(dashboardReadsNas());
     const backup = rows().find((r) =>
       r.getAttribute("aria-label")?.startsWith("Backup"),
@@ -501,12 +526,6 @@ describe("NasMap", () => {
       cell.getByText("Its disks are listed on the RAID page."),
     ).toBeVisible();
     expect(cell.queryByText("Disks: none")).toBeNull();
-    // Only the connector to its folders is drawn.
-    expect(
-      [...(backup?.querySelectorAll('[data-part="wire"]') ?? [])].map((w) =>
-        w.getAttribute("data-place"),
-      ),
-    ).toEqual(["folders"]);
   });
 
   it("draws the RAID members on a row of their own, before the unused disks", () => {
@@ -531,9 +550,8 @@ describe("NasMap", () => {
     const raid = rows()[0] as HTMLElement;
     expect(raid).toHaveAttribute("data-kind", "raid");
     expect(raid).toHaveAttribute("data-tone", "warning");
-    expect(raid.querySelector('[data-part="wire"]')).toHaveAttribute(
-      "data-tone",
-      "warning",
+    expect(raid.querySelector('[data-part="edge"]')).toHaveClass(
+      "text-warning-label",
     );
     expect(raid).toHaveAccessibleName(
       "In a RAID array: disks sdb and sdc, disk sdb warning. The RAID page shows the array.",

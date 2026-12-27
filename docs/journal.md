@@ -3299,3 +3299,12 @@ The same NAS showed only "Not connected" ports in the dashboard's network band w
 - **USB flash drives** (known by their udev links since slice 26) now have a kind of their own too,
   so the temperatures draw a USB stick as one, under "USB flash drives", and not as a plain disk
   under "Disks of unknown kind". That group is left for a disk nothing is known of.
+
+## 2026-12-27 — The System map's rows draw no connectors
+
+The owner asked what the horizontal lines between a row's disks, storage and shared folders meant
+and why some were short and others long: they lacked context and purpose. They had none: the line
+from the disks only filled whatever room the disks left in their column, and the row and the column
+headings already say what belongs together. So the rows draw no line at all; the three columns stand
+apart as a table's do, under their headings, and the row in focus is shown by its things' plates and
+the one target. The network band keeps its path, which is a real one (services, interface, network).

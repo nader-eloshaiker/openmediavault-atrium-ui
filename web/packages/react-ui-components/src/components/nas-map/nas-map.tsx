@@ -74,8 +74,8 @@ const INTERFACE_ICON: Record<NasInterfaceKind, IconName> = {
   bridge: "net-bridge",
 };
 
-// The map narrows by its own width, not the window's: under 37.5rem (600px) each row stacks with
-// its connectors vertical (6.8 item 11), under 60rem (960px) the storage column is narrower.
+// The map narrows by its own width, not the window's: under 37.5rem (600px) each row stacks
+// (6.8 item 11), under 60rem (960px) the storage column and the gaps between the columns are narrower.
 // Tailwind sees these as literal class names, so each is written out where it is used.
 
 const labelClass = cva("", {
@@ -143,8 +143,8 @@ interface ItemProps {
 
 /**
  * A thing on the map: lit when the trace names it, as it is on a lit row, receded otherwise. While a
- * row is in focus nothing recedes (owner, 2026-12-19): the row's connectors light and its things
- * shine, and every other thing stays as it is. On the rows it is part of one roving tab stop; in the
+ * row is in focus nothing recedes (owner, 2026-12-19): the row's things shine, and every other thing
+ * stays as it is. On the rows it is part of one roving tab stop; in the
  * band each is its own.
  */
 function useItem(key: string, rowId: string | null, roving = true): ItemProps {
@@ -195,9 +195,9 @@ function rowTrace(trace: NasTrace | null, rowId: string) {
 }
 
 /**
- * The row in focus (owner, 2026-12-07; 2026-12-19): the row the trace lights (`in`). Its connectors
- * light and carry one pulse from the disks to the folders (css-ui-style `src/nas-map.css`), and its
- * things show their plates. The row itself takes no fill, and no other row recedes.
+ * The row in focus (owner, 2026-12-07; 2026-12-19): the row the trace lights (`in`). Its things show
+ * their plates and one of them is the target (css-ui-style `src/nas-map.css`). The row itself takes no
+ * fill, and no other row recedes.
  */
 function rowFocus(trace: NasTrace | null, rowId: string): "in" | undefined {
   return trace?.rows.has(rowId) === true ? "in" : undefined;
@@ -271,60 +271,6 @@ const plainButton =
 // drawn round the thing by --plate-x and --plate-y so its words do not move, the target fill reaching
 // --target-end further at its end to hold the chevron. The lit fill gives way to the target fill:
 // one fill per thing.
-
-// ─── Connectors ───────────────────────────────────────────────────────────────────────────────
-
-const wireClass = cva(
-  "h-0 self-center border-t-2 transition-[border-color,opacity] duration-base ease-standard " +
-    "group-data-[trace=dim]/row:opacity-40 " +
-    "@max-[37.5rem]/nasmap:me-0 @max-[37.5rem]/nasmap:mt-0.5 @max-[37.5rem]/nasmap:mb-1 @max-[37.5rem]/nasmap:ms-6 @max-[37.5rem]/nasmap:h-3 @max-[37.5rem]/nasmap:w-0 @max-[37.5rem]/nasmap:flex-none @max-[37.5rem]/nasmap:self-start @max-[37.5rem]/nasmap:border-t-0 @max-[37.5rem]/nasmap:border-s-2",
-  {
-    variants: {
-      tone: {
-        // Lit in the row in focus by css-ui-style `src/nas-map.css` (`--wire-lit`), with its pulse.
-        none: "border-art-line",
-        warning: "border-warning-stroke",
-        critical: "border-critical-stroke",
-        ghost: "border-dashed border-art-faint",
-      },
-      place: {
-        // Between the disks and the storage: it fills the disks column, so every row's storage
-        // starts at the same x.
-        disks: "mx-1.5 flex-[1_0_1.375rem]",
-        // Between the storage and its folders: short.
-        folders: "ms-1 me-3 flex-[0_0_1.375rem]",
-      },
-    },
-    defaultVariants: { tone: "none", place: "disks" },
-  },
-);
-
-interface NasMapWireProps extends Omit<
-  React.ComponentProps<"span">,
-  "children"
-> {
-  /** The row's problem, or `ghost` for a dashed line to where something will go. */
-  tone?: "none" | NasRowTone | "ghost";
-  place?: "disks" | "folders";
-}
-
-/**
- * A short straight connector between neighbours on one row of the NAS map (6.8): it never crosses
- * another, takes the row's tone when the row has a problem, and is dashed to a ghost. Vertical when
- * the map is narrow. Decorative.
- */
-function NasMapWire({ tone, place, className, ...props }: NasMapWireProps) {
-  return (
-    <span
-      aria-hidden="true"
-      data-part="wire"
-      data-place={place ?? "disks"}
-      data-tone={tone ?? "none"}
-      className={cn(wireClass({ tone, place }), className)}
-      {...props}
-    />
-  );
-}
 
 // ─── The disks of a row ───────────────────────────────────────────────────────────────────────
 
@@ -477,28 +423,33 @@ function DiskCell({
       />
     ),
   }));
+  // The disks and the strip on one line, the state they share under them: a column, so the cell is
+  // only as wide as its widest line and the gap to the storage is the column gap, not a wrapped
+  // line's leftover room.
   return (
     <span
       data-part="bay"
-      className="flex max-w-60 flex-wrap items-center gap-x-1.5 gap-y-0.5 @max-[37.5rem]/nasmap:max-w-none"
+      className="flex max-w-60 flex-col items-start gap-y-0.5 @max-[37.5rem]/nasmap:max-w-none"
     >
-      <DriveBay
-        variant="bare"
-        health="problems"
-        aria-label={words.lanes.disks.title}
-        slots={slots}
-      />
-      {row.bay.strip.length > 0 ? (
-        <Strip
-          rowId={row.id}
-          disks={row.bay.strip}
-          more={row.bay.full.length > 0}
+      <span className="flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <DriveBay
+          variant="bare"
+          health="problems"
+          aria-label={words.lanes.disks.title}
+          slots={slots}
         />
-      ) : null}
+        {row.bay.strip.length > 0 ? (
+          <Strip
+            rowId={row.id}
+            disks={row.bay.strip}
+            more={row.bay.full.length > 0}
+          />
+        ) : null}
+      </span>
       {shared ? (
         <span
           className={cn(
-            "inline-flex basis-full items-center gap-1 text-xs text-balance text-muted-foreground",
+            "inline-flex items-center gap-1 text-xs text-balance text-muted-foreground",
             labelClass({ tone: toneOfHealth(shared.health) }),
           )}
         >
@@ -822,8 +773,8 @@ function FolderChip({
       name={folder.name}
       ways={ways}
       noWays={words.noWayIn}
-      // Only the folder's own problem is said on it: the row's icon and its connectors already say
-      // the row is at risk.
+      // Only the folder's own problem is said on it: the row's icon and its storage already say the
+      // row is at risk.
       state={
         state?.own
           ? { tone: state.health, label: folder.healthLabel }
@@ -863,9 +814,6 @@ function MoreFolders({ row }: { row: NasStorageRow }) {
 
 const lineClass =
   "inline-flex items-center gap-1.5 text-sm text-muted-foreground [&_svg]:size-3.25";
-// Without a connector, words in the folders column start where the folders and its title do.
-const folderLineClass =
-  "ps-10 @max-[37.5rem]/nasmap:ps-0 @max-[37.5rem]/nasmap:pt-1";
 
 function FoldersCell({
   row,
@@ -877,7 +825,7 @@ function FoldersCell({
   const { words } = useMap();
   if (read === "failed") {
     return (
-      <span className={cn(lineClass, folderLineClass)}>
+      <span className={lineClass}>
         <StatusIcon status="unknown" />
         {words.foldersUnread}
       </span>
@@ -885,54 +833,65 @@ function FoldersCell({
   }
   if (read === "loading") {
     return (
-      <span className={folderLineClass}>
+      <span>
         <Skeleton className="w-40" />
       </span>
     );
   }
   if (row.folders.shown.length === 0) {
     return (
-      <span className={cn(lineClass, folderLineClass)}>
+      <span className={lineClass}>
         {row.storage.system ? words.systemNoFolders : words.foldersNone}
       </span>
     );
   }
   return (
-    <>
-      <NasMapWire place="folders" tone={row.tone ?? "none"} />
-      <span
-        data-part="folders"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-1 self-center py-0.5 @max-[37.5rem]/nasmap:self-stretch"
-      >
-        {row.folders.shown.map((f, i) => (
-          <FolderChip key={f.id} folder={f} row={row} index={i} />
-        ))}
-        {row.folders.hidden.length > 0 ? <MoreFolders row={row} /> : null}
-      </span>
-    </>
+    <span
+      data-part="folders"
+      className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-1 self-center py-0.5 @max-[37.5rem]/nasmap:self-stretch"
+    >
+      {row.folders.shown.map((f, i) => (
+        <FolderChip key={f.id} folder={f} row={row} index={i} />
+      ))}
+      {row.folders.hidden.length > 0 ? <MoreFolders row={row} /> : null}
+    </span>
   );
 }
 
 // ─── Rows ─────────────────────────────────────────────────────────────────────────────────────
 
-// The row in focus takes no fill of its own (owner, 2026-12-19): its connectors light and its things
-// shine on their plates, and no other row recedes. Its captions take the secondary ink, so none drops
+// The row in focus takes no fill of its own (owner, 2026-12-19): its things shine on their plates and
+// one is the target, and no other row recedes. Its captions take the secondary ink, so none drops
 // under 4.5:1 on a plate. A row whose own space opens one of its things shows the hand there.
 const rowClass =
   "group/row relative col-span-full grid grid-cols-subgrid items-center min-h-18 py-2.5 border-t border-border " +
   "transition-opacity duration-base ease-standard " +
   "data-[focus=in]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] " +
   "data-[opens]:cursor-pointer compact:min-h-0 compact:py-1 " +
-  "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7 @max-[37.5rem]/nasmap:pe-3";
+  "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:gap-2.5 @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7 @max-[37.5rem]/nasmap:pe-3";
+// The three columns stand apart as a table's do: no line joins a row's disks, storage and folders
+// (owner, 2026-12-27: the connectors' length only filled the column and said nothing), the row and
+// the column headings say what belongs together. The disks column keeps a gap at its end and the
+// folders column one at its start; narrow, the cells stack with the row's gap between them, and a
+// cell with nothing in it takes no room.
+const disksColumnEnd =
+  "pe-8 @max-[60rem]/nasmap:pe-6 @max-[37.5rem]/nasmap:pe-0";
+const foldersColumnStart =
+  "ps-8 @max-[60rem]/nasmap:ps-6 @max-[37.5rem]/nasmap:ps-0";
 const cellClass =
-  "flex min-w-0 items-center @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-start";
-const foldersCellClass = "self-stretch @max-[37.5rem]/nasmap:items-stretch";
+  "flex min-w-0 items-center @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-start @max-[37.5rem]/nasmap:empty:hidden";
+const disksCellClass = cn(cellClass, disksColumnEnd);
+const foldersCellClass = cn(
+  "self-stretch @max-[37.5rem]/nasmap:items-stretch",
+  foldersColumnStart,
+);
 
 /** The row's status icon at its start: a problem row is found from across the room. */
 function Edge({ tone }: { tone?: NasRowTone | null }) {
   return (
     <span
       aria-hidden="true"
+      data-part="edge"
       className={cn(
         // Inset from the row's start, clear of the row's edge.
         "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
@@ -985,8 +944,6 @@ function StorageRowView({
     disksNote: row.disks.length === 0 ? row.storage.disksNote : undefined,
   });
   const disksRead = readOf(reads, "disks");
-  // A storage with no disk attached has nothing to connect from: its disks column holds a sentence.
-  const wire = disksRead !== "ok" || row.disks.length > 0;
   return (
     <li
       data-slot="nas-map-row"
@@ -1002,11 +959,8 @@ function StorageRowView({
       style={{ "--r": index } as React.CSSProperties}
     >
       <Edge tone={row.tone} />
-      <span className={cellClass}>
+      <span className={disksCellClass}>
         <DiskCell row={row} read={disksRead} />
-        {wire ? (
-          <NasMapWire tone={row.diskTrouble ? (row.tone ?? "none") : "none"} />
-        ) : null}
       </span>
       <span className={cellClass}>
         <StorageCell row={row} meter={meter} />
@@ -1019,9 +973,9 @@ function StorageRowView({
 }
 
 /**
- * The disks in a RAID array the dashboard does not read: their bay, a connector into the array, and
- * in the storage column the app's sentence saying where the array is shown. A member in trouble
- * starts the row with its icon and gives the connector its tone, as on a storage row.
+ * The disks in a RAID array the dashboard does not read: their bay, and in the storage column the
+ * app's sentence saying where the array is shown. A member in trouble starts the row with its icon,
+ * as on a storage row.
  */
 function RaidRowView({
   row,
@@ -1051,9 +1005,8 @@ function RaidRowView({
       style={{ "--r": index } as React.CSSProperties}
     >
       <Edge tone={row.tone} />
-      <span className={cellClass}>
+      <span className={disksCellClass}>
         <DiskCell row={row} read={readOf(reads, "disks")} />
-        <NasMapWire tone={row.tone ?? "none"} />
       </span>
       <span className={cellClass}>
         <span
@@ -1137,9 +1090,8 @@ function UnusedRowView({
       style={{ "--r": index } as React.CSSProperties}
     >
       <Edge />
-      <span className={cellClass}>
+      <span className={disksCellClass}>
         <DiskCell row={row} read={readOf(reads, "disks")} />
-        <NasMapWire tone="ghost" />
       </span>
       <span className={cellClass}>
         <span
@@ -1156,7 +1108,7 @@ function UnusedRowView({
       </span>
       <span className={cn(cellClass, foldersCellClass)}>
         {captions ? (
-          <span className={cn(lineClass, folderLineClass, "compact:hidden")}>
+          <span className={cn(lineClass, "compact:hidden")}>
             {words.unusedFolders}
           </span>
         ) : null}
@@ -1189,7 +1141,7 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
       style={{ "--r": index } as React.CSSProperties}
     >
       <Edge />
-      <span className={cellClass}>
+      <span className={disksCellClass}>
         <span className={lineClass}>{words.moreRows.disks(disks)}</span>
       </span>
       <span className={cellClass}>
@@ -1211,7 +1163,7 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
         </button>
       </span>
       <span className={cn(cellClass, foldersCellClass)}>
-        <span className={cn(lineClass, folderLineClass)}>
+        <span className={lineClass}>
           {words.moreRows.folders(names, folders)}
         </span>
       </span>
@@ -1231,7 +1183,7 @@ function ExampleRow({ meter }: { meter?: React.ReactNode }) {
       className={rowClass}
     >
       <Edge />
-      <span className={cellClass}>
+      <span className={disksCellClass}>
         <span className="grid min-w-12 justify-items-center p-0.5 text-tertiary-foreground">
           <Icon
             name="disk-hdd"
@@ -1241,7 +1193,6 @@ function ExampleRow({ meter }: { meter?: React.ReactNode }) {
           />
           <span className="font-mono text-xs">{e.device}</span>
         </span>
-        <NasMapWire tone="ghost" />
       </span>
       <span className={cellClass}>
         <NasMapStorageCell
@@ -1257,7 +1208,6 @@ function ExampleRow({ meter }: { meter?: React.ReactNode }) {
         />
       </span>
       <span className={cn(cellClass, foldersCellClass)}>
-        <NasMapWire place="folders" tone="ghost" />
         <span className="flex flex-1 flex-wrap items-center gap-x-5.5 gap-y-1 self-center @max-[37.5rem]/nasmap:self-stretch">
           <NasMapFolderChip
             variant="ghost"
@@ -1283,20 +1233,18 @@ function SkeletonRows() {
           className={rowClass}
         >
           <Edge />
-          <span className={cellClass}>
+          <span className={disksCellClass}>
             <span className="flex gap-1.5">
               <Skeleton shape="block" className="h-12 w-10" />
               {r === 1 ? (
                 <Skeleton shape="block" className="h-12 w-10" />
               ) : null}
             </span>
-            <NasMapWire />
           </span>
           <span className={cellClass}>
             <Skeleton shape="block" className="h-11 w-full" />
           </span>
           <span className={cn(cellClass, foldersCellClass)}>
-            <NasMapWire place="folders" />
             <span className="flex flex-1 flex-wrap items-center gap-x-5.5 self-center @max-[37.5rem]/nasmap:self-stretch">
               <Skeleton shape="block" className="h-5 w-24" />
               <Skeleton shape="block" className="h-5 w-24" />
@@ -1746,7 +1694,8 @@ interface NasMapProps extends Omit<
   replay?: boolean;
   /**
    * A problem that just arrived (7.6): the disk or storage id it is about and a count that changes
-   * with each arrival. Its row's connectors draw again in its tone.
+   * with each arrival. Its row is marked (`data-arrival`); nothing is drawn again for it: the row's
+   * status icon and its words carry the problem, and the row stands with the problems first.
    */
   arrival?: { id: string; n: number } | null;
   /** A failed read's message, as text from the backend (UI-2), per lane. */
@@ -1764,34 +1713,34 @@ const gridClass =
 
 /**
  * The NAS as a map read by rows, not lines (rethink 6.8), on the page ground with nothing boxed. Each
- * storage is a row, left to right: its disks, a short straight connector, the storage with its meter,
- * another connector and its shared folders with the ways they are reached by. What hangs together
- * sits on one row, so a problem flows along its row and nowhere else: the row starts with the
- * problem's icon and its connectors take the tone. A storage with no disk attached (a file system on
- * an array the dashboard does not read) says where its disks are in their place, with no connector;
- * the disks in an array stand on a row of their own and are never called unused. Unused disks end
- * where new storage will go. Under
- * the rows, one band: the ways in that are on, fanning into the network through one bus.
+ * storage is a row, left to right: its disks, the storage with its meter, and its shared folders with
+ * the ways they are reached by, in three columns under their headings, set apart as a table's columns
+ * are. No line joins them (owner, 2026-12-27: the connectors' length only filled the column and said
+ * nothing): what hangs together sits on one row, so a problem stays on its row: the row starts with
+ * the problem's icon and its storage says it is at risk. A storage with no disk attached (a file
+ * system on an array the dashboard does not read) says where its disks are in their place; the disks
+ * in an array stand on a row of their own and are never called unused. Unused disks end where new
+ * storage will go. Under the rows, one band: the ways in that are on, fanning into the network
+ * through one bus, the one path the map draws.
  *
  * Tracing is highlighting: pointing at or focusing a thing in the band lights what it reaches, the
  * rest recedes (lower opacity and less colour, never under 3:1 for text). A row holds several things
  * that open different pages, so the row in focus says which one a click opens (owner, 2026-12-07),
  * and it does so without a fill of its own or the other rows receding (owner, 2026-12-19: a lit row
- * under its things' own highlights was too hard to follow). The row in focus (`data-focus="in"`)
- * lights its connectors: its wires take the trace's path colour, and one short pulse runs along them
- * once, from the disks to the storage to the folders, then they stay lit; the ways in its folders
- * use light their links in the band. Its things shine: each shows a faint plate (`data-plate`), and
- * exactly one is the target (`data-target`), with the full fill swept in from its start, a chevron at
- * its end and the hand: the thing under the pointer or focused, else the one the row's own space
- * belongs to (`rowTarget`), which a click there presses. Keyboard focus lights a row as the pointer
- * does. Nothing else on the map recedes while a row is in focus. The rows are one tab stop, moved by
- * the arrow keys. The rows share their column tracks (a subgrid), so the eye scans a column as easily
- * as a row. Under 600px of its own width each row stacks, its connectors vertical.
+ * under its things' own highlights was too hard to follow). In the row in focus
+ * (`data-focus="in"`) the ways in its folders use light their links in the band, and its things
+ * shine: each shows a faint plate (`data-plate`), and exactly one is the target (`data-target`), with
+ * the full fill, a chevron at its end and the hand, at once and in place: the thing under the pointer
+ * or focused, else the one the row's own space belongs to (`rowTarget`), which a click there presses.
+ * Keyboard focus lights a row as the pointer does. Nothing else on the map recedes while a row is in
+ * focus. The rows are one tab stop, moved by the arrow keys. The rows share their column tracks (a
+ * subgrid), so the eye scans a column as easily as a row. Under 600px of its own width each row
+ * stacks.
  *
- * Motion (7.2, 7.6, 7.10), all in css-ui-style `src/nas-map.css`: the first visit's assembly (fades
- * done within 400ms, movement and drawing to about 900ms), the pulse along the row in focus, a
- * problem's row drawing its connectors again, and a ghost becoming real (a row that appears later draws in from the dashed picture). Under
- * reduced motion each is a short fade. Geometry from data (a row's place in the assembly) reaches the
+ * Motion (7.2, 7.10), all in css-ui-style `src/nas-map.css`: the first visit's assembly (fades done
+ * within 400ms, movement and drawing to about 900ms) and a ghost becoming real (a row that appears
+ * later comes out of the dashed picture's secondary ink). Under reduced motion each is a short fade.
+ * Geometry from data (a row's place in the assembly) reaches the
  * CSS as custom properties through React's `style`, never markup.
  */
 function NasMap({
@@ -2069,7 +2018,7 @@ function NasMap({
                 data-part="column"
                 className={cn(
                   "flex min-w-0 flex-col gap-0.5 pe-3 @max-[37.5rem]/nasmap:flex-row @max-[37.5rem]/nasmap:flex-wrap @max-[37.5rem]/nasmap:items-baseline @max-[37.5rem]/nasmap:gap-x-2 @max-[37.5rem]/nasmap:p-0",
-                  lane === "folders" && "ps-9.5",
+                  lane === "folders" && foldersColumnStart,
                 )}
               >
                 <SubHeading className="text-sm leading-4.5 font-normal text-muted-foreground">
@@ -2174,10 +2123,5 @@ function NasMap({
   );
 }
 
-export { NasMap, NasMapFolderChip, NasMapStorageCell, NasMapWire };
-export type {
-  NasMapFolderChipProps,
-  NasMapProps,
-  NasMapStorageCellProps,
-  NasMapWireProps,
-};
+export { NasMap, NasMapFolderChip, NasMapStorageCell };
+export type { NasMapFolderChipProps, NasMapProps, NasMapStorageCellProps };

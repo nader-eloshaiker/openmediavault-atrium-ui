@@ -603,7 +603,7 @@ export const SET_ABOUT: Readonly<Record<string, SetAbout>> = {
   "src/nas-map.css": {
     name: "The NAS map",
     about:
-      "The map's assembly on a first visit, a problem arriving on a wire, a ghost becoming real, the row in focus, and the narrow layout.",
+      "The map's assembly on a first visit, a ghost becoming real, and the row in focus: its plates and the one target.",
     stories: ["Drawings/NAS map", "Patterns/Dashboard"],
   },
   "src/nas-front.css": {
