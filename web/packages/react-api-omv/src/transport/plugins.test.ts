@@ -6,6 +6,7 @@
 import type {
   PluginIndex,
   PluginIndexCall,
+  PluginIndexDashboardItem,
   PluginIndexPage,
 } from "@atrium-ui/ts-api-omv";
 import { http, HttpResponse } from "msw";
@@ -23,6 +24,7 @@ import { execGetOutput } from "../generated/omv/exec/exec.ts";
 import {
   checkPluginIndex,
   forgetPluginIndex,
+  itemMakesContractCall,
   loadPluginIndex,
   pageMakesContractCall,
   PLUGIN_INDEX_PATH,
@@ -434,5 +436,23 @@ describe("pageMakesContractCall", () => {
       pageMakesContractCall(zfs, page({ text: "zfs.getPoolStatusLater" })),
     ).toBe(false);
     expect(pageMakesContractCall(zfs, page(undefined))).toBe(false);
+  });
+});
+
+describe("itemMakesContractCall", () => {
+  const zfs = INDEX.plugins[1] as PluginIndex["plugins"][number];
+  const item = (call: string) =>
+    ({
+      id: "d66db954-5d68-4fb6-889b-cfbbd3632ffd",
+      kind: "table",
+      config: { store: { call, params: {} } },
+    }) as unknown as PluginIndexDashboardItem;
+
+  it("is true for an item that reads a call of the built contract", () => {
+    expect(itemMakesContractCall(zfs, item("zfs.getPoolStatus"))).toBe(true);
+  });
+
+  it("is false for an item that reads the plugin's own call", () => {
+    expect(itemMakesContractCall(zfs, item("zfs.getScrubJobList"))).toBe(false);
   });
 });

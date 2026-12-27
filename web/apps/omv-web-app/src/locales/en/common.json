@@ -10738,7 +10738,9 @@
       "count": "{{shown}} of {{count}} shown",
       "listName": "Items of {{plugin}}",
       "classic_one": "Only on the classic dashboard: {{names}}.",
-      "classic_other": "Only on the classic dashboard: {{names}}."
+      "classic_other": "Only on the classic dashboard: {{names}}.",
+      "elsewhere_one": "Atrium UI shows this on its own pages: {{names}}.",
+      "elsewhere_other": "Atrium UI shows these on its own pages: {{names}}."
     },
     "kinds": {
       "gauge": "Gauge",

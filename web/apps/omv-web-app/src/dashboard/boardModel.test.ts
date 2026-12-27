@@ -14,6 +14,7 @@ import {
   readBoardChoice,
   sameBoard,
   showItem,
+  shownElsewhereOf,
   shownPlugins,
   showSection,
   withAllSeen,
@@ -39,6 +40,15 @@ describe("the dashboard items on offer", () => {
     const kinds = qnap?.items.map((i) => i.kind) ?? [];
     expect(kinds.indexOf("gauge")).toBe(0);
     expect(kinds.lastIndexOf("graph")).toBe(kinds.length - 1);
+  });
+
+  it("leaves out an item that reads a call of Atrium UI's own contract", () => {
+    const zfs = offers.find((o) => o.plugin.id === "zfs");
+    expect(zfs?.items.map((i) => i.title)).toEqual(["ZFS Pool Health"]);
+    const plugin = PLUGIN_INDEX.plugins.find((p) => p.id === "zfs");
+    expect(
+      plugin ? shownElsewhereOf(plugin, "admin").map((i) => i.title) : [],
+    ).toEqual(["ZFS Pool Status"]);
   });
 
   it("gives a normal user only the items their role may read", () => {

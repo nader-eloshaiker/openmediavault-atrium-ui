@@ -9,6 +9,7 @@
 import type {
   PluginIndex,
   PluginIndexCall,
+  PluginIndexDashboardItem,
   PluginIndexPage,
   PluginIndexPlugin,
 } from "@atrium-ui/ts-api-omv";
@@ -219,16 +220,8 @@ export function contractOwnsCall(
 
 const contractCallKeys = new WeakMap<PluginIndexPlugin, readonly string[]>();
 
-/**
- * Whether a plugin page makes a call that belongs to the built contract (contractOwnsCall), so it
- * does not open here: the interface's own page or the classic one does that work. A picker's core
- * call is not counted; the renderer's own pickers make it. The page names its calls by the index's
- * call keys, so the page's setup is searched for each refused key as a whole string.
- */
-export function pageMakesContractCall(
-  plugin: PluginIndexPlugin,
-  page: PluginIndexPage,
-): boolean {
+/** The plugin's call keys that belong to the built contract, pickers left out (contractOwnsCall). */
+function contractKeysOf(plugin: PluginIndexPlugin): readonly string[] {
   let keys = contractCallKeys.get(plugin);
   if (keys === undefined) {
     keys = Object.entries(plugin.calls)
@@ -240,11 +233,45 @@ export function pageMakesContractCall(
       .map(([key]) => key);
     contractCallKeys.set(plugin, keys);
   }
-  if (keys.length === 0 || page.config === undefined) {
+  return keys;
+}
+
+/** Whether a page's or a dashboard item's setup names one of the plugin's contract calls. */
+function setupMakesContractCall(
+  plugin: PluginIndexPlugin,
+  config: unknown,
+): boolean {
+  const keys = contractKeysOf(plugin);
+  if (keys.length === 0 || config === undefined) {
     return false;
   }
-  const setup = JSON.stringify(page.config);
+  const setup = JSON.stringify(config);
   return keys.some((key) => setup.includes(JSON.stringify(key)));
+}
+
+/**
+ * Whether a plugin page makes a call that belongs to the built contract (contractOwnsCall), so it
+ * does not open here: the interface's own page or the classic one does that work. A picker's core
+ * call is not counted; the renderer's own pickers make it. The page names its calls by the index's
+ * call keys, so the page's setup is searched for each refused key as a whole string.
+ */
+export function pageMakesContractCall(
+  plugin: PluginIndexPlugin,
+  page: PluginIndexPage,
+): boolean {
+  return setupMakesContractCall(plugin, page.config);
+}
+
+/**
+ * Whether a plugin's dashboard item makes a call that belongs to the built contract, as
+ * pageMakesContractCall does for a page: the transport refuses that call, so the item is not offered.
+ * The interface shows that information on its own pages (the ZFS plugin's pool status, say).
+ */
+export function itemMakesContractCall(
+  plugin: PluginIndexPlugin,
+  item: PluginIndexDashboardItem,
+): boolean {
+  return setupMakesContractCall(plugin, item.config);
 }
 
 /** The checked index entry of a call, or the reason it is refused. */
