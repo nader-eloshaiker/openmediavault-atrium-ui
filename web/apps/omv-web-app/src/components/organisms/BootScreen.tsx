@@ -26,6 +26,9 @@ import { BootSteps } from "../molecules/BootSteps.tsx";
 import { SignInTemplate } from "../templates/SignInTemplate.tsx";
 import { HttpNotice } from "./HttpNotice.tsx";
 
+/** How long past the fade's own time the screen waits for the browser to say the fade is done. */
+const FADE_GRACE_MS = 1000;
+
 /** The sign-in card's usual height (the form with no notice), as index.html's first frame has it. */
 const SIGN_IN_CARD = "min-h-[27rem]";
 
@@ -68,19 +71,26 @@ export function BootScreen({
       progress.dispatch({ type: "faded" });
       return undefined;
     }
+    const duration = durationAt(screen, "--duration-slow");
     const fade = animateElement(screen, [{ opacity: 1 }, { opacity: 0 }], {
-      duration: durationAt(screen, "--duration-slow"),
+      duration,
       easing: curveAt(screen, "--ease-standard"),
       fill: "forwards",
     });
     let live = true;
-    void animationSettled(fade).then(() => {
+    const done = () => {
       if (live) {
+        live = false;
         progress.dispatch({ type: "faded" });
       }
-    });
+    };
+    void animationSettled(fade).then(done);
+    // A browser that never settles the animation (Safari on an iPhone has been seen to hold the
+    // screen up) still loses the screen: the fade's own time and a second more, then it goes.
+    const late = setTimeout(done, duration + FADE_GRACE_MS);
     return () => {
       live = false;
+      clearTimeout(late);
     };
   }, [state.phase, progress]);
 
