@@ -14,8 +14,8 @@ the one poll (0.6), names (0.7), which disks may go in (0.8), the pending rules 
 questions, the pictures, where the summary lives and the shape of each confirmation.
 
 Sources: [redesign-rethink.md](redesign-rethink.md) 3 (the form pattern), 3.4 (defaults), 3.9 (the
-erase inside a create flow), 5.3 (the icons: "disks standing in a basin", "folder inside the basin
-outline", "folder with a shutter corner"), 5.5 (the arrangement diagram); [redesign-raid.md](redesign-raid.md),
+erase inside a create flow), 5.3 (the icons: the pool as drives joined into one space (2026-12-29; it was "disks standing in a
+basin"), "folder with a shutter corner"), 5.5 (the arrangement diagram); [redesign-raid.md](redesign-raid.md),
 whose array picture, level blocks, "What to do now", form and erase dialog this reuses;
 [redesign-add-storage.md](redesign-add-storage.md); the disk page of #37; style guide 5.2, 5.4, 5.6 and 10.
 
@@ -31,7 +31,8 @@ back to.
 
 The redesign draws each idea once and uses that drawing everywhere:
 
-- **The pool** is its disks standing in a basin (the icon of rethink 5.3, grown): each disk group
+- **The pool** is its disks standing in a basin (the large picture only; since 2026-12-29 the icon is
+  drives joined into one space, rethink 5.3): each disk group
   bracketed with its layout's blocks over it, as RAID draws an array, and the basin round all of them,
   because the pool is one store of space whatever its groups are.
 - **The space** is one bar of the pool's space, split by file system. Every file system's page shows

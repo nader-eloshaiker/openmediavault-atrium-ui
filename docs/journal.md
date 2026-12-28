@@ -3157,3 +3157,27 @@ a phone that bar scrolled sideways and hid the snapshot and replication jobs.
   a file system or volume page the thumb stays on its pool. So another pool is one press away.
 - **The ZFS bar** shows on the pool, file system and volume pages too (not on forms), and it wraps
   at every width instead of scrolling sideways, so all of the plugin's pages are visible on a phone.
+
+## 2026-12-29 — The ZFS pool icon is drives joined into one space (owner)
+
+The owner said the old `zfs-pool` icon (two drives in a basin) leant on the name "tank", which many
+pools do not have, and that drives standing in water would read as discs in a fish tank. The icon
+now draws what ZFS means by "pool": three drives on stems under one part-filled capacity bar, the
+shared space the pool's file systems draw from, as on the pool page under "What it holds". No
+water, no basin, no dots; the RAID array keeps its drives on a bus. The large pool picture is
+unchanged.
+
+## 2026-12-29 — Slice 31: a pool's and a file system's jobs on their own pages
+
+openmediavault-zfs 8.1.8 added replication jobs that pull from another host, with their own retention
+on the destination. Until now a pool or a file system page only linked to the plugin's job pages, so
+nothing on tank/media said which jobs snapshot or copy it.
+
+- **The pool page** lists, under "Scrub now…", the scrub jobs of this pool and those of all pools.
+- **The file system page** lists, after its snapshots, the snapshot jobs that take it (its own, or a
+  recursive one above it) and the replication jobs that copy it or write into it. A pull job's
+  source is on the other host, so it shows only on its destination.
+- The rows are the plugin's own table, with the same read as its page: on or off, run, delete and
+  edit work the same, and a change shows on both. Each list ends with a link to add a job.
+- Without the plugin's pages here, the old link stays. The mock index and page setup now hold the
+  tool's output for 8.1.8 (commit `b10eae7`), and the default mock has jobs to show.

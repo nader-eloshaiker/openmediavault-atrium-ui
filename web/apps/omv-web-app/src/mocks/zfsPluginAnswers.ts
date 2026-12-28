@@ -23,10 +23,70 @@ export const ZFS_PLUGIN_SERVICE = "zfs";
 const NEW_OBJECT_UUID = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
 const SCHEDULE = ["minute", "hour", "dayofmonth", "month", "dayofweek"];
 
-/** No snapshot jobs yet (the empty state), one scrub job, no replication jobs. */
+/** A job's schedule, as the list stores it: every day at `hour`:`minute`. */
+const daily = (hour: number, minute = 0): Row => ({
+  execution: "daily",
+  minute: String(minute),
+  hour: String(hour),
+  dayofmonth: "*",
+  month: "*",
+  dayofweek: "*",
+  everynminute: false,
+  everynhour: false,
+  everyndayofmonth: false,
+  sendemail: false,
+  emailonerror: false,
+});
+
+/** A replication job's fields with the form's defaults (openmediavault-zfs 8.1.8). */
+const replication = (row: Row): Row => ({
+  enable: true,
+  prefix: "replicate",
+  recursive: false,
+  raw: false,
+  nosnapshot: false,
+  retention: 0,
+  usebookmarks: false,
+  remotehost: "",
+  sshcertificateref: "",
+  sshuser: "root",
+  sshport: 22,
+  destretention: 0,
+  ...daily(1, 30),
+  ...row,
+});
+
+/**
+ * The default story's jobs (slice 31: a file system's page lists its own): tank/media snapshotted
+ * every day and kept for 14, backup with everything in it every week; tank/media copied to backup
+ * every night, and photos fetched from another NAS into backup/archive (8.1.8's pull); one scrub job.
+ */
 export function newZfsPluginMockState(): ZfsPluginMockState {
   return {
-    snapshotJobs: [],
+    snapshotJobs: [
+      {
+        uuid: "00000000-0000-4000-8000-0000000005a1",
+        enable: true,
+        dataset: "tank/media",
+        prefix: "daily",
+        retention: 14,
+        recursive: false,
+        ...daily(2),
+        comment: "Daily snapshots of tank/media",
+      },
+      {
+        uuid: "00000000-0000-4000-8000-0000000005a2",
+        enable: true,
+        dataset: "backup",
+        prefix: "weekly",
+        retention: 8,
+        recursive: true,
+        ...daily(4),
+        execution: "weekly",
+        dayofweek: "7",
+        comment: "Weekly snapshots of backup and all in it",
+      },
+    ],
     scrubJobs: [
       {
         uuid: "00000000-0000-4000-8000-0000000005c1",
@@ -45,7 +105,25 @@ export function newZfsPluginMockState(): ZfsPluginMockState {
         comment: "Monthly check of tank",
       },
     ],
-    replicationJobs: [],
+    replicationJobs: [
+      replication({
+        uuid: "00000000-0000-4000-8000-0000000005b1",
+        type: "local",
+        dataset: "tank/media",
+        dest: "backup/media",
+        comment: "tank/media to the backup pool",
+      }),
+      replication({
+        uuid: "00000000-0000-4000-8000-0000000005b2",
+        type: "pull",
+        remotehost: "nas2.example.org",
+        dataset: "tank/photos",
+        dest: "backup/archive",
+        destretention: 30,
+        ...daily(3),
+        comment: "Photos from nas2",
+      }),
+    ],
     settings: { arcmax: 0, arcmin: 0, extraoptions: "" },
   };
 }

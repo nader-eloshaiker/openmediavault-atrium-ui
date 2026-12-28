@@ -14,8 +14,8 @@
 // the seven at the pinned OMV_REF (.github/workflows/ci.yml), openmediavault-compose 8.2.10 at
 // commit 2c45df80e102fd532e8e24a321274c7c7b58415b of github.com/OpenMediaVault-Plugin-Developers/
 // openmediavault-compose, and openmediavault-qnap 8.0.26 at commit
-// 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository, and openmediavault-zfs 8.1.4 at
-// commit 58525e8 of github.com/OpenMediaVault-Plugin-Developers/openmediavault-zfs. It is never
+// 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository, and openmediavault-zfs 8.1.8 at
+// commit b10eae7 of github.com/OpenMediaVault-Plugin-Developers/openmediavault-zfs. It is never
 // edited by hand. To write it again, from the repository root, with a Python that has PyYAML, a
 // clone of compose in $COMPOSE_SOURCE_DIR, one of the QNAP plugin in $QNAP_SOURCE_DIR and one of the
 // ZFS plugin in $ZFS_SOURCE_DIR:
@@ -28,7 +28,7 @@
 //   git -C "$COMPOSE_SOURCE_DIR" archive 2c45df80e102fd532e8e24a321274c7c7b58415b \
 //       | tar -x -C "$compose"
 //   git -C "$QNAP_SOURCE_DIR" archive 85e4b0180ad2b7a877ea2efd733a856455c89c66 | tar -x -C "$qnap"
-//   git -C "$ZFS_SOURCE_DIR" archive 58525e8 | tar -x -C "$zfs"
+//   git -C "$ZFS_SOURCE_DIR" archive b10eae7 | tar -x -C "$zfs"
 //   python3 -I tools/plugin-pages/omv-atrium-ui-plugins rebuild --tree "$tree/deb" \
 //       --tree "$compose" --tree "$qnap" --tree "$zfs" --state "$(mktemp -d)" \
 //       --out web/apps/omv-web-app/src/mocks/plugins/pluginIndex.json
