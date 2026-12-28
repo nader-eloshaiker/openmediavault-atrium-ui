@@ -59,7 +59,15 @@ describe("the plugin mock", () => {
           limit: -1,
         }),
       ),
-    ).toEqual({ total: 0, data: [] });
+    ).toMatchObject({ total: 2, data: [{ dataset: "tank/media" }, {}] });
+    expect(
+      valueOf(
+        pluginAnswer(state, "zfs", "getSnapshotJobList", {
+          start: 1,
+          limit: 1,
+        }),
+      ),
+    ).toMatchObject({ total: 2, data: [{ dataset: "backup" }] });
     const report = valueOf(pluginAnswer(state, "zfs", "getArcStats", {}));
     expect(typeof report === "string" && report.includes("\n\r")).toBe(true);
   });

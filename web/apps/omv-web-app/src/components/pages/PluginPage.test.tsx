@@ -18,6 +18,7 @@ import {
   NEW_OBJECT_UUID,
   newPluginMockState,
   PLUGIN_INDEX,
+  type PluginMockState,
 } from "../../mocks/pluginScenarios.ts";
 import { answerPlugins } from "../../test/plugins.ts";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -26,9 +27,9 @@ import { callNames, pluginLayer, seenCalls } from "../../test/server.ts";
 const LONG = { timeout: 8000 };
 const SHARE_A = "6f7d3c5a-1b2e-4c8d-9a0f-1e2d3c4b5a61";
 
-async function open(path: string) {
+async function open(path: string, given?: PluginMockState) {
   const view = await renderApp({ scenario: "admin", signedIn: true, path });
-  const state = answerPlugins({ session: view.mock });
+  const state = answerPlugins({ session: view.mock, state: given });
   return { ...view, state };
 }
 
@@ -983,7 +984,9 @@ describe("QNAP's pages", () => {
 
 describe("the ZFS plugin's list pages (slice 16)", () => {
   it("reads a getlist store with OMV's paging and shows no jobs as an empty state with Create", async () => {
-    await open("/add-ons/zfs/snapshotjobs");
+    const state = newPluginMockState();
+    state.zfs.snapshotJobs = [];
+    await open("/add-ons/zfs/snapshotjobs", state);
     expect(
       await screen.findByText("No snapshot jobs yet.", {}, LONG),
     ).toBeInTheDocument();

@@ -1129,8 +1129,8 @@ One set, drawn to sit beside lucide without looking borrowed.
 | File system | Disk body with a folder tab on top | The type (EXT4, XFS, BTRFS) is a tag, never an icon |
 | RAID array | Three disks overlapped with a bracket | |
 | RAID levels (glyphs, 20 and 24) | Mirror: two columns with the same block; Stripe: two columns, blocks alternate; Parity: three columns with a P block; Double parity: four with two P; Mirror and stripe: two mirrored pairs | Same block shapes as Arrangement, so the card glyph and the big drawing agree |
-| ZFS pool | Disks standing in a basin | |
-| ZFS file system (dataset) | Folder inside the basin outline | |
+| ZFS pool | Drives joined into one shared space (its file systems draw from it) | The pool is ZFS's word, never a pool's name, and no water (owner, 2026-12-29) |
+| ZFS file system (dataset) | The file-system icon; no icon of its own (the basin went, 2026-12-29) | |
 | Snapshot | Folder with a shutter corner | |
 | Shared folder | Folder with an outward ribbon | The most-used icon; it sets the set's character |
 | Home folder | Folder with a house roofline | |

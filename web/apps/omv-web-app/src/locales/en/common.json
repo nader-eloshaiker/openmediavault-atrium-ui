@@ -5622,6 +5622,29 @@
     "cancel": "Cancel",
     "checkingAgain": "Checking again…"
   },
+  "zfsJobs": {
+    "scrub": {
+      "heading": "Scrub jobs",
+      "label": "Scrub jobs of {{pool}}",
+      "empty": "No scheduled scrub covers {{pool}}.",
+      "failed": "Cannot read the scrub jobs.",
+      "add": "Add a scrub job"
+    },
+    "snapshot": {
+      "heading": "Snapshot jobs",
+      "label": "Snapshot jobs of {{fs}}",
+      "empty": "No snapshot job covers {{fs}}.",
+      "failed": "Cannot read the snapshot jobs.",
+      "add": "Add a snapshot job"
+    },
+    "replication": {
+      "heading": "Replication jobs",
+      "label": "Replication jobs of {{fs}}",
+      "empty": "No replication job copies {{fs}}.",
+      "failed": "Cannot read the replication jobs.",
+      "add": "Add a replication job"
+    }
+  },
   "zfsLayout": {
     "mirror": "Mirror",
     "raidz1": "RAID-Z1",
@@ -10438,6 +10461,8 @@
       "on": "On",
       "notAvailable": "Not available",
       "off": "Off",
+      "yes": "Yes",
+      "no": "No",
       "open": "Open {{name}}",
       "unnamed": "Entry {{number}}",
       "numbered": "{{noun}} {{number}}",

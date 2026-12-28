@@ -372,6 +372,20 @@ export const rowIdOf = (
   return id === "" ? String(index) : id;
 };
 
-/** Whether the column is drawn as the row's state (on or off) rather than as a fact. */
+/** Whether the column is an on/off mark (a check icon). */
 export const isStateColumn = (column: PluginIndexColumn) =>
   column.cell === "checkIcon";
+
+/**
+ * The one column drawn as the row's state: the on/off column named `enable` (or `enabled`), else the
+ * first on/off column. Another on/off column (a snapshot job's "Recursive") is a fact with its name,
+ * never a second state beside it ("On" "Off" read as a contradiction).
+ */
+export function stateColumnOf(
+  columns: readonly PluginIndexColumn[],
+): PluginIndexColumn | undefined {
+  const marks = columns.filter(isStateColumn);
+  return (
+    marks.find((c) => c.prop === "enable" || c.prop === "enabled") ?? marks[0]
+  );
+}

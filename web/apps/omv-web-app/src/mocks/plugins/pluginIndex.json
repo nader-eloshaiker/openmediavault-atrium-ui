@@ -25622,7 +25622,7 @@
               },
               "force": { "type": "boolean" },
               "mountpoint": { "type": "string" },
-              "name": { "type": "string" },
+              "name": { "pattern": "^(?!-)", "type": "string" },
               "pooltype": {
                 "enum": ["basic", "mirror", "raidz1", "raidz2", "raidz3"],
                 "type": "string"
@@ -25665,9 +25665,9 @@
           "request": {
             "properties": {
               "devalias": { "type": "string" },
-              "device": { "type": "string" },
-              "pool": { "type": "string" },
-              "vdevtype": { "type": "string" }
+              "device": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" },
+              "vdevtype": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "vdevtype", "device", "devalias"],
             "type": "object",
@@ -25794,9 +25794,9 @@
           "readonly": false,
           "request": {
             "properties": {
-              "newdevice": { "type": "string" },
-              "olddevice": { "type": "string" },
-              "pool": { "type": "string" }
+              "newdevice": { "pattern": "^(?!-)", "type": "string" },
+              "olddevice": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "olddevice", "newdevice"],
             "type": "object",
@@ -25824,8 +25824,8 @@
           "readonly": false,
           "request": {
             "properties": {
-              "device": { "type": "string" },
-              "pool": { "type": "string" }
+              "device": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "device"],
             "type": "object",
@@ -25853,8 +25853,8 @@
           "readonly": false,
           "request": {
             "properties": {
-              "device": { "type": "string" },
-              "pool": { "type": "string" }
+              "device": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "device"],
             "type": "object",
@@ -25873,8 +25873,8 @@
           "readonly": false,
           "request": {
             "properties": {
-              "device": { "type": "string" },
-              "pool": { "type": "string" }
+              "device": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "device"],
             "type": "object",
@@ -25902,9 +25902,9 @@
           "readonly": false,
           "request": {
             "properties": {
-              "newdevice": { "type": "string" },
-              "olddevice": { "type": "string" },
-              "pool": { "type": "string" }
+              "newdevice": { "pattern": "^(?!-)", "type": "string" },
+              "olddevice": { "pattern": "^(?!-)", "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "olddevice", "newdevice"],
             "type": "object",
@@ -25942,7 +25942,7 @@
                 "type": "array"
               },
               "force": { "type": "boolean" },
-              "name": { "type": "string" },
+              "name": { "pattern": "^(?!-)", "type": "string" },
               "vdevtype": {
                 "enum": ["basic", "mirror", "raidz1", "raidz2", "raidz3"],
                 "type": "string"
@@ -25981,7 +25981,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26043,7 +26043,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26083,7 +26083,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26233,7 +26233,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26267,7 +26267,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26350,7 +26350,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26367,7 +26367,7 @@
           "picker": null,
           "readonly": true,
           "request": {
-            "properties": { "name": { "type": "string" } },
+            "properties": { "name": { "pattern": "^(?!-)", "type": "string" } },
             "required": ["name"],
             "type": "object",
             "x-omv-datamodel": "rpc.zfs.name"
@@ -26412,8 +26412,8 @@
           "readonly": false,
           "request": {
             "properties": {
-              "pool": { "type": "string" },
-              "vdev": { "type": "string" }
+              "pool": { "pattern": "^(?!-)", "type": "string" },
+              "vdev": { "pattern": "^(?!-)", "type": "string" }
             },
             "required": ["pool", "vdev"],
             "type": "object",
@@ -26508,10 +26508,11 @@
           "request": {
             "properties": {
               "comment": { "type": "string" },
-              "dataset": { "type": "string" },
+              "dataset": { "pattern": "^(?!-)", "type": "string" },
               "dayofmonth": { "items": { "type": "string" }, "type": "array" },
               "dayofweek": { "items": { "type": "string" }, "type": "array" },
-              "dest": { "type": "string" },
+              "dest": { "pattern": "^(?!-)", "type": "string" },
+              "destretention": { "minimum": 0, "type": "integer" },
               "emailonerror": { "type": "boolean" },
               "enable": { "type": "boolean" },
               "everyndayofmonth": { "type": "boolean" },
@@ -26542,7 +26543,7 @@
               "sshcertificateref": { "type": "string" },
               "sshport": { "type": "integer" },
               "sshuser": { "type": "string" },
-              "type": { "enum": ["local", "remote"], "type": "string" },
+              "type": { "enum": ["local", "remote", "pull"], "type": "string" },
               "usebookmarks": { "type": "boolean" },
               "uuid": { "type": "string" }
             },
@@ -26594,7 +26595,7 @@
               "hour": { "items": { "type": "string" }, "type": "array" },
               "minute": { "items": { "type": "string" }, "type": "array" },
               "month": { "items": { "type": "string" }, "type": "array" },
-              "pool": { "type": "string" },
+              "pool": { "pattern": "^(?!-)", "type": "string" },
               "sendemail": { "type": "boolean" },
               "uuid": { "type": "string" }
             },
@@ -26637,7 +26638,7 @@
           "request": {
             "properties": {
               "comment": { "type": "string" },
-              "dataset": { "type": "string" },
+              "dataset": { "pattern": "^(?!-)", "type": "string" },
               "dayofmonth": { "items": { "type": "string" }, "type": "array" },
               "dayofweek": { "items": { "type": "string" }, "type": "array" },
               "emailonerror": { "type": "boolean" },
@@ -28205,7 +28206,31 @@
                 "sortable": true
               },
               {
-                "cell": "text",
+                "cell": "template",
+                "cellConfig": {
+                  "template": {
+                    "template": [
+                      {
+                        "else": [{ "out": { "path": ["dataset"] } }],
+                        "if": [
+                          [
+                            {
+                              "a": { "path": ["type"] },
+                              "b": { "lit": "pull" },
+                              "op": "=="
+                            },
+                            [
+                              { "out": { "path": ["remotehost"] } },
+                              { "text": ":" },
+                              { "out": { "path": ["dataset"] } }
+                            ]
+                          ]
+                        ]
+                      },
+                      { "text": " " }
+                    ]
+                  }
+                },
                 "name": "Dataset",
                 "prop": "dataset",
                 "sortable": true
@@ -28245,16 +28270,51 @@
                   "template": {
                     "template": [
                       {
-                        "out": {
-                          "args": [],
-                          "filter": "translate",
-                          "value": {
-                            "args": [],
-                            "filter": "capitalize",
-                            "value": { "path": ["type"] }
+                        "else": [
+                          {
+                            "out": {
+                              "args": [],
+                              "filter": "translate",
+                              "value": { "lit": "Local" }
+                            }
                           }
-                        }
-                      }
+                        ],
+                        "if": [
+                          [
+                            {
+                              "a": { "path": ["type"] },
+                              "b": { "lit": "pull" },
+                              "op": "=="
+                            },
+                            [
+                              {
+                                "out": {
+                                  "args": [],
+                                  "filter": "translate",
+                                  "value": { "lit": "Remote (pull)" }
+                                }
+                              }
+                            ]
+                          ],
+                          [
+                            {
+                              "a": { "path": ["type"] },
+                              "b": { "lit": "remote" },
+                              "op": "=="
+                            },
+                            [
+                              {
+                                "out": {
+                                  "args": [],
+                                  "filter": "translate",
+                                  "value": { "lit": "Remote (push)" }
+                                }
+                              }
+                            ]
+                          ]
+                        ]
+                      },
+                      { "text": " " }
                     ]
                   }
                 },
@@ -28439,10 +28499,104 @@
                 "value": true
               },
               {
+                "hint": "Local replicates to another dataset on this system, push sends a local dataset to a remote host, and pull fetches a dataset from a remote host to this system. Pull jobs never roll back or delete anything on the destination, and the destination is set read-only.",
+                "label": "Type",
+                "name": "type",
+                "options": {
+                  "data": [
+                    ["local", "Local"],
+                    ["remote", "Remote (push)"],
+                    ["pull", "Remote (pull)"]
+                  ]
+                },
+                "type": "select",
+                "value": "local"
+              },
+              {
+                "hint": "Hostname or IP address of the remote ZFS host.",
+                "label": "Remote host",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "remotehost",
+                "type": "textInput",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "type" }, { "value": "local" }],
+                    "op": "ne"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "SSH key pair to authenticate with the remote host. Create one under System > Certificates > SSH, then use Copy to Remote to authorize it.",
+                "label": "SSH Certificate",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshcertificateref",
+                "options": { "call": "zfs.getSshCertificates", "params": {} },
+                "type": "select",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "type" }, { "value": "local" }],
+                    "op": "ne"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "User on the remote host with permission to run the required zfs commands (receive for push; send, and snapshot unless 'Use existing snapshots' is enabled, for pull). Use 'zfs allow' on the remote to grant non-root access.",
+                "label": "SSH user",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshuser",
+                "type": "textInput",
+                "value": "root"
+              },
+              {
+                "label": "SSH port",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshport",
+                "type": "numberInput",
+                "validators": { "max": 65535, "min": 1 },
+                "value": 22
+              },
+              { "title": "Source", "type": "divider" },
+              {
+                "hint": "Dataset to replicate (e.g. tank/data). For pull, this is the dataset path on the remote host; the suggestions only list local datasets.",
                 "label": "Source dataset",
                 "name": "dataset",
                 "options": { "call": "zfs.getDatasetNames", "params": {} },
-                "type": "select",
+                "suggestions": true,
+                "type": "textInput",
                 "validators": { "required": true },
                 "value": ""
               },
@@ -28519,19 +28673,7 @@
               },
               { "title": "Destination", "type": "divider" },
               {
-                "label": "Type",
-                "name": "type",
-                "options": {
-                  "data": [
-                    ["local", "Local"],
-                    ["remote", "Remote"]
-                  ]
-                },
-                "type": "select",
-                "value": "local"
-              },
-              {
-                "hint": "Dataset path on the destination (e.g. backup/replica). For remote, this is the dataset path on the remote host.",
+                "hint": "Dataset path on the destination (e.g. backup/replica). For push, this is the dataset path on the remote host. For pull, it must not exist before the first run.",
                 "label": "Destination dataset",
                 "name": "dest",
                 "type": "textInput",
@@ -28539,81 +28681,21 @@
                 "value": ""
               },
               {
-                "hint": "Hostname or IP address of the remote ZFS host.",
-                "label": "Remote host",
+                "hint": "Number of snapshots matching the prefix to keep on the destination after each successful run. 0 = keep all. The most recent snapshot is always kept because the next run needs it.",
+                "label": "Keep snapshots on destination",
                 "modifiers": [
                   {
                     "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "args": [{ "prop": "type" }, { "value": "pull" }],
                       "op": "eq"
                     },
-                    "type": "hidden"
+                    "type": "visible"
                   }
                 ],
-                "name": "remotehost",
-                "type": "textInput",
-                "validators": {
-                  "requiredIf": {
-                    "args": [{ "prop": "type" }, { "value": "remote" }],
-                    "op": "eq"
-                  }
-                },
-                "value": ""
-              },
-              {
-                "hint": "SSH key pair to authenticate with the remote host. Create one under System > Certificates > SSH, then use Copy to Remote to authorize it.",
-                "label": "SSH Certificate",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshcertificateref",
-                "options": { "call": "zfs.getSshCertificates", "params": {} },
-                "type": "select",
-                "validators": {
-                  "requiredIf": {
-                    "args": [{ "prop": "type" }, { "value": "remote" }],
-                    "op": "eq"
-                  }
-                },
-                "value": ""
-              },
-              {
-                "hint": "User on the remote host with permission to run zfs receive. Use 'zfs allow' on the remote to grant non-root access.",
-                "label": "SSH user",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshuser",
-                "type": "textInput",
-                "value": "root"
-              },
-              {
-                "label": "SSH port",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshport",
+                "name": "destretention",
                 "type": "numberInput",
-                "validators": { "max": 65535, "min": 1 },
-                "value": 22
+                "validators": { "min": 0 },
+                "value": 0
               },
               { "title": "Schedule", "type": "divider" },
               {
@@ -29170,10 +29252,104 @@
                 "value": true
               },
               {
+                "hint": "Local replicates to another dataset on this system, push sends a local dataset to a remote host, and pull fetches a dataset from a remote host to this system. Pull jobs never roll back or delete anything on the destination, and the destination is set read-only.",
+                "label": "Type",
+                "name": "type",
+                "options": {
+                  "data": [
+                    ["local", "Local"],
+                    ["remote", "Remote (push)"],
+                    ["pull", "Remote (pull)"]
+                  ]
+                },
+                "type": "select",
+                "value": "local"
+              },
+              {
+                "hint": "Hostname or IP address of the remote ZFS host.",
+                "label": "Remote host",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "remotehost",
+                "type": "textInput",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "type" }, { "value": "local" }],
+                    "op": "ne"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "SSH key pair to authenticate with the remote host. Create one under System > Certificates > SSH, then use Copy to Remote to authorize it.",
+                "label": "SSH Certificate",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshcertificateref",
+                "options": { "call": "zfs.getSshCertificates", "params": {} },
+                "type": "select",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "type" }, { "value": "local" }],
+                    "op": "ne"
+                  }
+                },
+                "value": ""
+              },
+              {
+                "hint": "User on the remote host with permission to run the required zfs commands (receive for push; send, and snapshot unless 'Use existing snapshots' is enabled, for pull). Use 'zfs allow' on the remote to grant non-root access.",
+                "label": "SSH user",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshuser",
+                "type": "textInput",
+                "value": "root"
+              },
+              {
+                "label": "SSH port",
+                "modifiers": [
+                  {
+                    "constraint": {
+                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "op": "eq"
+                    },
+                    "type": "hidden"
+                  }
+                ],
+                "name": "sshport",
+                "type": "numberInput",
+                "validators": { "max": 65535, "min": 1 },
+                "value": 22
+              },
+              { "title": "Source", "type": "divider" },
+              {
+                "hint": "Dataset to replicate (e.g. tank/data). For pull, this is the dataset path on the remote host; the suggestions only list local datasets.",
                 "label": "Source dataset",
                 "name": "dataset",
                 "options": { "call": "zfs.getDatasetNames", "params": {} },
-                "type": "select",
+                "suggestions": true,
+                "type": "textInput",
                 "validators": { "required": true },
                 "value": ""
               },
@@ -29250,19 +29426,7 @@
               },
               { "title": "Destination", "type": "divider" },
               {
-                "label": "Type",
-                "name": "type",
-                "options": {
-                  "data": [
-                    ["local", "Local"],
-                    ["remote", "Remote"]
-                  ]
-                },
-                "type": "select",
-                "value": "local"
-              },
-              {
-                "hint": "Dataset path on the destination (e.g. backup/replica). For remote, this is the dataset path on the remote host.",
+                "hint": "Dataset path on the destination (e.g. backup/replica). For push, this is the dataset path on the remote host. For pull, it must not exist before the first run.",
                 "label": "Destination dataset",
                 "name": "dest",
                 "type": "textInput",
@@ -29270,81 +29434,21 @@
                 "value": ""
               },
               {
-                "hint": "Hostname or IP address of the remote ZFS host.",
-                "label": "Remote host",
+                "hint": "Number of snapshots matching the prefix to keep on the destination after each successful run. 0 = keep all. The most recent snapshot is always kept because the next run needs it.",
+                "label": "Keep snapshots on destination",
                 "modifiers": [
                   {
                     "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
+                      "args": [{ "prop": "type" }, { "value": "pull" }],
                       "op": "eq"
                     },
-                    "type": "hidden"
+                    "type": "visible"
                   }
                 ],
-                "name": "remotehost",
-                "type": "textInput",
-                "validators": {
-                  "requiredIf": {
-                    "args": [{ "prop": "type" }, { "value": "remote" }],
-                    "op": "eq"
-                  }
-                },
-                "value": ""
-              },
-              {
-                "hint": "SSH key pair to authenticate with the remote host. Create one under System > Certificates > SSH, then use Copy to Remote to authorize it.",
-                "label": "SSH Certificate",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshcertificateref",
-                "options": { "call": "zfs.getSshCertificates", "params": {} },
-                "type": "select",
-                "validators": {
-                  "requiredIf": {
-                    "args": [{ "prop": "type" }, { "value": "remote" }],
-                    "op": "eq"
-                  }
-                },
-                "value": ""
-              },
-              {
-                "hint": "User on the remote host with permission to run zfs receive. Use 'zfs allow' on the remote to grant non-root access.",
-                "label": "SSH user",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshuser",
-                "type": "textInput",
-                "value": "root"
-              },
-              {
-                "label": "SSH port",
-                "modifiers": [
-                  {
-                    "constraint": {
-                      "args": [{ "prop": "type" }, { "value": "local" }],
-                      "op": "eq"
-                    },
-                    "type": "hidden"
-                  }
-                ],
-                "name": "sshport",
+                "name": "destretention",
                 "type": "numberInput",
-                "validators": { "max": 65535, "min": 1 },
-                "value": 22
+                "validators": { "min": 0 },
+                "value": 0
               },
               { "title": "Schedule", "type": "divider" },
               {
@@ -32808,7 +32912,7 @@
       ],
       "serviceStatus": null,
       "source": "generated",
-      "version": "8.1.4"
+      "version": "8.1.8"
     }
   ]
 }

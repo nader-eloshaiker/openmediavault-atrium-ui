@@ -63,6 +63,26 @@ describe("Icon", () => {
     }
   });
 
+  it("draws a ZFS pool as drives joined into one space, not as a vessel", () => {
+    // ZFS's word, never a pool's name (owner, 2026-12-29): a part-filled capacity bar, a stem down
+    // to each of three drives; no solid dots and no curve that could read as water or a tank.
+    const { container } = render(<Icon name="zfs-pool" />);
+    const svg = container.querySelector("svg");
+    const plane = svg?.querySelector('[data-part="plane"]');
+    expect(svg?.firstElementChild).toBe(plane);
+    const rects = [...(svg?.querySelectorAll("rect") ?? [])];
+    expect(rects.map((r) => r.getAttribute("width"))).toEqual([
+      "19",
+      "4",
+      "4",
+      "4",
+    ]);
+    expect(svg?.querySelector("circle")).toBeNull();
+    for (const path of svg?.querySelectorAll("path") ?? []) {
+      expect(path.getAttribute("d")).not.toMatch(/[cCsSqQ]/);
+    }
+  });
+
   it("marks objects and actions apart, and an action icon's motion and state", () => {
     const { container, rerender } = render(<Icon name="share" />);
     const svg = () => container.querySelector("svg");

@@ -553,12 +553,12 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
 });
 
 describe("staying in this interface (slice 20)", () => {
-  it("opens the scrub and snapshot schedules as the plugin's pages here", async () => {
+  it("adds a scrub job on the plugin's page here (slice 31: the pool lists its own)", async () => {
     answerPlugins();
     await open("zfsMirror", "/storage/zfs/pools/tank");
     expect(
-      await screen.findByRole("link", { name: "Schedule scrubs" }, LONG),
-    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs");
+      await screen.findByRole("link", { name: "Add a scrub job" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs-create");
   });
 
   it("opens a schedule in the classic interface when the plugin's page does not open here", async () => {
