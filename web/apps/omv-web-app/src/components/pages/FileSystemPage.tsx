@@ -15,7 +15,6 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { belongsTo, diskNames } from "../../disks/diskUse.ts";
 import { actionOf, fsActions } from "../../filesystems/fsActions.ts";
@@ -80,16 +79,13 @@ export function FileSystemPage({ address }: { address: string | null }) {
   );
 }
 
-function Crumbs({ current }: { current?: ReactNode }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/storage/filesystems" />}>
         {t("filesystem.breadcrumb")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current>{current}</BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -211,7 +207,7 @@ function Sections({
   return (
     <Page>
       <PageHeader
-        before={<Crumbs current={<FsNameView name={name} />} />}
+        before={<Crumbs />}
         title={
           <PageTitle
             documentTitle={t("filesystem.documentTitle", { name: nameText })}

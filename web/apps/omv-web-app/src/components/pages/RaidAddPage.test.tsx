@@ -243,3 +243,28 @@ describe("adding a disk", () => {
     ).toBeVisible();
   });
 });
+
+describe("the way back (owner, 2026-12-29)", () => {
+  it("gives the whole trail, RAID then the array, and marks the array in the menu", async () => {
+    await add("raidMissing");
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(
+      within(crumbs)
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]),
+    ).toEqual([
+      ["RAID", "/ui/storage/md"],
+      ["md0", "/ui/storage/md/md0"],
+    ]);
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const list = await within(nav).findByRole(
+      "list",
+      { name: "Pages under RAID" },
+      LONG,
+    );
+    expect(within(list).getByRole("link", { name: "md0" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});

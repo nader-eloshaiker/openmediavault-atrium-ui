@@ -94,9 +94,6 @@ export function PluginPageHeader({
                 <bdi dir="auto">{pageTitleOf(plugin, parent)}</bdi>
               </BreadcrumbItem>
             )}
-            <BreadcrumbItem current>
-              <bdi dir="auto">{heading}</bdi>
-            </BreadcrumbItem>
           </Breadcrumbs>
         )
       }

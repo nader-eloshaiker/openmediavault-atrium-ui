@@ -3470,7 +3470,6 @@
       "setUpLink": "Set up monitoring"
     },
     "setup": {
-      "breadcrumb": "Set up monitoring",
       "title": "Set up S.M.A.R.T. monitoring",
       "documentTitle": "Set up monitoring – S.M.A.R.T.",
       "preflightTitle": "Some changes are not applied",

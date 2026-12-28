@@ -72,12 +72,27 @@ describe("SectionNav", () => {
     expect(screen.getByRole("link", { name: "Overview" })).toHaveFocus();
   });
 
-  it("never wraps: the row scrolls sideways inside room for the focus ring", () => {
+  it("wraps at every width, so no page is hidden past the edge", () => {
     render(<Bar current="page" />);
-    const scroller = document.querySelector(
-      '[data-slot="section-nav-scroller"]',
+    const nav = screen.getByRole("navigation", { name: "Pages of QNAP" });
+    const list = nav.querySelector("ul");
+    expect(list).toHaveClass("flex-wrap");
+    expect(nav.querySelector('[data-slot="section-nav-scroller"]')).toBeNull();
+    expect(nav.querySelector(".overflow-x-auto")).toBeNull();
+    // The home keeps its rule after it, and is no longer pinned over a scrolling row.
+    const home = screen.getByRole("link", { name: "QNAP" }).closest("li");
+    expect(home).toHaveClass("after:bg-border");
+    expect(home).not.toHaveClass("sticky");
+  });
+
+  it("tightens its items on a narrow page, and lets a name too long for the row break", () => {
+    render(<Bar current="page" />);
+    const link = screen.getByRole("link", { name: "Overview" });
+    expect(link).toHaveClass(
+      "@max-[40rem]/page:px-2",
+      "@max-[40rem]/page:text-sm",
+      "[overflow-wrap:anywhere]",
     );
-    expect(scroller).toHaveClass("overflow-x-auto", "p-1", "-m-1");
-    expect(scroller?.firstElementChild).toHaveClass("w-max");
+    expect(link).not.toHaveClass("whitespace-nowrap");
   });
 });

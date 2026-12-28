@@ -29,12 +29,18 @@ export function PluginSectionNav({
   plugin,
   top,
   shown,
+  underHome = false,
 }: {
   plugin: PluginIndexPlugin;
   /** The plugin's top entry the page is under. */
   top: PluginIndexMenuEntry;
   /** The slug of the plugin page shown, or null on the interface's own page that is the home. */
   shown: string | null;
+  /**
+   * With `shown` null: the page shown is not the home itself but one under it (a ZFS pool's page
+   * under the ZFS page), so the home is marked as the section that holds it.
+   */
+  underHome?: boolean;
 }) {
   const { t } = useTranslation();
   const pages = sectionPagesOf(plugin, top);
@@ -46,9 +52,13 @@ export function PluginSectionNav({
   const currentOf = (slug: string) =>
     section !== slug
       ? false
-      : shown === null || shown === slug
-        ? "page"
-        : "section";
+      : shown === null
+        ? underHome
+          ? "section"
+          : "page"
+        : shown === slug
+          ? "page"
+          : "section";
   const own = builtInPageFor(
     { plugin: plugin.id, group: top.group },
     NAV_PAGES,
@@ -62,7 +72,8 @@ export function PluginSectionNav({
           home
           icon={pageIcon(ownRoute)}
           current={currentOf(top.page)}
-          render={<Link to={ownRoute} />}
+          // Exact: under the ZFS page (a pool) the router would call it the page itself.
+          render={<Link to={ownRoute} activeOptions={{ exact: true }} />}
         >
           {t(own.labelKey)}
         </SectionNavItem>

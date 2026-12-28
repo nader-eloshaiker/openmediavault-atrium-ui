@@ -79,9 +79,6 @@ function Crumbs({ folder }: { folder?: SharedFolder }) {
           <bdi dir="auto">{inertBidi(folder.name)}</bdi>
         </BreadcrumbItem>
       )}
-      {folder === undefined ? null : (
-        <BreadcrumbItem current>{t("fileAcl.title")}</BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }

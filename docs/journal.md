@@ -3137,3 +3137,23 @@ from the disks only filled whatever room the disks left in their column, and the
 headings already say what belongs together. So the rows draw no line at all; the three columns stand
 apart as a table's do, under their headings, and the row in focus is shown by its things' plates and
 the one target. The network band keeps its path, which is a real one (services, interface, network).
+
+## 2026-12-29 — Slice 30: the way round an area (owner)
+
+The owner said the navigation inside a plugin was terrible: the breadcrumb was barely usable and
+moving between pages was laborious, worst of all among the ZFS pools and the RAID arrays. On the
+mock that was so: a pool page's only way to another pool was the small "ZFS" link above its title
+and then the list; a file system page showed only "tank", never "ZFS"; the Storage index listed no
+pool and no array; the ZFS bar of the plugin's pages went away on a pool or file system page; and on
+a phone that bar scrolled sideways and hid the snapshot and replication jobs.
+
+- **The breadcrumb is the whole trail** from the area's page down to the parent ("ZFS › tank" over
+  "tank/media"), with a chevron between crumbs and a target of at least 24px (about 36px on a touch
+  screen). The current page still gets no crumb: the title names it. This replaces the "parent
+  page only" rule of 2026-11-25.
+- **The index lists the pools and the arrays.** Under ZFS, one entry per pool, then a hairline, then
+  the plugin's job pages; under RAID, one entry per array. They show while the reader is in that
+  area, from the list queries the list pages already make (nothing new that could wake a disk). On
+  a file system or volume page the thumb stays on its pool. So another pool is one press away.
+- **The ZFS bar** shows on the pool, file system and volume pages too (not on forms), and it wraps
+  at every width instead of scrolling sideways, so all of the plugin's pages are visible on a phone.

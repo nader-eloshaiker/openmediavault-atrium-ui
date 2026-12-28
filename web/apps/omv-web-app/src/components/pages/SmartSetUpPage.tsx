@@ -42,9 +42,6 @@ function SetUp() {
             <BreadcrumbItem render={<Link to="/storage/smart/overview" />}>
               {t("smart.title")}
             </BreadcrumbItem>
-            <BreadcrumbItem current>
-              {t("smart.setup.breadcrumb")}
-            </BreadcrumbItem>
           </Breadcrumbs>
         }
         title={

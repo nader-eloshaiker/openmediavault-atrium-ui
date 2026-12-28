@@ -173,7 +173,7 @@ interface PageHeaderProps extends Omit<
 > {
   /** The page's one title: the app's `PageTitle`, which also names the tab and takes focus. */
   title: React.ReactNode;
-  /** Above the title, a pair step apart: the parent page's link (`Breadcrumbs`). */
+  /** Above the title, a pair step apart: the trail of pages above this one (`Breadcrumbs`). */
   before?: React.ReactNode;
   /** Beside the title on its line: a pending mark. */
   besideTitle?: React.ReactNode;
@@ -197,8 +197,8 @@ interface PageHeaderProps extends Omit<
 }
 
 /**
- * The top of a page: the parent's link, the title and its subtitle close together, then the intro.
- * The page's note goes first in the margin, or under the subtitle while "Show help" is pressed; the
+ * The top of a page: the trail of pages above it, the title and its subtitle close together, then
+ * the intro. The page's note goes first in the margin, or under the subtitle while "Show help" is pressed; the
  * button ends the title line while the page's notes stand under their owners.
  */
 function PageHeader({

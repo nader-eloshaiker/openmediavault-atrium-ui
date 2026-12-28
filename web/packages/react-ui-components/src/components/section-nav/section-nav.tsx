@@ -4,7 +4,6 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import { cn } from "../../utils";
 import {
-  keepInView,
   placeThumb,
   type ThumbBox,
   thumbBoxOf,
@@ -30,10 +29,9 @@ const CURRENT = '[data-slot="section-nav-item"] > [aria-current]';
  * Drawn as the index column draws its pages, turned on its side: no track, the current page on the
  * area's filled thumb in the area's title ink, the thumb sliding to the new page on the standard curve
  * (at once under reduced motion). The section's home comes first with the section's icon, set apart
- * by a rule, and stays in view at the row's start when the row scrolls. On a page 48rem wide or more, pages that do not fit on one line go on to the next, so
- * none is hidden past the edge. Narrower (a phone, where the index column is in the drawer) the row
- * scrolls sideways and keeps the current page in view; it never wraps there, and the scroller keeps
- * room for a focus ring all round.
+ * by a rule. At every width, pages that do not fit on one line go on to the next, so none is hidden
+ * past the edge (owner, 2026-12-29: on a phone the row that scrolled sideways hid half the pages).
+ * Under 40rem of page width the items are tighter, so six of them fit in two rows on a 390px phone.
  */
 function SectionNav({
   className,
@@ -41,7 +39,6 @@ function SectionNav({
   ...props
 }: React.ComponentProps<"nav"> & { "aria-label": string }) {
   const name = props["aria-label"];
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
   const trackRef = React.useRef<HTMLUListElement>(null);
   const thumbRef = React.useRef<HTMLSpanElement>(null);
   const currentRef = React.useRef<HTMLElement | null>(null);
@@ -57,24 +54,6 @@ function SectionNav({
       placeThumb(fill, item, from);
       if (item) {
         lastPlaced.set(name, { box: thumbBoxOf(item), at: Date.now() });
-      }
-      if (item && item !== currentRef.current && scrollerRef.current) {
-        // The home stays at the start, so a page brought into view clears it.
-        const home = track.querySelector<HTMLElement>(
-          '[data-slot="section-nav-item"][data-home]',
-        );
-        const inset =
-          home === null || home.contains(item) ? 0 : home.offsetWidth;
-        // Each page may come to rest just after the pinned home, never cut beside it.
-        const stops = [
-          0,
-          ...[
-            ...track.querySelectorAll<HTMLElement>(
-              '[data-slot="section-nav-item"]:not([data-home]) > *',
-            ),
-          ].map((link) => thumbBoxOf(link).start - inset),
-        ];
-        keepInView(scrollerRef.current, item, inset, stops);
       }
       currentRef.current = item;
     },
@@ -123,29 +102,23 @@ function SectionNav({
       className={cn("flex min-w-0", className)}
       {...props}
     >
-      <div
-        ref={scrollerRef}
-        data-slot="section-nav-scroller"
-        className="-m-1 max-w-[calc(100%+0.5rem)] overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] @min-[48rem]/page:overflow-x-visible"
+      <ul
+        ref={trackRef}
+        className="relative isolate flex min-w-0 flex-wrap gap-1"
       >
-        <ul
-          ref={trackRef}
-          className="relative isolate flex w-max gap-1 @min-[48rem]/page:w-auto @min-[48rem]/page:flex-wrap"
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
         >
           <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0"
-          >
-            <span
-              ref={thumbRef}
-              data-slot="section-nav-thumb"
-              data-shown="false"
-              className="absolute start-0 top-0 rounded-control bg-area-fill data-[moved=true]:transition-[inset-inline-start,top,width,height] data-[moved=true]:duration-base data-[moved=true]:ease-standard data-[shown=false]:opacity-0"
-            />
-          </span>
-          {children}
-        </ul>
-      </div>
+            ref={thumbRef}
+            data-slot="section-nav-thumb"
+            data-shown="false"
+            className="absolute start-0 top-0 rounded-control bg-area-fill data-[moved=true]:transition-[inset-inline-start,top,width,height] data-[moved=true]:duration-base data-[moved=true]:ease-standard data-[shown=false]:opacity-0"
+          />
+        </span>
+        {children}
+      </ul>
     </nav>
   );
 }
@@ -164,9 +137,12 @@ interface SectionNavItemProps extends useRender.ComponentProps<"a"> {
 }
 
 // Hover is the neutral step; the current page keeps its thumb. The focus ring is drawn outside the
-// link, as on a button: the scroller keeps room for it.
+// link, as on a button. Under 40rem of page width (a phone) the padding and the words are a step
+// tighter, so a plugin's six pages fit in two rows. A page goes to the next row whole; only a name
+// wider than the row itself breaks, so the bar never makes the page scroll sideways.
 const itemClass =
-  "relative z-[1] flex min-h-9 items-center gap-2 rounded-control px-3 py-1 text-base font-medium whitespace-nowrap text-muted-foreground no-underline compact:min-h-7 compact:px-2.5 compact:py-0.5 focus-visible:z-10 " +
+  "relative z-[1] flex min-h-9 min-w-0 items-center gap-2 rounded-control px-3 py-1 text-base font-medium text-muted-foreground [overflow-wrap:anywhere] no-underline compact:min-h-7 compact:px-2.5 compact:py-0.5 focus-visible:z-10 " +
+  "@max-[40rem]/page:gap-1.5 @max-[40rem]/page:px-2 @max-[40rem]/page:text-sm " +
   "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground " +
   "aria-[current]:font-semibold aria-[current]:text-area-title aria-[current]:hover:bg-transparent aria-[current]:hover:text-area-title " +
   "[&_svg]:size-4 [&_svg]:shrink-0";
@@ -188,13 +164,7 @@ function SectionNavItem({
       {
         "aria-current":
           current === "section" ? "true" : current ? "page" : undefined,
-        // The home stands still at the start of a row that scrolls, so it carries its own fill
-        // when current rather than leaving it on the thumb that scrolls away under it.
-        className: cn(
-          itemClass,
-          home && "aria-[current]:bg-area-fill",
-          className,
-        ),
+        className: cn(itemClass, className),
         children: (
           <>
             {icon ? (
@@ -224,11 +194,10 @@ function SectionNavItem({
       data-slot="section-nav-item"
       data-home={home || undefined}
       className={cn(
-        "flex",
-        // The home stays at the start while the pages scroll under it (a phone), on the page's
-        // ground, so the way back is always in view.
+        "flex max-w-full",
+        // The rule after the home sets it apart from the pages after it.
         home &&
-          "sticky start-0 z-[2] bg-page pe-2.5 before:pointer-events-none before:absolute before:inset-y-0 before:-start-1 before:w-1 before:bg-page after:pointer-events-none after:absolute after:inset-y-2 after:end-0.5 after:w-px after:bg-border",
+          "relative pe-2.5 after:pointer-events-none after:absolute after:inset-y-2 after:end-0.5 after:w-px after:bg-border",
       )}
     >
       {element}
