@@ -216,7 +216,7 @@ function RaidAdd({ address }: { address: string | null }) {
 
   return (
     // A create form: its questions are answered once, so its notes start in view.
-    <Page helpStartShown>
+    <Page opening={address} helpStartShown>
       <div className="flex flex-col gap-8">
         <FormHeader
           parent={

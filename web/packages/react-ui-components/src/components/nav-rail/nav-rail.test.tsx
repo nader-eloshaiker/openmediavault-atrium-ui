@@ -3,6 +3,8 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
+import { MotionProvider } from "../motion/motion-scope";
+import { REDUCED_MOTION_TOKENS } from "../motion/reduced-motion";
 import { NavIcon, type NavIconName } from "./nav-icons";
 import {
   NavIndex,
@@ -270,10 +272,90 @@ describe("RailNav", () => {
     ).toContain("[overflow-wrap:anywhere]");
   });
 
-  it("draws the rail dark in both themes", () => {
+  it("draws the rail dark in both themes, as a floating pill with round ends", () => {
     render(<Harness />);
     const rail = document.querySelector('[data-slot="nav-rail"]');
-    expect(rail).toHaveClass("dark");
+    expect(rail).toHaveClass("dark", "rounded-full");
+  });
+
+  it("reads the pill's ground in the page's theme, so it lifts off a dark page", () => {
+    // owner, 2026-12-29: on a dark page the pill nearly disappeared. The nav, outside the rail's
+    // dark class, captures the page theme's rail ground, hover step and elevation.
+    render(<Harness />);
+    const nav = screen.getByRole("navigation", { name: "Navigation" });
+    expect(nav).toHaveClass(
+      "[--rail-ground:var(--theme-rail)]",
+      "[--rail-hover:var(--theme-rail-hover)]",
+      "[--rail-shadow:var(--theme-shadow-rail)]",
+    );
+    const rail = document.querySelector('[data-slot="nav-rail"]');
+    expect(rail?.className).toContain("bg-[var(--rail-ground");
+    expect(rail?.className).toContain("shadow-[var(--rail-shadow");
+    expect(rail?.className).not.toMatch(/\bbg-surface\b/);
+  });
+
+  it("draws each area as its drawing alone, its name the control's accessible name", () => {
+    render(<Harness />);
+    const storage = screen.getByRole("button", { name: "Storage" });
+    // The name is read out, not drawn: its only text is visually hidden.
+    const name = storage.querySelector(".sr-only");
+    expect(name).toHaveTextContent("Storage");
+    expect(storage.textContent).toBe("Storage");
+    expect(storage.querySelector('[data-nav-icon="storage"]')).not.toBeNull();
+    // 6.3 holds as before.
+    expect(storage).toHaveAttribute("aria-current", "true");
+    expect(storage).toHaveAttribute("aria-expanded", "true");
+    expect(storage).toHaveAttribute("aria-controls", "index");
+    expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("shows the name beside the pill on hover, hidden from assistive technology", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const network = screen.getByRole("button", { name: "Network" });
+    await user.hover(network);
+    const label = await screen.findByText("Network", {
+      selector: '[data-slot="nav-rail-tooltip"]',
+    });
+    expect(label).toHaveAttribute("aria-hidden", "true");
+    // The label adds nothing to the name or the description.
+    expect(network).not.toHaveAttribute("aria-describedby");
+    expect(screen.getByRole("button", { name: "Network" })).toBe(network);
+  });
+
+  it("marks the current area with a disc and a notch that glide on the spring", () => {
+    render(<Harness />);
+    const disc = document.querySelector('[data-slot="nav-rail-disc"]');
+    expect(disc).not.toBeNull();
+    expect(disc?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(disc).toHaveAttribute("data-area", "storage");
+    expect(disc).toHaveClass("rounded-full", "bg-area-fill");
+    // The notch is the disc's ::after, in the rail's ground, on the pill's edge.
+    expect(disc?.className).toContain(
+      "after:bg-[var(--rail-ground,var(--theme-surface))]",
+    );
+    expect(disc?.className).toContain("after:rounded-e-full");
+    expect(disc?.className).toContain(
+      "top_var(--duration-spring)_var(--ease-spring)",
+    );
+  });
+
+  it("lands the disc at once under reduced motion: its duration is one the reduced scope zeroes", () => {
+    render(
+      <MotionProvider reduced>
+        <Harness />
+      </MotionProvider>,
+    );
+    const disc = document.querySelector('[data-slot="nav-rail-disc"]');
+    const durations = [
+      ...(disc?.className ?? "").matchAll(/var\((--duration-[a-z]+)\)/g),
+    ].map((m) => m[1]!);
+    expect(durations).toContain("--duration-spring");
+    for (const name of durations) {
+      expect(REDUCED_MOTION_TOKENS[name]).toBe("0ms");
+    }
   });
 });
 

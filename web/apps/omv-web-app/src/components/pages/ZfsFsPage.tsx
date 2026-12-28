@@ -108,7 +108,7 @@ export function ZfsFsRoutePage() {
 function NotFound({ pool }: { pool: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={pool}>
       <PageHeader
         before={<ZfsCrumbs />}
         title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -333,7 +333,7 @@ function ZfsFs({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -347,7 +347,7 @@ function ZfsFs({ address }: { address: string | null }) {
     (v.rows === undefined || findFs(v.rows, address) === undefined)
   ) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs under={zfsParentOf(address)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -361,7 +361,7 @@ function ZfsFs({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs under={zfsParentOf(deleted.fs)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -407,7 +407,7 @@ function ZfsFs({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
             before={<ZfsCrumbs />}
@@ -645,7 +645,7 @@ function ZfsFs({ address }: { address: string | null }) {
 
   const limitBytes = row.size;
   return (
-    <Page className="max-w-4xl">
+    <Page opening={address} className="max-w-4xl">
       <PageHeader
         before={<ZfsCrumbs under={zfsParentOf(row.path)} />}
         title={

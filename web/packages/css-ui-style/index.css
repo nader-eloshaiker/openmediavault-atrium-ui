@@ -18,6 +18,8 @@
 /* The motions of charts, meters, rings, the map and the drawings (foundation 7.2 and 9). */
 @import "./src/visuals.css";
 @import "./src/shell.css";
+/* A page's blocks entering once when it opens (owner, 2026-12-29). */
+@import "./src/page-enter.css";
 /* The icon set's two tones and the motions of action icons (rethink 5.2 and 7.7). */
 @import "./src/icons.css";
 @import "./src/areas.css";
@@ -121,16 +123,18 @@
   /* foreground, muted, muted-foreground, destructive, destructive-foreground and border are
      semantic roles of the same name. */
 
-  /* Motion (foundation 7.1): `duration-press`, `-fast`, `-base`, `-slow` and `-glide` read the
-     tokens, and a transition utility without a duration takes the fast one on the standard curve.
-     The curves are utilities by their own names (`ease-enter`, `ease-exit`, `ease-settle`,
-     `ease-soft`). All durations are 0ms under prefers-reduced-motion (design/tokens.css). A numeric
+  /* Motion (foundation 7.1): `duration-press`, `-fast`, `-base`, `-slow`, `-glide`, `-enter` and
+     `-spring` read the tokens, and a transition utility without a duration takes the fast one on the
+     standard curve. The curves are utilities by their own names (`ease-enter`, `ease-exit`,
+     `ease-settle`, `ease-soft`, `ease-spring`). All durations are 0ms under prefers-reduced-motion (design/tokens.css). A numeric
      `duration-150` bypasses the token and is not used. */
   --transition-duration-press: var(--duration-press);
   --transition-duration-fast: var(--duration-fast);
   --transition-duration-base: var(--duration-base);
   --transition-duration-slow: var(--duration-slow);
   --transition-duration-glide: var(--duration-glide);
+  --transition-duration-enter: var(--duration-enter);
+  --transition-duration-spring: var(--duration-spring);
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-standard);
 

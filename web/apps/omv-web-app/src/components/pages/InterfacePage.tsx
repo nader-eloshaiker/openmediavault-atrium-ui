@@ -125,7 +125,7 @@ function Crumbs() {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("interfaces.title")}</PageTitle>}
@@ -195,7 +195,7 @@ function Found({ name }: { name: string }) {
   const rows = devicesQuery.data?.data;
   if (rows === undefined && devices.state !== "failed") {
     return (
-      <Page>
+      <Page opening={name}>
         {header(
           null,
           <p role="status" aria-busy="true" className="sr-only">
@@ -211,7 +211,7 @@ function Found({ name }: { name: string }) {
   }
   if (rows === undefined) {
     return (
-      <Page>
+      <Page opening={name}>
         {header(null)}
         <PageSection>
           <ReadFailed
@@ -360,7 +360,7 @@ function Interface({
 
   if (change !== null) {
     return (
-      <Page>
+      <Page opening={device.devicename}>
         {header()}
         <NetworkChangeFlow
           change={change}
@@ -523,7 +523,7 @@ function Interface({
   );
 
   return (
-    <Page className="pb-section">
+    <Page opening={device.devicename} className="pb-section">
       {header(
         <div className="flex flex-col gap-group">
           <ServiceAnswer status={status.status} word={status.word}>

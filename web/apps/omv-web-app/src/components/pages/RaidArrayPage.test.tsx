@@ -453,4 +453,31 @@ describe("moving between arrays (owner, 2026-12-29)", () => {
         .map((a) => a.getAttribute("href")),
     ).toEqual(["/ui/storage/md"]);
   });
+
+  it("plays the page's entrance again when another array opens from the index, in the same page", async () => {
+    const { user } = await page("md2", "raidMany");
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "RAID /dev/md2" },
+      LONG,
+    );
+    const shown = () => document.querySelector('[data-slot="page"]');
+    await waitFor(
+      () => expect(shown()).not.toHaveAttribute("data-entering"),
+      LONG,
+    );
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const list = await within(nav).findByRole(
+      "list",
+      { name: "Pages under RAID" },
+      LONG,
+    );
+    await user.click(within(list).getByRole("link", { name: "md3" }));
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "RAID /dev/md3" },
+      LONG,
+    );
+    expect(shown()).toHaveAttribute("data-entering");
+  });
 });

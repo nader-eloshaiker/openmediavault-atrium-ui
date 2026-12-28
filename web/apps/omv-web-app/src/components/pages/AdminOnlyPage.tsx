@@ -9,7 +9,9 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 export function AdminOnlyPage({ title }: { title: string }) {
   const { t } = useTranslation();
   return (
-    <Page className="max-w-3xl">
+    // One menu page to another keeps this component (route /$group/$item): the title is what was
+    // opened, so the entrance plays again.
+    <Page className="max-w-3xl" opening={title}>
       <PageHeader title={<PageTitle>{title}</PageTitle>}>
         <p>{t("adminOnly.body")}</p>
         <p>

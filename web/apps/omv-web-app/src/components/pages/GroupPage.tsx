@@ -130,7 +130,7 @@ function Crumbs() {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("groups.title")}</PageTitle>}
@@ -273,7 +273,7 @@ function Found({ address }: { address: string }) {
   if (groups.data === undefined) {
     if (groups.isError) {
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("groups.title")}</PageTitle>}
@@ -296,7 +296,7 @@ function Found({ address }: { address: string }) {
     if (groupDeleteOf(address) !== undefined) {
       // The group is gone from the list while its deletion's run lasts: its dialog stays (11.3).
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("groups.title")}</PageTitle>}
@@ -484,7 +484,11 @@ function Sections({
   });
 
   return (
-    <Page aria-busy={refreshing || undefined} className="pb-section">
+    <Page
+      opening={group.name}
+      aria-busy={refreshing || undefined}
+      className="pb-section"
+    >
       <PageHeader
         before={<Crumbs />}
         title={

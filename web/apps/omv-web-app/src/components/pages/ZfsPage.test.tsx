@@ -617,6 +617,32 @@ describe("moving between pools (owner, 2026-12-29)", () => {
     await expectTrail([["ZFS", "/ui/storage/zfs"]]);
   });
 
+  it("plays the page's entrance again when another pool opens from the index, in the same page", async () => {
+    const { user } = await open("admin", "/storage/zfs/pools/tank");
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "ZFS pool tank" },
+      LONG,
+    );
+    const page = () => document.querySelector('[data-slot="page"]');
+    // The entrance of tank's page is over, and reading tank again does not play it.
+    await waitFor(
+      () => expect(page()).not.toHaveAttribute("data-entering"),
+      LONG,
+    );
+    const list = await nested();
+    await user.click(
+      await within(list).findByRole("link", { name: "backup" }, LONG),
+    );
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "ZFS pool backup" },
+      LONG,
+    );
+    // backup is another opening of the same page component: it enters again.
+    expect(page()).toHaveAttribute("data-entering");
+  });
+
   it("lists no pools outside ZFS, and none under ZFS on the list page is marked", async () => {
     await open("admin", "/storage/disks");
     await screen.findByRole("heading", { level: 1, name: "Disks" }, LONG);

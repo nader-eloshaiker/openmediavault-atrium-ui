@@ -3181,3 +3181,17 @@ nothing on tank/media said which jobs snapshot or copy it.
   edit work the same, and a change shows on both. Each list ends with a link to add a job.
 - Without the plugin's pages here, the old link stays. The mock index and page setup now hold the
   tool's output for 8.1.8 (commit `b10eae7`), and the default mock has jobs to show.
+
+## 2026-12-29 — Slice 32: the floating rail and the page's entrance (owner)
+
+The owner saw a dashboard template's navigation in a video and said: "I want to emulate the navbar
+and the animation to the app." Taken from it: the rail as a floating pill with round ends, set in
+from the window's edges; icon-only areas with the name in a small label beside the pill on hover and
+focus; the current area on a filled disc with a notch on the pill's edge pointing at the content,
+gliding to a new area on a spring (`ease-spring`, 7% overshoot, 450ms); and a page's blocks entering
+once when it opens (transparent, soft and 6px lower to sharp and in place, one after another), with
+big figures counting up once (`CountUp`). Not taken: its navy and violet, glass, glow and white disc.
+The pill stays dark graphite, the disc takes the area's fill (colour marks where you are), and the
+index stays beside the pill. A data refresh never animates: no block enters again, no figure rolls.
+On a dark page the pill first nearly disappeared; it now lifts off the page on a lighter graphite
+with a hairline edge. The shell keeps the rail inside the window while a band shows above it.

@@ -260,6 +260,15 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
     prefix: "fill",
   },
   {
+    id: "rail",
+    page: "colour",
+    name: "Rail",
+    about:
+      "The floating rail's ground and hover step, read in the page's theme (everything drawn on the rail takes its dark values): the dark surface on a light page, a lifted graphite on a dark page. Read only through RailNav's --rail-* values, never as bg-rail.",
+    match: colour(/^rail(-|$)/),
+    prefix: "bg",
+  },
+  {
     id: "terminal",
     page: "colour",
     name: "Terminal",
@@ -585,8 +594,14 @@ export const SET_ABOUT: Readonly<Record<string, SetAbout>> = {
   "src/shell.css": {
     name: "The shell",
     about:
-      "The page change, where the shell stays still and only the page in `main` fades, and the pending band's apply line.",
+      "The page change, where the shell stays still and only the old page in `main` fades out over the new one, and the pending band's apply line.",
     stories: ["Patterns/Shell", "Components/Pending band"],
+  },
+  "src/page-enter.css": {
+    name: "Page entrance",
+    about:
+      "A page's blocks entering once when it opens: from transparent, soft and lower to sharp and in place, one after another, only while the page or an `Entrance` wears `data-entering`.",
+    stories: ["Components/Page entrance"],
   },
   "src/icons.css": {
     name: "Icons",
@@ -672,7 +687,7 @@ export const SET_ABOUT: Readonly<Record<string, SetAbout>> = {
   "src/nav.css": {
     name: "Navigation",
     about:
-      "The navigation's drawings (the palette splash, the LED) and the index's arrival when an area opens.",
+      "The navigation's drawings (the palette splash, the LED) and the index's arrival when an area opens. The rail's floating pill, disc and notch are classes in `NavRail`.",
     stories: ["Components/Navigation index"],
   },
   "src/rows.css": {

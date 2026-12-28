@@ -14,6 +14,7 @@
     "src/nas-map.css",
     "src/nav.css",
     "src/open-disk.css",
+    "src/page-enter.css",
     "src/ports-picture.css",
     "src/rows.css",
     "src/segments.css",
@@ -1566,6 +1567,44 @@
       ]
     },
     {
+      "name": "--duration-enter",
+      "namespace": "duration",
+      "key": "enter",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "280ms",
+      "reads": [],
+      "parts": {},
+      "classes": [],
+      "overrides": [
+        {
+          "where": "@media (prefers-reduced-motion: reduce) > :root",
+          "value": "0ms"
+        }
+      ]
+    },
+    {
+      "name": "--duration-spring",
+      "namespace": "duration",
+      "key": "spring",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "450ms",
+      "reads": [],
+      "parts": {},
+      "classes": [],
+      "overrides": [
+        {
+          "where": "@media (prefers-reduced-motion: reduce) > :root",
+          "value": "0ms"
+        }
+      ]
+    },
+    {
       "name": "--ease-standard",
       "namespace": "ease",
       "key": "standard",
@@ -1642,6 +1681,22 @@
       "parts": {},
       "classes": [
         "ease-soft"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--ease-spring",
+      "namespace": "ease",
+      "key": "spring",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "linear(0, 0.055, 0.185, 0.35, 0.52, 0.676, 0.807, 0.909, 0.983, 1.031, 1.058, 1.069, 1.069, 1.062, 1.051, 1.039, 1.028, 1.018, 1.01, 1.003, 0.999, 0.997, 0.995, 0.995, 1)",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "ease-spring"
       ],
       "overrides": []
     },
@@ -3913,6 +3968,68 @@
       "overrides": []
     },
     {
+      "name": "--color-rail",
+      "namespace": "color",
+      "key": "rail",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail)",
+      "reads": [
+        "--theme-rail"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail",
+        "text-rail",
+        "border-rail",
+        "fill-rail",
+        "stroke-rail"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-hover",
+      "namespace": "color",
+      "key": "rail-hover",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-hover)",
+      "reads": [
+        "--theme-rail-hover"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-hover",
+        "text-rail-hover",
+        "border-rail-hover",
+        "fill-rail-hover",
+        "stroke-rail-hover"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--shadow-rail",
+      "namespace": "shadow",
+      "key": "rail",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-shadow-rail)",
+      "reads": [
+        "--theme-shadow-rail"
+      ],
+      "parts": {},
+      "classes": [
+        "shadow-rail"
+      ],
+      "overrides": []
+    },
+    {
       "name": "--color-terminal",
       "namespace": "color",
       "key": "terminal",
@@ -4463,6 +4580,42 @@
       "parts": {},
       "classes": [
         "duration-glide"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--transition-duration-enter",
+      "namespace": "transition-duration",
+      "key": "enter",
+      "files": [
+        "index.css"
+      ],
+      "inline": true,
+      "value": "var(--duration-enter)",
+      "reads": [
+        "--duration-enter"
+      ],
+      "parts": {},
+      "classes": [
+        "duration-enter"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--transition-duration-spring",
+      "namespace": "transition-duration",
+      "key": "spring",
+      "files": [
+        "index.css"
+      ],
+      "inline": true,
+      "value": "var(--duration-spring)",
+      "reads": [
+        "--duration-spring"
+      ],
+      "parts": {},
+      "classes": [
+        "duration-spring"
       ],
       "overrides": []
     },
@@ -5402,6 +5555,7 @@
         "stagger",
         "src/icons.css",
         "src/nas-front.css",
+        "src/page-enter.css",
         "line-draw"
       ]
     },
@@ -5425,7 +5579,25 @@
         "@keyframes nas-front-onto-base",
         "@keyframes nas-map-drop",
         "@keyframes nas-map-rise",
+        "@keyframes page-enter",
         "@keyframes slot-in"
+      ]
+    },
+    {
+      "name": "--motion-enter-blur",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "4px"
+        },
+        {
+          "where": "@media (prefers-reduced-motion: reduce) > :root",
+          "value": "0px"
+        }
+      ],
+      "readBy": [
+        "@keyframes page-enter"
       ]
     },
     {
@@ -7196,6 +7368,57 @@
       ]
     },
     {
+      "name": "--theme-rail",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-graphite-925)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-graphite-850)"
+        }
+      ],
+      "readBy": [
+        "--color-rail"
+      ]
+    },
+    {
+      "name": "--theme-rail-hover",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-graphite-850)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-graphite-750)"
+        }
+      ],
+      "readBy": [
+        "--color-rail-hover"
+      ]
+    },
+    {
+      "name": "--theme-shadow-rail",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28)"
+        },
+        {
+          "where": ".dark",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55)"
+        }
+      ],
+      "readBy": [
+        "--shadow-rail"
+      ]
+    },
+    {
       "name": "--theme-terminal",
       "file": "generated/tokens.css",
       "declared": [
@@ -7549,6 +7772,71 @@
       ]
     },
     {
+      "name": "--enter-index",
+      "file": "src/page-enter.css",
+      "declared": [
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(2)",
+          "value": "1"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(3)",
+          "value": "2"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(4)",
+          "value": "3"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(5)",
+          "value": "4"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(6)",
+          "value": "5"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(7)",
+          "value": "6"
+        },
+        {
+          "where": ":is([data-slot=\"page\"], [data-slot=\"entrance\"])[data-entering] > :nth-child(n + 8)",
+          "value": "7"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(1)",
+          "value": "1"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(2)",
+          "value": "2"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(3)",
+          "value": "3"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(4)",
+          "value": "4"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(5)",
+          "value": "5"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(6)",
+          "value": "6"
+        },
+        {
+          "where": "[data-slot=\"page\"][data-entering] > [data-slot=\"page-body\"] > [data-slot=\"page-content\"] > :nth-child(n + 7)",
+          "value": "7"
+        }
+      ],
+      "readBy": [
+        "src/page-enter.css"
+      ]
+    },
+    {
       "name": "--row-glow",
       "file": "src/rows.css",
       "declared": [
@@ -7836,6 +8124,10 @@
       "file": "src/open-disk.css"
     },
     {
+      "name": "page-enter",
+      "file": "src/page-enter.css"
+    },
+    {
       "name": "ports-down",
       "file": "src/ports-picture.css"
     },
@@ -7845,10 +8137,6 @@
     },
     {
       "name": "shell-page-out",
-      "file": "src/shell.css"
-    },
-    {
-      "name": "shell-page-in",
       "file": "src/shell.css"
     },
     {
@@ -8000,11 +8288,14 @@
         "--duration-base",
         "--duration-slow",
         "--duration-glide",
+        "--duration-enter",
+        "--duration-spring",
         "--ease-standard",
         "--ease-enter",
         "--ease-exit",
         "--ease-settle",
         "--ease-soft",
+        "--ease-spring",
         "--color-page",
         "--color-surface",
         "--color-muted",
@@ -8108,6 +8399,9 @@
         "--color-art-pin",
         "--color-art-plane",
         "--color-nav-plane",
+        "--color-rail",
+        "--color-rail-hover",
+        "--shadow-rail",
         "--color-terminal",
         "--color-terminal-foreground",
         "--color-terminal-muted",
@@ -8138,6 +8432,7 @@
         "--font-features",
         "--motion-stagger",
         "--motion-rise",
+        "--motion-enter-blur",
         "--theme-page",
         "--theme-surface",
         "--theme-muted",
@@ -8241,6 +8536,9 @@
         "--theme-art-pin",
         "--theme-art-plane",
         "--theme-nav-plane",
+        "--theme-rail",
+        "--theme-rail-hover",
+        "--theme-shadow-rail",
         "--theme-terminal",
         "--theme-terminal-foreground",
         "--theme-terminal-muted",
@@ -8327,6 +8625,8 @@
         "--transition-duration-base",
         "--transition-duration-slow",
         "--transition-duration-glide",
+        "--transition-duration-enter",
+        "--transition-duration-spring",
         "--default-transition-duration",
         "--default-transition-timing-function",
         "--spacing-card",
@@ -8891,6 +9191,38 @@
       "variables": []
     },
     {
+      "file": "src/page-enter.css",
+      "classes": [],
+      "slots": [
+        "page",
+        "entrance",
+        "page-body",
+        "page-content"
+      ],
+      "parts": [],
+      "attributes": [
+        {
+          "name": "data-entering",
+          "values": []
+        },
+        {
+          "name": "data-motion",
+          "values": [
+            "reduced"
+          ]
+        }
+      ],
+      "viewTransitions": [],
+      "keyframes": [
+        "page-enter"
+      ],
+      "utilities": [],
+      "tokens": [],
+      "variables": [
+        "--enter-index"
+      ]
+    },
+    {
       "file": "src/ports-picture.css",
       "classes": [],
       "slots": [
@@ -9018,7 +9350,6 @@
       ],
       "keyframes": [
         "shell-page-out",
-        "shell-page-in",
         "pending-apply"
       ],
       "utilities": [

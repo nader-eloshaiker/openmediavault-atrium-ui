@@ -28,6 +28,7 @@ export * from "./components/connection-map/connection-map-model";
 export * from "./components/copy-button/copy-button";
 export * from "./components/copy-direction/copy-direction";
 export * from "./components/copy-picture/copy-picture";
+export * from "./components/count-up/count-up";
 export * from "./components/crossfade/crossfade";
 export * from "./components/day-choice/day-choice";
 export * from "./components/delete-picture/delete-picture";
@@ -38,6 +39,8 @@ export * from "./components/disclosure/disclosure";
 export * from "./components/drive-bay/drive-bay";
 export * from "./components/empty-pending-picture/empty-pending-picture";
 export * from "./components/empty-state/empty-state";
+export * from "./components/entrance/entrance";
+export * from "./components/entrance/use-entrance";
 export * from "./components/external-link/external-link";
 export * from "./components/fact-list/fact-list";
 export {

@@ -100,7 +100,7 @@ const SECTIONS = {
 function NotFound({ pool }: { pool: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={pool}>
       <PageHeader
         before={<ZfsCrumbs />}
         title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -210,7 +210,7 @@ function ZfsVolume({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -224,7 +224,7 @@ function ZfsVolume({ address }: { address: string | null }) {
     row === undefined
   ) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs under={zfsParentOf(address)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -238,7 +238,7 @@ function ZfsVolume({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs under={zfsParentOf(deleted.volume)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -286,7 +286,7 @@ function ZfsVolume({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
             before={<ZfsCrumbs />}
@@ -404,7 +404,7 @@ function ZfsVolume({ address }: { address: string | null }) {
   };
 
   return (
-    <Page className="max-w-4xl">
+    <Page opening={address} className="max-w-4xl">
       <PageHeader
         before={<ZfsCrumbs under={zfsParentOf(row.path)} />}
         title={
