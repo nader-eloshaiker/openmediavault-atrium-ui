@@ -25,6 +25,14 @@ const SIGN_IN = /\/sign-in\/?$/;
 /** How long the screen waits, once the page is drawn, for the reads it started. */
 export const PAGE_WAIT_MS = 6000;
 
+/**
+ * The longest the screen stays up over a signed-in app, from the moment the session is heard, when
+ * the router's report that the page is drawn never comes (seen once on an iPhone after a sign-in:
+ * the dashboard ran under a screen that did not go). The screen then gives way to whatever is under
+ * it; a page still reading shows its own loading state.
+ */
+export const BOOT_LONGEST_MS = 15000;
+
 export function watchBoot(
   app: App,
   progress: BootProgress,
@@ -39,6 +47,28 @@ export function watchBoot(
   let pageDrawn = false;
   let generation = 0;
   let waiting: ReturnType<typeof setTimeout> | undefined;
+  let longest: ReturnType<typeof setTimeout> | undefined;
+
+  // Armed once per screen, when the session is signed in: if nothing else has let the screen go by
+  // then, it goes. Never over the sign-in page, which takes over by itself.
+  const armLongest = () => {
+    if (longest !== undefined || !booting()) {
+      return;
+    }
+    if (app.session.getState().status !== "signedIn") {
+      return;
+    }
+    const mine = generation;
+    longest = setTimeout(() => {
+      longest = undefined;
+      if (mine === generation && booting() && !onSignIn()) {
+        console.warn(
+          "[boot] the page did not report that it was drawn; the loading screen gave way.",
+        );
+        progress.dispatch({ type: "giveWay" });
+      }
+    }, BOOT_LONGEST_MS);
+  };
 
   const hearSession = () => {
     if (!booting() || progress.getState().from !== "load") {
@@ -98,6 +128,8 @@ export function watchBoot(
 
   const offProgress = progress.subscribe(() => {
     if (!booting()) {
+      clearTimeout(longest);
+      longest = undefined;
       return;
     }
     // A new screen (after a sign-in) waits for the next page, not the one drawn before it.
@@ -106,21 +138,29 @@ export function watchBoot(
       pageDrawn = false;
       generation += 1;
       clearTimeout(waiting);
+      clearTimeout(longest);
+      longest = undefined;
     }
+    armLongest();
   });
   const offRouter = app.router.subscribe("onRendered", onRendered);
   const offCache = app.queryClient.getQueryCache().subscribe(() => {
     hearSystem();
     hearPage();
   });
-  const offSession = app.session.subscribe(hearSession);
+  const offSession = app.session.subscribe(() => {
+    hearSession();
+    armLongest();
+  });
 
   hearSession();
   hearSystem();
+  armLongest();
 
   return () => {
     generation += 1;
     clearTimeout(waiting);
+    clearTimeout(longest);
     offProgress();
     offRouter();
     offCache();
