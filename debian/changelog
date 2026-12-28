@@ -1,3 +1,11 @@
+openmediavault-atrium-ui (8.0.0~beta8) stable; urgency=low
+
+  * The loading screen always gives way once you are signed in: after 15
+    seconds at most, and its fade ends even when the browser does not say
+    it finished. On an iPhone it could stay over a working dashboard.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Mon, 28 Dec 2026 23:59:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta7) stable; urgency=low
 
   * The System map draws no lines between a row's disks, storage and
