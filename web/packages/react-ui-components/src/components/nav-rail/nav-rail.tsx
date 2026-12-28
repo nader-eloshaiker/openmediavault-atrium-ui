@@ -312,9 +312,10 @@ interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
   /** This item's page is the one shown: the thumb, the area's ink, `aria-current="page"`. */
   current?: boolean;
   /**
-   * The pages under this one (a plugin's own pages), as `NavIndexItem`s: listed under it, indented on
-   * a thin guide line, while the reader is among them (owner, 2026-12-25). This item stays a link to
-   * its own page.
+   * The pages under this one, as `NavIndexItem`s: listed under it, indented on a thin guide line,
+   * while the reader is among them (owner, 2026-12-25). Any entry may hold them: a plugin's own
+   * pages under the plugin, or the objects of a built-in page (the pools under "ZFS", the arrays
+   * under "RAID"). This item stays a link to its own page.
    */
   subpages?: React.ReactNode;
   /** The nested list's name for assistive technology: "Pages of QNAP". Needed with `subpages`. */
@@ -329,6 +330,12 @@ interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
    * ("Classic") and the external mark, so the reader knows before following it that it leaves.
    */
   classicOnly?: { label: string };
+  /**
+   * A short hairline in the neutral rule above this item, with room above it: it starts a second
+   * group in the same list (owner, 2026-12-29), so one entry can hold its objects first (the pools,
+   * the arrays) and its job pages after them. A picture only; the list stays one list.
+   */
+  separatorBefore?: boolean;
 }
 
 /**
@@ -342,6 +349,7 @@ function NavIndexItem({
   subpages,
   subpagesLabel,
   holdsCurrent = false,
+  separatorBefore = false,
   render,
   className,
   children,
@@ -399,6 +407,15 @@ function NavIndexItem({
     subpages !== undefined && subpages !== null && subpages !== false;
   return (
     <li data-slot={nested ? "nav-index-subitem" : "nav-index-item"}>
+      {separatorBefore ? (
+        // In the guide line's neutral rule, set in to the words' start so it never meets the guide
+        // line (a joint there would read as a tree's connector).
+        <span
+          aria-hidden="true"
+          data-slot="nav-index-separator"
+          className="mx-2.5 mt-2 mb-1.5 block h-px w-6 bg-border"
+        />
+      ) : null}
       {element}
       {hasSubpages ? (
         // Indented under its page, on a thin guide line in the neutral rule: colour stays where the

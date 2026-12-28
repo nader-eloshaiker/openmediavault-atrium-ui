@@ -221,11 +221,10 @@ function RaidAdd({ address }: { address: string | null }) {
         <FormHeader
           parent={
             <Breadcrumbs aria-label={t("app.breadcrumb")}>
-              {address === null ? (
-                <BreadcrumbItem render={<Link to="/storage/md" />}>
-                  {t("array.breadcrumb")}
-                </BreadcrumbItem>
-              ) : (
+              <BreadcrumbItem render={<Link to="/storage/md" />}>
+                {t("array.breadcrumb")}
+              </BreadcrumbItem>
+              {address === null ? null : (
                 <BreadcrumbItem
                   render={
                     <Link to="/storage/md/$array" params={{ array: address }} />

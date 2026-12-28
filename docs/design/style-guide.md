@@ -643,9 +643,16 @@ and the skip link stand.
   stays a link to its home and reads as the place that holds the page (body ink, semibold, no
   thumb). Every page of such a plugin, its home included, also carries the bar of its pages under
   the title (`SectionNav`): the home first with the plugin's icon and a rule after it, the page shown
-  on the area's filled thumb. From 48rem of page width it wraps; narrower it scrolls sideways with
-  the home pinned at its start. It is navigation (`aria-current`), never tabs. The breadcrumb stays
-  as a second way back. The ZFS plugin's pages hang under the ZFS page, which starts their bar.
+  on the area's filled thumb. It wraps onto more rows at every width, so no page is hidden past the
+  edge (owner, 2026-12-29: the row that scrolled sideways on a phone hid half the pages); under
+  40rem of page width its items are a step tighter, so six fit in two rows on a 390px phone. It is
+  navigation (`aria-current`), never tabs. The breadcrumb stays as a second way back. The ZFS
+  plugin's pages hang under the ZFS page, which starts their bar.
+- **Two groups under one entry** (owner, 2026-12-29). An entry's nested list may hold its objects
+  first (the pools under "ZFS", the arrays under "RAID") and then its job pages, the second group
+  after a short hairline in the neutral rule with room above it (`NavIndexItem separatorBefore`).
+  Any entry may nest, a built-in page as well as a plugin. An object's name is the user's own
+  ("tank", "md0"): it is text, and it breaks anywhere rather than widen the column.
 - Under 1024px wide the same rail and index sit in a drawer, which always shows an index.
 - Until 2026-12-20 this was a side navigation on `page` whose groups folded, with the current item
   in the `selected` tint. Upstream OMV 8's Material sidebar has the same shape, so it went.
@@ -662,12 +669,15 @@ and the skip link stand.
   link. No wash and no orange fill: a wash is never a status ground (3.10), and a filled band would
   outshout what needs the person on the dashboard. The pending band keeps its gold.
 - One page title per page, in the content area. Breadcrumbs only below the second level.
-- **Breadcrumbs show only the parent page** (owner, 2026-11-25): one plain link in the link colour,
-  underlined, above the page title ("Shared folders" over "Photos"). No separator (no chevron,
-  slash or dot) and no crumb for the current page, which the title already names. It is a `nav`
-  named "Breadcrumb". Where a page spec writes a trail ("ZFS" › the pool › "Add a file system"),
-  only its nearest ancestor is shown; `Breadcrumbs` does that for a caller that still passes the
-  whole trail, and an item marked `current` renders nothing.
+- **Breadcrumbs show the whole trail** (owner, 2026-12-29: "the breadcrumb experience is barely
+  usable"; this replaces the parent-only rule of 2026-11-25). Every page above this one, from the
+  top, above the page title: "ZFS" › "tank" over "tank/media". A small chevron in the tertiary ink
+  stands between two pages, hidden from assistive technology and turned round right to left. Each
+  page is a link in the link colour at medium weight, underlined on hover and focus; its target is
+  24px tall, about 36px on a touch screen, without growing the header. There is no crumb for the
+  current page, which the title already names, and an item marked `current` renders nothing. On a
+  narrow screen the trail wraps onto more lines and never truncates a name. It is a `nav` named
+  "Breadcrumb" holding an ordered list.
 - The address bar always reflects where you are, but a URL only ever _selects a view_. See 7.
 
 ### 5.2 Data tables
@@ -1148,7 +1158,7 @@ does. If the answer is nothing, it goes.
 | #   | Never                                                                                                                        | Instead                                                                                                                                                                                                                                                                                                                                                                                |
 | --- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | An arrow or chevron glyph on a button or a text link                                                                         | The words say where it goes ("Sharing settings"). Kept: the chevron of a disclosure (it shows open or closed), the chevron at the end of a row whose whole surface opens it (owner, 2026-12-07: the sign at rest that the row opens), the external mark on a link that opens a new tab (it warns of the tab), and icon-only previous and next in pagination where the words do not fit |
-| 2   | Separators between words or values: `·`, `•`, `\|`, `/`                                                                      | A sentence with commas ("92 % used, 290 GiB free"); separate labelled values (label over value, or a fact list); or a real gap between distinct cells. Metadata that only repeats what the screen already shows is removed, not reformatted                                                                                                                                            |
+| 2   | Separators between words or values: `·`, `•`, `\|`, `/`                                                                      | A sentence with commas ("92 % used, 290 GiB free"); separate labelled values (label over value, or a fact list); or a real gap between distinct cells. Metadata that only repeats what the screen already shows is removed, not reformatted. Kept: the chevron between the pages of a breadcrumb trail (5.1, owner 2026-12-29), a sign of the way down, not a mark between values      |
 | 3   | Eyebrows: small uppercase, letter-spaced labels above headings, sections, values or columns                                  | Sentence case at the size the job needs. A section has a real heading. A value has its label in sentence case, regular weight, secondary ink, beside or above it. Table and map column headers are in sentence case. Where the content explains itself, no label at all                                                                                                                |
 | 4   | Cream, beige, paper or other warm off-white grounds                                                                          | The graphite neutrals (design language 3)                                                                                                                                                                                                                                                                                                                                              |
 | 5   | Italic for emphasis in a heading or in copy, the one slanted word in a headline                                              | Emphasis comes from the words and from weight                                                                                                                                                                                                                                                                                                                                          |
@@ -1190,9 +1200,9 @@ sheen, light on a disk (foundation 3.4).
   map labels are sentence case and regular weight. Skeletons, loading tracks and an indeterminate
   progress bar stand still. The top bar is solid with a hairline, the page has no glow, the drive
   bay has no lights and no gradient, and a page's answer has no entrance motion. `Breadcrumbs`
-  renders the parent page's link alone, with no chevron; `BreadcrumbItem current` is deprecated and
-  renders nothing. The jump highlight (`animate-arrive`, the ring round what a link, search or the
-  command palette jumped to) appears once, holds still for about a second and fades; under reduced
+  renders the whole trail of pages above this one, a chevron between two pages (5.1);
+  `BreadcrumbItem current` is deprecated and renders nothing. The jump highlight (`animate-arrive`,
+  the ring round what a link, search or the command palette jumped to) appears once, holds still for about a second and fades; under reduced
   motion it is shown still for a second and removed without the fade. It never flashes or repeats.
 
 ### 10.2 How to check

@@ -40,12 +40,24 @@ function useZfsPlugin() {
 
 /**
  * The bar of the ZFS plugin's pages under the ZFS page's title, as on each of those pages: the ZFS
- * page first, as their home (owner, 2026-12-25).
+ * page first, as their home (owner, 2026-12-25). Also on a pool's, a file system's and a volume's
+ * page (owner, 2026-12-29), so the job pages are one tap away from a pool; there the ZFS page is
+ * marked as the place that holds the page. Not on the forms.
  */
-export function ZfsPluginSectionNav() {
+export function ZfsPluginSectionNav({
+  underZfs = false,
+}: {
+  /** The page shown is under the ZFS page (a pool, a file system, a volume), not the list itself. */
+  underZfs?: boolean;
+}) {
   const zfs = useZfsPlugin();
   return zfs === undefined ? null : (
-    <PluginSectionNav plugin={zfs.plugin} top={zfs.home} shown={null} />
+    <PluginSectionNav
+      plugin={zfs.plugin}
+      top={zfs.home}
+      shown={null}
+      underHome={underZfs}
+    />
   );
 }
 

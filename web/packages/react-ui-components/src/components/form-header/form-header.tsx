@@ -18,8 +18,8 @@ interface FormHeaderProps extends Omit<
    */
   about?: React.ReactNode;
   /**
-   * The way back, above the title: a `Breadcrumbs` holding the parent page's one `BreadcrumbItem`
-   * ("File systems"). A single level needs no trail and no separator glyph.
+   * The way back, above the title: a `Breadcrumbs` holding a `BreadcrumbItem` for each page above
+   * the form, top first ("Storage", "File systems").
    */
   parent?: React.ReactNode;
   /**
@@ -31,7 +31,7 @@ interface FormHeaderProps extends Omit<
 }
 
 /**
- * The top of a form (rethink 3.1): the parent page's link, then the task as the title with the
+ * The top of a form (rethink 3.1): the trail of pages above it, then the task as the title with the
  * object's icon before it in the area's ink, and one line on what it makes, or that line as the
  * form's note. "Show help" ends the title line while the form has notes. No eyebrow, no step count.
  */

@@ -306,7 +306,9 @@ folding sidebar.
 - **The dashboard has no index**, so its page takes the width.
 - **A plugin's own pages nest under its entry** while the reader is in that plugin (owner,
   2026-12-25), indented on a thin guide line in the neutral rule; its pages also stand in a bar under
-  each of its pages' titles (style guide 5.1).
+  each of its pages' titles (style guide 5.1). A built-in page nests the same way (owner,
+  2026-12-29): the pools under "ZFS", the arrays under "RAID", then their job pages after a short
+  hairline in the same neutral rule.
 
 ### 6.2 Where the reader is
 

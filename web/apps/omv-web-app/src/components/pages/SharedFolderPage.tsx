@@ -125,18 +125,13 @@ export function SharedFolderPage({ address }: { address: string | null }) {
   return address === null ? <NotFound /> : <Found address={address} />;
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/storage/shared-folders" />}>
         {t("sharedFolders.title")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current>
-          <bdi dir="auto">{inertBidi(current)}</bdi>
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -585,7 +580,7 @@ function Sections({
   return (
     <Page aria-busy={v.refreshing || undefined} className="pb-section">
       <PageHeader
-        before={<Crumbs current={row.name} />}
+        before={<Crumbs />}
         title={
           <PageTitle
             documentTitle={t("sharedFolder.docTitle", {

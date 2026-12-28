@@ -200,6 +200,76 @@ describe("RailNav", () => {
     ).toHaveAttribute("data-slot", "nav-index-subitem");
   });
 
+  it("nests a built-in page's objects, then its job pages after a hairline", () => {
+    render(
+      <NavIndex
+        id="storage"
+        heading="Storage"
+        area="storage"
+        icon="storage"
+        current="zfs:tank"
+      >
+        <NavIndexItem value="disks" href="#disks">
+          Disks
+        </NavIndexItem>
+        <NavIndexItem
+          value="zfs"
+          href="#zfs"
+          holdsCurrent
+          subpagesLabel="Under ZFS"
+          subpages={
+            <>
+              <NavIndexItem value="zfs:tank" href="#tank" current>
+                tank
+              </NavIndexItem>
+              <NavIndexItem value="zfs:backup" href="#backup">
+                backup-pool-offsite-2026
+              </NavIndexItem>
+              <NavIndexItem
+                value="zfs:snapshots"
+                href="#snapshots"
+                separatorBefore
+              >
+                Snapshot jobs
+              </NavIndexItem>
+              <NavIndexItem value="zfs:scrub" href="#scrub">
+                Scrub jobs
+              </NavIndexItem>
+            </>
+          }
+        >
+          ZFS
+        </NavIndexItem>
+      </NavIndex>,
+    );
+    const nested = screen.getByRole("list", { name: "Under ZFS" });
+    // One list, both groups in reading order.
+    expect([...nested.querySelectorAll("a")].map((a) => a.textContent)).toEqual(
+      ["tank", "backup-pool-offsite-2026", "Snapshot jobs", "Scrub jobs"],
+    );
+    expect(screen.getByRole("link", { name: "tank" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const separators = nested.querySelectorAll(
+      '[data-slot="nav-index-separator"]',
+    );
+    expect(separators).toHaveLength(1);
+    expect(separators[0]).toHaveAttribute("aria-hidden", "true");
+    expect(separators[0]).toHaveClass("bg-border", "h-px");
+    // Above the job pages' first link, inside its own list item.
+    const snapshots = screen.getByRole("link", { name: "Snapshot jobs" });
+    expect(snapshots.previousElementSibling).toBe(separators[0]);
+    expect(snapshots.closest("li")).toHaveAttribute(
+      "data-slot",
+      "nav-index-subitem",
+    );
+    // A user's pool name may be long: it breaks anywhere rather than widening the column.
+    expect(
+      screen.getByText("backup-pool-offsite-2026").getAttribute("class"),
+    ).toContain("[overflow-wrap:anywhere]");
+  });
+
   it("draws the rail dark in both themes", () => {
     render(<Harness />);
     const rail = document.querySelector('[data-slot="nav-rail"]');

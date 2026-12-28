@@ -63,18 +63,13 @@ export function DiskPage({ disk }: { disk: string | null }) {
   return disk === null ? <NotFound name={null} /> : <Disk name={disk} />;
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/storage/disks" />}>
         {t("disk.breadcrumb")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current className="font-mono text-sm">
-          {current}
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -170,7 +165,7 @@ function DiskSections({ disk }: { disk: DiskDevice }) {
   return (
     <Page className="max-w-4xl">
       <PageHeader
-        before={<Crumbs current={device} />}
+        before={<Crumbs />}
         title={
           <PageTitle documentTitle={t("disk.documentTitle", { device })}>
             <Trans

@@ -10,6 +10,10 @@
 // it (a plugin's list or form) marks that entry and its group as where the reader is. While the reader
 // is anywhere in a plugin, the plugin's own pages are nested under its entry, the one they are in
 // marked (owner, 2026-12-25); the ZFS plugin's under the interface's ZFS page, which stands for it.
+// While the reader is in ZFS or RAID, that page also nests its pools or arrays by name, before the
+// plugin's pages and set apart from them; the one the page shown is on (its own page, a file system
+// on it, its forms) is marked, and the page holding it reads as the place that holds it (owner,
+// 2026-12-29). They come from the list pages' own reads (hooks/useNavObjects.ts).
 import type {
   PluginIndex,
   PluginIndexMenuEntry,
@@ -24,10 +28,16 @@ import {
   NavRailItem,
   RailNav,
 } from "@atrium-ui/react-ui-components";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useParams, useRouterState } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";
+import { useNavObjects } from "../../hooks/useNavObjects.ts";
+import {
+  arrayHere,
+  poolHere,
+  type ObjectParams,
+} from "../../navigation/areaObjects.ts";
 import {
   builtInPageFor,
   builtRoute,
@@ -90,6 +100,25 @@ function nestForCorePage(
 
 const nestValue = (plugin: string, page: string) => `plugin:${plugin}:${page}`;
 
+/** The pools under "ZFS" or the arrays under "RAID", and the one the page shown is on. */
+interface Objects {
+  kind: "pool" | "array";
+  names: string[];
+  current: string | null;
+}
+
+const objectValue = (kind: Objects["kind"], name: string) => `${kind}:${name}`;
+
+/** Which of the two storage areas' pages a menu page is: "ZFS", "RAID", or neither. */
+const objectKindOf = (page: NavPageEntry): Objects["kind"] | undefined =>
+  page.group !== "storage"
+    ? undefined
+    : page.item === "zfs"
+      ? "pool"
+      : page.item === "md"
+        ? "array"
+        : undefined;
+
 export function MainNav({
   role,
   label,
@@ -128,6 +157,30 @@ export function MainNav({
     pluginHere === null ? undefined : builtInPageFor(pluginHere, corePages);
   const isPageHere = (page: NavPageEntry) =>
     isCurrentPage(pathname, page) || pluginHome === page;
+  // The storage areas' objects, while the reader is in that area (ZFS: its pages and the ZFS
+  // plugin's; RAID: its pages).
+  const params: ObjectParams = useParams({ strict: false });
+  const areaHere = (kind: Objects["kind"]) =>
+    corePages.some((p) => objectKindOf(p) === kind && isPageHere(p));
+  const inZfs = areaHere("pool");
+  const inRaid = areaHere("array");
+  const areaObjects = useNavObjects({ zfs: inZfs, raid: inRaid });
+  const objectsOf = (page: NavPageEntry): Objects | undefined => {
+    const kind = objectKindOf(page);
+    if (kind === undefined || !isPageHere(page)) {
+      return undefined;
+    }
+    const names = kind === "pool" ? areaObjects.pools : areaObjects.arrays;
+    const here =
+      kind === "pool"
+        ? poolHere(pathname, params)
+        : arrayHere(pathname, params);
+    return {
+      kind,
+      names,
+      current: here !== null && names.includes(here) ? here : null,
+    };
+  };
   const isPluginHere = (item: PluginNavItem) =>
     pluginHere !== null &&
     pluginHere.plugin === item.plugin &&
@@ -198,6 +251,10 @@ export function MainNav({
     for (const page of index.pages) {
       if (!isPageHere(page)) {
         continue;
+      }
+      const objects = objectsOf(page);
+      if (objects !== undefined && objects.current !== null) {
+        return objectValue(objects.kind, objects.current);
       }
       const nest = nestForCorePage(pluginIndex.data, page);
       const inNest = sectionHere(nest);
@@ -312,29 +369,46 @@ export function MainNav({
             const inNest = nest === undefined ? null : sectionHere(nest);
             const nestCurrent =
               inNest !== null && inNest !== nest?.top.page ? inNest : null;
+            const objects = objectsOf(page);
+            const hasObjects =
+              objects !== undefined && objects.names.length > 0;
+            const holds = nestCurrent !== null || objects?.current != null;
             return built ? (
               <NavIndexItem
                 key={page.item}
                 value={page.item}
                 current={
-                  nestCurrent === null &&
-                  (isCurrent(pathname, built) || pluginHome === page)
+                  !holds && (isCurrent(pathname, built) || pluginHome === page)
                 }
-                holdsCurrent={nestCurrent !== null}
+                holdsCurrent={holds}
                 subpagesLabel={
-                  nest === undefined
+                  nest === undefined && !hasObjects
                     ? undefined
                     : t("pluginPages.navigation.nested", {
-                        plugin: pluginTitle(nest.plugin),
+                        plugin:
+                          nest === undefined
+                            ? t(page.labelKey)
+                            : pluginTitle(nest.plugin),
                       })
                 }
                 subpages={
-                  nest === undefined ? undefined : (
-                    <NestItems
-                      nest={nest}
-                      current={nestCurrent}
-                      onNavigate={onNavigate}
-                    />
+                  nest === undefined && !hasObjects ? undefined : (
+                    <>
+                      {hasObjects ? (
+                        <ObjectItems
+                          objects={objects}
+                          onNavigate={onNavigate}
+                        />
+                      ) : null}
+                      {nest === undefined ? null : (
+                        <NestItems
+                          nest={nest}
+                          current={nestCurrent}
+                          separated={hasObjects}
+                          onNavigate={onNavigate}
+                        />
+                      )}
+                    </>
                   )
                 }
                 // Exact: `isCurrent` alone says which item is current. The router would also mark
@@ -412,21 +486,62 @@ export function MainNav({
   );
 }
 
+/** The pools under "ZFS" or the arrays under "RAID", by name: the reader's names, as text (UI-2). */
+function ObjectItems({
+  objects,
+  onNavigate,
+}: {
+  objects: Objects;
+  onNavigate?: () => void;
+}) {
+  return objects.names.map((name) => (
+    <NavIndexItem
+      key={name}
+      value={objectValue(objects.kind, name)}
+      current={objects.current === name}
+      // Exact: `objects.current` alone says which is current, on the pool's pages under it too.
+      render={
+        objects.kind === "pool" ? (
+          <Link
+            to="/storage/zfs/pools/$pool"
+            params={{ pool: name }}
+            activeOptions={{ exact: true }}
+            onClick={onNavigate}
+          />
+        ) : (
+          <Link
+            to="/storage/md/$array"
+            params={{ array: name }}
+            activeOptions={{ exact: true }}
+            onClick={onNavigate}
+          />
+        )
+      }
+    >
+      <bdi dir="auto">{name}</bdi>
+    </NavIndexItem>
+  ));
+}
+
 /** A plugin's own pages, nested under its entry in the index. */
 function NestItems({
   nest,
   current,
+  separated = false,
   onNavigate,
 }: {
   nest: Nest;
   current: string | null;
+  /** After the page's own objects (the pools): the first is set apart from them by a rule. */
+  separated?: boolean;
   onNavigate?: () => void;
 }) {
-  return nest.pages.map((p) => (
+  return nest.pages.map((p, i) => (
     <NavIndexItem
       key={p.page}
       value={nestValue(nest.plugin.id, p.page)}
       current={current === p.page}
+      separatorBefore={separated && i === 0}
       render={
         <Link
           to="/add-ons/$plugin/$page"

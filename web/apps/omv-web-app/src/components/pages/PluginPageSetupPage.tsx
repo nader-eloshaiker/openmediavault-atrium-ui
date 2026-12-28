@@ -183,7 +183,6 @@ function SetupHeader({
               <bdi dir="auto">{name}</bdi>
             </BreadcrumbItem>
           )}
-          <BreadcrumbItem current>{t("pageSetup.title")}</BreadcrumbItem>
         </Breadcrumbs>
       }
       title={

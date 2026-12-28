@@ -17,29 +17,65 @@ describe("Breadcrumbs", () => {
       within(nav).getByRole("link", { name: "Shared folders" }),
     ).toHaveAttribute("href", "/storage/shared-folders");
     expect(within(nav).getAllByRole("link")).toHaveLength(1);
-    expect(within(nav).queryByRole("list")).toBeNull();
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(1);
     expect(nav).toHaveTextContent(/^Shared folders$/);
     expect(container.querySelector("svg")).toBeNull();
   });
 
-  it("shows only the nearest ancestor of a full trail, and never the current page", () => {
+  it("shows the whole trail in order, a chevron between, and never the current page", () => {
     render(
       <Breadcrumbs aria-label="Breadcrumb">
-        <BreadcrumbItem href="/storage">Storage</BreadcrumbItem>
-        <BreadcrumbItem href="/storage/smart">Disk health</BreadcrumbItem>
-        <BreadcrumbItem current>
-          <code>/dev/sdb</code>
-        </BreadcrumbItem>
+        <BreadcrumbItem href="/storage/zfs">ZFS</BreadcrumbItem>
+        <BreadcrumbItem href="/storage/zfs/tank">tank</BreadcrumbItem>
+        <BreadcrumbItem current>Add a file system</BreadcrumbItem>
       </Breadcrumbs>,
     );
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(1);
+    const list = within(nav).getByRole("list");
+    expect(list.tagName).toBe("OL");
     expect(
-      within(nav).getByRole("link", { name: "Disk health" }),
-    ).toHaveAttribute("href", "/storage/smart");
-    expect(screen.queryByText("Storage")).toBeNull();
-    expect(screen.queryByText("/dev/sdb")).toBeNull();
+      within(list)
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]),
+    ).toEqual([
+      ["ZFS", "/storage/zfs"],
+      ["tank", "/storage/zfs/tank"],
+    ]);
+    expect(screen.queryByText("Add a file system")).toBeNull();
     expect(nav.querySelector("[aria-current]")).toBeNull();
+    // One separator between two pages: a picture only, flipped for right to left.
+    const separators = nav.querySelectorAll(
+      '[data-slot="breadcrumb-separator"]',
+    );
+    expect(separators).toHaveLength(1);
+    expect(separators[0]).toHaveAttribute("aria-hidden", "true");
+    expect(separators[0]?.getAttribute("class")).toContain("rtl:-scale-x-100");
+    expect(within(list).getAllByRole("listitem")[1]?.firstElementChild).toBe(
+      separators[0],
+    );
+  });
+
+  it("gives each page a taller target without growing the header", () => {
+    render(
+      <Breadcrumbs aria-label="Breadcrumb">
+        <BreadcrumbItem href="/storage/zfs" className="extra">
+          ZFS
+        </BreadcrumbItem>
+      </Breadcrumbs>,
+    );
+    const link = screen.getByRole("link", { name: "ZFS" });
+    expect(link).toHaveAttribute("data-slot", "breadcrumb-item");
+    expect(link).toHaveClass(
+      "py-0.5",
+      "-my-0.5",
+      "pointer-coarse:py-2",
+      "pointer-coarse:-my-2",
+      "no-underline",
+      "hover:underline",
+      "focus-visible:underline",
+      "[overflow-wrap:anywhere]",
+      "extra",
+    );
   });
 
   it("renders through the caller's link element", () => {
