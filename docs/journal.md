@@ -3431,3 +3431,19 @@ is retired after beta10.
   `main` before the switch. #159 ("Release 8.0.0", draft) is left for the owner: the final 8.0.0 is
   now the release pull request `chore: release 8.0.0`, which the owner merges after signing the
   release checklist.
+
+## 2026-12-29 — One release token per repository, no expiry; releases only from main (owner)
+
+The owner asked: "Wouldn't it be better to have this set up per repo rather than across multiple
+repos?" Yes: each repository has its own `RELEASE_PLEASE_TOKEN`, scoped to that repository only.
+On the expiry date the owner said: "Yeah, no expiry on the tokens. It makes no sense", because a
+stolen token does its damage long before it expires.
+
+- **What limits a stolen token instead:** it acts as an admin, and the "release tags" ruleset lets
+  an admin tag any commit. So the release job now stops unless the tagged commit is on `main`, and
+  Pages signs a release only if its tag is on `main` and every file was uploaded by CI. The owner
+  agreed: "that to me makes more sense than expiry on a token".
+- **v8.0.0-beta10** was made from the retired release branch, before this check. Pages accepts it by
+  its pinned commit until a newer release is out; then the pin goes.
+- Done in all six repositories (the Atrium UI, QNAP, hardwareinfo, nvidiamanagement, spindown,
+  standbysystemdisk); only the first three sign an apt repository.
