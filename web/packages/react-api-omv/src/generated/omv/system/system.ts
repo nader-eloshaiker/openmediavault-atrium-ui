@@ -36,10 +36,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -75,7 +71,12 @@ export const systemGetInformation = (
 };
 
 export const getSystemGetInformationQueryKey = () => {
-  return ["POST", `/rpc/System/getInformation`] as const;
+  const queryKey = ["POST", `/rpc/System/getInformation`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetInformation>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSystemGetInformationQueryOptions = <
@@ -103,7 +104,13 @@ export const getSystemGetInformationQueryOptions = <
     Awaited<ReturnType<typeof systemGetInformation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetInformation>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetInformationQueryResult = NonNullable<
@@ -139,7 +146,11 @@ export function useSystemGetInformation<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetInformation>>,
+    TError
+  >;
 };
 /**
  * Host, version, load and memory, and whether configuration changes are pending. A user gets only the time and host name.
@@ -169,7 +180,11 @@ export function useSystemGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetInformation>>,
+    TError
+  >;
 };
 /**
  * Host, version, load and memory, and whether configuration changes are pending. A user gets only the time and host name.
@@ -191,7 +206,11 @@ export function useSystemGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetInformation>>,
+    TError
+  >;
 };
 /**
  * Host, version, load and memory, and whether configuration changes are pending. A user gets only the time and host name.
@@ -213,14 +232,24 @@ export function useSystemGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetInformation>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetInformationQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetInformation>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -240,7 +269,12 @@ export const systemGetTimeSettings = (
 };
 
 export const getSystemGetTimeSettingsQueryKey = () => {
-  return ["POST", `/rpc/System/getTimeSettings`] as const;
+  const queryKey = ["POST", `/rpc/System/getTimeSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetTimeSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSystemGetTimeSettingsQueryOptions = <
@@ -268,7 +302,13 @@ export const getSystemGetTimeSettingsQueryOptions = <
     Awaited<ReturnType<typeof systemGetTimeSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTimeSettings>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetTimeSettingsQueryResult = NonNullable<
@@ -304,7 +344,11 @@ export function useSystemGetTimeSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeSettings>>,
+    TError
+  >;
 };
 /**
  * The time zone, whether the clock is set from time servers, and the server's current date.
@@ -334,7 +378,11 @@ export function useSystemGetTimeSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeSettings>>,
+    TError
+  >;
 };
 /**
  * The time zone, whether the clock is set from time servers, and the server's current date.
@@ -356,7 +404,11 @@ export function useSystemGetTimeSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeSettings>>,
+    TError
+  >;
 };
 /**
  * The time zone, whether the clock is set from time servers, and the server's current date.
@@ -378,14 +430,24 @@ export function useSystemGetTimeSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetTimeSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTimeSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -405,7 +467,12 @@ export const systemGetTimeZoneList = (
 };
 
 export const getSystemGetTimeZoneListQueryKey = () => {
-  return ["POST", `/rpc/System/getTimeZoneList`] as const;
+  const queryKey = ["POST", `/rpc/System/getTimeZoneList`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSystemGetTimeZoneListQueryOptions = <
@@ -433,7 +500,13 @@ export const getSystemGetTimeZoneListQueryOptions = <
     Awaited<ReturnType<typeof systemGetTimeZoneList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetTimeZoneListQueryResult = NonNullable<
@@ -469,7 +542,11 @@ export function useSystemGetTimeZoneList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    TError
+  >;
 };
 /**
  * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
@@ -499,7 +576,11 @@ export function useSystemGetTimeZoneList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    TError
+  >;
 };
 /**
  * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
@@ -521,7 +602,11 @@ export function useSystemGetTimeZoneList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    TError
+  >;
 };
 /**
  * Every time zone name PHP knows, deprecated ones included, in natural order (read from source, OMV 8.x). setTimeSettings refuses any other name.
@@ -543,14 +628,24 @@ export function useSystemGetTimeZoneList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetTimeZoneListQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTimeZoneList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -680,7 +775,16 @@ export const systemGetTopInfo = (
 export const getSystemGetTopInfoQueryKey = (
   systemGetTopInfoRequest?: BodyType<SystemGetTopInfoRequest>,
 ) => {
-  return ["POST", `/rpc/System/getTopInfo`, systemGetTopInfoRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/System/getTopInfo`,
+    systemGetTopInfoRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetTopInfo>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSystemGetTopInfoQueryOptions = <
@@ -714,7 +818,13 @@ export const getSystemGetTopInfoQueryOptions = <
     Awaited<ReturnType<typeof systemGetTopInfo>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTopInfo>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetTopInfoQueryResult = NonNullable<
@@ -751,7 +861,11 @@ export function useSystemGetTopInfo<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTopInfo>>,
+    TError
+  >;
 };
 /**
  * The system's load, memory and processes, as top reports them at one moment. The server runs top for about a second for each call.
@@ -782,7 +896,11 @@ export function useSystemGetTopInfo<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTopInfo>>,
+    TError
+  >;
 };
 /**
  * The system's load, memory and processes, as top reports them at one moment. The server runs top for about a second for each call.
@@ -805,7 +923,11 @@ export function useSystemGetTopInfo<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTopInfo>>,
+    TError
+  >;
 };
 /**
  * The system's load, memory and processes, as top reports them at one moment. The server runs top for about a second for each call.
@@ -828,7 +950,11 @@ export function useSystemGetTopInfo<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetTopInfo>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetTopInfoQueryOptions(
     systemGetTopInfoRequest,
@@ -838,7 +964,13 @@ export function useSystemGetTopInfo<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetTopInfo>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -858,7 +990,12 @@ export const systemGetDiagnosticReport = (
 };
 
 export const getSystemGetDiagnosticReportQueryKey = () => {
-  return ["POST", `/rpc/System/getDiagnosticReport`] as const;
+  const queryKey = ["POST", `/rpc/System/getDiagnosticReport`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSystemGetDiagnosticReportQueryOptions = <
@@ -887,7 +1024,13 @@ export const getSystemGetDiagnosticReportQueryOptions = <
     Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetDiagnosticReportQueryResult = NonNullable<
@@ -923,7 +1066,11 @@ export function useSystemGetDiagnosticReport<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    TError
+  >;
 };
 /**
  * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
@@ -953,7 +1100,11 @@ export function useSystemGetDiagnosticReport<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    TError
+  >;
 };
 /**
  * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
@@ -975,7 +1126,11 @@ export function useSystemGetDiagnosticReport<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    TError
+  >;
 };
 /**
  * The diagnostic report of omv-sysinfo, as text. The server runs the command for each call and answers when it ends, which can take many seconds; it is not a background task. Changes nothing. It fails when one of the report's scripts fails.
@@ -997,14 +1152,24 @@ export function useSystemGetDiagnosticReport<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetDiagnosticReportQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetDiagnosticReport>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1024,7 +1189,12 @@ export const systemGetCpuGovernors = (
 };
 
 export const getSystemGetCpuGovernorsQueryKey = () => {
-  return ["POST", `/rpc/System/getCpuGovernors`] as const;
+  const queryKey = ["POST", `/rpc/System/getCpuGovernors`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSystemGetCpuGovernorsQueryOptions = <
@@ -1052,7 +1222,13 @@ export const getSystemGetCpuGovernorsQueryOptions = <
     Awaited<ReturnType<typeof systemGetCpuGovernors>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+      TError
+    >;
+  };
 };
 
 export type SystemGetCpuGovernorsQueryResult = NonNullable<
@@ -1088,7 +1264,11 @@ export function useSystemGetCpuGovernors<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    TError
+  >;
 };
 /**
  * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
@@ -1118,7 +1298,11 @@ export function useSystemGetCpuGovernors<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    TError
+  >;
 };
 /**
  * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
@@ -1140,7 +1324,11 @@ export function useSystemGetCpuGovernors<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    TError
+  >;
 };
 /**
  * The CPU frequency governors the kernel offers, sorted; empty when the system has no frequency scaling. Changes nothing.
@@ -1162,14 +1350,24 @@ export function useSystemGetCpuGovernors<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+    TError
+  >;
 } {
   const queryOptions = getSystemGetCpuGovernorsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof systemGetCpuGovernors>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1477,7 +1675,12 @@ export const systemNoop = (
 };
 
 export const getSystemNoopQueryKey = () => {
-  return ["POST", `/rpc/System/noop`] as const;
+  const queryKey = ["POST", `/rpc/System/noop`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof systemNoop>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSystemNoopQueryOptions = <
@@ -1501,7 +1704,9 @@ export const getSystemNoopQueryOptions = <
     Awaited<ReturnType<typeof systemNoop>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
+  };
 };
 
 export type SystemNoopQueryResult = NonNullable<
@@ -1533,7 +1738,7 @@ export function useSystemNoop<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
 };
 /**
  * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
@@ -1559,7 +1764,7 @@ export function useSystemNoop<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
 };
 /**
  * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
@@ -1577,7 +1782,7 @@ export function useSystemNoop<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
 };
 /**
  * Does nothing, and answers with a line of text the server picks at random. Used to see when the server is back after a restart. Changes nothing.
@@ -1595,14 +1800,16 @@ export function useSystemNoop<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
 } {
   const queryOptions = getSystemNoopQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof systemNoop>>, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -28,10 +28,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -76,7 +72,16 @@ export const configIsDirty = (
 export const getConfigIsDirtyQueryKey = (
   configIsDirtyRequest?: BodyType<ConfigIsDirtyRequest>,
 ) => {
-  return ["POST", `/rpc/Config/isDirty`, configIsDirtyRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Config/isDirty`,
+    configIsDirtyRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof configIsDirty>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getConfigIsDirtyQueryOptions = <
@@ -104,7 +109,13 @@ export const getConfigIsDirtyQueryOptions = <
     Awaited<ReturnType<typeof configIsDirty>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof configIsDirty>>,
+      TError
+    >;
+  };
 };
 
 export type ConfigIsDirtyQueryResult = NonNullable<
@@ -137,7 +148,11 @@ export function useConfigIsDirty<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof configIsDirty>>,
+    TError
+  >;
 };
 /**
  * True when saved settings have not been applied yet.
@@ -164,7 +179,11 @@ export function useConfigIsDirty<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof configIsDirty>>,
+    TError
+  >;
 };
 /**
  * True when saved settings have not been applied yet.
@@ -183,7 +202,11 @@ export function useConfigIsDirty<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof configIsDirty>>,
+    TError
+  >;
 };
 /**
  * True when saved settings have not been applied yet.
@@ -202,7 +225,11 @@ export function useConfigIsDirty<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof configIsDirty>>,
+    TError
+  >;
 } {
   const queryOptions = getConfigIsDirtyQueryOptions(
     configIsDirtyRequest,
@@ -212,7 +239,13 @@ export function useConfigIsDirty<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof configIsDirty>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

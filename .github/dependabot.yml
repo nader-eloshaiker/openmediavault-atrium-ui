@@ -16,6 +16,12 @@ updates:
     # A new release waits a week before Dependabot proposes it.
     cooldown:
       default-days: 7
+    # TypeScript 7 (the native compiler) has no API that typescript-eslint can load yet: lint fails
+    # with "Cannot read properties of undefined (reading 'Intrinsic')". Take it once
+    # typescript-eslint supports it (2026-12-29).
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       development:
         dependency-type: development

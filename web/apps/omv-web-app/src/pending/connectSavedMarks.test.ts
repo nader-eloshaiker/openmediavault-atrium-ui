@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The saved marks fed from a real query client's pending-modules entry, with each reply let go by the
 // test: a reply asked for before the save forgets nothing, whenever it lands.
-import { getSystemGetInformationQueryKey } from "@atrium-ui/react-api-omv/generated";
+import {
+  getSystemGetInformationQueryKey,
+  type SystemInformation,
+} from "@atrium-ui/react-api-omv/generated";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { connectSavedMarks } from "./connectSavedMarks.ts";
@@ -91,7 +94,8 @@ describe("the saved marks on the query cache", () => {
 
   it("a write into the cache by the app is not a reading", async () => {
     save();
-    queryClient.setQueryData(KEY, reply());
+    // Only the part the marks read; the rest of the reply does not matter here.
+    queryClient.setQueryData(KEY, reply() as SystemInformation);
     expect(kept).toBe(true);
   });
 

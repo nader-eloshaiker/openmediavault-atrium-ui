@@ -33,10 +33,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -72,7 +68,12 @@ export const rsyncdGetSettings = (
 };
 
 export const getRsyncdGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/Rsyncd/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/Rsyncd/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof rsyncdGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getRsyncdGetSettingsQueryOptions = <
@@ -100,7 +101,13 @@ export const getRsyncdGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof rsyncdGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type RsyncdGetSettingsQueryResult = NonNullable<
@@ -136,7 +143,11 @@ export function useRsyncdGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetSettings>>,
+    TError
+  >;
 };
 /**
  * The rsync server's settings, without its modules. Changes nothing.
@@ -166,7 +177,11 @@ export function useRsyncdGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetSettings>>,
+    TError
+  >;
 };
 /**
  * The rsync server's settings, without its modules. Changes nothing.
@@ -188,7 +203,11 @@ export function useRsyncdGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetSettings>>,
+    TError
+  >;
 };
 /**
  * The rsync server's settings, without its modules. Changes nothing.
@@ -210,14 +229,24 @@ export function useRsyncdGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getRsyncdGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -343,7 +372,16 @@ export const rsyncdGetModuleList = (
 export const getRsyncdGetModuleListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Rsyncd/getModuleList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Rsyncd/getModuleList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getRsyncdGetModuleListQueryOptions = <
@@ -376,7 +414,13 @@ export const getRsyncdGetModuleListQueryOptions = <
     Awaited<ReturnType<typeof rsyncdGetModuleList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+      TError
+    >;
+  };
 };
 
 export type RsyncdGetModuleListQueryResult = NonNullable<
@@ -413,7 +457,11 @@ export function useRsyncdGetModuleList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+    TError
+  >;
 };
 /**
  * The rsync server's modules, each with its sign-ins as a list under users and the name of its shared folder. The transport replaces each sign-in's stored password in the reply by whether one is set, before the reply is validated, cached or returned (UI-6). The interface reads the whole list. Changes nothing.
@@ -444,7 +492,11 @@ export function useRsyncdGetModuleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+    TError
+  >;
 };
 /**
  * The rsync server's modules, each with its sign-ins as a list under users and the name of its shared folder. The transport replaces each sign-in's stored password in the reply by whether one is set, before the reply is validated, cached or returned (UI-6). The interface reads the whole list. Changes nothing.
@@ -467,7 +519,11 @@ export function useRsyncdGetModuleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+    TError
+  >;
 };
 /**
  * The rsync server's modules, each with its sign-ins as a list under users and the name of its shared folder. The transport replaces each sign-in's stored password in the reply by whether one is set, before the reply is validated, cached or returned (UI-6). The interface reads the whole list. Changes nothing.
@@ -490,7 +546,11 @@ export function useRsyncdGetModuleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+    TError
+  >;
 } {
   const queryOptions = getRsyncdGetModuleListQueryOptions(
     getListRequest,
@@ -500,7 +560,13 @@ export function useRsyncdGetModuleList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetModuleList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -529,7 +595,16 @@ export const rsyncdGetModule = (
 export const getRsyncdGetModuleQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/Rsyncd/getModule`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Rsyncd/getModule`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof rsyncdGetModule>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getRsyncdGetModuleQueryOptions = <
@@ -561,7 +636,13 @@ export const getRsyncdGetModuleQueryOptions = <
     Awaited<ReturnType<typeof rsyncdGetModule>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetModule>>,
+      TError
+    >;
+  };
 };
 
 export type RsyncdGetModuleQueryResult = NonNullable<
@@ -598,7 +679,11 @@ export function useRsyncdGetModule<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModule>>,
+    TError
+  >;
 };
 /**
  * One rsync server module, with its sign-ins as a list under users. The transport replaces each sign-in's stored password in the reply by whether one is set (UI-6). Changes nothing.
@@ -629,7 +714,11 @@ export function useRsyncdGetModule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModule>>,
+    TError
+  >;
 };
 /**
  * One rsync server module, with its sign-ins as a list under users. The transport replaces each sign-in's stored password in the reply by whether one is set (UI-6). Changes nothing.
@@ -652,7 +741,11 @@ export function useRsyncdGetModule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModule>>,
+    TError
+  >;
 };
 /**
  * One rsync server module, with its sign-ins as a list under users. The transport replaces each sign-in's stored password in the reply by whether one is set (UI-6). Changes nothing.
@@ -675,7 +768,11 @@ export function useRsyncdGetModule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof rsyncdGetModule>>,
+    TError
+  >;
 } {
   const queryOptions = getRsyncdGetModuleQueryOptions(
     objectUuidRequest,
@@ -685,7 +782,13 @@ export function useRsyncdGetModule<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof rsyncdGetModule>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -33,10 +33,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -72,7 +68,12 @@ export const powerMgmtGet = (
 };
 
 export const getPowerMgmtGetQueryKey = () => {
-  return ["POST", `/rpc/PowerMgmt/get`] as const;
+  const queryKey = ["POST", `/rpc/PowerMgmt/get`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof powerMgmtGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getPowerMgmtGetQueryOptions = <
@@ -96,7 +97,13 @@ export const getPowerMgmtGetQueryOptions = <
     Awaited<ReturnType<typeof powerMgmtGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGet>>,
+      TError
+    >;
+  };
 };
 
 export type PowerMgmtGetQueryResult = NonNullable<
@@ -128,7 +135,7 @@ export function usePowerMgmtGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof powerMgmtGet>>, TError>;
 };
 /**
  * The CPU frequency governor, what the power button does and what standby does. Changes nothing.
@@ -154,7 +161,7 @@ export function usePowerMgmtGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof powerMgmtGet>>, TError>;
 };
 /**
  * The CPU frequency governor, what the power button does and what standby does. Changes nothing.
@@ -172,7 +179,7 @@ export function usePowerMgmtGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof powerMgmtGet>>, TError>;
 };
 /**
  * The CPU frequency governor, what the power button does and what standby does. Changes nothing.
@@ -190,14 +197,20 @@ export function usePowerMgmtGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof powerMgmtGet>>, TError>;
 } {
   const queryOptions = getPowerMgmtGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGet>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -313,7 +326,12 @@ export const powerMgmtEnumerateStandbyModes = (
 };
 
 export const getPowerMgmtEnumerateStandbyModesQueryKey = () => {
-  return ["POST", `/rpc/PowerMgmt/enumerateStandbyModes`] as const;
+  const queryKey = ["POST", `/rpc/PowerMgmt/enumerateStandbyModes`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getPowerMgmtEnumerateStandbyModesQueryOptions = <
@@ -342,7 +360,13 @@ export const getPowerMgmtEnumerateStandbyModesQueryOptions = <
     Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+      TError
+    >;
+  };
 };
 
 export type PowerMgmtEnumerateStandbyModesQueryResult = NonNullable<
@@ -378,7 +402,11 @@ export function usePowerMgmtEnumerateStandbyModes<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+    TError
+  >;
 };
 /**
  * The standby modes the kernel reports for this system; poweroff is always one. Changes nothing.
@@ -408,7 +436,11 @@ export function usePowerMgmtEnumerateStandbyModes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+    TError
+  >;
 };
 /**
  * The standby modes the kernel reports for this system; poweroff is always one. Changes nothing.
@@ -430,7 +462,11 @@ export function usePowerMgmtEnumerateStandbyModes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+    TError
+  >;
 };
 /**
  * The standby modes the kernel reports for this system; poweroff is always one. Changes nothing.
@@ -452,14 +488,24 @@ export function usePowerMgmtEnumerateStandbyModes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+    TError
+  >;
 } {
   const queryOptions = getPowerMgmtEnumerateStandbyModesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtEnumerateStandbyModes>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -488,11 +534,16 @@ export const powerMgmtGetScheduleList = (
 export const getPowerMgmtGetScheduleListQueryKey = (
   powerMgmtGetScheduleListRequest?: BodyType<PowerMgmtGetScheduleListRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/PowerMgmt/getScheduleList`,
     powerMgmtGetScheduleListRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getPowerMgmtGetScheduleListQueryOptions = <
@@ -530,7 +581,13 @@ export const getPowerMgmtGetScheduleListQueryOptions = <
     Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+      TError
+    >;
+  };
 };
 
 export type PowerMgmtGetScheduleListQueryResult = NonNullable<
@@ -567,7 +624,11 @@ export function usePowerMgmtGetScheduleList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend; `limit` null lists every job. Each job's schedule fields are comma-separated text. Changes nothing.
@@ -598,7 +659,11 @@ export function usePowerMgmtGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend; `limit` null lists every job. Each job's schedule fields are comma-separated text. Changes nothing.
@@ -621,7 +686,11 @@ export function usePowerMgmtGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * The scheduled reboot, shutdown and standby jobs, paged and sorted by the backend; `limit` null lists every job. Each job's schedule fields are comma-separated text. Changes nothing.
@@ -644,7 +713,11 @@ export function usePowerMgmtGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+    TError
+  >;
 } {
   const queryOptions = getPowerMgmtGetScheduleListQueryOptions(
     powerMgmtGetScheduleListRequest,
@@ -654,7 +727,13 @@ export function usePowerMgmtGetScheduleList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGetScheduleList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -683,7 +762,16 @@ export const powerMgmtGetScheduledJob = (
 export const getPowerMgmtGetScheduledJobQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/PowerMgmt/getScheduledJob`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/PowerMgmt/getScheduledJob`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getPowerMgmtGetScheduledJobQueryOptions = <
@@ -717,7 +805,13 @@ export const getPowerMgmtGetScheduledJobQueryOptions = <
     Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+      TError
+    >;
+  };
 };
 
 export type PowerMgmtGetScheduledJobQueryResult = NonNullable<
@@ -754,7 +848,11 @@ export function usePowerMgmtGetScheduledJob<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+    TError
+  >;
 };
 /**
  * One scheduled job, by its UUID, with each schedule field as a list, the shape setScheduledJob takes. Fails when there is no such job. Read from the configuration only.
@@ -785,7 +883,11 @@ export function usePowerMgmtGetScheduledJob<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+    TError
+  >;
 };
 /**
  * One scheduled job, by its UUID, with each schedule field as a list, the shape setScheduledJob takes. Fails when there is no such job. Read from the configuration only.
@@ -808,7 +910,11 @@ export function usePowerMgmtGetScheduledJob<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+    TError
+  >;
 };
 /**
  * One scheduled job, by its UUID, with each schedule field as a list, the shape setScheduledJob takes. Fails when there is no such job. Read from the configuration only.
@@ -831,7 +937,11 @@ export function usePowerMgmtGetScheduledJob<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+    TError
+  >;
 } {
   const queryOptions = getPowerMgmtGetScheduledJobQueryOptions(
     objectUuidRequest,
@@ -841,7 +951,13 @@ export function usePowerMgmtGetScheduledJob<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof powerMgmtGetScheduledJob>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

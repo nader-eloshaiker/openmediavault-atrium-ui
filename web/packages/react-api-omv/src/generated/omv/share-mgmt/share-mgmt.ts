@@ -36,10 +36,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -84,7 +80,12 @@ export const shareMgmtGetList = (
 export const getShareMgmtGetListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/ShareMgmt/getList`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/ShareMgmt/getList`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof shareMgmtGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getShareMgmtGetListQueryOptions = <
@@ -116,7 +117,13 @@ export const getShareMgmtGetListQueryOptions = <
     Awaited<ReturnType<typeof shareMgmtGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetList>>,
+      TError
+    >;
+  };
 };
 
 export type ShareMgmtGetListQueryResult = NonNullable<
@@ -153,7 +160,11 @@ export function useShareMgmtGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * A page of shared folders, sorted and searched by the backend.
@@ -184,7 +195,11 @@ export function useShareMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * A page of shared folders, sorted and searched by the backend.
@@ -207,7 +222,11 @@ export function useShareMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * A page of shared folders, sorted and searched by the backend.
@@ -230,14 +249,24 @@ export function useShareMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getShareMgmtGetListQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -257,7 +286,12 @@ export const shareMgmtGetCandidates = (
 };
 
 export const getShareMgmtGetCandidatesQueryKey = () => {
-  return ["POST", `/rpc/ShareMgmt/getCandidates`] as const;
+  const queryKey = ["POST", `/rpc/ShareMgmt/getCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getShareMgmtGetCandidatesQueryOptions = <
@@ -286,7 +320,13 @@ export const getShareMgmtGetCandidatesQueryOptions = <
     Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type ShareMgmtGetCandidatesQueryResult = NonNullable<
@@ -322,7 +362,11 @@ export function useShareMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * OMV's own list of the file systems a new shared folder may be made on: each mount entry that is mounted now, is not a bind mount, and whose file system type can hold a shared folder, with the mount entry's UUID that ShareMgmt.set takes. It checks each mount folder but reads no file. Changes nothing.
@@ -352,7 +396,11 @@ export function useShareMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * OMV's own list of the file systems a new shared folder may be made on: each mount entry that is mounted now, is not a bind mount, and whose file system type can hold a shared folder, with the mount entry's UUID that ShareMgmt.set takes. It checks each mount folder but reads no file. Changes nothing.
@@ -374,7 +422,11 @@ export function useShareMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * OMV's own list of the file systems a new shared folder may be made on: each mount entry that is mounted now, is not a bind mount, and whose file system type can hold a shared folder, with the mount entry's UUID that ShareMgmt.set takes. It checks each mount folder but reads no file. Changes nothing.
@@ -396,14 +448,24 @@ export function useShareMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getShareMgmtGetCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -629,11 +691,16 @@ export const shareMgmtGetFileACL = (
 export const getShareMgmtGetFileACLQueryKey = (
   shareMgmtGetFileAclRequest?: BodyType<ShareMgmtGetFileAclRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/ShareMgmt/getFileACL`,
     shareMgmtGetFileAclRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getShareMgmtGetFileACLQueryOptions = <
@@ -667,7 +734,13 @@ export const getShareMgmtGetFileACLQueryOptions = <
     Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+      TError
+    >;
+  };
 };
 
 export type ShareMgmtGetFileACLQueryResult = NonNullable<
@@ -704,7 +777,11 @@ export function useShareMgmtGetFileACL<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    TError
+  >;
 };
 /**
  * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
@@ -735,7 +812,11 @@ export function useShareMgmtGetFileACL<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    TError
+  >;
 };
 /**
  * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
@@ -758,7 +839,11 @@ export function useShareMgmtGetFileACL<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    TError
+  >;
 };
 /**
  * The file permissions of a shared folder's own folder on the disk: its owner and group, the owner's, group's and everyone else's permissions, and the entries of named users and groups (POSIX access ACL). The accounts with an entry come first, then every other user and group OMV knows, system accounts too, with null permissions. An entry whose account was deleted is listed by the account's number, with no id and no system flag (observed on the test VM). These are not the shared folder's privileges (setPrivileges): privileges say whom the SMB and rsync servers let in; file permissions say what each account may do with the files. Changes nothing.
@@ -781,7 +866,11 @@ export function useShareMgmtGetFileACL<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+    TError
+  >;
 } {
   const queryOptions = getShareMgmtGetFileACLQueryOptions(
     shareMgmtGetFileAclRequest,
@@ -791,7 +880,13 @@ export function useShareMgmtGetFileACL<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof shareMgmtGetFileACL>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

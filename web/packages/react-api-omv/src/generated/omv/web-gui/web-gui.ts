@@ -30,10 +30,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -69,7 +65,12 @@ export const webGuiGetAutoLogoutSettings = (
 };
 
 export const getWebGuiGetAutoLogoutSettingsQueryKey = () => {
-  return ["POST", `/rpc/WebGui/getAutoLogoutSettings`] as const;
+  const queryKey = ["POST", `/rpc/WebGui/getAutoLogoutSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getWebGuiGetAutoLogoutSettingsQueryOptions = <
@@ -98,7 +99,13 @@ export const getWebGuiGetAutoLogoutSettingsQueryOptions = <
     Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+      TError
+    >;
+  };
 };
 
 export type WebGuiGetAutoLogoutSettingsQueryResult = NonNullable<
@@ -134,7 +141,11 @@ export function useWebGuiGetAutoLogoutSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+    TError
+  >;
 };
 /**
  * How long the server keeps an idle session before ending it. Every signed-in user can read it.
@@ -164,7 +175,11 @@ export function useWebGuiGetAutoLogoutSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+    TError
+  >;
 };
 /**
  * How long the server keeps an idle session before ending it. Every signed-in user can read it.
@@ -186,7 +201,11 @@ export function useWebGuiGetAutoLogoutSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+    TError
+  >;
 };
 /**
  * How long the server keeps an idle session before ending it. Every signed-in user can read it.
@@ -208,14 +227,24 @@ export function useWebGuiGetAutoLogoutSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getWebGuiGetAutoLogoutSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetAutoLogoutSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -235,7 +264,12 @@ export const webGuiGetSettings = (
 };
 
 export const getWebGuiGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/WebGui/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/WebGui/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof webGuiGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getWebGuiGetSettingsQueryOptions = <
@@ -263,7 +297,13 @@ export const getWebGuiGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof webGuiGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type WebGuiGetSettingsQueryResult = NonNullable<
@@ -299,7 +339,11 @@ export function useWebGuiGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetSettings>>,
+    TError
+  >;
 };
 /**
  * The web interface's ports, whether it is served over HTTPS, and the session timeout.
@@ -329,7 +373,11 @@ export function useWebGuiGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetSettings>>,
+    TError
+  >;
 };
 /**
  * The web interface's ports, whether it is served over HTTPS, and the session timeout.
@@ -351,7 +399,11 @@ export function useWebGuiGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetSettings>>,
+    TError
+  >;
 };
 /**
  * The web interface's ports, whether it is served over HTTPS, and the session timeout.
@@ -373,14 +425,24 @@ export function useWebGuiGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getWebGuiGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -497,11 +559,16 @@ export const webGuiGetLocalStorageItems = (
 export const getWebGuiGetLocalStorageItemsQueryKey = (
   webGuiLocalStorageRequest?: BodyType<WebGuiLocalStorageRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/WebGui/getLocalStorageItems`,
     webGuiLocalStorageRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getWebGuiGetLocalStorageItemsQueryOptions = <
@@ -539,7 +606,13 @@ export const getWebGuiGetLocalStorageItemsQueryOptions = <
     Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+      TError
+    >;
+  };
 };
 
 export type WebGuiGetLocalStorageItemsQueryResult = NonNullable<
@@ -576,7 +649,11 @@ export function useWebGuiGetLocalStorageItems<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+    TError
+  >;
 };
 /**
  * Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key "atriumui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
@@ -607,7 +684,11 @@ export function useWebGuiGetLocalStorageItems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+    TError
+  >;
 };
 /**
  * Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key "atriumui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
@@ -630,7 +711,11 @@ export function useWebGuiGetLocalStorageItems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+    TError
+  >;
 };
 /**
  * Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key "atriumui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
@@ -653,7 +738,11 @@ export function useWebGuiGetLocalStorageItems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+    TError
+  >;
 } {
   const queryOptions = getWebGuiGetLocalStorageItemsQueryOptions(
     webGuiLocalStorageRequest,
@@ -663,7 +752,13 @@ export function useWebGuiGetLocalStorageItems<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof webGuiGetLocalStorageItems>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

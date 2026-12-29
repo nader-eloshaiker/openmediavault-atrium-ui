@@ -47,10 +47,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -86,7 +82,12 @@ export const networkGetGeneralSettings = (
 };
 
 export const getNetworkGetGeneralSettingsQueryKey = () => {
-  return ["POST", `/rpc/Network/getGeneralSettings`] as const;
+  const queryKey = ["POST", `/rpc/Network/getGeneralSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetGeneralSettingsQueryOptions = <
@@ -115,7 +116,13 @@ export const getNetworkGetGeneralSettingsQueryOptions = <
     Awaited<ReturnType<typeof networkGetGeneralSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetGeneralSettingsQueryResult = NonNullable<
@@ -151,7 +158,11 @@ export function useNetworkGetGeneralSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+    TError
+  >;
 };
 /**
  * The system's host name and domain name.
@@ -181,7 +192,11 @@ export function useNetworkGetGeneralSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+    TError
+  >;
 };
 /**
  * The system's host name and domain name.
@@ -203,7 +218,11 @@ export function useNetworkGetGeneralSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+    TError
+  >;
 };
 /**
  * The system's host name and domain name.
@@ -225,14 +244,24 @@ export function useNetworkGetGeneralSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetGeneralSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetGeneralSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -261,7 +290,16 @@ export const networkEnumerateDevicesList = (
 export const getNetworkEnumerateDevicesListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Network/enumerateDevicesList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Network/enumerateDevicesList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkEnumerateDevicesListQueryOptions = <
@@ -295,7 +333,13 @@ export const getNetworkEnumerateDevicesListQueryOptions = <
     Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkEnumerateDevicesListQueryResult = NonNullable<
@@ -332,7 +376,11 @@ export function useNetworkEnumerateDevicesList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+    TError
+  >;
 };
 /**
  * A page of the system's network interfaces, sorted by the backend, including the loopback interface "lo". The backend ignores `search`. A configured Wi-Fi interface's reply carries a secret, never shown (UI-6).
@@ -363,7 +411,11 @@ export function useNetworkEnumerateDevicesList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+    TError
+  >;
 };
 /**
  * A page of the system's network interfaces, sorted by the backend, including the loopback interface "lo". The backend ignores `search`. A configured Wi-Fi interface's reply carries a secret, never shown (UI-6).
@@ -386,7 +438,11 @@ export function useNetworkEnumerateDevicesList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+    TError
+  >;
 };
 /**
  * A page of the system's network interfaces, sorted by the backend, including the loopback interface "lo". The backend ignores `search`. A configured Wi-Fi interface's reply carries a secret, never shown (UI-6).
@@ -409,7 +465,11 @@ export function useNetworkEnumerateDevicesList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkEnumerateDevicesListQueryOptions(
     getListRequest,
@@ -419,7 +479,13 @@ export function useNetworkEnumerateDevicesList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateDevicesList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -645,11 +711,16 @@ export const networkGetInformation = (
 export const getNetworkGetInformationQueryKey = (
   networkGetInformationRequest?: BodyType<NetworkGetInformationRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/Network/getInformation`,
     networkGetInformationRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetInformation>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetInformationQueryOptions = <
@@ -683,7 +754,13 @@ export const getNetworkGetInformationQueryOptions = <
     Awaited<ReturnType<typeof networkGetInformation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInformation>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetInformationQueryResult = NonNullable<
@@ -720,7 +797,11 @@ export function useNetworkGetInformation<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInformation>>,
+    TError
+  >;
 };
 /**
  * What one device the system has uses now, read from the kernel: its addresses (one per family; IPv6 falls back to the link-local address, observed), router addresses, hardware address, packet size, state, link, speed and counters. No stored setting and no secret. A name the system does not have is not refused: the reply has the defaults (state UNKNOWN, no type, [] for the counters; observed). Changes nothing.
@@ -751,7 +832,11 @@ export function useNetworkGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInformation>>,
+    TError
+  >;
 };
 /**
  * What one device the system has uses now, read from the kernel: its addresses (one per family; IPv6 falls back to the link-local address, observed), router addresses, hardware address, packet size, state, link, speed and counters. No stored setting and no secret. A name the system does not have is not refused: the reply has the defaults (state UNKNOWN, no type, [] for the counters; observed). Changes nothing.
@@ -774,7 +859,11 @@ export function useNetworkGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInformation>>,
+    TError
+  >;
 };
 /**
  * What one device the system has uses now, read from the kernel: its addresses (one per family; IPv6 falls back to the link-local address, observed), router addresses, hardware address, packet size, state, link, speed and counters. No stored setting and no secret. A name the system does not have is not refused: the reply has the defaults (state UNKNOWN, no type, [] for the counters; observed). Changes nothing.
@@ -797,7 +886,11 @@ export function useNetworkGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInformation>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetInformationQueryOptions(
     networkGetInformationRequest,
@@ -807,7 +900,13 @@ export function useNetworkGetInformation<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInformation>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -836,7 +935,16 @@ export const networkGetInterfaceList = (
 export const getNetworkGetInterfaceListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Network/getInterfaceList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Network/getInterfaceList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetInterfaceList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetInterfaceListQueryOptions = <
@@ -870,7 +978,13 @@ export const getNetworkGetInterfaceListQueryOptions = <
     Awaited<ReturnType<typeof networkGetInterfaceList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInterfaceList>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetInterfaceListQueryResult = NonNullable<
@@ -907,7 +1021,11 @@ export function useNetworkGetInterfaceList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterfaceList>>,
+    TError
+  >;
 };
 /**
  * A page of the interfaces that have settings, of every kind, as stored: the name servers and search domains separated by spaces, a bond's or bridge's ports as a list, and _readonly true for a port of a bond. A bond's ports have no settings of their own and are not rows here. The transport replaces each row's stored Wi-Fi password by whether one is set before anything else sees the reply (UI-6). Changes nothing.
@@ -938,7 +1056,11 @@ export function useNetworkGetInterfaceList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterfaceList>>,
+    TError
+  >;
 };
 /**
  * A page of the interfaces that have settings, of every kind, as stored: the name servers and search domains separated by spaces, a bond's or bridge's ports as a list, and _readonly true for a port of a bond. A bond's ports have no settings of their own and are not rows here. The transport replaces each row's stored Wi-Fi password by whether one is set before anything else sees the reply (UI-6). Changes nothing.
@@ -961,7 +1083,11 @@ export function useNetworkGetInterfaceList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterfaceList>>,
+    TError
+  >;
 };
 /**
  * A page of the interfaces that have settings, of every kind, as stored: the name servers and search domains separated by spaces, a bond's or bridge's ports as a list, and _readonly true for a port of a bond. A bond's ports have no settings of their own and are not rows here. The transport replaces each row's stored Wi-Fi password by whether one is set before anything else sees the reply (UI-6). Changes nothing.
@@ -984,7 +1110,11 @@ export function useNetworkGetInterfaceList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterfaceList>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetInterfaceListQueryOptions(
     getListRequest,
@@ -994,7 +1124,13 @@ export function useNetworkGetInterfaceList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInterfaceList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1023,7 +1159,16 @@ export const networkGetInterface = (
 export const getNetworkGetInterfaceQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/Network/getInterface`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Network/getInterface`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetInterface>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetInterfaceQueryOptions = <
@@ -1056,7 +1201,13 @@ export const getNetworkGetInterfaceQueryOptions = <
     Awaited<ReturnType<typeof networkGetInterface>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInterface>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetInterfaceQueryResult = NonNullable<
@@ -1093,7 +1244,11 @@ export function useNetworkGetInterface<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterface>>,
+    TError
+  >;
 };
 /**
  * One interface's stored settings, of any kind, with the name servers and search domains separated by commas and a bond's or bridge's ports as a list, ready to be changed and sent back. The transport replaces the stored Wi-Fi password by whether one is set (UI-6). Changes nothing.
@@ -1124,7 +1279,11 @@ export function useNetworkGetInterface<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterface>>,
+    TError
+  >;
 };
 /**
  * One interface's stored settings, of any kind, with the name servers and search domains separated by commas and a bond's or bridge's ports as a list, ready to be changed and sent back. The transport replaces the stored Wi-Fi password by whether one is set (UI-6). Changes nothing.
@@ -1147,7 +1306,11 @@ export function useNetworkGetInterface<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterface>>,
+    TError
+  >;
 };
 /**
  * One interface's stored settings, of any kind, with the name servers and search domains separated by commas and a bond's or bridge's ports as a list, ready to be changed and sent back. The transport replaces the stored Wi-Fi password by whether one is set (UI-6). Changes nothing.
@@ -1170,7 +1333,11 @@ export function useNetworkGetInterface<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetInterface>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetInterfaceQueryOptions(
     objectUuidRequest,
@@ -1180,7 +1347,13 @@ export function useNetworkGetInterface<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetInterface>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1300,7 +1473,12 @@ export const networkGetEthernetCandidates = (
 };
 
 export const getNetworkGetEthernetCandidatesQueryKey = () => {
-  return ["POST", `/rpc/Network/getEthernetCandidates`] as const;
+  const queryKey = ["POST", `/rpc/Network/getEthernetCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetEthernetCandidatesQueryOptions = <
@@ -1329,7 +1507,13 @@ export const getNetworkGetEthernetCandidatesQueryOptions = <
     Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetEthernetCandidatesQueryResult = NonNullable<
@@ -1365,7 +1549,11 @@ export function useNetworkGetEthernetCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports that have no settings and are in no bond, each with what it uses now. Empty when every port is set up or in a bond (observed). Changes nothing.
@@ -1395,7 +1583,11 @@ export function useNetworkGetEthernetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports that have no settings and are in no bond, each with what it uses now. Empty when every port is set up or in a bond (observed). Changes nothing.
@@ -1417,7 +1609,11 @@ export function useNetworkGetEthernetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports that have no settings and are in no bond, each with what it uses now. Empty when every port is set up or in a bond (observed). Changes nothing.
@@ -1439,14 +1635,24 @@ export function useNetworkGetEthernetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetEthernetCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetEthernetCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1576,11 +1782,16 @@ export const networkEnumerateBondSlaves = (
 export const getNetworkEnumerateBondSlavesQueryKey = (
   networkEnumerateSlavesRequest?: BodyType<NetworkEnumerateSlavesRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/Network/enumerateBondSlaves`,
     networkEnumerateSlavesRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkEnumerateBondSlavesQueryOptions = <
@@ -1618,7 +1829,13 @@ export const getNetworkEnumerateBondSlavesQueryOptions = <
     Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkEnumerateBondSlavesQueryResult = NonNullable<
@@ -1655,7 +1872,11 @@ export function useNetworkEnumerateBondSlaves<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports a bond may use, each with what it uses now: with unused, the ports with no settings that are in no bond, bridge or VLAN; for an existing bond, also its own ports. Changes nothing.
@@ -1686,7 +1907,11 @@ export function useNetworkEnumerateBondSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports a bond may use, each with what it uses now: with unused, the ports with no settings that are in no bond, bridge or VLAN; for an existing bond, also its own ports. Changes nothing.
@@ -1709,7 +1934,11 @@ export function useNetworkEnumerateBondSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+    TError
+  >;
 };
 /**
  * The Ethernet ports a bond may use, each with what it uses now: with unused, the ports with no settings that are in no bond, bridge or VLAN; for an existing bond, also its own ports. Changes nothing.
@@ -1732,7 +1961,11 @@ export function useNetworkEnumerateBondSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkEnumerateBondSlavesQueryOptions(
     networkEnumerateSlavesRequest,
@@ -1742,7 +1975,13 @@ export function useNetworkEnumerateBondSlaves<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateBondSlaves>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1863,7 +2102,12 @@ export const networkGetVlanCandidates = (
 };
 
 export const getNetworkGetVlanCandidatesQueryKey = () => {
-  return ["POST", `/rpc/Network/getVlanCandidates`] as const;
+  const queryKey = ["POST", `/rpc/Network/getVlanCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetVlanCandidatesQueryOptions = <
@@ -1892,7 +2136,13 @@ export const getNetworkGetVlanCandidatesQueryOptions = <
     Awaited<ReturnType<typeof networkGetVlanCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetVlanCandidatesQueryResult = NonNullable<
@@ -1928,7 +2178,11 @@ export function useNetworkGetVlanCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+    TError
+  >;
 };
 /**
  * The interfaces with settings that are not VLANs (ports, bonds, bridges, Wi-Fi), each with what it uses now. Changes nothing.
@@ -1958,7 +2212,11 @@ export function useNetworkGetVlanCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+    TError
+  >;
 };
 /**
  * The interfaces with settings that are not VLANs (ports, bonds, bridges, Wi-Fi), each with what it uses now. Changes nothing.
@@ -1980,7 +2238,11 @@ export function useNetworkGetVlanCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+    TError
+  >;
 };
 /**
  * The interfaces with settings that are not VLANs (ports, bonds, bridges, Wi-Fi), each with what it uses now. Changes nothing.
@@ -2002,14 +2264,24 @@ export function useNetworkGetVlanCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetVlanCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetVlanCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2130,7 +2402,12 @@ export const networkGetWirelessCandidates = (
 };
 
 export const getNetworkGetWirelessCandidatesQueryKey = () => {
-  return ["POST", `/rpc/Network/getWirelessCandidates`] as const;
+  const queryKey = ["POST", `/rpc/Network/getWirelessCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetWirelessCandidatesQueryOptions = <
@@ -2159,7 +2436,13 @@ export const getNetworkGetWirelessCandidatesQueryOptions = <
     Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetWirelessCandidatesQueryResult = NonNullable<
@@ -2195,7 +2478,11 @@ export function useNetworkGetWirelessCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+    TError
+  >;
 };
 /**
  * The Wi-Fi devices that have no settings, each with what it uses now. Empty on a system without Wi-Fi (observed on the test VM). Changes nothing.
@@ -2225,7 +2512,11 @@ export function useNetworkGetWirelessCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+    TError
+  >;
 };
 /**
  * The Wi-Fi devices that have no settings, each with what it uses now. Empty on a system without Wi-Fi (observed on the test VM). Changes nothing.
@@ -2247,7 +2538,11 @@ export function useNetworkGetWirelessCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+    TError
+  >;
 };
 /**
  * The Wi-Fi devices that have no settings, each with what it uses now. Empty on a system without Wi-Fi (observed on the test VM). Changes nothing.
@@ -2269,14 +2564,24 @@ export function useNetworkGetWirelessCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetWirelessCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetWirelessCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2406,11 +2711,16 @@ export const networkEnumerateBridgeSlaves = (
 export const getNetworkEnumerateBridgeSlavesQueryKey = (
   networkEnumerateSlavesRequest?: BodyType<NetworkEnumerateSlavesRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/Network/enumerateBridgeSlaves`,
     networkEnumerateSlavesRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkEnumerateBridgeSlavesQueryOptions = <
@@ -2448,7 +2758,13 @@ export const getNetworkEnumerateBridgeSlavesQueryOptions = <
     Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkEnumerateBridgeSlavesQueryResult = NonNullable<
@@ -2485,7 +2801,11 @@ export function useNetworkEnumerateBridgeSlaves<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+    TError
+  >;
 };
 /**
  * The interfaces a bridge may use, each with what it uses now: with unused, the devices with no Ethernet settings in no bond, bridge or VLAN, except bridges, Wi-Fi and the loopback interface. A bond with settings is listed, unless a VLAN runs on it, and then the VLAN is (observed). For an existing bridge, also its own interfaces. Changes nothing.
@@ -2516,7 +2836,11 @@ export function useNetworkEnumerateBridgeSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+    TError
+  >;
 };
 /**
  * The interfaces a bridge may use, each with what it uses now: with unused, the devices with no Ethernet settings in no bond, bridge or VLAN, except bridges, Wi-Fi and the loopback interface. A bond with settings is listed, unless a VLAN runs on it, and then the VLAN is (observed). For an existing bridge, also its own interfaces. Changes nothing.
@@ -2539,7 +2863,11 @@ export function useNetworkEnumerateBridgeSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+    TError
+  >;
 };
 /**
  * The interfaces a bridge may use, each with what it uses now: with unused, the devices with no Ethernet settings in no bond, bridge or VLAN, except bridges, Wi-Fi and the loopback interface. A bond with settings is listed, unless a VLAN runs on it, and then the VLAN is (observed). For an existing bridge, also its own interfaces. Changes nothing.
@@ -2562,7 +2890,11 @@ export function useNetworkEnumerateBridgeSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkEnumerateBridgeSlavesQueryOptions(
     networkEnumerateSlavesRequest,
@@ -2572,7 +2904,13 @@ export function useNetworkEnumerateBridgeSlaves<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkEnumerateBridgeSlaves>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2693,7 +3031,12 @@ export const networkGetProxy = (
 };
 
 export const getNetworkGetProxyQueryKey = () => {
-  return ["POST", `/rpc/Network/getProxy`] as const;
+  const queryKey = ["POST", `/rpc/Network/getProxy`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof networkGetProxy>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNetworkGetProxyQueryOptions = <
@@ -2717,7 +3060,13 @@ export const getNetworkGetProxyQueryOptions = <
     Awaited<ReturnType<typeof networkGetProxy>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetProxy>>,
+      TError
+    >;
+  };
 };
 
 export type NetworkGetProxyQueryResult = NonNullable<
@@ -2753,7 +3102,11 @@ export function useNetworkGetProxy<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetProxy>>,
+    TError
+  >;
 };
 /**
  * The proxies the NAS's software updates and command line use, as fifteen flattened fields; the stored nested objects are left empty ([]), also when a proxy is set (observed). The transport replaces each stored password by whether one is set (UI-6). Changes nothing.
@@ -2783,7 +3136,11 @@ export function useNetworkGetProxy<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetProxy>>,
+    TError
+  >;
 };
 /**
  * The proxies the NAS's software updates and command line use, as fifteen flattened fields; the stored nested objects are left empty ([]), also when a proxy is set (observed). The transport replaces each stored password by whether one is set (UI-6). Changes nothing.
@@ -2805,7 +3162,11 @@ export function useNetworkGetProxy<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetProxy>>,
+    TError
+  >;
 };
 /**
  * The proxies the NAS's software updates and command line use, as fifteen flattened fields; the stored nested objects are left empty ([]), also when a proxy is set (observed). The transport replaces each stored password by whether one is set (UI-6). Changes nothing.
@@ -2827,14 +3188,24 @@ export function useNetworkGetProxy<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof networkGetProxy>>,
+    TError
+  >;
 } {
   const queryOptions = getNetworkGetProxyQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof networkGetProxy>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

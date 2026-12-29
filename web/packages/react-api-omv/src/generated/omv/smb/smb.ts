@@ -34,10 +34,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -73,7 +69,12 @@ export const smbGetSettings = (
 };
 
 export const getSmbGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/SMB/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/SMB/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smbGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmbGetSettingsQueryOptions = <
@@ -97,7 +98,13 @@ export const getSmbGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof smbGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type SmbGetSettingsQueryResult = NonNullable<
@@ -129,7 +136,11 @@ export function useSmbGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetSettings>>,
+    TError
+  >;
 };
 /**
  * The SMB/CIFS service's settings, without its shares: whether it is on, and the workgroup, home-folder and protocol options the classic interface sets. Changes nothing.
@@ -155,7 +166,11 @@ export function useSmbGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetSettings>>,
+    TError
+  >;
 };
 /**
  * The SMB/CIFS service's settings, without its shares: whether it is on, and the workgroup, home-folder and protocol options the classic interface sets. Changes nothing.
@@ -173,7 +188,11 @@ export function useSmbGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetSettings>>,
+    TError
+  >;
 };
 /**
  * The SMB/CIFS service's settings, without its shares: whether it is on, and the workgroup, home-folder and protocol options the classic interface sets. Changes nothing.
@@ -191,14 +210,24 @@ export function useSmbGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getSmbGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -323,7 +352,12 @@ export const smbGetShareList = (
 export const getSmbGetShareListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/SMB/getShareList`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/SMB/getShareList`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smbGetShareList>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSmbGetShareListQueryOptions = <
@@ -355,7 +389,13 @@ export const getSmbGetShareListQueryOptions = <
     Awaited<ReturnType<typeof smbGetShareList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetShareList>>,
+      TError
+    >;
+  };
 };
 
 export type SmbGetShareListQueryResult = NonNullable<
@@ -392,7 +432,11 @@ export function useSmbGetShareList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetShareList>>,
+    TError
+  >;
 };
 /**
  * The SMB shares, each as stored with the name of its shared folder. The interface reads the whole list. Changes nothing.
@@ -423,7 +467,11 @@ export function useSmbGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetShareList>>,
+    TError
+  >;
 };
 /**
  * The SMB shares, each as stored with the name of its shared folder. The interface reads the whole list. Changes nothing.
@@ -446,7 +494,11 @@ export function useSmbGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetShareList>>,
+    TError
+  >;
 };
 /**
  * The SMB shares, each as stored with the name of its shared folder. The interface reads the whole list. Changes nothing.
@@ -469,14 +521,24 @@ export function useSmbGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smbGetShareList>>,
+    TError
+  >;
 } {
   const queryOptions = getSmbGetShareListQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetShareList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -688,7 +750,12 @@ export const smbGetStats = (
 };
 
 export const getSmbGetStatsQueryKey = () => {
-  return ["POST", `/rpc/SMB/getStats`] as const;
+  const queryKey = ["POST", `/rpc/SMB/getStats`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smbGetStats>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSmbGetStatsQueryOptions = <
@@ -712,7 +779,13 @@ export const getSmbGetStatsQueryOptions = <
     Awaited<ReturnType<typeof smbGetStats>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetStats>>,
+      TError
+    >;
+  };
 };
 
 export type SmbGetStatsQueryResult = NonNullable<
@@ -744,7 +817,7 @@ export function useSmbGetStats<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetStats>>, TError>;
 };
 /**
  * Who is connected to the SMB/CIFS shares and which files they have open (smbstatus). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -770,7 +843,7 @@ export function useSmbGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetStats>>, TError>;
 };
 /**
  * Who is connected to the SMB/CIFS shares and which files they have open (smbstatus). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -788,7 +861,7 @@ export function useSmbGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetStats>>, TError>;
 };
 /**
  * Who is connected to the SMB/CIFS shares and which files they have open (smbstatus). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -806,14 +879,20 @@ export function useSmbGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetStats>>, TError>;
 } {
   const queryOptions = getSmbGetStatsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetStats>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -842,7 +921,12 @@ export const smbGetShare = (
 export const getSmbGetShareQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/SMB/getShare`, objectUuidRequest] as const;
+  const queryKey = ["POST", `/rpc/SMB/getShare`, objectUuidRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smbGetShare>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmbGetShareQueryOptions = <
@@ -870,7 +954,13 @@ export const getSmbGetShareQueryOptions = <
     Awaited<ReturnType<typeof smbGetShare>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetShare>>,
+      TError
+    >;
+  };
 };
 
 export type SmbGetShareQueryResult = NonNullable<
@@ -903,7 +993,7 @@ export function useSmbGetShare<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetShare>>, TError>;
 };
 /**
  * One SMB share as stored, without the shared folder's name. The interface reads it immediately before changing it, so a write sends back every option it does not change. Changes nothing.
@@ -930,7 +1020,7 @@ export function useSmbGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetShare>>, TError>;
 };
 /**
  * One SMB share as stored, without the shared folder's name. The interface reads it immediately before changing it, so a write sends back every option it does not change. Changes nothing.
@@ -949,7 +1039,7 @@ export function useSmbGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetShare>>, TError>;
 };
 /**
  * One SMB share as stored, without the shared folder's name. The interface reads it immediately before changing it, so a write sends back every option it does not change. Changes nothing.
@@ -968,14 +1058,20 @@ export function useSmbGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof smbGetShare>>, TError>;
 } {
   const queryOptions = getSmbGetShareQueryOptions(objectUuidRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smbGetShare>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

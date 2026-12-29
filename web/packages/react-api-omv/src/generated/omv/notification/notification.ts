@@ -27,10 +27,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -66,7 +62,12 @@ export const notificationGetList = (
 };
 
 export const getNotificationGetListQueryKey = () => {
-  return ["POST", `/rpc/Notification/getList`] as const;
+  const queryKey = ["POST", `/rpc/Notification/getList`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof notificationGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNotificationGetListQueryOptions = <
@@ -94,7 +95,13 @@ export const getNotificationGetListQueryOptions = <
     Awaited<ReturnType<typeof notificationGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof notificationGetList>>,
+      TError
+    >;
+  };
 };
 
 export type NotificationGetListQueryResult = NonNullable<
@@ -130,7 +137,11 @@ export function useNotificationGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof notificationGetList>>,
+    TError
+  >;
 };
 /**
  * Every kind of event the system can send notification e-mail about, and whether it does, with a title and group translated by the server. Plugins add their own events. An event never saved has OMV's placeholder UUID and is off. Not paged. Changes nothing.
@@ -160,7 +171,11 @@ export function useNotificationGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof notificationGetList>>,
+    TError
+  >;
 };
 /**
  * Every kind of event the system can send notification e-mail about, and whether it does, with a title and group translated by the server. Plugins add their own events. An event never saved has OMV's placeholder UUID and is off. Not paged. Changes nothing.
@@ -182,7 +197,11 @@ export function useNotificationGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof notificationGetList>>,
+    TError
+  >;
 };
 /**
  * Every kind of event the system can send notification e-mail about, and whether it does, with a title and group translated by the server. Plugins add their own events. An event never saved has OMV's placeholder UUID and is off. Not paged. Changes nothing.
@@ -204,14 +223,24 @@ export function useNotificationGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof notificationGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getNotificationGetListQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof notificationGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -20,6 +20,9 @@ void i18n.use(initReactI18next).init({
   initAsync: false,
   interpolation: { escapeValue: false },
   returnNull: false,
+  // Some strings are empty on purpose (a term that needs no gloss). i18next 27 made `false` the
+  // default, which shows the key in their place.
+  returnEmptyString: true,
 });
 
 // The language preference (useLanguageStore) is the language: a change applies at once, and the

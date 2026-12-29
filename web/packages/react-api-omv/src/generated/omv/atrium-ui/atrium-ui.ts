@@ -30,10 +30,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -78,11 +74,16 @@ export const atriumUiGetPageSetup = (
 export const getAtriumUiGetPageSetupQueryKey = (
   atriumUiPackageRequest?: BodyType<AtriumUiPackageRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/AtriumUi/getPageSetup`,
     atriumUiPackageRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getAtriumUiGetPageSetupQueryOptions = <
@@ -116,7 +117,13 @@ export const getAtriumUiGetPageSetupQueryOptions = <
     Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+      TError
+    >;
+  };
 };
 
 export type AtriumUiGetPageSetupQueryResult = NonNullable<
@@ -153,7 +160,11 @@ export function useAtriumUiGetPageSetup<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1), not openmediavault's. The plugin's page setup in effect, as the plugin pages tool builds it offline: each call its pages make with its confirmation and the reasons in words, each page with whether it opens here, and where each value comes from (the plugin's own pages, its packaged page setup or the administrator's correction). It also holds the full page setup that the page exports. The service refuses a package that is not installed. Changes nothing.
@@ -184,7 +195,11 @@ export function useAtriumUiGetPageSetup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1), not openmediavault's. The plugin's page setup in effect, as the plugin pages tool builds it offline: each call its pages make with its confirmation and the reasons in words, each page with whether it opens here, and where each value comes from (the plugin's own pages, its packaged page setup or the administrator's correction). It also holds the full page setup that the page exports. The service refuses a package that is not installed. Changes nothing.
@@ -207,7 +222,11 @@ export function useAtriumUiGetPageSetup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1), not openmediavault's. The plugin's page setup in effect, as the plugin pages tool builds it offline: each call its pages make with its confirmation and the reasons in words, each page with whether it opens here, and where each value comes from (the plugin's own pages, its packaged page setup or the administrator's correction). It also holds the full page setup that the page exports. The service refuses a package that is not installed. Changes nothing.
@@ -230,7 +249,11 @@ export function useAtriumUiGetPageSetup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+    TError
+  >;
 } {
   const queryOptions = getAtriumUiGetPageSetupQueryOptions(
     atriumUiPackageRequest,
@@ -240,7 +263,13 @@ export function useAtriumUiGetPageSetup<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof atriumUiGetPageSetup>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -462,7 +491,12 @@ export const atriumUiGetPageSetupStatus = (
 };
 
 export const getAtriumUiGetPageSetupStatusQueryKey = () => {
-  return ["POST", `/rpc/AtriumUi/getPageSetupStatus`] as const;
+  const queryKey = ["POST", `/rpc/AtriumUi/getPageSetupStatus`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getAtriumUiGetPageSetupStatusQueryOptions = <
@@ -491,7 +525,13 @@ export const getAtriumUiGetPageSetupStatusQueryOptions = <
     Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+      TError
+    >;
+  };
 };
 
 export type AtriumUiGetPageSetupStatusQueryResult = NonNullable<
@@ -527,7 +567,11 @@ export function useAtriumUiGetPageSetupStatus<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1). What the plugin pages tool's status prints, for every installed plugin: whether its pages open here, where its page setup comes from, whether corrections are in effect, each check with its notes in words, and its destructive calls. Changes nothing.
@@ -557,7 +601,11 @@ export function useAtriumUiGetPageSetupStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1). What the plugin pages tool's status prints, for every installed plugin: whether its pages open here, where its page setup comes from, whether corrections are in effect, each check with its notes in words, and its destructive calls. Changes nothing.
@@ -579,7 +627,11 @@ export function useAtriumUiGetPageSetupStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+    TError
+  >;
 };
 /**
  * Atrium UI's own service (plugin contracts, section 8.1). What the plugin pages tool's status prints, for every installed plugin: whether its pages open here, where its page setup comes from, whether corrections are in effect, each check with its notes in words, and its destructive calls. Changes nothing.
@@ -601,14 +653,24 @@ export function useAtriumUiGetPageSetupStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+    TError
+  >;
 } {
   const queryOptions = getAtriumUiGetPageSetupStatusQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof atriumUiGetPageSetupStatus>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

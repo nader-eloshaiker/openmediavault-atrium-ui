@@ -32,10 +32,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -71,7 +67,12 @@ export const aptEnumerateUpgraded = (
 };
 
 export const getAptEnumerateUpgradedQueryKey = () => {
-  return ["POST", `/rpc/Apt/enumerateUpgraded`] as const;
+  const queryKey = ["POST", `/rpc/Apt/enumerateUpgraded`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getAptEnumerateUpgradedQueryOptions = <
@@ -99,7 +100,13 @@ export const getAptEnumerateUpgradedQueryOptions = <
     Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+      TError
+    >;
+  };
 };
 
 export type AptEnumerateUpgradedQueryResult = NonNullable<
@@ -135,7 +142,11 @@ export function useAptEnumerateUpgraded<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+    TError
+  >;
 };
 /**
  * Every package the next upgrade installs or replaces, from OMV's index, which is written after each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in. Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.
@@ -165,7 +176,11 @@ export function useAptEnumerateUpgraded<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+    TError
+  >;
 };
 /**
  * Every package the next upgrade installs or replaces, from OMV's index, which is written after each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in. Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.
@@ -187,7 +202,11 @@ export function useAptEnumerateUpgraded<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+    TError
+  >;
 };
 /**
  * Every package the next upgrade installs or replaces, from OMV's index, which is written after each refresh of the package lists (Apt.update). It includes new packages the upgrade pulls in. Before the first refresh the index does not exist and OMV fails. Not paged. Changes nothing.
@@ -209,14 +228,24 @@ export function useAptEnumerateUpgraded<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+    TError
+  >;
 } {
   const queryOptions = getAptEnumerateUpgradedQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptEnumerateUpgraded>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -494,7 +523,12 @@ export const aptGetSoftwareSettings = (
 };
 
 export const getAptGetSoftwareSettingsQueryKey = () => {
-  return ["POST", `/rpc/Apt/getSoftwareSettings`] as const;
+  const queryKey = ["POST", `/rpc/Apt/getSoftwareSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getAptGetSoftwareSettingsQueryOptions = <
@@ -523,7 +557,13 @@ export const getAptGetSoftwareSettingsQueryOptions = <
     Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+      TError
+    >;
+  };
 };
 
 export type AptGetSoftwareSettingsQueryResult = NonNullable<
@@ -559,7 +599,11 @@ export function useAptGetSoftwareSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+    TError
+  >;
 };
 /**
  * Whether pre-release and community-maintained updates of openmediavault are offered. Changes nothing.
@@ -589,7 +633,11 @@ export function useAptGetSoftwareSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+    TError
+  >;
 };
 /**
  * Whether pre-release and community-maintained updates of openmediavault are offered. Changes nothing.
@@ -611,7 +659,11 @@ export function useAptGetSoftwareSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+    TError
+  >;
 };
 /**
  * Whether pre-release and community-maintained updates of openmediavault are offered. Changes nothing.
@@ -633,14 +685,24 @@ export function useAptGetSoftwareSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getAptGetSoftwareSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptGetSoftwareSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -761,7 +823,12 @@ export const aptGetUpdatesSettings = (
 };
 
 export const getAptGetUpdatesSettingsQueryKey = () => {
-  return ["POST", `/rpc/Apt/getUpdatesSettings`] as const;
+  const queryKey = ["POST", `/rpc/Apt/getUpdatesSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getAptGetUpdatesSettingsQueryOptions = <
@@ -789,7 +856,13 @@ export const getAptGetUpdatesSettingsQueryOptions = <
     Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+      TError
+    >;
+  };
 };
 
 export type AptGetUpdatesSettingsQueryResult = NonNullable<
@@ -825,7 +898,11 @@ export function useAptGetUpdatesSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+    TError
+  >;
 };
 /**
  * Whether security updates are installed automatically, and how often an e-mail lists the available updates. Changes nothing.
@@ -855,7 +932,11 @@ export function useAptGetUpdatesSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+    TError
+  >;
 };
 /**
  * Whether security updates are installed automatically, and how often an e-mail lists the available updates. Changes nothing.
@@ -877,7 +958,11 @@ export function useAptGetUpdatesSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+    TError
+  >;
 };
 /**
  * Whether security updates are installed automatically, and how often an e-mail lists the available updates. Changes nothing.
@@ -899,14 +984,24 @@ export function useAptGetUpdatesSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getAptGetUpdatesSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof aptGetUpdatesSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

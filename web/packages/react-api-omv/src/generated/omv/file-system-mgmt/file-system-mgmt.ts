@@ -39,10 +39,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -87,11 +83,16 @@ export const fileSystemMgmtEnumerateMountedFilesystems = (
 export const getFileSystemMgmtEnumerateMountedFilesystemsQueryKey = (
   fileSystemMgmtEnumerateMountedFilesystemsRequest?: BodyType<FileSystemMgmtEnumerateMountedFilesystemsRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/FileSystemMgmt/enumerateMountedFilesystems`,
     fileSystemMgmtEnumerateMountedFilesystemsRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFileSystemMgmtEnumerateMountedFilesystemsQueryOptions = <
@@ -131,7 +132,13 @@ export const getFileSystemMgmtEnumerateMountedFilesystemsQueryOptions = <
     Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+      TError
+    >;
+  };
 };
 
 export type FileSystemMgmtEnumerateMountedFilesystemsQueryResult = NonNullable<
@@ -169,7 +176,11 @@ export function useFileSystemMgmtEnumerateMountedFilesystems<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every configured file system that is mounted now, with its size and usage. The server measures each one as it answers, so a file system on a sleeping disk can make the reply slow. It does not read S.M.A.R.T.
@@ -200,7 +211,11 @@ export function useFileSystemMgmtEnumerateMountedFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every configured file system that is mounted now, with its size and usage. The server measures each one as it answers, so a file system on a sleeping disk can make the reply slow. It does not read S.M.A.R.T.
@@ -223,7 +238,11 @@ export function useFileSystemMgmtEnumerateMountedFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every configured file system that is mounted now, with its size and usage. The server measures each one as it answers, so a file system on a sleeping disk can make the reply slow. It does not read S.M.A.R.T.
@@ -246,7 +265,11 @@ export function useFileSystemMgmtEnumerateMountedFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+    TError
+  >;
 } {
   const queryOptions = getFileSystemMgmtEnumerateMountedFilesystemsQueryOptions(
     fileSystemMgmtEnumerateMountedFilesystemsRequest,
@@ -256,7 +279,13 @@ export function useFileSystemMgmtEnumerateMountedFilesystems<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtEnumerateMountedFilesystems>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -285,7 +314,16 @@ export const fileSystemMgmtGetList = (
 export const getFileSystemMgmtGetListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/FileSystemMgmt/getList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/FileSystemMgmt/getList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFileSystemMgmtGetListQueryOptions = <
@@ -318,7 +356,13 @@ export const getFileSystemMgmtGetListQueryOptions = <
     Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+      TError
+    >;
+  };
 };
 
 export type FileSystemMgmtGetListQueryResult = NonNullable<
@@ -355,7 +399,11 @@ export function useFileSystemMgmtGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * Every file system configured in OMV, with whether it is available, being created or missing, paged and sorted by the backend. Unlike enumerateMountedFilesystems, it lists a configured file system whose disk is gone (status 3). The server looks for every file system on every disk and measures the mounted ones as it answers, so it is heavier than that method; `limit` null lists every row.
@@ -386,7 +434,11 @@ export function useFileSystemMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * Every file system configured in OMV, with whether it is available, being created or missing, paged and sorted by the backend. Unlike enumerateMountedFilesystems, it lists a configured file system whose disk is gone (status 3). The server looks for every file system on every disk and measures the mounted ones as it answers, so it is heavier than that method; `limit` null lists every row.
@@ -409,7 +461,11 @@ export function useFileSystemMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * Every file system configured in OMV, with whether it is available, being created or missing, paged and sorted by the backend. Unlike enumerateMountedFilesystems, it lists a configured file system whose disk is gone (status 3). The server looks for every file system on every disk and measures the mounted ones as it answers, so it is heavier than that method; `limit` null lists every row.
@@ -432,7 +488,11 @@ export function useFileSystemMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getFileSystemMgmtGetListQueryOptions(
     getListRequest,
@@ -442,7 +502,13 @@ export function useFileSystemMgmtGetList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -462,7 +528,15 @@ export const fileSystemMgmtEnumerateFilesystems = (
 };
 
 export const getFileSystemMgmtEnumerateFilesystemsQueryKey = () => {
-  return ["POST", `/rpc/FileSystemMgmt/enumerateFilesystems`] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/FileSystemMgmt/enumerateFilesystems`,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFileSystemMgmtEnumerateFilesystemsQueryOptions = <
@@ -492,7 +566,13 @@ export const getFileSystemMgmtEnumerateFilesystemsQueryOptions = <
     Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+      TError
+    >;
+  };
 };
 
 export type FileSystemMgmtEnumerateFilesystemsQueryResult = NonNullable<
@@ -528,7 +608,11 @@ export function useFileSystemMgmtEnumerateFilesystems<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every file system the system detects, whether or not OMV has set it up, as a plain list: the system's own root and boot file systems, swap space (type "swap") and file systems from another computer included, which FileSystemMgmt.getList leaves out. FileSystemMgmt.getList calls this method itself and adds OMV's mount entries to its result, so reading it touches the disks no more than getList does. The server measures each mounted file system as it answers. Changes nothing.
@@ -558,7 +642,11 @@ export function useFileSystemMgmtEnumerateFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every file system the system detects, whether or not OMV has set it up, as a plain list: the system's own root and boot file systems, swap space (type "swap") and file systems from another computer included, which FileSystemMgmt.getList leaves out. FileSystemMgmt.getList calls this method itself and adds OMV's mount entries to its result, so reading it touches the disks no more than getList does. The server measures each mounted file system as it answers. Changes nothing.
@@ -580,7 +668,11 @@ export function useFileSystemMgmtEnumerateFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+    TError
+  >;
 };
 /**
  * Every file system the system detects, whether or not OMV has set it up, as a plain list: the system's own root and boot file systems, swap space (type "swap") and file systems from another computer included, which FileSystemMgmt.getList leaves out. FileSystemMgmt.getList calls this method itself and adds OMV's mount entries to its result, so reading it touches the disks no more than getList does. The server measures each mounted file system as it answers. Changes nothing.
@@ -602,7 +694,11 @@ export function useFileSystemMgmtEnumerateFilesystems<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+    TError
+  >;
 } {
   const queryOptions =
     getFileSystemMgmtEnumerateFilesystemsQueryOptions(options);
@@ -610,7 +706,13 @@ export function useFileSystemMgmtEnumerateFilesystems<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtEnumerateFilesystems>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -630,7 +732,12 @@ export const fileSystemMgmtGetMountCandidates = (
 };
 
 export const getFileSystemMgmtGetMountCandidatesQueryKey = () => {
-  return ["POST", `/rpc/FileSystemMgmt/getMountCandidates`] as const;
+  const queryKey = ["POST", `/rpc/FileSystemMgmt/getMountCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFileSystemMgmtGetMountCandidatesQueryOptions = <
@@ -659,7 +766,13 @@ export const getFileSystemMgmtGetMountCandidatesQueryOptions = <
     Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type FileSystemMgmtGetMountCandidatesQueryResult = NonNullable<
@@ -695,7 +808,11 @@ export function useFileSystemMgmtGetMountCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+    TError
+  >;
 };
 /**
  * The detected file systems OMV could set up for mounting: not mounted, not on the system disk, not swap or bcache, and with no mount entry yet. A file system just created, and one from another computer, are among them. Each row is the same object as FileSystemMgmt.enumerateFilesystems returns, which this method calls, so reading it touches the disks no more than getList does. Changes nothing.
@@ -725,7 +842,11 @@ export function useFileSystemMgmtGetMountCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+    TError
+  >;
 };
 /**
  * The detected file systems OMV could set up for mounting: not mounted, not on the system disk, not swap or bcache, and with no mount entry yet. A file system just created, and one from another computer, are among them. Each row is the same object as FileSystemMgmt.enumerateFilesystems returns, which this method calls, so reading it touches the disks no more than getList does. Changes nothing.
@@ -747,7 +868,11 @@ export function useFileSystemMgmtGetMountCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+    TError
+  >;
 };
 /**
  * The detected file systems OMV could set up for mounting: not mounted, not on the system disk, not swap or bcache, and with no mount entry yet. A file system just created, and one from another computer, are among them. Each row is the same object as FileSystemMgmt.enumerateFilesystems returns, which this method calls, so reading it touches the disks no more than getList does. Changes nothing.
@@ -769,14 +894,24 @@ export function useFileSystemMgmtGetMountCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getFileSystemMgmtGetMountCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetMountCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1399,7 +1534,16 @@ export const fileSystemMgmtGetDetails = (
 export const getFileSystemMgmtGetDetailsQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/FileSystemMgmt/getDetails`, deviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/FileSystemMgmt/getDetails`,
+    deviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getFileSystemMgmtGetDetailsQueryOptions = <
@@ -1433,7 +1577,13 @@ export const getFileSystemMgmtGetDetailsQueryOptions = <
     Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+      TError
+    >;
+  };
 };
 
 export type FileSystemMgmtGetDetailsQueryResult = NonNullable<
@@ -1470,7 +1620,11 @@ export function useFileSystemMgmtGetDetails<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+    TError
+  >;
 };
 /**
  * The file system's own report on itself, as text. Its tools read the file system on the disk, so it can wake a sleeping disk: the interface reads it only when the reader asks. For BTRFS it works only while the file system is mounted; otherwise the server fails ("Failed to get mountpoint", observed on the test VM). Fails with HTTP 500 when the device holds no file system. Changes nothing.
@@ -1501,7 +1655,11 @@ export function useFileSystemMgmtGetDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+    TError
+  >;
 };
 /**
  * The file system's own report on itself, as text. Its tools read the file system on the disk, so it can wake a sleeping disk: the interface reads it only when the reader asks. For BTRFS it works only while the file system is mounted; otherwise the server fails ("Failed to get mountpoint", observed on the test VM). Fails with HTTP 500 when the device holds no file system. Changes nothing.
@@ -1524,7 +1682,11 @@ export function useFileSystemMgmtGetDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+    TError
+  >;
 };
 /**
  * The file system's own report on itself, as text. Its tools read the file system on the disk, so it can wake a sleeping disk: the interface reads it only when the reader asks. For BTRFS it works only while the file system is mounted; otherwise the server fails ("Failed to get mountpoint", observed on the test VM). Fails with HTTP 500 when the device holds no file system. Changes nothing.
@@ -1547,7 +1709,11 @@ export function useFileSystemMgmtGetDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+    TError
+  >;
 } {
   const queryOptions = getFileSystemMgmtGetDetailsQueryOptions(
     deviceFileRequest,
@@ -1557,7 +1723,13 @@ export function useFileSystemMgmtGetDetails<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fileSystemMgmtGetDetails>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

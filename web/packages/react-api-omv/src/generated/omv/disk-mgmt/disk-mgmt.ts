@@ -32,10 +32,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -71,7 +67,12 @@ export const diskMgmtEnumerateDevices = (
 };
 
 export const getDiskMgmtEnumerateDevicesQueryKey = () => {
-  return ["POST", `/rpc/DiskMgmt/enumerateDevices`] as const;
+  const queryKey = ["POST", `/rpc/DiskMgmt/enumerateDevices`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getDiskMgmtEnumerateDevicesQueryOptions = <
@@ -100,7 +101,13 @@ export const getDiskMgmtEnumerateDevicesQueryOptions = <
     Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+      TError
+    >;
+  };
 };
 
 export type DiskMgmtEnumerateDevicesQueryResult = NonNullable<
@@ -136,7 +143,11 @@ export function useDiskMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk the system can see, including read-only ones such as an optical drive, as a plain list in no particular order. It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -166,7 +177,11 @@ export function useDiskMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk the system can see, including read-only ones such as an optical drive, as a plain list in no particular order. It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -188,7 +203,11 @@ export function useDiskMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk the system can see, including read-only ones such as an optical drive, as a plain list in no particular order. It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -210,14 +229,24 @@ export function useDiskMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+    TError
+  >;
 } {
   const queryOptions = getDiskMgmtEnumerateDevicesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtEnumerateDevices>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -246,7 +275,12 @@ export const diskMgmtGetList = (
 export const getDiskMgmtGetListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/DiskMgmt/getList`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/DiskMgmt/getList`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof diskMgmtGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getDiskMgmtGetListQueryOptions = <
@@ -278,7 +312,13 @@ export const getDiskMgmtGetListQueryOptions = <
     Awaited<ReturnType<typeof diskMgmtGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtGetList>>,
+      TError
+    >;
+  };
 };
 
 export type DiskMgmtGetListQueryResult = NonNullable<
@@ -315,7 +355,11 @@ export function useDiskMgmtGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The disks of enumerateDevices, each with its stored power and cache settings (`hdparm`) when it has any, paged and sorted by the backend; `limit` null lists every disk. It answers at once (the stock interface calls it as a background task, getListBg, which this contract does not use). It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -346,7 +390,11 @@ export function useDiskMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The disks of enumerateDevices, each with its stored power and cache settings (`hdparm`) when it has any, paged and sorted by the backend; `limit` null lists every disk. It answers at once (the stock interface calls it as a background task, getListBg, which this contract does not use). It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -369,7 +417,11 @@ export function useDiskMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The disks of enumerateDevices, each with its stored power and cache settings (`hdparm`) when it has any, paged and sorted by the backend; `limit` null lists every disk. It answers at once (the stock interface calls it as a background task, getListBg, which this contract does not use). It asks smartctl not to wake a disk that is in standby (--nocheck=standby), so it spares sleeping disks: such a disk reports its power mode as STANDBY and no temperature. Changes nothing.
@@ -392,14 +444,24 @@ export function useDiskMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getDiskMgmtGetListQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -428,7 +490,16 @@ export const diskMgmtGetHdParm = (
 export const getDiskMgmtGetHdParmQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/DiskMgmt/getHdParm`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/DiskMgmt/getHdParm`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getDiskMgmtGetHdParmQueryOptions = <
@@ -461,7 +532,13 @@ export const getDiskMgmtGetHdParmQueryOptions = <
     Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+      TError
+    >;
+  };
 };
 
 export type DiskMgmtGetHdParmQueryResult = NonNullable<
@@ -498,7 +575,11 @@ export function useDiskMgmtGetHdParm<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+    TError
+  >;
 };
 /**
  * One stored power and cache settings object, by its UUID (the `hdparm.uuid` of DiskMgmt.getList). Fails when there is no such object. Read from the configuration; it does not touch the disk.
@@ -529,7 +610,11 @@ export function useDiskMgmtGetHdParm<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+    TError
+  >;
 };
 /**
  * One stored power and cache settings object, by its UUID (the `hdparm.uuid` of DiskMgmt.getList). Fails when there is no such object. Read from the configuration; it does not touch the disk.
@@ -552,7 +637,11 @@ export function useDiskMgmtGetHdParm<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+    TError
+  >;
 };
 /**
  * One stored power and cache settings object, by its UUID (the `hdparm.uuid` of DiskMgmt.getList). Fails when there is no such object. Read from the configuration; it does not touch the disk.
@@ -575,7 +664,11 @@ export function useDiskMgmtGetHdParm<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+    TError
+  >;
 } {
   const queryOptions = getDiskMgmtGetHdParmQueryOptions(
     objectUuidRequest,
@@ -585,7 +678,13 @@ export function useDiskMgmtGetHdParm<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof diskMgmtGetHdParm>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

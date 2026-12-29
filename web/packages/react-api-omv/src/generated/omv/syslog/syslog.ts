@@ -26,10 +26,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -65,7 +61,12 @@ export const syslogGetSettings = (
 };
 
 export const getSyslogGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/Syslog/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/Syslog/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof syslogGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSyslogGetSettingsQueryOptions = <
@@ -93,7 +94,13 @@ export const getSyslogGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof syslogGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof syslogGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type SyslogGetSettingsQueryResult = NonNullable<
@@ -129,7 +136,11 @@ export function useSyslogGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof syslogGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether the system log is also sent to another computer, and where. Changes nothing.
@@ -159,7 +170,11 @@ export function useSyslogGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof syslogGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether the system log is also sent to another computer, and where. Changes nothing.
@@ -181,7 +196,11 @@ export function useSyslogGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof syslogGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether the system log is also sent to another computer, and where. Changes nothing.
@@ -203,14 +222,24 @@ export function useSyslogGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof syslogGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getSyslogGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof syslogGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
