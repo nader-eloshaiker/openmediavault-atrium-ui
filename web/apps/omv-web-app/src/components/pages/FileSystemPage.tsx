@@ -205,7 +205,7 @@ function Sections({
   const missing = state === "missing";
 
   return (
-    <Page>
+    <Page opening={address}>
       <PageHeader
         before={<Crumbs />}
         title={

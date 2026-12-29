@@ -6,11 +6,8 @@
 const NBSP = " ";
 const UNITS = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"] as const;
 
-/** A byte count in binary units, one decimal, a non-breaking space before the unit: `7.6 GiB`. */
-export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) {
-    return `0${NBSP}B`;
-  }
+/** The unit `formatBytes` writes a byte count in: an index into UNITS. */
+function unitOf(bytes: number): number {
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < UNITS.length - 1) {
@@ -19,11 +16,41 @@ export function formatBytes(bytes: number): string {
   }
   // Bytes are whole; a rounded 1024.0 of a unit moves up rather than showing "1024.0 KiB".
   if (unit > 0 && Number(value.toFixed(1)) >= 1024 && unit < UNITS.length - 1) {
-    value /= 1024;
     unit += 1;
+  }
+  return unit;
+}
+
+/** A byte count in the given unit, one decimal past bytes, a non-breaking space before the unit. */
+function bytesIn(bytes: number, unit: number): string {
+  let value = bytes;
+  for (let i = 0; i < unit; i += 1) {
+    value /= 1024;
   }
   const text = unit === 0 ? String(Math.round(value)) : value.toFixed(1);
   return `${text}${NBSP}${UNITS[unit] ?? "B"}`;
+}
+
+/** A byte count in binary units, one decimal, a non-breaking space before the unit: `7.6 GiB`. */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) {
+    return `0${NBSP}B`;
+  }
+  return bytesIn(bytes, unitOf(bytes));
+}
+
+/**
+ * Writes any byte count in the unit `formatBytes` writes `final` in, for a figure that counts up to
+ * `final` (CountUp): every step keeps the final unit ("0.4 TiB", "1.1 TiB", "1.2 TiB"), and the last
+ * is exactly `formatBytes(final)`.
+ */
+export function bytesFormatLike(final: number): (bytes: number) => string {
+  if (!Number.isFinite(final) || final < 0) {
+    return formatBytes;
+  }
+  const unit = unitOf(final);
+  return (bytes) =>
+    Number.isFinite(bytes) && bytes >= 0 ? bytesIn(bytes, unit) : `0${NBSP}B`;
 }
 
 /**

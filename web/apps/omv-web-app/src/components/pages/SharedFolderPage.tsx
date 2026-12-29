@@ -287,7 +287,7 @@ function Found({ address }: { address: string }) {
   if (v.folders.data === undefined) {
     if (v.folders.isError) {
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("sharedFolders.title")}</PageTitle>}
@@ -311,7 +311,7 @@ function Found({ address }: { address: string }) {
     if (run !== undefined) {
       // The folder is gone from the list while its deletion's run lasts: its dialog stays (8.5).
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("sharedFolders.title")}</PageTitle>}
@@ -578,7 +578,11 @@ function Sections({
   const readAt = v.folders.dataUpdatedAt;
 
   return (
-    <Page aria-busy={v.refreshing || undefined} className="pb-section">
+    <Page
+      opening={v.row?.uuid}
+      aria-busy={v.refreshing || undefined}
+      className="pb-section"
+    >
       <PageHeader
         before={<Crumbs />}
         title={

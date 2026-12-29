@@ -1,0 +1,119 @@
+/* A page's entrance (owner, 2026-12-29: "I want to emulate the navbar and the animation"), in the
+ * stylesheet so nothing is inserted at run time (UI-1). When a page opens, its blocks come in one
+ * after another: each from transparent, a little soft and half a rise lower, to sharp and in place,
+ * on the enter curve, one --motion-stagger after the one before; the eighth and every block after it
+ * come together, so a long page is never kept waiting. The blocks are the page's direct children (its
+ * header and its sections) and, on a page with a help margin, the header and then the sections of
+ * its content; an `Entrance` (react-ui-components) does the same for its own children.
+ *
+ * An event, so it plays once: only while the container wears `data-entering`, which react-ui-
+ * components sets when the page opens and removes when the entrance is over. A refetch, a poll or a
+ * re-render does not set it again, and a browser that starts animations again when an element comes
+ * back into rendering has nothing to start. The soft start is the only blur in the system: it lasts
+ * --duration-enter and ends sharp (no glass and no glow, style guide 10). Under reduced motion it is
+ * not played: the system setting through the tokens (0ms, 0px) and the base rule in index.css, the
+ * "Animations: Reduced" preference through the last rule here.
+ */
+@layer components {
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :not([data-slot="page-body"]),
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > * {
+    animation: page-enter var(--duration-enter) var(--ease-enter) both;
+    animation-delay: calc(var(--enter-index, 0) * var(--motion-stagger));
+  }
+
+  /* The order: the header first, then each block, the eighth and after together. */
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(2) {
+    --enter-index: 1;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(3) {
+    --enter-index: 2;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(4) {
+    --enter-index: 3;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(5) {
+    --enter-index: 4;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(6) {
+    --enter-index: 5;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(7) {
+    --enter-index: 6;
+  }
+  :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > :nth-child(n + 8) {
+    --enter-index: 7;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(1) {
+    --enter-index: 1;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(2) {
+    --enter-index: 2;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(3) {
+    --enter-index: 3;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(4) {
+    --enter-index: 4;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(5) {
+    --enter-index: 5;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(6) {
+    --enter-index: 6;
+  }
+  [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > :nth-child(n + 7) {
+    --enter-index: 7;
+  }
+
+  /* As specific as the entrance's rules, so the preference wins over them. */
+  [data-motion="reduced"]
+    :is([data-slot="page"], [data-slot="entrance"])[data-entering]
+    > *,
+  [data-motion="reduced"]
+    [data-slot="page"][data-entering]
+    > [data-slot="page-body"]
+    > [data-slot="page-content"]
+    > * {
+    animation: none !important;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--motion-rise) / 2);
+    filter: blur(var(--motion-enter-blur));
+  }
+}

@@ -9,14 +9,17 @@ export type DurationToken =
   | "--duration-fast"
   | "--duration-base"
   | "--duration-slow"
-  | "--duration-glide";
+  | "--duration-glide"
+  | "--duration-enter"
+  | "--duration-spring";
 
 export type CurveToken =
   | "--ease-standard"
   | "--ease-enter"
   | "--ease-exit"
   | "--ease-settle"
-  | "--ease-soft";
+  | "--ease-soft"
+  | "--ease-spring";
 
 /** Each duration token's value in design/tokens.css, in milliseconds. */
 export const DURATION_FALLBACK: Readonly<Record<DurationToken, number>> = {
@@ -25,6 +28,8 @@ export const DURATION_FALLBACK: Readonly<Record<DurationToken, number>> = {
   "--duration-base": 240,
   "--duration-slow": 360,
   "--duration-glide": 640,
+  "--duration-enter": 280,
+  "--duration-spring": 450,
 };
 
 /** The standard curve, also where an engine cannot parse a `linear()` spring. */
@@ -36,6 +41,7 @@ const CURVE_FALLBACK: Readonly<Record<CurveToken, string>> = {
   "--ease-exit": "cubic-bezier(0.3, 0, 0.8, 0.15)",
   "--ease-settle": STANDARD_CURVE,
   "--ease-soft": STANDARD_CURVE,
+  "--ease-spring": STANDARD_CURVE,
 };
 
 function read(element: Element | null, name: string): string {

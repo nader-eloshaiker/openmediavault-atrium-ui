@@ -414,8 +414,8 @@ foundation](visual-foundation.md), section 3.1. The rules below stand, with the 
 - About 8% of men have a red-green deficiency. The design does not depend on telling green from
   red by hue: lightness separates them, and words and shapes carry every status.
 
-Current audit result (2026-12-20): **696 required pairs, 0 failures**, both themes (foundation
-3.5). Forty-five text pairs pass 4.5:1 but sit under Lc 60 (the terminal timestamps at Lc 42 and 43,
+Current audit result (2026-12-29): **752 required pairs, 0 failures**, both themes (foundation
+3.5). Thirty-seven text pairs pass 4.5:1 but sit under Lc 60 (the terminal timestamps at Lc 42 and 43,
 and the dark pairs listed in 3.8, among them secondary text on the washes); all are labels,
 captions, secondary text or deliberately subdued metadata.
 
@@ -627,15 +627,22 @@ and the skip link stand.
   interface keeps its "Classic" tag and the external mark.
 - **A rail and an index** (design language 6), in one `nav` named "Main navigation", grouped as OMV groups
   it (System, Network, Storage, Services, Users, Diagnostics) so existing users find things, with
-  the dashboard first and Account and Add-ons after. The **rail** is a dark graphite panel in both
-  themes (it carries the `dark` class): one tile per area, its drawing over its name. A tile that
-  shows pages is a disclosure button (`aria-expanded`, `aria-controls`); a one-page area is a link.
+  the dashboard first and Account and Add-ons after. The **rail** is a floating pill (owner,
+  2026-12-29), dark graphite in both themes (it carries the `dark` class), lifted off a dark page
+  by a lighter graphite, a hairline edge and the floating shadow, set in 0.75rem from the top bar,
+  the window's foot and its leading edge (the shell keeps it inside the window whatever bands show
+  above it), with fully round ends: one disc per area with its
+  drawing alone. The area's name is the control's accessible name and shows in a small dark label
+  beside the pill on hover and keyboard focus (never on a touch screen; hidden from assistive
+  technology). A tile that shows pages is a disclosure button (`aria-expanded`, `aria-controls`); a
+  one-page area is a link.
   The **index** beside it lists one area's pages under the area's name, with no folding groups. It
   shows the current page's area until the reader presses another tile; the dashboard has none.
-- **Where the reader is**: a filled thumb in the area's fill, inset with a gap, under the current
-  tile and the current page, that slides when the place changes; the current page's words in the
-  area's ink at a heavier weight, and `aria-current`. No bar on a leading edge (10), and no second
-  marker. A page that exists only in the classic interface says so with a short word and the
+- **Where the reader is**: on the rail, a disc in the area's fill under the current drawing, with a
+  small notch in the rail's ground on the pill's edge pointing at the index; the two glide to a new
+  area on the spring. In the index, a filled thumb in the area's fill, inset with a gap, under the
+  current page, that slides when the place changes; the current page's words in the area's ink at a
+  heavier weight, and `aria-current`. No bar on a leading edge (10), and no other marker. A page that exists only in the classic interface says so with a short word and the
   external-link mark.
 - **A plugin's own pages** (owner, 2026-12-25). While the reader is anywhere in a plugin whose
   home has pages under it, the index nests those pages under the plugin's entry: indented on a thin
@@ -653,7 +660,7 @@ and the skip link stand.
   after a short hairline in the neutral rule with room above it (`NavIndexItem separatorBefore`).
   Any entry may nest, a built-in page as well as a plugin. An object's name is the user's own
   ("tank", "md0"): it is text, and it breaks anywhere rather than widen the column.
-- Under 1024px wide the same rail and index sit in a drawer, which always shows an index.
+- Under 1024px wide the same pill and index sit in a drawer, which always shows an index.
 - Until 2026-12-20 this was a side navigation on `page` whose groups folded, with the current item
   in the `selected` tint. Upstream OMV 8's Material sidebar has the same shape, so it went.
 - **What stacks under the top bar**, in this order and never side by side: the top bar; the
@@ -1175,7 +1182,7 @@ does. If the answer is nothing, it goes.
 | 16  | The word "real" in copy ("real-time", "real data", "the real thing")                                                         | Say what it is ("live"), or nothing                                                                                                                                                                                                                                                                                                                                                    |
 | 17  | Made-up figures: trends, "uptime 99.9 %", invented history, counts the backend does not give                                 | Every figure on screen comes from a backend read named in the contract. A prototype's model names the source method of each figure. Fixtures stay plausible and agree with each other                                                                                                                                                                                                  |
 | 18  | Fragments set as sentences ("Holds the system." "Not in use yet." "All OK." "None yet.")                                     | Either a label that is part of a field ("Shared folders: none") or a complete sentence that tells the person something ("This drive holds the system itself, so it keeps no shared folders."). A headline is a full short sentence ("Everything is working.", "Four things need you.")                                                                                                 |
-| 19  | Sections fading or rising in, on scroll or on entrance                                                                       | Content is there when the page is. Motion answers the person's action or a change of state. The one exception the owner approved: the NAS assembling on the first visit and on "Show me around", played once, never on scroll                                                                                                                                                          |
+| 19  | Sections fading or rising in, on scroll or on entrance | Content is there when the page is. Motion answers the person's action or a change of state. Two exceptions the owner approved, each played once and never on scroll: the NAS assembling on the first visit and on "Show me around", and a page's blocks entering once each time a page opens (2026-12-29; foundation 7.2). A data refresh never animates |
 | 20  | Dithered gradients, noise or grain                                                                                           | Flat grounds                                                                                                                                                                                                                                                                                                                                                                           |
 
 Also out, for the same reason: gradient fills on surfaces and buttons, glassmorphism, oversized
@@ -1199,8 +1206,9 @@ sheen, light on a disk (foundation 3.4).
   `quiet` is its deprecated alias. Table headers, menu, select and palette group labels, chart and
   map labels are sentence case and regular weight. Skeletons, loading tracks and an indeterminate
   progress bar stand still. The top bar is solid with a hairline, the page has no glow, the drive
-  bay has no lights and no gradient, and a page's answer has no entrance motion. `Breadcrumbs`
-  renders the whole trail of pages above this one, a chevron between two pages (5.1);
+  bay has no lights and no gradient, and a page's blocks enter once per opening (owner, 2026-12-29;
+  `Page`, `Entrance`), while a data refresh never animates: no block enters again and no figure
+  rolls again (`CountUp` counts once). `Breadcrumbs` renders the whole trail of pages above this one, a chevron between two pages (5.1);
   `BreadcrumbItem current` is deprecated and renders nothing. The jump highlight (`animate-arrive`,
   the ring round what a link, search or the command palette jumped to) appears once, holds still for about a second and fades; under reduced
   motion it is shown still for a second and removed without the fade. It never flashes or repeats.

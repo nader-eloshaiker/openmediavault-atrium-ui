@@ -186,7 +186,7 @@ function Crumbs() {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("users.title")}</PageTitle>}
@@ -365,7 +365,7 @@ function Found({
   if (people.data === undefined) {
     if (people.isError) {
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("users.title")}</PageTitle>}
@@ -682,7 +682,11 @@ function Sections({
     rows?.find((f) => f.folder.uuid === uuid)?.folder.name ?? uuid;
 
   return (
-    <Page aria-busy={refreshing || undefined} className="pb-section">
+    <Page
+      opening={person.name}
+      aria-busy={refreshing || undefined}
+      className="pb-section"
+    >
       <PageHeader
         before={<Crumbs />}
         title={

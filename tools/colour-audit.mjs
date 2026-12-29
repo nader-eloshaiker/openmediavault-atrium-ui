@@ -291,14 +291,27 @@ const PAIRS = [
   ["theme-selected-label", on("theme-page", "theme-selected"), "text", "a selected item's words on the selection ground"],
   ["theme-foreground", on("theme-page", "theme-selected"), "text", "ink on the selection ground"],
   // The navigation's thumbs (design language 6): where the reader is wears its area's fill. In the
-  // index, on the page, the current page's words take the area's ink; on the rail, which is dark in
-  // both themes (its dark values are the ones drawn), the current area's name is the foreground and
-  // its drawing the area's ink.
+  // index, on the page, the current page's words take the area's title ink. On the rail, a floating
+  // pill that is dark in both themes (its dark values are the ones drawn), the current area's drawing
+  // takes the area's ink on its disc; the area's name is not drawn there (owner, 2026-12-29), and
+  // its label beside the pill is body text on the dark popover ground, audited with the popovers.
   ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
     [`theme-area-${a}-title`, on("theme-page", `theme-area-${a}-fill`), "text", `the index's current page (${a})`],
-    ["theme-foreground", on("theme-surface", `theme-area-${a}-fill`), "text", `the rail's current area, its name (${a})`],
-    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-fill`), "ui", `the rail's current area, its drawing (${a})`],
+    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-fill`), "ui", `the rail's current area, its drawing on the disc (${a})`],
   ]),
+  // The rail's ground follows the page's theme (design language 6.1): on a light page the dark
+  // surface (the pairs above, in their dark pass), on a dark page `theme-rail`, a lifted graphite.
+  // Everything drawn on it keeps its dark value, so these are checked in the dark pass only.
+  ...["brand", "storage", "network", "users", "services", "system"].map((a) =>
+    [`theme-area-${a}`, on("theme-rail", `theme-area-${a}-fill`), "ui", `the rail's current area on a dark page, its drawing on the disc (${a})`, "dark"],
+  ),
+  // A drawing where the reader is not is in the secondary ink; hovered (or open in the index) it
+  // takes the body ink on the hover step. On a light page that step is `muted-strong`'s dark value,
+  // covered by the text tiers.
+  ["theme-muted-foreground", on("theme-rail", "theme-nav-plane"), "ui", "a rail drawing's outline over its plane, on a dark page", "dark"],
+  ["theme-muted-foreground", "theme-rail", "ui", "a rail drawing on a dark page", "dark"],
+  ["theme-foreground", on("theme-rail-hover", "theme-nav-plane"), "ui", "a hovered rail drawing's outline over its plane, on a dark page", "dark"],
+  ["theme-focus-ring", "theme-rail", "ui", "a rail item's focus ring on a dark page", "dark"],
   ["theme-foreground", "theme-selection", "text", "selected text"],
   // The System map's row in focus (owner, 2026-12-07; 2026-12-19): the row takes no fill, each thing
   // on it that opens something a plate of the selected tint on the page, and the target the tint once
@@ -532,7 +545,9 @@ function contrast(themes, pairs = PAIRS) {
   const advisory = [];
   for (const [themeName, get] of Object.entries(themes)) {
     if (!QUIET) console.log(`\n== contrast: ${themeName} ==\n${pad("foreground", 26)}${pad("ground", 44)}ratio    Lc  bar   result`);
-    for (const [fgName, ground, bar, note] of pairs) {
+    for (const [fgName, ground, bar, note, only] of pairs) {
+      // A pair drawn in one theme only (the rail, dark in both themes) is checked in that theme.
+      if (only !== undefined && only !== themeName) continue;
       const fg = get(fgName);
       const stops = paint(ground, get);
       if (!fg || !stops) {

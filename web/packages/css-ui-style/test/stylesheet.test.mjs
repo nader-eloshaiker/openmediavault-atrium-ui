@@ -338,7 +338,14 @@ describe("surfaces, elevation and light (foundation 3.4 and 6)", () => {
 
   it("paints no glow, no blur and no texture of its own", () => {
     const css = build(["bg-page", "surface-raised", "surface-floating"]);
-    assert.doesNotMatch(css, /radial-gradient|backdrop-filter:|filter: blur/);
+    // The one blur is the soft start of a page's block entering, for --duration-enter, ending sharp
+    // (src/page-enter.css; owner, 2026-12-29): a moment of motion, never a surface.
+    const entrance = /@keyframes page-enter \{[^}]*\{[^}]*\}\s*\}/;
+    assert.match(css, entrance);
+    assert.doesNotMatch(
+      css.replace(entrance, ""),
+      /radial-gradient|backdrop-filter:|filter: blur/,
+    );
   });
 });
 
@@ -514,14 +521,17 @@ describe("the shell's motion (foundation 7.2)", () => {
       css,
       /::view-transition-group\(shell-top\),\s*::view-transition-group\(shell-nav\),\s*::view-transition-group\(shell-pending\),\s*::view-transition-group\(shell-main\) \{\s*animation-duration: 0s;/,
     );
+    // The old page fades out; the new one brings itself in with its blocks' entrance
+    // (src/page-enter.css), so the transition adds nothing to it.
     assert.match(
       css,
-      /::view-transition-new\(shell-main\) \{\s*animation: shell-page-in var\(--duration-slow\) var\(--ease-enter\)/,
+      /::view-transition-old\(shell-main\) \{\s*animation: shell-page-out var\(--duration-fast\) var\(--ease-exit\)/,
     );
     assert.match(
       css,
-      /@keyframes shell-page-in \{\s*from \{\s*opacity: 0;\s*scale: 0\.985;/,
+      /::view-transition-new\(root\),\s*::view-transition-new\(shell-main\) \{\s*animation: none;/,
     );
+    assert.doesNotMatch(css, /shell-page-in/);
   });
 
   it("runs the apply line once, on the tokens, never in a loop", () => {

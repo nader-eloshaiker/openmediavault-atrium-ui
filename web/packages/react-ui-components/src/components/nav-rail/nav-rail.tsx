@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { mergeProps } from "@base-ui/react/merge-props";
+import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { useRender } from "@base-ui/react/use-render";
 import { ExternalLink as ExternalIcon } from "lucide-react";
 import * as React from "react";
@@ -10,13 +11,15 @@ import { NavIcon, type NavIconName } from "./nav-icons";
 
 /*
  * The navigation (design language 6; foundation 10): a rail of the areas beside an index of one
- * area's pages, both inside one `nav`. The rail is the NAS's front panel: a dark graphite strip in
- * both themes (the `dark` class, so every token inside it takes its dark value), each area a tile
- * with its own drawing over its name. The index lists the pages of the area the reader is in, or of
- * the one they opened from the rail, with no folding groups: one press to an area, one to a page.
- * Where the reader is wears a filled thumb with a gap to the edge, and the thumb slides when the
- * place changes, in the rail and in the index (owner, 2026-12-19: selection is filled, inset and
- * moves). The dashboard has no index, so its page takes the width.
+ * area's pages, both inside one `nav`. The rail is a floating pill (owner, 2026-12-29): dark graphite
+ * in both themes (the `dark` class, so every token inside it takes its dark value), set in from the
+ * window's edges, with fully round ends. Each area is its drawing alone; its name is the control's
+ * accessible name and shows in a label beside the pill on hover and keyboard focus. The index lists
+ * the pages of the area the reader is in, or of the one they opened from the rail, with no folding
+ * groups: one press to an area, one to a page. Where the reader is wears a filled thumb that moves
+ * when the place changes (owner, 2026-12-19: selection is filled, inset and moves): on the rail a
+ * disc with a notch on the pill's edge pointing at the index, gliding on the spring; in the index a
+ * row's fill. The dashboard has no index, so its page takes the width.
  */
 
 type Items = Map<string, HTMLElement>;
@@ -39,10 +42,24 @@ function useRegister(value: string) {
   );
 }
 
-/** The thumb under the current item: filled in the area's tint, sliding on the standard curve. */
+/** The thumb under the current page in the index: filled in the area's tint, sliding on the standard curve. */
 const thumbClass =
   "pointer-events-none absolute start-0 top-0 rounded-control bg-area-fill " +
   "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
+
+/**
+ * The disc under the current area on the rail, in the area's fill, and the notch: a small half-disc
+ * in the rail's ground on the pill's edge toward the index, at the disc's centre, so the pill points
+ * at where the reader is. The notch is the disc's `::after`, so the two always move together. They
+ * glide on the spring (a 7% overshoot that settles in --duration-spring) and the fill crossfades to
+ * the new area's; under reduced motion the duration is 0 and the disc lands at once. The notch
+ * starts 1px inside the pill, so no seam shows between them, and takes the pill's ground.
+ */
+const discClass =
+  "pointer-events-none absolute start-0 top-0 rounded-full bg-area-fill " +
+  "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full after:bg-[var(--rail-ground,var(--theme-surface))] " +
+  "data-[shown=false]:opacity-0 " +
+  "data-[moved=true]:[transition:top_var(--duration-spring)_var(--ease-spring),inset-inline-start_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-base)_var(--ease-standard)]";
 
 function useThumbTrack(current: string | null, layout: string) {
   const trackRef = React.useRef<HTMLDivElement>(null);
@@ -52,7 +69,13 @@ function useThumbTrack(current: string | null, layout: string) {
   return { trackRef, thumbRef, itemsRef };
 }
 
-/** The `nav` holding the rail and the index side by side. */
+/**
+ * The `nav` holding the rail and the index side by side. It also reads the rail's ground, hover step
+ * and elevation in the page's theme (`--theme-rail`, `--theme-rail-hover`, `--theme-shadow-rail`)
+ * into `--rail-*` before the rail's `dark` class applies: on a light page the pill is the dark
+ * surface, on a dark page a lifted graphite with a hairline edge, so it reads as an object on both
+ * (owner, 2026-12-29).
+ */
 function RailNav({
   className,
   ...props
@@ -60,16 +83,20 @@ function RailNav({
   return (
     <nav
       data-slot="rail-nav"
-      className={cn("flex h-full min-h-0 items-stretch", className)}
+      className={cn(
+        "flex h-full min-h-0 items-stretch",
+        "[--rail-ground:var(--theme-rail)] [--rail-hover:var(--theme-rail-hover)] [--rail-shadow:var(--theme-shadow-rail)]",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 interface NavRailProps {
-  /** The value of the item where the reader is: its tile takes the thumb. */
+  /** The value of the item where the reader is: its drawing takes the disc. */
   current: string | null;
-  /** That item's area, for the thumb's tint. */
+  /** That item's area, for the disc's fill. */
   currentArea?: Area;
   /** Items at the rail's foot (Add-ons), below a gap. */
   foot?: React.ReactNode;
@@ -79,8 +106,11 @@ interface NavRailProps {
 }
 
 /**
- * The rail: the areas, top to bottom, on the dark front panel. Always dark, in both themes; in dark
- * it stands one step off the page as a raised panel.
+ * The rail: the areas, top to bottom, on a floating pill. Always dark, in both themes; in dark it
+ * stands one step off the page as a raised panel. 3.75rem wide (3.5 in compact), each drawing on a
+ * 2.5rem disc (2.25) set in by the same 0.625rem on every side, so the round ends follow the discs.
+ * It does not clip, so the notch can stand on its edge; on a window too short for every area it
+ * scrolls, and the notch is cut off there.
  */
 function NavRail({
   current,
@@ -95,31 +125,85 @@ function NavRail({
       <div
         data-slot="nav-rail"
         className={cn(
-          "dark flex w-21 shrink-0 flex-col overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 text-foreground shadow-raised",
+          "dark flex max-h-full w-15 shrink-0 flex-col rounded-full p-(--rail-inset) text-foreground [--rail-inset:0.625rem] compact:w-14",
+          "bg-[var(--rail-ground,var(--theme-surface))] shadow-[var(--rail-shadow,var(--theme-shadow-raised))]",
+          "[@media(max-height:34rem)]:overflow-y-auto [@media(max-height:34rem)]:overscroll-contain",
           className,
         )}
       >
         <div ref={trackRef} className="relative flex flex-1 flex-col">
+          {/* No height of its own, so the disc is placed in px from the top: when the column's height
+              changes (a band scrolling away above it), the disc stays put instead of springing to a
+              new share of the height. */}
           <span
-            className="pointer-events-none absolute inset-0 z-0"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-0"
             aria-hidden="true"
           >
             <span
               ref={thumbRef}
+              data-slot="nav-rail-disc"
               data-shown="false"
               data-area={currentArea}
-              className={thumbClass}
+              className={discClass}
             />
           </span>
-          <ul className="relative z-10 flex flex-col gap-1">{children}</ul>
+          <ul className="relative z-10 flex flex-col items-center gap-2 compact:gap-1.5">
+            {children}
+          </ul>
           {foot ? (
-            <ul className="relative z-10 mt-auto flex flex-col gap-1 pt-4">
+            <ul className="relative z-10 mt-auto flex flex-col items-center gap-2 pt-6 compact:gap-1.5">
               {foot}
             </ul>
           ) : null}
         </div>
       </div>
     </ItemsContext>
+  );
+}
+
+/**
+ * How far the name's label stands from the drawing's disc, in px: past the pill's inset (10) and
+ * the notch (7), with a few px of room, so it never covers the pill.
+ */
+const TOOLTIP_OFFSET = 20;
+
+/**
+ * The area's name beside the pill, on pointer hover (after 120ms) and keyboard focus; never on a
+ * touch screen (Base UI's hover is mouse-only, and a tap does not show focus). A small dark label,
+ * fading in as it slides 4px away from the pill. Hidden from assistive technology: the name is
+ * already the control's accessible name.
+ */
+function RailTooltip({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactElement;
+}) {
+  return (
+    <BaseTooltip.Root>
+      <BaseTooltip.Trigger delay={120} closeDelay={0} render={children} />
+      <BaseTooltip.Portal>
+        <BaseTooltip.Positioner
+          side="inline-end"
+          sideOffset={TOOLTIP_OFFSET}
+          className="z-50"
+        >
+          <BaseTooltip.Popup
+            data-slot="nav-rail-tooltip"
+            aria-hidden="true"
+            className={cn(
+              "dark rounded-control px-2.5 py-1 text-[0.8125rem] leading-5 font-medium whitespace-nowrap text-foreground surface-popover",
+              "transition-[opacity,translate] duration-fast ease-standard",
+              "data-starting-style:-translate-x-1 data-starting-style:opacity-0 rtl:data-starting-style:translate-x-1",
+              "data-ending-style:opacity-0 data-ending-style:duration-press",
+            )}
+          >
+            {label}
+          </BaseTooltip.Popup>
+        </BaseTooltip.Positioner>
+      </BaseTooltip.Portal>
+    </BaseTooltip.Root>
   );
 }
 
@@ -130,7 +214,7 @@ interface NavRailItemProps extends useRender.ComponentProps<"button"> {
   icon: NavIconName;
   /** The area's hue, which its icon takes while the reader is there. */
   area: Area;
-  /** The reader is in this area: the thumb, the area's ink on the drawing. */
+  /** The reader is in this area: the disc, the area's ink on the drawing. */
   current?: boolean;
   /**
    * An area whose pages are listed in the index: a button that shows them there, with
@@ -142,12 +226,15 @@ interface NavRailItemProps extends useRender.ComponentProps<"button"> {
   controls?: string;
   /** A page that exists only in the classic interface: its name says so for assistive technology. */
   classicOnly?: { label: string };
+  /** The area's name: the control's accessible name, and the label beside the pill. */
+  children: React.ReactNode;
 }
 
 /**
- * One area on the rail: its drawing over its name, a tile with a gap to the rail's edge. A link
- * (pass `render`, `aria-current="page"` when current) or a button that opens the area's pages in the
- * index. Hover is the neutral step; the area that is open in the index but not current keeps it.
+ * One area on the rail: its drawing on a disc, the name not drawn but read out, and shown beside the
+ * pill on hover and focus. A link (pass `render`, `aria-current="page"` when current) or a button
+ * that opens the area's pages in the index. Hover is the neutral step; the area that is open in the
+ * index but not current keeps it.
  */
 function NavRailItem({
   value,
@@ -175,10 +262,10 @@ function NavRailItem({
         "aria-controls": isButton && expanded ? controls : undefined,
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
-          "group/rail-item flex min-h-15 w-full flex-col items-center justify-center gap-1 rounded-control px-0.5 py-2 text-center text-xs font-medium text-muted-foreground no-underline compact:min-h-13 compact:py-1.5",
-          "transition-colors duration-fast hover:bg-muted-strong hover:text-foreground",
-          "aria-expanded:not-aria-[current=true]:bg-muted-strong aria-expanded:text-foreground",
-          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:font-semibold aria-[current=true]:font-semibold",
+          "group/rail-item flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground no-underline compact:size-9",
+          "transition-colors duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:text-foreground",
+          "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:text-foreground",
+          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent",
           className,
         ),
         children: (
@@ -188,15 +275,11 @@ function NavRailItem({
               data-area={current ? area : "neutral"}
               className="text-area transition-[scale] duration-base ease-settle group-hover/rail-item:scale-110"
             >
-              <NavIcon name={icon} />
+              <NavIcon name={icon} className="size-6" />
             </span>
-            {/* Breaks only between words, never inside one ("Diagnostic s"): the tile is narrow and the
-                current tile's label is bolder, so the letters sit a little closer to fit. */}
-            <span className="max-w-full tracking-tight break-normal hyphens-none [overflow-wrap:normal]">
+            <span className="sr-only">
               {children}
-              {classicOnly ? (
-                <span className="sr-only">, {classicOnly.label}</span>
-              ) : null}
+              {classicOnly ? <>, {classicOnly.label}</> : null}
             </span>
           </>
         ),
@@ -204,7 +287,11 @@ function NavRailItem({
       props,
     ),
   });
-  return <li data-slot="nav-rail-item">{element}</li>;
+  return (
+    <li data-slot="nav-rail-item" className="flex">
+      <RailTooltip label={children}>{element}</RailTooltip>
+    </li>
+  );
 }
 
 /**

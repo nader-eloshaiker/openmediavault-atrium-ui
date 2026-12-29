@@ -1,6 +1,57 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../../utils";
+
+/**
+ * Keeps the sidebar inside the window below the sticky top bar, whatever bands stand above it (the
+ * unencrypted-connection notice, the pending band): it writes `--shell-nav-below`, how far the
+ * sidebar's top still sits below its sticky place, onto the sidebar through the CSSOM (UI-1), and the
+ * sidebar's height takes that off, so its foot is on screen at first paint. As the bands scroll away
+ * the value falls to 0 and the sidebar takes the full height. Measured on scroll and resize, once a
+ * frame, and when the shell's size changes (a band coming or going).
+ */
+function useNavFitsWindow(
+  aside: React.RefObject<HTMLElement | null>,
+  shell: React.RefObject<HTMLElement | null>,
+) {
+  React.useLayoutEffect(() => {
+    const element = aside.current;
+    if (!element || typeof window === "undefined") {
+      return undefined;
+    }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const stuckAt = Number.parseFloat(getComputedStyle(element).top) || 0;
+      const below = Math.max(
+        0,
+        Math.round(element.getBoundingClientRect().top - stuckAt),
+      );
+      element.style.setProperty("--shell-nav-below", `${String(below)}px`);
+    };
+    const schedule = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(measure);
+      }
+    };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(schedule);
+    if (shell.current) {
+      observer?.observe(shell.current);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      observer?.disconnect();
+    };
+  }, [aside, shell]);
+}
 
 interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
   /** The skip link: the first thing Tab reaches. */
@@ -28,6 +79,8 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
  * then the sidebar beside the page. The top bar, sidebar and band are named for the page-change view
  * transition and stay still while the page in `main` fades and scales up from 0.985 (foundation 7.2;
  * the rules are in css-ui-style). `main` takes focus from the skip link without drawing a ring.
+ * The sidebar always fits the window under the top bar, also while a band shows above it, so the
+ * rail's foot is never cut off (owner, 2026-12-29).
  */
 function Shell({
   skipLink,
@@ -39,10 +92,22 @@ function Shell({
   children,
   overlays,
   className,
+  ref,
   ...props
 }: ShellProps) {
+  const shellRef = React.useRef<HTMLDivElement | null>(null);
+  const asideRef = React.useRef<HTMLElement | null>(null);
+  useNavFitsWindow(asideRef, shellRef);
   return (
     <div
+      ref={(node) => {
+        shellRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      }}
       data-slot="shell"
       className={cn(
         "relative isolate flex min-h-dvh flex-col bg-page text-foreground",
@@ -57,10 +122,11 @@ function Shell({
       <div className="flex flex-1 items-start">
         {sidebar ? (
           <aside
+            ref={asideRef}
             data-slot="shell-sidebar"
             className={cn(
-              "sticky top-15 hidden h-[calc(100dvh-3.75rem)] shrink-0 overflow-hidden py-3 ps-3 lg:block",
-              "compact:top-13 compact:h-[calc(100dvh-3.25rem)] compact:py-2 compact:ps-2 [view-transition-name:shell-nav]",
+              "sticky top-15 hidden h-[calc(100dvh-3.75rem-var(--shell-nav-below,0px))] shrink-0 overflow-hidden py-3 ps-3 lg:block",
+              "compact:top-13 compact:h-[calc(100dvh-3.25rem-var(--shell-nav-below,0px))] compact:py-2 compact:ps-2 [view-transition-name:shell-nav]",
             )}
           >
             {sidebar}

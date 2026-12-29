@@ -259,7 +259,7 @@ function Existing({ uuid }: { uuid: string }) {
   }
 
   return (
-    <Page>
+    <Page opening={uuid}>
       <PageHeader
         before={<Crumbs />}
         title={

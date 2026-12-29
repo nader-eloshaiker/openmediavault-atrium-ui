@@ -77,7 +77,8 @@ export function ZfsPoolRoutePage() {
   if (session.role !== "admin") {
     return <AdminOnlyPage title={t("zfs.title")} />;
   }
-  return <ZfsPool address={pool} />;
+  // Keyed on the pool: another pool is a new page, never "a different pool" under this one.
+  return <ZfsPool key={pool} address={pool} />;
 }
 
 /**
@@ -197,7 +198,7 @@ function ZfsPool({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -206,7 +207,7 @@ function ZfsPool({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -259,7 +260,7 @@ function ZfsPool({ address }: { address: string | null }) {
   if (deleting !== undefined && (v.rows === undefined || v.view === null)) {
     // The pool is gone from the list while its deletion's run lasts: its dialog stays (9.2).
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<ZfsCrumbs />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
@@ -280,7 +281,7 @@ function ZfsPool({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
             before={<ZfsCrumbs />}
@@ -326,6 +327,7 @@ function ZfsPool({ address }: { address: string | null }) {
     // "Show help". What a scrub costs stands beside "Scrub now", and what the technical details hold
     // is the disclosure's visible line.
     <Page
+      opening={address}
       className="max-w-4xl"
       help="auto"
       helpLabel={t("help.landmark", { page: pool })}

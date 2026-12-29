@@ -210,6 +210,8 @@
   --duration-base: 240ms; /* toggles, menus, exits */
   --duration-slow: 360ms; /* entrances, page change, dialogs, disclosure height */
   --duration-glide: 640ms; /* meters, rings and number glides */
+  --duration-enter: 280ms; /* a page's blocks entering, once per opening (owner, 2026-12-29) */
+  --duration-spring: 450ms; /* the rail's disc gliding to the new area on the spring */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* everything by default */
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); /* things arriving: decelerate hard */
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* things leaving: accelerate away */
@@ -265,6 +267,36 @@
     1.001,
     1
   );
+  /* "spring" overshoots 7% and settles in --duration-spring: the rail's disc gliding to the area the
+     reader chose (owner, 2026-12-29). Gentler than "settle", because it carries a thing across a
+     distance, and the overshoot grows with the distance. */
+  --ease-spring: linear(
+    0,
+    0.055,
+    0.185,
+    0.35,
+    0.52,
+    0.676,
+    0.807,
+    0.909,
+    0.983,
+    1.031,
+    1.058,
+    1.069,
+    1.069,
+    1.062,
+    1.051,
+    1.039,
+    1.028,
+    1.018,
+    1.01,
+    1.003,
+    0.999,
+    0.997,
+    0.995,
+    0.995,
+    1
+  );
 }
 
 /* Squircle radii (foundation 6). A squircle corner looks tighter than a round one of the same
@@ -306,6 +338,7 @@
      update in place take `tabular-nums`. */
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
+  --motion-enter-blur: 4px; /* how soft a page's block starts as it enters; sharp once in place */
 }
 
 /* Density, compact: Instrument's values. Its padding and gaps, a 13px body, dense
@@ -545,6 +578,17 @@
   /* A rail drawing's plane where the reader is not: the palette's splash, stronger than art-plane so
      it reads at the rail's size (owner, 2026-12-20). The rail is dark in both themes. */
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  /* The rail's floating pill (owner, 2026-12-29), by the page's theme. The rail carries the `dark`
+     class, so everything drawn on it takes its dark values; its ground, its hover step and its
+     elevation are the exceptions, read in the page's theme: RailNav captures them as --rail-ground,
+     --rail-hover and --rail-shadow before the dark class applies, and NavRail paints with those.
+     Never use bg-rail, bg-rail-hover or shadow-rail directly. On a light page the pill is the dark
+     surface, as before: it stands out by itself. */
+  --theme-rail: var(--color-graphite-925);
+  --theme-rail-hover: var(--color-graphite-850);
+  --theme-shadow-rail:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045),
+    0 10px 30px rgb(0 0 0 / 0.28);
 
   /* Task and log output: a piece of the night theme in both themes, a dark graphite ground with the
      graphite text tiers (no green tint: green is OK's hue). */
@@ -683,6 +727,14 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+  /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the popover's
+     ground, two clear steps above the page, with a graphite hairline edge, the inner top highlight
+     and the long floating shadow. No glow and no colour. */
+  --theme-rail: var(--color-graphite-850);
+  --theme-rail-hover: var(--color-graphite-750);
+  --theme-shadow-rail:
+    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700),
+    0 24px 60px rgb(0 0 0 / 0.55);
 
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);
@@ -715,6 +767,9 @@
     --duration-glide: 0ms;
     --motion-stagger: 0ms;
     --motion-rise: 0px;
+    --duration-enter: 0ms;
+    --duration-spring: 0ms;
+    --motion-enter-blur: 0px;
   }
 }
 
@@ -812,6 +867,9 @@
     --theme-art-pin: var(--color-graphite-500);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+    --theme-rail: var(--color-graphite-850);
+    --theme-rail-hover: var(--color-graphite-750);
+    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55);
     --theme-terminal: #0b0e11;
     --theme-terminal-edge: var(--color-graphite-750);
     --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -916,6 +974,9 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  --theme-rail: var(--color-graphite-925);
+  --theme-rail-hover: var(--color-graphite-850);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
   --theme-terminal: #111617;
   --theme-terminal-edge: #111617;
   --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1019,6 +1080,9 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+  --theme-rail: var(--color-graphite-850);
+  --theme-rail-hover: var(--color-graphite-750);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55);
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);
   --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -1120,6 +1184,9 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  --theme-rail: var(--color-graphite-925);
+  --theme-rail-hover: var(--color-graphite-850);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
   --theme-terminal: #111617;
   --theme-terminal-edge: #111617;
   --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1222,6 +1289,9 @@
     --theme-art-pin: var(--color-graphite-300);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+    --theme-rail: var(--color-graphite-925);
+    --theme-rail-hover: var(--color-graphite-850);
+    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
     --theme-terminal: #111617;
     --theme-terminal-edge: #111617;
     --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1362,6 +1432,9 @@
   --color-art-pin: var(--theme-art-pin);
   --color-art-plane: var(--theme-art-plane);
   --color-nav-plane: var(--theme-nav-plane);
+  --color-rail: var(--theme-rail);
+  --color-rail-hover: var(--theme-rail-hover);
+  --shadow-rail: var(--theme-shadow-rail);
   --color-terminal: var(--theme-terminal);
   --color-terminal-foreground: var(--theme-terminal-foreground);
   --color-terminal-muted: var(--theme-terminal-muted);

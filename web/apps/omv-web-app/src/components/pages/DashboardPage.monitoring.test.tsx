@@ -209,6 +209,47 @@ describe("the map", () => {
     );
   });
 
+  it("counts the storage's space used and free up once, and gives assistive technology the final figures only", async () => {
+    await dashboard({ scenario: "dashboardNeedsYou" });
+    const meter = await within(region("System map")).findByRole("meter", {
+      name: "Data drive: space used",
+    });
+    const bar = meter.closest<HTMLElement>('[data-slot="segment-bar"]')!;
+    const figures = bar.querySelectorAll('[data-slot="count-up"]');
+    expect(figures).toHaveLength(2);
+    // What is read: the final figures, in the figure's own words and unit, and nothing that counts.
+    const spoken = [...figures].map(
+      (f) => f.querySelector(".sr-only")?.textContent,
+    );
+    expect(spoken[0]).toMatch(/^92\s%\sused$/);
+    expect(spoken[1]).toMatch(/^, [\d.]+\s\S+iB free$/);
+    for (const f of figures) {
+      expect(f.querySelector('[data-slot="count-up-shown"]')).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+    }
+    // The count ends on the same figures.
+    await waitFor(() =>
+      expect(
+        [...figures].map(
+          (f) => f.querySelector('[data-slot="count-up-shown"]')?.textContent,
+        ),
+      ).toEqual(spoken),
+    );
+  });
+
+  it("brings the dashboard's regions in once, as one entrance", async () => {
+    await dashboard({ scenario: "dashboardAllOk" });
+    const entrance = region("System map").closest('[data-slot="entrance"]');
+    expect(entrance).not.toBeNull();
+    // The entrance is over within a second, and a later poll does not play it again.
+    await waitFor(
+      () => expect(entrance).not.toHaveAttribute("data-entering"),
+      LONG,
+    );
+  });
+
   it("says plainly when the disks could not be read, in the map and the temperatures", async () => {
     await dashboard({
       scenario: "dashboardAllOk",

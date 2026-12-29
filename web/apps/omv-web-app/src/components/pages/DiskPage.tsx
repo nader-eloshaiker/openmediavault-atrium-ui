@@ -79,7 +79,7 @@ function Disk({ name }: { name: string }) {
   const list = useDiskList();
   if (list.data === undefined && list.isError) {
     return (
-      <Page>
+      <Page opening={name}>
         <PageHeader
           before={<Crumbs />}
           title={<PageTitle>{t("disks.title")}</PageTitle>}
@@ -133,7 +133,7 @@ function Loading() {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("disks.title")}</PageTitle>}
@@ -163,7 +163,7 @@ function DiskSections({ disk }: { disk: DiskDevice }) {
   const bytes = parseByteCount(disk.size);
   const size = bytes === null ? "" : formatBytes(bytes);
   return (
-    <Page className="max-w-4xl">
+    <Page opening={disk.devicename} className="max-w-4xl">
       <PageHeader
         before={<Crumbs />}
         title={

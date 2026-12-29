@@ -19,7 +19,9 @@ export function ClassicOnlyPage({
 }) {
   const { t } = useTranslation();
   return (
-    <Page className="max-w-3xl">
+    // One menu page to another keeps this component (route /$group/$item): its classic page is what
+    // was opened, so the entrance plays again.
+    <Page className="max-w-3xl" opening={classic}>
       <PageHeader title={<PageTitle>{title}</PageTitle>}>
         <p>{body}</p>
         <p>
