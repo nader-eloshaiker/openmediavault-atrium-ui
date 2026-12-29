@@ -3216,3 +3216,11 @@ tint in every area. The index's current page wears the selection's thumb (`selec
 rail, hover and current share one circle (at the pill's ends the disc had taken a group selector's
 squircle corner), and the current disc is "shaded differently, not tinted": a near-white disc
 (`rail-current`) with the drawing in the near-black. Audit: 736 pairs, 0 failed.
+
+## 2026-12-29 — The current disc pressed in, the hovered disc raised (owner)
+
+The owner asked for the selected rail item to "look as if it's been pushed in", and then "perhaps
+the hover can be a convex look". Two shadow tokens, the same in both themes: `shadow-rail-current`
+(concave: an inner shadow at the top, a light lower lip) and `shadow-rail-hover` (convex: an inner
+top highlight, a soft shadow below). A hovered current disc keeps its concave look. No gradient, so
+the four kinds of visual foundation 3.4 stand. Design language 6.2.

@@ -354,6 +354,11 @@ selection, and nothing marks an area with a hue of its own (3.1).
   selected state is shaded differently, not tinted"). On the pill's edge toward the index, at the
   disc's centre, a small half-disc in the rail's own ground stands out of the pill, so the pill
   points at the index. The notch is the disc's `::after`, so the two always move together.
+- **The current disc is pressed in; a hovered disc is raised** (owner, 2026-12-29: "make the
+  selected item look as if it's been pushed in", "perhaps the hover can be a convex look"). Light
+  falls from above: the current disc is concave (`shadow-rail-current`: shaded at its inner top, lit
+  on its lower lip), a hovered disc is convex (`shadow-rail-hover`: lit at its inner top, a soft
+  shadow under it). Shadows only, no gradient; the same in both themes, since both sit on the navy.
 - **Hover and current are one round shape.** Each item is a circle the disc's size (2.5rem, 2.25rem
   in compact). Hover fills it with a faint light veil (`rail-hover`, `brand-100` at 12%), the
   current area with the light disc, and the focus ring (2px, offset 2px) follows the same circle.

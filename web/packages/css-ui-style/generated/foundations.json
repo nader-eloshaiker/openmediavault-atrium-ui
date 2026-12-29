@@ -3628,6 +3628,42 @@
       "overrides": []
     },
     {
+      "name": "--shadow-rail-current",
+      "namespace": "shadow",
+      "key": "rail-current",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-shadow-rail-current)",
+      "reads": [
+        "--theme-shadow-rail-current"
+      ],
+      "parts": {},
+      "classes": [
+        "shadow-rail-current"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--shadow-rail-hover",
+      "namespace": "shadow",
+      "key": "rail-hover",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-shadow-rail-hover)",
+      "reads": [
+        "--theme-shadow-rail-hover"
+      ],
+      "parts": {},
+      "classes": [
+        "shadow-rail-hover"
+      ],
+      "overrides": []
+    },
+    {
       "name": "--color-rail-current",
       "namespace": "color",
       "key": "rail-current",
@@ -6791,6 +6827,40 @@
       ]
     },
     {
+      "name": "--theme-shadow-rail-current",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28)"
+        },
+        {
+          "where": ".dark",
+          "value": "inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28)"
+        }
+      ],
+      "readBy": [
+        "--shadow-rail-current"
+      ]
+    },
+    {
+      "name": "--theme-shadow-rail-hover",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+        },
+        {
+          "where": ".dark",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+        }
+      ],
+      "readBy": [
+        "--shadow-rail-hover"
+      ]
+    },
+    {
       "name": "--theme-rail-current",
       "file": "generated/tokens.css",
       "declared": [
@@ -7821,6 +7891,8 @@
         "--color-art-pin",
         "--color-art-plane",
         "--color-nav-plane",
+        "--shadow-rail-current",
+        "--shadow-rail-hover",
         "--color-rail-current",
         "--color-rail-current-foreground",
         "--color-rail-top",
@@ -7944,6 +8016,8 @@
         "--theme-art-pin",
         "--theme-art-plane",
         "--theme-nav-plane",
+        "--theme-shadow-rail-current",
+        "--theme-shadow-rail-hover",
         "--theme-rail-current",
         "--theme-rail-current-foreground",
         "--theme-rail-top",

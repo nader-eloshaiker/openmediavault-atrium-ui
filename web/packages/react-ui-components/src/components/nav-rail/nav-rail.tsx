@@ -63,7 +63,7 @@ const thumbClass =
  * pill, so no seam shows between them, and takes the pill's ground.
  */
 const discClass =
-  "pointer-events-none absolute start-0 top-0 rounded-full bg-rail-current " +
+  "pointer-events-none absolute start-0 top-0 rounded-full bg-rail-current shadow-[var(--theme-shadow-rail-current)] " +
   "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full " +
   "after:bg-surface after:bg-(image:--rail-ground) after:[background-size:100%_var(--rail-length,100%)] after:[background-position:0_calc(0.4375rem-var(--rail-inset)-var(--rail-disc-mid))] " +
   "data-[shown=false]:opacity-0 " +
@@ -336,9 +336,9 @@ function NavRailItem({
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
           "group/rail-item flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground no-underline compact:size-9",
-          "transition-colors duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:text-foreground",
-          "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:text-foreground",
-          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent",
+          "transition-[background-color,color,box-shadow] duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:shadow-[var(--theme-shadow-rail-hover)] hover:text-foreground",
+          "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:not-aria-[current=true]:shadow-[var(--theme-shadow-rail-hover)] aria-expanded:text-foreground",
+          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent aria-[current=page]:hover:shadow-none aria-[current=true]:hover:shadow-none",
           className,
         ),
         children: (

@@ -587,6 +587,18 @@
                     brand's near-black, as ink on every light fill is
      The current tokens are the same in both themes, so they read the same inside the rail's dark
      class. */
+  /* Pressed in and raised (owner, 2026-12-29: "make the selected item look as if it's been pushed
+     in", "perhaps the hover can be a convex look"). Light falls from above, as on every surface:
+     the current disc is concave, shaded at its inner top and lit on its lower lip; a hovered disc
+     is convex, lit at its inner top with a soft shadow under it. Shadows only, no gradient. Both
+     sit on the rail's navy, so they are the same in both themes. */
+  --theme-shadow-rail-current:
+    inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42),
+    inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-600);
@@ -725,6 +737,13 @@
   /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the navy a
      step lighter than on a light page, so its foot still stands well above the page, with a navy
      hairline edge, the inner top highlight and the long floating shadow. No glow. */
+  --theme-shadow-rail-current:
+    inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42),
+    inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-500);
@@ -849,6 +868,8 @@
     --theme-art-pin: var(--color-graphite-500);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+    --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+    --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
     --theme-rail-current: var(--color-brand-50);
     --theme-rail-current-foreground: var(--color-brand-950);
     --theme-rail-top: var(--color-navy-500);
@@ -941,6 +962,8 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-600);
@@ -1032,6 +1055,8 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-500);
@@ -1121,6 +1146,8 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-600);
@@ -1211,6 +1238,8 @@
     --theme-art-pin: var(--color-graphite-300);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
+    --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+    --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
     --theme-rail-current: var(--color-brand-50);
     --theme-rail-current-foreground: var(--color-brand-950);
     --theme-rail-top: var(--color-navy-600);
@@ -1339,6 +1368,8 @@
   --color-art-pin: var(--theme-art-pin);
   --color-art-plane: var(--theme-art-plane);
   --color-nav-plane: var(--theme-nav-plane);
+  --shadow-rail-current: var(--theme-shadow-rail-current);
+  --shadow-rail-hover: var(--theme-shadow-rail-hover);
   --color-rail-current: var(--theme-rail-current);
   --color-rail-current-foreground: var(--theme-rail-current-foreground);
   --color-rail-top: var(--theme-rail-top);
