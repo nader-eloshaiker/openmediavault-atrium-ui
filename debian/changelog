@@ -1,3 +1,13 @@
+openmediavault-atrium-ui (8.0.0~beta11) stable; urgency=low
+
+  * Show what uses the processor, memory and network on the dashboard
+    (#204).
+  * Keep the dashboard drawing when one section fails (#198).
+  * Show disks, row icons and the rail's hover the same way everywhere
+    (#201).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 29 Dec 2026 13:21:10 +0000
+
 openmediavault-atrium-ui (8.0.0~beta10) stable; urgency=low
 
   * The rail is a navy gradient, the same in every area. Its current item
