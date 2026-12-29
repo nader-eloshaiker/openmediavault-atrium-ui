@@ -2,7 +2,7 @@
 // The top of a pool's page (redesign-zfs 3.1), composed as RAID's array page: the answer first (the
 // status's icon and word, and what it means for the files as one sentence, with how full it is), a
 // check's or rebuild's bar under it with when it was read, jump links to the sections, and the pool
-// drawn beside it: its disks in their basin, each as its kind and wearing its role, under each group's
+// drawn beside it: its disks under the pool's bar, each as its kind and wearing its role, under each group's
 // bracket. When the report could not be read the picture claims nothing and is left out. Also the
 // pool's facts for its technical details: its folder, compression, and encryption when encrypted.
 import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";

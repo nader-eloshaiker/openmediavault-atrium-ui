@@ -3224,3 +3224,11 @@ the hover can be a convex look". Two shadow tokens, the same in both themes: `sh
 (concave: an inner shadow at the top, a light lower lip) and `shadow-rail-hover` (convex: an inner
 top highlight, a soft shadow below). A hovered current disc keeps its concave look. No gradient, so
 the four kinds of visual foundation 3.4 stand. Design language 6.2.
+
+## 2026-12-29 — The pool picture drops the basin (owner)
+
+The owner asked where the new pool drawing had gone: the icon took design F in slice 31, but the
+large and small pool pictures still stood the disks in a basin, the "fish tank" the owner had
+rejected. They now draw design F too: the pool's bar on top, with the icon's plane at its left
+third, and a stem down to each disk group, spares and other classes. The owner confirmed: "We choose
+option f". The ghost picture of the empty state follows. Redesign ZFS 1.1 and 1.2.

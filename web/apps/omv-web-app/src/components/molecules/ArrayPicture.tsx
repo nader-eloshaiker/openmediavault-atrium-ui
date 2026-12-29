@@ -446,7 +446,7 @@ const NOTE_Y = BAR_Y + 16;
 /**
  * One group of disks as the large picture draws it, at (x, 0) inside an SVG: the blocks each keeps,
  * the bracket with its word, the drives with their device and role. A RAID array is one group; a ZFS
- * pool stands several in its basin. `rows` is null for a layout whose blocks are not drawn.
+ * pool hangs several from its bar. `rows` is null for a layout whose blocks are not drawn.
  */
 export function ArrayGroup({
   members,

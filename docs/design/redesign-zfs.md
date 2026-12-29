@@ -31,10 +31,11 @@ back to.
 
 The redesign draws each idea once and uses that drawing everywhere:
 
-- **The pool** is its disks standing in a basin (the large picture only; since 2026-12-29 the icon is
-  drives joined into one space, rethink 5.3): each disk group
-  bracketed with its layout's blocks over it, as RAID draws an array, and the basin round all of them,
-  because the pool is one store of space whatever its groups are.
+- **The pool** is one shared space over its disk groups, as the pool icon draws it (design F, owner
+  2026-12-29, rethink 5.3; the basin it replaces read as "a bunch of discs in a fish tank"): the
+  pool's bar on top, a stem down to each disk group, and each group bracketed with its layout's
+  blocks over it, as RAID draws an array, because the pool is one store of space whatever its
+  groups are.
 - **The space** is one bar of the pool's space, split by file system. Every file system's page shows
   the same bar with itself lit, so "shared with the other file systems" is something they see.
 - **Snapshots** are points on a line that ends in "Now". Rolling back strikes out the line from the
@@ -55,19 +56,22 @@ All three are JSX from props (UI-2) and `aria-hidden`: the text beside each says
 `ArrayPicture` so both draw a group the same way).
 
 ```
-        Mirror                 Mirror
-     [A][A]                  [C][C]
-     [B][B]                  [D][D]
-   ┌───┴───┐               ┌───┴───┐
+ ╭▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──────────────────────────────────────────╮   ← the pool's bar, its plane at the left
+ ╰─────────┬───────────────────────┬────────────────────┬─────╯
+        Mirror                  Mirror                  │
+     [A][A]                  [C][C]                     │
+     [B][B]                  [D][D]                     │
+   ┌───┴───┐               ┌───┴───┐                    │
    │ disk  │ │ disk │      │ disk  │ │ disk │      ┊ disk ┊
    └───────┘ └──────┘      └───────┘ └──────┘      ┊      ┊
- ╰───sdb───────sdc──────────sdd────────sde────────── sdf ───╯   ← the basin, "tank" on its rim
+      sdb       sdc          sdd        sde          sdf
     Working   Working      Working    Rebuilding     Spare
 ```
 
-- **The basin**: one shallow U under and round every disk of the pool, in the art line, its inside
-  in the art surface. The pool's name is the page's title, not part of the drawing. Groups stand in
-  it side by side, a step apart. Spares stand in it too,
+- **The pool's bar** (2026-12-29, replacing the basin): one rounded bar over every group of the
+  pool, in the art line, with the icon's plane (`art-plane`) at its left third, and a stem down to
+  each group. The pool's name is the page's title, not part of the drawing. Groups hang from it
+  side by side, a step apart. Spares hang from it too,
   a step apart from the groups, with no bracket. A pool's other classes (read cache, write log,
   metadata disks, deduplication table) stand after the spares under their own short label ("Read
   cache"), without blocks: the page says they are managed in the classic interface.
@@ -94,9 +98,9 @@ All three are JSX from props (UI-2) and `aria-hidden`: the text beside each says
 | New (the replace flow's preview) | the dashed action-stroke outline and "New", as RAID's joining disk, in the old disk's slot, with "In place of sdb" under it |
 
 - **Sizes**: `size="large"` on a pool's page (header) and in the create and replace rails;
-  `size="small"` in the list's Disks column (the drives in their basin, about 20px tall, no words).
+  `size="small"` in the list's Disks column (the drives under the pool's bar, about 20px tall, no words).
 - **Motion**: as the array picture: a rebuilding bar moves to each new reading (`slow`,
-  `ease-settle`); when a rebuild ends, one light runs once along the basin. Reduced motion: none.
+  `ease-settle`); when a rebuild ends, one light runs once along the pool's bar. Reduced motion: none.
 
 ### 1.2 The layout's blocks
 
@@ -174,7 +178,7 @@ The question: is every pool safe, which needs me, and is any nearly full.
 | --- | --- |
 | Pool | The layout's glyph, the name (the link to its page), the layout beside it in small text ("Mirror, 2 disks"; "2 groups, 4 disks") |
 | Status | Icon and coloured word, 0.3's reason under it; while checking or rebuilding, the filled bar and "27%, about 10 minutes left" |
-| Disks | `PoolPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px in the basin (owner, 2026-12-23), at most five, past that four and "+N", never leaving out a disk in trouble |
+| Disks | `PoolPicture size="small"`, then "2 of 2 working, 1 spare". Each disk 24 by 30px under the pool's bar (owner, 2026-12-23; the bar 2026-12-29), at most five, past that four and "+N", never leaving out a disk in trouble |
 | Space | `PoolSpaceBar` compact (the segments, no legend) and "17% full, 6.8 TiB free"; the Warning or Critical word beside it at 80% and 95% |
 | Holds | The file systems by name as text, up to three, then "and 2 more" (the pool's page links each; style guide 5.2, one row, one destination); "Nothing yet" with the small neutral button "Add a file system" |
 | Last check | 0.2's words; over 35 days or never, "Check it about once a month." under it in muted text |
@@ -186,7 +190,7 @@ The question: is every pool safe, which needs me, and is any nearly full.
   data blocks with a dashed parity block; at most four disks, five for RAID-Z3.
 - **Unfinished work** (old 1.6) and **the alerts line** (old 1.5) keep their words; the alerts line
   moves under the table as one line with its link. The classic-interface footer stays.
-- **No pool yet**: the empty state draws a basin with two ghost disks in it, "No ZFS pools yet. A pool
+- **No pool yet**: the empty state draws the pool's bar with two ghost disks under it, "No ZFS pools yet. A pool
   joins disks into one store of space, checks every file, and can keep snapshots.", and "Create pool"
   (accent). Under it: "A pool from another NAS is imported in the classic interface."
 - **Not installed** (old 0.11): unchanged words, the same picture greyed.
@@ -279,7 +283,7 @@ one line: "Join disks into one store of space that checks every file."
 ### 4.1 The outcome rail
 
 `StoragePicture` with several disks, the band "Erased, then joined as a mirror" and the layout's
-blocks; then the pool node "ZFS pool pool1, about 3.2 TiB" in the basin outline, and the file system
+blocks; then the pool node "ZFS pool pool1, about 3.2 TiB" under the pool's bar, and the file system
 node "data, ready for shared folders". With "Leave it empty", the pool is the end node.
 
 The summary, one fact per line:

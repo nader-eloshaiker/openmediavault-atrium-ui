@@ -2,8 +2,8 @@
 // Storage > ZFS (redesign-zfs 2; phase 5 ZFS design 1), for administrators with the ZFS plugin
 // installed: is every pool safe, which needs me, and is any nearly full. The summary under the title
 // answers first, with when it was read and Refresh beside it; one table lists the pools, problems
-// first, each with its disks drawn small in their basin and its space split by file system. With no
-// pool yet, two ghost disks in a basin and Create pool. The pools and their reports are read when the
+// first, each with its disks drawn small under the pool's bar and its space split by file system. With no
+// pool yet, two ghost disks under a pool's bar and Create pool. The pools and their reports are read when the
 // page opens, on Refresh and after an action; only while a pool is being checked or rebuilt are they
 // read again every 30 seconds, in the background (P13). Each disk's kind is the one kept in OMV's
 // per-user store; this page reads no disk for it. Unfinished work from this session (R8) is offered as
@@ -248,7 +248,7 @@ function Zfs() {
 
 // ---- No pool yet --------------------------------------------------------------------------------
 
-/** Two ghost disks standing in a basin, what a pool is for, and Create pool (redesign-zfs 2). */
+/** Two ghost disks under a pool's bar, what a pool is for, and Create pool (redesign-zfs 2). */
 function NoPool({ create }: { create: ReactNode }) {
   const { t } = useTranslation();
   return (
