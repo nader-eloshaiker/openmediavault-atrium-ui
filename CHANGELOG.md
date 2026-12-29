@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.0-beta13](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta12...v8.0.0-beta13) (2026-12-29)
+
+
+### Features
+
+* show the ZFS cache in the memory chart, and choose how many busy programs to list ([#210](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/210)) ([513205a](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/513205aabeb259087682c1281aaff633a37da6c5))
+
 ## [8.0.0-beta12](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta11...v8.0.0-beta12) (2026-12-29)
 
 
