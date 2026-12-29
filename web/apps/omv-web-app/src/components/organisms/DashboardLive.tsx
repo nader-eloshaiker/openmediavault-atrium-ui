@@ -7,6 +7,7 @@
 // and interface replies, each a background call (UI-14). While this region is on screen the shell
 // reads every 2 seconds, on other pages every 10, never while the tab is hidden (live/liveDemand.ts).
 // The charts never fill history backwards and never fetch; a failed poll leaves what they drew.
+// Under them, what uses the NAS now: the busiest programs and ports (DashboardBusiest).
 import type { NetworkDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   AreaTile,
@@ -23,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { liveInterface, liveSeries } from "../../dashboard/nasModel.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useLiveSamples } from "../../live/useLive.ts";
+import { DashboardBusiest } from "./DashboardBusiest.tsx";
 
 /** "10:31", on this computer's clock. */
 const clock = (ms: number) =>
@@ -170,6 +172,12 @@ export function DashboardLive({
           note: t("dashboard.now.note"),
         }}
         caption={caption}
+      />
+      <DashboardBusiest
+        className="mt-6"
+        devices={devices}
+        lastTraffic={traffic.at(-1)}
+        memTotal={s.memTotal}
       />
       {stale ? (
         <p role="status" className="text-sm text-muted-foreground">
