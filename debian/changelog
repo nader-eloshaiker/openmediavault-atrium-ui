@@ -8,8 +8,10 @@ openmediavault-atrium-ui (8.0.0~beta10) stable; urgency=low
   * A disk that is a bcache cache or backing device reads "Part of bcache"
     on the Disks page, cannot be wiped, and is not offered to Add storage
     or RAID (#187).
+  * The ZFS pool pictures draw the pool icon's shared space: the pool's bar
+    over its disk groups, a stem to each, in place of the basin.
 
- -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 29 Dec 2026 18:00:00 +1100
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 29 Dec 2026 23:30:00 +1100
 
 openmediavault-atrium-ui (8.0.0~beta9) stable; urgency=low
 
