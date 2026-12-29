@@ -265,6 +265,26 @@
       "overrides": []
     },
     {
+      "name": "--color-navy-300",
+      "namespace": "color",
+      "key": "navy-300",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#346797",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-navy-300",
+        "text-navy-300",
+        "border-navy-300",
+        "fill-navy-300",
+        "stroke-navy-300"
+      ],
+      "overrides": []
+    },
+    {
       "name": "--color-navy-400",
       "namespace": "color",
       "key": "navy-400",
@@ -6901,11 +6921,11 @@
       "declared": [
         {
           "where": ":root",
-          "value": "var(--color-navy-500)"
+          "value": "var(--color-navy-300)"
         },
         {
           "where": ".dark",
-          "value": "var(--color-navy-500)"
+          "value": "var(--color-navy-300)"
         }
       ],
       "readBy": [
@@ -7728,6 +7748,7 @@
         "--color-brand-800",
         "--color-brand-900",
         "--color-brand-950",
+        "--color-navy-300",
         "--color-navy-400",
         "--color-navy-500",
         "--color-navy-600",

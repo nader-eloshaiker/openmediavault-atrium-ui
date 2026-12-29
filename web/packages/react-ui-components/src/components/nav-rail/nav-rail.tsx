@@ -335,7 +335,9 @@ function NavRailItem({
         "aria-controls": isButton && expanded ? controls : undefined,
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
-          "group/rail-item flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground no-underline compact:size-9",
+          // The drawings in the main ink, not the muted one: they clear 3:1 over their plane at the
+          // rail's lighter top (owner, 2026-12-30), and the hover tells itself by its disc.
+          "group/rail-item flex size-10 shrink-0 items-center justify-center rounded-full text-foreground no-underline compact:size-9",
           "transition-[background-color,color,box-shadow] duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:shadow-[var(--theme-shadow-rail-hover)] hover:text-foreground",
           "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:not-aria-[current=true]:shadow-[var(--theme-shadow-rail-hover)] aria-expanded:text-foreground",
           "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent aria-[current=page]:hover:shadow-none aria-[current=true]:hover:shadow-none",

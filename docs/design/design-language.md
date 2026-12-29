@@ -310,11 +310,11 @@ folding sidebar.
   3.75rem wide (3.5rem in compact), its ends fully round. **Its ground is the brand's navy**, the
   same in every area (owner, 2026-12-29, slice 33: "The navbar needs some colour in the background
   like the gradient depicted in the reel"): Racing blue's deep end at hue 252 and modest chroma, a
-  vertical gradient a little lighter at the top and deeper at the foot (visual foundation 3.4). On
-  a light page it runs from navy-500 to brand-950 (owner, 2026-12-29: "make the gradient on the bar more
-obvious"); on a dark page, where it lifts clearly off the
-  page (owner, 2026-12-29: it nearly disappeared), from navy-500 to navy-700, with a navy hairline
-  edge, the inner top highlight and the long floating shadow (`--theme-rail-ground`,
+  vertical gradient a little lighter at the top and deeper at the foot (visual foundation 3.4). Its
+  top is navy-300 on either page (owner, 2026-12-30: "the top colour could be a little lighter to
+  give a more obvious gradient"). On a light page it falls to brand-950; on a dark page, where it
+  lifts clearly off the page (owner, 2026-12-29: it nearly disappeared), to navy-700, with a navy
+  hairline edge, the inner top highlight and the long floating shadow (`--theme-rail-ground`,
   `--theme-rail-hover`, `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the
   dark class applies). It carries the `dark` class, so everything drawn on it takes its dark
   values. The notch paints the same gradient, placed by where the disc stands, so no seam shows.
