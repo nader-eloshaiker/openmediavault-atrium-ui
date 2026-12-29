@@ -1,3 +1,20 @@
+openmediavault-atrium-ui (8.0.0~beta9) stable; urgency=low
+
+  * The menu lists each RAID array and ZFS pool, and the line above a
+    page's title shows the whole way back ("ZFS > tank"), so moving between
+    pools, arrays and their pages takes one click. The ZFS plugin's pages
+    stay in reach on pool and file system pages, also on a phone.
+  * A ZFS pool's page lists the scrub jobs that cover it; a file system's
+    page lists its snapshot and replication jobs, including pull jobs
+    (openmediavault-zfs 8.1.8).
+  * The areas sit in a floating rail, each named when you point at it; the
+    current area's disc glides to the next. A page's blocks come in once
+    when it opens; refreshes never move, nor does anything under reduced
+    motion.
+  * The ZFS pool icon is drives joined into one space.
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 29 Dec 2026 23:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta8) stable; urgency=low
 
   * The loading screen always gives way once you are signed in: after 15

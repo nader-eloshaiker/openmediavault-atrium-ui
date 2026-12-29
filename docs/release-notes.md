@@ -36,7 +36,9 @@ they pass the checks of the plugin pages tool; the others open in the classic in
   counts spare ports in one line.
 - **Storage:** disks and their health (S.M.A.R.T. overview, self-tests, set-up and settings), file
   systems and Add storage, RAID, ZFS (when the ZFS plugin is installed) with real snapshot space and
-  an overdue scrub, and shared folders with their permissions.
+  an overdue scrub, and shared folders with their permissions. The menu lists each RAID array and
+  ZFS pool, so another one is a click away. A pool's page lists the scrub jobs that cover it, and a
+  ZFS file system's page lists its snapshot and replication jobs, including pull jobs.
 - **Users and groups:** users, groups and their settings, drawn as the access each one has.
 - **Services:** SMB, NFS, SSH, the Rsync server and Rsync jobs.
 - **Network:** general settings, interfaces (with Add for bond, bridge, VLAN, Wi-Fi and port),
@@ -48,6 +50,10 @@ they pass the checks of the plugin pages tool; the others open in the classic in
 - **Your account:** password and settings, for every user.
 - **Pending changes:** a banner after you save, with Apply and Undo, shared with the classic
   interface.
+- **Getting around:** a floating rail of the areas, each named when you point at it, with the
+  current area marked by a disc that glides to the next. Above a page's title, the whole way back
+  ("ZFS › tank"). A page's blocks come in once when it opens; nothing moves when data refreshes,
+  and nothing moves at all when the system asks for reduced motion.
 - **Light and dark themes**, a compact-rows choice, and pages that work on a phone.
 - **Reports, not console dumps:** the S.M.A.R.T. report, RAID and ZFS details, file system
   details, the diagnostic report, certificate details, service status and plugin text pages show as
