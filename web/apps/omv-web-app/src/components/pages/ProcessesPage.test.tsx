@@ -30,7 +30,7 @@ function fact(label: string) {
 
 describe("Processes", () => {
   it("summarises the processes, memory, swap and load, and lists them busiest first", async () => {
-    await processes();
+    await processes({ scenario: "processesIdle" });
     await within(table()).findByText("systemd");
     expect(reads()[0]?.params).toEqual({ format: "json" });
     expect(reads()[0]?.background).toBe(true);
@@ -106,7 +106,7 @@ describe("Processes", () => {
   });
 
   it("searches the program and the user, sorts on a header, and says when nothing matches", async () => {
-    const { user } = await processes();
+    const { user } = await processes({ scenario: "processesIdle" });
     await within(table()).findByText("systemd");
     const search = screen.getByRole("searchbox", { name: "Search processes" });
     await user.type(search, "kworker");

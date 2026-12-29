@@ -25,6 +25,7 @@ import type {
   PowerMgmtSetScheduledJobRequest,
   SyslogSettings,
   SystemSetTimeSettingsRequest,
+  TopProcess,
   WebGuiSetSettingsRequest,
 } from "@atrium-ui/react-api-omv/generated";
 import type {
@@ -244,6 +245,7 @@ export const SCENARIOS = [
   "logsFail",
   "logsTooLong",
   "processesBusy",
+  "processesIdle",
   "serviceOutputs",
   "serviceOutputsEmpty",
   "cronPending",
@@ -344,6 +346,7 @@ export const SCENARIO_LABELS: Record<ScenarioName, string> = {
   logsFail: "System logs: reading fails",
   logsTooLong: "System logs: the system log is too long to send",
   processesBusy: "Processes: stopped, zombie, swap, long command",
+  processesIdle: "Processes: the captured idle list, nothing busy",
   serviceOutputs: "Service details: SMB, NFS and SSH in use",
   serviceOutputsEmpty: "Service details: on, nothing to show",
   cronPending: "Scheduled tasks: changes not applied",
@@ -897,6 +900,45 @@ const LOG_TOO_LONG: FixedAnswer = { status: 500, rawBody: "" };
 
 type TopInfo = typeof CONTRACT_EXAMPLES.systemGetTopInfo.json.value;
 const TOP: TopInfo = CONTRACT_EXAMPLES.systemGetTopInfo.json.value;
+/**
+ * The default answer: the captured, idle list with the programs a busy NAS runs on top, so the
+ * dashboard's "by program" lists show their meters: Samba serving three clients, the web server
+ * and its PHP workers, and a ZFS scrub. Made up for the mock; the capture stays as it was.
+ */
+const nasProcess = (
+  pid: string,
+  command: string,
+  cpu: string,
+  res: string,
+  state = "S",
+): TopProcess => ({
+  ...TOP.processes[0]!,
+  PID: pid,
+  USER: "root",
+  "%CPU": cpu,
+  RES: res,
+  S: state,
+  COMMAND: command,
+});
+const NAS_TOP: FixedAnswer = {
+  status: 200,
+  value: {
+    ...TOP,
+    processes: [
+      nasProcess("2101", "smbd", "38.0", "61865984", "R"),
+      nasProcess("2102", "smbd", "12.5", "48234496"),
+      nasProcess("2103", "smbd", "4.0", "40894464"),
+      nasProcess("1880", "z_rd_int", "21.0", "0", "R"),
+      nasProcess("1312", "php-fpm8.2", "3.5", "35651584"),
+      nasProcess("1313", "php-fpm8.2", "1.0", "33554432"),
+      nasProcess("1290", "nginx", "0.5", "12582912"),
+      nasProcess("1102", "collectd", "1.5", "24117248"),
+      nasProcess("1201", "python3", "0.5", "88080384"),
+      nasProcess("1001", "rrdcached", "0.0", "8388608"),
+      ...TOP.processes,
+    ],
+  },
+};
 const BUSY_TOP: FixedAnswer = {
   status: 200,
   value: {
@@ -1921,7 +1963,13 @@ export function scenarioAnswers(
       }
       return guarded(log)();
     },
-    systemGetTopInfo: guarded(name === "processesBusy" ? BUSY_TOP : "json"),
+    systemGetTopInfo: guarded(
+      name === "processesBusy"
+        ? BUSY_TOP
+        : name === "processesIdle"
+          ? "json"
+          : NAS_TOP,
+    ),
     // The report takes its time in the browser mock (reportScenarios.ts), not here.
     systemGetDiagnosticReport: guarded(
       name === "reportFails" ? "scriptFailed" : "report",

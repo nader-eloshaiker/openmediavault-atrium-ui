@@ -491,6 +491,19 @@
       "describeNoValue": "no value in the last reading",
       "stale": "Not read since {{time}}."
     },
+    "busy": {
+      "processor": "Processor, by program",
+      "memory": "Memory, by program",
+      "network": "Network, by port",
+      "programMany": "{{name}}, {{count}} processes",
+      "inOut": "In {{in}}, out {{out}}",
+      "idle": "No program uses the processor now.",
+      "loading": "Reading the programs…",
+      "failed": "The programs could not be read.",
+      "noPorts": "No connected port has traffic yet.",
+      "caption": "Programs read every 10 seconds; the processes of one program are added up. The network is read every 2 seconds.",
+      "allProcesses": "See all processes"
+    },
     "temps": {
       "title": "Disk temperatures",
       "readAt": "Read at {{time}}.",
