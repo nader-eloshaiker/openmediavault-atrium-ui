@@ -56,12 +56,9 @@ export function useDashboardBoard(enabled = true): DashboardBoard {
   const save = useCallback(
     async (next: Board) => {
       const key = getWebGuiGetLocalStorageItemsQueryKey(STORE);
-      const before: unknown = queryClient.getQueryData(key);
+      const before = queryClient.getQueryData(key);
       const value = boardValue(next);
-      queryClient.setQueryData(key, {
-        ...(typeof before === "object" && before !== null ? before : {}),
-        [BOARD_KEY]: value,
-      });
+      queryClient.setQueryData(key, { ...before, [BOARD_KEY]: value });
       try {
         await webGuiSetLocalStorageItem({ ...STORE, key: BOARD_KEY, value });
       } catch (error) {

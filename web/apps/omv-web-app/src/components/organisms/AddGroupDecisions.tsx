@@ -26,6 +26,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import {
   useEffect,
   useId,
@@ -128,13 +129,23 @@ const NEW_DRAFT: AddGroupDraft = {
   access: {},
 };
 
-type NameKey =
-  | "addPerson.name.length"
-  | "addPerson.name.chars"
-  | "addGroup.name.reserved"
-  | "addGroup.name.reservedHere"
-  | "addGroup.name.taken"
-  | "addGroup.name.takenPerson";
+type NameMessage =
+  | { key: "addPerson.name.length" | "addPerson.name.chars" }
+  | {
+      key:
+        | "addGroup.name.reserved"
+        | "addGroup.name.reservedHere"
+        | "addGroup.name.taken"
+        | "addGroup.name.takenPerson";
+      group: string;
+    };
+
+/** The name's problem in words: each key with exactly the values its sentence takes. */
+function nameWords(message: NameMessage, t: TFunction): string {
+  return "group" in message
+    ? t(message.key, { group: message.group })
+    : t(message.key);
+}
 
 /** The name's problem as a message key and its values, or null (0.6, in the design's order). */
 function nameMessage(
@@ -142,7 +153,7 @@ function nameMessage(
   users: readonly UserAccount[],
   groups: readonly UserGroup[],
   full: boolean,
-): { key: NameKey; values?: Record<string, string> } | null {
+): NameMessage | null {
   const problem = newNameProblem(name, "group", full);
   if (problem !== null) {
     switch (problem.key) {
@@ -154,7 +165,7 @@ function nameMessage(
       case "reservedHere":
         return {
           key: `addGroup.name.${problem.key}`,
-          values: { group: isolateName(name) },
+          group: isolateName(name),
         };
     }
   }
@@ -164,13 +175,13 @@ function nameMessage(
   if (groups.some((g) => g.name === name)) {
     return {
       key: "addGroup.name.taken",
-      values: { group: isolateName(name) },
+      group: isolateName(name),
     };
   }
   if (users.some((u) => u.name === name)) {
     return {
       key: "addGroup.name.takenPerson",
-      values: { group: isolateName(name) },
+      group: isolateName(name),
     };
   }
   return null;
@@ -232,7 +243,7 @@ function AddGroupForm({
       return {
         name:
           name !== null
-            ? t(name.key, name.values)
+            ? nameWords(name, t)
             : contractAccepts(
                   UserMgmtSetGroupRequestSchema.entries.name,
                   d.name,
@@ -302,7 +313,7 @@ function AddGroupForm({
   const nameError = checked
     ? (answers.problems.name ?? null)
     : nameTouched && nameBlur !== null
-      ? t(nameBlur.key, nameBlur.values)
+      ? nameWords(nameBlur, t)
       : null;
   const commentError = checked ? (answers.problems.comment ?? null) : null;
   const problems = [
