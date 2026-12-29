@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "last-release-sha": "LAST_RELEASE_SHA",
+  "last-release-sha": "4a9d64451f76e0d9de7970a52da8c23d75dc5641",
   "packages": {
     ".": {
       "release-type": "simple",
