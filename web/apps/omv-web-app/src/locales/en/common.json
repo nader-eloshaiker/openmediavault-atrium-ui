@@ -10829,5 +10829,9 @@
       "duplicate": "This key is already in the list.",
       "tooMany": "A user can have at most 100 SSH keys here."
     }
+  },
+  "sectionError": {
+    "title": "This part of the page could not be shown.",
+    "retry": "Try again"
   }
 }

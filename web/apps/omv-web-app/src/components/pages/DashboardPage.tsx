@@ -79,7 +79,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Cpu, ListChecks, Network, Play } from "lucide-react";
 import {
-  Fragment,
   useEffect,
   useId,
   useRef,
@@ -148,6 +147,7 @@ import { useDensityStore } from "../../stores/useDensityStore.ts";
 import { useTipsStore } from "../../stores/useTipsStore.ts";
 import { isPoolAddress, isPoolRow } from "../../zfs/zfsModel.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { SectionBoundary } from "../molecules/SectionBoundary.tsx";
 import {
   DashboardAddons,
   NewDashboardItems,
@@ -1118,7 +1118,12 @@ function AdminDashboard({ username }: { username: string | null }) {
       {board.board.sections
         .filter((section) => section.shown)
         .map((section) => (
-          <Fragment key={section.id}>{parts[section.id]}</Fragment>
+          <SectionBoundary
+            key={section.id}
+            name={`the dashboard section ${section.id}`}
+          >
+            {parts[section.id]}
+          </SectionBoundary>
         ))}
       <ConfirmDialog
         open={first.hiding.open}
