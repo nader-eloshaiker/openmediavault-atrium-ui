@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.0-beta12](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta11...v8.0.0-beta12) (2026-12-29)
+
+
+### Bug fixes
+
+* make the navigation rail's gradient more obvious in both themes ([#207](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/207)) ([6593937](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/6593937fba99205e38d26f21b9bfd3f8bc570788))
+
 ## [8.0.0-beta11](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta10...v8.0.0-beta11) (2026-12-29)
 
 
