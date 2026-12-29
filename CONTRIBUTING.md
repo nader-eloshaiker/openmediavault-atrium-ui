@@ -37,6 +37,7 @@ Some weaknesses in openmediavault's web layer are known privately and not yet fi
 
 - `main` is protected: every change reaches it through a pull request from a branch, including the maintainer's. Nobody pushes to `main` directly.
 - One topic per pull request. Rebase on `main` rather than merging it in: `main` keeps a linear history, and pull requests are squashed or rebased, never merged with a merge commit.
+- Title the pull request as a [conventional commit](https://www.conventionalcommits.org): `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` and so on, with an optional scope (`fix(zfs): ...`). It is squash-merged under that title, and release-please builds the version and the release notes from it, so write `feat` and `fix` titles for the person who runs the NAS. CI checks the title.
 - Commit messages: an imperative subject, and a body explaining why.
 - Sign off every commit (`git commit -s`). The sign-off certifies the [Developer Certificate of Origin](https://developercertificate.org): you wrote the change or have the right to submit it under the project's licence, GPL-3.0-or-later.
 - Don't include host names, IP addresses, user names or serial numbers from a real system in code, docs, logs, captured responses or screenshots. Use `NAS_HOST` and documentation addresses (`192.0.2.0/24`).
@@ -44,7 +45,7 @@ Some weaknesses in openmediavault's web layer are known privately and not yet fi
 
 ## Releases
 
-The maintainer tags releases as `v<version>`. Packaging is described in [docs/06-plugin-packaging.md](docs/06-plugin-packaging.md).
+Releases are cut by release-please from `main`: it keeps a release pull request, and merging it tags `v<version>` ([docs/releasing.md](docs/releasing.md)). Packaging is described in [docs/06-plugin-packaging.md](docs/06-plugin-packaging.md).
 
 ## Code of conduct
 

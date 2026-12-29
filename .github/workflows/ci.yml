@@ -2,7 +2,8 @@
 # lintian, the contract and its drift against pinned openmediavault and openmediavault-zfs trees,
 # the colour audit, pnpm audit and the plugin pages tool, in the job `build`, which the main branch ruleset requires. The
 # browser specs run beside it, in the job `browser`. Pushing a tag v<version> also publishes a GitHub
-# release with the .deb, then rebuilds the signed apt repository (job `release`, docs/releasing.md).
+# release with the .deb (or fills the draft release-please made for it), then rebuilds the signed apt
+# repository (job `release`, docs/releasing.md).
 name: CI
 
 on:
@@ -32,6 +33,24 @@ env:
   OMV_ZFS_REF: 58525e85724ed55783ff825471c05ff39da60c5d
 
 jobs:
+  # A pull request is squash-merged under its title, and release-please reads those titles to set
+  # the next version and write the notes (docs/releasing.md): feat and fix are listed, the other
+  # types are not. So the title must be a conventional commit.
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conventional title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|revert|docs|test|build|ci|refactor|style|chore'
+          if ! printf '%s' "$TITLE" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ].*"; then
+            echo "::error::Title \"$TITLE\" is not a conventional commit: <type>[(scope)][!]: <words>, with a type of $types. feat and fix go in the release notes, so write them for the NAS owner."
+            exit 1
+          fi
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -125,7 +144,7 @@ jobs:
 
       - name: Formatting
         working-directory: web
-        run: pnpm format:check && pnpm exec prettier --check ../tools/lib ../tools/contract-bootstrap ../tools/contract-capture ../tools/contract-drift ../tools/build-check
+        run: pnpm format:check && pnpm exec prettier --check ../tools/lib ../tools/contract-bootstrap ../tools/contract-capture ../tools/contract-drift ../tools/build-check ../tools/release
 
       - name: Contract lint
         working-directory: web
@@ -291,19 +310,40 @@ jobs:
         with:
           subject-path: dist/*.deb
 
+      # release-please (docs/releasing.md) has already made the tag's release, as a draft, so the
+      # apt repository never sees a release without its package: add the assets and the notes, then
+      # publish it. A tag pushed by hand has no release yet: create it.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flag=""
+          prerelease=false
           title="$GITHUB_REF_NAME"
           if [ "$PRERELEASE" = true ]; then
-            flag="--prerelease"
+            prerelease=true
             title="$GITHUB_REF_NAME (beta)"
           fi
-          gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --verify-tag $flag \
-            --title "$title" --notes-file dist/release-notes.md
+          # The list holds drafts; the by-tag lookup does not.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" \
+            --jq "[.[] | select(.tag_name == \"$GITHUB_REF_NAME\")][0].id // empty")
+          if [ -z "$id" ]; then
+            flag=""
+            [ "$prerelease" = true ] && flag="--prerelease"
+            gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" --verify-tag $flag \
+              --title "$title" --notes-file dist/release-notes.md
+            exit 0
+          fi
+          for f in dist/*.deb dist/SHA256SUMS; do
+            name=$(basename "$f")
+            old=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" --jq ".[] | select(.name == \"$name\") | .id")
+            if [ -n "$old" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old"; fi
+            gh api -X POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" \
+              -H "Content-Type: application/octet-stream" --input "$f" --jq .name
+          done
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+            -f name="$title" -F prerelease="$prerelease" -F draft=false -F body=@dist/release-notes.md \
+            --jq '"published \(.html_url)"'
 
       # Rebuild the apt repository (and the site) from this run's packages, so CI never downloads the
       # release assets. Deploy from main: a Pages deployment from a tag can report success and never

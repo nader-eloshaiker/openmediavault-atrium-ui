@@ -11,7 +11,9 @@ numbers. -->
 
 ## Checklist
 
-- [ ] `make test` passes (once the workspace exists)
+- [ ] The title is a conventional commit (`feat:`, `fix:`, `docs:`, ...);
+      `feat` and `fix` titles are the release notes (`docs/releasing.md`)
+- [ ] `make test` passes
 - [ ] The `UI-*` rules in `docs/05-security.md` still hold
 - [ ] Only the transport module talks to `rpc.php`; request and response
       types come from the contract, regenerated rather than hand-written

@@ -88,12 +88,13 @@ Sign each one in the release's pull request with your name and the date.
 How a tag becomes a GitHub release and reaches the signed apt repository is in
 [releasing.md](releasing.md).
 
-A beta comes first: a tag `v8.0.0-betaN` on the head of the release branch, with `debian/changelog`
-at `8.0.0~betaN`. It may be cut before the owner signs the review items above. The release `8.0.0`
+A beta comes first: release-please's pull request `chore: release 8.0.0-betaN`, merged from `main`
+(releasing.md). It may be cut before the owner signs the review items above. The release `8.0.0`
 still needs every row and every signature:
 
 1. Pass every row above.
-2. Set the version in `debian/changelog` to the release version (`8.0.0`), with the summary from
+2. Mark the release in the release notes with its date, and make release-please's next version
+   `8.0.0` (releasing.md, "The release 8.0.0").
+3. Check the `debian/changelog` entry on the pull request `chore: release 8.0.0`: the summary from
    [the release notes](release-notes.md).
-3. Mark the release in the release notes with its date.
-4. Merge the release pull request, then tag the merge commit `v8.0.0`.
+4. The owner merges that pull request. release-please tags the merge commit `v8.0.0`.
