@@ -4,6 +4,8 @@ dist/
 # The design lab's test-only build (pnpm build:lab); never packaged
 dist-lab/
 storybook-static/
+# Storybook 11 holds this while it builds or runs.
+.storybook/storybook.lock
 coverage/
 playwright-report/
 test-results/
