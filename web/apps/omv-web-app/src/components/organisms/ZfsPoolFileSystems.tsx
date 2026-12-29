@@ -22,6 +22,7 @@ import {
   Icon,
   Identifier,
   PageSection,
+  RowIcon,
   RowLink,
   Skeleton,
   StatusLabel,
@@ -226,11 +227,13 @@ export function ZfsPoolFileSystems({
                   className="[overflow-wrap:anywhere] unstacked:min-w-40"
                 >
                   <span className="flex items-start gap-2">
-                    <Icon
-                      name={isVolumeRow(row) ? "disk" : "file-system"}
-                      size={16}
-                      className="mt-0.5 flex-none text-muted-foreground"
-                    />
+                    <RowIcon>
+                      <Icon
+                        name={isVolumeRow(row) ? "disk" : "file-system"}
+                        size={24}
+                        motion="none"
+                      />
+                    </RowIcon>
                     <span className="min-w-0">
                       <FsName row={row} />
                       {isVolumeRow(row) ? (

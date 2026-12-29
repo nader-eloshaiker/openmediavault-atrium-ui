@@ -19,6 +19,7 @@ import {
   JobResult,
   ProgressBar,
   RowActions,
+  RowIcon,
   RowLink,
   ServerMessage,
   StatusLabel,
@@ -512,11 +513,13 @@ export function ArrayDisks({
               <TableRow key={k}>
                 <TableCell narrow="title" className="whitespace-nowrap">
                   <span className="flex items-center gap-2.5">
-                    <Icon
-                      name={KIND_ICON[shapeOf(m.device)]}
-                      size={20}
-                      className="shrink-0 text-muted-foreground"
-                    />
+                    <RowIcon>
+                      <Icon
+                        name={KIND_ICON[shapeOf(m.device)]}
+                        size={24}
+                        motion="none"
+                      />
+                    </RowIcon>
                     {disk !== undefined &&
                     disk.canonicaldevicefile === m.device ? (
                       <RowLink

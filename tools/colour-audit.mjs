@@ -230,7 +230,7 @@ const DRAWING_GROUNDS = ["theme-surface", "theme-muted", "theme-art-surface"];
 // rail is drawn with its dark tokens on both pages, so the light page's stops are read in the dark
 // pass too.
 const RAIL_PAGES = [
-  ["light", "color-navy-600", "color-brand-950"],
+  ["light", "color-navy-500", "color-brand-950"],
   ["dark", "color-navy-500", "color-navy-700"],
 ];
 

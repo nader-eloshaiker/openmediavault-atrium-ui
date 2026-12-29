@@ -311,7 +311,8 @@ folding sidebar.
   same in every area (owner, 2026-12-29, slice 33: "The navbar needs some colour in the background
   like the gradient depicted in the reel"): Racing blue's deep end at hue 252 and modest chroma, a
   vertical gradient a little lighter at the top and deeper at the foot (visual foundation 3.4). On
-  a light page it runs from navy-600 to brand-950; on a dark page, where it lifts clearly off the
+  a light page it runs from navy-500 to brand-950 (owner, 2026-12-29: "make the gradient on the bar more
+obvious"); on a dark page, where it lifts clearly off the
   page (owner, 2026-12-29: it nearly disappeared), from navy-500 to navy-700, with a navy hairline
   edge, the inner top highlight and the long floating shadow (`--theme-rail-ground`,
   `--theme-rail-hover`, `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the

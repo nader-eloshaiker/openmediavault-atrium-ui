@@ -6849,11 +6849,11 @@
       "declared": [
         {
           "where": ":root",
-          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+          "value": "0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
         },
         {
           "where": ".dark",
-          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+          "value": "0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
         }
       ],
       "readBy": [
@@ -6901,7 +6901,7 @@
       "declared": [
         {
           "where": ":root",
-          "value": "var(--color-navy-600)"
+          "value": "var(--color-navy-500)"
         },
         {
           "where": ".dark",
@@ -6962,6 +6962,7 @@
         }
       ],
       "readBy": [
+        "generated/tokens.css",
         "--color-rail-hover"
       ]
     },

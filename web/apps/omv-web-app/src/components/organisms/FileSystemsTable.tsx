@@ -20,6 +20,7 @@ import {
   MenuItem,
   MenuTrigger,
   RowControl,
+  RowIcon,
   RowLink,
   StatusLabel,
   Table,
@@ -413,11 +414,9 @@ function FsRow({
     <TableRow>
       <TableCell narrow="title" className="unstacked:min-w-40">
         <span className="flex items-start gap-2.5">
-          <Icon
-            name="file-system"
-            size={20}
-            className="mt-0.5 shrink-0 text-muted-foreground"
-          />
+          <RowIcon>
+            <Icon name="file-system" size={24} motion="none" />
+          </RowIcon>
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="flex flex-wrap items-baseline gap-x-2 unstacked:flex-nowrap">
               {nameEl}
