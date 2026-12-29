@@ -88,12 +88,13 @@
   --color-brand-950: #001b39; /* 0.222 0.067 252 */
 
   /* Navy: Racing blue's deep end at a modest chroma, for the rail's ground alone (owner,
-     2026-12-29, slice 33). The same base hue (250 to 254), held under 0.09 chroma so it reads as
+     2026-12-29, slice 33). The same base hue (250 to 254), held near 0.09 chroma so it reads as
      navy, never violet and never electric; brand-950 is its foot on a light page. Primitives, not
      semantic values, because the rail is drawn with its dark tokens on either page and the audit
      reads both pages' stops in its dark pass. */
+  --color-navy-300: #346797; /* 0.50 0.095 249: the rail's top on either page */
   --color-navy-400: #3b5e81; /* 0.47 0.070 250: the rail's edge on a dark page */
-  --color-navy-500: #224974; /* 0.40 0.085 252: the rail's top on either page */
+  --color-navy-500: #224974; /* 0.40 0.085 252 */
   --color-navy-600: #133c65; /* 0.35 0.085 252 */
   --color-navy-700: #122e50; /* 0.30 0.070 254: the rail's foot on a dark page */
 
@@ -604,7 +605,7 @@
     0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-top: var(--color-navy-300);
   --theme-rail-foot: var(--color-brand-950);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -750,7 +751,7 @@
     0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-top: var(--color-navy-300);
   --theme-rail-foot: var(--color-navy-700);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -876,7 +877,7 @@
     --theme-shadow-rail-hover: 0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
     --theme-rail-current: var(--color-brand-50);
     --theme-rail-current-foreground: var(--color-brand-950);
-    --theme-rail-top: var(--color-navy-500);
+    --theme-rail-top: var(--color-navy-300);
     --theme-rail-foot: var(--color-navy-700);
     --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
     --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -970,7 +971,7 @@
   --theme-shadow-rail-hover: 0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-top: var(--color-navy-300);
   --theme-rail-foot: var(--color-brand-950);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -1063,7 +1064,7 @@
   --theme-shadow-rail-hover: 0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-top: var(--color-navy-300);
   --theme-rail-foot: var(--color-navy-700);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -1154,7 +1155,7 @@
   --theme-shadow-rail-hover: 0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-top: var(--color-navy-300);
   --theme-rail-foot: var(--color-brand-950);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -1246,7 +1247,7 @@
     --theme-shadow-rail-hover: 0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
     --theme-rail-current: var(--color-brand-50);
     --theme-rail-current-foreground: var(--color-brand-950);
-    --theme-rail-top: var(--color-navy-500);
+    --theme-rail-top: var(--color-navy-300);
     --theme-rail-foot: var(--color-brand-950);
     --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
     --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);

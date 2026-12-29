@@ -218,10 +218,14 @@ these two places only:
 
 - **The rail** is the brand's navy in every area: Racing blue's deep end at hue 252 and modest
   chroma (the `navy` primitives), a vertical gradient a little lighter and more chromatic at the top
-  and deeper at the foot. On a light page it runs from navy-500 `#224974` (OKLCH 0.40 0.085) to
-  brand-950 `#001b39` (0.22), the widest fall the rail's drawings allow at the top (3:1); on a dark
-  page, where it must still stand off the page, from navy-500 `#224974` (0.40) to navy-700 `#122e50`
+  and deeper at the foot. Its top is navy-300 `#346797` (OKLCH 0.50 0.095) on either page (owner,
+  2026-12-30: the dark rail still read flat, and the light one wanted a lighter top). On a light
+  page it falls to brand-950 `#001b39` (0.22); on a dark page, where it must still stand off the
+  page, to navy-700 `#122e50`
   (0.30), with a navy-400 hairline edge, the inner top highlight and the long shadow of slice 32.
+  The rail's drawings are in the main text ink (`foreground`), not the muted one, so they clear 3:1
+  over their plane at the lighter top; that is the widest fall the rail allows (a lighter top
+  takes the focus ring under 3:1).
   Every channel falls from top to foot, so the two stops are its lightest and darkest points. Its
   hover is a faint light veil (brand-100 at 12%), so it reads at every height, with a 2px ring of
   the same veil so the hovered disc reads as large as the current one. The current area's disc is

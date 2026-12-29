@@ -230,8 +230,8 @@ const DRAWING_GROUNDS = ["theme-surface", "theme-muted", "theme-art-surface"];
 // rail is drawn with its dark tokens on both pages, so the light page's stops are read in the dark
 // pass too.
 const RAIL_PAGES = [
-  ["light", "color-navy-500", "color-brand-950"],
-  ["dark", "color-navy-500", "color-navy-700"],
+  ["light", "color-navy-300", "color-brand-950"],
+  ["dark", "color-navy-300", "color-navy-700"],
 ];
 
 const PAIRS = [
@@ -318,8 +318,8 @@ const PAIRS = [
   ...RAIL_PAGES.flatMap(([page, top, foot]) => [
     ["theme-rail-current", gradient(`rail on a ${page} page`, top, foot), "ui", `the current area's light disc against a ${page} page's rail`, "dark"],
     ["theme-rail-current", gradient(`rail on a ${page} page, hover`, on(top, "theme-rail-hover"), on(foot, "theme-rail-hover")), "ui", `the light disc against a hovered item's veil, on a ${page} page's rail`, "dark"],
-    ["theme-muted-foreground", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail drawing on a ${page} page`, "dark"],
-    ["theme-muted-foreground", gradient(`rail on a ${page} page, plane`, on(top, "theme-nav-plane"), on(foot, "theme-nav-plane")), "ui", `a rail drawing's outline over its plane, on a ${page} page`, "dark"],
+    ["theme-foreground", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail drawing on a ${page} page`, "dark"],
+    ["theme-foreground", gradient(`rail on a ${page} page, plane`, on(top, "theme-nav-plane"), on(foot, "theme-nav-plane")), "ui", `a rail drawing's outline over its plane, on a ${page} page`, "dark"],
     ["theme-foreground", gradient(`rail on a ${page} page, hover`, on(top, "theme-rail-hover", "theme-nav-plane"), on(foot, "theme-rail-hover", "theme-nav-plane")), "ui", `a hovered rail drawing's outline over its plane, on a ${page} page`, "dark"],
     ["theme-focus-ring", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail item's focus ring on a ${page} page`, "dark"],
     ["theme-action-stroke", gradient(`rail on a ${page} page`, top, foot), "deco", `the lit LED's edge on a ${page} page's rail`, "dark"],
