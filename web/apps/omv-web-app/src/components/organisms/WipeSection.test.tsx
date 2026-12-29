@@ -153,6 +153,45 @@ describe("the wipe section", () => {
     },
   );
 
+  it("refuses a bcache cache or backing disk, which only enumerateFilesystems lists (#187)", async () => {
+    const sdd = VM_DISKS.find((d) => d.devicename === "sdd")!;
+    // The bcache superblock of the whole disk, as OMV lists it: a file system of type "bcache",
+    // never mounted, with nothing set up for it.
+    const member = {
+      ...DETECTED[0]!,
+      devicename: "sdd",
+      devicefile: sdd.devicefile,
+      predictabledevicefile: sdd.devicefile,
+      canonicaldevicefile: "/dev/sdd",
+      parentdevicefile: "/dev/sdd",
+      devlinks: [],
+      devicefiles: ["/dev/sdd"],
+      uuid: "00000000-0000-4000-8000-000000000187",
+      label: "",
+      type: "bcache",
+      mounted: false,
+      mountpoint: "",
+      _used: false,
+      _readonly: false,
+    };
+    const { section, user } = await diskPage("sdd", {
+      answers: {
+        fileSystemMgmtEnumerateFilesystems: ok([...DETECTED, member]),
+      },
+    });
+    await waitFor(() =>
+      expect(section).toHaveTextContent(
+        "It is part of bcache. Wiping it destroys the bcache device and the file system on it.",
+      ),
+    );
+    expect(section).toHaveTextContent("First remove it from bcache.");
+    const button = wipeButton(section);
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    await user.click(button);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(wipeCalls()).toHaveLength(0);
+  });
+
   it("says it is checking while what the disk holds is still being read, not that the check failed", async () => {
     // Hold the detected file systems' reply until the test lets it go (seen on the VM: the page
     // first said "Could not check" and kept the button unavailable while the reads were running).
