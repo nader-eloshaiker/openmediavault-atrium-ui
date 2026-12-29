@@ -55,8 +55,13 @@ release-please runs with the secret `RELEASE_PLEASE_TOKEN`: a fine-grained perso
 the owner, for this repository only, with **Contents** and **Pull requests** set to read and
 write. The workflow token cannot do the job: a pull request it opens runs no checks, so `build`
 never passes, and only an admin may create a `v*` tag (the ruleset "release tags"). Without the
-secret the workflow does nothing. When the token expires, make a new one and set the secret again:
+secret the workflow does nothing. To replace the token, make a new one and set the secret again:
 `gh secret set RELEASE_PLEASE_TOKEN --repo nader-eloshaiker/openmediavault-atrium-ui`.
+
+A release is made only from a commit on main. The release job stops on a tag anywhere else, and
+Pages signs a release only if its tag is on main and CI uploaded every file. So even this token,
+which acts as an admin, cannot get its own code released or signed. The token has no expiry date:
+these checks, not an expiry, limit what a stolen token can do.
 
 ### By hand
 
