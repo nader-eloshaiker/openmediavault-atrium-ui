@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A ZFS pool drawn as what it is (docs/design/redesign-zfs.md 1.1): its disks standing in a basin.
-// Each disk group is drawn as a RAID array is (ArrayGroup): the drives on one baseline, each its
-// kind and wearing its role, the bracket with the layout's word, and the layout's blocks over each
-// disk. The basin runs round every group, the spares and the other classes, because the pool is one
-// store of space whatever its groups are.
+// A ZFS pool drawn as what it is (docs/design/redesign-zfs.md 1.1): one shared space over its disk
+// groups, as the pool icon draws it (design F, owner 2026-12-29: a basin read as "a bunch of discs in
+// a fish tank"). Each disk group is drawn as a RAID array is (ArrayGroup): the drives on one
+// baseline, each its kind and wearing its role, the bracket with the layout's word, and the layout's
+// blocks over each disk. The pool's bar runs over every group, the spares and the other classes, a
+// stem down to each, because the pool is one store of space whatever its groups are.
 //
 // aria-hidden: the text beside it says every fact it shows. JSX from props (UI-2); the words come in
 // translated, and a device's name is drawn as text.
@@ -64,8 +65,29 @@ type Size = "large" | "small";
 
 const GROUP_GAP = 26;
 const PAD = 14;
-/** The small picture's geometry: the array picture's row disks (24 by 30px) in their basin. */
-const SMALL = { slot: 28, groupGap: 12, pad: 6, drive: { w: 24, h: 30 } };
+/** The small picture's geometry: the array picture's row disks (24 by 30px) under the pool's bar. */
+const SMALL = {
+  slot: 28,
+  groupGap: 12,
+  pad: 6,
+  drive: { w: 24, h: 30 },
+  bar: 7,
+  stem: 3,
+};
+/** The large picture's bar over the groups, and the stem from it down to each group. */
+const BAR = { h: 12, stem: 12, r: 4 };
+
+/** The icon's plane at the bar's left end, a third of its length: the pool's look, not a reading. */
+function planePath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): string {
+  const end = x + w / 3;
+  return `M${String(x + r)} ${String(y)}H${String(end)}V${String(y + h)}H${String(x + r)}a${String(r)} ${String(r)} 0 0 1 ${String(-r)} ${String(-r)}V${String(y + r)}a${String(r)} ${String(r)} 0 0 1 ${String(r)} ${String(-r)}Z`;
+}
 
 const asPicture = (m: PoolMember, words?: PoolPictureWords): PictureMember => {
   const role = m.role === "joining" ? "joining" : PICTURE_ROLE[m.role];
@@ -103,19 +125,6 @@ const groupWords = (
       }
     : undefined;
 
-/** The basin: a shallow U under and round every disk, the drives standing on its floor. */
-function basinPath(width: number, rim: number, floor: number): string {
-  const r = 12;
-  return [
-    `M0.75 ${String(rim)}`,
-    `V${String(floor - r)}`,
-    `Q0.75 ${String(floor)} ${String(r)} ${String(floor)}`,
-    `H${String(width - r)}`,
-    `Q${String(width - 0.75)} ${String(floor)} ${String(width - 0.75)} ${String(floor - r)}`,
-    `V${String(rim)}`,
-  ].join(" ");
-}
-
 export function PoolPicture({
   groups,
   spares = [],
@@ -149,7 +158,7 @@ export function PoolPicture({
     );
   }
 
-  // Each unit stands in the basin a step apart: the groups, then the spares, then each class.
+  // Each unit hangs from the pool's bar a step apart: the groups, then the spares, then each class.
   const units = [
     ...groups.map((g) => ({
       key: `group-${g.members.map((m) => m.id).join("-")}`,
@@ -187,10 +196,18 @@ export function PoolPicture({
   const boxes = placed.map((u) =>
     arrayGroupBox(u.members, Boolean(words), Boolean(words), ghost),
   );
-  const top = Math.min(...boxes.map((b) => b.top));
-  const floor = GROUP_DRIVE_FOOT + 5;
-  const height = Math.max(floor + 2, ...boxes.map((b) => b.height));
+  const groupsTop = Math.min(...boxes.map((b) => b.top));
+  const barY = groupsTop - BAR.stem - BAR.h;
+  const top = barY - 1;
+  const height = Math.max(GROUP_DRIVE_FOOT + 2, ...boxes.map((b) => b.height));
   const shown = height - top;
+  // Where each unit's stem lands: just over its layout's word or blocks, or over its drives (spares).
+  const stemEnd = (u: (typeof placed)[number]) =>
+    ghost
+      ? GROUP.bracket - 10
+      : (u.label !== "" && words) || u.rows
+        ? -3
+        : GROUP.driveTop - 3;
   return (
     <svg
       aria-hidden="true"
@@ -204,15 +221,39 @@ export function PoolPicture({
         className ?? "block h-auto max-w-full flex-none overflow-visible"
       }
     >
-      <path
-        d={basinPath(width, GROUP.driveTop + 18, floor)}
+      <g
         className={
           ghost
             ? "fill-none stroke-tertiary-foreground stroke-[1.5]"
             : "fill-art-surface stroke-art-line stroke-[1.5]"
         }
-        strokeLinejoin="round"
-      />
+      >
+        {ghost ? null : (
+          <path
+            d={planePath(0.75, barY, width - 1.5, BAR.h, BAR.r)}
+            className="fill-art-plane stroke-none"
+          />
+        )}
+        <rect
+          data-slot="pool-bar"
+          x={0.75}
+          y={barY}
+          width={width - 1.5}
+          height={BAR.h}
+          rx={BAR.r}
+          className="fill-none"
+        />
+        {placed.map((u) => {
+          const cx = u.x + arrayGroupWidth(u.members) / 2;
+          return (
+            <path
+              key={u.key}
+              d={`M${String(cx)} ${String(barY + BAR.h)}V${String(stemEnd(u))}`}
+              className="fill-none"
+            />
+          );
+        })}
+      </g>
       {placed.map((u) => (
         <ArrayGroup
           key={u.key}
@@ -227,7 +268,7 @@ export function PoolPicture({
   );
 }
 
-/** The small picture: the drives in their basin, the groups a step apart, no words. */
+/** The small picture: the pool's bar over its drives, a stem to each group, no words. */
 function SmallPool({
   groups,
   spares,
@@ -263,8 +304,8 @@ function SmallPool({
   });
   const moreX = cursor - s.groupGap + 4;
   const width = cursor - s.groupGap + (subset.more > 0 ? MORE_W : 0) + s.pad;
-  const floor = s.drive.h + 4;
-  const height = floor + 11;
+  const driveY = s.bar + s.stem + 0.75;
+  const height = driveY + s.drive.h + 11;
   return (
     <svg
       aria-hidden="true"
@@ -276,11 +317,29 @@ function SmallPool({
       viewBox={`0 0 ${String(width)} ${String(height)}`}
       className={className ?? "block flex-none overflow-visible"}
     >
-      <path
-        d={`M0.75 10 V${String(floor - 4)} Q0.75 ${String(floor)} 5 ${String(floor)} H${String(width - 5)} Q${String(width - 0.75)} ${String(floor)} ${String(width - 0.75)} ${String(floor - 4)} V10`}
-        className="fill-none stroke-art-line stroke-[1.5]"
-        strokeLinejoin="round"
-      />
+      <g className="fill-none stroke-art-line stroke-[1.5]">
+        <path
+          d={planePath(0.75, 0.75, width - 1.5, s.bar, 2)}
+          className="fill-art-plane stroke-none"
+        />
+        <rect
+          data-slot="pool-bar"
+          x={0.75}
+          y={0.75}
+          width={width - 1.5}
+          height={s.bar}
+          rx={2}
+        />
+        {placed.map(({ members, x }) => {
+          const cx = x + (members.length * s.slot) / 2;
+          return (
+            <path
+              key={`stem-${String(x)}`}
+              d={`M${String(cx)} ${String(s.bar + 0.75)}V${String(driveY)}`}
+            />
+          );
+        })}
+      </g>
       {placed.map(({ members, x }) =>
         members.map((m, i) => {
           const cx = x + i * s.slot + s.slot / 2;
@@ -291,12 +350,12 @@ function SmallPool({
                 member={member}
                 size="small"
                 x={cx - s.drive.w / 2}
-                y={0}
+                y={driveY}
               />
               {member.role === "rebuilding" ? (
                 <Progress
                   x={cx - s.drive.w / 2}
-                  y={floor + 4}
+                  y={driveY + s.drive.h + 4}
                   w={s.drive.w}
                   h={4}
                   percent={member.progress ?? 0}
@@ -306,7 +365,7 @@ function SmallPool({
           );
         }),
       )}
-      <MoreDisks x={moreX} y={s.drive.h / 2 + 4} more={subset.more} />
+      <MoreDisks x={moreX} y={driveY + s.drive.h / 2} more={subset.more} />
     </svg>
   );
 }

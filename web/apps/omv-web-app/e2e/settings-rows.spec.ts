@@ -154,6 +154,9 @@ async function openFolder(page: Page, name: string) {
       name: copy.sharedFolder.page.smb.share,
     }),
   ).toBeVisible(LONG);
+  // The page's blocks come in once when it opens (slice 32); measure only once they have landed,
+  // or a block still rising reads a pixel off.
+  await expect(page.locator("[data-entering]")).toHaveCount(0, LONG);
 }
 
 for (const width of [1440, 390]) {
