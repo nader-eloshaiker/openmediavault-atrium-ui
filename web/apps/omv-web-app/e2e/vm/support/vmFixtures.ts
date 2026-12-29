@@ -8,15 +8,21 @@
 //   passwords and codes.
 // - `observed` (per test, automatic): the shared violation observer (../../support/observer.ts),
 //   with only the console errors listed in VM_ALLOWANCES let through.
+// - `staySignedIn` (per test, automatic, an option): a person at the screen. OMV ends a session some
+//   minutes after the last call it counted, and a RAID's synchronisation or rebuild is watched with
+//   background calls only (UI-14), so the idle warning opens in the middle of a long wait; the person
+//   presses "Stay signed in", as a reader would. The idle warning's own test turns it off.
 // - `storageState`: the browser starts as one that has seen the dashboard's first visit, as in the
 //   mocked suite (../../support/fixtures.ts). Each test gets a new browser, so without it every
 //   sign-in lands on the welcome, whose h1 is the host name and not "Dashboard".
 import { test as base, expect, type Page } from "@playwright/test";
+import copy from "../../../src/locales/en/common.json" with { type: "json" };
 import {
   COOP_IGNORED_OVER_HTTP,
   expectNothingObserved,
   observe,
   RPC_401,
+  RPC_404_NO_PLUGIN,
   type ConsoleAllowance,
   type Observed,
 } from "../../support/observer.ts";
@@ -30,11 +36,24 @@ export const target: VmTarget | null = readVmTarget();
  * - RPC_401: signed out, the load-time probe (System.getInformation and UserMgmt.getUserByContext)
  *   gets 401 "Session not authenticated." (A3), which Chromium logs as a failed resource.
  * - COOP_IGNORED_OVER_HTTP: the VM is reached over plain HTTP (above).
+ * - RPC_404_NO_PLUGIN: OMV answers 404 for the service of a plugin that is not installed, and the
+ *   shell asks whether the ZFS and RAID plugins are (a VM restored to a snapshot without them). The
+ *   console line cannot say which call it was, so `rpcLog` records the calls answered 404, and the
+ *   test fails when one of them is not a call of those plugins (PLUGIN_SERVICES).
  */
 export const VM_ALLOWANCES: readonly ConsoleAllowance[] = [
   RPC_401,
   COOP_IGNORED_OVER_HTTP,
+  RPC_404_NO_PLUGIN,
 ];
+
+/** The services of the plugins the shell may ask about when they are not installed. */
+export const PLUGIN_SERVICES: ReadonlySet<string> = new Set(["Zfs", "MdMgmt"]);
+
+/** True when a call answered 404 is the "not installed" answer of a plugin the shell asks about. */
+export function isPluginProbe(name: string): boolean {
+  return PLUGIN_SERVICES.has(name.split(".")[0] ?? "");
+}
 
 /** The reads whose replies the test keeps, to compare with what the page shows. */
 const KEPT_REPLIES = new Set([
@@ -58,6 +77,8 @@ function callName(body: unknown): string {
 /** The calls the page made to rpc.php, by name, and the kept replies. */
 export class RpcLog {
   readonly calls: string[] = [];
+  /** The calls rpc.php answered with 404, by name. */
+  readonly notFound: string[] = [];
   readonly #replies = new Map<string, unknown>();
 
   attach(page: Page, origin: string): void {
@@ -68,6 +89,10 @@ export class RpcLog {
       }
     });
     page.on("response", async (response) => {
+      if (response.url() === endpoint && response.status() === 404) {
+        this.notFound.push(callName(response.request().postDataJSON()));
+        return;
+      }
       if (response.url() !== endpoint || response.status() !== 200) {
         return;
       }
@@ -105,6 +130,18 @@ export class RpcLog {
   }
 }
 
+/** Press "Stay signed in" whenever the idle warning opens on `page`, as a person at the screen would. */
+export async function staySignedIn(page: Page): Promise<void> {
+  const warning = page.getByRole("dialog", { name: copy.idle.title });
+  await page.addLocatorHandler(
+    warning,
+    async () => {
+      await warning.getByRole("button", { name: copy.idle.stay }).click();
+    },
+    { noWaitAfter: true },
+  );
+}
+
 interface WorkerFixtures {
   vm: VmTarget;
 }
@@ -120,6 +157,8 @@ interface TestFixtures {
    * `[value, options]` tuple, so a bare list of two allowances would reach the fixture as its first.
    */
   extraAllowances: { readonly list: readonly ConsoleAllowance[] };
+  /** Whether a person answers the idle warning (`staySignedIn`); on by default. */
+  staySignedIn: boolean;
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
@@ -163,14 +202,29 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
   extraAllowances: [{ list: [] }, { option: true }],
 
+  staySignedIn: [true, { option: true }],
+
+  page: async ({ page, staySignedIn: stay }, provide) => {
+    if (stay) {
+      await staySignedIn(page);
+    }
+    await provide(page);
+  },
+
   observed: [
-    async ({ page, vm, extraAllowances }, provide) => {
+    async ({ page, vm, extraAllowances, rpcLog }, provide) => {
       const observed = await observe(page, vm.origin, [
         ...VM_ALLOWANCES,
         ...extraAllowances.list,
       ]);
       await provide(observed);
       expectNothingObserved(observed);
+      expect
+        .soft(
+          rpcLog.notFound.filter((name) => !isPluginProbe(name)),
+          "calls answered 404 that are not a plugin's probe",
+        )
+        .toEqual([]);
     },
     { auto: true },
   ],

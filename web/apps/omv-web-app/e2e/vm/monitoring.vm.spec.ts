@@ -10,7 +10,7 @@
 import type { Page, Request } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { expectDashboard, openNavGroup } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -73,7 +73,7 @@ function recordCalls(page: Page): SeenCall[] {
 
 /**
  * Every failed rpc.php reply, as "Service.method status". 401 is the session probe of the first
- * load, before signing in.
+ * load, before signing in; a 404 of a plugin that is not installed is the menu's probe.
  */
 function recordFailedReplies(page: Page): string[] {
   const failed: string[] = [];
@@ -91,6 +91,9 @@ function recordFailedReplies(page: Page): string[] {
       name = `${String(field(body, "service"))}.${String(field(body, "method"))}`;
     } catch {
       // Not a JSON call: reported as such.
+    }
+    if (response.status() === 404 && isPluginProbe(name)) {
+      return;
     }
     failed.push(`${name} ${String(response.status())}`);
   });

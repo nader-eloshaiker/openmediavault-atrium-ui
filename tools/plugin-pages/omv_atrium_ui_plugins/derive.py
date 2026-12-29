@@ -986,12 +986,15 @@ class Deriver:
         "valueField", "textField", "hasEmptyOption", "emptyOptionText", "fields", "defaultUnit",
         "fractionDigits", "valueType", "hasCopyToClipboardButton", "suggestions", "dismissible", "min",
         "max", "step", "separator", "wrap", "trim", "hasCreateButton", "language", "lineNumbers",
-        "dirType", "dirRefIdField", "dirVisible",
+        "dirType", "dirRefIdField", "dirVisible", "filterable",
     }
     # The settings that only one field type reads.
     _ONLY_FOR = {
         "language": "codeEditor", "lineNumbers": "codeEditor", "dirType": "folderBrowser",
         "dirRefIdField": "folderBrowser", "dirVisible": "folderBrowser",
+        # OMV 8.9: a search box over a select's options. Atrium UI's select has none; the field
+        # offers the same choices without it, so the setting is read and left out.
+        "filterable": "select",
     }
 
     def _fields(self, fields):
@@ -1029,6 +1032,8 @@ class Deriver:
         for k in ("readonly", "submitValue", "multiple", "hasEmptyOption", "hasCopyToClipboardButton", "suggestions", "dismissible", "trim"):
             if k in f:
                 out[k] = self._bool(f[k], f"the setting {k}")
+        if "filterable" in f:
+            self._bool(f["filterable"], "the setting filterable")
         if "disabled" in f:
             out["disabled"] = self._value(f["disabled"]) if isinstance(f["disabled"], str) else self._bool(f["disabled"], "a disabled setting")
         for k in ("rows", "fractionDigits", "min", "max", "step"):

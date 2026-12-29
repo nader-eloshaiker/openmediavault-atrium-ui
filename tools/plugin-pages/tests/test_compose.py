@@ -90,6 +90,13 @@ class PagesTest(ComposeBase):
         self.assertEqual(call["picker"], "group")
         self.assertTrue(call["readonly"])
 
+    def test_a_filterable_select_opens_without_its_search_box(self):
+        # OMV 8.9's `filterable` only adds a search box over the options (the OneDrive plugin's
+        # user picker uses it); the select offers the same choices without it.
+        pg = self.page("stacks-edit")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertNotIn("filterable", self.field("stacks-edit", "group"))
+
     def test_empty_modifiers_are_no_modifiers(self):
         container = next(f for f in self.page("stacks-edit")["config"]["fields"] if f["type"] == "container")
         self.assertNotIn("modifiers", container)

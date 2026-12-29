@@ -28,9 +28,11 @@ repository. With the GitHub CLI,
 `gh attestation verify openmediavault-atrium-ui_<version>_all.deb --repo nader-eloshaiker/openmediavault-atrium-ui`
 also checks that the project's release workflow built the file.
 
-The install adds static files and one nginx location. It starts no service and adds no user, no port
-and no setting. If the nginx test fails during the install, the package removes its location again
-and tells you why, and OMV's site keeps working.
+The install adds static files, one nginx location, the menu entry, the plugin pages tool, the apt
+source of its own signed repository and one
+backend service for administrators (see "What it does not change about security" below). It starts
+no daemon and adds no user, no port and no setting. If the nginx test fails during the install, the
+package removes its location again and tells you why, and OMV's site keeps working.
 
 ## Open it
 
@@ -41,11 +43,11 @@ Use one of these:
   `http://` or `https://`, its host name or IP address, and its port, if it has one. Delete everything
   after that, including the `#/...` part, and add `/ui/`:
 
-  | Classic interface | Atrium UI |
-  | --- | --- |
-  | `http://192.0.2.10/#/dashboard` | `http://192.0.2.10/ui/` |
-  | `https://nas.example.org/#/storage/disks` | `https://nas.example.org/ui/` |
-  | `https://nas.example.org:8443/#/` | `https://nas.example.org:8443/ui/` |
+  | Classic interface                         | Atrium UI                          |
+  | ----------------------------------------- | ---------------------------------- |
+  | `http://192.0.2.10/#/dashboard`           | `http://192.0.2.10/ui/`            |
+  | `https://nas.example.org/#/storage/disks` | `https://nas.example.org/ui/`      |
+  | `https://nas.example.org:8443/#/`         | `https://nas.example.org:8443/ui/` |
 
   Atrium UI pages have plain addresses, without `#`, for example `/ui/storage/disks`.
 
@@ -76,8 +78,9 @@ the statistics are off, turn them on in **System > Monitoring**.
 
 **Add-ons** lists the plugins you installed. Their pages open in Atrium UI when Atrium UI can draw
 them: it reads each plugin's own settings pages when the plugin is installed, upgraded or removed.
-Other pages open in the classic interface in a new tab. If a page you need is not here, use **Open
-the classic interface** from the user menu.
+Other pages open in the classic interface in a new tab. If a page you need is not here, use
+**Classic** in the top bar: it opens the page you are on in the classic interface. On a phone, it is
+in the user menu.
 
 As an administrator, open **Add-ons >** the plugin **> Page setup** to see how its pages ask before
 an action, and to correct it. Your corrections hold for every user of the NAS. In a shell, as root,

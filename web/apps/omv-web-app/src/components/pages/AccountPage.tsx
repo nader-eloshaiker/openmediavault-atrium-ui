@@ -32,6 +32,7 @@ import {
 import { Trans, useTranslation } from "react-i18next";
 import { detailsEditable } from "../../account/account.ts";
 import { useSession } from "../../session/sessionContext.ts";
+import { focusWhenLive } from "../../shell/focusWhenLive.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { hasOwnPage, RESERVED_PERSON_NAMES } from "../../users/nameRules.ts";
 import { PERSON_SECTIONS } from "../../users/personPage.ts";
@@ -101,10 +102,13 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
     focus === "password" &&
     pathname === "/account/password" &&
     data !== undefined;
+  // On a fresh load the loading screen holds the app inert, so the focus waits for it to go.
   useEffect(() => {
-    if (arrivedAtPassword) {
-      passwordHeadingRef.current?.focus();
+    const heading = passwordHeadingRef.current;
+    if (!arrivedAtPassword || heading === null) {
+      return undefined;
     }
+    return focusWhenLive(heading);
   }, [arrivedAtPassword]);
 
   const title = <PageTitle>{t("account.title")}</PageTitle>;
