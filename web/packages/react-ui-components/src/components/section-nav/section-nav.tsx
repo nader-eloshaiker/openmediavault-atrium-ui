@@ -27,8 +27,8 @@ const CURRENT = '[data-slot="section-nav-item"] > [aria-current]';
  * page under one of them (an edit page) marks it with `aria-current="true"`.
  *
  * Drawn as the index column draws its pages, turned on its side: no track, the current page on the
- * area's filled thumb in the area's title ink, the thumb sliding to the new page on the standard curve
- * (at once under reduced motion). The section's home comes first with the section's icon, set apart
+ * selection's filled thumb (`selected-fill`, as in the navigation's index) in the title ink, the
+ * thumb sliding to the new page on the standard curve (at once under reduced motion). The section's home comes first with the section's icon, set apart
  * by a rule. At every width, pages that do not fit on one line go on to the next, so none is hidden
  * past the edge (owner, 2026-12-29: on a phone the row that scrolled sideways hid half the pages).
  * Under 40rem of page width the items are tighter, so six of them fit in two rows on a 390px phone.
@@ -114,7 +114,7 @@ function SectionNav({
             ref={thumbRef}
             data-slot="section-nav-thumb"
             data-shown="false"
-            className="absolute start-0 top-0 rounded-control bg-area-fill data-[moved=true]:transition-[inset-inline-start,top,width,height] data-[moved=true]:duration-base data-[moved=true]:ease-standard data-[shown=false]:opacity-0"
+            className="absolute start-0 top-0 rounded-control bg-selected-fill data-[moved=true]:transition-[inset-inline-start,top,width,height] data-[moved=true]:duration-base data-[moved=true]:ease-standard data-[shown=false]:opacity-0"
           />
         </span>
         {children}
@@ -127,7 +127,7 @@ interface SectionNavItemProps extends useRender.ComponentProps<"a"> {
   /**
    * `true` (or `"page"`): this item's page is the one shown (`aria-current="page"`). `"section"`: the
    * page shown is under this one, such as its edit page (`aria-current="true"`). Either way it takes
-   * the thumb, the area's title ink and semibold.
+   * the thumb, the title ink and semibold.
    */
   current?: boolean | "page" | "section";
   /** The section's own page, first in the bar: set apart from the pages after it by a rule. */

@@ -197,12 +197,12 @@ glyph, never a status hue.
 
 ### 3.4 Gradients and light: four kinds
 
-| Kind                        | Where                                                                | Means                    | Rule                                         |
-| --------------------------- | -------------------------------------------------------------------- | ------------------------ | -------------------------------------------- |
-| Area fill under a live line | Sparklines and live charts, from 0.32 alpha to 0 (`trace-area`)      | The area of the quantity | Series or trace colour only                  |
-| The platter's sheen         | The sign-in page's disk and the tracks behind it (`OpenDiskPicture`) | Light on a spinning disk | One hue per lobe, never blended              |
-| The rail's navy             | The floating rail's pill and its notch (`rail-ground`)               | The brand, the frame     | One hue, top to foot; the same in every area |
-| The area's tint             | The top of the content, under the bars (`area-tint`)                 | Where the reader is      | The current area's hue only, fading to none  |
+| Kind                        | Where                                                                | Means                    | Rule                                                     |
+| --------------------------- | -------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------- |
+| Area fill under a live line | Sparklines and live charts, from 0.32 alpha to 0 (`trace-area`)      | The area of the quantity | Series or trace colour only                              |
+| The platter's sheen         | The sign-in page's disk and the tracks behind it (`OpenDiskPicture`) | Light on a spinning disk | One hue per lobe, never blended                          |
+| The rail's navy             | The floating rail's pill and its notch (`rail-ground`)               | The brand, the frame     | One hue, top to foot; the same in every area             |
+| The page's tint             | The top of the content, under the bars (`page-tint`)                 | The brand, the frame     | Racing blue only, the same in every area, fading to none |
 
 The sheen is the owner's (2026-12-20: "some kind of modern gradient render in the background for the
 login screen but keep it NAS themed and playful"). It is drawn, not a wash: two lobes of light
@@ -211,7 +211,7 @@ blue and the other a narrow Volt highlight; across the page both are Racing blue
 under the tracks (a faint lime over a dark ground turns olive). The two hues never blend, because a
 blend of blue and lime passes through teal.
 
-**The rail's navy and the area's tint** are the owner's (2026-12-29, slice 33: "The navbar needs
+**The rail's navy and the page's tint** are the owner's (2026-12-29, slice 33: "The navbar needs
 some colour in the background like the gradient depicted in the reel. [...] the app does feel a
 little too gray, it needs some subtle colour in it"). They replace the "one gradient" rule for
 these two places only:
@@ -222,22 +222,23 @@ these two places only:
   to brand-950 `#001b39` (0.22); on a dark page, where it must still stand off the page, from
   navy-500 `#224974` (0.40) to navy-700 `#122e50` (0.30), with a navy-400 hairline edge, the inner
   top highlight and the long shadow of slice 32. Every channel falls from top to foot, so the two
-  stops are its lightest and darkest points. Its hover is a light Racing blue veil (brand-100 at
-  12%), so it reads at every height. The notch paints the same gradient, placed by where the disc
-  stands (`NavRail`), so no seam shows, also while the disc glides. No glow, no glass, no noise.
-  The area hues sit on one constant ground: each area's disc is audited on both stops of both
-  pages' rails.
-- **The area's tint**: the page ground takes a faint wash of the current area's hue at the top of
-  the content, fading to the plain ground over `--area-tint-reach` (22rem). Each area's hue at a
-  light, chromatic step (OKLCH 0.72 L, 0.035 to 0.14 C) at 8% in light, so it reads as colour and
-  not as a darker grey; a deeper step (0.45 L) at 10% in dark, so the page stays under a card's
-  ground. Storage is jade, Network azure, and so on; the dashboard and diagnostics take the brand.
-  The shell paints it on the row of the navigation and the page, so **the index shares the wash**:
-  a plain index beside a tinted page would draw an edge between them and read as a panel, and the
-  index is the area's own column. The top bar and the bands above stay on the solid page ground.
-  It is decoration: everything read on the page is audited again on each area's tint at its top
-  stop, where it is strongest (`tintPairs` in the audit). The light idle line moved from
-  graphite-550 to a new graphite-575 to keep 3:1 on it.
+  stops are its lightest and darkest points. Its hover is a faint light veil (brand-100 at 12%),
+  so it reads at every height. The current area's disc is **shaded, not tinted** (owner,
+  2026-12-29): a solid near-white (brand-50) with the drawing in brand-950, the same circle as the
+  hover veil, audited on both stops of both pages' rails. The notch paints the same gradient,
+  placed by where the disc stands (`NavRail`), so no seam shows, also while the disc glides. No
+  glow, no glass, no noise.
+- **The page's tint**: the page ground takes a faint wash of Racing blue at the top of the content,
+  fading to the plain ground over `--page-tint-reach` (22rem): brand-400 (OKLCH 0.715 0.142) at 8%
+  in light, so it reads as colour and not as a darker grey; brand-700 (0.45) at 10% in dark, so the
+  page stays under a card's ground. **One tint in every area** (owner, 2026-12-29: "the colour
+  coded subsystems produce inconsistency"); the per-area tints of slice 33's first pass are gone
+  with the per-area hues. The shell paints it on the row of the navigation and the page, so **the
+  index shares the wash**: a plain index beside a tinted page would draw an edge between them and
+  read as a panel. The top bar and the bands above stay on the solid page ground. It is
+  decoration: everything read on the page is audited again on the tint at its top stop, where it is
+  strongest (`tintPairs` in the audit). The light idle line moved from graphite-550 to a new
+  graphite-575 to keep 3:1 on it.
 
 Apart from these four there is no gradient. The ambient light from above the page, the material light of the
 drive-bay chassis and the card lit in its state are gone (owner, 2026-11-25; style guide 10): the
@@ -261,12 +262,13 @@ layer...)`), and checks a gradient at each of its stops, the worst stop deciding
 stop...)`). It reads `color-mix(in srgb, X N%, transparent)`, the form every wash is
 written in.
 
-**Result (2026-12-29, slice 33): 1602 required pairs, 0 failures, both themes.** The rail's navy
-and the area's tint added most of them: the current area's disc clears 3.89 to 3.99:1 on a light
-page's rail and 3.32 to 3.41:1 on a dark page's, a drawing over its plane 3.45:1 and 3.05:1, a
-hovered drawing 4.08 to 4.54:1, the focus ring 5.06 to 6.18:1. On the tint, text clears 4.64 to
-14.68:1 in light (the tightest: the current Storage page's words in the index over its wash) and
-5.45 to 14.21:1 in dark; marks 3.10:1 and up in light (the idle line) and 3.65:1 in dark.
+**Result (2026-12-29, one palette): 736 required pairs, 0 failures, both themes** (1602 after slice
+33's first pass, which audited each area's hue and tint; those pairs went with the hues). The
+rail's current disc clears 10.42:1 against a light page's navy and 8.54:1 against a dark page's,
+and 7.57 and 6.32:1 against a hovered item's veil beside it; the drawing on it 15.96:1 (14.19:1
+over its plane). A drawing over its plane on the navy clears 3.45:1 and 3.05:1, a hovered drawing
+4.08 to 4.54:1, the focus ring 5.06 to 6.18:1. On the tint, text clears 4.99:1 and up in light and
+5.49:1 and up in dark. 44 text pairs pass 4.5:1 but sit under APCA Lc 60.
 
 **Result (2026-12-20, on the scheme of design language 3): 696 required pairs, 0 failures, both
 themes** (164 before the new grounds, 430 before the scheme of 3.6, 624 on 2026-12-07; the count
@@ -310,7 +312,7 @@ upstream OMV 8, and with no violet anywhere.
 | The accent            | 124                | Volt `#c3f344`: "do this", the one action expected here, only as a fill with ink on it (design language 3.2)                                               |
 | The attention arc     | 27, 62 and 87      | Critical `#d01d21` (about the complement), warning, OMV's orange `#f78f00`, and pending gold `#ffcd47`                                                     |
 | Calm, beside the base | 151                | OK `#74e791`                                                                                                                                               |
-| The areas             | 170 to 258         | Storage jade 170, services sea 188, the brand's Racing blue 230, network azure 232, users denim 258; system graphite                                       |
+| Where the reader is   | 230                | Racing blue, the same in every area (owner, 2026-12-29: the per-area hues are retired)                                                                     |
 | The gaps between      | 178, 258, 345, 250 | The four chart series: sea, blue, magenta, and ink / ice (250) at the ends of the ladder                                                                   |
 | Ink on a light fill   | 252                | Racing blue's near-black, brand-950 `#001b39`                                                                                                              |
 
@@ -321,7 +323,7 @@ upstream OMV 8, and with no violet anywhere.
 - **Calm is beside it.** OK sits on the cool side between Racing blue and Volt.
 - **The accent is louder by lightness and chroma**, the lightest and most saturated colour on a
   healthy screen, and is kept apart from OK and the gold by form, since it sits near both.
-- **Series live in the gaps**, never on a signal hue, an area hue or violet.
+- **Series live in the gaps**, never on a signal hue, Racing blue or violet.
 - **One ink.** Words on a light fill are Racing blue's near-black: the Volt button (13.17:1), pending
   (11.42:1), "Saved" on the OK fill (11.02:1), the dark destructive button (5.93:1), the dark
   checked mark. White on the dark fills.
@@ -749,7 +751,7 @@ or third-party asset. lucide stays for small interface glyphs only.
 
 **The rail's area drawings** (design language 5) follow their own rules, the style of a silkscreen on
 a device panel: a 1.5 stroke with square ends and mitred corners, small radii, and one closed plane
-in the area's fill. The drawings above keep round caps and joins.
+in a Racing blue fill. The drawings above keep round caps and joins.
 
 **The set** (first drawn in `src/lab/art.tsx` and `screens/parts.tsx`, both removed on 2026-11-27;
 see section 15):
@@ -780,9 +782,10 @@ creation previews using the arrangement drawing with the real disks.
   index lists one area's pages under the area's name, with no folding groups: one press to an area,
   one to a page. The index shows the current page's area; a press on another tile lists that area
   until the reader follows a link. The dashboard has no index and takes the width. Where the reader
-  is wears the area's fill: on the rail a disc with a notch on the pill's edge, gliding on the
-  spring; in the index a filled thumb, inset with a gap, that slides when the place changes. The
-  row of the index and the page wears the area's tint at its top (3.4).
+  is, the same in every area (owner, 2026-12-29): on the rail a light, shaded disc with a notch on
+  the pill's edge, gliding on the spring, the same circle as the hover veil; in the index the
+  selection's filled thumb, inset with a gap, that slides when the place changes. The row of the
+  index and the page wears the page's tint at its top (3.4).
 - **Under 1024px** the same rail and index sit in a drawer, which always shows an index.
 - Until 2026-12-20 the navigation was Sky's sidebar, where only the current group was open and the
   others folded. Upstream OMV 8's Material sidebar has the same shape, so it went. (The lab also

@@ -69,9 +69,10 @@ describe("the shell's sidebar", () => {
 });
 
 describe("the shell's colour", () => {
-  it("tints the top of the content in the area's hue, behind the index and the page alike", () => {
+  it("tints the top of the content in the one brand tint, behind the index and the page alike", () => {
     // owner, 2026-12-29 (slice 33): "the app does feel a little too gray". One wash on the row of the
-    // sidebar and the page, keyed on the area, so no edge stands between the index and the page.
+    // sidebar and the page, so no edge stands between the index and the page; the same tint in every
+    // area (owner, 2026-12-29: one palette, no hue per area).
     render(
       <Shell
         mainId="main"
@@ -84,7 +85,7 @@ describe("the shell's colour", () => {
     );
     const body = document.querySelector('[data-slot="shell-body"]');
     expect(body).toHaveAttribute("data-area", "storage");
-    expect(body).toHaveClass("area-tint");
+    expect(body).toHaveClass("page-tint");
     expect(body?.contains(document.querySelector("main"))).toBe(true);
     expect(
       body?.contains(document.querySelector('[data-slot="shell-sidebar"]')),
@@ -93,7 +94,7 @@ describe("the shell's colour", () => {
     expect(body?.contains(document.querySelector("header"))).toBe(false);
   });
 
-  it("takes the brand when no area is given (the dashboard)", () => {
+  it("names the brand area when none is given (the dashboard)", () => {
     renderShell();
     expect(document.querySelector('[data-slot="shell-body"]')).toHaveAttribute(
       "data-area",

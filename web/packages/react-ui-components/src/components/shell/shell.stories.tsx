@@ -715,8 +715,9 @@ export const SecureConnection: Story = {
 };
 
 /**
- * The area's tint (owner, 2026-12-29, slice 33): the top of the content takes a faint wash of the
- * area's hue, behind the index and the page alike, fading to the plain page. Storage is jade.
+ * The page's tint (owner, 2026-12-29, slice 33): the top of the content takes a faint wash of Racing
+ * blue, behind the index and the page alike, fading to the plain page. The same tint, disc and
+ * thumb in every area (owner, 2026-12-29: one palette, no hue per area).
  */
 export const TintStorage: Story = {
   globals: { theme: "Light" },
@@ -725,7 +726,7 @@ export const TintStorage: Story = {
   ),
 };
 
-/** Network's azure tint, in the dark theme: the page stays under a card's ground. */
+/** Network in the dark theme: the same tint as Storage; the page stays under a card's ground. */
 export const TintNetwork: Story = {
   globals: { theme: "Dark" },
   render: () => (
@@ -733,7 +734,7 @@ export const TintNetwork: Story = {
   ),
 };
 
-/** The dashboard takes the brand's tint; the rail is the same navy in every area. */
+/** The dashboard: the same tint, and the rail the same navy, as every area. */
 export const TintDashboard: Story = {
   globals: { theme: "Light" },
   render: () => <DemoShell notice={false} page="dashboard" />,

@@ -1,6 +1,6 @@
 ---
 name: colour-theory
-description: Colour theory applied to the openmediavault web interface - colour as a signal channel, the colour budget (which hue may do which job), the one colour scheme every hue takes a place in ("Graphite, Racing blue and Volt": Racing blue base, attention on the warm arc opposite it, OK beside it, areas on the cool arc, series in the gaps, Racing blue's near-black ink), Racing blue's brand and interaction roles and the Volt accent, light and gradients, pending gold, warning orange, status fill/label/stroke families, the graphite neutral ramp, dark-theme derivation, chart palettes, tints and gradients, contrast (WCAG 2.2 bar, APCA advisory), colour-vision deficiency, and the scripted colour audit. Triggers on choosing or changing a colour, a token, a status or pending colour, a hover/selected/focus colour, a chart series, a tint, dark-mode colour, contrast, colour blindness, and colour reviews.
+description: Colour theory applied to the openmediavault web interface - colour as a signal channel, the colour budget (which hue may do which job), the one colour scheme every hue takes a place in ("Graphite, Racing blue and Volt": Racing blue base and where the reader is, attention on the warm arc opposite it, OK beside it, series in the gaps, Racing blue's near-black ink), Racing blue's brand and interaction roles and the Volt accent, light and gradients, pending gold, warning orange, status fill/label/stroke families, the graphite neutral ramp, dark-theme derivation, chart palettes, tints and gradients, contrast (WCAG 2.2 bar, APCA advisory), colour-vision deficiency, and the scripted colour audit. Triggers on choosing or changing a colour, a token, a status or pending colour, a hover/selected/focus colour, a chart series, a tint, dark-mode colour, contrast, colour blindness, and colour reviews.
 ---
 
 # Colour theory for the openmediavault web interface
@@ -64,8 +64,10 @@ language 3. Measure hue in OKLCH (`node tools/colour-audit.mjs measure '#hex' '#
   warning at 62, pending at 87. Lightness falls with hue, gold lightest, red darkest; keep that
   order, it is what separates them under colour-vision deficiency.
 - **OK at 151**, between Racing blue and Volt on the calm side.
-- **The areas, the cool arc either side of Racing blue (170 to 258)**: jade, sea, Racing blue, azure, denim,
-  and graphite for System. Never violet or indigo.
+- **Where the reader is: Racing blue, the same in every area** (owner, 2026-12-29: "the colour
+  coded subsystems produce inconsistency"). The per-area hues of 2026-12-17 and 2026-12-20 (jade,
+  sea, azure, denim, graphite) are retired; `data-area` resolves to one family (`area-brand*`) in
+  every area. Never bring back a hue per area.
 - **The gaps, 178, 258, 345, 250**: the chart series, on an even lightness ladder; the fourth,
   ink in light and ice in dark, holds the ladder's far end so it never meets the trace, and no
   series reads as violet.
@@ -91,20 +93,19 @@ The checks that follow from it:
   checked controls, the focus ring: `link`, `selected*`, `focus-ring`). Volt (`action*`, shadcn
   `primary`) means "this is the one to press": the primary button, the next step on an item that
   needs the person, the current step, the first-steps progress, an empty state's create. In-place
-  hover of a control is the neutral `muted` step; the hover of a row that opens something is its
-  area's hover wash (`area-<name>-hover`, 22% of the area's ink in light and 26% in dark; owner,
-  2026-12-23, made clearly stronger the same day), with its title in the area's ink on a card and
-  its deep ink on the page (the ink alone is 4.1 to 4.3:1 there in light), and a
-  pressed step `area-<name>-pressed` (25% and 28%, the most a row's secondary words allow at 4.5:1);
-  selected is a Racing blue tint or fill;
+  hover of a control is the neutral `muted` step; a row that opens something has no hover ground
+  (owner, 2026-12-24): it lifts and takes an outline in the area's ink, Racing blue in every area,
+  its title in that ink and, pressed, in the deep ink (`area-brand-title`);
+  selected is a Racing blue tint or fill (the navigation's index and a section's page bar wear
+  `selected-fill`; the rail's current area a light, shaded disc, `rail-current`);
   focus is the Racing blue ring, so
   tabbing through a form never paints the accent.
 - **The accent is scarce.** One filled per region, at most three accent elements in a viewport,
   about 2% of it by area. Never a status, pending, a link, selection, a hover, a heading, a chart
   series or decoration; it never pulses.
-- **Count the hues on a screen.** Graphite, Racing blue, the Volt fill, the page's own area hue, the
+- **Count the hues on a screen.** Graphite, Racing blue, the Volt fill, the
   status hues present, chart series. Any other hue names its job from the table or goes.
-- **There is no "info" colour.** Racing blue is taken by interaction and the blues by the areas.
+- **There is no "info" colour.** Racing blue is taken by interaction and by where the reader is.
 
 The four project-specific splits, and why (design language 3; style guide 3.3 and 3.4):
 
@@ -205,9 +206,9 @@ stock interface, and the new fills are no better as words. A word always takes `
 - State layers use the neutral steps (`muted`, `muted-strong`). Pick tonal step or overlay per
   component; do not mix.
 - **Four kinds of gradient** (foundation 3.4): the area under a live line (series or trace colour
-  only); the rail's navy, top to foot, the same in every area (owner, 2026-12-29); the current
-  area's tint at the top of the page, fading to the plain ground over `--area-tint-reach` (owner,
-  2026-12-29); and nothing else. The ambient light, the material light of the chassis and the card lit in its state
+  only); the rail's navy, top to foot, the same in every area (owner, 2026-12-29); the page's
+  tint at the top of the content, one Racing blue tint in every area, fading to the plain ground
+  over `--page-tint-reach` (owner, 2026-12-29); and nothing else. The ambient light, the material light of the chassis and the card lit in its state
   are gone (owner, 2026-11-25; style guide 10). A gradient is audited at every stop with
   `gradient(name, stop...)`; the worst stop decides. Never a glow, a radial wash, any other gradient on a
   surface, a gradient on a button, gradient text or borders, dithering, noise, grain, blur, mesh or blob
@@ -250,7 +251,8 @@ guide's numbers.
 
 - [ ] Every chromatic element names one of the five jobs; decoration is neutral.
 - [ ] Racing blue is the only interaction hue and Volt only says "do this", only as a fill; in light no
-      lime words; a control's hover neutral, a row's hover its area's wash; one filled accent per region.
+      lime words; a control's hover neutral, a row's hover its outline in the area's ink; one filled
+      accent per region; no hue per area.
 - [ ] Every colour has its place in the scheme; inks on light fills are Racing blue's near-black; no muddy
       in-between hue, and chroma and lightness in step with the family's siblings.
 - [ ] No violet, indigo or purple; no multi-hue gradient.

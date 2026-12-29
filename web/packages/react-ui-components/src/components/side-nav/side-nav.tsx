@@ -47,10 +47,10 @@ interface SideNavGroupProps {
   label: React.ReactNode;
   /**
    * An icon before the name, decorative (`AreaTile`, size `nav`): in the secondary ink, and in the
-   * group's area colour while the group is current.
+   * brand's ink while the group is current.
    */
   icon?: React.ReactElement;
-  /** The group's area, whose hue its icon takes (design/tokens.css, "Areas"). */
+  /** The group's area (`data-area`; every area takes the one palette, owner 2026-12-29). */
   area?: Area;
   /**
    * The current page is in this group: its name takes the selected blue, and it opens whenever it
@@ -100,7 +100,8 @@ function SideNavGroup({
     <Collapsible.Root
       data-slot="side-nav-group"
       data-current={current || undefined}
-      // Where the reader is takes the area's hue; the other groups stay neutral (tokens, "Areas").
+      // Where the reader is takes the brand's ink; the other groups stay neutral (tokens, "Where the
+      // reader is").
       data-area={area ? (current ? area : "neutral") : undefined}
       open={open}
       onOpenChange={(next) => {

@@ -69,9 +69,8 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
   /** The main region's id, the skip link's target. */
   mainId: string;
   /**
-   * The area the reader is in: the navigation and the page beside it take its hue (`data-area`),
-   * and the top of the content a faint wash of it, fading to the plain page (`area-tint`; owner,
-   * 2026-12-29). The dashboard and anything outside an area take the brand.
+   * The area the reader is in (`data-area`). Every area takes the one theme palette (owner,
+   * 2026-12-29: no hue per area), so it names the place for styles and tests, not a colour.
    */
   area?: Area;
   /** The page. */
@@ -83,9 +82,10 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
 /**
  * The application shell (foundation 10): the page ground (no glow, style guide 10), then in order
  * and never side by side the skip link, the top bar, the notices (UI-12) and the pending band, then
- * the sidebar beside the page. The row of the sidebar and the page wears the area's tint at its top
- * (slice 33: "the app does feel a little too gray"), one wash behind both, so no edge stands between
- * the index and the page; the bars above stay on the solid page ground. The top bar, sidebar and band are named for the page-change view
+ * the sidebar beside the page. The row of the sidebar and the page wears the page's tint at its top
+ * (slice 33: "the app does feel a little too gray"), one faint Racing blue wash behind both, the same
+ * in every area, so no edge stands between the index and the page; the bars above stay on the solid
+ * page ground. The top bar, sidebar and band are named for the page-change view
  * transition and stay still while the page in `main` fades and scales up from 0.985 (foundation 7.2;
  * the rules are in css-ui-style). `main` takes focus from the skip link without drawing a ring.
  * The sidebar always fits the window under the top bar, also while a band shows above it, so the
@@ -132,7 +132,7 @@ function Shell({
       <div
         data-slot="shell-body"
         data-area={area}
-        className="area-tint flex flex-1 items-start"
+        className="page-tint flex flex-1 items-start"
       >
         {sidebar ? (
           <aside

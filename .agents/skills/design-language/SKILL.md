@@ -42,8 +42,10 @@ else is right about it.
   `action-label` (ink) on the Volt wash and the edge is `action-stroke`; a lime word is a defect.
 - **Volt beside OK or pending is told apart by form**: a button with a verb against an icon with its
   word, or against the gold band or a labelled chip. Never a bare Volt dot or line.
-- **The area hue marks where the reader is**: the current rail tile, the current page in the index,
-  the page's icon, title and sections. Nowhere else.
+- **Where the reader is takes Racing blue, the same in every area** (owner, 2026-12-29: the
+  per-area hues are retired): the current rail tile (a light, shaded disc with the drawing in the
+  near-black), the current page in the index (the selection's thumb), the page's icon, title and
+  sections. No area has a hue of its own; never add one.
 - **Status hues and the gold mean what they always meant**; they did not change.
 - **No violet, indigo or purple, ever**, and no multi-hue gradient.
 - Need a colour that is not there? Go through `colour-theory` section 11 and the audit first. A new
@@ -75,12 +77,13 @@ else is right about it.
   (`nav-rail/`), composed in the app's `MainNav`. Do not build another sidebar, a folding group or a
   second menu.
 - A new page goes into its area's index. A new area is a new tile, in the order of design language
-  6.1, with its own drawing and its area hue.
+  6.1, with its own drawing; it takes the one palette like every other area.
 - The rail is a floating navy pill, always dark (the `dark` class), its navy the same in every
   area (owner, 2026-12-29). Check what you put on it with the dark tokens on both of its gradient
   stops, in both themes.
-- The current place wears the filled, inset thumb, which slides. Do not add a second marker (an edge,
-  a dot, an underline).
+- The current place wears the filled, inset thumb, which slides: on the rail the light disc, the same
+  circle as the hover veil; in the index `selected-fill`. Do not add a second marker (an edge, a
+  dot, an underline).
 - Keep the accessibility contract of design language 6.3: one `nav` named "Main navigation", disclosure
   buttons with `aria-expanded` and `aria-controls`, `aria-current` on the current place.
 

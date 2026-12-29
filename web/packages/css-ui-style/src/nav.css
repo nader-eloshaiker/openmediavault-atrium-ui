@@ -3,11 +3,14 @@
  * "plane" and "led"), `NavRailItem` (`area-tile-nav`) and `NavIndex` (`nav-masthead`,
  * `nav-index-item`).
  *
- * Colour: a splash of the palette on every rail drawing (its plane in the Racing blue tint, `nav-plane`);
- * the current area's drawing takes its own area's fill instead (areas.css). Each drawing has one LED:
- * unlit (an outline) everywhere, lit in Volt where the reader is, on the current rail item and on
- * the index's masthead. The accent's job there is "you are here", once in the rail and once over the
- * list, which keeps it within the accent budget (style guide 2.1).
+ * Colour: a splash of the palette on every rail drawing (its plane in the Racing blue tint, `nav-plane`).
+ * The current area's drawing stands on the rail's light, shaded disc (`rail-current`, owner
+ * 2026-12-29) in the brand's near-black (`rail-current-foreground`), its plane in the area's fill
+ * (areas.css), the same in every area. Each drawing has one LED: unlit (an outline) everywhere, lit
+ * in Volt where the reader is, on the current rail item and on the index's masthead; on the light
+ * disc the lit LED is edged in the drawing's ink, since Volt alone does not part from a near-white.
+ * The accent's job there is "you are here", once in the rail and once over the list, which keeps it
+ * within the accent budget (style guide 2.1).
  *
  * Motion: the index plays its arrival inside its own column, once per area (it is mounted again for
  * each): the masthead's lines draw, its plane fills, its LED lights on the settle curve; the name and
@@ -40,6 +43,9 @@
   [data-slot="nav-masthead"] [data-part="led"] {
     fill: var(--theme-action);
     stroke: var(--theme-action-stroke);
+  }
+  [data-slot="area-tile-nav"]:not([data-area="neutral"]) [data-part="led"] {
+    stroke: var(--theme-rail-current-foreground);
   }
 
   /* The masthead's second tone: the area's fill, as on the current rail item. */

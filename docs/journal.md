@@ -3205,3 +3205,14 @@ gradient lighter at the top, a step lighter on a dark page; its notch paints the
 top of the content takes a faint tint of the current area's hue, fading out over 22rem
 (`area-tint`), shared by the index. This replaces slice 32's "no navy" and the "one gradient" rule
 for these two places only (visual foundation 3.4). Audit: 1602 pairs, 0 failed; neutrals unchanged.
+
+## 2026-12-29 — One palette for every area; the rail's current disc is shaded (owner)
+
+The owner said: "I'm starting to have second thoughts about the colour coded subsystems, it produces
+inconsistency. Let's move it to the original theme colour palette." The area hues of 2026-12-17 and
+2026-12-20 (storage jade, services sea, network azure, users denim, system graphite) are retired:
+every `data-area` resolves to Racing blue's family, and the page's tint (`page-tint`) is one brand
+tint in every area. The index's current page wears the selection's thumb (`selected-fill`). On the
+rail, hover and current share one circle (at the pill's ends the disc had taken a group selector's
+squircle corner), and the current disc is "shaded differently, not tinted": a near-white disc
+(`rail-current`) with the drawing in the near-black. Audit: 736 pairs, 0 failed.

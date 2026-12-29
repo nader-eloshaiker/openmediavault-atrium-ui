@@ -41,8 +41,7 @@
   --unknown:var(--status-unknown); --unknown-stroke:#6b7782; --unknown-label:#4d5964; --unknown-wash:color-mix(in srgb, var(--status-unknown) 10%, transparent);
   --destructive:#b7191c; --destructive-foreground:#ffffff;
   --series-1:#11458c; --series-2:#269380; --series-3:#943171; --series-4:#142f4b;
-  --area-brand:var(--brand-700); --area-storage:#236c57; --area-network:#1e6585; --area-users:#3e5e8d; --area-services:#1a6b65; --area-system:#4e6166;
-  --area-brand-title:#08465d; --area-storage-title:#1d4639; --area-network-title:#1a4255; --area-users-title:#2b3e5a; --area-services-title:#194542; --area-system-title:#343f42;
+  --area-brand:var(--brand-700); --area-brand-title:#08465d;
   --area-fill-mix:18%; --area-wash-mix:10%;
   --usage:var(--brand-600); --usage-empty:var(--graphite-350); --usage-track:var(--graphite-200);
   --terminal:#111617; --terminal-foreground:var(--graphite-200); --terminal-muted:var(--graphite-500); --terminal-edge:#111617;
@@ -78,8 +77,7 @@
   --unknown-stroke:var(--status-unknown); --unknown-label:#b3bcc3;
   --destructive:#f66d67; --destructive-foreground:var(--brand-950);
   --series-1:#74a6ef; --series-2:#7ef0d7; --series-3:#cd6ca6; --series-4:#e3f0fe;
-  --area-brand:var(--brand-300); --area-storage:#88cfb6; --area-network:#88c7e9; --area-users:#9ec0f2; --area-services:#83cec7; --area-system:#acc2c8;
-  --area-brand-title:#c0e6eb; --area-storage-title:#c8e6da; --area-network-title:#c6e3f3; --area-users-title:#cfdff8; --area-services-title:#c6e6e2; --area-system-title:#d6e0e3;
+  --area-brand:var(--brand-300); --area-brand-title:#c4e4f4;
   --area-fill-mix:22%; --area-wash-mix:14%;
   --usage:var(--brand-400); --usage-empty:var(--graphite-750); --usage-track:var(--graphite-850);
   --terminal:#0b0e11; --terminal-edge:var(--graphite-750);
@@ -88,13 +86,9 @@
   --shadow-floating:inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 60px rgb(0 0 0 / 0.55);
   --scrim:rgb(0 0 0 / 0.62);
 }
-/* An area: its ink, title, fill and wash, as css-ui-style's data-area does. */
-[data-area="brand"] { --area:var(--area-brand); --area-title:var(--area-brand-title); }
-[data-area="storage"] { --area:var(--area-storage); --area-title:var(--area-storage-title); }
-[data-area="network"] { --area:var(--area-network); --area-title:var(--area-network-title); }
-[data-area="users"] { --area:var(--area-users); --area-title:var(--area-users-title); }
-[data-area="services"] { --area:var(--area-services); --area-title:var(--area-services-title); }
-[data-area="system"] { --area:var(--area-system); --area-title:var(--area-system-title); }
+/* An area: its ink, title, fill and wash, as css-ui-style's data-area does. One palette in every area
+   (owner, 2026-12-29): every data-area resolves to Racing blue's family. */
+[data-area] { --area:var(--area-brand); --area-title:var(--area-brand-title); }
 [data-area] { --area-fill:color-mix(in srgb, var(--area) var(--area-fill-mix), transparent); --area-wash:color-mix(in srgb, var(--area) var(--area-wash-mix), transparent); }
 
 * { box-sizing:border-box; }
@@ -197,7 +191,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
    navy gradient in every area (slice 33; on a dark page navy-500 to navy-700). */
 .rail { display:inline-flex; flex-direction:column; gap:4px; padding:6px; width:84px; border-radius:var(--radius-lg); background:linear-gradient(to bottom, var(--navy-600), var(--brand-950)); color:var(--muted-foreground); box-shadow:var(--shadow-raised); }
 .rail span { display:flex; align-items:center; justify-content:center; min-height:60px; border-radius:var(--radius-md); font:500 0.75rem var(--font-sans); }
-.rail span[aria-current] { background:var(--area-fill); color:var(--foreground); font-weight:600; }
+.rail span[aria-current] { background:var(--brand-50); color:var(--brand-950); font-weight:600; }
 .areas { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
 .areas div { border-radius:var(--radius-md); padding:10px 12px; background:var(--area-wash); color:var(--area); font-weight:600; }
 .areas div b { display:block; color:var(--area-title); font-size:1.0625rem; }
@@ -379,17 +373,14 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
     </div>
     <p class="note">No status hue, Racing blue, Volt, violet or the pending gold is ever a series.</p>
   </div>
-  <h2>Areas: the ink, the page title and the wash</h2>
+  <h2>Where the reader is: one palette in every area (the ink, the page title and the wash)</h2>
   <div class="areas">
-    <div data-area="brand"><b>Dashboard</b>Racing blue 230</div>
-    <div data-area="storage"><b>Storage</b>jade 170</div>
-    <div data-area="services"><b>Services</b>sea 188</div>
-    <div data-area="network"><b>Network</b>azure 232</div>
-    <div data-area="users"><b>Users</b>denim 258</div>
-    <div data-area="system"><b>System</b>graphite</div>
+    <div data-area="brand"><b>Dashboard</b>Racing blue</div>
+    <div data-area="storage"><b>Storage</b>Racing blue</div>
+    <div data-area="network"><b>Network</b>Racing blue</div>
   </div>
 
-  <h2>The navigation rail: always dark, on the brand's navy, the current area on its filled thumb</h2>
+  <h2>The navigation rail: always dark, on the brand's navy, the current area on a light, shaded disc</h2>
   <div class="rail dark" aria-hidden="true">
     <span>Dashboard</span><span>System</span><span>Network</span><span data-area="storage" aria-current="true">Storage</span><span>Services</span>
   </div>

@@ -253,6 +253,16 @@ export function placeThumb(
   }
 }
 
+interface SegmentThumbOptions {
+  /**
+   * Round the items and the fill where they touch a corner of the track (`markSegmentCorners`).
+   * Default `true`, for a group selector inside a bordered track. `false` where every item has its
+   * own shape that must hold at the ends too: the rail's discs are circles at the top and the foot
+   * as everywhere else (owner, 2026-12-29: the current disc must match the hover's round shape).
+   */
+  corners?: boolean;
+}
+
 /** Keeps the fill on the chosen segment: on a new choice, a new layout, and any resize. */
 export function useSegmentThumb(
   track: React.RefObject<HTMLDivElement | null>,
@@ -260,8 +270,9 @@ export function useSegmentThumb(
   items: React.RefObject<Map<string, HTMLElement>>,
   value: string | null,
   layout: string,
+  { corners = true }: SegmentThumbOptions = {},
 ) {
-  useSegmentCorners(track, () => items.current.values());
+  useSegmentCorners(track, () => (corners ? items.current.values() : []));
   const lastLayoutRef = React.useRef(layout);
   const place = React.useCallback(() => {
     const fill = thumb.current;
