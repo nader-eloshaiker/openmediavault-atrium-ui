@@ -12,7 +12,7 @@ port_arg = $(if $(PORT),--port $(PORT))
 
 .DEFAULT_GOAL := help
 
-.PHONY: help dev dev-nas storybook preview test install lint typecheck unit format-check contract tools build build-check colour drift browser deb docker-deb package-test clean
+.PHONY: help dev dev-nas storybook preview test install lint typecheck unit format-check contract tools build build-check colour drift browser deb docker-deb package-test vm-provision clean
 
 help:
 	@echo "Run the app (dependencies are installed on first use):"
@@ -104,6 +104,12 @@ docker-deb:
 # (never the owner's server): make package-test NAS=<ssh destination>. See tools/package-test.
 package-test:
 	tools/package-test/run.sh $(NAS)
+
+# The state the VM browser suite needs, on a disposable test VM only (never the owner's server):
+# make vm-provision NAS=<ssh destination> [MODE=second-pass|second-pass-end]. See tools/vm-provision.
+MODE ?= provision
+vm-provision:
+	tools/vm-provision/run.sh $(NAS) $(MODE)
 
 clean:
 	rm -rf debian/openmediavault-atrium-ui debian/.debhelper debian/files debian/*.substvars debian/debhelper-build-stamp debian/*.debhelper.log

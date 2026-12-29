@@ -15,11 +15,9 @@
 // (support/vmFixtures.ts), except the replies listed below, each checked by its call.
 import type { ConsoleMessage, Page, Response } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import {
-  expectDashboard,
-  openNavGroup,
-  revealPendingBand,
-} from "../support/shell.ts";
+import { expectDashboard, openNavGroup } from "../support/shell.ts";
+import { applyFromBand as applyBand } from "./support/pendingBand.ts";
+import { everyDiskOffered } from "./support/scratchDisks.ts";
 import { expect, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
@@ -349,20 +347,6 @@ function journey(page: Page): Journey {
 const times = (seen: Journey, call: string) =>
   seen.calls.filter((c) => c === call).length;
 
-async function applyBand(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
-
 type Layout = keyof typeof copy.zfsCreate.layouts;
 
 /** A layout's card: its title, then its term ("RAID-Z1"; "Mirror"). */
@@ -424,13 +408,14 @@ async function createForm(page: Page, disks: readonly string[]) {
     await preflight.isVisible(),
     "Changes are pending on the VM; the ZFS flows do not start, and nothing is created.",
   );
-  for (const disk of disks) {
-    test.skip(
-      (await page.getByRole("checkbox", { name: driveName(disk) }).count()) ===
-        0,
-      "The create form does not offer every scratch disk; nothing is created.",
-    );
-  }
+  // The first cards can show before every disk's card has taken its place: give them a moment.
+  const offered = await everyDiskOffered(disks, (disk) =>
+    page.getByRole("checkbox", { name: driveName(disk) }),
+  );
+  test.skip(
+    !offered,
+    "The create form does not offer every scratch disk; nothing is created.",
+  );
 }
 
 /** Create a pool from the form; returns when the result says it is ready. */
@@ -542,13 +527,11 @@ test.describe("ZFS journeys on the VM", () => {
       nav.getByRole("link", { name: copy.nav.items.storage.zfs, exact: true }),
     ).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(2_000);
-    // The dashboard reads only getPoolStatus (P14); the probe runs no command.
+    // The dashboard reads getPoolStatus (P14), each pool's devices and, once, the pool list for each
+    // pool's last scrub (the overdue rows); the probe runs no command.
     expect(seen.calls).toContain("Zfs.listCompressionTypes");
-    for (const call of [
-      "Zfs.listPools",
-      "Zfs.getObjectDetails",
-      "Zfs.getAllSnapshots",
-    ]) {
+    expect(times(seen, "Zfs.listPools")).toBeLessThanOrEqual(1);
+    for (const call of ["Zfs.getObjectDetails", "Zfs.getAllSnapshots"]) {
       expect(seen.calls).not.toContain(call);
     }
     await nav
@@ -591,10 +574,11 @@ test.describe("ZFS journeys on the VM", () => {
     expect(times(seen, "Zfs.addPool")).toBe(1);
     expect(times(seen, "Zfs.addObject")).toBe(1);
     expect(times(seen, "Config.applyChangesBg")).toBe(1);
-    // "tank/data is ready for shared folders with … free."
-    await expect(
-      page.getByText(copy.zfsCreate.done.fs.split("{{size}}")[0] ?? ""),
-    ).toBeVisible();
+    // "<fs>tank/data</fs> is ready for shared folders with … free.": the words between.
+    const ready = copy.zfsCreate.done.fs
+      .replace("<fs></fs>", "")
+      .split("{{size}}")[0];
+    await expect(page.getByText(ready ?? "").first()).toBeVisible();
 
     // The pool's page: two working disks; its file system.
     await page.goto("/ui/storage/zfs/pools/tank");

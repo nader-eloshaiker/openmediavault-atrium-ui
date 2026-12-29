@@ -74,7 +74,7 @@ form on the VM by capture (section 15).
 | `state` is `false` or empty | **Unknown** | "Could not read its state." |
 | `inactive`, or `not started` | **Critical** | "Not running. Some of its disks are missing, so its files cannot be reached." |
 | `failed` | **Critical** | "Failed. Too many of its disks are missing or have failed, so its files cannot be reached." |
-| `degraded` and `recovering` | **Critical** | "A disk is missing. Rebuilding onto {{disk}}: {{progress}}. Until this ends it cannot lose another disk." (RAID6 with one disk missing: "…Until this ends it can lose one more disk.") |
+| `degraded` and `recovering` (or `syncaction` `recover`, or a disk the report lists as rebuilding) | **Critical** | "A disk is missing. Rebuilding onto {{disk}}: {{progress}}. Until this ends it cannot lose another disk." (RAID6 with one disk missing: "…Until this ends it can lose one more disk.") |
 | `degraded`, nothing recovering | **Critical** | "A disk is missing or has failed. If one more fails, its files are lost. Replace the disk." (RAID6 with one missing: "…It can lose one more disk, but replace this one soon.") |
 | `reshaping` (or `syncaction` `reshape`) | **Warning** | "Being reshaped to use the added disks: {{progress}}. Do not turn off the NAS until this ends." |
 | `resyncing` with `PENDING` | **Warning** | "Waiting to synchronise its disks. This starts when something is first written to it." **[verify]** |
@@ -85,6 +85,10 @@ form on the VM by capture (section 15).
 | `clean` or `active`, none of the above | **OK** | none |
 | anything else | **Unknown** | "Its state is “{{state}}”, which this page does not recognise." |
 
+- **A disk the report lists as rebuilding makes it a rebuild** (2026-12-24, seen on the VM): right
+  after a disk is added back, the kernel can still say `clean, degraded` with `syncaction` `idle`
+  while the report already lists the disk as `spare rebuilding`. Read as "nothing recovering", the
+  page would not poll (0.5) and would stand at "Replace the disk" until it is opened again.
 - **A degraded array is Critical**, as the style guide names it (its 2: "a degraded array"), even
   while it rebuilds and even for RAID6 with one disk missing: until the rebuild ends, it is short of a
   disk. The words say how much protection is left.

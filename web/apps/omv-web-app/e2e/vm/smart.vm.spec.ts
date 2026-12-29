@@ -9,7 +9,7 @@
 import type { Page, Request } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
 import { expectDashboard } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -64,6 +64,9 @@ function recordUnexpectedFailures(page: Page): string[] {
       name = `${String(field(body, "service"))}.${String(field(body, "method"))}`;
     } catch {
       // Not a JSON call: unexpected.
+    }
+    if (response.status() === 404 && isPluginProbe(name)) {
+      return;
     }
     const expectedCall =
       name === "Smart.getDeviceSettings" && response.status() === 500;
@@ -174,6 +177,9 @@ test.describe("an administrator", () => {
     const replies = recordReplies(page);
     const unexpected = recordUnexpectedFailures(page);
     await signIn(page, vm.admin);
+    // The three pages' own calls, from their load on: the dashboard reads each awake disk's kind
+    // (Smart.getInformation) before the loading screen goes, and that is the dashboard's rule.
+    const from = calls.length;
 
     await page.goto("/ui/storage/smart");
     await expect(page).toHaveURL(/\/ui\/storage\/smart\/overview$/);
@@ -235,8 +241,9 @@ test.describe("an administrator", () => {
       page.getByRole("button", { name: copy.common.save }),
     ).toHaveAttribute("aria-disabled", "true");
 
+    const pages = calls.slice(from);
     for (const call of [...WAKING, ...WRITES]) {
-      expect(calls, `${call} was called`).not.toContain(call);
+      expect(pages, `${call} was called`).not.toContain(call);
     }
     expect(unexpected).toEqual([]);
   });

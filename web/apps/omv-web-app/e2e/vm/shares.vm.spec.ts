@@ -21,8 +21,9 @@
 // fails a test (support/vmFixtures.ts), except the replies listed below.
 import type { Page, Response } from "@playwright/test";
 import copy from "../../src/locales/en/common.json" with { type: "json" };
-import { expectDashboard, revealPendingBand } from "../support/shell.ts";
-import { expect, target, test } from "./support/vmFixtures.ts";
+import { expectDashboard } from "../support/shell.ts";
+import { applyFromBand as applyPending } from "./support/pendingBand.ts";
+import { expect, isPluginProbe, target, test } from "./support/vmFixtures.ts";
 import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
@@ -99,7 +100,7 @@ function watch(page: Page): Watch {
       }
       const expected =
         response.status() === 401 ||
-        (response.status() === 404 && name === "MdMgmt.enumerateDevices") ||
+        (response.status() === 404 && isPluginProbe(name)) ||
         (response.status() === 500 && name === "Smart.getDeviceSettings");
       if (!expected) {
         seen.unexpected.push(`${name} ${String(response.status())}`);
@@ -134,26 +135,18 @@ const pendingCount = (seen: Watch) => {
       : -1;
 };
 
-/** Apply what is pending through the band, and wait until it has gone. */
-async function applyPending(page: Page) {
-  const band = page.getByRole("region", { name: copy.pending.label });
-  await revealPendingBand(page);
-  await expect(band).toBeVisible({ timeout: 30_000 });
-  const apply = band.getByRole("button", { name: /^Apply \d+ change/ });
-  const label = ((await apply.textContent()) ?? "").trim();
-  await apply.click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: label })
-    .click();
-  await expect(band).toHaveCount(0, { timeout: 180_000 });
-}
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A name inside a label or sentence, optionally isolated (FSI and PDI) as the pages show it. */
 const named = (before: string, name: string, after = "") =>
-  new RegExp(
-    `^${before}\\u2068?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\u2069?${after}$`,
-  );
+  new RegExp(`^${before}\\u2068?${escapeRegExp(name)}\\u2069?${after}$`);
+
+/** A sentence of the copy with one {{key}} filled with a name, as the page shows it. */
+const namedIn = (template: string, key: string, name: string) => {
+  const [before = "", after = ""] = template.split(`{{${key}}}`);
+  return named(escapeRegExp(before), name, escapeRegExp(after));
+};
 
 /** The access row of a person or group in the people picker (redesign-shares 3.3). */
 const accessChoice = (page: Page, name: string) =>
@@ -424,7 +417,10 @@ test.describe("shares on the VM", () => {
     await saveChanges(page, SHARED);
     expect(seen.calls.filter((c) => c === "ShareMgmt.set")).toHaveLength(2);
     await applyPending(page);
-    await expect(page.getByText("Made by the browser test")).toBeVisible();
+    // In the page's header and in its details.
+    await expect(
+      page.getByText("Made by the browser test").first(),
+    ).toBeVisible();
 
     // D. The share's options: read only for everyone, saved and applied.
     await smbSection(page)
@@ -442,11 +438,7 @@ test.describe("shares on the VM", () => {
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(
       saveBar(page).getByText(
-        named(
-          "Stops sharing ",
-          SHARED,
-          " with Windows and Mac computers\\. The files stay\\.",
-        ),
+        namedIn(copy.sharedFolder.page.save.smbStop, "folder", SHARED),
       ),
     ).toBeVisible();
     await saveChanges(page, SHARED);
@@ -485,8 +477,16 @@ test.describe("shares on the VM", () => {
       .getByRole("alertdialog")
       .getByRole("button", { name: copy.shareDelete.keep.confirm })
       .click({ timeout: 30_000 });
+    // "<folder> is removed. Its files stay in <path> on <fs>.": the name and the words before the path.
+    const kept = copy.shareDelete.done.keep
+      .split("<path>")[0]
+      ?.replace("<folder></folder>", "");
     await expect(
-      page.getByText(/ is removed\. Its files stay on /),
+      page.getByText(
+        new RegExp(
+          `${escapeRegExp(SHARED)}\\u2069?${escapeRegExp(kept ?? "")}`,
+        ),
+      ),
     ).toBeVisible({
       timeout: 120_000,
     });
