@@ -20,10 +20,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -59,7 +55,12 @@ export const servicesGetStatus = (
 };
 
 export const getServicesGetStatusQueryKey = () => {
-  return ["POST", `/rpc/Services/getStatus`] as const;
+  const queryKey = ["POST", `/rpc/Services/getStatus`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesGetStatus>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getServicesGetStatusQueryOptions = <
@@ -87,7 +88,13 @@ export const getServicesGetStatusQueryOptions = <
     Awaited<ReturnType<typeof servicesGetStatus>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof servicesGetStatus>>,
+      TError
+    >;
+  };
 };
 
 export type ServicesGetStatusQueryResult = NonNullable<
@@ -123,7 +130,11 @@ export function useServicesGetStatus<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof servicesGetStatus>>,
+    TError
+  >;
 };
 /**
  * Whether each service is turned on and whether it is running. The server asks systemd about each service as it answers.
@@ -153,7 +164,11 @@ export function useServicesGetStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof servicesGetStatus>>,
+    TError
+  >;
 };
 /**
  * Whether each service is turned on and whether it is running. The server asks systemd about each service as it answers.
@@ -175,7 +190,11 @@ export function useServicesGetStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof servicesGetStatus>>,
+    TError
+  >;
 };
 /**
  * Whether each service is turned on and whether it is running. The server asks systemd about each service as it answers.
@@ -197,14 +216,24 @@ export function useServicesGetStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof servicesGetStatus>>,
+    TError
+  >;
 } {
   const queryOptions = getServicesGetStatusQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof servicesGetStatus>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

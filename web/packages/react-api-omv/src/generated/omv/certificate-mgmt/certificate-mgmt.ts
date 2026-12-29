@@ -35,10 +35,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -83,7 +79,16 @@ export const certificateMgmtGetSshList = (
 export const getCertificateMgmtGetSshListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/CertificateMgmt/getSshList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/CertificateMgmt/getSshList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCertificateMgmtGetSshListQueryOptions = <
@@ -117,7 +122,13 @@ export const getCertificateMgmtGetSshListQueryOptions = <
     Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+      TError
+    >;
+  };
 };
 
 export type CertificateMgmtGetSshListQueryResult = NonNullable<
@@ -154,7 +165,11 @@ export function useCertificateMgmtGetSshList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+    TError
+  >;
 };
 /**
  * The SSH keys the NAS keeps for signing in to other computers, each with its comment, its public half and whether a setting uses it. OMV removes the private half before it replies. Changes nothing.
@@ -185,7 +200,11 @@ export function useCertificateMgmtGetSshList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+    TError
+  >;
 };
 /**
  * The SSH keys the NAS keeps for signing in to other computers, each with its comment, its public half and whether a setting uses it. OMV removes the private half before it replies. Changes nothing.
@@ -208,7 +227,11 @@ export function useCertificateMgmtGetSshList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+    TError
+  >;
 };
 /**
  * The SSH keys the NAS keeps for signing in to other computers, each with its comment, its public half and whether a setting uses it. OMV removes the private half before it replies. Changes nothing.
@@ -231,7 +254,11 @@ export function useCertificateMgmtGetSshList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+    TError
+  >;
 } {
   const queryOptions = getCertificateMgmtGetSshListQueryOptions(
     getListRequest,
@@ -241,7 +268,13 @@ export function useCertificateMgmtGetSshList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetSshList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -270,7 +303,16 @@ export const certificateMgmtGetList = (
 export const getCertificateMgmtGetListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/CertificateMgmt/getList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/CertificateMgmt/getList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCertificateMgmtGetListQueryOptions = <
@@ -303,7 +345,13 @@ export const getCertificateMgmtGetListQueryOptions = <
     Awaited<ReturnType<typeof certificateMgmtGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetList>>,
+      TError
+    >;
+  };
 };
 
 export type CertificateMgmtGetListQueryResult = NonNullable<
@@ -340,7 +388,11 @@ export function useCertificateMgmtGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The TLS certificates the NAS keeps, each with its subject, validity, fingerprints and whether a setting uses it, paged and sorted by the backend. OMV removes the private keys before it replies. Changes nothing.
@@ -371,7 +423,11 @@ export function useCertificateMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The TLS certificates the NAS keeps, each with its subject, validity, fingerprints and whether a setting uses it, paged and sorted by the backend. OMV removes the private keys before it replies. Changes nothing.
@@ -394,7 +450,11 @@ export function useCertificateMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetList>>,
+    TError
+  >;
 };
 /**
  * The TLS certificates the NAS keeps, each with its subject, validity, fingerprints and whether a setting uses it, paged and sorted by the backend. OMV removes the private keys before it replies. Changes nothing.
@@ -417,7 +477,11 @@ export function useCertificateMgmtGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getCertificateMgmtGetListQueryOptions(
     getListRequest,
@@ -427,7 +491,13 @@ export function useCertificateMgmtGetList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -456,7 +526,16 @@ export const certificateMgmtGetDetail = (
 export const getCertificateMgmtGetDetailQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/CertificateMgmt/getDetail`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/CertificateMgmt/getDetail`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCertificateMgmtGetDetailQueryOptions = <
@@ -490,7 +569,13 @@ export const getCertificateMgmtGetDetailQueryOptions = <
     Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+      TError
+    >;
+  };
 };
 
 export type CertificateMgmtGetDetailQueryResult = NonNullable<
@@ -527,7 +612,11 @@ export function useCertificateMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * OpenSSL's report on one certificate, by its UUID, as display text, with its fingerprints. It reads the certificate file written at the last apply, so OMV refuses while certificates are pending. Changes nothing.
@@ -558,7 +647,11 @@ export function useCertificateMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * OpenSSL's report on one certificate, by its UUID, as display text, with its fingerprints. It reads the certificate file written at the last apply, so OMV refuses while certificates are pending. Changes nothing.
@@ -581,7 +674,11 @@ export function useCertificateMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * OpenSSL's report on one certificate, by its UUID, as display text, with its fingerprints. It reads the certificate file written at the last apply, so OMV refuses while certificates are pending. Changes nothing.
@@ -604,7 +701,11 @@ export function useCertificateMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+    TError
+  >;
 } {
   const queryOptions = getCertificateMgmtGetDetailQueryOptions(
     objectUuidRequest,
@@ -614,7 +715,13 @@ export function useCertificateMgmtGetDetail<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetDetail>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -945,7 +1052,16 @@ export const certificateMgmtGetSsh = (
 export const getCertificateMgmtGetSshQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/CertificateMgmt/getSsh`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/CertificateMgmt/getSsh`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCertificateMgmtGetSshQueryOptions = <
@@ -979,7 +1095,13 @@ export const getCertificateMgmtGetSshQueryOptions = <
     Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+      TError
+    >;
+  };
 };
 
 export type CertificateMgmtGetSshQueryResult = NonNullable<
@@ -1016,7 +1138,11 @@ export function useCertificateMgmtGetSsh<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+    TError
+  >;
 };
 /**
  * One of the NAS's SSH keys, by its UUID, with its public half and comment. OMV removes the private half before it replies. Changes nothing.
@@ -1047,7 +1173,11 @@ export function useCertificateMgmtGetSsh<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+    TError
+  >;
 };
 /**
  * One of the NAS's SSH keys, by its UUID, with its public half and comment. OMV removes the private half before it replies. Changes nothing.
@@ -1070,7 +1200,11 @@ export function useCertificateMgmtGetSsh<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+    TError
+  >;
 };
 /**
  * One of the NAS's SSH keys, by its UUID, with its public half and comment. OMV removes the private half before it replies. Changes nothing.
@@ -1093,7 +1227,11 @@ export function useCertificateMgmtGetSsh<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+    TError
+  >;
 } {
   const queryOptions = getCertificateMgmtGetSshQueryOptions(
     objectUuidRequest,
@@ -1103,7 +1241,13 @@ export function useCertificateMgmtGetSsh<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof certificateMgmtGetSsh>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

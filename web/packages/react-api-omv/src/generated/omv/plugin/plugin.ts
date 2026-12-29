@@ -29,10 +29,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -77,7 +73,12 @@ export const pluginGetList = (
 export const getPluginGetListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Plugin/getList`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/Plugin/getList`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof pluginGetList>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getPluginGetListQueryOptions = <
@@ -105,7 +106,13 @@ export const getPluginGetListQueryOptions = <
     Awaited<ReturnType<typeof pluginGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof pluginGetList>>,
+      TError
+    >;
+  };
 };
 
 export type PluginGetListQueryResult = NonNullable<
@@ -138,7 +145,11 @@ export function usePluginGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof pluginGetList>>,
+    TError
+  >;
 };
 /**
  * The openmediavault plugins on offer for this system, each with whether it is installed, paged, sorted and searched by the backend. Read from OMV's plugin index, which is written after each refresh of the package lists (Apt.update); before the first refresh the index does not exist and OMV fails. Changes nothing.
@@ -165,7 +176,11 @@ export function usePluginGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof pluginGetList>>,
+    TError
+  >;
 };
 /**
  * The openmediavault plugins on offer for this system, each with whether it is installed, paged, sorted and searched by the backend. Read from OMV's plugin index, which is written after each refresh of the package lists (Apt.update); before the first refresh the index does not exist and OMV fails. Changes nothing.
@@ -184,7 +199,11 @@ export function usePluginGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof pluginGetList>>,
+    TError
+  >;
 };
 /**
  * The openmediavault plugins on offer for this system, each with whether it is installed, paged, sorted and searched by the backend. Read from OMV's plugin index, which is written after each refresh of the package lists (Apt.update); before the first refresh the index does not exist and OMV fails. Changes nothing.
@@ -203,14 +222,24 @@ export function usePluginGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof pluginGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getPluginGetListQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof pluginGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -41,10 +41,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -176,7 +172,12 @@ export const smartEnumerateDevices = (
 };
 
 export const getSmartEnumerateDevicesQueryKey = () => {
-  return ["POST", `/rpc/Smart/enumerateDevices`] as const;
+  const queryKey = ["POST", `/rpc/Smart/enumerateDevices`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartEnumerateDevices>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartEnumerateDevicesQueryOptions = <
@@ -204,7 +205,13 @@ export const getSmartEnumerateDevicesQueryOptions = <
     Awaited<ReturnType<typeof smartEnumerateDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartEnumerateDevices>>,
+      TError
+    >;
+  };
 };
 
 export type SmartEnumerateDevicesQueryResult = NonNullable<
@@ -240,7 +247,11 @@ export function useSmartEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every physical disk OMV can read S.M.A.R.T. data from, with its health, as a plain list in no particular order. OMV counts every ATA, SCSI and NVMe disk, so a disk whose smartctl reports no S.M.A.R.T. support is listed as BAD_STATUS (observed for the test VM's virtual SATA disks). It runs smartctl on every disk without sparing sleeping ones, so it can wake them: the interface reads it only when the user asks. One smartctl runs per disk, so it is slow with many disks. Changes nothing.
@@ -270,7 +281,11 @@ export function useSmartEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every physical disk OMV can read S.M.A.R.T. data from, with its health, as a plain list in no particular order. OMV counts every ATA, SCSI and NVMe disk, so a disk whose smartctl reports no S.M.A.R.T. support is listed as BAD_STATUS (observed for the test VM's virtual SATA disks). It runs smartctl on every disk without sparing sleeping ones, so it can wake them: the interface reads it only when the user asks. One smartctl runs per disk, so it is slow with many disks. Changes nothing.
@@ -292,7 +307,11 @@ export function useSmartEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every physical disk OMV can read S.M.A.R.T. data from, with its health, as a plain list in no particular order. OMV counts every ATA, SCSI and NVMe disk, so a disk whose smartctl reports no S.M.A.R.T. support is listed as BAD_STATUS (observed for the test VM's virtual SATA disks). It runs smartctl on every disk without sparing sleeping ones, so it can wake them: the interface reads it only when the user asks. One smartctl runs per disk, so it is slow with many disks. Changes nothing.
@@ -314,14 +333,24 @@ export function useSmartEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateDevices>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartEnumerateDevicesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartEnumerateDevices>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -341,7 +370,12 @@ export const smartEnumerateMonitoredDevices = (
 };
 
 export const getSmartEnumerateMonitoredDevicesQueryKey = () => {
-  return ["POST", `/rpc/Smart/enumerateMonitoredDevices`] as const;
+  const queryKey = ["POST", `/rpc/Smart/enumerateMonitoredDevices`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartEnumerateMonitoredDevicesQueryOptions = <
@@ -370,7 +404,13 @@ export const getSmartEnumerateMonitoredDevicesQueryOptions = <
     Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+      TError
+    >;
+  };
 };
 
 export type SmartEnumerateMonitoredDevicesQueryResult = NonNullable<
@@ -406,7 +446,11 @@ export function useSmartEnumerateMonitoredDevices<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+    TError
+  >;
 };
 /**
  * The disks of Smart.enumerateDevices whose S.M.A.R.T. monitoring is turned on: the disks the stock interface offers for a scheduled self-test. It reads every disk as enumerateDevices does, so it can wake sleeping disks: the interface reads it only when the user asks. Changes nothing.
@@ -436,7 +480,11 @@ export function useSmartEnumerateMonitoredDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+    TError
+  >;
 };
 /**
  * The disks of Smart.enumerateDevices whose S.M.A.R.T. monitoring is turned on: the disks the stock interface offers for a scheduled self-test. It reads every disk as enumerateDevices does, so it can wake sleeping disks: the interface reads it only when the user asks. Changes nothing.
@@ -458,7 +506,11 @@ export function useSmartEnumerateMonitoredDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+    TError
+  >;
 };
 /**
  * The disks of Smart.enumerateDevices whose S.M.A.R.T. monitoring is turned on: the disks the stock interface offers for a scheduled self-test. It reads every disk as enumerateDevices does, so it can wake sleeping disks: the interface reads it only when the user asks. Changes nothing.
@@ -480,14 +532,24 @@ export function useSmartEnumerateMonitoredDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartEnumerateMonitoredDevicesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartEnumerateMonitoredDevices>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -507,7 +569,12 @@ export const smartGetSettings = (
 };
 
 export const getSmartGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/Smart/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/Smart/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetSettingsQueryOptions = <
@@ -531,7 +598,13 @@ export const getSmartGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof smartGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetSettingsQueryResult = NonNullable<
@@ -567,7 +640,11 @@ export function useSmartGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSettings>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. monitoring settings for every disk. Read from the configuration only; it does not touch the disks.
@@ -597,7 +674,11 @@ export function useSmartGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSettings>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. monitoring settings for every disk. Read from the configuration only; it does not touch the disks.
@@ -619,7 +700,11 @@ export function useSmartGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSettings>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. monitoring settings for every disk. Read from the configuration only; it does not touch the disks.
@@ -641,14 +726,24 @@ export function useSmartGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -774,7 +869,16 @@ export const smartGetDeviceSettings = (
 export const getSmartGetDeviceSettingsQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getDeviceSettings`, deviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getDeviceSettings`,
+    deviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSmartGetDeviceSettingsQueryOptions = <
@@ -808,7 +912,13 @@ export const getSmartGetDeviceSettingsQueryOptions = <
     Awaited<ReturnType<typeof smartGetDeviceSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetDeviceSettingsQueryResult = NonNullable<
@@ -845,7 +955,11 @@ export function useSmartGetDeviceSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+    TError
+  >;
 };
 /**
  * One disk's stored S.M.A.R.T. monitoring settings, found by any of the disk's device files, with whether a scheduled self-test refers to the disk. A disk has none until they are first saved, and then this fails with HTTP 500: Smart.getListBg gives such a disk OMV's placeholder UUID, so the interface asks only for a disk whose `uuid` is not the placeholder. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -876,7 +990,11 @@ export function useSmartGetDeviceSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+    TError
+  >;
 };
 /**
  * One disk's stored S.M.A.R.T. monitoring settings, found by any of the disk's device files, with whether a scheduled self-test refers to the disk. A disk has none until they are first saved, and then this fails with HTTP 500: Smart.getListBg gives such a disk OMV's placeholder UUID, so the interface asks only for a disk whose `uuid` is not the placeholder. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -899,7 +1017,11 @@ export function useSmartGetDeviceSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+    TError
+  >;
 };
 /**
  * One disk's stored S.M.A.R.T. monitoring settings, found by any of the disk's device files, with whether a scheduled self-test refers to the disk. A disk has none until they are first saved, and then this fails with HTTP 500: Smart.getListBg gives such a disk OMV's placeholder UUID, so the interface asks only for a disk whose `uuid` is not the placeholder. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -922,7 +1044,11 @@ export function useSmartGetDeviceSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetDeviceSettingsQueryOptions(
     deviceFileRequest,
@@ -932,7 +1058,13 @@ export function useSmartGetDeviceSettings<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetDeviceSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1062,7 +1194,16 @@ export const smartGetInformation = (
 export const getSmartGetInformationQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getInformation`, deviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getInformation`,
+    deviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetInformation>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetInformationQueryOptions = <
@@ -1095,7 +1236,13 @@ export const getSmartGetInformationQueryOptions = <
     Awaited<ReturnType<typeof smartGetInformation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetInformation>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetInformationQueryResult = NonNullable<
@@ -1132,7 +1279,11 @@ export function useSmartGetInformation<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetInformation>>,
+    TError
+  >;
 };
 /**
  * What smartctl reports about one disk: model, serial number, firmware, capacity, health and the rest of its information section, as display text keyed by name, with the temperature, power cycles and power-on hours where OMV finds them. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1163,7 +1314,11 @@ export function useSmartGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetInformation>>,
+    TError
+  >;
 };
 /**
  * What smartctl reports about one disk: model, serial number, firmware, capacity, health and the rest of its information section, as display text keyed by name, with the temperature, power cycles and power-on hours where OMV finds them. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1186,7 +1341,11 @@ export function useSmartGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetInformation>>,
+    TError
+  >;
 };
 /**
  * What smartctl reports about one disk: model, serial number, firmware, capacity, health and the rest of its information section, as display text keyed by name, with the temperature, power cycles and power-on hours where OMV finds them. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1209,7 +1368,11 @@ export function useSmartGetInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetInformation>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetInformationQueryOptions(
     deviceFileRequest,
@@ -1219,7 +1382,13 @@ export function useSmartGetInformation<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetInformation>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1248,7 +1417,16 @@ export const smartGetAttributes = (
 export const getSmartGetAttributesQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getAttributes`, deviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getAttributes`,
+    deviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetAttributes>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetAttributesQueryOptions = <
@@ -1281,7 +1459,13 @@ export const getSmartGetAttributesQueryOptions = <
     Awaited<ReturnType<typeof smartGetAttributes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetAttributes>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetAttributesQueryResult = NonNullable<
@@ -1318,7 +1502,11 @@ export function useSmartGetAttributes<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetAttributes>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. attributes of an ATA disk, each with OMV's assessment. NVMe and SAS disks report their health in another form and answer an empty list (observed for the test VM's NVMe disk), as does a disk without S.M.A.R.T. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1349,7 +1537,11 @@ export function useSmartGetAttributes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetAttributes>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. attributes of an ATA disk, each with OMV's assessment. NVMe and SAS disks report their health in another form and answer an empty list (observed for the test VM's NVMe disk), as does a disk without S.M.A.R.T. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1372,7 +1564,11 @@ export function useSmartGetAttributes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetAttributes>>,
+    TError
+  >;
 };
 /**
  * The S.M.A.R.T. attributes of an ATA disk, each with OMV's assessment. NVMe and SAS disks report their health in another form and answer an empty list (observed for the test VM's NVMe disk), as does a disk without S.M.A.R.T. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1395,7 +1591,11 @@ export function useSmartGetAttributes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetAttributes>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetAttributesQueryOptions(
     deviceFileRequest,
@@ -1405,7 +1605,13 @@ export function useSmartGetAttributes<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetAttributes>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1434,7 +1640,16 @@ export const smartGetSelfTestLogs = (
 export const getSmartGetSelfTestLogsQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getSelfTestLogs`, deviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getSelfTestLogs`,
+    deviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetSelfTestLogsQueryOptions = <
@@ -1468,7 +1683,13 @@ export const getSmartGetSelfTestLogsQueryOptions = <
     Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetSelfTestLogsQueryResult = NonNullable<
@@ -1505,7 +1726,11 @@ export function useSmartGetSelfTestLogs<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+    TError
+  >;
 };
 /**
  * The short and extended self-tests an ATA disk has run, newest first, with how each ended. NVMe disks answer an empty list (observed on the test VM). It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1536,7 +1761,11 @@ export function useSmartGetSelfTestLogs<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+    TError
+  >;
 };
 /**
  * The short and extended self-tests an ATA disk has run, newest first, with how each ended. NVMe disks answer an empty list (observed on the test VM). It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1559,7 +1788,11 @@ export function useSmartGetSelfTestLogs<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+    TError
+  >;
 };
 /**
  * The short and extended self-tests an ATA disk has run, newest first, with how each ended. NVMe disks answer an empty list (observed on the test VM). It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1582,7 +1815,11 @@ export function useSmartGetSelfTestLogs<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetSelfTestLogsQueryOptions(
     deviceFileRequest,
@@ -1592,7 +1829,13 @@ export function useSmartGetSelfTestLogs<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetSelfTestLogs>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1621,11 +1864,16 @@ export const smartGetExtendedInformation = (
 export const getSmartGetExtendedInformationQueryKey = (
   deviceFileRequest?: BodyType<DeviceFileRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/Smart/getExtendedInformation`,
     deviceFileRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetExtendedInformationQueryOptions = <
@@ -1659,7 +1907,13 @@ export const getSmartGetExtendedInformationQueryOptions = <
     Awaited<ReturnType<typeof smartGetExtendedInformation>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetExtendedInformationQueryResult = NonNullable<
@@ -1696,7 +1950,11 @@ export function useSmartGetExtendedInformation<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+    TError
+  >;
 };
 /**
  * The full smartctl report for one disk (its --xall output) as one block of text. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1727,7 +1985,11 @@ export function useSmartGetExtendedInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+    TError
+  >;
 };
 /**
  * The full smartctl report for one disk (its --xall output) as one block of text. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1750,7 +2012,11 @@ export function useSmartGetExtendedInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+    TError
+  >;
 };
 /**
  * The full smartctl report for one disk (its --xall output) as one block of text. It runs smartctl on the disk without sparing it when asleep, so it can wake a sleeping disk: the interface reads it only when the user asks. Changes nothing.
@@ -1773,7 +2039,11 @@ export function useSmartGetExtendedInformation<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetExtendedInformationQueryOptions(
     deviceFileRequest,
@@ -1783,7 +2053,13 @@ export function useSmartGetExtendedInformation<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetExtendedInformation>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1812,7 +2088,16 @@ export const smartGetScheduleList = (
 export const getSmartGetScheduleListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getScheduleList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getScheduleList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetScheduleList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetScheduleListQueryOptions = <
@@ -1845,7 +2130,13 @@ export const getSmartGetScheduleListQueryOptions = <
     Awaited<ReturnType<typeof smartGetScheduleList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetScheduleList>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetScheduleListQueryResult = NonNullable<
@@ -1882,7 +2173,11 @@ export function useSmartGetScheduleList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * Every scheduled S.M.A.R.T. self-test, each with its disk as the system sees it now, paged and sorted by the backend; `limit` null lists every test. A test whose disk is not present is still listed, with an empty device file. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -1913,7 +2208,11 @@ export function useSmartGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * Every scheduled S.M.A.R.T. self-test, each with its disk as the system sees it now, paged and sorted by the backend; `limit` null lists every test. A test whose disk is not present is still listed, with an empty device file. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -1936,7 +2235,11 @@ export function useSmartGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduleList>>,
+    TError
+  >;
 };
 /**
  * Every scheduled S.M.A.R.T. self-test, each with its disk as the system sees it now, paged and sorted by the backend; `limit` null lists every test. A test whose disk is not present is still listed, with an empty device file. Read from the configuration and the system's device list; it does not run smartctl and wakes no disk.
@@ -1959,7 +2262,11 @@ export function useSmartGetScheduleList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduleList>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetScheduleListQueryOptions(
     getListRequest,
@@ -1969,7 +2276,13 @@ export function useSmartGetScheduleList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetScheduleList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1998,7 +2311,16 @@ export const smartGetScheduledTest = (
 export const getSmartGetScheduledTestQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/Smart/getScheduledTest`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Smart/getScheduledTest`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof smartGetScheduledTest>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSmartGetScheduledTestQueryOptions = <
@@ -2032,7 +2354,13 @@ export const getSmartGetScheduledTestQueryOptions = <
     Awaited<ReturnType<typeof smartGetScheduledTest>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetScheduledTest>>,
+      TError
+    >;
+  };
 };
 
 export type SmartGetScheduledTestQueryResult = NonNullable<
@@ -2069,7 +2397,11 @@ export function useSmartGetScheduledTest<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduledTest>>,
+    TError
+  >;
 };
 /**
  * One scheduled S.M.A.R.T. self-test, by its UUID, as stored (its disk by the /dev/disk/by-id/ link). Fails when there is no such test. Read from the configuration only.
@@ -2100,7 +2432,11 @@ export function useSmartGetScheduledTest<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduledTest>>,
+    TError
+  >;
 };
 /**
  * One scheduled S.M.A.R.T. self-test, by its UUID, as stored (its disk by the /dev/disk/by-id/ link). Fails when there is no such test. Read from the configuration only.
@@ -2123,7 +2459,11 @@ export function useSmartGetScheduledTest<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduledTest>>,
+    TError
+  >;
 };
 /**
  * One scheduled S.M.A.R.T. self-test, by its UUID, as stored (its disk by the /dev/disk/by-id/ link). Fails when there is no such test. Read from the configuration only.
@@ -2146,7 +2486,11 @@ export function useSmartGetScheduledTest<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof smartGetScheduledTest>>,
+    TError
+  >;
 } {
   const queryOptions = getSmartGetScheduledTestQueryOptions(
     objectUuidRequest,
@@ -2156,7 +2500,13 @@ export function useSmartGetScheduledTest<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof smartGetScheduledTest>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

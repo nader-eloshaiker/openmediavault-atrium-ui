@@ -23,10 +23,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -71,7 +67,16 @@ export const folderBrowserGet = (
 export const getFolderBrowserGetQueryKey = (
   folderBrowserGetRequest?: BodyType<FolderBrowserGetRequest>,
 ) => {
-  return ["POST", `/rpc/FolderBrowser/get`, folderBrowserGetRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/FolderBrowser/get`,
+    folderBrowserGetRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof folderBrowserGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFolderBrowserGetQueryOptions = <
@@ -105,7 +110,13 @@ export const getFolderBrowserGetQueryOptions = <
     Awaited<ReturnType<typeof folderBrowserGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof folderBrowserGet>>,
+      TError
+    >;
+  };
 };
 
 export type FolderBrowserGetQueryResult = NonNullable<
@@ -142,7 +153,11 @@ export function useFolderBrowserGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof folderBrowserGet>>,
+    TError
+  >;
 };
 /**
  * The names of the folders (only folders, no files) directly in `path`, which is relative to the mount point or shared folder that `uuid` and `type` name. OMV refuses a path with `..` in it, so the list never leaves that place; a path that does not exist gives an empty list. Behind a plugin page's folder chooser (folderBrowser field). Changes nothing.
@@ -173,7 +188,11 @@ export function useFolderBrowserGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof folderBrowserGet>>,
+    TError
+  >;
 };
 /**
  * The names of the folders (only folders, no files) directly in `path`, which is relative to the mount point or shared folder that `uuid` and `type` name. OMV refuses a path with `..` in it, so the list never leaves that place; a path that does not exist gives an empty list. Behind a plugin page's folder chooser (folderBrowser field). Changes nothing.
@@ -196,7 +215,11 @@ export function useFolderBrowserGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof folderBrowserGet>>,
+    TError
+  >;
 };
 /**
  * The names of the folders (only folders, no files) directly in `path`, which is relative to the mount point or shared folder that `uuid` and `type` name. OMV refuses a path with `..` in it, so the list never leaves that place; a path that does not exist gives an empty list. Behind a plugin page's folder chooser (folderBrowser field). Changes nothing.
@@ -219,7 +242,11 @@ export function useFolderBrowserGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof folderBrowserGet>>,
+    TError
+  >;
 } {
   const queryOptions = getFolderBrowserGetQueryOptions(
     folderBrowserGetRequest,
@@ -229,7 +256,13 @@ export function useFolderBrowserGet<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof folderBrowserGet>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

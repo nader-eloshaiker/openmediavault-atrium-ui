@@ -28,10 +28,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -76,7 +72,16 @@ export const fsTabGetByFsName = (
 export const getFsTabGetByFsNameQueryKey = (
   fsTabGetByFsNameRequest?: BodyType<FsTabGetByFsNameRequest>,
 ) => {
-  return ["POST", `/rpc/FsTab/getByFsName`, fsTabGetByFsNameRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/FsTab/getByFsName`,
+    fsTabGetByFsNameRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof fsTabGetByFsName>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getFsTabGetByFsNameQueryOptions = <
@@ -110,7 +115,13 @@ export const getFsTabGetByFsNameQueryOptions = <
     Awaited<ReturnType<typeof fsTabGetByFsName>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fsTabGetByFsName>>,
+      TError
+    >;
+  };
 };
 
 export type FsTabGetByFsNameQueryResult = NonNullable<
@@ -147,7 +158,11 @@ export function useFsTabGetByFsName<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fsTabGetByFsName>>,
+    TError
+  >;
 };
 /**
  * The mount entry OMV has for a file system, found by its UUID or any of its device files, or the boolean false when it has none (this method does not fail for that). Reads only the configuration; touches no disk. Changes nothing.
@@ -178,7 +193,11 @@ export function useFsTabGetByFsName<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fsTabGetByFsName>>,
+    TError
+  >;
 };
 /**
  * The mount entry OMV has for a file system, found by its UUID or any of its device files, or the boolean false when it has none (this method does not fail for that). Reads only the configuration; touches no disk. Changes nothing.
@@ -201,7 +220,11 @@ export function useFsTabGetByFsName<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fsTabGetByFsName>>,
+    TError
+  >;
 };
 /**
  * The mount entry OMV has for a file system, found by its UUID or any of its device files, or the boolean false when it has none (this method does not fail for that). Reads only the configuration; touches no disk. Changes nothing.
@@ -224,7 +247,11 @@ export function useFsTabGetByFsName<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof fsTabGetByFsName>>,
+    TError
+  >;
 } {
   const queryOptions = getFsTabGetByFsNameQueryOptions(
     fsTabGetByFsNameRequest,
@@ -234,7 +261,13 @@ export function useFsTabGetByFsName<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof fsTabGetByFsName>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -45,10 +45,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -93,11 +89,16 @@ export const userMgmtGetUserList = (
 export const getUserMgmtGetUserListQueryKey = (
   userMgmtGetUserListRequest?: BodyType<UserMgmtGetUserListRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/UserMgmt/getUserList`,
     userMgmtGetUserListRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtGetUserListQueryOptions = <
@@ -131,7 +132,13 @@ export const getUserMgmtGetUserListQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetUserList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUserList>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetUserListQueryResult = NonNullable<
@@ -168,7 +175,11 @@ export function useUserMgmtGetUserList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserList>>,
+    TError
+  >;
 };
 /**
  * A page of the accounts that are not system accounts, sorted and searched by the backend, each with what OMV stores about it. The interface reads the whole list and shows only each name and description. Changes nothing.
@@ -199,7 +210,11 @@ export function useUserMgmtGetUserList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserList>>,
+    TError
+  >;
 };
 /**
  * A page of the accounts that are not system accounts, sorted and searched by the backend, each with what OMV stores about it. The interface reads the whole list and shows only each name and description. Changes nothing.
@@ -222,7 +237,11 @@ export function useUserMgmtGetUserList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserList>>,
+    TError
+  >;
 };
 /**
  * A page of the accounts that are not system accounts, sorted and searched by the backend, each with what OMV stores about it. The interface reads the whole list and shows only each name and description. Changes nothing.
@@ -245,7 +264,11 @@ export function useUserMgmtGetUserList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserList>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetUserListQueryOptions(
     userMgmtGetUserListRequest,
@@ -255,7 +278,13 @@ export function useUserMgmtGetUserList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUserList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -284,7 +313,16 @@ export const userMgmtGetGroupList = (
 export const getUserMgmtGetGroupListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/UserMgmt/getGroupList`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/UserMgmt/getGroupList`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtGetGroupListQueryOptions = <
@@ -317,7 +355,13 @@ export const getUserMgmtGetGroupListQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetGroupList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetGroupListQueryResult = NonNullable<
@@ -354,7 +398,11 @@ export function useUserMgmtGetGroupList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+    TError
+  >;
 };
 /**
  * A page of the groups that are not system groups, sorted and searched by the backend. Changes nothing.
@@ -385,7 +433,11 @@ export function useUserMgmtGetGroupList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+    TError
+  >;
 };
 /**
  * A page of the groups that are not system groups, sorted and searched by the backend. Changes nothing.
@@ -408,7 +460,11 @@ export function useUserMgmtGetGroupList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+    TError
+  >;
 };
 /**
  * A page of the groups that are not system groups, sorted and searched by the backend. Changes nothing.
@@ -431,7 +487,11 @@ export function useUserMgmtGetGroupList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetGroupListQueryOptions(
     getListRequest,
@@ -441,7 +501,13 @@ export function useUserMgmtGetGroupList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetGroupList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -470,7 +536,16 @@ export const userMgmtGetUser = (
 export const getUserMgmtGetUserQueryKey = (
   userMgmtNameRequest?: BodyType<UserMgmtNameRequest>,
 ) => {
-  return ["POST", `/rpc/UserMgmt/getUser`, userMgmtNameRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/UserMgmt/getUser`,
+    userMgmtNameRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetUser>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getUserMgmtGetUserQueryOptions = <
@@ -502,7 +577,13 @@ export const getUserMgmtGetUserQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetUser>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUser>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetUserQueryResult = NonNullable<
@@ -539,7 +620,11 @@ export function useUserMgmtGetUser<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUser>>,
+    TError
+  >;
 };
 /**
  * One account's fields, as UserMgmt.getUserList lists them, with what OMV stores about it (the e-mail address, whether the person may change their own details, the SSH keys in RFC 4716 form; defaults when OMV holds no record). Unlike the list, it also answers for system accounts, with `system` true. A name that is no account is refused with "The user '…' does not exist.", which the interface reads as "the name is free" before it makes a person. Changes nothing.
@@ -570,7 +655,11 @@ export function useUserMgmtGetUser<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUser>>,
+    TError
+  >;
 };
 /**
  * One account's fields, as UserMgmt.getUserList lists them, with what OMV stores about it (the e-mail address, whether the person may change their own details, the SSH keys in RFC 4716 form; defaults when OMV holds no record). Unlike the list, it also answers for system accounts, with `system` true. A name that is no account is refused with "The user '…' does not exist.", which the interface reads as "the name is free" before it makes a person. Changes nothing.
@@ -593,7 +682,11 @@ export function useUserMgmtGetUser<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUser>>,
+    TError
+  >;
 };
 /**
  * One account's fields, as UserMgmt.getUserList lists them, with what OMV stores about it (the e-mail address, whether the person may change their own details, the SSH keys in RFC 4716 form; defaults when OMV holds no record). Unlike the list, it also answers for system accounts, with `system` true. A name that is no account is refused with "The user '…' does not exist.", which the interface reads as "the name is free" before it makes a person. Changes nothing.
@@ -616,7 +709,11 @@ export function useUserMgmtGetUser<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUser>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetUserQueryOptions(
     userMgmtNameRequest,
@@ -626,7 +723,13 @@ export function useUserMgmtGetUser<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUser>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -851,7 +954,16 @@ export const userMgmtGetGroup = (
 export const getUserMgmtGetGroupQueryKey = (
   userMgmtNameRequest?: BodyType<UserMgmtNameRequest>,
 ) => {
-  return ["POST", `/rpc/UserMgmt/getGroup`, userMgmtNameRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/UserMgmt/getGroup`,
+    userMgmtNameRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroup>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getUserMgmtGetGroupQueryOptions = <
@@ -884,7 +996,13 @@ export const getUserMgmtGetGroupQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetGroup>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetGroup>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetGroupQueryResult = NonNullable<
@@ -921,7 +1039,11 @@ export function useUserMgmtGetGroup<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroup>>,
+    TError
+  >;
 };
 /**
  * One group's fields, as UserMgmt.getGroupList lists them; `comment` only when OMV holds a record. Unlike the list, it also answers for system groups (such as `_ssh` and `openmediavault-admin`), with `system` true. A name that is no group is refused with "The group '…' does not exist.". Changes nothing.
@@ -952,7 +1074,11 @@ export function useUserMgmtGetGroup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroup>>,
+    TError
+  >;
 };
 /**
  * One group's fields, as UserMgmt.getGroupList lists them; `comment` only when OMV holds a record. Unlike the list, it also answers for system groups (such as `_ssh` and `openmediavault-admin`), with `system` true. A name that is no group is refused with "The group '…' does not exist.". Changes nothing.
@@ -975,7 +1101,11 @@ export function useUserMgmtGetGroup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroup>>,
+    TError
+  >;
 };
 /**
  * One group's fields, as UserMgmt.getGroupList lists them; `comment` only when OMV holds a record. Unlike the list, it also answers for system groups (such as `_ssh` and `openmediavault-admin`), with `system` true. A name that is no group is refused with "The group '…' does not exist.". Changes nothing.
@@ -998,7 +1128,11 @@ export function useUserMgmtGetGroup<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetGroup>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetGroupQueryOptions(
     userMgmtNameRequest,
@@ -1008,7 +1142,13 @@ export function useUserMgmtGetGroup<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetGroup>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1225,7 +1365,12 @@ export const userMgmtGetSettings = (
 };
 
 export const getUserMgmtGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/UserMgmt/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/UserMgmt/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtGetSettingsQueryOptions = <
@@ -1253,7 +1398,13 @@ export const getUserMgmtGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetSettingsQueryResult = NonNullable<
@@ -1289,7 +1440,11 @@ export function useUserMgmtGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether every person has a home folder, and the shared folder that holds them. OMV keeps the shared folder when home folders are turned off. Changes nothing.
@@ -1319,7 +1474,11 @@ export function useUserMgmtGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether every person has a home folder, and the shared folder that holds them. OMV keeps the shared folder when home folders are turned off. Changes nothing.
@@ -1341,7 +1500,11 @@ export function useUserMgmtGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetSettings>>,
+    TError
+  >;
 };
 /**
  * Whether every person has a home folder, and the shared folder that holds them. OMV keeps the shared folder when home folders are turned off. Changes nothing.
@@ -1363,14 +1526,24 @@ export function useUserMgmtGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1500,11 +1673,16 @@ export const userMgmtEnumerateAllUsers = (
 export const getUserMgmtEnumerateAllUsersQueryKey = (
   userMgmtEnumerateRequest?: BodyType<UserMgmtEnumerateRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/UserMgmt/enumerateAllUsers`,
     userMgmtEnumerateRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtEnumerateAllUsersQueryOptions = <
@@ -1538,7 +1716,13 @@ export const getUserMgmtEnumerateAllUsersQueryOptions = <
     Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtEnumerateAllUsersQueryResult = NonNullable<
@@ -1575,7 +1759,11 @@ export function useUserMgmtEnumerateAllUsers<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    TError
+  >;
 };
 /**
  * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
@@ -1606,7 +1794,11 @@ export function useUserMgmtEnumerateAllUsers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    TError
+  >;
 };
 /**
  * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
@@ -1629,7 +1821,11 @@ export function useUserMgmtEnumerateAllUsers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    TError
+  >;
 };
 /**
  * Every account the NAS knows, system accounts and root included, with its basic details: the accounts a scheduled task can run as. Changes nothing.
@@ -1652,7 +1848,11 @@ export function useUserMgmtEnumerateAllUsers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtEnumerateAllUsersQueryOptions(
     userMgmtEnumerateRequest,
@@ -1662,7 +1862,13 @@ export function useUserMgmtEnumerateAllUsers<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtEnumerateAllUsers>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1682,7 +1888,12 @@ export const userMgmtEnumerateAllGroups = (
 };
 
 export const getUserMgmtEnumerateAllGroupsQueryKey = () => {
-  return ["POST", `/rpc/UserMgmt/enumerateAllGroups`] as const;
+  const queryKey = ["POST", `/rpc/UserMgmt/enumerateAllGroups`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtEnumerateAllGroupsQueryOptions = <
@@ -1711,7 +1922,13 @@ export const getUserMgmtEnumerateAllGroupsQueryOptions = <
     Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtEnumerateAllGroupsQueryResult = NonNullable<
@@ -1747,7 +1964,11 @@ export function useUserMgmtEnumerateAllGroups<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    TError
+  >;
 };
 /**
  * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
@@ -1777,7 +1998,11 @@ export function useUserMgmtEnumerateAllGroups<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    TError
+  >;
 };
 /**
  * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
@@ -1799,7 +2024,11 @@ export function useUserMgmtEnumerateAllGroups<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    TError
+  >;
 };
 /**
  * Every group the NAS knows, system groups and root included, with its id and members: the groups a plugin's setting can choose (a plugin page's group picker). Takes no parameters and changes nothing.
@@ -1821,14 +2050,24 @@ export function useUserMgmtEnumerateAllGroups<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtEnumerateAllGroupsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtEnumerateAllGroups>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1848,7 +2087,12 @@ export const userMgmtGetUserByContext = (
 };
 
 export const getUserMgmtGetUserByContextQueryKey = () => {
-  return ["POST", `/rpc/UserMgmt/getUserByContext`] as const;
+  const queryKey = ["POST", `/rpc/UserMgmt/getUserByContext`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getUserMgmtGetUserByContextQueryOptions = <
@@ -1877,7 +2121,13 @@ export const getUserMgmtGetUserByContextQueryOptions = <
     Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+      TError
+    >;
+  };
 };
 
 export type UserMgmtGetUserByContextQueryResult = NonNullable<
@@ -1913,7 +2163,11 @@ export function useUserMgmtGetUserByContext<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+    TError
+  >;
 };
 /**
  * The signed-in user's own account.
@@ -1943,7 +2197,11 @@ export function useUserMgmtGetUserByContext<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+    TError
+  >;
 };
 /**
  * The signed-in user's own account.
@@ -1965,7 +2223,11 @@ export function useUserMgmtGetUserByContext<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+    TError
+  >;
 };
 /**
  * The signed-in user's own account.
@@ -1987,14 +2249,24 @@ export function useUserMgmtGetUserByContext<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+    TError
+  >;
 } {
   const queryOptions = getUserMgmtGetUserByContextQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof userMgmtGetUserByContext>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

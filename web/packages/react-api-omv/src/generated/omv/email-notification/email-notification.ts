@@ -27,10 +27,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -66,7 +62,12 @@ export const emailNotificationGet = (
 };
 
 export const getEmailNotificationGetQueryKey = () => {
-  return ["POST", `/rpc/EmailNotification/get`] as const;
+  const queryKey = ["POST", `/rpc/EmailNotification/get`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof emailNotificationGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getEmailNotificationGetQueryOptions = <
@@ -94,7 +95,13 @@ export const getEmailNotificationGetQueryOptions = <
     Awaited<ReturnType<typeof emailNotificationGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof emailNotificationGet>>,
+      TError
+    >;
+  };
 };
 
 export type EmailNotificationGetQueryResult = NonNullable<
@@ -130,7 +137,11 @@ export function useEmailNotificationGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof emailNotificationGet>>,
+    TError
+  >;
 };
 /**
  * How the system sends notification e-mail. The server's reply also carries the SMTP password in plain text; the transport replaces it by whether one is set before the reply is validated, cached or returned (UI-6), so a page can show "Set" and never holds the password. Changes nothing.
@@ -160,7 +171,11 @@ export function useEmailNotificationGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof emailNotificationGet>>,
+    TError
+  >;
 };
 /**
  * How the system sends notification e-mail. The server's reply also carries the SMTP password in plain text; the transport replaces it by whether one is set before the reply is validated, cached or returned (UI-6), so a page can show "Set" and never holds the password. Changes nothing.
@@ -182,7 +197,11 @@ export function useEmailNotificationGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof emailNotificationGet>>,
+    TError
+  >;
 };
 /**
  * How the system sends notification e-mail. The server's reply also carries the SMTP password in plain text; the transport replaces it by whether one is set before the reply is validated, cached or returned (UI-6), so a page can show "Set" and never holds the password. Changes nothing.
@@ -204,14 +223,24 @@ export function useEmailNotificationGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof emailNotificationGet>>,
+    TError
+  >;
 } {
   const queryOptions = getEmailNotificationGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof emailNotificationGet>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

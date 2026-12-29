@@ -28,10 +28,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -67,7 +63,12 @@ export const sshGet = (
 };
 
 export const getSshGetQueryKey = () => {
-  return ["POST", `/rpc/SSH/get`] as const;
+  const queryKey = ["POST", `/rpc/SSH/get`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof sshGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getSshGetQueryOptions = <
@@ -91,7 +92,9 @@ export const getSshGetQueryOptions = <
     Awaited<ReturnType<typeof sshGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
+  };
 };
 
 export type SshGetQueryResult = NonNullable<Awaited<ReturnType<typeof sshGet>>>;
@@ -121,7 +124,7 @@ export function useSshGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
 };
 /**
  * The SSH service settings.
@@ -147,7 +150,7 @@ export function useSshGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
 };
 /**
  * The SSH service settings.
@@ -165,7 +168,7 @@ export function useSshGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
 };
 /**
  * The SSH service settings.
@@ -183,14 +186,16 @@ export function useSshGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
 } {
   const queryOptions = getSshGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGet>>, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -301,7 +306,12 @@ export const sshGetStats = (
 };
 
 export const getSshGetStatsQueryKey = () => {
-  return ["POST", `/rpc/SSH/getStats`] as const;
+  const queryKey = ["POST", `/rpc/SSH/getStats`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof sshGetStats>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getSshGetStatsQueryOptions = <
@@ -325,7 +335,13 @@ export const getSshGetStatsQueryOptions = <
     Awaited<ReturnType<typeof sshGetStats>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof sshGetStats>>,
+      TError
+    >;
+  };
 };
 
 export type SshGetStatsQueryResult = NonNullable<
@@ -357,7 +373,7 @@ export function useSshGetStats<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGetStats>>, TError>;
 };
 /**
  * Who is signed in and which SSH connections are open (who and lsof). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -383,7 +399,7 @@ export function useSshGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGetStats>>, TError>;
 };
 /**
  * Who is signed in and which SSH connections are open (who and lsof). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -401,7 +417,7 @@ export function useSshGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGetStats>>, TError>;
 };
 /**
  * Who is signed in and which SSH connections are open (who and lsof). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -419,14 +435,20 @@ export function useSshGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sshGetStats>>, TError>;
 } {
   const queryOptions = getSshGetStatsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof sshGetStats>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

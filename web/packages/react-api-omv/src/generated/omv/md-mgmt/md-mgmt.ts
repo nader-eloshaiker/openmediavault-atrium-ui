@@ -35,10 +35,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -74,7 +70,12 @@ export const mdMgmtEnumerateDevices = (
 };
 
 export const getMdMgmtEnumerateDevicesQueryKey = () => {
-  return ["POST", `/rpc/MdMgmt/enumerateDevices`] as const;
+  const queryKey = ["POST", `/rpc/MdMgmt/enumerateDevices`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getMdMgmtEnumerateDevicesQueryOptions = <
@@ -103,7 +104,13 @@ export const getMdMgmtEnumerateDevicesQueryOptions = <
     Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+      TError
+    >;
+  };
 };
 
 export type MdMgmtEnumerateDevicesQueryResult = NonNullable<
@@ -139,7 +146,11 @@ export function useMdMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every software RAID array with its member devices, from the RAID plugin (openmediavault-md). The server asks mdadm and the kernel's RAID status, and the configuration for whether an array is in use; it does not run smartctl. Changes nothing. A member's role (working, spare, rebuilding, failed) is not here: `devices` lists failed members and spares alike, and MdMgmt.getDetail says which is which. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404, code 0 and the message "RPC service 'MdMgmt' not found." (observed on OMV 8.6.1): the transport throws an RpcError with `status` 404, the only reply of this method with that status. Read that as "no RAID plugin, so no RAID members"; any other failure means the arrays could not be read.
@@ -169,7 +180,11 @@ export function useMdMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every software RAID array with its member devices, from the RAID plugin (openmediavault-md). The server asks mdadm and the kernel's RAID status, and the configuration for whether an array is in use; it does not run smartctl. Changes nothing. A member's role (working, spare, rebuilding, failed) is not here: `devices` lists failed members and spares alike, and MdMgmt.getDetail says which is which. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404, code 0 and the message "RPC service 'MdMgmt' not found." (observed on OMV 8.6.1): the transport throws an RpcError with `status` 404, the only reply of this method with that status. Read that as "no RAID plugin, so no RAID members"; any other failure means the arrays could not be read.
@@ -191,7 +206,11 @@ export function useMdMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+    TError
+  >;
 };
 /**
  * Every software RAID array with its member devices, from the RAID plugin (openmediavault-md). The server asks mdadm and the kernel's RAID status, and the configuration for whether an array is in use; it does not run smartctl. Changes nothing. A member's role (working, spare, rebuilding, failed) is not here: `devices` lists failed members and spares alike, and MdMgmt.getDetail says which is which. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404, code 0 and the message "RPC service 'MdMgmt' not found." (observed on OMV 8.6.1): the transport throws an RpcError with `status` 404, the only reply of this method with that status. Read that as "no RAID plugin, so no RAID members"; any other failure means the arrays could not be read.
@@ -213,14 +232,24 @@ export function useMdMgmtEnumerateDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+    TError
+  >;
 } {
   const queryOptions = getMdMgmtEnumerateDevicesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtEnumerateDevices>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -249,7 +278,16 @@ export const mdMgmtGetDetail = (
 export const getMdMgmtGetDetailQueryKey = (
   mdDeviceFileRequest?: BodyType<MdDeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/MdMgmt/getDetail`, mdDeviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/MdMgmt/getDetail`,
+    mdDeviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getMdMgmtGetDetailQueryOptions = <
@@ -281,7 +319,13 @@ export const getMdMgmtGetDetailQueryOptions = <
     Awaited<ReturnType<typeof mdMgmtGetDetail>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+      TError
+    >;
+  };
 };
 
 export type MdMgmtGetDetailQueryResult = NonNullable<
@@ -318,7 +362,11 @@ export function useMdMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * mdadm's report on one array, as display text: its facts, then one line per member with what that member is doing (working, spare, rebuilding, failed, missing). It is the only reply that says what each member is doing. The server asks mdadm, which reads the kernel's state; it does not run smartctl. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -349,7 +397,11 @@ export function useMdMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * mdadm's report on one array, as display text: its facts, then one line per member with what that member is doing (working, spare, rebuilding, failed, missing). It is the only reply that says what each member is doing. The server asks mdadm, which reads the kernel's state; it does not run smartctl. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -372,7 +424,11 @@ export function useMdMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+    TError
+  >;
 };
 /**
  * mdadm's report on one array, as display text: its facts, then one line per member with what that member is doing (working, spare, rebuilding, failed, missing). It is the only reply that says what each member is doing. The server asks mdadm, which reads the kernel's state; it does not run smartctl. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -395,7 +451,11 @@ export function useMdMgmtGetDetail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+    TError
+  >;
 } {
   const queryOptions = getMdMgmtGetDetailQueryOptions(
     mdDeviceFileRequest,
@@ -405,7 +465,13 @@ export function useMdMgmtGetDetail<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetDetail>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -434,7 +500,16 @@ export const mdMgmtGetSlaves = (
 export const getMdMgmtGetSlavesQueryKey = (
   mdDeviceFileRequest?: BodyType<MdDeviceFileRequest>,
 ) => {
-  return ["POST", `/rpc/MdMgmt/getSlaves`, mdDeviceFileRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/MdMgmt/getSlaves`,
+    mdDeviceFileRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getMdMgmtGetSlavesQueryOptions = <
@@ -466,7 +541,13 @@ export const getMdMgmtGetSlavesQueryOptions = <
     Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+      TError
+    >;
+  };
 };
 
 export type MdMgmtGetSlavesQueryResult = NonNullable<
@@ -503,7 +584,11 @@ export function useMdMgmtGetSlaves<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+    TError
+  >;
 };
 /**
  * The disks an array lists as its members, with their sizes and serial numbers, from the system's device information. A member that is no longer present is left out. It says nothing of what each member is doing: MdMgmt.getDetail does. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -534,7 +619,11 @@ export function useMdMgmtGetSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+    TError
+  >;
 };
 /**
  * The disks an array lists as its members, with their sizes and serial numbers, from the system's device information. A member that is no longer present is left out. It says nothing of what each member is doing: MdMgmt.getDetail does. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -557,7 +646,11 @@ export function useMdMgmtGetSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+    TError
+  >;
 };
 /**
  * The disks an array lists as its members, with their sizes and serial numbers, from the system's device information. A member that is no longer present is left out. It says nothing of what each member is doing: MdMgmt.getDetail does. Changes nothing. An array that does not exist fails with HTTP 500.
@@ -580,7 +673,11 @@ export function useMdMgmtGetSlaves<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+    TError
+  >;
 } {
   const queryOptions = getMdMgmtGetSlavesQueryOptions(
     mdDeviceFileRequest,
@@ -590,7 +687,13 @@ export function useMdMgmtGetSlaves<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetSlaves>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -610,7 +713,12 @@ export const mdMgmtGetCandidates = (
 };
 
 export const getMdMgmtGetCandidatesQueryKey = () => {
-  return ["POST", `/rpc/MdMgmt/getCandidates`] as const;
+  const queryKey = ["POST", `/rpc/MdMgmt/getCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getMdMgmtGetCandidatesQueryOptions = <
@@ -638,7 +746,13 @@ export const getMdMgmtGetCandidatesQueryOptions = <
     Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type MdMgmtGetCandidatesQueryResult = NonNullable<
@@ -674,7 +788,11 @@ export function useMdMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the RAID plugin offers for a new array or for adding to one: not read-only, not connected by USB, not named by another service's settings, not in use, and with nothing found on them (no partition table, file system, or RAID or other signature). A disk taken out of an array keeps the array's marks and is not offered until it is erased. The server asks the system's device information and the configuration; it reads no array member's superblock (unlike enumerateDevices, getDetail and getSlaves), so the interface uses it to learn whether the plugin is installed (journal, 2026-11-21). Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'MdMgmt' not found.".
@@ -704,7 +822,11 @@ export function useMdMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the RAID plugin offers for a new array or for adding to one: not read-only, not connected by USB, not named by another service's settings, not in use, and with nothing found on them (no partition table, file system, or RAID or other signature). A disk taken out of an array keeps the array's marks and is not offered until it is erased. The server asks the system's device information and the configuration; it reads no array member's superblock (unlike enumerateDevices, getDetail and getSlaves), so the interface uses it to learn whether the plugin is installed (journal, 2026-11-21). Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'MdMgmt' not found.".
@@ -726,7 +848,11 @@ export function useMdMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the RAID plugin offers for a new array or for adding to one: not read-only, not connected by USB, not named by another service's settings, not in use, and with nothing found on them (no partition table, file system, or RAID or other signature). A disk taken out of an array keeps the array's marks and is not offered until it is erased. The server asks the system's device information and the configuration; it reads no array member's superblock (unlike enumerateDevices, getDetail and getSlaves), so the interface uses it to learn whether the plugin is installed (journal, 2026-11-21). Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'MdMgmt' not found.".
@@ -748,14 +874,24 @@ export function useMdMgmtGetCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getMdMgmtGetCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof mdMgmtGetCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

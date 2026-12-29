@@ -48,10 +48,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -87,7 +83,12 @@ export const zfsListCompressionTypes = (
 };
 
 export const getZfsListCompressionTypesQueryKey = () => {
-  return ["POST", `/rpc/Zfs/listCompressionTypes`] as const;
+  const queryKey = ["POST", `/rpc/Zfs/listCompressionTypes`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getZfsListCompressionTypesQueryOptions = <
@@ -116,7 +117,13 @@ export const getZfsListCompressionTypesQueryOptions = <
     Awaited<ReturnType<typeof zfsListCompressionTypes>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsListCompressionTypesQueryResult = NonNullable<
@@ -152,7 +159,11 @@ export function useZfsListCompressionTypes<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+    TError
+  >;
 };
 /**
  * A fixed list of compression names, from the plugin's source: it runs no command and reads nothing on the NAS, so the interface reads it once after an administrator signs in to learn whether the ZFS plugin is installed (design phase-5-zfs 0.11, P14); the list itself is not used. Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'Zfs' not found.".
@@ -182,7 +193,11 @@ export function useZfsListCompressionTypes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+    TError
+  >;
 };
 /**
  * A fixed list of compression names, from the plugin's source: it runs no command and reads nothing on the NAS, so the interface reads it once after an administrator signs in to learn whether the ZFS plugin is installed (design phase-5-zfs 0.11, P14); the list itself is not used. Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'Zfs' not found.".
@@ -204,7 +219,11 @@ export function useZfsListCompressionTypes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+    TError
+  >;
 };
 /**
  * A fixed list of compression names, from the plugin's source: it runs no command and reads nothing on the NAS, so the interface reads it once after an administrator signs in to learn whether the ZFS plugin is installed (design phase-5-zfs 0.11, P14); the list itself is not used. Changes nothing. When the plugin is not installed, OMV does not know the service and the call fails with HTTP 404 "RPC service 'Zfs' not found.".
@@ -226,14 +245,24 @@ export function useZfsListCompressionTypes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsListCompressionTypesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsListCompressionTypes>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -262,7 +291,12 @@ export const zfsListPools = (
 export const getZfsListPoolsQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Zfs/listPools`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/Zfs/listPools`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsListPools>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getZfsListPoolsQueryOptions = <
@@ -290,7 +324,13 @@ export const getZfsListPoolsQueryOptions = <
     Awaited<ReturnType<typeof zfsListPools>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsListPools>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsListPoolsQueryResult = NonNullable<
@@ -323,7 +363,7 @@ export function useZfsListPools<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof zfsListPools>>, TError>;
 };
 /**
  * Every pool, file system and volume in one flat list (ZfsObject), each pool twice: its pool row and its own folder. The server runs ZFS's status and list commands for every pool and its listing command for every file system and volume, and reads OMV's shared folders; on the test VM no member disk was read while it ran, also first after the pool was imported (journal). Changes nothing. The plugin does not check the paging parameters itself; it passes them to the backend's paging as getAllSnapshots does after checking them against rpc.common.getlist, so the contract holds them to that datamodel.
@@ -350,7 +390,7 @@ export function useZfsListPools<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof zfsListPools>>, TError>;
 };
 /**
  * Every pool, file system and volume in one flat list (ZfsObject), each pool twice: its pool row and its own folder. The server runs ZFS's status and list commands for every pool and its listing command for every file system and volume, and reads OMV's shared folders; on the test VM no member disk was read while it ran, also first after the pool was imported (journal). Changes nothing. The plugin does not check the paging parameters itself; it passes them to the backend's paging as getAllSnapshots does after checking them against rpc.common.getlist, so the contract holds them to that datamodel.
@@ -369,7 +409,7 @@ export function useZfsListPools<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof zfsListPools>>, TError>;
 };
 /**
  * Every pool, file system and volume in one flat list (ZfsObject), each pool twice: its pool row and its own folder. The server runs ZFS's status and list commands for every pool and its listing command for every file system and volume, and reads OMV's shared folders; on the test VM no member disk was read while it ran, also first after the pool was imported (journal). Changes nothing. The plugin does not check the paging parameters itself; it passes them to the backend's paging as getAllSnapshots does after checking them against rpc.common.getlist, so the contract holds them to that datamodel.
@@ -388,14 +428,20 @@ export function useZfsListPools<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof zfsListPools>>, TError>;
 } {
   const queryOptions = getZfsListPoolsQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsListPools>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -424,11 +470,16 @@ export const zfsGetObjectDetails = (
 export const getZfsGetObjectDetailsQueryKey = (
   zfsGetObjectDetailsRequest?: BodyType<ZfsGetObjectDetailsRequest>,
 ) => {
-  return [
+  const queryKey = [
     "POST",
     `/rpc/Zfs/getObjectDetails`,
     zfsGetObjectDetailsRequest,
   ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getZfsGetObjectDetailsQueryOptions = <
@@ -462,7 +513,13 @@ export const getZfsGetObjectDetailsQueryOptions = <
     Awaited<ReturnType<typeof zfsGetObjectDetails>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsGetObjectDetailsQueryResult = NonNullable<
@@ -499,7 +556,11 @@ export function useZfsGetObjectDetails<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+    TError
+  >;
 };
 /**
  * ZFS's own report as display text (ZfsReport): for a pool, zpool status with its device tree, error counts, the scan line of the last or running check or rebuild, and the damaged files; for a file system, its zfs list line and every property. It is the only reply that says what each disk is doing and how far a check or rebuild has got. The server runs ZFS's status or listing command; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool or file system that does not exist fails with HTTP 500 and ZFS's words.
@@ -530,7 +591,11 @@ export function useZfsGetObjectDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+    TError
+  >;
 };
 /**
  * ZFS's own report as display text (ZfsReport): for a pool, zpool status with its device tree, error counts, the scan line of the last or running check or rebuild, and the damaged files; for a file system, its zfs list line and every property. It is the only reply that says what each disk is doing and how far a check or rebuild has got. The server runs ZFS's status or listing command; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool or file system that does not exist fails with HTTP 500 and ZFS's words.
@@ -553,7 +618,11 @@ export function useZfsGetObjectDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+    TError
+  >;
 };
 /**
  * ZFS's own report as display text (ZfsReport): for a pool, zpool status with its device tree, error counts, the scan line of the last or running check or rebuild, and the damaged files; for a file system, its zfs list line and every property. It is the only reply that says what each disk is doing and how far a check or rebuild has got. The server runs ZFS's status or listing command; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool or file system that does not exist fails with HTTP 500 and ZFS's words.
@@ -576,7 +645,11 @@ export function useZfsGetObjectDetails<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsGetObjectDetailsQueryOptions(
     zfsGetObjectDetailsRequest,
@@ -586,7 +659,13 @@ export function useZfsGetObjectDetails<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetObjectDetails>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -615,7 +694,16 @@ export const zfsGetPoolDevices = (
 export const getZfsGetPoolDevicesQueryKey = (
   zfsPoolNameRequest?: BodyType<ZfsPoolNameRequest>,
 ) => {
-  return ["POST", `/rpc/Zfs/getPoolDevices`, zfsPoolNameRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Zfs/getPoolDevices`,
+    zfsPoolNameRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getZfsGetPoolDevicesQueryOptions = <
@@ -648,7 +736,13 @@ export const getZfsGetPoolDevicesQueryOptions = <
     Awaited<ReturnType<typeof zfsGetPoolDevices>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsGetPoolDevicesQueryResult = NonNullable<
@@ -685,7 +779,11 @@ export function useZfsGetPoolDevices<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk of one pool from ZFS's structured status report, with its path, its state and the group it is in. The paths are those ZFS opened the disks by; the report (getObjectDetails) prints only their last part. The server runs ZFS's status command for the pool; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool that does not exist, and a failure to ask ZFS, both answer an empty list, so the interface treats an empty list for a pool it has listed as a failed read (design phase-5-zfs 0.8, D10).
@@ -716,7 +814,11 @@ export function useZfsGetPoolDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk of one pool from ZFS's structured status report, with its path, its state and the group it is in. The paths are those ZFS opened the disks by; the report (getObjectDetails) prints only their last part. The server runs ZFS's status command for the pool; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool that does not exist, and a failure to ask ZFS, both answer an empty list, so the interface treats an empty list for a pool it has listed as a failed read (design phase-5-zfs 0.8, D10).
@@ -739,7 +841,11 @@ export function useZfsGetPoolDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+    TError
+  >;
 };
 /**
  * Every disk of one pool from ZFS's structured status report, with its path, its state and the group it is in. The paths are those ZFS opened the disks by; the report (getObjectDetails) prints only their last part. The server runs ZFS's status command for the pool; on the test VM no member disk was read while it ran (journal). Changes nothing. A pool that does not exist, and a failure to ask ZFS, both answer an empty list, so the interface treats an empty list for a pool it has listed as a failed read (design phase-5-zfs 0.8, D10).
@@ -762,7 +868,11 @@ export function useZfsGetPoolDevices<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsGetPoolDevicesQueryOptions(
     zfsPoolNameRequest,
@@ -772,7 +882,13 @@ export function useZfsGetPoolDevices<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetPoolDevices>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -792,7 +908,12 @@ export const zfsGetPoolStatus = (
 };
 
 export const getZfsGetPoolStatusQueryKey = () => {
-  return ["POST", `/rpc/Zfs/getPoolStatus`] as const;
+  const queryKey = ["POST", `/rpc/Zfs/getPoolStatus`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getZfsGetPoolStatusQueryOptions = <
@@ -816,7 +937,13 @@ export const getZfsGetPoolStatusQueryOptions = <
     Awaited<ReturnType<typeof zfsGetPoolStatus>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsGetPoolStatusQueryResult = NonNullable<
@@ -852,7 +979,11 @@ export function useZfsGetPoolStatus<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+    TError
+  >;
 };
 /**
  * Every pool's name, state, error status and how full it is, from ZFS's status and list commands only (no file system is listed). On the test VM no member disk was read while it ran, also first after the pool was imported, so it may be read where no page about pools is open (design phase-5-zfs P14; journal). Changes nothing. An empty list means no pool, or that ZFS could not be asked; the plugin answers both the same way.
@@ -882,7 +1013,11 @@ export function useZfsGetPoolStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+    TError
+  >;
 };
 /**
  * Every pool's name, state, error status and how full it is, from ZFS's status and list commands only (no file system is listed). On the test VM no member disk was read while it ran, also first after the pool was imported, so it may be read where no page about pools is open (design phase-5-zfs P14; journal). Changes nothing. An empty list means no pool, or that ZFS could not be asked; the plugin answers both the same way.
@@ -904,7 +1039,11 @@ export function useZfsGetPoolStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+    TError
+  >;
 };
 /**
  * Every pool's name, state, error status and how full it is, from ZFS's status and list commands only (no file system is listed). On the test VM no member disk was read while it ran, also first after the pool was imported, so it may be read where no page about pools is open (design phase-5-zfs P14; journal). Changes nothing. An empty list means no pool, or that ZFS could not be asked; the plugin answers both the same way.
@@ -926,14 +1065,24 @@ export function useZfsGetPoolStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsGetPoolStatusQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetPoolStatus>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -962,7 +1111,16 @@ export const zfsGetAllSnapshots = (
 export const getZfsGetAllSnapshotsQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/Zfs/getAllSnapshots`, getListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Zfs/getAllSnapshots`,
+    getListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getZfsGetAllSnapshotsQueryOptions = <
@@ -995,7 +1153,13 @@ export const getZfsGetAllSnapshotsQueryOptions = <
     Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsGetAllSnapshotsQueryResult = NonNullable<
@@ -1032,7 +1196,11 @@ export function useZfsGetAllSnapshots<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+    TError
+  >;
 };
 /**
  * Every snapshot on every pool, with what it holds; not when it was taken. The server runs ZFS's listing command for every snapshot; on the test VM no member disk was read while it ran (journal). Changes nothing.
@@ -1063,7 +1231,11 @@ export function useZfsGetAllSnapshots<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+    TError
+  >;
 };
 /**
  * Every snapshot on every pool, with what it holds; not when it was taken. The server runs ZFS's listing command for every snapshot; on the test VM no member disk was read while it ran (journal). Changes nothing.
@@ -1086,7 +1258,11 @@ export function useZfsGetAllSnapshots<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+    TError
+  >;
 };
 /**
  * Every snapshot on every pool, with what it holds; not when it was taken. The server runs ZFS's listing command for every snapshot; on the test VM no member disk was read while it ran (journal). Changes nothing.
@@ -1109,7 +1285,11 @@ export function useZfsGetAllSnapshots<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsGetAllSnapshotsQueryOptions(
     getListRequest,
@@ -1119,7 +1299,13 @@ export function useZfsGetAllSnapshots<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetAllSnapshots>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1139,7 +1325,12 @@ export const zfsGetEmptyCandidates = (
 };
 
 export const getZfsGetEmptyCandidatesQueryKey = () => {
-  return ["POST", `/rpc/Zfs/getEmptyCandidates`] as const;
+  const queryKey = ["POST", `/rpc/Zfs/getEmptyCandidates`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getZfsGetEmptyCandidatesQueryOptions = <
@@ -1167,7 +1358,13 @@ export const getZfsGetEmptyCandidatesQueryOptions = <
     Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+      TError
+    >;
+  };
 };
 
 export type ZfsGetEmptyCandidatesQueryResult = NonNullable<
@@ -1203,7 +1400,11 @@ export function useZfsGetEmptyCandidates<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the plugin offers for a new pool or as a replacement: not read-only, not connected by USB, not named by another service's settings, not in use, and with no file system or partition table found on them, each by its stable /dev/disk/by-id/ name. The disks of a deleted pool keep ZFS's partition table and are not offered until they are wiped (observed on the test VM). The server asks the system's device information and the configuration; on the test VM it read no pool's disk (journal). Changes nothing.
@@ -1233,7 +1434,11 @@ export function useZfsGetEmptyCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the plugin offers for a new pool or as a replacement: not read-only, not connected by USB, not named by another service's settings, not in use, and with no file system or partition table found on them, each by its stable /dev/disk/by-id/ name. The disks of a deleted pool keep ZFS's partition table and are not offered until they are wiped (observed on the test VM). The server asks the system's device information and the configuration; on the test VM it read no pool's disk (journal). Changes nothing.
@@ -1255,7 +1460,11 @@ export function useZfsGetEmptyCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+    TError
+  >;
 };
 /**
  * The disks the plugin offers for a new pool or as a replacement: not read-only, not connected by USB, not named by another service's settings, not in use, and with no file system or partition table found on them, each by its stable /dev/disk/by-id/ name. The disks of a deleted pool keep ZFS's partition table and are not offered until they are wiped (observed on the test VM). The server asks the system's device information and the configuration; on the test VM it read no pool's disk (journal). Changes nothing.
@@ -1277,14 +1486,24 @@ export function useZfsGetEmptyCandidates<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+    TError
+  >;
 } {
   const queryOptions = getZfsGetEmptyCandidatesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof zfsGetEmptyCandidates>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -30,10 +30,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -69,7 +65,12 @@ export const iptablesGetRules = (
 };
 
 export const getIptablesGetRulesQueryKey = () => {
-  return ["POST", `/rpc/Iptables/getRules`] as const;
+  const queryKey = ["POST", `/rpc/Iptables/getRules`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof iptablesGetRules>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getIptablesGetRulesQueryOptions = <
@@ -93,7 +94,13 @@ export const getIptablesGetRulesQueryOptions = <
     Awaited<ReturnType<typeof iptablesGetRules>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRules>>,
+      TError
+    >;
+  };
 };
 
 export type IptablesGetRulesQueryResult = NonNullable<
@@ -129,7 +136,11 @@ export function useIptablesGetRules<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules>>,
+    TError
+  >;
 };
 /**
  * Every IPv4 firewall rule as stored, in no guaranteed order; the interface sorts them by rulenum. No secret. Changes nothing.
@@ -159,7 +170,11 @@ export function useIptablesGetRules<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules>>,
+    TError
+  >;
 };
 /**
  * Every IPv4 firewall rule as stored, in no guaranteed order; the interface sorts them by rulenum. No secret. Changes nothing.
@@ -181,7 +196,11 @@ export function useIptablesGetRules<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules>>,
+    TError
+  >;
 };
 /**
  * Every IPv4 firewall rule as stored, in no guaranteed order; the interface sorts them by rulenum. No secret. Changes nothing.
@@ -203,14 +222,24 @@ export function useIptablesGetRules<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules>>,
+    TError
+  >;
 } {
   const queryOptions = getIptablesGetRulesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRules>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -239,7 +268,16 @@ export const iptablesGetRule = (
 export const getIptablesGetRuleQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/Iptables/getRule`, objectUuidRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/Iptables/getRule`,
+    objectUuidRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof iptablesGetRule>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getIptablesGetRuleQueryOptions = <
@@ -271,7 +309,13 @@ export const getIptablesGetRuleQueryOptions = <
     Awaited<ReturnType<typeof iptablesGetRule>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRule>>,
+      TError
+    >;
+  };
 };
 
 export type IptablesGetRuleQueryResult = NonNullable<
@@ -308,7 +352,11 @@ export function useIptablesGetRule<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRule>>,
+    TError
+  >;
 };
 /**
  * One firewall rule, IPv4 or IPv6, as stored. Changes nothing.
@@ -339,7 +387,11 @@ export function useIptablesGetRule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRule>>,
+    TError
+  >;
 };
 /**
  * One firewall rule, IPv4 or IPv6, as stored. Changes nothing.
@@ -362,7 +414,11 @@ export function useIptablesGetRule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRule>>,
+    TError
+  >;
 };
 /**
  * One firewall rule, IPv4 or IPv6, as stored. Changes nothing.
@@ -385,7 +441,11 @@ export function useIptablesGetRule<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRule>>,
+    TError
+  >;
 } {
   const queryOptions = getIptablesGetRuleQueryOptions(
     objectUuidRequest,
@@ -395,7 +455,13 @@ export function useIptablesGetRule<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRule>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -708,7 +774,12 @@ export const iptablesGetRules6 = (
 };
 
 export const getIptablesGetRules6QueryKey = () => {
-  return ["POST", `/rpc/Iptables/getRules6`] as const;
+  const queryKey = ["POST", `/rpc/Iptables/getRules6`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof iptablesGetRules6>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getIptablesGetRules6QueryOptions = <
@@ -736,7 +807,13 @@ export const getIptablesGetRules6QueryOptions = <
     Awaited<ReturnType<typeof iptablesGetRules6>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRules6>>,
+      TError
+    >;
+  };
 };
 
 export type IptablesGetRules6QueryResult = NonNullable<
@@ -772,7 +849,11 @@ export function useIptablesGetRules6<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules6>>,
+    TError
+  >;
 };
 /**
  * Every IPv6 firewall rule as stored, in no guaranteed order. No secret. Changes nothing.
@@ -802,7 +883,11 @@ export function useIptablesGetRules6<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules6>>,
+    TError
+  >;
 };
 /**
  * Every IPv6 firewall rule as stored, in no guaranteed order. No secret. Changes nothing.
@@ -824,7 +909,11 @@ export function useIptablesGetRules6<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules6>>,
+    TError
+  >;
 };
 /**
  * Every IPv6 firewall rule as stored, in no guaranteed order. No secret. Changes nothing.
@@ -846,14 +935,24 @@ export function useIptablesGetRules6<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof iptablesGetRules6>>,
+    TError
+  >;
 } {
   const queryOptions = getIptablesGetRules6QueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof iptablesGetRules6>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -26,10 +26,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -65,7 +61,12 @@ export const perfStatsGet = (
 };
 
 export const getPerfStatsGetQueryKey = () => {
-  return ["POST", `/rpc/PerfStats/get`] as const;
+  const queryKey = ["POST", `/rpc/PerfStats/get`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof perfStatsGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getPerfStatsGetQueryOptions = <
@@ -89,7 +90,13 @@ export const getPerfStatsGetQueryOptions = <
     Awaited<ReturnType<typeof perfStatsGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof perfStatsGet>>,
+      TError
+    >;
+  };
 };
 
 export type PerfStatsGetQueryResult = NonNullable<
@@ -121,7 +128,7 @@ export function usePerfStatsGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof perfStatsGet>>, TError>;
 };
 /**
  * Whether the system collects performance statistics, the data behind the graphs. Changes nothing.
@@ -147,7 +154,7 @@ export function usePerfStatsGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof perfStatsGet>>, TError>;
 };
 /**
  * Whether the system collects performance statistics, the data behind the graphs. Changes nothing.
@@ -165,7 +172,7 @@ export function usePerfStatsGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof perfStatsGet>>, TError>;
 };
 /**
  * Whether the system collects performance statistics, the data behind the graphs. Changes nothing.
@@ -183,14 +190,20 @@ export function usePerfStatsGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof perfStatsGet>>, TError>;
 } {
   const queryOptions = getPerfStatsGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof perfStatsGet>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

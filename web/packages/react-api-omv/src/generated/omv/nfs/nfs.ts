@@ -35,10 +35,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -74,7 +70,12 @@ export const nfsGetStats = (
 };
 
 export const getNfsGetStatsQueryKey = () => {
-  return ["POST", `/rpc/NFS/getStats`] as const;
+  const queryKey = ["POST", `/rpc/NFS/getStats`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof nfsGetStats>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getNfsGetStatsQueryOptions = <
@@ -98,7 +99,13 @@ export const getNfsGetStatsQueryOptions = <
     Awaited<ReturnType<typeof nfsGetStats>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetStats>>,
+      TError
+    >;
+  };
 };
 
 export type NfsGetStatsQueryResult = NonNullable<
@@ -130,7 +137,7 @@ export function useNfsGetStats<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetStats>>, TError>;
 };
 /**
  * The NFS shares exported now and their options (exportfs). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -156,7 +163,7 @@ export function useNfsGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetStats>>, TError>;
 };
 /**
  * The NFS shares exported now and their options (exportfs). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -174,7 +181,7 @@ export function useNfsGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetStats>>, TError>;
 };
 /**
  * The NFS shares exported now and their options (exportfs). The reply is the commands' text as they print it. It fails while the service's settings have changes not yet applied, because the text would describe the old settings.
@@ -192,14 +199,20 @@ export function useNfsGetStats<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetStats>>, TError>;
 } {
   const queryOptions = getNfsGetStatsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetStats>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -219,7 +232,12 @@ export const nfsGetSettings = (
 };
 
 export const getNfsGetSettingsQueryKey = () => {
-  return ["POST", `/rpc/NFS/getSettings`] as const;
+  const queryKey = ["POST", `/rpc/NFS/getSettings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof nfsGetSettings>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNfsGetSettingsQueryOptions = <
@@ -243,7 +261,13 @@ export const getNfsGetSettingsQueryOptions = <
     Awaited<ReturnType<typeof nfsGetSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetSettings>>,
+      TError
+    >;
+  };
 };
 
 export type NfsGetSettingsQueryResult = NonNullable<
@@ -275,7 +299,11 @@ export function useNfsGetSettings<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetSettings>>,
+    TError
+  >;
 };
 /**
  * The NFS server's settings: whether it is on and which NFS versions it offers (stored as a comma- separated string, returned as a list). The reply also lists every NFS share under shares; the contract leaves that undeclared, since NFS.getShareList is the list. Changes nothing.
@@ -301,7 +329,11 @@ export function useNfsGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetSettings>>,
+    TError
+  >;
 };
 /**
  * The NFS server's settings: whether it is on and which NFS versions it offers (stored as a comma- separated string, returned as a list). The reply also lists every NFS share under shares; the contract leaves that undeclared, since NFS.getShareList is the list. Changes nothing.
@@ -319,7 +351,11 @@ export function useNfsGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetSettings>>,
+    TError
+  >;
 };
 /**
  * The NFS server's settings: whether it is on and which NFS versions it offers (stored as a comma- separated string, returned as a list). The reply also lists every NFS share under shares; the contract leaves that undeclared, since NFS.getShareList is the list. Changes nothing.
@@ -337,14 +373,24 @@ export function useNfsGetSettings<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetSettings>>,
+    TError
+  >;
 } {
   const queryOptions = getNfsGetSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetSettings>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -469,7 +515,12 @@ export const nfsGetShareList = (
 export const getNfsGetShareListQueryKey = (
   getListRequest?: BodyType<GetListRequest>,
 ) => {
-  return ["POST", `/rpc/NFS/getShareList`, getListRequest] as const;
+  const queryKey = ["POST", `/rpc/NFS/getShareList`, getListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof nfsGetShareList>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getNfsGetShareListQueryOptions = <
@@ -501,7 +552,13 @@ export const getNfsGetShareListQueryOptions = <
     Awaited<ReturnType<typeof nfsGetShareList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetShareList>>,
+      TError
+    >;
+  };
 };
 
 export type NfsGetShareListQueryResult = NonNullable<
@@ -538,7 +595,11 @@ export function useNfsGetShareList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetShareList>>,
+    TError
+  >;
 };
 /**
  * The NFS shares, each as stored with the name of its shared folder; several may share one folder, one computer or network each. The interface reads the whole list. Changes nothing.
@@ -569,7 +630,11 @@ export function useNfsGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetShareList>>,
+    TError
+  >;
 };
 /**
  * The NFS shares, each as stored with the name of its shared folder; several may share one folder, one computer or network each. The interface reads the whole list. Changes nothing.
@@ -592,7 +657,11 @@ export function useNfsGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetShareList>>,
+    TError
+  >;
 };
 /**
  * The NFS shares, each as stored with the name of its shared folder; several may share one folder, one computer or network each. The interface reads the whole list. Changes nothing.
@@ -615,14 +684,24 @@ export function useNfsGetShareList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof nfsGetShareList>>,
+    TError
+  >;
 } {
   const queryOptions = getNfsGetShareListQueryOptions(getListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetShareList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -651,7 +730,12 @@ export const nfsGetShare = (
 export const getNfsGetShareQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/NFS/getShare`, objectUuidRequest] as const;
+  const queryKey = ["POST", `/rpc/NFS/getShare`, objectUuidRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof nfsGetShare>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getNfsGetShareQueryOptions = <
@@ -679,7 +763,13 @@ export const getNfsGetShareQueryOptions = <
     Awaited<ReturnType<typeof nfsGetShare>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetShare>>,
+      TError
+    >;
+  };
 };
 
 export type NfsGetShareQueryResult = NonNullable<
@@ -712,7 +802,7 @@ export function useNfsGetShare<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetShare>>, TError>;
 };
 /**
  * One NFS share as stored. The interface reads it immediately before changing it. Changes nothing.
@@ -739,7 +829,7 @@ export function useNfsGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetShare>>, TError>;
 };
 /**
  * One NFS share as stored. The interface reads it immediately before changing it. Changes nothing.
@@ -758,7 +848,7 @@ export function useNfsGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetShare>>, TError>;
 };
 /**
  * One NFS share as stored. The interface reads it immediately before changing it. Changes nothing.
@@ -777,14 +867,20 @@ export function useNfsGetShare<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof nfsGetShare>>, TError>;
 } {
   const queryOptions = getNfsGetShareQueryOptions(objectUuidRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof nfsGetShare>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

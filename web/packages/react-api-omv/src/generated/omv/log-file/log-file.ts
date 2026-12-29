@@ -24,10 +24,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -72,7 +68,16 @@ export const logFileGetList = (
 export const getLogFileGetListQueryKey = (
   logFileGetListRequest?: BodyType<LogFileGetListRequest>,
 ) => {
-  return ["POST", `/rpc/LogFile/getList`, logFileGetListRequest] as const;
+  const queryKey = [
+    "POST",
+    `/rpc/LogFile/getList`,
+    logFileGetListRequest,
+  ] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof logFileGetList>>,
+    ErrorType<RpcErrorDetail>
+  >;
 };
 
 export const getLogFileGetListQueryOptions = <
@@ -100,7 +105,13 @@ export const getLogFileGetListQueryOptions = <
     Awaited<ReturnType<typeof logFileGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof logFileGetList>>,
+      TError
+    >;
+  };
 };
 
 export type LogFileGetListQueryResult = NonNullable<
@@ -133,7 +144,11 @@ export function useLogFileGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof logFileGetList>>,
+    TError
+  >;
 };
 /**
  * A page of one system log, parsed into rows, sorted and searched by the backend. Every call re-reads and parses the whole log (its last 100000 lines at most), whatever page is asked for: read a log once and page it in the browser. Log lines can name users, hosts and addresses; they are shown as text.
@@ -160,7 +175,11 @@ export function useLogFileGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof logFileGetList>>,
+    TError
+  >;
 };
 /**
  * A page of one system log, parsed into rows, sorted and searched by the backend. Every call re-reads and parses the whole log (its last 100000 lines at most), whatever page is asked for: read a log once and page it in the browser. Log lines can name users, hosts and addresses; they are shown as text.
@@ -179,7 +198,11 @@ export function useLogFileGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof logFileGetList>>,
+    TError
+  >;
 };
 /**
  * A page of one system log, parsed into rows, sorted and searched by the backend. Every call re-reads and parses the whole log (its last 100000 lines at most), whatever page is asked for: read a log once and page it in the browser. Log lines can name users, hosts and addresses; they are shown as text.
@@ -198,7 +221,11 @@ export function useLogFileGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof logFileGetList>>,
+    TError
+  >;
 } {
   const queryOptions = getLogFileGetListQueryOptions(
     logFileGetListRequest,
@@ -208,7 +235,13 @@ export function useLogFileGetList<
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof logFileGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

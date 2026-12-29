@@ -32,10 +32,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BodyType, ErrorType } from "../../../transport/rpcClient.ts";
 import { rpcClient } from "../../../transport/rpcClient.ts";
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -80,7 +76,12 @@ export const cronGetList = (
 export const getCronGetListQueryKey = (
   cronGetListRequest?: BodyType<CronGetListRequest>,
 ) => {
-  return ["POST", `/rpc/Cron/getList`, cronGetListRequest] as const;
+  const queryKey = ["POST", `/rpc/Cron/getList`, cronGetListRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof cronGetList>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCronGetListQueryOptions = <
@@ -108,7 +109,13 @@ export const getCronGetListQueryOptions = <
     Awaited<ReturnType<typeof cronGetList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof cronGetList>>,
+      TError
+    >;
+  };
 };
 
 export type CronGetListQueryResult = NonNullable<
@@ -141,7 +148,7 @@ export function useCronGetList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGetList>>, TError>;
 };
 /**
  * The scheduled tasks (cron jobs of the user-defined kind), paged and sorted by the backend; `limit` null lists every one. Each task's schedule fields are comma-separated text. Changes nothing.
@@ -168,7 +175,7 @@ export function useCronGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGetList>>, TError>;
 };
 /**
  * The scheduled tasks (cron jobs of the user-defined kind), paged and sorted by the backend; `limit` null lists every one. Each task's schedule fields are comma-separated text. Changes nothing.
@@ -187,7 +194,7 @@ export function useCronGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGetList>>, TError>;
 };
 /**
  * The scheduled tasks (cron jobs of the user-defined kind), paged and sorted by the backend; `limit` null lists every one. Each task's schedule fields are comma-separated text. Changes nothing.
@@ -206,14 +213,20 @@ export function useCronGetList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGetList>>, TError>;
 } {
   const queryOptions = getCronGetListQueryOptions(cronGetListRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof cronGetList>>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -242,7 +255,12 @@ export const cronGet = (
 export const getCronGetQueryKey = (
   objectUuidRequest?: BodyType<ObjectUuidRequest>,
 ) => {
-  return ["POST", `/rpc/Cron/get`, objectUuidRequest] as const;
+  const queryKey = ["POST", `/rpc/Cron/get`, objectUuidRequest] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof cronGet>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getCronGetQueryOptions = <
@@ -270,7 +288,9 @@ export const getCronGetQueryOptions = <
     Awaited<ReturnType<typeof cronGet>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
+  };
 };
 
 export type CronGetQueryResult = NonNullable<
@@ -303,7 +323,7 @@ export function useCronGet<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
 };
 /**
  * One cron job, by its UUID, with each schedule field as a list, the shape Cron.set takes. OMV returns a job of any kind, a scheduled restart or shutdown too; the interface uses only a job of the user-defined kind. Fails when there is no such job. Read from the configuration only.
@@ -330,7 +350,7 @@ export function useCronGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
 };
 /**
  * One cron job, by its UUID, with each schedule field as a list, the shape Cron.set takes. OMV returns a job of any kind, a scheduled restart or shutdown too; the interface uses only a job of the user-defined kind. Fails when there is no such job. Read from the configuration only.
@@ -349,7 +369,7 @@ export function useCronGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
 };
 /**
  * One cron job, by its UUID, with each schedule field as a list, the shape Cron.set takes. OMV returns a job of any kind, a scheduled restart or shutdown too; the interface uses only a job of the user-defined kind. Fails when there is no such job. Read from the configuration only.
@@ -368,14 +388,16 @@ export function useCronGet<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
 } {
   const queryOptions = getCronGetQueryOptions(objectUuidRequest, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof cronGet>>, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
