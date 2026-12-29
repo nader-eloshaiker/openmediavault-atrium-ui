@@ -50,10 +50,11 @@ they pass the checks of the plugin pages tool; the others open in the classic in
 - **Your account:** password and settings, for every user.
 - **Pending changes:** a banner after you save, with Apply and Undo, shared with the classic
   interface.
-- **Getting around:** a floating rail of the areas, each named when you point at it, with the
-  current area marked by a disc that glides to the next. Above a page's title, the whole way back
+- **Getting around:** a floating navy rail of the areas, each named when you point at it, with the
+  current area's disc pressed in and gliding to the next; a hovered one stands out. Above a page's title, the whole way back
   ("ZFS › tank"). A page's blocks come in once when it opens; nothing moves when data refreshes,
   and nothing moves at all when the system asks for reduced motion.
+- **One palette** in every area, with a faint tint of the brand's blue at the top of each page.
 - **Light and dark themes**, a compact-rows choice, and pages that work on a phone.
 - **Reports, not console dumps:** the S.M.A.R.T. report, RAID and ZFS details, file system
   details, the diagnostic report, certificate details, service status and plugin text pages show as

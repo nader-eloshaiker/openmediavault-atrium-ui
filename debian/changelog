@@ -1,3 +1,16 @@
+openmediavault-atrium-ui (8.0.0~beta10) stable; urgency=low
+
+  * The rail is a navy gradient, the same in every area. Its current item
+    is a light disc that looks pressed in; a hovered item looks raised, in
+    the same round shape.
+  * Every area uses the one theme palette; the per-area colours are gone.
+    The top of each page takes a faint tint of the brand's blue.
+  * A disk that is a bcache cache or backing device reads "Part of bcache"
+    on the Disks page, cannot be wiped, and is not offered to Add storage
+    or RAID (#187).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Tue, 29 Dec 2026 18:00:00 +1100
+
 openmediavault-atrium-ui (8.0.0~beta9) stable; urgency=low
 
   * The menu lists each RAID array and ZFS pool, and the line above a
