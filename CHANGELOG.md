@@ -1,0 +1,14 @@
+# Changelog
+
+## [8.0.0-beta11](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta10...v8.0.0-beta11) (2026-12-29)
+
+
+### Features
+
+* show what uses the processor, memory and network on the dashboard ([#204](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/204)) ([6e060dd](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/6e060dd1f64765be1dfa08457a3a8032f5fd8acd))
+
+
+### Bug fixes
+
+* keep the dashboard drawing when one section fails ([#198](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/198)) ([f6e5cef](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/f6e5cef6b31bd74f4ec93242b200f801c903b1fc))
+* show disks, row icons and the rail's hover the same way everywhere ([#201](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/201)) ([a72f900](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/a72f900a86b14d63f8dab51ba8535c667311dcac))
