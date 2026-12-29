@@ -28,7 +28,6 @@ async function loadStylesheet(id, base) {
   };
 }
 
-const AREAS = ["brand", "storage", "network", "users", "services", "system"];
 const SLOTS = String.raw`:is\(\s*\[data-slot="area-tile"\],\s*\[data-slot="section-icon"\],\s*\[data-slot="area-tile-nav"\],\s*\[data-slot="row-icon"\],\s*\[data-slot="flow-picture"\] \[data-part="device"\]\s*\)`;
 
 let css;
@@ -45,21 +44,31 @@ before(async () => {
 });
 
 describe("an area's icon", () => {
-  it("takes each area's ink and fill from its tokens", () => {
-    for (const area of AREAS) {
-      for (const part of ["", "-fill", "-wash", "-title"]) {
-        assert.match(
-          css,
-          new RegExp(
-            String.raw`--area${part}: var\(--theme-area-${area}${part}\);`,
-          ),
-          `${area}${part}`,
-        );
-      }
+  it("takes one palette in every area: each area resolves to the same tokens", () => {
+    // owner, 2026-12-29: "the colour coded subsystems produce inconsistency; move it to the original
+    // theme palette". Every `data-area` resolves to Racing blue's family; no area has a hue of its own.
+    const rule = /:root,\s*\[data-area\]\s*\{([^}]*)\}/.exec(css);
+    assert.ok(rule, "one rule for :root and every data-area");
+    for (const part of ["", "-fill", "-wash", "-title"]) {
+      assert.match(
+        rule[1],
+        new RegExp(
+          String.raw`--area${part}: var\(--theme-area-brand${part}\);`,
+        ),
+        part,
+      );
     }
-    // The wash went with the tiles of a page's picture (FlowPicture, 2026-12-07) and came back for
-    // one job (2026-12-17): behind the current page's row in the menu. A group the reader is not in
-    // is neutral.
+    for (const retired of [
+      "storage",
+      "network",
+      "users",
+      "services",
+      "system",
+    ]) {
+      assert.doesNotMatch(css, new RegExp(`--theme-area-${retired}`), retired);
+      assert.doesNotMatch(css, new RegExp(`data-area="${retired}"`), retired);
+    }
+    // A group the reader is not in is neutral.
     assert.match(
       css,
       /\[data-area="neutral"\]\s*\{[^}]*--area: var\(--theme-muted-foreground\);/,
@@ -112,5 +121,46 @@ describe("an area's icon", () => {
       /\[data-slot="area-tile"\] > svg \{\s*animation: area-icon-in var\(--duration-slow\) var\(--ease-settle\) both;/,
     );
     assert.doesNotMatch(css, /area-tile-in/);
+  });
+});
+
+// The page's tint (owner, 2026-12-29, slice 33): the top of the content in a faint wash of Racing
+// blue, the same in every area, a vertical linear fade from the top edge only, to nothing over the
+// reach token.
+describe("the page's tint", () => {
+  let built;
+  before(async () => {
+    const tailwind = await import(require.resolve("tailwindcss"));
+    const compile = tailwind.compile ?? tailwind.default.compile;
+    const entry = path.join(PKG, "index.css");
+    const compiler = await compile(await readFile(entry, "utf8"), {
+      base: PKG,
+      from: entry,
+      loadStylesheet,
+    });
+    built = compiler.build(["page-tint"]);
+  });
+
+  it("takes one tint in every area, and no area tint is left", () => {
+    assert.match(built, /--theme-page-tint: color-mix\(/);
+    assert.doesNotMatch(built, /--area-tint|--theme-area-\w+-tint/);
+  });
+
+  it("fades from the top to nothing over the reach, never radial, never repeated", () => {
+    const rule = /\.page-tint \{([^}]*)\}/.exec(built);
+    assert.ok(rule, "page-tint is built");
+    assert.match(
+      rule[1],
+      /background-image: linear-gradient\(\s*to bottom,\s*var\(--theme-page-tint\),\s*transparent var\(--page-tint-reach\)\s*\);/,
+    );
+    assert.match(rule[1], /background-repeat: no-repeat;/);
+    assert.doesNotMatch(built, /radial-gradient/);
+  });
+
+  it("registers the rail notch's place as a length, so it rides the disc's spring", () => {
+    assert.match(
+      built,
+      /@property --rail-disc-mid \{\s*syntax: "<length>";\s*inherits: true;\s*initial-value: 0px;\s*\}/,
+    );
   });
 });

@@ -32,7 +32,7 @@ export interface ScanLineArea {
   targetId: string;
   /** For assistive technology, after the visible words: "Go to the disk temperatures". */
   goTo?: string;
-  /** The area's icon, in its hue beside the label (owner, 2026-12-07). */
+  /** The area's icon, in the area's ink beside the label (owner, 2026-12-07). */
   icon?: React.ReactElement;
   /** The hue of that icon. */
   area?: Area;

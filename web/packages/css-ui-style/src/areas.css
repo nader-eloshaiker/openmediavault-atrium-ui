@@ -1,9 +1,12 @@
-/* Areas (owner, 2026-12-07; reworked 2026-12-17): each area of the menu has its own hue, and the hue
- * marks where the reader is (design/tokens.css, "Areas"): the current menu group and page, the page's
- * icon, its sections' icons and its picture. The menu's other groups are `neutral`.
- * An element with `data-area="<name>"` sets `--area`, `--area-fill`, `--area-wash` and `--area-title`
- * (the page title's deep ink) for everything inside it, so a page, a menu group or a section draws its icons in its area's colour with
- * `text-area` and never names the area itself. Outside any area the brand stands in.
+/* Areas: where the reader is, in one palette (owner, 2026-12-29: "the colour coded subsystems
+ * produce inconsistency; move it to the original theme palette"). Every area of the menu draws its
+ * marks in Racing blue's family (design/tokens.css, "Where the reader is"): the current menu group
+ * and page, the page's icon and title, its sections' icons and its picture. The per-area hues of
+ * 2026-12-17 are retired; `data-area` stays in the markup and every area but `neutral` resolves to
+ * the same tokens. The menu's other groups are `neutral`.
+ * An element with `data-area` sets `--area`, `--area-fill`, `--area-wash` and `--area-title` (the
+ * page title's deep ink) for everything inside it, so a page, a menu group or a section draws its
+ * icons with `text-area` and never names a colour. Outside any area the same family stands.
  *
  * An area's icon (react-ui-components `AreaTile`) stands on the page with no tile behind it (owner,
  * 2026-12-07): two tones, the outline in the ink and the inside of its closed shapes in the fill, a
@@ -17,10 +20,18 @@
  * way.
  *
  * A row's icon (`RowIcon`, `data-slot="row-icon"`) lost its grey tile the same way (owner,
- * 2026-12-07): its outline keeps the row's ink and its closed shapes take the enclosing area's fill.
+ * 2026-12-07): its outline keeps the row's ink and its closed shapes take the area's fill.
  *
  * The page's icon (`data-slot="area-tile"`) arrives once per page: it fades in from a little smaller
  * and turns in, short and on the settle curve. Under reduced motion the base rule lands it at once.
+ *
+ * The page's tint (owner, 2026-12-29, slice 33: "the app does feel a little too gray"): `page-tint`
+ * paints the top of the content in a faint wash of Racing blue (`--theme-page-tint`), the same in
+ * every area, fading to nothing over `--page-tint-reach`, so the plain page ground shows below it. A
+ * vertical linear fade from the top edge only: never radial, never behind one block, never a state.
+ * The shell wears it on the row under its bars (react-ui-components `Shell`), so the index column
+ * and the page share one wash and no edge stands between them. Everything read on the page clears
+ * its bar on the tint's top stop (tools/colour-audit.mjs, `tintPairs`).
  */
 @theme inline {
   --color-area: var(--area);
@@ -31,49 +42,20 @@
 
 @layer base {
   :root,
-  [data-area="brand"] {
+  [data-area] {
     --area: var(--theme-area-brand);
     --area-fill: var(--theme-area-brand-fill);
     --area-wash: var(--theme-area-brand-wash);
     --area-title: var(--theme-area-brand-title);
   }
-  [data-area="storage"] {
-    --area: var(--theme-area-storage);
-    --area-fill: var(--theme-area-storage-fill);
-    --area-wash: var(--theme-area-storage-wash);
-    --area-title: var(--theme-area-storage-title);
-  }
-  [data-area="network"] {
-    --area: var(--theme-area-network);
-    --area-fill: var(--theme-area-network-fill);
-    --area-wash: var(--theme-area-network-wash);
-    --area-title: var(--theme-area-network-title);
-  }
-  [data-area="users"] {
-    --area: var(--theme-area-users);
-    --area-fill: var(--theme-area-users-fill);
-    --area-wash: var(--theme-area-users-wash);
-    --area-title: var(--theme-area-users-title);
-  }
-  [data-area="services"] {
-    --area: var(--theme-area-services);
-    --area-fill: var(--theme-area-services-fill);
-    --area-wash: var(--theme-area-services-wash);
-    --area-title: var(--theme-area-services-title);
-  }
   /* Not where the reader is: the menu's other groups draw their icons in the secondary ink, with
-     the neutral step inside their closed shapes. */
+     the neutral step inside their closed shapes. After the rule above, which it overrides at the
+     same specificity. */
   [data-area="neutral"] {
     --area: var(--theme-muted-foreground);
     --area-fill: var(--theme-muted);
     --area-wash: var(--theme-selected);
     --area-title: var(--theme-foreground);
-  }
-  [data-area="system"] {
-    --area: var(--theme-area-system);
-    --area-fill: var(--theme-area-system-fill);
-    --area-wash: var(--theme-area-system-wash);
-    --area-title: var(--theme-area-system-title);
   }
 }
 
@@ -113,4 +95,13 @@
     rotate: -14deg;
     scale: 0.7;
   }
+}
+
+@utility page-tint {
+  background-image: linear-gradient(
+    to bottom,
+    var(--theme-page-tint),
+    transparent var(--page-tint-reach)
+  );
+  background-repeat: no-repeat;
 }

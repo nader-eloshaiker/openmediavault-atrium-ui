@@ -60,7 +60,8 @@
        - the colours that ask for attention keep their places on the warm arc: critical 27, warning
          62, pending 87. Their lightness falls with hue, gold lightest, red darkest;
        - OK stays at 151;
-       - the areas take the cool arc (170 to 258), never violet;
+       - every area of the menu takes the same palette (owner, 2026-12-29): where the reader is
+         is Racing blue, as selection is; there is no hue per area;
        - the four chart series take the gaps (178, 258, 345) and the ladder's far end (250), so a series never looks like a
          state or like the accent;
        - ink on a light fill is Racing blue's own near-black, brand-950, never a new hue.
@@ -85,6 +86,16 @@
   --color-brand-800: #00436e; /* 0.371 0.094 245 */
   --color-brand-900: #012d50; /* 0.290 0.078 249 */
   --color-brand-950: #001b39; /* 0.222 0.067 252 */
+
+  /* Navy: Racing blue's deep end at a modest chroma, for the rail's ground alone (owner,
+     2026-12-29, slice 33). The same base hue (250 to 254), held under 0.09 chroma so it reads as
+     navy, never violet and never electric; brand-950 is its foot on a light page. Primitives, not
+     semantic values, because the rail is drawn with its dark tokens on either page and the audit
+     reads both pages' stops in its dark pass. */
+  --color-navy-400: #3b5e81; /* 0.47 0.070 250: the rail's edge on a dark page */
+  --color-navy-500: #224974; /* 0.40 0.085 252: the rail's top on a dark page */
+  --color-navy-600: #133c65; /* 0.35 0.085 252: the rail's top on a light page */
+  --color-navy-700: #122e50; /* 0.30 0.070 254: the rail's foot on a dark page */
 
   /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
      brightest thing on a healthy screen, with ink on it (14:1). It does one job: the action this
@@ -114,6 +125,7 @@
   --color-graphite-400: #b8bfc3; /* 0.800 0.010 230 */
   --color-graphite-500: #a0a7ab; /* 0.725 0.010 230 */
   --color-graphite-550: #848b8f; /* 0.632 0.010 230 */
+  --color-graphite-575: #7f868a; /* 0.616 0.010 230: an idle line in light, 3:1 on the page's tint */
   --color-graphite-600: #71787b; /* 0.567 0.010 230 */
   --color-graphite-650: #5c6366; /* 0.495 0.010 230 */
   --color-graphite-700: #50565a; /* 0.449 0.010 230 */
@@ -339,6 +351,7 @@
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
   --motion-enter-blur: 4px; /* how soft a page's block starts as it enters; sharp once in place */
+  --page-tint-reach: 22rem; /* how far down the content the page's tint fades out (slice 33) */
 }
 
 /* Density, compact: Instrument's values. Its padding and gaps, a 13px body, dense
@@ -493,51 +506,25 @@
   --theme-series-3: #943171; /* magenta 0.48 0.15 345 */
   --theme-series-4: #142f4b; /* ink     0.30 0.06 250: the ladder's dark end, apart from the trace */
 
-  /* Areas (owner, 2026-12-07: "the site looks monotoned"; reworked 2026-12-17: "an after thought
-     that was bolted onto the UI"): each area of the menu has its own hue, and the hue marks where the
-     reader is. The current menu group (its icon and name), the current page's row in the menu (its
-     wash and words), the page's icon, its sections' icons and its picture draw in it; the menu's
-     other groups stay neutral. So one hue runs from the menu into the page, and a page shows its own
-     area's hue and no other. Identity, never a state, a control or a call to act, and never the only
-     sign of anything.
-     One family on the app's own arc (owner, 2026-12-17: the hues must fit the theme; 2026-12-20:
-     no violet): the cool greens and blues either side of Racing blue, at one lightness and nearly one
-     chroma (light 0.48 / 0.075 to 0.085, dark 0.80 / 0.08), clear of every status hue and of the
-     accent: storage jade 170, services sea 188, the brand's Racing blue 230 (the dashboard and
-     diagnostics), network azure 232, users and account denim 258, system graphite. The page's title
-     takes a deep ink of its area (light 0.36, dark 0.90, at about two thirds of its chroma), the way
-     the scheme's words are Racing blue's near-black, so the title and its icon belong to one hue. Each ink clears 4.5:1 on the page,
-     a card and its own wash, so a word may take it.
-       area-<name>        the ink: an icon's outline, the current group's and page's words
-       area-<name>-title  the page's title
-       area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
-       area-<name>-wash   behind the current page's row in the menu
-     A row that opens something has no hover ground (owner, 2026-12-24: shading a row was confused
-     with the hover of the controls in it): it highlights by form, in the area's ink (rows.css). */
+  /* Where the reader is (owner, 2026-12-29: "the colour coded subsystems produce inconsistency;
+     move it to the original theme palette"). Every area of the menu draws its marks in one family,
+     Racing blue's, the hue of selection: the current menu group, the current page's row in the
+     index, the page's icon and title, its sections' icons and its picture. The per-area hues of
+     2026-12-17 (jade, sea, azure, denim, graphite) are retired. `data-area` stays in the markup and
+     every area resolves to this family (css-ui-style areas.css); the menu's other groups are
+     neutral. Identity, never a state, a control or a call to act, and never the only sign of
+     anything. Each ink clears 4.5:1 on the page, a card and its own wash, so a word may take it.
+       area-brand        the ink: an icon's outline, the current group's and page's words
+       area-brand-title  the page's title, the index's current page: a deep ink of the same blue
+       area-brand-fill   the inside of the icon's closed shapes: decorative, inside its outline
+       area-brand-wash   behind a mark that stands for the page (a day in the power picture)
+     The index's current page wears the selection's filled thumb (`selected-fill`) with its words in
+     the title ink, the same in every area. A row that opens something has no hover ground (owner,
+     2026-12-24): it highlights by form, in the area's ink (rows.css). */
   --theme-area-brand: var(--color-brand-700);
-  --theme-area-storage: #236c57; /* jade     0.48 0.08 170 */
-  --theme-area-network: #1e6585; /* azure    0.48 0.085 232 */
-  --theme-area-users: #3e5e8d; /* denim    0.48 0.085 258 */
-  --theme-area-services: #1a6b65; /* sea      0.48 0.075 188 */
-  --theme-area-system: #4e6166; /* graphite 0.48 0.025 215 */
   --theme-area-brand-title: #08465d; /* 0.37 0.07 230 */
-  --theme-area-storage-title: #1d4639;
-  --theme-area-network-title: #1a4255;
-  --theme-area-users-title: #2b3e5a;
-  --theme-area-services-title: #194542;
-  --theme-area-system-title: #343f42;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
      --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a graphite that clears 3:1
@@ -552,7 +539,7 @@
   /* Drawings and maps (foundation 9): ink from currentColor, fills and lines from these. */
   --theme-art-surface: var(--color-graphite-50); /* the body of a part: a disk, a node */
   --theme-art-line: var(--color-graphite-600); /* outlines that must read: 3:1 */
-  --theme-art-idle: var(--color-graphite-550); /* a line that is there but idle, an off cable: 3:1 */
+  --theme-art-idle: var(--color-graphite-575); /* a line that is there but idle, an off cable: 3:1, on the page's tint too */
   --theme-art-faint: var(--color-graphite-300); /* secondary structure, dimmed lines (decorative) */
   --theme-art-path: var(--color-brand-600); /* the lineage being traced on a map */
   /* The drive-bay chassis: a flat fill (`art-chassis-top`). The bottom step is kept for the lab's
@@ -582,13 +569,53 @@
      class, so everything drawn on it takes its dark values; its ground, its hover step and its
      elevation are the exceptions, read in the page's theme: RailNav captures them as --rail-ground,
      --rail-hover and --rail-shadow before the dark class applies, and NavRail paints with those.
-     Never use bg-rail, bg-rail-hover or shadow-rail directly. On a light page the pill is the dark
-     surface, as before: it stands out by itself. */
-  --theme-rail: var(--color-graphite-925);
-  --theme-rail-hover: var(--color-graphite-850);
+     Never use the rail tokens directly.
+     The ground is the brand's navy, the same in every area (owner, 2026-12-29, slice 33: "the
+     navbar needs some colour in the background"): Racing blue's deep steps as a vertical gradient,
+     a little lighter and more chromatic at the top, deeper at the foot. Modest chroma at hue 252, so
+     it reads as navy, never violet and never electric; every channel falls from top to foot, so the
+     two stops are its lightest and darkest points (the audit checks both). No glow, no glass, no
+     noise. On a light page the deep navy stands out by itself.
+       rail-top     the pill's top stop
+       rail-foot    the pill's foot stop
+       rail-ground  the gradient itself, painted as a background image
+       rail-hover   a hovered drawing's disc: a faint light veil, so it reads on every stop
+       rail-current the current area's disc: shaded, not tinted (owner, 2026-12-29: "the selected
+                    state is shaded differently, not tinted"), a near-white with a breath of the
+                    brand, the same on both pages; the hover veil fills the same circle, faintly
+       rail-current-foreground  the current area's drawing and its LED's edge on that disc: the
+                    brand's near-black, as ink on every light fill is
+     The current tokens are the same in both themes, so they read the same inside the rail's dark
+     class. */
+  /* Pressed in and raised (owner, 2026-12-29: "make the selected item look as if it's been pushed
+     in", "perhaps the hover can be a convex look"). Light falls from above, as on every surface:
+     the current disc is concave, shaded at its inner top and lit on its lower lip; a hovered disc
+     is convex, lit at its inner top with a soft shadow under it. Shadows only, no gradient. Both
+     sit on the rail's navy, so they are the same in both themes. */
+  --theme-shadow-rail-current:
+    inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42),
+    inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+  --theme-rail-current: var(--color-brand-50);
+  --theme-rail-current-foreground: var(--color-brand-950);
+  --theme-rail-top: var(--color-navy-600);
+  --theme-rail-foot: var(--color-brand-950);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
   --theme-shadow-rail:
-    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045),
-    0 10px 30px rgb(0 0 0 / 0.28);
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12),
+    0 12px 32px rgb(0 27 57 / 0.26);
+
+  /* The page's tint (owner, 2026-12-29, slice 33: "the app does feel a little too gray"): the page
+     ground takes a faint wash of Racing blue at the top of the content, fading to the plain ground
+     over --page-tint-reach (css-ui-style `page-tint`). One tint in every area (owner, 2026-12-29:
+     one palette, no hue per area). Decoration, never a state. The source is the brand's light,
+     chromatic step (400), so the tint reads as colour rather than as a darker grey; everything read
+     on the page is audited over the tint's top stop, where it is strongest. */
+  --theme-page-tint: color-mix(in srgb, var(--color-brand-400) 8%, transparent);
 
   /* Task and log output: a piece of the night theme in both themes, a dark graphite ground with the
      graphite text tiers (no green tint: green is OK's hue). */
@@ -683,29 +710,9 @@
   --theme-series-4: #e3f0fe; /* ice     0.95 0.03 250: the ladder's light end */
 
   --theme-area-brand: var(--color-brand-300);
-  --theme-area-storage: #88cfb6; /* jade     0.80 0.08 170 */
-  --theme-area-network: #88c7e9; /* azure    0.80 0.08 232 */
-  --theme-area-users: #9ec0f2; /* denim    0.80 0.08 258 */
-  --theme-area-services: #83cec7; /* sea      0.80 0.075 188 */
-  --theme-area-system: #acc2c8; /* graphite 0.80 0.025 215 */
   --theme-area-brand-title: #c4e4f4; /* 0.90 0.04 230 */
-  --theme-area-storage-title: #c8e6da;
-  --theme-area-network-title: #c6e3f3;
-  --theme-area-users-title: #cfdff8;
-  --theme-area-services-title: #c6e6e2;
-  --theme-area-system-title: #d6e0e3;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #88cfb6 22%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #88c7e9 22%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #9ec0f2 22%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #83cec7 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #acc2c8 22%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #88cfb6 14%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #88c7e9 14%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
 
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
@@ -727,14 +734,28 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
-  /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the popover's
-     ground, two clear steps above the page, with a graphite hairline edge, the inner top highlight
-     and the long floating shadow. No glow and no colour. */
-  --theme-rail: var(--color-graphite-850);
-  --theme-rail-hover: var(--color-graphite-750);
+  /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the navy a
+     step lighter than on a light page, so its foot still stands well above the page, with a navy
+     hairline edge, the inner top highlight and the long floating shadow. No glow. */
+  --theme-shadow-rail-current:
+    inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42),
+    inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+  --theme-rail-current: var(--color-brand-50);
+  --theme-rail-current-foreground: var(--color-brand-950);
+  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-foot: var(--color-navy-700);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
   --theme-shadow-rail:
-    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700),
-    0 24px 60px rgb(0 0 0 / 0.55);
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--color-navy-400), 0 24px 60px rgb(0 0 0 / 0.55);
+
+  /* The page's tint in dark: a deeper chromatic step of the brand (700), at 10%, so the tint adds
+     colour while the page stays under a card's ground. */
+  --theme-page-tint: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
 
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);
@@ -825,29 +846,9 @@
     --theme-series-3: #cd6ca6;
     --theme-series-4: #e3f0fe;
     --theme-area-brand: var(--color-brand-300);
-    --theme-area-storage: #88cfb6;
-    --theme-area-network: #88c7e9;
-    --theme-area-users: #9ec0f2;
-    --theme-area-services: #83cec7;
-    --theme-area-system: #acc2c8;
     --theme-area-brand-title: #c4e4f4;
-    --theme-area-storage-title: #c8e6da;
-    --theme-area-network-title: #c6e3f3;
-    --theme-area-users-title: #cfdff8;
-    --theme-area-services-title: #c6e6e2;
-    --theme-area-system-title: #d6e0e3;
     --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
-    --theme-area-storage-fill: color-mix(in srgb, #88cfb6 22%, transparent);
-    --theme-area-network-fill: color-mix(in srgb, #88c7e9 22%, transparent);
-    --theme-area-users-fill: color-mix(in srgb, #9ec0f2 22%, transparent);
-    --theme-area-services-fill: color-mix(in srgb, #83cec7 22%, transparent);
-    --theme-area-system-fill: color-mix(in srgb, #acc2c8 22%, transparent);
     --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
-    --theme-area-storage-wash: color-mix(in srgb, #88cfb6 14%, transparent);
-    --theme-area-network-wash: color-mix(in srgb, #88c7e9 14%, transparent);
-    --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
-    --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
-    --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
     --theme-usage: var(--color-brand-400);
     --theme-usage-empty: var(--color-graphite-750);
     --theme-usage-track: var(--color-graphite-850);
@@ -867,9 +868,16 @@
     --theme-art-pin: var(--color-graphite-500);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
-    --theme-rail: var(--color-graphite-850);
-    --theme-rail-hover: var(--color-graphite-750);
-    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55);
+    --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+    --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+    --theme-rail-current: var(--color-brand-50);
+    --theme-rail-current-foreground: var(--color-brand-950);
+    --theme-rail-top: var(--color-navy-500);
+    --theme-rail-foot: var(--color-navy-700);
+    --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+    --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
+    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--color-navy-400), 0 24px 60px rgb(0 0 0 / 0.55);
+    --theme-page-tint: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
     --theme-terminal: #0b0e11;
     --theme-terminal-edge: var(--color-graphite-750);
     --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -932,35 +940,15 @@
   --theme-series-3: #943171;
   --theme-series-4: #142f4b;
   --theme-area-brand: var(--color-brand-700);
-  --theme-area-storage: #236c57;
-  --theme-area-network: #1e6585;
-  --theme-area-users: #3e5e8d;
-  --theme-area-services: #1a6b65;
-  --theme-area-system: #4e6166;
   --theme-area-brand-title: #08465d;
-  --theme-area-storage-title: #1d4639;
-  --theme-area-network-title: #1a4255;
-  --theme-area-users-title: #2b3e5a;
-  --theme-area-services-title: #194542;
-  --theme-area-system-title: #343f42;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
   --theme-art-surface: var(--color-graphite-50);
   --theme-art-line: var(--color-graphite-600);
-  --theme-art-idle: var(--color-graphite-550);
+  --theme-art-idle: var(--color-graphite-575);
   --theme-art-faint: var(--color-graphite-300);
   --theme-art-path: var(--color-brand-600);
   --theme-art-chassis-top: var(--color-graphite-50);
@@ -974,9 +962,16 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
-  --theme-rail: var(--color-graphite-925);
-  --theme-rail-hover: var(--color-graphite-850);
-  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+  --theme-rail-current: var(--color-brand-50);
+  --theme-rail-current-foreground: var(--color-brand-950);
+  --theme-rail-top: var(--color-navy-600);
+  --theme-rail-foot: var(--color-brand-950);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12), 0 12px 32px rgb(0 27 57 / 0.26);
+  --theme-page-tint: color-mix(in srgb, var(--color-brand-400) 8%, transparent);
   --theme-terminal: #111617;
   --theme-terminal-edge: #111617;
   --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1038,29 +1033,9 @@
   --theme-series-3: #cd6ca6;
   --theme-series-4: #e3f0fe;
   --theme-area-brand: var(--color-brand-300);
-  --theme-area-storage: #88cfb6;
-  --theme-area-network: #88c7e9;
-  --theme-area-users: #9ec0f2;
-  --theme-area-services: #83cec7;
-  --theme-area-system: #acc2c8;
   --theme-area-brand-title: #c4e4f4;
-  --theme-area-storage-title: #c8e6da;
-  --theme-area-network-title: #c6e3f3;
-  --theme-area-users-title: #cfdff8;
-  --theme-area-services-title: #c6e6e2;
-  --theme-area-system-title: #d6e0e3;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 22%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #88cfb6 22%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #88c7e9 22%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #9ec0f2 22%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #83cec7 22%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #acc2c8 22%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #88cfb6 14%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #88c7e9 14%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #9ec0f2 14%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #83cec7 14%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #acc2c8 14%, transparent);
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-graphite-750);
   --theme-usage-track: var(--color-graphite-850);
@@ -1080,9 +1055,16 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
-  --theme-rail: var(--color-graphite-850);
-  --theme-rail-hover: var(--color-graphite-750);
-  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+  --theme-rail-current: var(--color-brand-50);
+  --theme-rail-current-foreground: var(--color-brand-950);
+  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-foot: var(--color-navy-700);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--color-navy-400), 0 24px 60px rgb(0 0 0 / 0.55);
+  --theme-page-tint: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);
   --theme-shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -1142,35 +1124,15 @@
   --theme-series-3: #943171;
   --theme-series-4: #142f4b;
   --theme-area-brand: var(--color-brand-700);
-  --theme-area-storage: #236c57;
-  --theme-area-network: #1e6585;
-  --theme-area-users: #3e5e8d;
-  --theme-area-services: #1a6b65;
-  --theme-area-system: #4e6166;
   --theme-area-brand-title: #08465d;
-  --theme-area-storage-title: #1d4639;
-  --theme-area-network-title: #1a4255;
-  --theme-area-users-title: #2b3e5a;
-  --theme-area-services-title: #194542;
-  --theme-area-system-title: #343f42;
   --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
-  --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
-  --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
-  --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
-  --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
-  --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
   --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
-  --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
-  --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
-  --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
-  --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
-  --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-graphite-350);
   --theme-usage-track: var(--color-graphite-200);
   --theme-art-surface: var(--color-graphite-50);
   --theme-art-line: var(--color-graphite-600);
-  --theme-art-idle: var(--color-graphite-550);
+  --theme-art-idle: var(--color-graphite-575);
   --theme-art-faint: var(--color-graphite-300);
   --theme-art-path: var(--color-brand-600);
   --theme-art-chassis-top: var(--color-graphite-50);
@@ -1184,9 +1146,16 @@
   --theme-art-pin: var(--color-graphite-300);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
-  --theme-rail: var(--color-graphite-925);
-  --theme-rail-hover: var(--color-graphite-850);
-  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
+  --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+  --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+  --theme-rail-current: var(--color-brand-50);
+  --theme-rail-current-foreground: var(--color-brand-950);
+  --theme-rail-top: var(--color-navy-600);
+  --theme-rail-foot: var(--color-brand-950);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
+  --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12), 0 12px 32px rgb(0 27 57 / 0.26);
+  --theme-page-tint: color-mix(in srgb, var(--color-brand-400) 8%, transparent);
   --theme-terminal: #111617;
   --theme-terminal-edge: #111617;
   --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1247,35 +1216,15 @@
     --theme-series-3: #943171;
     --theme-series-4: #142f4b;
     --theme-area-brand: var(--color-brand-700);
-    --theme-area-storage: #236c57;
-    --theme-area-network: #1e6585;
-    --theme-area-users: #3e5e8d;
-    --theme-area-services: #1a6b65;
-    --theme-area-system: #4e6166;
     --theme-area-brand-title: #08465d;
-    --theme-area-storage-title: #1d4639;
-    --theme-area-network-title: #1a4255;
-    --theme-area-users-title: #2b3e5a;
-    --theme-area-services-title: #194542;
-    --theme-area-system-title: #343f42;
     --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-700) 18%, transparent);
-    --theme-area-storage-fill: color-mix(in srgb, #236c57 18%, transparent);
-    --theme-area-network-fill: color-mix(in srgb, #1e6585 18%, transparent);
-    --theme-area-users-fill: color-mix(in srgb, #3e5e8d 18%, transparent);
-    --theme-area-services-fill: color-mix(in srgb, #1a6b65 18%, transparent);
-    --theme-area-system-fill: color-mix(in srgb, #4e6166 18%, transparent);
     --theme-area-brand-wash: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
-    --theme-area-storage-wash: color-mix(in srgb, #236c57 10%, transparent);
-    --theme-area-network-wash: color-mix(in srgb, #1e6585 10%, transparent);
-    --theme-area-users-wash: color-mix(in srgb, #3e5e8d 10%, transparent);
-    --theme-area-services-wash: color-mix(in srgb, #1a6b65 10%, transparent);
-    --theme-area-system-wash: color-mix(in srgb, #4e6166 10%, transparent);
     --theme-usage: var(--color-brand-600);
     --theme-usage-empty: var(--color-graphite-350);
     --theme-usage-track: var(--color-graphite-200);
     --theme-art-surface: var(--color-graphite-50);
     --theme-art-line: var(--color-graphite-600);
-    --theme-art-idle: var(--color-graphite-550);
+    --theme-art-idle: var(--color-graphite-575);
     --theme-art-faint: var(--color-graphite-300);
     --theme-art-path: var(--color-brand-600);
     --theme-art-chassis-top: var(--color-graphite-50);
@@ -1289,9 +1238,16 @@
     --theme-art-pin: var(--color-graphite-300);
     --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 14%, transparent);
     --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 22%, transparent);
-    --theme-rail: var(--color-graphite-925);
-    --theme-rail-hover: var(--color-graphite-850);
-    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28);
+    --theme-shadow-rail-current: inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28);
+    --theme-shadow-rail-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+    --theme-rail-current: var(--color-brand-50);
+    --theme-rail-current-foreground: var(--color-brand-950);
+    --theme-rail-top: var(--color-navy-600);
+    --theme-rail-foot: var(--color-brand-950);
+    --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+    --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
+    --theme-shadow-rail: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12), 0 12px 32px rgb(0 27 57 / 0.26);
+    --theme-page-tint: color-mix(in srgb, var(--color-brand-400) 8%, transparent);
     --theme-terminal: #111617;
     --theme-terminal-edge: #111617;
     --theme-shadow-control: 0 1px 2px rgb(16 24 26 / 0.07);
@@ -1390,29 +1346,9 @@
   --color-series-3: var(--theme-series-3);
   --color-series-4: var(--theme-series-4);
   --color-area-brand: var(--theme-area-brand);
-  --color-area-storage: var(--theme-area-storage);
-  --color-area-network: var(--theme-area-network);
-  --color-area-users: var(--theme-area-users);
-  --color-area-services: var(--theme-area-services);
-  --color-area-system: var(--theme-area-system);
   --color-area-brand-title: var(--theme-area-brand-title);
-  --color-area-storage-title: var(--theme-area-storage-title);
-  --color-area-network-title: var(--theme-area-network-title);
-  --color-area-users-title: var(--theme-area-users-title);
-  --color-area-services-title: var(--theme-area-services-title);
-  --color-area-system-title: var(--theme-area-system-title);
   --color-area-brand-fill: var(--theme-area-brand-fill);
-  --color-area-storage-fill: var(--theme-area-storage-fill);
-  --color-area-network-fill: var(--theme-area-network-fill);
-  --color-area-users-fill: var(--theme-area-users-fill);
-  --color-area-services-fill: var(--theme-area-services-fill);
-  --color-area-system-fill: var(--theme-area-system-fill);
   --color-area-brand-wash: var(--theme-area-brand-wash);
-  --color-area-storage-wash: var(--theme-area-storage-wash);
-  --color-area-network-wash: var(--theme-area-network-wash);
-  --color-area-users-wash: var(--theme-area-users-wash);
-  --color-area-services-wash: var(--theme-area-services-wash);
-  --color-area-system-wash: var(--theme-area-system-wash);
   --color-usage: var(--theme-usage);
   --color-usage-empty: var(--theme-usage-empty);
   --color-usage-track: var(--theme-usage-track);
@@ -1432,9 +1368,16 @@
   --color-art-pin: var(--theme-art-pin);
   --color-art-plane: var(--theme-art-plane);
   --color-nav-plane: var(--theme-nav-plane);
-  --color-rail: var(--theme-rail);
+  --shadow-rail-current: var(--theme-shadow-rail-current);
+  --shadow-rail-hover: var(--theme-shadow-rail-hover);
+  --color-rail-current: var(--theme-rail-current);
+  --color-rail-current-foreground: var(--theme-rail-current-foreground);
+  --color-rail-top: var(--theme-rail-top);
+  --color-rail-foot: var(--theme-rail-foot);
+  --color-rail-ground: var(--theme-rail-ground);
   --color-rail-hover: var(--theme-rail-hover);
   --shadow-rail: var(--theme-shadow-rail);
+  --color-page-tint: var(--theme-page-tint);
   --color-terminal: var(--theme-terminal);
   --color-terminal-foreground: var(--theme-terminal-foreground);
   --color-terminal-muted: var(--theme-terminal-muted);

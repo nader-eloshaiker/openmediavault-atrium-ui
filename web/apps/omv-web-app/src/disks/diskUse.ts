@@ -42,6 +42,7 @@ export type DiskUse =
   | { kind: "fsCreating" }
   | { kind: "fsUnused"; fs: FsRef }
   | { kind: "swap" }
+  | { kind: "bcache" }
   | { kind: "raid"; array: ArrayRef }
   | { kind: "zfs"; pool: string }
   | { kind: "wiping" }
@@ -57,6 +58,7 @@ export type WipeBlocker =
   | { kind: "fsSetUp"; fs: FsRef }
   | { kind: "fsCreating" }
   | { kind: "swap" }
+  | { kind: "bcache" }
   | { kind: "raid"; array: ArrayRef }
   | { kind: "zfs"; pool: string }
   | { kind: "wiping" }
@@ -73,7 +75,10 @@ export interface ZfsPoolDisks {
 export interface UseInputs {
   /** FileSystemMgmt.getList: the file systems OMV has set up or is creating. */
   configured: readonly ConfiguredFilesystem[] | undefined;
-  /** FileSystemMgmt.enumerateFilesystems: every file system the system detects, swap included. */
+  /**
+   * FileSystemMgmt.enumerateFilesystems: every file system the system detects, swap and bcache
+   * included. A bcache cache or backing device is listed as a file system of type "bcache".
+   */
   detected: readonly DetectedFilesystem[] | undefined;
   /** MdMgmt.enumerateDevices; `null` when the RAID plugin is not installed (the 404 reply). */
   arrays: readonly MdArray[] | null | undefined;
@@ -316,12 +321,21 @@ export function diskUse(
   }
 
   let swap = false;
+  let bcache = false;
   for (const fs of detected) {
     if (!onDisk(fs, names)) {
       continue;
     }
     if (fs.type === "swap") {
       swap = true;
+      continue;
+    }
+    // A bcache cache or backing device (#187): its superblock is listed as a file system that is
+    // never mounted, but the disk is in use. The file system lives on the bcache device
+    // (/dev/bcacheN), which no read links back to this disk, so the disk says "part of bcache"
+    // and is never offered as unused. Wiping it destroys the bcache device and its file system.
+    if (fs.type === "bcache") {
+      bcache = true;
       continue;
     }
     if (isZfs(fs)) {
@@ -356,6 +370,9 @@ export function diskUse(
   if (swap) {
     uses.push({ kind: "swap" });
   }
+  if (bcache) {
+    uses.push({ kind: "bcache" });
+  }
   uses.push(...raid);
   for (const pool of pools) {
     uses.push({ kind: "zfs", pool });
@@ -367,6 +384,9 @@ export function diskUse(
   }
   if (swap) {
     blockers.push({ kind: "swap" });
+  }
+  if (bcache) {
+    blockers.push({ kind: "bcache" });
   }
   blockers.push(...blockRaid);
   for (const pool of pools) {

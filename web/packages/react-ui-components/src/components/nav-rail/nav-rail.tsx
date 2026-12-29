@@ -13,13 +13,15 @@ import { NavIcon, type NavIconName } from "./nav-icons";
  * The navigation (design language 6; foundation 10): a rail of the areas beside an index of one
  * area's pages, both inside one `nav`. The rail is a floating pill (owner, 2026-12-29): dark graphite
  * in both themes (the `dark` class, so every token inside it takes its dark value), set in from the
- * window's edges, with fully round ends. Each area is its drawing alone; its name is the control's
- * accessible name and shows in a label beside the pill on hover and keyboard focus. The index lists
+ * window's edges, with fully round ends, on the brand's navy gradient in every area (slice 33). Each
+ * area is its drawing alone; its name is the control's accessible name and shows in a label beside
+ * the pill on hover and keyboard focus. Every area takes the one theme palette (owner, 2026-12-29):
+ * no hue per area. The index lists
  * the pages of the area the reader is in, or of the one they opened from the rail, with no folding
  * groups: one press to an area, one to a page. Where the reader is wears a filled thumb that moves
  * when the place changes (owner, 2026-12-19: selection is filled, inset and moves): on the rail a
- * disc with a notch on the pill's edge pointing at the index, gliding on the spring; in the index a
- * row's fill. The dashboard has no index, so its page takes the width.
+ * light, shaded disc with a notch on the pill's edge pointing at the index, gliding on the spring,
+ * the same circle as an item's hover veil; in the index the selection's fill under the row. The dashboard has no index, so its page takes the width.
  */
 
 type Items = Map<string, HTMLElement>;
@@ -42,39 +44,101 @@ function useRegister(value: string) {
   );
 }
 
-/** The thumb under the current page in the index: filled in the area's tint, sliding on the standard curve. */
+/**
+ * The thumb under the current page in the index: the selection's fill (`selected-fill`, as the
+ * chosen segment of a segmented choice), the same in every area, sliding on the standard curve.
+ */
 const thumbClass =
-  "pointer-events-none absolute start-0 top-0 rounded-control bg-area-fill " +
-  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height,background-color] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
+  "pointer-events-none absolute start-0 top-0 rounded-control bg-selected-fill " +
+  "data-[shown=false]:opacity-0 data-[moved=true]:transition-[inset-inline-start,top,width,height] data-[moved=true]:duration-base data-[moved=true]:ease-standard";
 
 /**
- * The disc under the current area on the rail, in the area's fill, and the notch: a small half-disc
- * in the rail's ground on the pill's edge toward the index, at the disc's centre, so the pill points
- * at where the reader is. The notch is the disc's `::after`, so the two always move together. They
- * glide on the spring (a 7% overshoot that settles in --duration-spring) and the fill crossfades to
- * the new area's; under reduced motion the duration is 0 and the disc lands at once. The notch
- * starts 1px inside the pill, so no seam shows between them, and takes the pill's ground.
+ * The disc under the current area on the rail, and the notch: a small half-disc in the rail's ground
+ * on the pill's edge toward the index, at the disc's centre, so the pill points at where the reader
+ * is. The disc is shaded, not tinted (owner, 2026-12-29): a light, near-white solid (`rail-current`)
+ * with the drawing in the brand's near-black on it, the same in every area; it is the item's own
+ * circle, the one its hover veil fills. The notch is the disc's `::after`, so the two always move
+ * together. They glide on the spring (a 7% overshoot that settles in --duration-spring); under
+ * reduced motion the duration is 0 and the disc lands at once. The notch starts 1px inside the
+ * pill, so no seam shows between them, and takes the pill's ground.
  */
 const discClass =
-  "pointer-events-none absolute start-0 top-0 rounded-full bg-area-fill " +
-  "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full after:bg-[var(--rail-ground,var(--theme-surface))] " +
+  "pointer-events-none absolute start-0 top-0 rounded-full bg-rail-current shadow-[var(--theme-shadow-rail-current)] " +
+  "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full " +
+  "after:bg-surface after:bg-(image:--rail-ground) after:[background-size:100%_var(--rail-length,100%)] after:[background-position:0_calc(0.4375rem-var(--rail-inset)-var(--rail-disc-mid))] " +
   "data-[shown=false]:opacity-0 " +
-  "data-[moved=true]:[transition:top_var(--duration-spring)_var(--ease-spring),inset-inline-start_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-base)_var(--ease-standard)]";
+  "data-[moved=true]:[transition:top_var(--duration-spring)_var(--ease-spring),inset-inline-start_var(--duration-spring)_var(--ease-spring),--rail-disc-mid_var(--duration-spring)_var(--ease-spring)]";
 
-function useThumbTrack(current: string | null, layout: string) {
+/**
+ * Keeps the notch's ground the pill's at the notch's height (slice 33): the pill is a vertical
+ * gradient, so the notch paints the same gradient, sized to the pill and moved up by where it
+ * stands. Writes `--rail-disc-mid` (the disc's middle, from the top of the rail's track) and
+ * `--rail-length` (the pill's height) onto the disc through the CSSOM (UI-1), whenever the disc is
+ * placed (its `top`) and whenever the pill changes size. `--rail-disc-mid` is a registered length
+ * that rides the disc's spring (nav.css), so the two move as one.
+ */
+function useNotchGround(
+  pill: React.RefObject<HTMLDivElement | null>,
+  disc: React.RefObject<HTMLSpanElement | null>,
+) {
+  React.useLayoutEffect(() => {
+    const pillElement = pill.current;
+    const discElement = disc.current;
+    if (!pillElement || !discElement) {
+      return undefined;
+    }
+    let written = "";
+    const sync = () => {
+      const top = Number.parseFloat(discElement.style.top) || 0;
+      const height = Number.parseFloat(discElement.style.height) || 0;
+      const mid = `${String(top + height / 2)}px`;
+      const length = `${String(pillElement.offsetHeight)}px`;
+      if (`${mid} ${length}` === written) {
+        return;
+      }
+      written = `${mid} ${length}`;
+      discElement.style.setProperty("--rail-disc-mid", mid);
+      discElement.style.setProperty("--rail-length", length);
+    };
+    sync();
+    const placed =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(sync);
+    placed?.observe(discElement, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+    const resized =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    resized?.observe(pillElement);
+    return () => {
+      placed?.disconnect();
+      resized?.disconnect();
+    };
+  }, [pill, disc]);
+}
+
+/**
+ * The thumb on the current item. On the rail `corners` is off: the items and the disc are circles
+ * at the top and the foot of the pill too, never the squircle corners a group selector's end items
+ * take (owner, 2026-12-29: the current disc on the dashboard read as a rounded square beside the
+ * round hover).
+ */
+function useThumbTrack(current: string | null, layout: string, corners = true) {
   const trackRef = React.useRef<HTMLDivElement>(null);
   const thumbRef = React.useRef<HTMLSpanElement>(null);
   const itemsRef = React.useRef<Items>(new Map());
-  useSegmentThumb(trackRef, thumbRef, itemsRef, current, layout);
+  useSegmentThumb(trackRef, thumbRef, itemsRef, current, layout, { corners });
   return { trackRef, thumbRef, itemsRef };
 }
 
 /**
  * The `nav` holding the rail and the index side by side. It also reads the rail's ground, hover step
- * and elevation in the page's theme (`--theme-rail`, `--theme-rail-hover`, `--theme-shadow-rail`)
- * into `--rail-*` before the rail's `dark` class applies: on a light page the pill is the dark
- * surface, on a dark page a lifted graphite with a hairline edge, so it reads as an object on both
- * (owner, 2026-12-29).
+ * and elevation in the page's theme (`--theme-rail-ground`, `--theme-rail-hover`,
+ * `--theme-shadow-rail`) into `--rail-*` before the rail's `dark` class applies: the brand's navy
+ * gradient, deep on a light page and a step lighter with a navy hairline edge on a dark page, so it
+ * reads as an object on both (owner, 2026-12-29; slice 33).
  */
 function RailNav({
   className,
@@ -85,7 +149,7 @@ function RailNav({
       data-slot="rail-nav"
       className={cn(
         "flex h-full min-h-0 items-stretch",
-        "[--rail-ground:var(--theme-rail)] [--rail-hover:var(--theme-rail-hover)] [--rail-shadow:var(--theme-shadow-rail)]",
+        "[--rail-ground:var(--theme-rail-ground)] [--rail-hover:var(--theme-rail-hover)] [--rail-shadow:var(--theme-shadow-rail)]",
         className,
       )}
       {...props}
@@ -96,7 +160,7 @@ function RailNav({
 interface NavRailProps {
   /** The value of the item where the reader is: its drawing takes the disc. */
   current: string | null;
-  /** That item's area, for the disc's fill. */
+  /** That item's area. Every area takes the same disc (owner, 2026-12-29); kept as `data-area`. */
   currentArea?: Area;
   /** Items at the rail's foot (Add-ons), below a gap. */
   foot?: React.ReactNode;
@@ -106,8 +170,9 @@ interface NavRailProps {
 }
 
 /**
- * The rail: the areas, top to bottom, on a floating pill. Always dark, in both themes; in dark it
- * stands one step off the page as a raised panel. 3.75rem wide (3.5 in compact), each drawing on a
+ * The rail: the areas, top to bottom, on a floating pill. Always dark, in both themes, on the
+ * brand's navy gradient (lighter at the top, deeper at the foot); in dark it stands off the page as
+ * a raised panel. 3.75rem wide (3.5 in compact), each drawing on a
  * 2.5rem disc (2.25) set in by the same 0.625rem on every side, so the round ends follow the discs.
  * It does not clip, so the notch can stand on its edge; on a window too short for every area it
  * scrolls, and the notch is cut off there.
@@ -119,14 +184,21 @@ function NavRail({
   className,
   children,
 }: NavRailProps) {
-  const { trackRef, thumbRef, itemsRef } = useThumbTrack(current, "rail");
+  const { trackRef, thumbRef, itemsRef } = useThumbTrack(
+    current,
+    "rail",
+    false,
+  );
+  const pillRef = React.useRef<HTMLDivElement>(null);
+  useNotchGround(pillRef, thumbRef);
   return (
     <ItemsContext value={itemsRef}>
       <div
+        ref={pillRef}
         data-slot="nav-rail"
         className={cn(
           "dark flex max-h-full w-15 shrink-0 flex-col rounded-full p-(--rail-inset) text-foreground [--rail-inset:0.625rem] compact:w-14",
-          "bg-[var(--rail-ground,var(--theme-surface))] shadow-[var(--rail-shadow,var(--theme-shadow-raised))]",
+          "bg-surface bg-(image:--rail-ground) shadow-[var(--rail-shadow,var(--theme-shadow-raised))]",
           "[@media(max-height:34rem)]:overflow-y-auto [@media(max-height:34rem)]:overscroll-contain",
           className,
         )}
@@ -212,9 +284,9 @@ interface NavRailItemProps extends useRender.ComponentProps<"button"> {
   value: string;
   /** The area's drawing. */
   icon: NavIconName;
-  /** The area's hue, which its icon takes while the reader is there. */
+  /** The item's area (`data-area`). Every area takes the one palette (owner, 2026-12-29). */
   area: Area;
-  /** The reader is in this area: the disc, the area's ink on the drawing. */
+  /** The reader is in this area: the light disc, the near-black drawing on it. */
   current?: boolean;
   /**
    * An area whose pages are listed in the index: a button that shows them there, with
@@ -233,8 +305,9 @@ interface NavRailItemProps extends useRender.ComponentProps<"button"> {
 /**
  * One area on the rail: its drawing on a disc, the name not drawn but read out, and shown beside the
  * pill on hover and focus. A link (pass `render`, `aria-current="page"` when current) or a button
- * that opens the area's pages in the index. Hover is the neutral step; the area that is open in the
- * index but not current keeps it.
+ * that opens the area's pages in the index. The item is a circle the size of the disc: hover fills
+ * it with a faint light veil (`--rail-hover`), the current area with the light disc, and the focus
+ * ring follows the same circle; the area that is open in the index but not current keeps the veil.
  */
 function NavRailItem({
   value,
@@ -263,9 +336,9 @@ function NavRailItem({
         "aria-current": current ? (isButton ? "true" : "page") : undefined,
         className: cn(
           "group/rail-item flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground no-underline compact:size-9",
-          "transition-colors duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:text-foreground",
-          "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:text-foreground",
-          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent",
+          "transition-[background-color,color,box-shadow] duration-fast hover:bg-[var(--rail-hover,var(--theme-muted-strong))] hover:shadow-[var(--theme-shadow-rail-hover)] hover:text-foreground",
+          "aria-expanded:not-aria-[current=true]:bg-[var(--rail-hover,var(--theme-muted-strong))] aria-expanded:not-aria-[current=true]:shadow-[var(--theme-shadow-rail-hover)] aria-expanded:text-foreground",
+          "aria-[current=page]:text-foreground aria-[current=true]:text-foreground aria-[current=page]:hover:bg-transparent aria-[current=true]:hover:bg-transparent aria-[current=page]:hover:shadow-none aria-[current=true]:hover:shadow-none",
           className,
         ),
         children: (
@@ -273,7 +346,10 @@ function NavRailItem({
             <span
               data-slot="area-tile-nav"
               data-area={current ? area : "neutral"}
-              className="text-area transition-[scale] duration-base ease-settle group-hover/rail-item:scale-110"
+              className={cn(
+                "transition-[scale,color] duration-base ease-settle group-hover/rail-item:scale-110",
+                current ? "text-rail-current-foreground" : "text-area",
+              )}
             >
               <NavIcon name={icon} className="size-6" />
             </span>
@@ -304,7 +380,7 @@ interface NavIndexProps {
   id: string;
   /** The area's name, over its pages. */
   heading: React.ReactNode;
-  /** The area, whose hue the current page's row and the heading take. */
+  /** The area (`data-area`). Every area takes the one palette (owner, 2026-12-29). */
   area: Area;
   /** The area's drawing, shown large over its name (the masthead). */
   icon: NavIconName;
@@ -317,7 +393,7 @@ interface NavIndexProps {
 
 /**
  * The index: one area's pages under its masthead, the area's drawing at full size over its name.
- * The current page's row wears the area's filled thumb, which slides when the page changes.
+ * The current page's row wears the selection's filled thumb, which slides when the page changes.
  *
  * Its arrival plays inside its own column, so nothing is cut off by the rail or the page (owner,
  * 2026-12-20: the old slide "seems to not have time to fully animate"): the masthead's drawing
@@ -396,7 +472,7 @@ const NestedContext = React.createContext(false);
 
 interface NavIndexItemProps extends useRender.ComponentProps<"a"> {
   value: string;
-  /** This item's page is the one shown: the thumb, the area's ink, `aria-current="page"`. */
+  /** This item's page is the one shown: the thumb, the title ink, `aria-current="page"`. */
   current?: boolean;
   /**
    * The pages under this one, as `NavIndexItem`s: listed under it, indented on a thin guide line,
@@ -472,8 +548,8 @@ function NavIndexItem({
               {children}
             </span>
             {classicOnly ? (
-              // On the current row the mark takes the row's area ink: the tertiary grey does not
-              // clear 4.5:1 on the area's fill.
+              // On the current row the mark takes the row's title ink: the tertiary grey does not
+              // clear 4.5:1 on the selection's fill.
               <span
                 className={cn(
                   "flex shrink-0 items-center gap-1 text-xs font-medium",

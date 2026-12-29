@@ -108,6 +108,7 @@ export const BLOCKER_ORDER: readonly WipeBlocker["kind"][] = [
   "fsSetUp",
   "fsCreating",
   "swap",
+  "bcache",
   "raid",
   "zfs",
   "wiping",

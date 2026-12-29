@@ -3,7 +3,11 @@ import { cva } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../../utils";
 
-/** The areas of the menu, each with its own hue (design/tokens.css, "Areas"). */
+/**
+ * The areas of the menu. Every area takes the one theme palette, Racing blue for where the reader is
+ * (owner, 2026-12-29: no hue per area; design/tokens.css, "Where the reader is"); the name stays for
+ * `data-area`.
+ */
 type Area = "brand" | "storage" | "network" | "users" | "services" | "system";
 /** An area, or `neutral`: the secondary ink, for a menu group the reader is not in. */
 type AreaOrNeutral = Area | "neutral";
@@ -30,7 +34,7 @@ const tileVariants = cva("inline-grid shrink-0 place-items-center text-area", {
 });
 
 interface AreaTileProps extends React.ComponentProps<"span"> {
-  /** Its area, for its hue. Left out, the area of the enclosing `data-area`. */
+  /** Its area, or `neutral` for the secondary ink. Left out, the enclosing `data-area`. */
   area?: AreaOrNeutral;
   size?: "nav" | "section" | "page";
   /** The icon, lucide or the custom set: decorative, beside words that name the thing. */
@@ -38,8 +42,8 @@ interface AreaTileProps extends React.ComponentProps<"span"> {
 }
 
 /**
- * An area's icon, standing on the page in the area's hue: beside a menu group's name, a section's
- * heading and a page's title, so the reader sees where they are by colour and shape before reading.
+ * An area's icon, standing on the page in the brand's ink: beside a menu group's name, a section's
+ * heading and a page's title, so the reader sees where they are by shape before reading.
  * Two tones and no tile: the outline in the area's ink, the inside of its closed shapes in the
  * area's fill (css-ui-style src/areas.css says which shapes fill). Decorative. The page's icon
  * arrives once.

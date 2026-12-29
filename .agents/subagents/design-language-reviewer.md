@@ -36,7 +36,8 @@ say what you could not check.
      icons, a sidebar with expandable groups)?
    - Would it pass for a generated page (design language 2.2)?
 3. **Palette roles** (design language 3): graphite for everything that is not a signal; Racing blue only
-   for interaction and identity; area hues only where the reader is; status hues and the gold only
+   for interaction, identity and where the reader is, the same in every area (no hue per area, owner
+   2026-12-29); status hues and the gold only
    for their meaning; no violet, indigo or purple anywhere; no multi-hue gradient. In code: no hex,
    raw palette class or primitive in a component; a fill token never used as a text colour.
 4. **The accent budget** (design language 3.2): Volt only as a fill with ink on it; in light no lime

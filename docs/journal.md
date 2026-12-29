@@ -3366,3 +3366,32 @@ The pill stays dark graphite, the disc takes the area's fill (colour marks where
 index stays beside the pill. A data refresh never animates: no block enters again, no figure rolls.
 On a dark page the pill first nearly disappeared; it now lifts off the page on a lighter graphite
 with a hairline edge. The shell keeps the rail inside the window while a band shows above it.
+
+## 2026-12-29 — Slice 33: colour in the frame (owner)
+
+The owner said: "The navbar needs some colour in the background like the gradient depicted in the
+reel. [...] the app does feel a little too gray, it needs some subtle colour in it." The rail is now
+the brand's navy in every area (Racing blue's deep end, the new `navy` primitives), a vertical
+gradient lighter at the top, a step lighter on a dark page; its notch paints the same gradient. The
+top of the content takes a faint tint of the current area's hue, fading out over 22rem
+(`area-tint`), shared by the index. This replaces slice 32's "no navy" and the "one gradient" rule
+for these two places only (visual foundation 3.4). Audit: 1602 pairs, 0 failed; neutrals unchanged.
+
+## 2026-12-29 — One palette for every area; the rail's current disc is shaded (owner)
+
+The owner said: "I'm starting to have second thoughts about the colour coded subsystems, it produces
+inconsistency. Let's move it to the original theme colour palette." The area hues of 2026-12-17 and
+2026-12-20 (storage jade, services sea, network azure, users denim, system graphite) are retired:
+every `data-area` resolves to Racing blue's family, and the page's tint (`page-tint`) is one brand
+tint in every area. The index's current page wears the selection's thumb (`selected-fill`). On the
+rail, hover and current share one circle (at the pill's ends the disc had taken a group selector's
+squircle corner), and the current disc is "shaded differently, not tinted": a near-white disc
+(`rail-current`) with the drawing in the near-black. Audit: 736 pairs, 0 failed.
+
+## 2026-12-29 — The current disc pressed in, the hovered disc raised (owner)
+
+The owner asked for the selected rail item to "look as if it's been pushed in", and then "perhaps
+the hover can be a convex look". Two shadow tokens, the same in both themes: `shadow-rail-current`
+(concave: an inner shadow at the top, a light lower lip) and `shadow-rail-hover` (convex: an inner
+top highlight, a soft shadow below). A hovered current disc keeps its concave look. No gradient, so
+the four kinds of visual foundation 3.4 stand. Design language 6.2.

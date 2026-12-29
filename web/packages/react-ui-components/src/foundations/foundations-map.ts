@@ -238,8 +238,8 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
     page: "colour",
     name: "Areas",
     about:
-      "Where the reader is, and only there: each area of the menu has its own hue on the cool arc (storage jade, services sea, network azure, users denim, system graphite; the dashboard takes the brand). The ink draws an icon's outline and the current group's words, the title is the page title's deep ink, the fill is the inside of an icon, the wash is behind the current page's row. `area`, `area-fill`, `area-wash` and `area-title` read the nearest `data-area` (src/areas.css).",
-    match: colour(/^area(-|$)/),
+      "Where the reader is, in the one theme palette (owner, 2026-12-29: no hue per area): Racing blue's family, the same in every area. The ink draws an icon's outline and the current group's words, the title is the page title's and the index's current page's deep ink, the fill is the inside of an icon, the wash is behind a mark that stands for the page, and the page tint washes the top of the content (`page-tint`, slice 33). `area`, `area-fill`, `area-wash` and `area-title` read the nearest `data-area`, and every area resolves to the same tokens (src/areas.css).",
+    match: colour(/^(area(-|$)|page-tint$)/),
     word: "Disks",
   },
   {
@@ -264,7 +264,7 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
     page: "colour",
     name: "Rail",
     about:
-      "The floating rail's ground and hover step, read in the page's theme (everything drawn on the rail takes its dark values): the dark surface on a light page, a lifted graphite on a dark page. Read only through RailNav's --rail-* values, never as bg-rail.",
+      "The floating rail's ground, hover veil and stops, read in the page's theme (everything drawn on the rail takes its dark values): the brand's navy as a vertical gradient, lighter at the top and deeper at the foot, deep on a light page and a step lighter on a dark page (slice 33); the ground, hover and stops are read only through RailNav's --rail-* values. The current area's disc is shaded, not tinted (owner, 2026-12-29): a near-white with the drawing in the brand's near-black, the same in both themes, so `bg-rail-current` and `text-rail-current-foreground` are used directly.",
     match: colour(/^rail(-|$)/),
     prefix: "bg",
   },
@@ -292,6 +292,14 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
     about:
       "Twelve lightness steps, hue 230 in the light steps turning to 252 as it darkens. The roles above read these; a component never names a step.",
     match: colour(/^brand-\d+$/),
+  },
+  {
+    id: "navy-ramp",
+    page: "colour",
+    name: "Primitive: Navy",
+    about:
+      "Racing blue's deep end at a modest chroma, hue 250 to 254: the rail's gradient stops and its edge on a dark page, and nothing else. brand-950 is the rail's foot on a light page.",
+    match: colour(/^navy-\d+$/),
   },
   {
     id: "volt-ramp",
@@ -493,6 +501,13 @@ export const VARIABLE_HOMES: readonly {
     match: /^--motion-/,
   },
   {
+    page: "colour",
+    name: "The page's tint",
+    about:
+      "How far down the content the page's tint fades out to the plain page (`page-tint`, slice 33).",
+    match: /^--page-tint-reach$/,
+  },
+  {
     page: "type",
     name: "Font features",
     about:
@@ -524,6 +539,8 @@ export const UTILITY_ABOUT: Readonly<Record<string, string>> = {
     "What floats with no scrim (popovers, menus, select lists, the palette, toasts, a chart's tooltip): the popover ground, its edge and the floating shadow.",
   "animate-pending-apply":
     "The line along the pending band's foot while an apply runs: most of the way, then it waits for the answer. Once, never in a loop.",
+  "page-tint":
+    "The top of the content in a faint wash of Racing blue (`--theme-page-tint`), the same in every area, fading to the plain page over `--page-tint-reach`. The shell wears it under its bars; nothing else does.",
   "grow-box":
     "Sets `transform-box: fill-box`, so an SVG mark grows from its own box (a bar, a mark joining a drawing).",
   "line-draw":
@@ -612,7 +629,7 @@ export const SET_ABOUT: Readonly<Record<string, SetAbout>> = {
   "src/areas.css": {
     name: "Areas",
     about:
-      "`data-area` sets the area's ink, fill, wash and title colour for everything inside it, so a page, a menu group or a section draws its icons in its hue without naming it. The page icon arrives once.",
+      "`data-area` sets the area's ink, fill, wash and title colour for everything inside it, so a page, a menu group or a section draws its icons without naming a colour; every area resolves to the same Racing blue family (owner, 2026-12-29), `neutral` to the secondary ink. The page's tint (`page-tint`) is here too. The page icon arrives once.",
     stories: ["Components/AreaTile"],
   },
   "src/nas-map.css": {

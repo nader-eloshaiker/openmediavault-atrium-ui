@@ -226,6 +226,13 @@ const STATUS = ["ok", "warning", "critical", "unknown"];
 // while the lab's drawings still use the pair.
 const CHASSIS = gradient("chassis", "theme-art-chassis-top", "theme-art-chassis-bottom");
 const DRAWING_GROUNDS = ["theme-surface", "theme-muted", "theme-art-surface"];
+// The rail's navy gradient on each page: [page theme, top stop, foot stop]. Primitives, because the
+// rail is drawn with its dark tokens on both pages, so the light page's stops are read in the dark
+// pass too.
+const RAIL_PAGES = [
+  ["light", "color-navy-600", "color-brand-950"],
+  ["dark", "color-navy-500", "color-navy-700"],
+];
 
 const PAIRS = [
   // Text tiers, on every ground.
@@ -290,28 +297,35 @@ const PAIRS = [
   ["theme-muted-foreground", on("theme-surface", "theme-selected"), "text", "secondary text on a selected row"],
   ["theme-selected-label", on("theme-page", "theme-selected"), "text", "a selected item's words on the selection ground"],
   ["theme-foreground", on("theme-page", "theme-selected"), "text", "ink on the selection ground"],
-  // The navigation's thumbs (design language 6): where the reader is wears its area's fill. In the
-  // index, on the page, the current page's words take the area's title ink. On the rail, a floating
-  // pill that is dark in both themes (its dark values are the ones drawn), the current area's drawing
-  // takes the area's ink on its disc; the area's name is not drawn there (owner, 2026-12-29), and
-  // its label beside the pill is body text on the dark popover ground, audited with the popovers.
-  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
-    [`theme-area-${a}-title`, on("theme-page", `theme-area-${a}-fill`), "text", `the index's current page (${a})`],
-    [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-fill`), "ui", `the rail's current area, its drawing on the disc (${a})`],
+  // The navigation's thumbs (design language 6): one palette in every area (owner, 2026-12-29). In
+  // the index the current page wears the selection's fill, on the page (the wide menu) and on a
+  // surface (the drawer), with its words in the title ink. On the rail, a floating pill that is dark
+  // in both themes (its dark values are the ones drawn), the current area's drawing stands on a
+  // light, shaded disc (rail-current, the same in both themes) in the near-black, held to 4.5:1;
+  // the drawing's plane is the area's fill over the disc, and the lit LED is edged in the same ink.
+  // The area's name is not drawn there (owner, 2026-12-29); its label beside the pill is body text
+  // on the dark popover ground, audited with the popovers.
+  ...["theme-page", "theme-surface"].map((g) => ["theme-area-brand-title", on(g, "theme-selected-fill"), "text", "the index's current page on its thumb"]),
+  ["theme-rail-current-foreground", "theme-rail-current", "text", "the rail's current drawing (and its LED's edge) on the light disc, held to 4.5:1", "dark"],
+  ["theme-rail-current-foreground", on("theme-rail-current", "theme-area-brand-fill"), "text", "the rail's current drawing's outline over its plane on the light disc, held to 4.5:1", "dark"],
+  ["theme-action", "theme-rail-current", "deco", "the lit LED's fill on the light disc (edged in the drawing's ink)", "dark"],
+  // The rail's ground is the brand's navy gradient (owner, 2026-12-29, slice 33), with its own stops
+  // on each page (RAIL_PAGES). Everything drawn on it keeps its dark value, so these are checked in
+  // the dark pass only, at both stops of both pages' gradients: the light disc against the navy and
+  // against a hovered item's veil beside it (hover and current are one circle and must part); a
+  // drawing where the reader is not, in the secondary ink over its plane; hovered (or open in the
+  // index), the body ink over the hover veil; the focus ring.
+  ...RAIL_PAGES.flatMap(([page, top, foot]) => [
+    ["theme-rail-current", gradient(`rail on a ${page} page`, top, foot), "ui", `the current area's light disc against a ${page} page's rail`, "dark"],
+    ["theme-rail-current", gradient(`rail on a ${page} page, hover`, on(top, "theme-rail-hover"), on(foot, "theme-rail-hover")), "ui", `the light disc against a hovered item's veil, on a ${page} page's rail`, "dark"],
+    ["theme-muted-foreground", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail drawing on a ${page} page`, "dark"],
+    ["theme-muted-foreground", gradient(`rail on a ${page} page, plane`, on(top, "theme-nav-plane"), on(foot, "theme-nav-plane")), "ui", `a rail drawing's outline over its plane, on a ${page} page`, "dark"],
+    ["theme-foreground", gradient(`rail on a ${page} page, hover`, on(top, "theme-rail-hover", "theme-nav-plane"), on(foot, "theme-rail-hover", "theme-nav-plane")), "ui", `a hovered rail drawing's outline over its plane, on a ${page} page`, "dark"],
+    ["theme-focus-ring", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail item's focus ring on a ${page} page`, "dark"],
+    ["theme-action-stroke", gradient(`rail on a ${page} page`, top, foot), "deco", `the lit LED's edge on a ${page} page's rail`, "dark"],
+    [top, "theme-page", "deco", `the rail's top against the ${page} page`, page],
+    [foot, "theme-page", "deco", `the rail's foot against the ${page} page`, page],
   ]),
-  // The rail's ground follows the page's theme (design language 6.1): on a light page the dark
-  // surface (the pairs above, in their dark pass), on a dark page `theme-rail`, a lifted graphite.
-  // Everything drawn on it keeps its dark value, so these are checked in the dark pass only.
-  ...["brand", "storage", "network", "users", "services", "system"].map((a) =>
-    [`theme-area-${a}`, on("theme-rail", `theme-area-${a}-fill`), "ui", `the rail's current area on a dark page, its drawing on the disc (${a})`, "dark"],
-  ),
-  // A drawing where the reader is not is in the secondary ink; hovered (or open in the index) it
-  // takes the body ink on the hover step. On a light page that step is `muted-strong`'s dark value,
-  // covered by the text tiers.
-  ["theme-muted-foreground", on("theme-rail", "theme-nav-plane"), "ui", "a rail drawing's outline over its plane, on a dark page", "dark"],
-  ["theme-muted-foreground", "theme-rail", "ui", "a rail drawing on a dark page", "dark"],
-  ["theme-foreground", on("theme-rail-hover", "theme-nav-plane"), "ui", "a hovered rail drawing's outline over its plane, on a dark page", "dark"],
-  ["theme-focus-ring", "theme-rail", "ui", "a rail item's focus ring on a dark page", "dark"],
   ["theme-foreground", "theme-selection", "text", "selected text"],
   // The System map's row in focus (owner, 2026-12-07; 2026-12-19): the row takes no fill, each thing
   // on it that opens something a plate of the selected tint on the page, and the target the tint once
@@ -371,26 +385,28 @@ const PAIRS = [
   ...onGrounds("theme-destructive", "ui", "destructive button edge"),
   // Charts.
   ...[1, 2, 3, 4].flatMap((n) => onGrounds(`theme-series-${n}`, "ui", "chart mark", GROUNDS.slice(0, 3))),
-  // Areas: each area's ink on the grounds. Its icon stands on the page, a card, the current menu row
-  // (over the area's wash) and a hovered one, with no tile (owner, 2026-12-07); the outline is read against its own fill
-  // too, as the trace is against its area. The things in a page's picture (FlowPicture) stand the
-  // same way: the one the reader acts on takes the ink, the others the secondary ink of a row's icon.
-  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
-    ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
-    ...onGrounds(`theme-area-${a}-title`, "text", `a ${a} page's title`, GROUNDS.slice(0, 2)),
-    [`theme-area-${a}`, "theme-muted-strong", "ui", `the ${a} menu icon on a hovered row`],
-    // The current page's row in the menu: its words and icon in the ink over the area's wash, on the
-    // page (the wide menu) and a surface (the drawer).
-    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", `the current ${a} page's words in the menu, over its wash`]),
-    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
+  // Where the reader is: one family in every area (owner, 2026-12-29; the per-area hues of
+  // 2026-12-17 are retired). Its ink on the grounds: an icon stands on the page, a card, the current
+  // menu row (over the wash) and a hovered one, with no tile (owner, 2026-12-07); the outline is read
+  // against its own fill too, as the trace is against its area. The things in a page's picture
+  // (FlowPicture) stand the same way: the one the reader acts on takes the ink, the others the
+  // secondary ink of a row's icon.
+  ...["brand"].flatMap((a) => [
+    ...onGrounds(`theme-area-${a}`, "text", "the area's ink", GROUNDS.slice(0, 3)),
+    ...onGrounds(`theme-area-${a}-title`, "text", "a page's title", GROUNDS.slice(0, 2)),
+    [`theme-area-${a}`, "theme-muted-strong", "ui", "the menu icon on a hovered row"],
+    // A mark over the wash (the power picture's day, the deprecated side menu's current row), on the
+    // page and a surface.
+    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "text", "the area's ink over its wash"]),
+    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", "an icon's outline over its own fill"]),
     // A row that opens something has no hover ground (owner, 2026-12-24): under the pointer it
     // lifts and takes a 2px outline in the area's ink, its title, icon and chevron the same ink, on
     // the page (a list) and a card (a table). The ink's pairs on those grounds are above (text, so
     // the outline's 3:1 is met too); pressed, the title takes the deep ink (a page's title, above).
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [
-      ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],
-      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", `a secondary row icon's (or a picture's other thing's) outline over the ${a} fill`],
+      ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", "a row icon's outline over the area's fill"],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", "a secondary row icon's (or a picture's other thing's) outline over the area's fill"],
     ]),
   ]),
   // Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is read
@@ -443,6 +459,24 @@ const PAIRS = [
   ["theme-terminal-muted", "theme-terminal", "text", "timestamps in task output"],
   ["theme-terminal-edge", "theme-page", "deco", "the output frame's edge on the page (decorative)"],
 ];
+// The page's tint (owner, 2026-12-29, slice 33): the page ground takes a faint wash of Racing blue
+// at the top of the content, the same in every area (owner, 2026-12-29), fading to the plain page.
+// Everything that is checked on the page is checked again on the tint, as a gradient from the
+// tinted top (the worst stop) to the plain page, with the same layers over it (a selected plate, a
+// thumb, a wash, an icon's plane).
+const tintPairs = (pairs) =>
+  pairs.flatMap(([fg, ground, bar, note, only]) => {
+    const layers = ground === "theme-page" ? [] : ground && ground.base === "theme-page" ? ground.layers : null;
+    if (layers === null || fg.startsWith("color-")) return [];
+    return [[
+      fg,
+      gradient("page, tint", on("theme-page", "theme-page-tint", ...layers), layers.length ? on("theme-page", ...layers) : "theme-page"),
+      bar,
+      `${note}, on the page's tint`,
+      only,
+    ]];
+  });
+PAIRS.push(...tintPairs(PAIRS));
 const BAR = { text: 4.5, ui: 3 };
 
 const DISTINCT = [
