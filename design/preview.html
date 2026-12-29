@@ -15,10 +15,11 @@
 :root {
   --brand-50:#ebf8ff; --brand-100:#d4f0fe; --brand-200:#a8e1fe; --brand-300:#5bccfe; --brand-400:#08b2ea;
   --brand-500:#0795cb; --brand-600:#0674a6; --brand-700:#035a8a; --brand-800:#00436e; --brand-900:#012d50; --brand-950:#001b39;
+  --navy-400:#3b5e81; --navy-500:#224974; --navy-600:#133c65; --navy-700:#122e50;
   --volt-50:#f6fee8; --volt-100:#e9fcc9; --volt-200:#daf99e; --volt-300:#c3f344; --volt-400:#b5e615; --volt-500:#9eca0a;
   --volt-600:#83a804; --volt-700:#698703; --volt-800:#506803; --volt-900:#384a00; --volt-950:#222e00;
   --graphite-50:#f1f9fd; --graphite-100:#ecf4f8; --graphite-200:#e7eff3; --graphite-300:#dce3e7; --graphite-350:#c7cfd3; --graphite-400:#b8bfc3; --graphite-500:#a0a7ab;
-  --graphite-550:#848b8f; --graphite-600:#71787b; --graphite-650:#5c6366; --graphite-700:#50565a; --graphite-750:#43494c; --graphite-800:#373d40; --graphite-850:#32383b;
+  --graphite-550:#848b8f; --graphite-575:#7f868a; --graphite-600:#71787b; --graphite-650:#5c6366; --graphite-700:#50565a; --graphite-750:#43494c; --graphite-800:#373d40; --graphite-850:#32383b;
   --graphite-900:#1f2528; --graphite-925:#1b2023; --graphite-950:#151a1d;
   --status-ok:#74e791; --status-warning:#f78f00; --status-critical:#d01d21; --status-unknown:#b6bfc7;
   --pending-fill:#ffcd47; --pending-ink:var(--brand-950);
@@ -192,8 +193,9 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
 .trace-line { fill:none; stroke:var(--trace); stroke-width:2.25; stroke-linejoin:round; stroke-linecap:round; }
 .trace-top { stop-color:var(--trace-area); }
 .trace-bottom { stop-color:var(--trace); stop-opacity:0; }
-/* The navigation rail: a piece of the dark theme in both themes (design language 6). */
-.rail { display:inline-flex; flex-direction:column; gap:4px; padding:6px; width:84px; border-radius:var(--radius-lg); background:var(--surface); color:var(--muted-foreground); box-shadow:var(--shadow-raised); }
+/* The navigation rail: a piece of the dark theme in both themes (design language 6), on the brand's
+   navy gradient in every area (slice 33; on a dark page navy-500 to navy-700). */
+.rail { display:inline-flex; flex-direction:column; gap:4px; padding:6px; width:84px; border-radius:var(--radius-lg); background:linear-gradient(to bottom, var(--navy-600), var(--brand-950)); color:var(--muted-foreground); box-shadow:var(--shadow-raised); }
 .rail span { display:flex; align-items:center; justify-content:center; min-height:60px; border-radius:var(--radius-md); font:500 0.75rem var(--font-sans); }
 .rail span[aria-current] { background:var(--area-fill); color:var(--foreground); font-weight:600; }
 .areas { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
@@ -387,7 +389,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
     <div data-area="system"><b>System</b>graphite</div>
   </div>
 
-  <h2>The navigation rail: always dark, the current area on its filled thumb</h2>
+  <h2>The navigation rail: always dark, on the brand's navy, the current area on its filled thumb</h2>
   <div class="rail dark" aria-hidden="true">
     <span>Dashboard</span><span>System</span><span>Network</span><span data-area="storage" aria-current="true">Storage</span><span>Services</span>
   </div>

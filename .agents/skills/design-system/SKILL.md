@@ -76,9 +76,11 @@ Rules:
 - **Washes and the selected tint are tokens**, not `x/NN` classes: `ok-wash`, `warning-wash`,
   `critical-wash`, `unknown-wash`, `pending-wash`, `selected`. An alpha a token does not name is a
   new pair for the audit first. A wash is never a status ground: no tinted card, row or capsule.
-- **One gradient** (foundation 3.4): the area under a live line (`trace-area`). There is no
+- **Gradients** (foundation 3.4): the area under a live line (`trace-area`), the rail's navy
+  (`--theme-rail-ground`) and the area tint at the top of the page (`area-tint`, owner
+  2026-12-29), and no other. There is no
   ambient light, no lit card and no gradient chassis; the drive-bay chassis is the flat
-  `art-chassis-top`. Never a glow, a radial wash, a gradient on a surface or a button, gradient
+  `art-chassis-top`. Never a glow, a radial wash, any other gradient on a surface, a gradient on a button, gradient
   text or borders, dithering, noise or blur. `theme-reset.css` empties `--blur-*`, so
   `backdrop-blur-*` and `blur-*` generate nothing, and the tests of `css-ui-style` fail if an
   ambient token or utility comes back.
@@ -90,7 +92,7 @@ Rules:
   `popover-hover` (shadcn `accent`). In dark each carries a 1px inner top
   highlight. `shadow-sm`, `shadow-md` and `shadow-lg` no longer exist.
 - **Navigation is the rail + index** (design language 6), in `nav-rail/`: `RailNav` (the one `nav`
-  landmark), `NavRail` with `NavRailItem` (the dark front panel, always `dark`, one tile per area:
+  landmark), `NavRail` with `NavRailItem` (the floating navy pill, always `dark`, one icon disc per area named in a tooltip:
   a link, or a disclosure button with `aria-expanded` and `aria-controls`), and `NavIndex` with
   `NavIndexItem` (one area's pages under its name). The current place wears a filled thumb inset
   with a gap, in the area's fill, that slides on `ease-standard` (it shares `useSegmentThumb` with

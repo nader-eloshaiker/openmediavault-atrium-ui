@@ -76,8 +76,9 @@ else is right about it.
   second menu.
 - A new page goes into its area's index. A new area is a new tile, in the order of design language
   6.1, with its own drawing and its area hue.
-- The rail is always dark (the `dark` class). Check what you put on it with the dark tokens, in both
-  themes.
+- The rail is a floating navy pill, always dark (the `dark` class), its navy the same in every
+  area (owner, 2026-12-29). Check what you put on it with the dark tokens on both of its gradient
+  stops, in both themes.
 - The current place wears the filled, inset thumb, which slides. Do not add a second marker (an edge,
   a dot, an underline).
 - Keep the accessibility contract of design language 6.3: one `nav` named "Main navigation", disclosure

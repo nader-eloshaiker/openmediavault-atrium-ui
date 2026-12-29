@@ -206,9 +206,14 @@ not near-black; owner, 2026-12-20), and the hover step stands clear of the track
 
 ### 3.5 What the audit says
 
-`node tools/colour-audit.mjs` on 2026-12-29: **752 required pairs, 0 failed**, both themes. 37 text
-pairs pass 4.5:1 but sit under APCA Lc 60; all are captions, secondary text, labels or the
-terminal's timestamps (style guide 3.8 and 3.11). Under simulated
+`node tools/colour-audit.mjs` on 2026-12-29, after slice 33 (the rail's navy and the area's tint,
+visual foundation 3.4): **1602 required pairs, 0 failed**, both themes (752 before it: everything
+read on the page is checked again on each area's tint, and the rail on both pages' navy stops). 79
+text pairs pass 4.5:1 but sit under APCA Lc 60 (37 before; the new ones are the same captions and
+labels on the tint); all are captions, secondary text, labels or the terminal's timestamps (style
+guide 3.8 and 3.11). The current area's disc on the rail clears 3.89 to 3.99:1 on a light page's
+navy and 3.32 to 3.41:1 on a dark page's; on the tint, text clears 4.64:1 and up in light and
+5.45:1 and up in dark. Under simulated
 colour-vision deficiency the weakest chart pair is the trace against `series-3`, 4.5 under
 deuteranopia in light; in dark it is `series-2` against `series-4`, 5.5 under protanopia. The old
 set's weakest was 8.2. Charts label lines directly and give each its own dash (style guide 3.9);
@@ -292,15 +297,18 @@ The navigation is a **rail** of the areas beside an **index** of one area's page
 folding sidebar.
 
 - **The rail is a floating pill** (owner, 2026-12-29, after a dashboard template's navigation he
-  wanted to emulate): dark graphite in both themes, set in 0.75rem from the top bar, the window's
-  foot and its leading edge, 3.75rem wide (3.5rem in compact), its ends fully round. It carries the
-  `dark` class, so its tokens take their dark values; on the light page it is a dark pill on the
-  dark surface. On a dark page it lifts clearly off the page (owner, 2026-12-29: it nearly
-  disappeared): the popover's graphite, two steps above the page, with a graphite hairline edge, the
-  inner top highlight and the long floating shadow (`--theme-rail`, `--theme-rail-hover`,
-  `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the dark class applies;
-  the notch takes the same ground). No glass, blur, glow, navy or
-  violet: the reference's look stays with the reference (2.1, 2.2). It does not clip, so the notch
+  wanted to emulate), set in 0.75rem from the top bar, the window's foot and its leading edge,
+  3.75rem wide (3.5rem in compact), its ends fully round. **Its ground is the brand's navy**, the
+  same in every area (owner, 2026-12-29, slice 33: "The navbar needs some colour in the background
+  like the gradient depicted in the reel"): Racing blue's deep end at hue 252 and modest chroma, a
+  vertical gradient a little lighter at the top and deeper at the foot (visual foundation 3.4). On
+  a light page it runs from navy-600 to brand-950; on a dark page, where it lifts clearly off the
+  page (owner, 2026-12-29: it nearly disappeared), from navy-500 to navy-700, with a navy hairline
+  edge, the inner top highlight and the long floating shadow (`--theme-rail-ground`,
+  `--theme-rail-hover`, `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the
+  dark class applies). It carries the `dark` class, so everything drawn on it takes its dark
+  values. The notch paints the same gradient, placed by where the disc stands, so no seam shows.
+  No glass, blur, glow or violet, and no second hue in the gradient (2.2). It does not clip, so the notch
   can stand on its edge; on a window too short for every area (under 34rem) it scrolls. The shell
   keeps the column inside the window under the top bar whatever bands show above it, so the foot
   (Add-ons) is on screen at first paint.

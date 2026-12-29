@@ -114,3 +114,49 @@ describe("an area's icon", () => {
     assert.doesNotMatch(css, /area-tile-in/);
   });
 });
+
+// The area's tint (owner, 2026-12-29, slice 33): the top of the content in a faint wash of the area's
+// hue, a vertical linear fade from the top edge only, to nothing over the reach token.
+describe("the area's tint", () => {
+  let built;
+  before(async () => {
+    const tailwind = await import(require.resolve("tailwindcss"));
+    const compile = tailwind.compile ?? tailwind.default.compile;
+    const entry = path.join(PKG, "index.css");
+    const compiler = await compile(await readFile(entry, "utf8"), {
+      base: PKG,
+      from: entry,
+      loadStylesheet,
+    });
+    built = compiler.build(["area-tint"]);
+  });
+
+  it("takes each area's tint from its token, and none outside an area", () => {
+    for (const area of AREAS) {
+      assert.match(
+        built,
+        new RegExp(String.raw`--area-tint: var\(--theme-area-${area}-tint\);`),
+        area,
+      );
+    }
+    assert.match(built, /--area-tint: transparent;/);
+  });
+
+  it("fades from the top to nothing over the reach, never radial, never repeated", () => {
+    const rule = /\.area-tint \{([^}]*)\}/.exec(built);
+    assert.ok(rule, "area-tint is built");
+    assert.match(
+      rule[1],
+      /background-image: linear-gradient\(\s*to bottom,\s*var\(--area-tint\),\s*transparent var\(--area-tint-reach\)\s*\);/,
+    );
+    assert.match(rule[1], /background-repeat: no-repeat;/);
+    assert.doesNotMatch(built, /radial-gradient/);
+  });
+
+  it("registers the rail notch's place as a length, so it rides the disc's spring", () => {
+    assert.match(
+      built,
+      /@property --rail-disc-mid \{\s*syntax: "<length>";\s*inherits: true;\s*initial-value: 0px;\s*\}/,
+    );
+  });
+});

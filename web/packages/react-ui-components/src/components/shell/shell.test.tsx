@@ -67,3 +67,37 @@ describe("the shell's sidebar", () => {
     expect(aside?.style.getPropertyValue("--shell-nav-below")).toBe("0px");
   });
 });
+
+describe("the shell's colour", () => {
+  it("tints the top of the content in the area's hue, behind the index and the page alike", () => {
+    // owner, 2026-12-29 (slice 33): "the app does feel a little too gray". One wash on the row of the
+    // sidebar and the page, keyed on the area, so no edge stands between the index and the page.
+    render(
+      <Shell
+        mainId="main"
+        area="storage"
+        topBar={<header>openmediavault</header>}
+        sidebar={<nav aria-label="Main navigation">Areas</nav>}
+      >
+        <h1>File systems</h1>
+      </Shell>,
+    );
+    const body = document.querySelector('[data-slot="shell-body"]');
+    expect(body).toHaveAttribute("data-area", "storage");
+    expect(body).toHaveClass("area-tint");
+    expect(body?.contains(document.querySelector("main"))).toBe(true);
+    expect(
+      body?.contains(document.querySelector('[data-slot="shell-sidebar"]')),
+    ).toBe(true);
+    // The bars above stay on the solid page ground.
+    expect(body?.contains(document.querySelector("header"))).toBe(false);
+  });
+
+  it("takes the brand when no area is given (the dashboard)", () => {
+    renderShell();
+    expect(document.querySelector('[data-slot="shell-body"]')).toHaveAttribute(
+      "data-area",
+      "brand",
+    );
+  });
+});

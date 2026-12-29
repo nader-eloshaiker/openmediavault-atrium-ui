@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -284,14 +284,15 @@ describe("RailNav", () => {
     render(<Harness />);
     const nav = screen.getByRole("navigation", { name: "Navigation" });
     expect(nav).toHaveClass(
-      "[--rail-ground:var(--theme-rail)]",
+      "[--rail-ground:var(--theme-rail-ground)]",
       "[--rail-hover:var(--theme-rail-hover)]",
       "[--rail-shadow:var(--theme-shadow-rail)]",
     );
+    // Slice 33: the ground is the brand's navy gradient, painted as the pill's background image;
+    // the surface colour under it shows only outside a RailNav.
     const rail = document.querySelector('[data-slot="nav-rail"]');
-    expect(rail?.className).toContain("bg-[var(--rail-ground");
+    expect(rail).toHaveClass("bg-(image:--rail-ground)");
     expect(rail?.className).toContain("shadow-[var(--rail-shadow");
-    expect(rail?.className).not.toMatch(/\bbg-surface\b/);
   });
 
   it("draws each area as its drawing alone, its name the control's accessible name", () => {
@@ -332,14 +333,35 @@ describe("RailNav", () => {
     expect(disc?.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(disc).toHaveAttribute("data-area", "storage");
     expect(disc).toHaveClass("rounded-full", "bg-area-fill");
-    // The notch is the disc's ::after, in the rail's ground, on the pill's edge.
+    // The notch is the disc's ::after, in the rail's ground, on the pill's edge: the same
+    // gradient, sized to the pill and moved up by where the notch stands (slice 33).
+    expect(disc).toHaveClass(
+      "after:bg-(image:--rail-ground)",
+      "after:[background-size:100%_var(--rail-length,100%)]",
+    );
+    expect(disc?.className).toContain("var(--rail-disc-mid)");
     expect(disc?.className).toContain(
-      "after:bg-[var(--rail-ground,var(--theme-surface))]",
+      "--rail-disc-mid_var(--duration-spring)_var(--ease-spring)",
     );
     expect(disc?.className).toContain("after:rounded-e-full");
     expect(disc?.className).toContain(
       "top_var(--duration-spring)_var(--ease-spring)",
     );
+  });
+
+  it("keeps the notch's ground in step with the pill: where the disc stands and how tall the pill is", async () => {
+    render(<Harness />);
+    const disc = document.querySelector<HTMLElement>(
+      '[data-slot="nav-rail-disc"]',
+    );
+    expect(disc).not.toBeNull();
+    // Written through the CSSOM, never as markup (UI-1); a new place of the disc follows at once.
+    disc!.style.top = "96px";
+    disc!.style.height = "40px";
+    await waitFor(() =>
+      expect(disc!.style.getPropertyValue("--rail-disc-mid")).toBe("116px"),
+    );
+    expect(disc!.style.getPropertyValue("--rail-length")).toMatch(/^\d+px$/);
   });
 
   it("lands the disc at once under reduced motion: its duration is one the reduced scope zeroes", () => {

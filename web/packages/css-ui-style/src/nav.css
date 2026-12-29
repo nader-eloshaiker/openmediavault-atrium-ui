@@ -15,6 +15,17 @@
  * runs once and nothing loops, and only while the index wears `data-arriving`. Under reduced motion it is not played: the system setting through
  * the base rule in index.css, the "Animations: Reduced" preference through the last rule here.
  */
+
+/* The rail's notch takes the pill's navy gradient (slice 33): NavRail writes where the disc's middle
+   stands (`--rail-disc-mid`) and how tall the pill is (`--rail-length`), and the notch places the
+   same gradient so the colour under it is the pill's at that height. Registered as a length so the
+   disc's spring can carry it in step with the disc's own `top`: the notch never shows a seam, also
+   while it glides. */
+@property --rail-disc-mid {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 @layer components {
   [data-slot="area-tile-nav"][data-area="neutral"]
     [data-slot="icon"]

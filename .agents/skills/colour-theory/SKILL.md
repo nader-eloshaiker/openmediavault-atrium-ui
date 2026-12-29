@@ -204,11 +204,13 @@ stock interface, and the new fills are no better as words. A word always takes `
   new pair first.
 - State layers use the neutral steps (`muted`, `muted-strong`). Pick tonal step or overlay per
   component; do not mix.
-- **One gradient** (foundation 3.4; design language 2): the area under a live line (series or trace
-  colour only). The ambient light, the material light of the chassis and the card lit in its state
+- **Four kinds of gradient** (foundation 3.4): the area under a live line (series or trace colour
+  only); the rail's navy, top to foot, the same in every area (owner, 2026-12-29); the current
+  area's tint at the top of the page, fading to the plain ground over `--area-tint-reach` (owner,
+  2026-12-29); and nothing else. The ambient light, the material light of the chassis and the card lit in its state
   are gone (owner, 2026-11-25; style guide 10). A gradient is audited at every stop with
-  `gradient(name, stop...)`; the worst stop decides. Never a glow, a radial wash, a gradient on a
-  surface or a button, gradient text or borders, dithering, noise, grain, blur, mesh or blob
+  `gradient(name, stop...)`; the worst stop decides. Never a glow, a radial wash, any other gradient on a
+  surface, a gradient on a button, gradient text or borders, dithering, noise, grain, blur, mesh or blob
   grounds, or multi-hue decoration (blue to purple most of all). A wash is never a status ground.
 
 ## 9. Contrast: the bar and the advisory

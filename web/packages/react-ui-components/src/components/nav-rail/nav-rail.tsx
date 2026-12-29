@@ -13,7 +13,7 @@ import { NavIcon, type NavIconName } from "./nav-icons";
  * The navigation (design language 6; foundation 10): a rail of the areas beside an index of one
  * area's pages, both inside one `nav`. The rail is a floating pill (owner, 2026-12-29): dark graphite
  * in both themes (the `dark` class, so every token inside it takes its dark value), set in from the
- * window's edges, with fully round ends. Each area is its drawing alone; its name is the control's
+ * window's edges, with fully round ends, on the brand's navy gradient in every area (slice 33). Each area is its drawing alone; its name is the control's
  * accessible name and shows in a label beside the pill on hover and keyboard focus. The index lists
  * the pages of the area the reader is in, or of the one they opened from the rail, with no folding
  * groups: one press to an area, one to a page. Where the reader is wears a filled thumb that moves
@@ -57,9 +57,60 @@ const thumbClass =
  */
 const discClass =
   "pointer-events-none absolute start-0 top-0 rounded-full bg-area-fill " +
-  "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full after:bg-[var(--rail-ground,var(--theme-surface))] " +
+  "after:absolute after:start-[calc(100%+var(--rail-inset)-1px)] after:top-1/2 after:h-3.5 after:w-2 after:-translate-y-1/2 after:rounded-e-full " +
+  "after:bg-surface after:bg-(image:--rail-ground) after:[background-size:100%_var(--rail-length,100%)] after:[background-position:0_calc(0.4375rem-var(--rail-inset)-var(--rail-disc-mid))] " +
   "data-[shown=false]:opacity-0 " +
-  "data-[moved=true]:[transition:top_var(--duration-spring)_var(--ease-spring),inset-inline-start_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-base)_var(--ease-standard)]";
+  "data-[moved=true]:[transition:top_var(--duration-spring)_var(--ease-spring),inset-inline-start_var(--duration-spring)_var(--ease-spring),--rail-disc-mid_var(--duration-spring)_var(--ease-spring),background-color_var(--duration-base)_var(--ease-standard)]";
+
+/**
+ * Keeps the notch's ground the pill's at the notch's height (slice 33): the pill is a vertical
+ * gradient, so the notch paints the same gradient, sized to the pill and moved up by where it
+ * stands. Writes `--rail-disc-mid` (the disc's middle, from the top of the rail's track) and
+ * `--rail-length` (the pill's height) onto the disc through the CSSOM (UI-1), whenever the disc is
+ * placed (its `top`) and whenever the pill changes size. `--rail-disc-mid` is a registered length
+ * that rides the disc's spring (nav.css), so the two move as one.
+ */
+function useNotchGround(
+  pill: React.RefObject<HTMLDivElement | null>,
+  disc: React.RefObject<HTMLSpanElement | null>,
+) {
+  React.useLayoutEffect(() => {
+    const pillElement = pill.current;
+    const discElement = disc.current;
+    if (!pillElement || !discElement) {
+      return undefined;
+    }
+    let written = "";
+    const sync = () => {
+      const top = Number.parseFloat(discElement.style.top) || 0;
+      const height = Number.parseFloat(discElement.style.height) || 0;
+      const mid = `${String(top + height / 2)}px`;
+      const length = `${String(pillElement.offsetHeight)}px`;
+      if (`${mid} ${length}` === written) {
+        return;
+      }
+      written = `${mid} ${length}`;
+      discElement.style.setProperty("--rail-disc-mid", mid);
+      discElement.style.setProperty("--rail-length", length);
+    };
+    sync();
+    const placed =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(sync);
+    placed?.observe(discElement, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+    const resized =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    resized?.observe(pillElement);
+    return () => {
+      placed?.disconnect();
+      resized?.disconnect();
+    };
+  }, [pill, disc]);
+}
 
 function useThumbTrack(current: string | null, layout: string) {
   const trackRef = React.useRef<HTMLDivElement>(null);
@@ -71,10 +122,10 @@ function useThumbTrack(current: string | null, layout: string) {
 
 /**
  * The `nav` holding the rail and the index side by side. It also reads the rail's ground, hover step
- * and elevation in the page's theme (`--theme-rail`, `--theme-rail-hover`, `--theme-shadow-rail`)
- * into `--rail-*` before the rail's `dark` class applies: on a light page the pill is the dark
- * surface, on a dark page a lifted graphite with a hairline edge, so it reads as an object on both
- * (owner, 2026-12-29).
+ * and elevation in the page's theme (`--theme-rail-ground`, `--theme-rail-hover`,
+ * `--theme-shadow-rail`) into `--rail-*` before the rail's `dark` class applies: the brand's navy
+ * gradient, deep on a light page and a step lighter with a navy hairline edge on a dark page, so it
+ * reads as an object on both (owner, 2026-12-29; slice 33).
  */
 function RailNav({
   className,
@@ -85,7 +136,7 @@ function RailNav({
       data-slot="rail-nav"
       className={cn(
         "flex h-full min-h-0 items-stretch",
-        "[--rail-ground:var(--theme-rail)] [--rail-hover:var(--theme-rail-hover)] [--rail-shadow:var(--theme-shadow-rail)]",
+        "[--rail-ground:var(--theme-rail-ground)] [--rail-hover:var(--theme-rail-hover)] [--rail-shadow:var(--theme-shadow-rail)]",
         className,
       )}
       {...props}
@@ -106,8 +157,9 @@ interface NavRailProps {
 }
 
 /**
- * The rail: the areas, top to bottom, on a floating pill. Always dark, in both themes; in dark it
- * stands one step off the page as a raised panel. 3.75rem wide (3.5 in compact), each drawing on a
+ * The rail: the areas, top to bottom, on a floating pill. Always dark, in both themes, on the
+ * brand's navy gradient (lighter at the top, deeper at the foot); in dark it stands off the page as
+ * a raised panel. 3.75rem wide (3.5 in compact), each drawing on a
  * 2.5rem disc (2.25) set in by the same 0.625rem on every side, so the round ends follow the discs.
  * It does not clip, so the notch can stand on its edge; on a window too short for every area it
  * scrolls, and the notch is cut off there.
@@ -120,13 +172,16 @@ function NavRail({
   children,
 }: NavRailProps) {
   const { trackRef, thumbRef, itemsRef } = useThumbTrack(current, "rail");
+  const pillRef = React.useRef<HTMLDivElement>(null);
+  useNotchGround(pillRef, thumbRef);
   return (
     <ItemsContext value={itemsRef}>
       <div
+        ref={pillRef}
         data-slot="nav-rail"
         className={cn(
           "dark flex max-h-full w-15 shrink-0 flex-col rounded-full p-(--rail-inset) text-foreground [--rail-inset:0.625rem] compact:w-14",
-          "bg-[var(--rail-ground,var(--theme-surface))] shadow-[var(--rail-shadow,var(--theme-shadow-raised))]",
+          "bg-surface bg-(image:--rail-ground) shadow-[var(--rail-shadow,var(--theme-shadow-raised))]",
           "[@media(max-height:34rem)]:overflow-y-auto [@media(max-height:34rem)]:overscroll-contain",
           className,
         )}

@@ -82,6 +82,16 @@
   --color-brand-900: #012d50; /* 0.290 0.078 249 */
   --color-brand-950: #001b39; /* 0.222 0.067 252 */
 
+  /* Navy: Racing blue's deep end at a modest chroma, for the rail's ground alone (owner,
+     2026-12-29, slice 33). The same base hue (250 to 254), held under 0.09 chroma so it reads as
+     navy, never violet and never electric; brand-950 is its foot on a light page. Primitives, not
+     semantic values, because the rail is drawn with its dark tokens on either page and the audit
+     reads both pages' stops in its dark pass. */
+  --color-navy-400: #3b5e81; /* 0.47 0.070 250: the rail's edge on a dark page */
+  --color-navy-500: #224974; /* 0.40 0.085 252: the rail's top on a dark page */
+  --color-navy-600: #133c65; /* 0.35 0.085 252: the rail's top on a light page */
+  --color-navy-700: #122e50; /* 0.30 0.070 254: the rail's foot on a dark page */
+
   /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
      brightest thing on a healthy screen, with ink on it (14:1). It does one job: the action this
      person is expected to take here. The dark steps (700 to 950) are the fill's own shadow: an edge
@@ -110,6 +120,7 @@
   --color-graphite-400: #b8bfc3; /* 0.800 0.010 230 */
   --color-graphite-500: #a0a7ab; /* 0.725 0.010 230 */
   --color-graphite-550: #848b8f; /* 0.632 0.010 230 */
+  --color-graphite-575: #7f868a; /* 0.616 0.010 230: an idle line in light, 3:1 on the area's tint */
   --color-graphite-600: #71787b; /* 0.567 0.010 230 */
   --color-graphite-650: #5c6366; /* 0.495 0.010 230 */
   --color-graphite-700: #50565a; /* 0.449 0.010 230 */
@@ -335,6 +346,7 @@
   --motion-stagger: 45ms; /* list entrance, per item, capped at about 10 items */
   --motion-rise: 12px; /* how far an entering card rises */
   --motion-enter-blur: 4px; /* how soft a page's block starts as it enters; sharp once in place */
+  --area-tint-reach: 22rem; /* how far down the content the area's tint fades out (slice 33) */
 }
 
 /* Density, compact: Instrument's values. Its padding and gaps, a 13px body, dense
@@ -548,7 +560,7 @@
   /* Drawings and maps (foundation 9): ink from currentColor, fills and lines from these. */
   --theme-art-surface: var(--color-graphite-50); /* the body of a part: a disk, a node */
   --theme-art-line: var(--color-graphite-600); /* outlines that must read: 3:1 */
-  --theme-art-idle: var(--color-graphite-550); /* a line that is there but idle, an off cable: 3:1 */
+  --theme-art-idle: var(--color-graphite-575); /* a line that is there but idle, an off cable: 3:1, on the area's tint too */
   --theme-art-faint: var(--color-graphite-300); /* secondary structure, dimmed lines (decorative) */
   --theme-art-path: var(--color-brand-600); /* the lineage being traced on a map */
   /* The drive-bay chassis: a flat fill (`art-chassis-top`). The bottom step is kept for the lab's
@@ -578,13 +590,38 @@
      class, so everything drawn on it takes its dark values; its ground, its hover step and its
      elevation are the exceptions, read in the page's theme: RailNav captures them as --rail-ground,
      --rail-hover and --rail-shadow before the dark class applies, and NavRail paints with those.
-     Never use bg-rail, bg-rail-hover or shadow-rail directly. On a light page the pill is the dark
-     surface, as before: it stands out by itself. */
-  --theme-rail: var(--color-graphite-925);
-  --theme-rail-hover: var(--color-graphite-850);
+     Never use the rail tokens directly.
+     The ground is the brand's navy, the same in every area (owner, 2026-12-29, slice 33: "the
+     navbar needs some colour in the background"): Racing blue's deep steps as a vertical gradient,
+     a little lighter and more chromatic at the top, deeper at the foot. Modest chroma at hue 252, so
+     it reads as navy, never violet and never electric; every channel falls from top to foot, so the
+     two stops are its lightest and darkest points (the audit checks both). No glow, no glass, no
+     noise. On a light page the deep navy stands out by itself.
+       rail-top     the pill's top stop
+       rail-foot    the pill's foot stop
+       rail-ground  the gradient itself, painted as a background image
+       rail-hover   a hovered drawing's disc: a light Racing blue veil, so it reads on every stop */
+  --theme-rail-top: var(--color-navy-600);
+  --theme-rail-foot: var(--color-brand-950);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
   --theme-shadow-rail:
-    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045),
-    0 10px 30px rgb(0 0 0 / 0.28);
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12),
+    0 12px 32px rgb(0 27 57 / 0.26);
+
+  /* The area's tint (owner, 2026-12-29, slice 33: "the app does feel a little too gray"): the page
+     ground takes a faint wash of the current area's hue at the top of the content, fading to the
+     plain ground over --area-tint-reach (css-ui-style `area-tint`, keyed on `data-area`). The
+     dashboard and diagnostics take the brand. Decoration: it says where the reader is, as the
+     area's other marks do, and never a state. Each source is the area's hue at a light, chromatic
+     step (0.72 L), so the tint reads as colour rather than as a darker grey; everything read on the
+     page is audited over the tint's top stop, where it is strongest. */
+  --theme-area-brand-tint: color-mix(in srgb, var(--color-brand-400) 8%, transparent);
+  --theme-area-storage-tint: color-mix(in srgb, #43bd99 8%, transparent); /* 0.72 0.12 170 */
+  --theme-area-network-tint: color-mix(in srgb, #46b1e3 8%, transparent); /* 0.72 0.12 232 */
+  --theme-area-users-tint: color-mix(in srgb, #74a6ef 8%, transparent); /* 0.72 0.12 258 */
+  --theme-area-services-tint: color-mix(in srgb, #3abbb1 8%, transparent); /* 0.72 0.11 188 */
+  --theme-area-system-tint: color-mix(in srgb, #8cabb2 8%, transparent); /* 0.72 0.035 215 */
 
   /* Task and log output: a piece of the night theme in both themes, a dark graphite ground with the
      graphite text tiers (no green tint: green is OK's hue). */
@@ -723,14 +760,24 @@
   --theme-art-pin: var(--color-graphite-500);
   --theme-art-plane: color-mix(in srgb, var(--color-brand-400) 18%, transparent);
   --theme-nav-plane: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
-  /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the popover's
-     ground, two clear steps above the page, with a graphite hairline edge, the inner top highlight
-     and the long floating shadow. No glow and no colour. */
-  --theme-rail: var(--color-graphite-850);
-  --theme-rail-hover: var(--color-graphite-750);
+  /* On a dark page the pill lifts off it (owner, 2026-12-29: it nearly disappeared): the navy a
+     step lighter than on a light page, so its foot still stands well above the page, with a navy
+     hairline edge, the inner top highlight and the long floating shadow. No glow. */
+  --theme-rail-top: var(--color-navy-500);
+  --theme-rail-foot: var(--color-navy-700);
+  --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
+  --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
   --theme-shadow-rail:
-    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700),
-    0 24px 60px rgb(0 0 0 / 0.55);
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--color-navy-400), 0 24px 60px rgb(0 0 0 / 0.55);
+
+  /* The area's tint in dark: a deeper chromatic step of each hue (0.45 L), at 10%, so the tint adds
+     colour while the page stays under a card's ground. */
+  --theme-area-brand-tint: color-mix(in srgb, var(--color-brand-700) 10%, transparent);
+  --theme-area-storage-tint: color-mix(in srgb, #00694b 10%, transparent); /* 0.45 0.12 170 */
+  --theme-area-network-tint: color-mix(in srgb, #005e8c 10%, transparent); /* 0.45 0.12 232 */
+  --theme-area-users-tint: color-mix(in srgb, #265496 10%, transparent); /* 0.45 0.12 258 */
+  --theme-area-services-tint: color-mix(in srgb, #006861 10%, transparent); /* 0.45 0.11 188 */
+  --theme-area-system-tint: color-mix(in srgb, #3f5a61 10%, transparent); /* 0.45 0.035 215 */
 
   --theme-terminal: #0b0e11;
   --theme-terminal-edge: var(--color-graphite-750);

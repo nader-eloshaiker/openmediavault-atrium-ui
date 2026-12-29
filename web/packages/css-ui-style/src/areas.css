@@ -21,6 +21,14 @@
  *
  * The page's icon (`data-slot="area-tile"`) arrives once per page: it fades in from a little smaller
  * and turns in, short and on the settle curve. Under reduced motion the base rule lands it at once.
+ *
+ * The area's tint (owner, 2026-12-29, slice 33: "the app does feel a little too gray"): `area-tint`
+ * paints the top of the content in a faint wash of the area's hue (`--area-tint`), fading to nothing
+ * over `--area-tint-reach`, so the plain page ground shows below it. A vertical linear fade from
+ * the top edge only: never radial, never behind one block, never a state. The shell wears it on the
+ * row under its bars (react-ui-components `Shell`, `area`), so the index column and the page share
+ * one wash and no edge stands between them. Everything read on the page clears its bar on the
+ * tint's top stop (tools/colour-audit.mjs, `tintPairs`).
  */
 @theme inline {
   --color-area: var(--area);
@@ -36,30 +44,35 @@
     --area-fill: var(--theme-area-brand-fill);
     --area-wash: var(--theme-area-brand-wash);
     --area-title: var(--theme-area-brand-title);
+    --area-tint: var(--theme-area-brand-tint);
   }
   [data-area="storage"] {
     --area: var(--theme-area-storage);
     --area-fill: var(--theme-area-storage-fill);
     --area-wash: var(--theme-area-storage-wash);
     --area-title: var(--theme-area-storage-title);
+    --area-tint: var(--theme-area-storage-tint);
   }
   [data-area="network"] {
     --area: var(--theme-area-network);
     --area-fill: var(--theme-area-network-fill);
     --area-wash: var(--theme-area-network-wash);
     --area-title: var(--theme-area-network-title);
+    --area-tint: var(--theme-area-network-tint);
   }
   [data-area="users"] {
     --area: var(--theme-area-users);
     --area-fill: var(--theme-area-users-fill);
     --area-wash: var(--theme-area-users-wash);
     --area-title: var(--theme-area-users-title);
+    --area-tint: var(--theme-area-users-tint);
   }
   [data-area="services"] {
     --area: var(--theme-area-services);
     --area-fill: var(--theme-area-services-fill);
     --area-wash: var(--theme-area-services-wash);
     --area-title: var(--theme-area-services-title);
+    --area-tint: var(--theme-area-services-tint);
   }
   /* Not where the reader is: the menu's other groups draw their icons in the secondary ink, with
      the neutral step inside their closed shapes. */
@@ -68,12 +81,14 @@
     --area-fill: var(--theme-muted);
     --area-wash: var(--theme-selected);
     --area-title: var(--theme-foreground);
+    --area-tint: transparent;
   }
   [data-area="system"] {
     --area: var(--theme-area-system);
     --area-fill: var(--theme-area-system-fill);
     --area-wash: var(--theme-area-system-wash);
     --area-title: var(--theme-area-system-title);
+    --area-tint: var(--theme-area-system-tint);
   }
 }
 
@@ -113,4 +128,13 @@
     rotate: -14deg;
     scale: 0.7;
   }
+}
+
+@utility area-tint {
+  background-image: linear-gradient(
+    to bottom,
+    var(--area-tint),
+    transparent var(--area-tint-reach)
+  );
+  background-repeat: no-repeat;
 }

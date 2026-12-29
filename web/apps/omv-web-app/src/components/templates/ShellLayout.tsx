@@ -94,6 +94,7 @@ function ShellFrame({
       <ShowTaskContext value={setShownTask}>
         <Shell
           mainId={MAIN_ID}
+          area={area}
           skipLink={
             <SkipLink targetId={MAIN_ID}>{t("app.skipToMain")}</SkipLink>
           }
@@ -166,10 +167,9 @@ function ShellFrame({
             </>
           }
         >
-          {/* The page's area, whose hue its tile and section icons take (navigation/pageLook.tsx). */}
-          <div data-area={area} className="contents">
-            <Outlet />
-          </div>
+          {/* The page's area (navigation/pageLook.tsx) is the shell's `area`: its tile and section
+              icons take the hue, and the top of the content its tint. */}
+          <Outlet />
         </Shell>
       </ShowTaskContext>
     </PageFocusContext>

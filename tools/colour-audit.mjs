@@ -226,6 +226,14 @@ const STATUS = ["ok", "warning", "critical", "unknown"];
 // while the lab's drawings still use the pair.
 const CHASSIS = gradient("chassis", "theme-art-chassis-top", "theme-art-chassis-bottom");
 const DRAWING_GROUNDS = ["theme-surface", "theme-muted", "theme-art-surface"];
+const AREAS = ["brand", "storage", "network", "users", "services", "system"];
+// The rail's navy gradient on each page: [page theme, top stop, foot stop]. Primitives, because the
+// rail is drawn with its dark tokens on both pages, so the light page's stops are read in the dark
+// pass too.
+const RAIL_PAGES = [
+  ["light", "color-navy-600", "color-brand-950"],
+  ["dark", "color-navy-500", "color-navy-700"],
+];
 
 const PAIRS = [
   // Text tiers, on every ground.
@@ -295,23 +303,31 @@ const PAIRS = [
   // pill that is dark in both themes (its dark values are the ones drawn), the current area's drawing
   // takes the area's ink on its disc; the area's name is not drawn there (owner, 2026-12-29), and
   // its label beside the pill is body text on the dark popover ground, audited with the popovers.
-  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
+  ...AREAS.flatMap((a) => [
     [`theme-area-${a}-title`, on("theme-page", `theme-area-${a}-fill`), "text", `the index's current page (${a})`],
     [`theme-area-${a}`, on("theme-surface", `theme-area-${a}-fill`), "ui", `the rail's current area, its drawing on the disc (${a})`],
   ]),
-  // The rail's ground follows the page's theme (design language 6.1): on a light page the dark
-  // surface (the pairs above, in their dark pass), on a dark page `theme-rail`, a lifted graphite.
-  // Everything drawn on it keeps its dark value, so these are checked in the dark pass only.
-  ...["brand", "storage", "network", "users", "services", "system"].map((a) =>
-    [`theme-area-${a}`, on("theme-rail", `theme-area-${a}-fill`), "ui", `the rail's current area on a dark page, its drawing on the disc (${a})`, "dark"],
-  ),
-  // A drawing where the reader is not is in the secondary ink; hovered (or open in the index) it
-  // takes the body ink on the hover step. On a light page that step is `muted-strong`'s dark value,
-  // covered by the text tiers.
-  ["theme-muted-foreground", on("theme-rail", "theme-nav-plane"), "ui", "a rail drawing's outline over its plane, on a dark page", "dark"],
-  ["theme-muted-foreground", "theme-rail", "ui", "a rail drawing on a dark page", "dark"],
-  ["theme-foreground", on("theme-rail-hover", "theme-nav-plane"), "ui", "a hovered rail drawing's outline over its plane, on a dark page", "dark"],
-  ["theme-focus-ring", "theme-rail", "ui", "a rail item's focus ring on a dark page", "dark"],
+  // The rail's ground is the brand's navy gradient (owner, 2026-12-29, slice 33), with its own stops
+  // on each page (RAIL_PAGES). Everything drawn on it keeps its dark value, so these are checked in
+  // the dark pass only, at both stops of both pages' gradients: the current area's drawing on its
+  // disc; a drawing where the reader is not, in the secondary ink over its plane; hovered (or open
+  // in the index), the body ink over the hover veil; the focus ring.
+  ...RAIL_PAGES.flatMap(([page, top, foot]) => [
+    ...AREAS.map((a) => [
+      `theme-area-${a}`,
+      gradient(`rail on a ${page} page, ${a} disc`, on(top, `theme-area-${a}-fill`), on(foot, `theme-area-${a}-fill`)),
+      "ui",
+      `the rail's current area on a ${page} page, its drawing on the disc (${a})`,
+      "dark",
+    ]),
+    ["theme-muted-foreground", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail drawing on a ${page} page`, "dark"],
+    ["theme-muted-foreground", gradient(`rail on a ${page} page, plane`, on(top, "theme-nav-plane"), on(foot, "theme-nav-plane")), "ui", `a rail drawing's outline over its plane, on a ${page} page`, "dark"],
+    ["theme-foreground", gradient(`rail on a ${page} page, hover`, on(top, "theme-rail-hover", "theme-nav-plane"), on(foot, "theme-rail-hover", "theme-nav-plane")), "ui", `a hovered rail drawing's outline over its plane, on a ${page} page`, "dark"],
+    ["theme-focus-ring", gradient(`rail on a ${page} page`, top, foot), "ui", `a rail item's focus ring on a ${page} page`, "dark"],
+    ["theme-action-stroke", gradient(`rail on a ${page} page`, top, foot), "deco", `the lit LED's edge on a ${page} page's rail`, "dark"],
+    [top, "theme-page", "deco", `the rail's top against the ${page} page`, page],
+    [foot, "theme-page", "deco", `the rail's foot against the ${page} page`, page],
+  ]),
   ["theme-foreground", "theme-selection", "text", "selected text"],
   // The System map's row in focus (owner, 2026-12-07; 2026-12-19): the row takes no fill, each thing
   // on it that opens something a plate of the selected tint on the page, and the target the tint once
@@ -443,6 +459,25 @@ const PAIRS = [
   ["theme-terminal-muted", "theme-terminal", "text", "timestamps in task output"],
   ["theme-terminal-edge", "theme-page", "deco", "the output frame's edge on the page (decorative)"],
 ];
+// The area's tint (owner, 2026-12-29, slice 33): the page ground takes a faint wash of the current
+// area's hue at the top of the content, fading to the plain page. Everything that is checked on the
+// page is checked again on each area's tint, as a gradient from the tinted top (the worst stop) to
+// the plain page, with the same layers over it (a selected plate, a menu row's wash, an icon's plane).
+// A pair that names another area's ink is left out: a page shows its own area's hue and no other.
+const tintPairs = (pairs) =>
+  pairs.flatMap(([fg, ground, bar, note, only]) => {
+    const layers = ground === "theme-page" ? [] : ground && ground.base === "theme-page" ? ground.layers : null;
+    if (layers === null || fg.startsWith("color-")) return [];
+    const names = [fg, ...layers].join(" ");
+    return AREAS.filter((a) => !/theme-area-(\w+)/.test(names) || [...names.matchAll(/theme-area-(\w+)/g)].every((m) => m[1] === a)).map((a) => [
+      fg,
+      gradient(`page, ${a} tint`, on("theme-page", `theme-area-${a}-tint`, ...layers), layers.length ? on("theme-page", ...layers) : "theme-page"),
+      bar,
+      `${note}, on the ${a} tint`,
+      only,
+    ]);
+  });
+PAIRS.push(...tintPairs(PAIRS));
 const BAR = { text: 4.5, ui: 3 };
 
 const DISTINCT = [

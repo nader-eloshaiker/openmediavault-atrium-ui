@@ -3195,3 +3195,13 @@ The pill stays dark graphite, the disc takes the area's fill (colour marks where
 index stays beside the pill. A data refresh never animates: no block enters again, no figure rolls.
 On a dark page the pill first nearly disappeared; it now lifts off the page on a lighter graphite
 with a hairline edge. The shell keeps the rail inside the window while a band shows above it.
+
+## 2026-12-29 — Slice 33: colour in the frame (owner)
+
+The owner said: "The navbar needs some colour in the background like the gradient depicted in the
+reel. [...] the app does feel a little too gray, it needs some subtle colour in it." The rail is now
+the brand's navy in every area (Racing blue's deep end, the new `navy` primitives), a vertical
+gradient lighter at the top, a step lighter on a dark page; its notch paints the same gradient. The
+top of the content takes a faint tint of the current area's hue, fading out over 22rem
+(`area-tint`), shared by the index. This replaces slice 32's "no navy" and the "one gradient" rule
+for these two places only (visual foundation 3.4). Audit: 1602 pairs, 0 failed; neutrals unchanged.
