@@ -7,6 +7,7 @@ import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
 import { useReducedMotion } from "../motion/reduced-motion";
 import {
   areaPath,
+  bandPath,
   endShare,
   figureParts,
   linePath,
@@ -79,6 +80,12 @@ interface LiveChartBaseProps extends Omit<
 interface LivePercentChartProps extends LiveChartBaseProps {
   /** Two series on one 0 to 100 scale: the first teal and solid, the second violet and dashed. */
   series: readonly [LiveSeries, LiveSeries];
+  /**
+   * A part of the second series, on the same scale, drawn as a hatched band from its line down: the
+   * ZFS cache inside the memory used. Its readings are taken at the second series' own times. It
+   * gets a figure, a key and its words in the text alternative of its own.
+   */
+  within?: LiveSeries;
   /** A scale mark, "100 %", "50 %". The default is `format`. */
   formatScale?: (value: number) => string;
 }
@@ -252,13 +259,57 @@ function StrokeKey({
   stroke,
   className,
 }: {
-  stroke: "solid" | "dashed";
+  stroke: "solid" | "dashed" | "hatch";
   className: string;
 }) {
+  if (stroke === "hatch") {
+    return <HatchKey className={className} />;
+  }
   return (
     <svg viewBox="0 0 24 8" aria-hidden="true" className={className}>
       <path d="M1 4H23" className={lineClass[stroke]} />
     </svg>
+  );
+}
+
+/** The hatch that marks a part of a line's value, as a key: a small square of it. */
+function HatchKey({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 8" aria-hidden="true" className={className}>
+      {[0, 4, 8, 12, 16, 20, 24].map((x) => (
+        <line key={x} x1={x} y1={8} x2={x + 6} y2={0} className={hatchClass} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * The hatch's lines: the second series' stroke, thin. A pattern of strokes, not a tint, so it adds
+ * no colour to the audit and reads on the filled area under the first line as on the page.
+ */
+const hatchClass = "fill-none stroke-series-1 stroke-1";
+
+/**
+ * The band of a part of the second line's value (ZFS's cache inside the memory used): hatched in
+ * the line's own stroke, with the line still drawn over its top edge.
+ */
+function Band({ d }: { d: string }) {
+  const id = `liveband${React.useId().replace(/[^a-zA-Z0-9]/gu, "")}`;
+  return (
+    <>
+      <defs>
+        <pattern
+          id={id}
+          patternUnits="userSpaceOnUse"
+          width="8"
+          height="8"
+          patternTransform="rotate(45)"
+        >
+          <line x1="0" y1="0" x2="0" y2="8" className={hatchClass} />
+        </pattern>
+      </defs>
+      <path data-part="band" d={d} fill={`url(#${id})`} stroke="none" />
+    </>
   );
 }
 
@@ -275,7 +326,7 @@ function Figure({
   missing,
 }: {
   name: string;
-  stroke: "solid" | "dashed";
+  stroke: "solid" | "dashed" | "hatch";
   value: number | null;
   format: (n: number) => string;
   formatFigure?: (n: number) => FigureParts;
@@ -358,7 +409,15 @@ function Area({
 }
 
 /** The key under a chart: each line's stroke beside its name, so the dash is learnt once. */
-function Key({ solid, dashed }: { solid: string; dashed: string }) {
+function Key({
+  solid,
+  dashed,
+  hatch,
+}: {
+  solid: string;
+  dashed: string;
+  hatch?: string;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -377,6 +436,12 @@ function Key({ solid, dashed }: { solid: string; dashed: string }) {
           {name}
         </span>
       ))}
+      {hatch === undefined ? null : (
+        <span className="inline-flex items-center gap-1.5">
+          <HatchKey className="h-2 w-6" />
+          {hatch}
+        </span>
+      )}
     </span>
   );
 }
@@ -439,6 +504,7 @@ const MIRROR_LABEL_GAP = { default: 0.22, large: 0.06 } as const;
  */
 function LivePercentChart({
   series,
+  within,
   title,
   aside,
   now,
@@ -465,7 +531,8 @@ function LivePercentChart({
     b === null ? 0 : endShare(b, 100),
     LABEL_GAP[size],
   );
-  const alt = [first, second]
+  const c = within?.points.at(-1)?.v ?? null;
+  const alt = [first, second, ...(within === undefined ? [] : [within])]
     .map((s) => describe(liveSummary(s.label ?? s.name, s.points, dropped)))
     .join(" ");
   const geometry = { max: 100, windowMs, intervalMs };
@@ -501,6 +568,16 @@ function LivePercentChart({
               formatFigure={formatFigure}
               missing={missing}
             />
+            {within === undefined ? null : (
+              <Figure
+                name={within.name}
+                stroke="hatch"
+                value={c}
+                format={format}
+                formatFigure={formatFigure}
+                missing={missing}
+              />
+            )}
           </span>
         ) : null}
         <span className={plotClass({ size })}>
@@ -518,6 +595,14 @@ function LivePercentChart({
                       toward="up"
                     />
                   ) : null}
+                  {within === undefined ? null : (
+                    <Band
+                      d={bandPath(second.points, within.points, {
+                        ...geometry,
+                        last,
+                      })}
+                    />
+                  )}
                   <path
                     data-part="line"
                     d={linePath(second.points, { ...geometry, last })}
@@ -561,7 +646,9 @@ function LivePercentChart({
           </span>
         </span>
       </span>
-      {large ? null : <Key solid={first.name} dashed={second.name} />}
+      {large ? null : (
+        <Key solid={first.name} dashed={second.name} hatch={within?.name} />
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@
 // does: a read without `start` and `limit` fails with OMV's message, as it did on a real NAS.
 // Example names only. Development and test code only (UI-11).
 import { ARC_SUMMARY_TEXT } from "./arcSummaryText.ts";
+import { memoryShareAt } from "./liveFigures.ts";
 
 type Row = Record<string, unknown>;
 
@@ -276,8 +277,9 @@ export function zfsPluginAnswer(
     case "getPoolStatus":
       return ok(POOLS.map(({ health: _health, ...pool }) => pool));
     case "getArcStats":
-      // The plugin joins arc_summary's lines with "\n\r".
-      return ok(ARC_SUMMARY_TEXT.split("\n").join("\n\r"));
+      // The plugin joins arc_summary's lines with "\n\r". The current size follows the mock's live
+      // memory, so the dashboard's memory chart draws the cache inside the memory used.
+      return ok(arcStatsNow());
     case "getSettings":
       return ok(structuredClone(state.settings));
     case "setSettings": {
@@ -292,4 +294,26 @@ export function zfsPluginAnswer(
     default:
       return undefined;
   }
+}
+
+/** The captured example's memory, bytes (systemGetInformation.admin). */
+const MOCK_MEMORY = 4_104_114_176;
+
+/**
+ * The ARC report with its current size at about two thirds of the mock's memory used now, as on a
+ * NAS whose ZFS cache holds most of it.
+ */
+export function arcStatsNow(): string {
+  return arcSummaryNow().split("\n").join("\n\r");
+}
+
+function arcSummaryNow(): string {
+  const bytes = MOCK_MEMORY * memoryShareAt(Date.now()) * 0.65;
+  const max = 15.6 * 1024 ** 3;
+  const percent = ((bytes / max) * 100).toFixed(1);
+  const size = `${(bytes / 1024 ** 3).toFixed(1)} GiB`;
+  return ARC_SUMMARY_TEXT.replace(
+    /^ARC size \(current\):.*$/m,
+    `ARC size (current):${" ".repeat(36)}${percent.padStart(4)} %${size.padStart(11)}`,
+  );
 }

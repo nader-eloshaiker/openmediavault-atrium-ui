@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { LIVE_START, liveReadings } from "../../fixtures/chart-fixtures";
 import {
   areaPath,
+  bandPath,
   endShare,
   figureParts,
   linePath,
@@ -146,6 +147,45 @@ describe("the live pair's model", () => {
     });
     expect(up.endsWith(`${String(PLOT_H / 2)}Z`)).toBe(true);
     expect(areaPath([], { last: 0, max: 1 })).toBe("");
+  });
+
+  it("draws a part as a band from the line down, and breaks it where either has no reading", () => {
+    const line = [
+      { t: 0, v: 80 },
+      { t: 2000, v: 80 },
+      { t: 4000, v: 80 },
+      { t: 6000, v: 80 },
+    ];
+    const part = [
+      { t: 0, v: null },
+      { t: 2000, v: 50 },
+      { t: 4000, v: 50 },
+      { t: 6000, v: 50 },
+    ];
+    const band = bandPath(line, part, { last: 6000, max: 100 });
+    // One run (the first reading has no part), along the line at 80 % and back along it less the
+    // part, at 30 %.
+    expect(band.match(/M/gu)).toHaveLength(1);
+    expect(band).toBe(
+      "M580 21.8L590 21.8L600 21.8L600 68.8L590 68.8L580 68.8Z",
+    );
+    // A part never draws below the base.
+    const over = bandPath(
+      [
+        { t: 0, v: 10 },
+        { t: 2000, v: 10 },
+      ],
+      [
+        { t: 0, v: 40 },
+        { t: 2000, v: 40 },
+      ],
+      {
+        last: 2000,
+        max: 100,
+      },
+    );
+    expect(over).toContain("L600 97L590 97Z");
+    expect(bandPath(line, [], { last: 6000, max: 100 })).toBe("");
   });
 
   it("splits a figure at its last space into the number and its unit", () => {

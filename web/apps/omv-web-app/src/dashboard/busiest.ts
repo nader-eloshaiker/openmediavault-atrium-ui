@@ -9,13 +9,20 @@
 // per core (100 % is one core busy); divided by the number of cores, it is a share of the whole
 // processor, the scale of the chart above it. OMV reports no traffic per program, so the network
 // list is per port.
+//
+// ZFS's cache is not a program, so it is not in these lists: the memory chart and the line over the
+// memory list show it (dashboard/zfsCache.ts).
 import type { NetworkDevice } from "@atrium-ui/react-api-omv/generated";
 import type { TrafficSample } from "../live/liveSamples.ts";
 import type { ProcessRow } from "../processes/processes.ts";
 import { bandInterfaces } from "./dashboard.ts";
 
-/** How many programs and ports each list shows. */
-export const BUSIEST_COUNT = 3;
+/** How many programs and ports each list can show; the person chooses (useBusiestCountStore). */
+export const BUSIEST_COUNTS = [3, 5, 10] as const;
+export type BusiestCount = (typeof BUSIEST_COUNTS)[number];
+
+/** How many each list shows until the person chooses. */
+export const BUSIEST_COUNT: BusiestCount = 5;
 
 /** How often the dashboard reads the programs: lighter than the Processes page's 5 s. */
 export const BUSIEST_POLL_MS = 10_000;
@@ -69,13 +76,13 @@ const top = (
 /** The programs using the most processor now, busiest first; none that use none. */
 export const busiestByProcessor = (
   programs: readonly BusyProgram[],
-  count = BUSIEST_COUNT,
+  count: number = BUSIEST_COUNT,
 ): BusyProgram[] => top(programs, (p) => p.cpu, count);
 
 /** The programs holding the most memory, largest first. */
 export const busiestByMemory = (
   programs: readonly BusyProgram[],
-  count = BUSIEST_COUNT,
+  count: number = BUSIEST_COUNT,
 ): BusyProgram[] => top(programs, (p) => p.memory, count);
 
 export interface BusyPort {
@@ -94,7 +101,7 @@ export interface BusyPort {
 export function busiestPorts(
   devices: readonly NetworkDevice[],
   last: TrafficSample | undefined,
-  count = BUSIEST_COUNT,
+  count: number = BUSIEST_COUNT,
 ): BusyPort[] {
   if (last === undefined) {
     return [];

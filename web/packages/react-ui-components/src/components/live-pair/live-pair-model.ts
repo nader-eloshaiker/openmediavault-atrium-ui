@@ -171,6 +171,48 @@ export function areaPath(
     .join("");
 }
 
+/**
+ * A part of a line's value drawn as a band under the line: from the line down by the part (ZFS's
+ * cache inside the memory used). The part's readings are taken at the line's own times; a time the
+ * part has no reading for, or the line none, breaks the band, as a missing reading breaks a line.
+ */
+export function bandPath(
+  line: readonly LivePoint[],
+  part: readonly LivePoint[],
+  geometry: LineGeometry,
+): string {
+  const partAt = new Map<number, number | null>(part.map((p) => [p.t, p.v]));
+  const upper: LivePoint[] = [];
+  const lower: LivePoint[] = [];
+  for (const p of line) {
+    const v = partAt.get(p.t);
+    const both = p.v !== null && v !== undefined && v !== null;
+    upper.push({ t: p.t, v: both ? p.v : null });
+    lower.push({
+      t: p.t,
+      v: both && p.v !== null ? Math.max(0, p.v - (v ?? 0)) : null,
+    });
+  }
+  const tops = runPoints(upper, geometry);
+  const bottoms = runPoints(lower, geometry);
+  return tops
+    .map((top, i) => {
+      const bottom = bottoms[i];
+      if (top.length === 0 || bottom === undefined) {
+        return "";
+      }
+      const along = top
+        .map(([x, y], j) => `${j === 0 ? "M" : "L"}${round1(x)} ${round1(y)}`)
+        .join("");
+      const back = [...bottom]
+        .reverse()
+        .map(([x, y]) => `L${round1(x)} ${round1(y)}`)
+        .join("");
+      return `${along}${back}Z`;
+    })
+    .join("");
+}
+
 /** The newest value's height as a share of the plot from its top, for a label beside the line's end. */
 export function endShare(
   v: number,

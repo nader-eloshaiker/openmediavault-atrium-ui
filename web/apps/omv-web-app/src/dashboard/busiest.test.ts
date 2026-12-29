@@ -63,7 +63,7 @@ describe("busiest lists", () => {
   );
 
   it("lists the three busiest by processor, and none that are idle", () => {
-    expect(busiestByProcessor(programs).map((p) => p.name)).toEqual([
+    expect(busiestByProcessor(programs, 3).map((p) => p.name)).toEqual([
       "b",
       "c",
       "e",
@@ -72,7 +72,7 @@ describe("busiest lists", () => {
   });
 
   it("lists the three largest by memory", () => {
-    expect(busiestByMemory(programs).map((p) => p.name)).toEqual([
+    expect(busiestByMemory(programs, 3).map((p) => p.name)).toEqual([
       "a",
       "c",
       "d",
@@ -119,5 +119,17 @@ describe("busiestPorts", () => {
 
   it("lists nothing before the first traffic sample", () => {
     expect(busiestPorts([device("eth0", true, 1000)], undefined)).toEqual([]);
+  });
+});
+
+describe("how many lines", () => {
+  it("shows five until the person chooses, and as many as chosen", () => {
+    const many = programsOf(
+      ["a", "b", "c", "d", "e", "f", "g"].map((n, i) => row(n, i + 1, i + 1)),
+      1,
+    );
+    expect(busiestByProcessor(many)).toHaveLength(5);
+    expect(busiestByMemory(many, 10)).toHaveLength(7);
+    expect(busiestByMemory(many, 3)).toHaveLength(3);
   });
 });
