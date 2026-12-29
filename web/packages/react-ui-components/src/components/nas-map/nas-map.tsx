@@ -7,6 +7,7 @@ import { cn } from "../../utils";
 import { AreaTile } from "../area-tile/area-tile";
 import { Button } from "../button/button";
 import { DriveBay, type DriveSlot } from "../drive-bay/drive-bay";
+import { DRIVE_ICON } from "../drive-bay/drive-icon";
 import { Icon, type IconName } from "../icon/icon";
 import { useFirstTime } from "../motion/use-first-time";
 import { Skeleton } from "../skeleton/skeleton";
@@ -346,12 +347,16 @@ function Strip({
             key={d.id}
             data-health={d.health}
             className={cn(
-              // A tick is a tiny drawing of the disk in outline: healthy things carry no status colour.
-              "rounded-[2px] border-[1.25px] border-art-line",
-              d.kind === "ssd" || d.kind === "nvme" ? "h-2 w-3" : "h-3 w-2",
-              d.health === "unknown" && "border-dashed border-unknown-stroke",
+              // Each disk's icon, small, as the Disks list draws it: healthy things carry no status
+              // colour; a disk whose health was not read is drawn in the unknown stroke.
+              "inline-flex",
+              d.health === "unknown"
+                ? "text-unknown-stroke"
+                : "text-muted-foreground",
             )}
-          />
+          >
+            <Icon name={DRIVE_ICON[d.kind]} size={16} motion="none" />
+          </span>
         ))}
       </span>
       <span className="text-xs text-muted-foreground">

@@ -13,6 +13,7 @@ import {
   Identifier,
   PageSection,
   RowActions,
+  RowIcon,
   RowLink,
   ServerMessage,
   StatusLabel,
@@ -92,11 +93,13 @@ function DiskCell({
 }) {
   return (
     <span className="flex items-start gap-2.5">
-      <Icon
-        name={KIND_ICON[d.role === "missing" ? "disk" : shapeOf(d.path)]}
-        size={20}
-        className="mt-0.5 shrink-0 text-muted-foreground"
-      />
+      <RowIcon>
+        <Icon
+          name={KIND_ICON[d.role === "missing" ? "disk" : shapeOf(d.path)]}
+          size={24}
+          motion="none"
+        />
+      </RowIcon>
       <DiskName d={d} disk={disk} />
     </span>
   );

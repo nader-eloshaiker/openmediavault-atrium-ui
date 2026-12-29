@@ -217,17 +217,18 @@ little too gray, it needs some subtle colour in it"). They replace the "one grad
 these two places only:
 
 - **The rail** is the brand's navy in every area: Racing blue's deep end at hue 252 and modest
-  chroma (the `navy` primitives), a vertical gradient a little lighter and more chromatic at the
-  top and deeper at the foot. On a light page it runs from navy-600 `#133c65` (OKLCH 0.35 0.085)
-  to brand-950 `#001b39` (0.22); on a dark page, where it must still stand off the page, from
-  navy-500 `#224974` (0.40) to navy-700 `#122e50` (0.30), with a navy-400 hairline edge, the inner
-  top highlight and the long shadow of slice 32. Every channel falls from top to foot, so the two
-  stops are its lightest and darkest points. Its hover is a faint light veil (brand-100 at 12%),
-  so it reads at every height. The current area's disc is **shaded, not tinted** (owner,
-  2026-12-29): a solid near-white (brand-50) with the drawing in brand-950, the same circle as the
-  hover veil, audited on both stops of both pages' rails. The notch paints the same gradient,
-  placed by where the disc stands (`NavRail`), so no seam shows, also while the disc glides. No
-  glow, no glass, no noise.
+  chroma (the `navy` primitives), a vertical gradient a little lighter and more chromatic at the top
+  and deeper at the foot. On a light page it runs from navy-500 `#224974` (OKLCH 0.40 0.085) to
+  brand-950 `#001b39` (0.22), the widest fall the rail's drawings allow at the top (3:1); on a dark
+  page, where it must still stand off the page, from navy-500 `#224974` (0.40) to navy-700 `#122e50`
+  (0.30), with a navy-400 hairline edge, the inner top highlight and the long shadow of slice 32.
+  Every channel falls from top to foot, so the two stops are its lightest and darkest points. Its
+  hover is a faint light veil (brand-100 at 12%), so it reads at every height, with a 2px ring of
+  the same veil so the hovered disc reads as large as the current one. The current area's disc is
+  **shaded, not tinted** (owner, 2026-12-29): a solid near-white (brand-50) with the drawing in
+  brand-950, the same circle as the hover veil, audited on both stops of both pages' rails. The
+  notch paints the same gradient, placed by where the disc stands (`NavRail`), so no seam shows,
+  also while the disc glides. No glow, no glass, no noise.
 - **The page's tint**: the page ground takes a faint wash of Racing blue at the top of the content,
   fading to the plain ground over `--page-tint-reach` (22rem): brand-400 (OKLCH 0.715 0.142) at 8%
   in light, so it reads as colour and not as a darker grey; brand-700 (0.45) at 10% in dark, so the

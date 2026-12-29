@@ -46,8 +46,8 @@ describe("DriveBay", () => {
     expect(container.querySelectorAll("path.stroke-art-faint")).toHaveLength(1);
   });
 
-  it("draws each kind as its own shape in a bare bay, where vents would not show", () => {
-    const kinds = ["hdd", "ssd", "nvme", "disk"] as const;
+  it("draws each kind with the Disks list's icon in a bare bay (the dashboard's map)", () => {
+    const kinds = ["hdd", "ssd", "nvme", "usb", "emmc", "disk"] as const;
     const { container } = render(
       <DriveBay
         aria-label="Disks"
@@ -59,34 +59,29 @@ describe("DriveBay", () => {
         }))}
       />,
     );
-    const faces = [...container.querySelectorAll("svg[data-kind]")];
+    const faces = [...container.querySelectorAll("[data-slot=drive-face]")];
     expect(faces.map((f) => f.getAttribute("data-kind"))).toEqual([...kinds]);
-    const [hdd, ssd, nvme, plain] = faces as SVGElement[];
-    // A platter and its hub; two flash chips and a controller; a stick and its mounting hole; a blank plate.
-    expect(hdd?.querySelectorAll("circle")).toHaveLength(2);
-    expect(ssd?.querySelectorAll("rect")).toHaveLength(5);
-    expect(nvme?.querySelectorAll("circle")).toHaveLength(1);
-    expect(plain?.querySelectorAll("circle, path")).toHaveLength(0);
-    // No vents in a bare bay.
-    expect(container.querySelectorAll("path.stroke-art-faint")).toHaveLength(1);
+    for (const face of faces) {
+      expect(face.querySelector("svg")).not.toBeNull();
+    }
+    // No caddy drawing in a bare bay.
+    expect(
+      container.querySelectorAll('svg[viewBox="0 0 56 120"]'),
+    ).toHaveLength(0);
   });
 
-  it("draws an eMMC or SD card as a flash card in either bay: its outline, its contacts and its chip", () => {
-    for (const variant of ["bare", "chassis"] as const) {
-      const { container, unmount } = render(
-        <DriveBay
-          aria-label="Disks"
-          variant={variant}
-          slots={[{ ...(SLOTS[0] as DriveSlot), kind: "emmc" }]}
-        />,
-      );
-      const face = container.querySelector("svg[data-kind=emmc]");
-      expect(face).not.toBeNull();
-      // The caddy and the chip; the card's outline and its contacts.
-      expect(face?.querySelectorAll("rect")).toHaveLength(2);
-      expect(face?.querySelectorAll("path")).toHaveLength(2);
-      unmount();
-    }
+  it("draws an eMMC or SD card as a flash card in the chassis: its outline, its contacts and its chip", () => {
+    const { container } = render(
+      <DriveBay
+        aria-label="Disks"
+        slots={[{ ...(SLOTS[0] as DriveSlot), kind: "emmc" }]}
+      />,
+    );
+    const face = container.querySelector("svg[data-kind=emmc]");
+    expect(face).not.toBeNull();
+    // The caddy and the chip; the card's outline and its contacts.
+    expect(face?.querySelectorAll("rect")).toHaveLength(2);
+    expect(face?.querySelectorAll("path")).toHaveLength(2);
   });
 
   it("draws an NVMe stick with the SSD's face on the chassis", () => {
@@ -190,7 +185,11 @@ describe("DriveBay health icon", () => {
       false,
       true,
     ]);
-    expect(container.querySelectorAll("li [data-icon]")).toHaveLength(1);
+    // One status icon (the warning); the disks' own icons are not status.
+    const status = [...container.querySelectorAll("li [data-icon]")].filter(
+      (icon) => icon.closest("[data-slot=drive-face]") === null,
+    );
+    expect(status).toHaveLength(1);
     expect(screen.getByText("36 °C")).toBeVisible();
     // A bare bay has no chassis and no entrance of its own.
     expect(container.querySelector("[data-slot=drive-bay]")).toHaveAttribute(

@@ -3,9 +3,11 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../../utils";
+import { Icon } from "../icon/icon";
 import { Skeleton } from "../skeleton/skeleton";
 import { StatusIcon } from "../status/status";
 import { STATUS_DRAWING, type HealthStatus } from "../status/status-kinds";
+import { DRIVE_ICON } from "./drive-icon";
 
 /**
  * The caddy's face. `disk` is the generic one, for when what the disk is is not known; `emmc` is flash
@@ -99,6 +101,17 @@ const bodyClass = cva("fill-surface stroke-art-line", {
   },
 });
 
+const bareToneClass = cva("", {
+  variants: {
+    tone: {
+      ok: "text-muted-foreground",
+      warning: "text-warning-stroke",
+      critical: "text-critical-stroke",
+      unknown: "text-unknown-stroke",
+    },
+  },
+});
+
 const wordClass = cva("", {
   variants: {
     tone: {
@@ -122,7 +135,6 @@ const caddyClass = cva("h-auto w-full", {
   variants: {
     variant: {
       chassis: "mb-1 max-w-16 compact:max-w-11",
-      bare: "mb-0.5 max-w-4.5 compact:max-w-3.5",
     },
   },
   defaultVariants: { variant: "chassis" },
@@ -136,11 +148,8 @@ const turn =
   "transition-[opacity,fill,stroke,color] duration-base ease-standard [transition-delay:calc(min(var(--stagger-index,0),11)*var(--motion-stagger)*2)]";
 
 /**
- * The bare bay's faces (the NAS map's rows), drawn about 18px wide: too small for the chassis's
- * vents, which there leave a hard disk looking like the plain `disk`. Each kind is its own shape, as
- * in the lab's map and the drive pictures: a hard disk's platter and hub, an SSD's flash chips and
- * controller, an NVMe stick with its contacts and mounting hole, an eMMC or SD card as a flash card
- * with its corner cut and its contacts, and the plain drive's blank plate.
+ * A flash card's face (an eMMC or SD card): its corner cut, its contacts and its controller, drawn
+ * in the chassis. The other kinds have the chassis's own faces; the bare bay draws icons.
  * The lines keep their width at this size.
  */
 function BareFace({ kind }: { kind: Exclude<DriveKind, "usb"> }) {
@@ -282,6 +291,20 @@ function Caddy({
   variant: BayVariant;
 }) {
   const part = "fill-muted-strong stroke-art-line";
+  // The bare bay (the dashboard's map) shows each disk as the Disks list does: its kind's icon
+  // (owner, 2026-12-29: "match the images in storage"). A disk in a non-OK state takes its stroke.
+  if (variant === "bare") {
+    return (
+      <span
+        aria-hidden="true"
+        data-slot="drive-face"
+        data-kind={kind}
+        className={cn("mb-0.5 inline-flex", bareToneClass({ tone }), turn)}
+      >
+        <Icon name={DRIVE_ICON[kind]} size={24} motion="none" />
+      </span>
+    );
+  }
   return (
     <svg
       aria-hidden="true"
@@ -301,7 +324,7 @@ function Caddy({
         vectorEffect="non-scaling-stroke"
         className={cn(bodyClass({ tone }), turn)}
       />
-      {(variant === "bare" && kind !== "usb") || kind === "emmc" ? (
+      {kind === "emmc" ? (
         <BareFace kind={kind} />
       ) : kind === "disk" ? (
         <>

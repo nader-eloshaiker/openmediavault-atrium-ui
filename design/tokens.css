@@ -89,8 +89,8 @@
      semantic values, because the rail is drawn with its dark tokens on either page and the audit
      reads both pages' stops in its dark pass. */
   --color-navy-400: #3b5e81; /* 0.47 0.070 250: the rail's edge on a dark page */
-  --color-navy-500: #224974; /* 0.40 0.085 252: the rail's top on a dark page */
-  --color-navy-600: #133c65; /* 0.35 0.085 252: the rail's top on a light page */
+  --color-navy-500: #224974; /* 0.40 0.085 252: the rail's top on either page */
+  --color-navy-600: #133c65; /* 0.35 0.085 252 */
   --color-navy-700: #122e50; /* 0.30 0.070 254: the rail's foot on a dark page */
 
   /* Volt, the accent: a lime at OKLCH hue 124. 300 is the fill in both themes (0.90 0.20), the
@@ -587,17 +587,20 @@
      in", "perhaps the hover can be a convex look"). Light falls from above, as on every surface:
      the current disc is concave, shaded at its inner top and lit on its lower lip; a hovered disc
      is convex, lit at its inner top with a soft shadow under it. Shadows only, no gradient. Both
-     sit on the rail's navy, so they are the same in both themes. */
+     sit on the rail's navy, so they are the same in both themes. The hovered disc carries a 2px ring
+     of its own veil: without it the faint rim read smaller than the current disc's light lip (owner,
+     2026-12-29: "adjust the hover size"). */
   --theme-shadow-rail-current:
     inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42),
     inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
     0 1px 0 rgb(255 255 255 / 0.28);
   --theme-shadow-rail-hover:
-    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
-    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+    0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
-  --theme-rail-top: var(--color-navy-600);
+  --theme-rail-top: var(--color-navy-500);
   --theme-rail-foot: var(--color-brand-950);
   --theme-rail-ground: linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot));
   --theme-rail-hover: color-mix(in srgb, var(--color-brand-100) 12%, transparent);
@@ -738,8 +741,9 @@
     inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45),
     0 1px 0 rgb(255 255 255 / 0.28);
   --theme-shadow-rail-hover:
-    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25),
-    0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
+    0 0 0 2px var(--theme-rail-hover), inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 1px rgb(0 10 30 / 0.25),
+    0 3px 6px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3);
   --theme-rail-current: var(--color-brand-50);
   --theme-rail-current-foreground: var(--color-brand-950);
   --theme-rail-top: var(--color-navy-500);
