@@ -6,6 +6,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # A conventional title, which the pr-title check requires: "ci(deps): bump ...".
+    commit-message:
+      prefix: ci
+      include: scope
     groups:
       actions:
         patterns: ["*"]
@@ -13,6 +17,10 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    # A conventional title, which the pr-title check requires: "build(deps): bump ...".
+    commit-message:
+      prefix: build
+      include: scope
     # A new release waits a week before Dependabot proposes it.
     cooldown:
       default-days: 7
