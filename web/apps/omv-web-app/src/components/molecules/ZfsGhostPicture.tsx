@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Before there is a pool (docs/design/redesign-zfs.md 2): two disks drawn as dashed outlines standing
-// in a basin, on a muted plate. The ZFS list's empty state and the not-installed state; `muted` greys
+// Before there is a pool (docs/design/redesign-zfs.md 2): two disks drawn as dashed outlines under
+// the pool's bar, on a muted plate. The ZFS list's empty state and the not-installed state; `muted` greys
 // it further where ZFS cannot be used yet. Decorative: the words beside it say everything.
 import { PoolPicture, type PoolGroup } from "./PoolPicture.tsx";
 
