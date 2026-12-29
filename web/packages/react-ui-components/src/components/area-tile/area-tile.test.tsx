@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// An area's icon (owner, 2026-12-07): decorative, in its area's hue, with no tile behind it. The icon
+// An area's icon (owner, 2026-12-07): decorative, in the area's ink, with no tile behind it. The icon
 // fills the box the tile had, so the words beside it stay where they were.
 import { render } from "@testing-library/react";
 import { Cpu } from "lucide-react";

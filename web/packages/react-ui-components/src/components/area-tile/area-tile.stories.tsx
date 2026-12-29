@@ -49,7 +49,7 @@ const GROUPS: { area: Area; name: string; icon: React.ReactElement }[] = [
   { area: "brand", name: "Diagnostics", icon: <Activity /> },
 ];
 
-/** Beside each menu group's name, in each area's hue. */
+/** Beside each menu group's name: the same palette in every area (owner, 2026-12-29). */
 export const Menu: Story = {
   render: () => (
     <ul className="grid w-60 gap-1">

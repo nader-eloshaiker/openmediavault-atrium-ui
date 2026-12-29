@@ -265,6 +265,86 @@
       "overrides": []
     },
     {
+      "name": "--color-navy-400",
+      "namespace": "color",
+      "key": "navy-400",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#3b5e81",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-navy-400",
+        "text-navy-400",
+        "border-navy-400",
+        "fill-navy-400",
+        "stroke-navy-400"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-navy-500",
+      "namespace": "color",
+      "key": "navy-500",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#224974",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-navy-500",
+        "text-navy-500",
+        "border-navy-500",
+        "fill-navy-500",
+        "stroke-navy-500"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-navy-600",
+      "namespace": "color",
+      "key": "navy-600",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#133c65",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-navy-600",
+        "text-navy-600",
+        "border-navy-600",
+        "fill-navy-600",
+        "stroke-navy-600"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-navy-700",
+      "namespace": "color",
+      "key": "navy-700",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#122e50",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-navy-700",
+        "text-navy-700",
+        "border-navy-700",
+        "fill-navy-700",
+        "stroke-navy-700"
+      ],
+      "overrides": []
+    },
+    {
       "name": "--color-volt-50",
       "namespace": "color",
       "key": "volt-50",
@@ -641,6 +721,26 @@
         "border-graphite-550",
         "fill-graphite-550",
         "stroke-graphite-550"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-graphite-575",
+      "namespace": "color",
+      "key": "graphite-575",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": false,
+      "value": "#7f868a",
+      "reads": [],
+      "parts": {},
+      "classes": [
+        "bg-graphite-575",
+        "text-graphite-575",
+        "border-graphite-575",
+        "fill-graphite-575",
+        "stroke-graphite-575"
       ],
       "overrides": []
     },
@@ -3044,116 +3144,6 @@
       "overrides": []
     },
     {
-      "name": "--color-area-storage",
-      "namespace": "color",
-      "key": "area-storage",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-storage)",
-      "reads": [
-        "--theme-area-storage"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-storage",
-        "text-area-storage",
-        "border-area-storage",
-        "fill-area-storage",
-        "stroke-area-storage"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-network",
-      "namespace": "color",
-      "key": "area-network",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-network)",
-      "reads": [
-        "--theme-area-network"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-network",
-        "text-area-network",
-        "border-area-network",
-        "fill-area-network",
-        "stroke-area-network"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-users",
-      "namespace": "color",
-      "key": "area-users",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-users)",
-      "reads": [
-        "--theme-area-users"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-users",
-        "text-area-users",
-        "border-area-users",
-        "fill-area-users",
-        "stroke-area-users"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-services",
-      "namespace": "color",
-      "key": "area-services",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-services)",
-      "reads": [
-        "--theme-area-services"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-services",
-        "text-area-services",
-        "border-area-services",
-        "fill-area-services",
-        "stroke-area-services"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-system",
-      "namespace": "color",
-      "key": "area-system",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-system)",
-      "reads": [
-        "--theme-area-system"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-system",
-        "text-area-system",
-        "border-area-system",
-        "fill-area-system",
-        "stroke-area-system"
-      ],
-      "overrides": []
-    },
-    {
       "name": "--color-area-brand-title",
       "namespace": "color",
       "key": "area-brand-title",
@@ -3172,116 +3162,6 @@
         "border-area-brand-title",
         "fill-area-brand-title",
         "stroke-area-brand-title"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-storage-title",
-      "namespace": "color",
-      "key": "area-storage-title",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-storage-title)",
-      "reads": [
-        "--theme-area-storage-title"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-storage-title",
-        "text-area-storage-title",
-        "border-area-storage-title",
-        "fill-area-storage-title",
-        "stroke-area-storage-title"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-network-title",
-      "namespace": "color",
-      "key": "area-network-title",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-network-title)",
-      "reads": [
-        "--theme-area-network-title"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-network-title",
-        "text-area-network-title",
-        "border-area-network-title",
-        "fill-area-network-title",
-        "stroke-area-network-title"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-users-title",
-      "namespace": "color",
-      "key": "area-users-title",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-users-title)",
-      "reads": [
-        "--theme-area-users-title"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-users-title",
-        "text-area-users-title",
-        "border-area-users-title",
-        "fill-area-users-title",
-        "stroke-area-users-title"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-services-title",
-      "namespace": "color",
-      "key": "area-services-title",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-services-title)",
-      "reads": [
-        "--theme-area-services-title"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-services-title",
-        "text-area-services-title",
-        "border-area-services-title",
-        "fill-area-services-title",
-        "stroke-area-services-title"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-system-title",
-      "namespace": "color",
-      "key": "area-system-title",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-system-title)",
-      "reads": [
-        "--theme-area-system-title"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-system-title",
-        "text-area-system-title",
-        "border-area-system-title",
-        "fill-area-system-title",
-        "stroke-area-system-title"
       ],
       "overrides": []
     },
@@ -3308,116 +3188,6 @@
       "overrides": []
     },
     {
-      "name": "--color-area-storage-fill",
-      "namespace": "color",
-      "key": "area-storage-fill",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-storage-fill)",
-      "reads": [
-        "--theme-area-storage-fill"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-storage-fill",
-        "text-area-storage-fill",
-        "border-area-storage-fill",
-        "fill-area-storage-fill",
-        "stroke-area-storage-fill"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-network-fill",
-      "namespace": "color",
-      "key": "area-network-fill",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-network-fill)",
-      "reads": [
-        "--theme-area-network-fill"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-network-fill",
-        "text-area-network-fill",
-        "border-area-network-fill",
-        "fill-area-network-fill",
-        "stroke-area-network-fill"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-users-fill",
-      "namespace": "color",
-      "key": "area-users-fill",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-users-fill)",
-      "reads": [
-        "--theme-area-users-fill"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-users-fill",
-        "text-area-users-fill",
-        "border-area-users-fill",
-        "fill-area-users-fill",
-        "stroke-area-users-fill"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-services-fill",
-      "namespace": "color",
-      "key": "area-services-fill",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-services-fill)",
-      "reads": [
-        "--theme-area-services-fill"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-services-fill",
-        "text-area-services-fill",
-        "border-area-services-fill",
-        "fill-area-services-fill",
-        "stroke-area-services-fill"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-system-fill",
-      "namespace": "color",
-      "key": "area-system-fill",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-system-fill)",
-      "reads": [
-        "--theme-area-system-fill"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-system-fill",
-        "text-area-system-fill",
-        "border-area-system-fill",
-        "fill-area-system-fill",
-        "stroke-area-system-fill"
-      ],
-      "overrides": []
-    },
-    {
       "name": "--color-area-brand-wash",
       "namespace": "color",
       "key": "area-brand-wash",
@@ -3436,116 +3206,6 @@
         "border-area-brand-wash",
         "fill-area-brand-wash",
         "stroke-area-brand-wash"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-storage-wash",
-      "namespace": "color",
-      "key": "area-storage-wash",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-storage-wash)",
-      "reads": [
-        "--theme-area-storage-wash"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-storage-wash",
-        "text-area-storage-wash",
-        "border-area-storage-wash",
-        "fill-area-storage-wash",
-        "stroke-area-storage-wash"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-network-wash",
-      "namespace": "color",
-      "key": "area-network-wash",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-network-wash)",
-      "reads": [
-        "--theme-area-network-wash"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-network-wash",
-        "text-area-network-wash",
-        "border-area-network-wash",
-        "fill-area-network-wash",
-        "stroke-area-network-wash"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-users-wash",
-      "namespace": "color",
-      "key": "area-users-wash",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-users-wash)",
-      "reads": [
-        "--theme-area-users-wash"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-users-wash",
-        "text-area-users-wash",
-        "border-area-users-wash",
-        "fill-area-users-wash",
-        "stroke-area-users-wash"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-services-wash",
-      "namespace": "color",
-      "key": "area-services-wash",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-services-wash)",
-      "reads": [
-        "--theme-area-services-wash"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-services-wash",
-        "text-area-services-wash",
-        "border-area-services-wash",
-        "fill-area-services-wash",
-        "stroke-area-services-wash"
-      ],
-      "overrides": []
-    },
-    {
-      "name": "--color-area-system-wash",
-      "namespace": "color",
-      "key": "area-system-wash",
-      "files": [
-        "generated/tokens.css"
-      ],
-      "inline": true,
-      "value": "var(--theme-area-system-wash)",
-      "reads": [
-        "--theme-area-system-wash"
-      ],
-      "parts": {},
-      "classes": [
-        "bg-area-system-wash",
-        "text-area-system-wash",
-        "border-area-system-wash",
-        "fill-area-system-wash",
-        "stroke-area-system-wash"
       ],
       "overrides": []
     },
@@ -3968,24 +3628,148 @@
       "overrides": []
     },
     {
-      "name": "--color-rail",
-      "namespace": "color",
-      "key": "rail",
+      "name": "--shadow-rail-current",
+      "namespace": "shadow",
+      "key": "rail-current",
       "files": [
         "generated/tokens.css"
       ],
       "inline": true,
-      "value": "var(--theme-rail)",
+      "value": "var(--theme-shadow-rail-current)",
       "reads": [
-        "--theme-rail"
+        "--theme-shadow-rail-current"
       ],
       "parts": {},
       "classes": [
-        "bg-rail",
-        "text-rail",
-        "border-rail",
-        "fill-rail",
-        "stroke-rail"
+        "shadow-rail-current"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--shadow-rail-hover",
+      "namespace": "shadow",
+      "key": "rail-hover",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-shadow-rail-hover)",
+      "reads": [
+        "--theme-shadow-rail-hover"
+      ],
+      "parts": {},
+      "classes": [
+        "shadow-rail-hover"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-current",
+      "namespace": "color",
+      "key": "rail-current",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-current)",
+      "reads": [
+        "--theme-rail-current"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-current",
+        "text-rail-current",
+        "border-rail-current",
+        "fill-rail-current",
+        "stroke-rail-current"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-current-foreground",
+      "namespace": "color",
+      "key": "rail-current-foreground",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-current-foreground)",
+      "reads": [
+        "--theme-rail-current-foreground"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-current-foreground",
+        "text-rail-current-foreground",
+        "border-rail-current-foreground",
+        "fill-rail-current-foreground",
+        "stroke-rail-current-foreground"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-top",
+      "namespace": "color",
+      "key": "rail-top",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-top)",
+      "reads": [
+        "--theme-rail-top"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-top",
+        "text-rail-top",
+        "border-rail-top",
+        "fill-rail-top",
+        "stroke-rail-top"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-foot",
+      "namespace": "color",
+      "key": "rail-foot",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-foot)",
+      "reads": [
+        "--theme-rail-foot"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-foot",
+        "text-rail-foot",
+        "border-rail-foot",
+        "fill-rail-foot",
+        "stroke-rail-foot"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-rail-ground",
+      "namespace": "color",
+      "key": "rail-ground",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-rail-ground)",
+      "reads": [
+        "--theme-rail-ground"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-rail-ground",
+        "text-rail-ground",
+        "border-rail-ground",
+        "fill-rail-ground",
+        "stroke-rail-ground"
       ],
       "overrides": []
     },
@@ -4026,6 +3810,28 @@
       "parts": {},
       "classes": [
         "shadow-rail"
+      ],
+      "overrides": []
+    },
+    {
+      "name": "--color-page-tint",
+      "namespace": "color",
+      "key": "page-tint",
+      "files": [
+        "generated/tokens.css"
+      ],
+      "inline": true,
+      "value": "var(--theme-page-tint)",
+      "reads": [
+        "--theme-page-tint"
+      ],
+      "parts": {},
+      "classes": [
+        "bg-page-tint",
+        "text-page-tint",
+        "border-page-tint",
+        "fill-page-tint",
+        "stroke-page-tint"
       ],
       "overrides": []
     },
@@ -5601,6 +5407,19 @@
       ]
     },
     {
+      "name": "--page-tint-reach",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "22rem"
+        }
+      ],
+      "readBy": [
+        "page-tint"
+      ]
+    },
+    {
       "name": "--theme-page",
       "file": "generated/tokens.css",
       "declared": [
@@ -6627,96 +6446,6 @@
       ]
     },
     {
-      "name": "--theme-area-storage",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#236c57"
-        },
-        {
-          "where": ".dark",
-          "value": "#88cfb6"
-        }
-      ],
-      "readBy": [
-        "--color-area-storage",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-network",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#1e6585"
-        },
-        {
-          "where": ".dark",
-          "value": "#88c7e9"
-        }
-      ],
-      "readBy": [
-        "--color-area-network",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-users",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#3e5e8d"
-        },
-        {
-          "where": ".dark",
-          "value": "#9ec0f2"
-        }
-      ],
-      "readBy": [
-        "--color-area-users",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-services",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#1a6b65"
-        },
-        {
-          "where": ".dark",
-          "value": "#83cec7"
-        }
-      ],
-      "readBy": [
-        "--color-area-services",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-system",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#4e6166"
-        },
-        {
-          "where": ".dark",
-          "value": "#acc2c8"
-        }
-      ],
-      "readBy": [
-        "--color-area-system",
-        "src/areas.css"
-      ]
-    },
-    {
       "name": "--theme-area-brand-title",
       "file": "generated/tokens.css",
       "declared": [
@@ -6731,96 +6460,6 @@
       ],
       "readBy": [
         "--color-area-brand-title",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-storage-title",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#1d4639"
-        },
-        {
-          "where": ".dark",
-          "value": "#c8e6da"
-        }
-      ],
-      "readBy": [
-        "--color-area-storage-title",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-network-title",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#1a4255"
-        },
-        {
-          "where": ".dark",
-          "value": "#c6e3f3"
-        }
-      ],
-      "readBy": [
-        "--color-area-network-title",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-users-title",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#2b3e5a"
-        },
-        {
-          "where": ".dark",
-          "value": "#cfdff8"
-        }
-      ],
-      "readBy": [
-        "--color-area-users-title",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-services-title",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#194542"
-        },
-        {
-          "where": ".dark",
-          "value": "#c6e6e2"
-        }
-      ],
-      "readBy": [
-        "--color-area-services-title",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-system-title",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "#343f42"
-        },
-        {
-          "where": ".dark",
-          "value": "#d6e0e3"
-        }
-      ],
-      "readBy": [
-        "--color-area-system-title",
         "src/areas.css"
       ]
     },
@@ -6843,96 +6482,6 @@
       ]
     },
     {
-      "name": "--theme-area-storage-fill",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #236c57 18%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #88cfb6 22%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-storage-fill",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-network-fill",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #1e6585 18%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #88c7e9 22%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-network-fill",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-users-fill",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #3e5e8d 18%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #9ec0f2 22%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-users-fill",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-services-fill",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #1a6b65 18%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #83cec7 22%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-services-fill",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-system-fill",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #4e6166 18%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #acc2c8 22%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-system-fill",
-        "src/areas.css"
-      ]
-    },
-    {
       "name": "--theme-area-brand-wash",
       "file": "generated/tokens.css",
       "declared": [
@@ -6947,96 +6496,6 @@
       ],
       "readBy": [
         "--color-area-brand-wash",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-storage-wash",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #236c57 10%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #88cfb6 14%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-storage-wash",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-network-wash",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #1e6585 10%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #88c7e9 14%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-network-wash",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-users-wash",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #3e5e8d 10%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #9ec0f2 14%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-users-wash",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-services-wash",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #1a6b65 10%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #83cec7 14%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-services-wash",
-        "src/areas.css"
-      ]
-    },
-    {
-      "name": "--theme-area-system-wash",
-      "file": "generated/tokens.css",
-      "declared": [
-        {
-          "where": ":root",
-          "value": "color-mix(in srgb, #4e6166 10%, transparent)"
-        },
-        {
-          "where": ".dark",
-          "value": "color-mix(in srgb, #acc2c8 14%, transparent)"
-        }
-      ],
-      "readBy": [
-        "--color-area-system-wash",
         "src/areas.css"
       ]
     },
@@ -7132,7 +6591,7 @@
       "declared": [
         {
           "where": ":root",
-          "value": "var(--color-graphite-550)"
+          "value": "var(--color-graphite-575)"
         },
         {
           "where": ".dark",
@@ -7368,20 +6827,125 @@
       ]
     },
     {
-      "name": "--theme-rail",
+      "name": "--theme-shadow-rail-current",
       "file": "generated/tokens.css",
       "declared": [
         {
           "where": ":root",
-          "value": "var(--color-graphite-925)"
+          "value": "inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28)"
         },
         {
           "where": ".dark",
-          "value": "var(--color-graphite-850)"
+          "value": "inset 0 5px 9px -2px rgb(0 27 57 / 0.62), inset 0 2px 2px rgb(0 27 57 / 0.42), inset 0 -2px 2px rgb(255 255 255 / 0.9), 0 -1px 0 rgb(0 10 30 / 0.45), 0 1px 0 rgb(255 255 255 / 0.28)"
         }
       ],
       "readBy": [
-        "--color-rail"
+        "--shadow-rail-current"
+      ]
+    },
+    {
+      "name": "--theme-shadow-rail-hover",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+        },
+        {
+          "where": ".dark",
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(0 10 30 / 0.25), 0 2px 4px rgb(0 10 30 / 0.4), 0 1px 1px rgb(0 10 30 / 0.3)"
+        }
+      ],
+      "readBy": [
+        "--shadow-rail-hover"
+      ]
+    },
+    {
+      "name": "--theme-rail-current",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-brand-50)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-brand-50)"
+        }
+      ],
+      "readBy": [
+        "--color-rail-current"
+      ]
+    },
+    {
+      "name": "--theme-rail-current-foreground",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-brand-950)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-brand-950)"
+        }
+      ],
+      "readBy": [
+        "--color-rail-current-foreground",
+        "src/nav.css"
+      ]
+    },
+    {
+      "name": "--theme-rail-top",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-navy-600)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-navy-500)"
+        }
+      ],
+      "readBy": [
+        "generated/tokens.css",
+        "--color-rail-top"
+      ]
+    },
+    {
+      "name": "--theme-rail-foot",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "var(--color-brand-950)"
+        },
+        {
+          "where": ".dark",
+          "value": "var(--color-navy-700)"
+        }
+      ],
+      "readBy": [
+        "generated/tokens.css",
+        "--color-rail-foot"
+      ]
+    },
+    {
+      "name": "--theme-rail-ground",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot))"
+        },
+        {
+          "where": ".dark",
+          "value": "linear-gradient(to bottom, var(--theme-rail-top), var(--theme-rail-foot))"
+        }
+      ],
+      "readBy": [
+        "--color-rail-ground"
       ]
     },
     {
@@ -7390,11 +6954,11 @@
       "declared": [
         {
           "where": ":root",
-          "value": "var(--color-graphite-850)"
+          "value": "color-mix(in srgb, var(--color-brand-100) 12%, transparent)"
         },
         {
           "where": ".dark",
-          "value": "var(--color-graphite-750)"
+          "value": "color-mix(in srgb, var(--color-brand-100) 12%, transparent)"
         }
       ],
       "readBy": [
@@ -7407,15 +6971,33 @@
       "declared": [
         {
           "where": ":root",
-          "value": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.045), 0 10px 30px rgb(0 0 0 / 0.28)"
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(0 27 57 / 0.12), 0 12px 32px rgb(0 27 57 / 0.26)"
         },
         {
           "where": ".dark",
-          "value": "inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--color-graphite-700), 0 24px 60px rgb(0 0 0 / 0.55)"
+          "value": "inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--color-navy-400), 0 24px 60px rgb(0 0 0 / 0.55)"
         }
       ],
       "readBy": [
         "--shadow-rail"
+      ]
+    },
+    {
+      "name": "--theme-page-tint",
+      "file": "generated/tokens.css",
+      "declared": [
+        {
+          "where": ":root",
+          "value": "color-mix(in srgb, var(--color-brand-400) 8%, transparent)"
+        },
+        {
+          "where": ".dark",
+          "value": "color-mix(in srgb, var(--color-brand-700) 10%, transparent)"
+        }
+      ],
+      "readBy": [
+        "--color-page-tint",
+        "page-tint"
       ]
     },
     {
@@ -7589,32 +7171,12 @@
       "file": "src/areas.css",
       "declared": [
         {
-          "where": ":root, [data-area=\"brand\"]",
+          "where": ":root, [data-area]",
           "value": "var(--theme-area-brand)"
-        },
-        {
-          "where": "[data-area=\"storage\"]",
-          "value": "var(--theme-area-storage)"
-        },
-        {
-          "where": "[data-area=\"network\"]",
-          "value": "var(--theme-area-network)"
-        },
-        {
-          "where": "[data-area=\"users\"]",
-          "value": "var(--theme-area-users)"
-        },
-        {
-          "where": "[data-area=\"services\"]",
-          "value": "var(--theme-area-services)"
         },
         {
           "where": "[data-area=\"neutral\"]",
           "value": "var(--theme-muted-foreground)"
-        },
-        {
-          "where": "[data-area=\"system\"]",
-          "value": "var(--theme-area-system)"
         }
       ],
       "readBy": [
@@ -7628,32 +7190,12 @@
       "file": "src/areas.css",
       "declared": [
         {
-          "where": ":root, [data-area=\"brand\"]",
+          "where": ":root, [data-area]",
           "value": "var(--theme-area-brand-fill)"
-        },
-        {
-          "where": "[data-area=\"storage\"]",
-          "value": "var(--theme-area-storage-fill)"
-        },
-        {
-          "where": "[data-area=\"network\"]",
-          "value": "var(--theme-area-network-fill)"
-        },
-        {
-          "where": "[data-area=\"users\"]",
-          "value": "var(--theme-area-users-fill)"
-        },
-        {
-          "where": "[data-area=\"services\"]",
-          "value": "var(--theme-area-services-fill)"
         },
         {
           "where": "[data-area=\"neutral\"]",
           "value": "var(--theme-muted)"
-        },
-        {
-          "where": "[data-area=\"system\"]",
-          "value": "var(--theme-area-system-fill)"
         }
       ],
       "readBy": [
@@ -7667,32 +7209,12 @@
       "file": "src/areas.css",
       "declared": [
         {
-          "where": ":root, [data-area=\"brand\"]",
+          "where": ":root, [data-area]",
           "value": "var(--theme-area-brand-wash)"
-        },
-        {
-          "where": "[data-area=\"storage\"]",
-          "value": "var(--theme-area-storage-wash)"
-        },
-        {
-          "where": "[data-area=\"network\"]",
-          "value": "var(--theme-area-network-wash)"
-        },
-        {
-          "where": "[data-area=\"users\"]",
-          "value": "var(--theme-area-users-wash)"
-        },
-        {
-          "where": "[data-area=\"services\"]",
-          "value": "var(--theme-area-services-wash)"
         },
         {
           "where": "[data-area=\"neutral\"]",
           "value": "var(--theme-selected)"
-        },
-        {
-          "where": "[data-area=\"system\"]",
-          "value": "var(--theme-area-system-wash)"
         }
       ],
       "readBy": [
@@ -7704,32 +7226,12 @@
       "file": "src/areas.css",
       "declared": [
         {
-          "where": ":root, [data-area=\"brand\"]",
+          "where": ":root, [data-area]",
           "value": "var(--theme-area-brand-title)"
-        },
-        {
-          "where": "[data-area=\"storage\"]",
-          "value": "var(--theme-area-storage-title)"
-        },
-        {
-          "where": "[data-area=\"network\"]",
-          "value": "var(--theme-area-network-title)"
-        },
-        {
-          "where": "[data-area=\"users\"]",
-          "value": "var(--theme-area-users-title)"
-        },
-        {
-          "where": "[data-area=\"services\"]",
-          "value": "var(--theme-area-services-title)"
         },
         {
           "where": "[data-area=\"neutral\"]",
           "value": "var(--theme-foreground)"
-        },
-        {
-          "where": "[data-area=\"system\"]",
-          "value": "var(--theme-area-system-title)"
         }
       ],
       "readBy": [
@@ -7910,6 +7412,11 @@
       "name": "surface-popover",
       "file": "index.css",
       "body": "background-color: var(--theme-popover);\nborder: 1px solid var(--theme-popover-border);\nbox-shadow: var(--theme-shadow-floating);"
+    },
+    {
+      "name": "page-tint",
+      "file": "src/areas.css",
+      "body": "background-image: linear-gradient(to bottom, var(--theme-page-tint), transparent var(--page-tint-reach));\nbackground-repeat: no-repeat;"
     },
     {
       "name": "animate-pending-apply",
@@ -8220,6 +7727,10 @@
         "--color-brand-800",
         "--color-brand-900",
         "--color-brand-950",
+        "--color-navy-400",
+        "--color-navy-500",
+        "--color-navy-600",
+        "--color-navy-700",
         "--color-volt-50",
         "--color-volt-100",
         "--color-volt-200",
@@ -8239,6 +7750,7 @@
         "--color-graphite-400",
         "--color-graphite-500",
         "--color-graphite-550",
+        "--color-graphite-575",
         "--color-graphite-600",
         "--color-graphite-650",
         "--color-graphite-700",
@@ -8357,29 +7869,9 @@
         "--color-series-3",
         "--color-series-4",
         "--color-area-brand",
-        "--color-area-storage",
-        "--color-area-network",
-        "--color-area-users",
-        "--color-area-services",
-        "--color-area-system",
         "--color-area-brand-title",
-        "--color-area-storage-title",
-        "--color-area-network-title",
-        "--color-area-users-title",
-        "--color-area-services-title",
-        "--color-area-system-title",
         "--color-area-brand-fill",
-        "--color-area-storage-fill",
-        "--color-area-network-fill",
-        "--color-area-users-fill",
-        "--color-area-services-fill",
-        "--color-area-system-fill",
         "--color-area-brand-wash",
-        "--color-area-storage-wash",
-        "--color-area-network-wash",
-        "--color-area-users-wash",
-        "--color-area-services-wash",
-        "--color-area-system-wash",
         "--color-usage",
         "--color-usage-empty",
         "--color-usage-track",
@@ -8399,9 +7891,16 @@
         "--color-art-pin",
         "--color-art-plane",
         "--color-nav-plane",
-        "--color-rail",
+        "--shadow-rail-current",
+        "--shadow-rail-hover",
+        "--color-rail-current",
+        "--color-rail-current-foreground",
+        "--color-rail-top",
+        "--color-rail-foot",
+        "--color-rail-ground",
         "--color-rail-hover",
         "--shadow-rail",
+        "--color-page-tint",
         "--color-terminal",
         "--color-terminal-foreground",
         "--color-terminal-muted",
@@ -8433,6 +7932,7 @@
         "--motion-stagger",
         "--motion-rise",
         "--motion-enter-blur",
+        "--page-tint-reach",
         "--theme-page",
         "--theme-surface",
         "--theme-muted",
@@ -8494,29 +7994,9 @@
         "--theme-series-3",
         "--theme-series-4",
         "--theme-area-brand",
-        "--theme-area-storage",
-        "--theme-area-network",
-        "--theme-area-users",
-        "--theme-area-services",
-        "--theme-area-system",
         "--theme-area-brand-title",
-        "--theme-area-storage-title",
-        "--theme-area-network-title",
-        "--theme-area-users-title",
-        "--theme-area-services-title",
-        "--theme-area-system-title",
         "--theme-area-brand-fill",
-        "--theme-area-storage-fill",
-        "--theme-area-network-fill",
-        "--theme-area-users-fill",
-        "--theme-area-services-fill",
-        "--theme-area-system-fill",
         "--theme-area-brand-wash",
-        "--theme-area-storage-wash",
-        "--theme-area-network-wash",
-        "--theme-area-users-wash",
-        "--theme-area-services-wash",
-        "--theme-area-system-wash",
         "--theme-usage",
         "--theme-usage-empty",
         "--theme-usage-track",
@@ -8536,9 +8016,16 @@
         "--theme-art-pin",
         "--theme-art-plane",
         "--theme-nav-plane",
-        "--theme-rail",
+        "--theme-shadow-rail-current",
+        "--theme-shadow-rail-hover",
+        "--theme-rail-current",
+        "--theme-rail-current-foreground",
+        "--theme-rail-top",
+        "--theme-rail-foot",
+        "--theme-rail-ground",
         "--theme-rail-hover",
         "--theme-shadow-rail",
+        "--theme-page-tint",
         "--theme-terminal",
         "--theme-terminal-foreground",
         "--theme-terminal-muted",
@@ -8672,13 +8159,7 @@
         {
           "name": "data-area",
           "values": [
-            "brand",
-            "storage",
-            "network",
-            "users",
-            "services",
-            "neutral",
-            "system"
+            "neutral"
           ]
         },
         {
@@ -8692,7 +8173,9 @@
       "keyframes": [
         "area-icon-in"
       ],
-      "utilities": [],
+      "utilities": [
+        "page-tint"
+      ],
       "tokens": [
         "--color-area",
         "--color-area-fill",

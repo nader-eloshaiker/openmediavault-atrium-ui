@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import type { Area } from "../area-tile/area-tile";
 
 /**
  * Keeps the sidebar inside the window below the sticky top bar, whatever bands stand above it (the
@@ -67,6 +68,11 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
   sidebar?: React.ReactNode;
   /** The main region's id, the skip link's target. */
   mainId: string;
+  /**
+   * The area the reader is in (`data-area`). Every area takes the one theme palette (owner,
+   * 2026-12-29: no hue per area), so it names the place for styles and tests, not a colour.
+   */
+  area?: Area;
   /** The page. */
   children: React.ReactNode;
   /** Dialogs, the drawer, the palette and the toasts: outside the layout. */
@@ -74,9 +80,12 @@ interface ShellProps extends Omit<React.ComponentProps<"div">, "children"> {
 }
 
 /**
- * The application shell (foundation 10): the flat page ground (no glow, style guide 10), then in
- * order and never side by side the skip link, the top bar, the notices (UI-12) and the pending band,
- * then the sidebar beside the page. The top bar, sidebar and band are named for the page-change view
+ * The application shell (foundation 10): the page ground (no glow, style guide 10), then in order
+ * and never side by side the skip link, the top bar, the notices (UI-12) and the pending band, then
+ * the sidebar beside the page. The row of the sidebar and the page wears the page's tint at its top
+ * (slice 33: "the app does feel a little too gray"), one faint Racing blue wash behind both, the same
+ * in every area, so no edge stands between the index and the page; the bars above stay on the solid
+ * page ground. The top bar, sidebar and band are named for the page-change view
  * transition and stay still while the page in `main` fades and scales up from 0.985 (foundation 7.2;
  * the rules are in css-ui-style). `main` takes focus from the skip link without drawing a ring.
  * The sidebar always fits the window under the top bar, also while a band shows above it, so the
@@ -89,6 +98,7 @@ function Shell({
   pending,
   sidebar,
   mainId,
+  area = "brand",
   children,
   overlays,
   className,
@@ -119,7 +129,11 @@ function Shell({
       {topBar}
       {notices}
       {pending}
-      <div className="flex flex-1 items-start">
+      <div
+        data-slot="shell-body"
+        data-area={area}
+        className="page-tint flex flex-1 items-start"
+      >
         {sidebar ? (
           <aside
             ref={asideRef}

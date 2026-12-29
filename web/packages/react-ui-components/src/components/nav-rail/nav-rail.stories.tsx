@@ -291,7 +291,7 @@ export const GroupedUnderRaid: Story = {
   render: () => <StorageNested start="md0" />,
 };
 
-/** Every area on the rail, in the app's order, with its drawing, hue and the pages its index lists. */
+/** Every area on the rail, in the app's order, with its drawing and the pages its index lists. */
 const AREAS: readonly {
   value: string;
   icon: NavIconName;
@@ -376,10 +376,12 @@ const AREAS: readonly {
 ];
 
 /**
- * The floating rail (owner, 2026-12-29): a dark pill set in from the window's edges, each area its
- * drawing alone. The current area wears a disc in its fill with a notch on the pill's edge toward
- * the index; press another area and the disc glides there on the spring, the notch with it. Point
- * at a drawing (or reach it with Tab) and its name shows beside the pill. The index and the page
+ * The floating rail (owner, 2026-12-29): a pill set in from the window's edges, on the brand's navy
+ * gradient in every area (slice 33), each area its drawing alone. The current area wears a light,
+ * shaded disc (the same in every area, owner 2026-12-29) with a notch on the pill's edge toward the
+ * index; press another area and the disc glides there on the spring, the notch with it. Point at a
+ * drawing and the same circle fills with a faint veil; reach it with Tab and the focus ring follows
+ * the circle; either way its name shows beside the pill. The index and the page
  * stand beside it with clear gaps: three layers.
  */
 function FloatingRailDemo({ start = "storage" }: { start?: string }) {
@@ -398,7 +400,10 @@ function FloatingRailDemo({ start = "storage" }: { start?: string }) {
     setPage(AREAS.find((a) => a.value === value)?.pages[0] ?? "");
   };
   return (
-    <div className="flex h-dvh min-h-[36rem] bg-page text-foreground">
+    <div
+      data-area={current === "add-ons" ? "system" : here.area}
+      className="page-tint flex h-dvh min-h-[36rem] bg-page text-foreground"
+    >
       <div className="flex shrink-0 py-3 ps-3">
         <RailNav aria-label="Main navigation">
           <NavRail

@@ -52,17 +52,17 @@ no blue-metal grey, no grey buttons, no Material icons, no folding sidebar.
 Upstream values are from the OMV 8 Material 3 theme; the hue and lightness are OKLCH, measured with
 `node tools/colour-audit.mjs measure`.
 
-| Part       | Upstream OMV 8                                                                  | Here                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand      | Sky blue `#5dacdf` (0.715, hue 239)                                             | Racing blue, `brand-400` `#08b2ea` (0.715, hue 230): the same lightness, but chroma 0.142 against 0.108, and deep steps that turn to true blue |
-| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 230 at chroma 0.010: grey, not blue metal                                                                                        |
-| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Racing blue's near-black ink; other buttons are neutral outlines or plain                                    |
-| Selection  | Secondary steel blue `#5a6c78`                                                  | A Racing blue tint behind the selected row; a filled Racing blue segment; in the navigation, a filled thumb in the area's fill (6)             |
-| Accent     | Tertiary yellow `#f8d400`; a cobalt `#0054aa`                                   | Volt, a lime at hue 124. Yellow is not an accent here: the gold `#ffcd47` means pending configuration and nothing else                         |
-| Error      | `#ff3b30`                                                                       | Critical `#d01d21`, a status with its word; destructive is a form (style guide 3.6)                                                            |
-| Type       | Inter and Roboto Mono                                                           | IBM Plex Sans and IBM Plex Mono (4)                                                                                                            |
-| Icons      | Material icons                                                                  | The rail's own drawings with square ends (5); the custom object icons; lucide only for small interface glyphs                                  |
-| Navigation | A Material sidebar with expandable groups                                       | A dark rail of areas beside an index of one area's pages, with no folding (6)                                                                  |
+| Part       | Upstream OMV 8                                                                  | Here                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand      | Sky blue `#5dacdf` (0.715, hue 239)                                             | Racing blue, `brand-400` `#08b2ea` (0.715, hue 230): the same lightness, but chroma 0.142 against 0.108, and deep steps that turn to true blue      |
+| Neutrals   | Blue-metal greys, `#e8edf0` light (hue 234), `#212b37` dark (chroma 0.026, 253) | Graphite, hue 230 at chroma 0.010: grey, not blue metal                                                                                             |
+| Buttons    | Primary iron grey RAL 7011 `#555d61`, white words                               | The primary is the Volt fill with Racing blue's near-black ink; other buttons are neutral outlines or plain                                         |
+| Selection  | Secondary steel blue `#5a6c78`                                                  | A Racing blue tint behind the selected row; a filled Racing blue segment; in the navigation, a light disc on the rail and the selection's thumb (6) |
+| Accent     | Tertiary yellow `#f8d400`; a cobalt `#0054aa`                                   | Volt, a lime at hue 124. Yellow is not an accent here: the gold `#ffcd47` means pending configuration and nothing else                              |
+| Error      | `#ff3b30`                                                                       | Critical `#d01d21`, a status with its word; destructive is a form (style guide 3.6)                                                                 |
+| Type       | Inter and Roboto Mono                                                           | IBM Plex Sans and IBM Plex Mono (4)                                                                                                                 |
+| Icons      | Material icons                                                                  | The rail's own drawings with square ends (5); the custom object icons; lucide only for small interface glyphs                                       |
+| Navigation | A Material sidebar with expandable groups                                       | A dark rail of areas beside an index of one area's pages, with no folding (6)                                                                       |
 
 The test for any change: **would it pass for the stock OMV 8 interface?** If yes, it is a defect.
 
@@ -119,16 +119,16 @@ The second test: **would it pass for a generated page?** If yes, it is a defect 
 Every colour has one place in the scheme and one job. The scheme is stated at the top of the
 primitives in `tokens.css`; OKLCH hue in brackets.
 
-| Role                        | Hue                                         | Its one job                                                                                                                                                                    | Never                                                            |
-| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| **Graphite**                | 210, chroma 0.002 to 0.014                  | Every ground, line and word that is not a signal, in both themes; the navigation rail                                                                                          | A second neutral temperature; a blue grey with chroma of its own |
-| **Racing blue** (`brand-*`) | 230, turning to 252 as it darkens           | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path              | The primary action; a surface or a bar; a status; a glow         |
-| **Volt** (`volt-*`)         | 124                                         | "Do this": the primary button of a region, the next step on an item that needs the person, the current step, the first-steps progress, an empty state's create                 | See 3.2                                                          |
-| **Status**                  | OK 151, warning 62, critical 27             | The state of a monitored thing, always with its word or icon                                                                                                                   | Emphasis, decoration, a button                                   |
-| **Pending**                 | 87, gold, inked in Racing blue's near-black | Configuration saved but not applied                                                                                                                                            | Warning; an accent; a highlight                                  |
-| **Areas**                   | 170 to 258                                  | Where the reader is: storage jade 170, services sea 188, the brand's Racing blue 230 (dashboard, diagnostics), network azure 232, users and account denim 258, system graphite | A state; a control; the only sign of anything; violet or indigo  |
-| **Series**                  | 258, 178, 345, 250                          | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                                         | A state, Racing blue, Volt or the gold                           |
-| **Ink on a light fill**     | 252                                         | Racing blue's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                                          | A new hue as ink                                                 |
+| Role                        | Hue                                         | Its one job                                                                                                                                                       | Never                                                            |
+| --------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Graphite**                | 210, chroma 0.002 to 0.014                  | Every ground, line and word that is not a signal, in both themes; the navigation rail                                                                             | A second neutral temperature; a blue grey with chroma of its own |
+| **Racing blue** (`brand-*`) | 230, turning to 252 as it darkens           | "You can interact with this", and identity: links, selection, checked controls, the focus ring, the mark, the health ring, the live trace, usage and the map path | The primary action; a surface or a bar; a status; a glow         |
+| **Volt** (`volt-*`)         | 124                                         | "Do this": the primary button of a region, the next step on an item that needs the person, the current step, the first-steps progress, an empty state's create    | See 3.2                                                          |
+| **Status**                  | OK 151, warning 62, critical 27             | The state of a monitored thing, always with its word or icon                                                                                                      | Emphasis, decoration, a button                                   |
+| **Pending**                 | 87, gold, inked in Racing blue's near-black | Configuration saved but not applied                                                                                                                               | Warning; an accent; a highlight                                  |
+| **Where the reader is**     | 230, Racing blue's family                   | The current area and page, the page's icon, title, section icons and pictures, the page's tint: one palette in every area (owner, 2026-12-29), no hue per area    | A hue per area; a state; a control; the only sign of anything    |
+| **Series**                  | 258, 178, 345, 250                          | Telling chart series apart: blue, sea, magenta, and ink (light) / ice (dark) at the ends of the ladder                                                            | A state, Racing blue, Volt or the gold                           |
+| **Ink on a light fill**     | 252                                         | Racing blue's near-black, `brand-950`: on Volt, on the gold, on the OK fill, on the dark checked mark                                                             | A new hue as ink                                                 |
 
 - **Attention sits on the warm side, opposite Racing blue.** Racing blue's complement is about 50:
   warning (62) sits by it, critical (27) and pending (87) either side. Their lightness falls with hue, gold
@@ -137,6 +137,14 @@ primitives in `tokens.css`; OKLCH hue in brackets.
   is the familiar part: an OMV owner reads the states and the pending band as before.
 - **Graphite reads as grey.** The audit's `neutrals` section: median hue 229, no step off-hue. Upstream
   dark neutral `#212b37` has chroma 0.026 at hue 253; graphite at the same depth is 0.010.
+- **One palette in every area (owner, 2026-12-29).** "The colour coded subsystems produce
+  inconsistency; move it to the original theme palette." The per-area hues of 2026-12-17 and
+  2026-12-20 (storage jade, services sea, network azure, users denim, system graphite) are retired.
+  Where the reader is takes Racing blue, the hue of selection, in every area; the rest stays
+  graphite and Volt keeps its one job. `data-area` stays in the markup, and every area resolves to
+  the same tokens (`area-brand`, `area-brand-title`, `area-brand-fill`, `area-brand-wash`), so a
+  page never names a colour. The colour the owner asked for (slice 33) comes from the rail's navy
+  and the page's tint, the same in every area (visual foundation 3.4).
 - **Why racing blue (owner, 2026-12-20).** The lagoon teal at 205 read flat beside Volt (both on the
   green side), and a magenta brand, Volt's near-complement, vibrated against it. Racing blue sits next
   to Volt's complement, not on it (that is violet, which stays out): the pair harmonises without
@@ -206,9 +214,14 @@ not near-black; owner, 2026-12-20), and the hover step stands clear of the track
 
 ### 3.5 What the audit says
 
-`node tools/colour-audit.mjs` on 2026-12-29: **752 required pairs, 0 failed**, both themes. 37 text
-pairs pass 4.5:1 but sit under APCA Lc 60; all are captions, secondary text, labels or the
-terminal's timestamps (style guide 3.8 and 3.11). Under simulated
+`node tools/colour-audit.mjs` on 2026-12-29, after the one palette (the per-area hues retired, the
+rail's light disc; visual foundation 3.4): **736 required pairs, 0 failed**, both themes (1602
+before it: every pair that named an area's hue and each area's tint went). Everything read on the
+page is still checked again on the page's tint, and the rail on both pages' navy stops. 44 text
+pairs pass 4.5:1 but sit under APCA Lc 60 (79 before); all are captions, secondary text, labels or
+the terminal's timestamps (style guide 3.8 and 3.11). The rail's current disc clears 10.42:1
+against a light page's navy and 8.54:1 against a dark page's; the drawing on it 15.96:1 (14.19:1
+over its plane). On the tint, text clears 4.99:1 and up in light and 5.49:1 and up in dark. Under simulated
 colour-vision deficiency the weakest chart pair is the trace against `series-3`, 4.5 under
 deuteranopia in light; in dark it is `series-2` against `series-4`, 5.5 under protanopia. The old
 set's weakest was 8.2. Charts label lines directly and give each its own dash (style guide 3.9);
@@ -255,13 +268,14 @@ Three kinds, each for its own job:
 - A 24 grid, a 1.5 stroke, **square ends and mitred corners**, small radii. In the rail they are
   28px (24px in the compact density).
 - One closed plane (`data-part="plane"`); the outline in `currentColor`. Where the reader is not, the
-  plane is a Racing blue tint (`nav-plane`), the palette's splash; on the current area it takes the
-  area's fill.
+  plane is a Racing blue tint (`nav-plane`), the palette's splash; on the current area's light disc
+  it takes the area's fill, with the outline in the brand's near-black.
 - **One LED** (`data-part="led"`): one small part of each drawing (the gauge's pivot, a bay's
   light, a socket's link light, a lit fader knob). It is drawn as an outline and lights in Volt only
   where the reader is: the current rail item and the index's masthead (owner, 2026-12-20). This is
   the one place the accent enters a drawing; it says "you are here" once in the rail and once over
-  the list.
+  the list. On the rail's light disc the lit LED is edged in the drawing's ink, since Volt alone
+  does not part from a near-white.
 - Each draws the thing the area looks after, as it looks on a NAS:
 
   | Area        | Drawing                     |
@@ -292,15 +306,18 @@ The navigation is a **rail** of the areas beside an **index** of one area's page
 folding sidebar.
 
 - **The rail is a floating pill** (owner, 2026-12-29, after a dashboard template's navigation he
-  wanted to emulate): dark graphite in both themes, set in 0.75rem from the top bar, the window's
-  foot and its leading edge, 3.75rem wide (3.5rem in compact), its ends fully round. It carries the
-  `dark` class, so its tokens take their dark values; on the light page it is a dark pill on the
-  dark surface. On a dark page it lifts clearly off the page (owner, 2026-12-29: it nearly
-  disappeared): the popover's graphite, two steps above the page, with a graphite hairline edge, the
-  inner top highlight and the long floating shadow (`--theme-rail`, `--theme-rail-hover`,
-  `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the dark class applies;
-  the notch takes the same ground). No glass, blur, glow, navy or
-  violet: the reference's look stays with the reference (2.1, 2.2). It does not clip, so the notch
+  wanted to emulate), set in 0.75rem from the top bar, the window's foot and its leading edge,
+  3.75rem wide (3.5rem in compact), its ends fully round. **Its ground is the brand's navy**, the
+  same in every area (owner, 2026-12-29, slice 33: "The navbar needs some colour in the background
+  like the gradient depicted in the reel"): Racing blue's deep end at hue 252 and modest chroma, a
+  vertical gradient a little lighter at the top and deeper at the foot (visual foundation 3.4). On
+  a light page it runs from navy-600 to brand-950; on a dark page, where it lifts clearly off the
+  page (owner, 2026-12-29: it nearly disappeared), from navy-500 to navy-700, with a navy hairline
+  edge, the inner top highlight and the long floating shadow (`--theme-rail-ground`,
+  `--theme-rail-hover`, `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the
+  dark class applies). It carries the `dark` class, so everything drawn on it takes its dark
+  values. The notch paints the same gradient, placed by where the disc stands, so no seam shows.
+  No glass, blur, glow or violet, and no second hue in the gradient (2.2). It does not clip, so the notch
   can stand on its edge; on a window too short for every area (under 34rem) it scrolls. The shell
   keeps the column inside the window under the top bar whatever bands show above it, so the foot
   (Add-ons) is on screen at first paint.
@@ -313,7 +330,8 @@ folding sidebar.
   area anyway. The order: Dashboard, System, Network, Storage, Services, Users, Diagnostics,
   Account, and Add-ons at the foot, below a gap. An area with one page is a link.
 - **The index** lists one area's pages under its **masthead**: the area's drawing at 56px (a 0.85
-  line, near the rail's weight) over the area's name in the area's title ink. No folding
+  line, near the rail's weight) over the area's name in the title ink (the same deep Racing blue in
+  every area). No folding
   groups: one press to an area, one press to a page. A page that exists only in the classic
   interface stays listed, in the secondary ink, with "Classic" and the external mark (on the current row, the row's ink).
 - **Which area the index shows**: the area of the current page. A press on another area's tile lists
@@ -327,24 +345,39 @@ folding sidebar.
 
 ### 6.2 Where the reader is
 
-- **On the rail, a disc and a notch** (owner, 2026-12-29). The current area's drawing stands on a
-  filled disc in the area's fill (the reference's white disc, in our area colour: colour marks where
-  the reader is). On the pill's edge toward the index, at the disc's centre, a small half-disc in the
-  rail's own ground stands out of the pill, so the pill points at the index. The notch is the disc's
-  `::after`, so the two always move together.
+One palette in every area (owner, 2026-12-29): where the reader is takes Racing blue, the hue of
+selection, and nothing marks an area with a hue of its own (3.1).
+
+- **On the rail, a light disc and a notch** (owner, 2026-12-29). The current area's drawing stands
+  on a solid, near-white disc (`rail-current`, `brand-50`) in the brand's near-black
+  (`rail-current-foreground`, `brand-950`): **shaded, not tinted**, as in the reference ("the
+  selected state is shaded differently, not tinted"). On the pill's edge toward the index, at the
+  disc's centre, a small half-disc in the rail's own ground stands out of the pill, so the pill
+  points at the index. The notch is the disc's `::after`, so the two always move together.
+- **The current disc is pressed in; a hovered disc is raised** (owner, 2026-12-29: "make the
+  selected item look as if it's been pushed in", "perhaps the hover can be a convex look"). Light
+  falls from above: the current disc is concave (`shadow-rail-current`: shaded at its inner top, lit
+  on its lower lip), a hovered disc is convex (`shadow-rail-hover`: lit at its inner top, a soft
+  shadow under it). Shadows only, no gradient; the same in both themes, since both sit on the navy.
+- **Hover and current are one round shape.** Each item is a circle the disc's size (2.5rem, 2.25rem
+  in compact). Hover fills it with a faint light veil (`rail-hover`, `brand-100` at 12%), the
+  current area with the light disc, and the focus ring (2px, offset 2px) follows the same circle.
+  The ends of the pill are no exception: the rail takes no group selector's squircle corner
+  (`useSegmentThumb`, `corners: false`).
+  The area that is open in the index but not current keeps the veil.
 - **The disc glides on the spring**: `ease-spring` over `duration-spring` (450ms), a 7% overshoot
-  that settles, gentler than `ease-settle` because it carries the disc across a distance; the fill
-  crossfades to the new area's on `duration-base`. Reduced motion: it lands at once.
-- **In the index, a filled thumb, inset with a gap**, in the area's fill, under the current page
-  (owner, 2026-12-19: selection is filled, inset and moves). It slides on `duration-base` and
-  `ease-standard`. Disc and thumb are the same mechanism as the segmented choice (`useSegmentThumb`).
-- The current area's drawing takes the area's ink on its disc (at least 4.8:1 on a light page and
-  4.0:1 on a dark page's lifted pill, colour audit). The
-  current page's words in the index take the area's title ink at semibold, which clears 4.5:1 on the
-  thumb (the plain area ink does not in light).
+  that settles, gentler than `ease-settle` because it carries the disc across a distance. Reduced
+  motion: it lands at once.
+- **In the index, the selection's filled thumb, inset with a gap** (`selected-fill`, as the chosen
+  segment of a segmented choice), under the current page (owner, 2026-12-19: selection is filled,
+  inset and moves), the same in every area. It slides on `duration-base` and `ease-standard`. Disc
+  and thumb are the same mechanism as the segmented choice (`useSegmentThumb`).
+- The drawing on the disc clears 15.96:1 (14.19:1 over its plane), and the disc 8.54:1 or more
+  against the navy on either page (colour audit). The current page's words in the index take the
+  title ink at semibold, 7.49:1 or more on the thumb.
 - Colour appears only where the reader is. Every other tile and page is neutral; a menu row's hover
-  is the neutral `muted-strong` step. A row on a page that opens something hovers in its page's
-  area wash (owner, 2026-12-23): the reader is in that area.
+  is the neutral `muted-strong` step. A row on a page that opens something lifts and takes an
+  outline in the area's ink (style guide 5.2), Racing blue in every area.
 
 ### 6.3 Accessibility
 
@@ -393,11 +426,11 @@ observations of those products' design, not claims about them.
 - [ ] No violet, indigo or purple; no multi-hue gradient, glass, glow, gradient text, mesh or grain.
 - [ ] Volt only as a fill with ink on it; in light no lime words; one filled per region, at most
       three accent elements in the viewport; next to OK or pending, told apart by form.
-- [ ] Racing blue only for interaction and identity; a control's hover neutral, a page row's hover
-      its area's wash; no Racing blue surface.
+- [ ] Racing blue only for interaction, identity and where the reader is, the same in every area
+      (no hue per area); a control's hover neutral; no Racing blue surface.
 - [ ] Neutrals are graphite tokens; no new grey, no blue-metal grey.
 - [ ] IBM Plex Sans and Plex Mono only; mono for identifiers; tabular figures where numbers align.
-- [ ] Area icons follow 5 (square ends, mitred, one plane in the area's fill); lucide only for
+- [ ] Area icons follow 5 (square ends, mitred, one plane in the Racing blue fill); lucide only for
       interface glyphs; no stock pictogram.
 - [ ] Navigation: one `nav` named "Main navigation", disclosure buttons with `aria-expanded`,
       `aria-current` on the current place, the thumb slides, the drawer under 1024px.

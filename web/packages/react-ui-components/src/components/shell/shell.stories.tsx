@@ -421,6 +421,11 @@ function DemoShell({
     <div data-density={density === "compact" ? "compact" : undefined}>
       <Shell
         mainId="main"
+        area={
+          page === "dashboard"
+            ? "brand"
+            : (groups.find((g) => g.id === page.group)?.area ?? "brand")
+        }
         skipLink={<SkipLink targetId="main">Skip to main content</SkipLink>}
         topBar={
           <TopBar
@@ -707,4 +712,30 @@ export const PaletteOpen: Story = {
 export const SecureConnection: Story = {
   globals: { theme: "Light" },
   render: () => <DemoShell notice={false} pending={2} page="dashboard" />,
+};
+
+/**
+ * The page's tint (owner, 2026-12-29, slice 33): the top of the content takes a faint wash of Racing
+ * blue, behind the index and the page alike, fading to the plain page. The same tint, disc and
+ * thumb in every area (owner, 2026-12-29: one palette, no hue per area).
+ */
+export const TintStorage: Story = {
+  globals: { theme: "Light" },
+  render: () => (
+    <DemoShell notice={false} page={{ group: "storage", id: "filesystems" }} />
+  ),
+};
+
+/** Network in the dark theme: the same tint as Storage; the page stays under a card's ground. */
+export const TintNetwork: Story = {
+  globals: { theme: "Dark" },
+  render: () => (
+    <DemoShell notice={false} page={{ group: "network", id: "interfaces" }} />
+  ),
+};
+
+/** The dashboard: the same tint, and the rail the same navy, as every area. */
+export const TintDashboard: Story = {
+  globals: { theme: "Light" },
+  render: () => <DemoShell notice={false} page="dashboard" />,
 };
