@@ -32,7 +32,8 @@ describe("PluginText", () => {
       name: "ARC size (current)",
     });
     // The heading's own figures stand beside it; its rows are label and value pairs.
-    expect(size).toHaveTextContent(/^ARC size \(current\)48\.2 %7\.5 GiB/u);
+    // The mock's current size follows its live memory (mocks/zfsPluginAnswers.ts).
+    expect(size).toHaveTextContent(/^ARC size \(current\)[\d.]+ %[\d.]+ GiB/u);
     const target = within(size).getByText("Target size (adaptive)");
     expect(target.tagName).toBe("DT");
     expect(target.nextElementSibling).toHaveTextContent("50.0 %7.8 GiB");
@@ -54,8 +55,8 @@ describe("PluginText", () => {
     expect(output.tagName).toBe("PRE");
     // The plugin's "\n\r" line ends are shown, and copied, as plain line ends.
     expect(output.textContent).not.toContain("\r");
-    expect(output.textContent).toContain(
-      "ARC size (current):                                    48.2 %    7.5 GiB",
+    expect(output.textContent).toMatch(
+      /^ARC size \(current\): {20,}[\d.]+ % +[\d.]+ GiB$/mu,
     );
     expect(
       screen.queryByRole("group", { name: "ARC Stats report" }),

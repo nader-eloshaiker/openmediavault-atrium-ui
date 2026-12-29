@@ -3447,3 +3447,24 @@ stolen token does its damage long before it expires.
   its pinned commit until a newer release is out; then the pin goes.
 - Done in all six repositories (the Atrium UI, QNAP, hardwareinfo, nvidiamanagement, spindown,
   standbysystemdisk); only the first three sign an apt repository.
+
+## 2026-12-30 — ZFS's cache in the memory chart; a choice of how many busy programs (owner)
+
+On a NAS with ZFS the dashboard showed memory at 80 % and no program that used it. The owner
+suspected ZFS. On the owner's NAS, 41.5 GiB of the 51 GiB used was the ARC. The ARC is kernel
+memory, not a program, so the per-program list cannot show it.
+
+- **Not in the program list:** the owner said: "I wonder if adding arc to the memory list is the
+  wrong approach", then: "I think we should also show it in the memory chart". The list stays
+  programs only. A line over it says how much of the memory used is the ZFS cache, and that ZFS
+  gives it back when programs need it. The memory line in "Right now" carries the cache as a hatched
+  band inside it, with a figure, a key and its words in the chart's text alternative.
+- **Read through the plugin index, not the contract:** the ARC size comes from the ZFS plugin's
+  `zfs.getArcStats` (zarcsummary or arc_summary; it reads the kernel's counters only and wakes no
+  disk), every 10 s while the dashboard is shown, as a background read (UI-14). It is called by the
+  plugin's id and the index's call key, as the plugin's own ARC Stats page calls it. A contract
+  operation for it would make the transport refuse the plugin's ARC Stats page (`contractOwnsCall`),
+  so it stays the plugin's call. Without the plugin in the index there is no read and no band.
+- **How many lines:** the owner asked: "can we show the top 5, top 3 might not be enough, can this
+  value be configurable?" Each list shows 5 until the person chooses 3, 5 or 10 under the lists. The
+  choice is a preference in browser storage (`atrium-ui.busiest-count`, one number; UI-13).

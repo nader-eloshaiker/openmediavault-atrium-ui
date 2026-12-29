@@ -466,6 +466,8 @@
       "title": "Live usage",
       "percentTitle": "Processor and memory",
       "memoryAside": "Memory: {{used}} of {{total}}",
+      "zfsCache": "ZFS cache",
+      "zfsCacheLabel": "ZFS cache, inside the memory used",
       "processor": "Processor",
       "memory": "Memory",
       "mirrorTitle": "Network: incoming above the line, outgoing below",
@@ -502,7 +504,9 @@
       "failed": "The programs could not be read.",
       "noPorts": "No connected port has traffic yet.",
       "caption": "Programs read every 10 seconds; the processes of one program are added up. The network is read every 2 seconds.",
-      "allProcesses": "See all processes"
+      "allProcesses": "See all processes",
+      "show": "Lines in each list",
+      "zfsCache": "The ZFS cache holds {{cache}} of the {{used}} in use. It is not a program, and ZFS gives this memory back when programs need it."
     },
     "temps": {
       "title": "Disk temperatures",

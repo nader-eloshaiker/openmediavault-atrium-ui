@@ -7,7 +7,8 @@
 // and interface replies, each a background call (UI-14). While this region is on screen the shell
 // reads every 2 seconds, on other pages every 10, never while the tab is hidden (live/liveDemand.ts).
 // The charts never fill history backwards and never fetch; a failed poll leaves what they drew.
-// Under them, what uses the NAS now: the busiest programs and ports (DashboardBusiest).
+// Under them, what uses the NAS now: the busiest programs and ports (DashboardBusiest). On a NAS with
+// the ZFS plugin, the memory line carries ZFS's cache as a hatched band inside it (dashboard/zfsCache.ts).
 import type { NetworkDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   AreaTile,
@@ -22,7 +23,9 @@ import { Activity } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { liveInterface, liveSeries } from "../../dashboard/nasModel.ts";
+import { zfsCacheShares } from "../../dashboard/zfsCache.ts";
 import { formatBytes } from "../../format/format.ts";
+import { useZfsCacheReadings } from "../../hooks/useZfsCache.ts";
 import { useLiveSamples } from "../../live/useLive.ts";
 import { DashboardBusiest } from "./DashboardBusiest.tsx";
 
@@ -61,6 +64,8 @@ export function DashboardLive({
   const { system, traffic } = useLiveSamples();
   const iface = liveInterface(devices ?? []);
   const s = liveSeries(system, traffic, iface, LIVE_WINDOW_MS);
+  const cache = useZfsCacheReadings(true);
+  const cacheShares = zfsCacheShares(s.memory, cache, s.memTotal);
 
   const percent = (v: number) =>
     t("dashboard.now.percent", { value: Math.round(v) });
@@ -144,6 +149,14 @@ export function DashboardLive({
             { name: t("dashboard.now.processor"), points: s.processor },
             { name: t("dashboard.now.memory"), points: s.memory },
           ],
+          within:
+            cacheShares.length === 0
+              ? undefined
+              : {
+                  name: t("dashboard.now.zfsCache"),
+                  label: t("dashboard.now.zfsCacheLabel"),
+                  points: cacheShares,
+                },
           dropped: s.dropped,
           format: percent,
           missing,
@@ -178,6 +191,8 @@ export function DashboardLive({
         devices={devices}
         lastTraffic={traffic.at(-1)}
         memTotal={s.memTotal}
+        memUsed={s.memUsed}
+        zfsCache={cache.at(-1)?.bytes ?? null}
       />
       {stale ? (
         <p role="status" className="text-sm text-muted-foreground">
