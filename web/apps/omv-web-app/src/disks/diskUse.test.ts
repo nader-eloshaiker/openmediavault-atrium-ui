@@ -257,6 +257,59 @@ describe("diskUse", () => {
     expect(result.blockers).toEqual([{ kind: "swap" }]);
   });
 
+  it("calls a bcache cache or backing disk in use and refuses to wipe it, never unused (#187)", () => {
+    // enumerateFilesystems lists the bcache superblock of a whole disk as a file system of type
+    // "bcache", never mounted; the file system itself is on /dev/bcacheN, which is not a disk.
+    const member = detected({
+      devicename: "sdb",
+      devicefile: "/dev/disk/by-id/ata-Example_HDD_EXAMPLE-SERIAL-0102",
+      canonicaldevicefile: "/dev/sdb",
+      parentdevicefile: "/dev/sdb",
+      devicefiles: ["/dev/sdb"],
+      uuid: "00000000-0000-4000-8000-000000000301",
+      type: "bcache",
+    });
+    const bcache0 = {
+      devicename: "bcache0",
+      devicefile: "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000302",
+      canonicaldevicefile: "/dev/bcache0",
+      parentdevicefile: "/dev/bcache0",
+      devicefiles: ["/dev/bcache0"],
+      uuid: "00000000-0000-4000-8000-000000000302",
+      label: "data",
+      mounted: true,
+    };
+    const inputs: UseInputs = {
+      ...nothing,
+      configured: [configured(bcache0)],
+      detected: [member, detected(bcache0)],
+    };
+    const result = diskUse(disk(), inputs);
+    expect(result.known).toBe(true);
+    expect(result.uses).toEqual([{ kind: "bcache" }]);
+    expect(result.blockers).toEqual([{ kind: "bcache" }]);
+    expect(result.unused).toEqual([]);
+    // On a partition too; and another disk is not touched by it.
+    const onPartition = diskUse(disk(), {
+      ...nothing,
+      detected: [
+        detected({ type: "bcache", canonicaldevicefile: "/dev/sdb1" }),
+      ],
+    });
+    expect(onPartition.blockers).toEqual([{ kind: "bcache" }]);
+    const other = diskUse(
+      disk({
+        devicename: "sdc",
+        canonicaldevicefile: "/dev/sdc",
+        devicefile: "/dev/disk/by-id/ata-Example_HDD_EXAMPLE-SERIAL-0103",
+        devicelinks: [],
+      }),
+      inputs,
+    );
+    expect(other.uses).toEqual([{ kind: "none" }]);
+    expect(other.blockers).toEqual([]);
+  });
+
   it("refuses a RAID member, whole disk or partition (P1)", () => {
     const whole = diskUse(disk(), { ...nothing, arrays: [array()] });
     expect(whole.blockers).toEqual([
@@ -357,7 +410,10 @@ describe("diskUse", () => {
   it("lists the uses in reading order and the blockers in the page's order", () => {
     const result = diskUse(disk({ isroot: true }), {
       configured: [configured({ label: "data" })],
-      detected: [detected({ type: "swap", canonicaldevicefile: "/dev/sdb5" })],
+      detected: [
+        detected({ type: "swap", canonicaldevicefile: "/dev/sdb5" }),
+        detected({ type: "bcache", canonicaldevicefile: "/dev/sdb6" }),
+      ],
       arrays: [array({ devices: ["/dev/sdb3"] })],
       zfs: null,
     });
@@ -365,12 +421,14 @@ describe("diskUse", () => {
       "system",
       "fsInUse",
       "swap",
+      "bcache",
       "raid",
     ]);
     expect(result.blockers.map((b) => b.kind)).toEqual([
       "system",
       "fsInUse",
       "swap",
+      "bcache",
       "raid",
     ]);
   });

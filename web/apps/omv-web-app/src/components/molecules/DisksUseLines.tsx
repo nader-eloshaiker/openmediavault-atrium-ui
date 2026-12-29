@@ -140,6 +140,8 @@ export function DiskUseWords({
       return <>{t("disks.use.fsCreating")}</>;
     case "swap":
       return <>{t("disks.use.swap")}</>;
+    case "bcache":
+      return <>{t("disks.use.bcache")}</>;
     case "raid":
       return (
         <Filled

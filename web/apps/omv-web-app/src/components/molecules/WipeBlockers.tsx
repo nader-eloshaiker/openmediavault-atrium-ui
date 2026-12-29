@@ -107,6 +107,13 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
       return <p>{t("wipe.blocked.fsCreating")}</p>;
     case "swap":
       return <p>{t("wipe.blocked.swap")}</p>;
+    case "bcache":
+      return (
+        <>
+          <p>{t("wipe.blocked.bcache")}</p>
+          <p className="text-sm">{t("wipe.blocked.bcacheDo")}</p>
+        </>
+      );
     case "raid": {
       // The array's page, where taking a disk out and deleting the array have their own refusals
       // (RAID design 9.2). Named by its device, never mdadm's "host:name".
