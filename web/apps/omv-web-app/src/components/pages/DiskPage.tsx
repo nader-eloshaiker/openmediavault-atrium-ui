@@ -63,18 +63,13 @@ export function DiskPage({ disk }: { disk: string | null }) {
   return disk === null ? <NotFound name={null} /> : <Disk name={disk} />;
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/storage/disks" />}>
         {t("disk.breadcrumb")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current className="font-mono text-sm">
-          {current}
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -84,7 +79,7 @@ function Disk({ name }: { name: string }) {
   const list = useDiskList();
   if (list.data === undefined && list.isError) {
     return (
-      <Page>
+      <Page opening={name}>
         <PageHeader
           before={<Crumbs />}
           title={<PageTitle>{t("disks.title")}</PageTitle>}
@@ -138,7 +133,7 @@ function Loading() {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("disks.title")}</PageTitle>}
@@ -168,9 +163,9 @@ function DiskSections({ disk }: { disk: DiskDevice }) {
   const bytes = parseByteCount(disk.size);
   const size = bytes === null ? "" : formatBytes(bytes);
   return (
-    <Page className="max-w-4xl">
+    <Page opening={disk.devicename} className="max-w-4xl">
       <PageHeader
-        before={<Crumbs current={device} />}
+        before={<Crumbs />}
         title={
           <PageTitle documentTitle={t("disk.documentTitle", { device })}>
             <Trans

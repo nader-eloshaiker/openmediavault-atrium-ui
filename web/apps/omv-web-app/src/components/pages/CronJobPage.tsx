@@ -142,18 +142,13 @@ export function CronJobPage({ address }: { address: string | null }) {
   return address === null ? <Gone /> : <Existing uuid={address} />;
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/system/cron" />}>
         {t("system.cron.title")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current>
-          <bdi dir="auto">{current}</bdi>
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -264,9 +259,9 @@ function Existing({ uuid }: { uuid: string }) {
   }
 
   return (
-    <Page>
+    <Page opening={uuid}>
       <PageHeader
-        before={<Crumbs current={name} />}
+        before={<Crumbs />}
         title={
           <PageTitle documentTitle={name ?? t("system.cron.task")}>
             <bdi dir="auto">{name ?? t("system.cron.task")}</bdi>

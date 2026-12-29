@@ -553,12 +553,12 @@ describe("one ZFS entry with the ZFS plugin's pages (2026-12-24)", () => {
 });
 
 describe("staying in this interface (slice 20)", () => {
-  it("opens the scrub and snapshot schedules as the plugin's pages here", async () => {
+  it("adds a scrub job on the plugin's page here (slice 31: the pool lists its own)", async () => {
     answerPlugins();
     await open("zfsMirror", "/storage/zfs/pools/tank");
     expect(
-      await screen.findByRole("link", { name: "Schedule scrubs" }, LONG),
-    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs");
+      await screen.findByRole("link", { name: "Add a scrub job" }, LONG),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/scrubjobs-create");
   });
 
   it("opens a schedule in the classic interface when the plugin's page does not open here", async () => {
@@ -576,5 +576,162 @@ describe("staying in this interface (slice 20)", () => {
     expect(
       await screen.findByRole("link", { name: /my pool/u }, LONG),
     ).toHaveAttribute("href", "/ui/storage/zfs/pools/my%20pool");
+  });
+});
+
+describe("moving between pools (owner, 2026-12-29)", () => {
+  const nav = () => screen.getByRole("navigation", { name: "Main navigation" });
+  const nested = async () =>
+    within(
+      await screen.findByRole("navigation", { name: "Main navigation" }, LONG),
+    ).findByRole("list", { name: "Pages under ZFS" }, LONG);
+  const crumbLinks = () =>
+    within(screen.getByRole("navigation", { name: "Breadcrumb" }))
+      .getAllByRole("link")
+      .map((a) => [a.textContent, a.getAttribute("href")]);
+  /** The trail once the page has read its object (while it loads, the trail is "ZFS" alone). */
+  const expectTrail = (trail: string[][]) =>
+    waitFor(() => expect(crumbLinks()).toEqual(trail), LONG);
+
+  it("nests the pools by name under ZFS on a pool's page, the pool marked, and the trail stops at ZFS", async () => {
+    await open("admin", "/storage/zfs/pools/tank");
+    const list = await nested();
+    await waitFor(() =>
+      expect(
+        within(list)
+          .getAllByRole("link")
+          .map((a) => a.textContent),
+      ).toEqual(["backup", "tank"]),
+    );
+    expect(within(list).getByRole("link", { name: "tank" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(list).getByRole("link", { name: "backup" })).toHaveAttribute(
+      "href",
+      "/ui/storage/zfs/pools/backup",
+    );
+    const zfs = within(nav()).getByRole("link", { name: "ZFS" });
+    expect(zfs).not.toHaveAttribute("aria-current");
+    expect(zfs).toHaveAttribute("data-holds-current");
+    await expectTrail([["ZFS", "/ui/storage/zfs"]]);
+  });
+
+  it("plays the page's entrance again when another pool opens from the index, in the same page", async () => {
+    const { user } = await open("admin", "/storage/zfs/pools/tank");
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "ZFS pool tank" },
+      LONG,
+    );
+    const page = () => document.querySelector('[data-slot="page"]');
+    // The entrance of tank's page is over, and reading tank again does not play it.
+    await waitFor(
+      () => expect(page()).not.toHaveAttribute("data-entering"),
+      LONG,
+    );
+    const list = await nested();
+    await user.click(
+      await within(list).findByRole("link", { name: "backup" }, LONG),
+    );
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "ZFS pool backup" },
+      LONG,
+    );
+    // backup is another opening of the same page component: it enters again.
+    expect(page()).toHaveAttribute("data-entering");
+  });
+
+  it("lists no pools outside ZFS, and none under ZFS on the list page is marked", async () => {
+    await open("admin", "/storage/disks");
+    await screen.findByRole("heading", { level: 1, name: "Disks" }, LONG);
+    expect(
+      within(nav()).queryByRole("list", { name: "Pages under ZFS" }),
+    ).toBeNull();
+  });
+
+  it("keeps the pool marked on its file system's page, sets the plugin's pages apart, and shows the ZFS bar", async () => {
+    answerPlugins();
+    await open("zfsMirror", "/storage/zfs/fs/tank/media");
+    await expectTrail([
+      ["ZFS", "/ui/storage/zfs"],
+      ["tank", "/ui/storage/zfs/pools/tank"],
+    ]);
+    const list = await nested();
+    expect(
+      await within(list).findByRole("link", { name: "tank" }, LONG),
+    ).toHaveAttribute("aria-current", "page");
+    const jobs = await within(list).findByRole(
+      "link",
+      { name: "Snapshot Jobs" },
+      LONG,
+    );
+    expect(jobs).not.toHaveAttribute("aria-current");
+    // One rule, before the first of the plugin's pages: the pools come first.
+    const rules = list.querySelectorAll('[data-slot="nav-index-separator"]');
+    expect(rules).toHaveLength(1);
+    expect(jobs.closest("li")?.contains(rules[0] ?? null)).toBe(true);
+    // The bar of the ZFS plugin's pages, the ZFS page first and holding this page.
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of ZFS" },
+      LONG,
+    );
+    const first = within(bar).getAllByRole("link")[0];
+    expect(first).toHaveAttribute("href", "/ui/storage/zfs");
+    expect(first).toHaveAttribute("aria-current", "true");
+    expect(
+      within(bar).getByRole("link", { name: "Snapshot Jobs" }),
+    ).toHaveAttribute("href", "/ui/add-ons/zfs/snapshotjobs");
+  });
+
+  it("shows the ZFS bar on a pool's page too", async () => {
+    answerPlugins();
+    await open("zfsMirror", "/storage/zfs/pools/tank");
+    const bar = await screen.findByRole(
+      "navigation",
+      { name: "Pages of ZFS" },
+      LONG,
+    );
+    expect(within(bar).getAllByRole("link")[0]).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("gives a nested file system the whole trail", async () => {
+    await open("zfsNested", "/storage/zfs/fs/tank/media/photos");
+    await screen.findByRole("heading", { level: 2, name: "Snapshots" }, LONG);
+    await expectTrail([
+      ["ZFS", "/ui/storage/zfs"],
+      ["tank", "/ui/storage/zfs/pools/tank"],
+      ["tank/media", "/ui/storage/zfs/fs/tank/media"],
+    ]);
+  });
+
+  it("gives a volume and a pool's form the trail to the pool", async () => {
+    await open("zfsVolume", "/storage/zfs/volumes/tank/vm1");
+    await expectTrail([
+      ["ZFS", "/ui/storage/zfs"],
+      ["tank", "/ui/storage/zfs/pools/tank"],
+    ]);
+  });
+
+  it("marks the pool on its add form, with no ZFS bar there", async () => {
+    answerPlugins();
+    await open("zfsMirror", "/storage/zfs/pools/tank/add");
+    await expectTrail([
+      ["ZFS", "/ui/storage/zfs"],
+      ["tank", "/ui/storage/zfs/pools/tank"],
+    ]);
+    const list = await nested();
+    expect(
+      await within(list).findByRole("link", { name: "tank" }, LONG),
+    ).toHaveAttribute("aria-current", "page");
+    await within(list).findByRole("link", { name: "Snapshot Jobs" }, LONG);
+    expect(
+      screen.queryByRole("navigation", { name: "Pages of ZFS" }),
+    ).toBeNull();
   });
 });

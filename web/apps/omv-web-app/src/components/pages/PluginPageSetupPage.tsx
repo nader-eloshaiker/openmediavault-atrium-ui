@@ -113,7 +113,7 @@ export function PluginPageSetupPage({ plugin }: { plugin: string }) {
   if (read.data === undefined) {
     if (read.isError) {
       return (
-        <Page>
+        <Page opening={plugin}>
           <SetupHeader plugin={plugin} name={name} />
           <PageSection>
             <EmptyState
@@ -134,7 +134,7 @@ export function PluginPageSetupPage({ plugin }: { plugin: string }) {
       );
     }
     return (
-      <Page>
+      <Page opening={plugin}>
         <div aria-busy="true" className="flex flex-col gap-3">
           <p role="status" className="sr-only">
             {t("pageSetup.loading")}
@@ -183,7 +183,6 @@ function SetupHeader({
               <bdi dir="auto">{name}</bdi>
             </BreadcrumbItem>
           )}
-          <BreadcrumbItem current>{t("pageSetup.title")}</BreadcrumbItem>
         </Breadcrumbs>
       }
       title={
@@ -268,7 +267,7 @@ function PageSetupView({
     toast.show({ title: t("pageSetup.save.saved", { plugin: name }) });
 
   return (
-    <Page>
+    <Page opening={plugin}>
       <SetupHeader plugin={plugin} name={name} view={view}>
         <FileActions view={view} name={name} save={writes.save} />
       </SetupHeader>

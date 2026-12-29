@@ -9,7 +9,9 @@
 // Add (dialogModel.ts). A plugin's form dialog opens with its row (PluginFormDialog). A delete or a
 // run asks first (UI-8). The rows are read once on opening and again after a change; only the
 // plugin's own polling reads in the background (UI-14). A list the plugin reads as a background
-// task is followed to its end.
+// task is followed to its end. Another page may show some of the rows in a section of its own
+// (`embedded`, `rowFilter`: a pool's scrub jobs on the pool's page, slice 31): the same read, so both
+// show a change, the same rows and actions, without the table's Add and count.
 import type {
   PluginIndexAction,
   PluginIndexColumn,
@@ -38,14 +40,14 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Ellipsis, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePluginActions } from "../../hooks/usePluginActions.ts";
 import { ACTION_GLYPHS } from "../../plugins/actionGlyphs.tsx";
 import type { ActionMark } from "../../plugins/actionIcons.ts";
 import { tableMarks } from "../../plugins/actionMarks.ts";
 import { confirmationOf } from "../../plugins/confirmModel.ts";
-import { holds } from "../../plugins/constraint.ts";
+import { holds, isOn } from "../../plugins/constraint.ts";
 import {
   dialogScope,
   isDialog,
@@ -70,6 +72,7 @@ import {
   shapeOf,
   shownColumns,
   sortRows,
+  stateColumnOf,
   storeParams,
   type Row,
 } from "../../plugins/tableModel.ts";
@@ -87,12 +90,28 @@ import { PluginFormDialog, type OpenDialog } from "./PluginFormDialog.tsx";
 const autoReloadMs = (value: PluginIndexTableConfig["autoReload"]) =>
   typeof value === "number" && value >= 1000 ? value : undefined;
 
+/** The table inside another page's section, which gives the heading and the Add link. */
+export interface EmbeddedTable {
+  /** The list's accessible name. */
+  label: string;
+  /** The words when no row is listed. */
+  empty: ReactNode;
+  /** The words when the rows cannot be read. */
+  failed: string;
+}
+
 export function PluginTable({
   place,
   config,
+  rowFilter,
+  embedded,
 }: {
   place: PluginPlace;
   config: PluginIndexTableConfig;
+  /** Only the rows this keeps are listed. */
+  rowFilter?: (row: Row) => boolean;
+  /** Shown in another page's section: no Add, no count, that section's words. */
+  embedded?: EmbeddedTable;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -157,7 +176,10 @@ export function PluginTable({
   const rows =
     loaded === undefined
       ? undefined
-      : sortRows(rowsOf(loaded) ?? [], firstSort(config));
+      : sortRows(
+          (rowsOf(loaded) ?? []).filter((row) => rowFilter?.(row) ?? true),
+          firstSort(config),
+        );
 
   const scopeOf = (row: Row | null) => dialogScope(place.scope, row);
 
@@ -278,7 +300,7 @@ export function PluginTable({
         onRetry={() => void read.refetch()}
         retrying={read.isFetching}
       >
-        {t("pluginPages.loadFailed")}
+        {embedded?.failed ?? t("pluginPages.loadFailed")}
       </ReadFailed>
     );
   } else if (rows === undefined) {
@@ -287,7 +309,7 @@ export function PluginTable({
         <p role="status" className="sr-only">
           {t("pluginPages.loading")}
         </p>
-        {[0, 1, 2].map((i) => (
+        {(embedded === undefined ? [0, 1, 2] : [0]).map((i) => (
           <div key={i} aria-hidden="true" className="flex items-center gap-3">
             <Skeleton shape="block" className="size-9" />
             <span className="flex flex-col gap-1.5">
@@ -298,6 +320,8 @@ export function PluginTable({
         ))}
       </div>
     );
+  } else if (rows.length === 0 && embedded !== undefined) {
+    body = <p className="max-w-prose">{embedded.empty}</p>;
   } else if (rows.length === 0) {
     body = (
       <EmptyState
@@ -341,35 +365,40 @@ export function PluginTable({
   } else {
     const columns = shownColumns(config);
     const gauges = columns.filter(isGaugeColumn);
+    const shownAdd = embedded === undefined ? addControl : null;
     body = (
       <div className="flex max-w-4xl flex-col gap-group">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {addControl !== null || pageActions.length > 0 ? (
-            <span className="flex flex-wrap items-center gap-2">
-              {addControl}
-              {keyed(
-                pageActions,
-                (action) => `${action.kind}:${actionWords(action, null)}`,
-              ).map(({ item: action, key }) => (
-                <PageAction
-                  key={key}
-                  action={action}
-                  mark={markOf(action)}
-                  words={actionWords(action, null)}
-                  enabled={enabledFor(action, null)}
-                  onPress={(chosen) => press(chosen, null)}
-                  wordsOf={(a) => actionWords(a, null)}
-                />
-              ))}
-            </span>
-          ) : (
-            <span />
-          )}
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {t("pluginPages.table.rows", { count: rows.length })}
-          </span>
-        </div>
-        <List aria-label={place.pageName}>
+        {embedded !== undefined && pageActions.length === 0 ? null : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {shownAdd !== null || pageActions.length > 0 ? (
+              <span className="flex flex-wrap items-center gap-2">
+                {shownAdd}
+                {keyed(
+                  pageActions,
+                  (action) => `${action.kind}:${actionWords(action, null)}`,
+                ).map(({ item: action, key }) => (
+                  <PageAction
+                    key={key}
+                    action={action}
+                    mark={markOf(action)}
+                    words={actionWords(action, null)}
+                    enabled={enabledFor(action, null)}
+                    onPress={(chosen) => press(chosen, null)}
+                    wordsOf={(a) => actionWords(a, null)}
+                  />
+                ))}
+              </span>
+            ) : (
+              <span />
+            )}
+            {embedded === undefined ? (
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {t("pluginPages.table.rows", { count: rows.length })}
+              </span>
+            ) : null}
+          </div>
+        )}
+        <List aria-label={embedded?.label ?? place.pageName}>
           {rows.map((row, index) => {
             const id = rowIdOf(config, row, index);
             const name = nameOf(row);
@@ -380,14 +409,18 @@ export function PluginTable({
                 ? null
                 : actions.target(editLink, scopeOf(row));
             // The other columns as facts, leaving out what the name already says and what is empty.
+            const state = stateColumnOf(columns);
             const facts = columns.filter((c) => {
-              if (isStateColumn(c) || isGaugeColumn(c)) {
+              if (c === state || isGaugeColumn(c)) {
                 return false;
+              }
+              if (isStateColumn(c)) {
+                return true;
               }
               const shown = cellText(c, row);
               return shown !== "" && shown !== name;
             });
-            const states = columns.filter(isStateColumn);
+            const states = state === undefined ? [] : [state];
             return (
               <ListRow key={id} className="flex-wrap gap-y-2">
                 <RowIcon>
@@ -450,7 +483,15 @@ export function PluginTable({
                         >
                           <dt className="inline">{textOf(column.name, row)}</dt>{" "}
                           <dd className="m-0 inline text-foreground">
-                            <PluginCell column={column} row={row} />
+                            {isStateColumn(column) ? (
+                              isOn(cellValue(column, row)) ? (
+                                t("pluginPages.table.yes")
+                              ) : (
+                                t("pluginPages.table.no")
+                              )
+                            ) : (
+                              <PluginCell column={column} row={row} />
+                            )}
                           </dd>
                         </div>
                       ))}

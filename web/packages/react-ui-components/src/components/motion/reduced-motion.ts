@@ -47,8 +47,11 @@ export const REDUCED_MOTION_TOKENS: Readonly<Record<string, string>> = {
   "--duration-base": "0ms",
   "--duration-slow": "0ms",
   "--duration-glide": "0ms",
+  "--duration-enter": "0ms",
+  "--duration-spring": "0ms",
   "--motion-stagger": "0ms",
   "--motion-rise": "0px",
+  "--motion-enter-blur": "0px",
 };
 
 /** True inside a reduced `MotionProvider` or `MotionScope`. */

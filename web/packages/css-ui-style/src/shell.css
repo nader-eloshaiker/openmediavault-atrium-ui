@@ -6,9 +6,11 @@
 
 /* ─── Page change (foundation 7.2) ─────────────────────────────────────────────────────────────── */
 /* The shell is named and stays still: the top bar, the sidebar and the pending band do not move or
-   fade. The page in `main` fades out quickly and the new one fades in, scaling up from 0.985. The
-   rest of the document (the ground, the notices) is cut, not cross-faded. Only where the browser has
-   the View Transitions API; the router starts one only on a change of page. */
+   fade. The old page in `main` fades out quickly over the new one, which brings itself in: its blocks
+   enter one after another (src/page-enter.css; owner, 2026-12-29), so the transition adds no fade or
+   scale of its own and the two motions are never stacked. A page that has no entrance shows through
+   the old one's fade. The rest of the document (the ground, the notices) is cut, not cross-faded. Only
+   where the browser has the View Transitions API; the router starts one only on a change of page. */
 ::view-transition-group(root),
 ::view-transition-group(shell-top),
 ::view-transition-group(shell-nav),
@@ -17,26 +19,16 @@
   animation-duration: 0s;
 }
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-new(shell-main) {
   animation: none;
 }
 ::view-transition-old(shell-main) {
   animation: shell-page-out var(--duration-fast) var(--ease-exit) both;
 }
-/* The new page waits half the old one's exit, so the two are never read on top of each other. */
-::view-transition-new(shell-main) {
-  animation: shell-page-in var(--duration-slow) var(--ease-enter)
-    calc(var(--duration-fast) / 2) both;
-}
 @keyframes shell-page-out {
   to {
     opacity: 0;
-  }
-}
-@keyframes shell-page-in {
-  from {
-    opacity: 0;
-    scale: 0.985;
   }
 }
 

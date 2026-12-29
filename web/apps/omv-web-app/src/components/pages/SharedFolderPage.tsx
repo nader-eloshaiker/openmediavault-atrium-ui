@@ -125,18 +125,13 @@ export function SharedFolderPage({ address }: { address: string | null }) {
   return address === null ? <NotFound /> : <Found address={address} />;
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/storage/shared-folders" />}>
         {t("sharedFolders.title")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current>
-          <bdi dir="auto">{inertBidi(current)}</bdi>
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -292,7 +287,7 @@ function Found({ address }: { address: string }) {
   if (v.folders.data === undefined) {
     if (v.folders.isError) {
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("sharedFolders.title")}</PageTitle>}
@@ -316,7 +311,7 @@ function Found({ address }: { address: string }) {
     if (run !== undefined) {
       // The folder is gone from the list while its deletion's run lasts: its dialog stays (8.5).
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("sharedFolders.title")}</PageTitle>}
@@ -583,9 +578,13 @@ function Sections({
   const readAt = v.folders.dataUpdatedAt;
 
   return (
-    <Page aria-busy={v.refreshing || undefined} className="pb-section">
+    <Page
+      opening={v.row?.uuid}
+      aria-busy={v.refreshing || undefined}
+      className="pb-section"
+    >
       <PageHeader
-        before={<Crumbs current={row.name} />}
+        before={<Crumbs />}
         title={
           <PageTitle
             documentTitle={t("sharedFolder.docTitle", {

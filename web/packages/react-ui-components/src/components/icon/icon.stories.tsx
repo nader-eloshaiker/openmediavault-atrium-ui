@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Activity,
   CardSim,
+  ChartBarStacked,
   Check,
   Columns2,
   Copy,
@@ -40,7 +41,6 @@ import {
   Usb,
   User,
   Users,
-  Waves,
   Wifi,
 } from "lucide-react";
 import * as React from "react";
@@ -117,7 +117,7 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   disk: HardDrive,
   "file-system": Database,
   "raid-array": Columns2,
-  "zfs-pool": Waves,
+  "zfs-pool": ChartBarStacked,
   "shared-folder": FolderOpen,
   "home-folder": House,
   person: User,
@@ -517,5 +517,48 @@ export const Labelled: Story = {
         SSH
       </span>
     </div>
+  ),
+};
+
+/**
+ * The ZFS pool beside the RAID array, as the Storage lists set them: the pool is its drives joined
+ * into one space its file systems draw from (the bar), the array its drives on one bus. The pool's
+ * meaning comes from ZFS's word, never from its name, so the names here are not "tank".
+ */
+export const PoolAndArray: Story = {
+  name: "ZFS pool and RAID array",
+  render: () => (
+    <ul className="flex flex-col gap-3 text-foreground">
+      {(
+        [
+          {
+            name: "zfs-pool",
+            item: "media",
+            kind: "ZFS pool, mirror of 2 disks",
+          },
+          {
+            name: "zfs-pool",
+            item: "backup",
+            kind: "ZFS pool, RAID-Z1 of 4 disks",
+          },
+          {
+            name: "raid-array",
+            item: "md0",
+            kind: "RAID array, mirror of 2 disks",
+          },
+        ] as const
+      ).map(({ name, item, kind }) => (
+        <li key={item} className="flex items-center gap-3">
+          {SIZES.map((size) => (
+            <Icon key={size} name={name} size={size} />
+          ))}
+          <IconPlate name={name} />
+          <span className="text-sm">
+            {item}
+            <span className="block text-xs text-muted-foreground">{kind}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   ),
 };

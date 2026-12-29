@@ -61,6 +61,7 @@ import {
 import { PluginPageLink } from "../molecules/PluginPageLink.tsx";
 import { SnapshotStrip } from "../molecules/SnapshotStrip.tsx";
 import { ZfsDeleteDialog, type DeleteCheck } from "./ZfsDeleteDialog.tsx";
+import { ZfsFsJobs } from "./ZfsFsJobs.tsx";
 
 const PAGE = 50;
 
@@ -587,15 +588,20 @@ export function ZfsSnapshots({
       {/* Getting one file back, in body text (5.2). */}
       {volume ? null : <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>}
       {body}
-      <p className="text-sm">
-        <PluginPageLink
-          plugin="zfs"
-          page="snapshotjobs"
-          classic={SNAPSHOT_JOBS}
-        >
-          {t("classicTask.snapshotSchedules")}
-        </PluginPageLink>
-      </p>
+      {/* A file system's snapshot and replication jobs (slice 31); a volume keeps the link. */}
+      {volume ? (
+        <p className="text-sm">
+          <PluginPageLink
+            plugin="zfs"
+            page="snapshotjobs"
+            classic={SNAPSHOT_JOBS}
+          >
+            {t("classicTask.snapshotSchedules")}
+          </PluginPageLink>
+        </p>
+      ) : (
+        <ZfsFsJobs fs={fs} />
+      )}
 
       <CheckedDialog
         open={rollback !== null}

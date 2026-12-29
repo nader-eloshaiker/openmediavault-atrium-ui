@@ -206,7 +206,7 @@ not near-black; owner, 2026-12-20), and the hover step stands clear of the track
 
 ### 3.5 What the audit says
 
-`node tools/colour-audit.mjs` on 2026-12-20: **738 required pairs, 0 failed**, both themes. 39 text
+`node tools/colour-audit.mjs` on 2026-12-29: **752 required pairs, 0 failed**, both themes. 37 text
 pairs pass 4.5:1 but sit under APCA Lc 60; all are captions, secondary text, labels or the
 terminal's timestamps (style guide 3.8 and 3.11). Under simulated
 colour-vision deficiency the weakest chart pair is the trace against `series-3`, 4.5 under
@@ -291,12 +291,27 @@ The navigation is a **rail** of the areas beside an **index** of one area's page
 `react-ui-components/src/components/nav-rail/`; the app composes them in `MainNav`). It replaces the
 folding sidebar.
 
-- **The rail is the NAS's front panel**: a rounded panel in dark graphite in both themes. It carries
-  the `dark` class, so its tokens take their dark values; on the light page it is a dark panel, and
-  in the dark theme it stands one step off the page as a raised panel.
-- **Each area is a tile**: its drawing over its name (12px label). The order: Dashboard, System,
-  Network, Storage, Services, Users, Diagnostics, Account, and Add-ons at the foot, below a gap. An
-  area with one page is a link.
+- **The rail is a floating pill** (owner, 2026-12-29, after a dashboard template's navigation he
+  wanted to emulate): dark graphite in both themes, set in 0.75rem from the top bar, the window's
+  foot and its leading edge, 3.75rem wide (3.5rem in compact), its ends fully round. It carries the
+  `dark` class, so its tokens take their dark values; on the light page it is a dark pill on the
+  dark surface. On a dark page it lifts clearly off the page (owner, 2026-12-29: it nearly
+  disappeared): the popover's graphite, two steps above the page, with a graphite hairline edge, the
+  inner top highlight and the long floating shadow (`--theme-rail`, `--theme-rail-hover`,
+  `--theme-shadow-rail`, which `RailNav` reads in the page's theme before the dark class applies;
+  the notch takes the same ground). No glass, blur, glow, navy or
+  violet: the reference's look stays with the reference (2.1, 2.2). It does not clip, so the notch
+  can stand on its edge; on a window too short for every area (under 34rem) it scrolls. The shell
+  keeps the column inside the window under the top bar whatever bands show above it, so the foot
+  (Add-ons) is on screen at first paint.
+- **Each area is its drawing alone**, 24px on a 2.5rem disc (2.25rem in compact), the disc set in
+  by the same 0.625rem on every side so the round ends follow it. The area's name is not drawn: it
+  is the control's accessible name, and it shows in a **label beside the pill** on pointer hover
+  (after 120ms) and on keyboard focus: a small dark label (the popover ground in its dark values,
+  13px, the body ink), fading in as it slides 4px away from the pill (`duration-fast`). It is hidden
+  from assistive technology, and never shown on a touch screen, where the drawer's index names the
+  area anyway. The order: Dashboard, System, Network, Storage, Services, Users, Diagnostics,
+  Account, and Add-ons at the foot, below a gap. An area with one page is a link.
 - **The index** lists one area's pages under its **masthead**: the area's drawing at 56px (a 0.85
   line, near the rail's weight) over the area's name in the area's title ink. No folding
   groups: one press to an area, one press to a page. A page that exists only in the classic
@@ -306,15 +321,27 @@ folding sidebar.
 - **The dashboard has no index**, so its page takes the width.
 - **A plugin's own pages nest under its entry** while the reader is in that plugin (owner,
   2026-12-25), indented on a thin guide line in the neutral rule; its pages also stand in a bar under
-  each of its pages' titles (style guide 5.1).
+  each of its pages' titles (style guide 5.1). A built-in page nests the same way (owner,
+  2026-12-29): the pools under "ZFS", the arrays under "RAID", then their job pages after a short
+  hairline in the same neutral rule.
 
 ### 6.2 Where the reader is
 
-- **A filled thumb, inset with a gap**, in the area's fill, sits under the current tile in the rail
-  and under the current page in the index (owner, 2026-12-19: selection is filled, inset and moves).
-- **It slides** to its new place when the place changes, on `duration-base` and `ease-standard`.
-  It is the same mechanism as the segmented choice (`useSegmentThumb`).
-- The current tile's drawing takes the area's ink; its words take the body ink at semibold. The current page's words in the index take the area's title ink at semibold, which clears 4.5:1 on the thumb (the plain area ink does not in light).
+- **On the rail, a disc and a notch** (owner, 2026-12-29). The current area's drawing stands on a
+  filled disc in the area's fill (the reference's white disc, in our area colour: colour marks where
+  the reader is). On the pill's edge toward the index, at the disc's centre, a small half-disc in the
+  rail's own ground stands out of the pill, so the pill points at the index. The notch is the disc's
+  `::after`, so the two always move together.
+- **The disc glides on the spring**: `ease-spring` over `duration-spring` (450ms), a 7% overshoot
+  that settles, gentler than `ease-settle` because it carries the disc across a distance; the fill
+  crossfades to the new area's on `duration-base`. Reduced motion: it lands at once.
+- **In the index, a filled thumb, inset with a gap**, in the area's fill, under the current page
+  (owner, 2026-12-19: selection is filled, inset and moves). It slides on `duration-base` and
+  `ease-standard`. Disc and thumb are the same mechanism as the segmented choice (`useSegmentThumb`).
+- The current area's drawing takes the area's ink on its disc (at least 4.8:1 on a light page and
+  4.0:1 on a dark page's lifted pill, colour audit). The
+  current page's words in the index take the area's title ink at semibold, which clears 4.5:1 on the
+  thumb (the plain area ink does not in light).
 - Colour appears only where the reader is. Every other tile and page is neutral; a menu row's hover
   is the neutral `muted-strong` step. A row on a page that opens something hovers in its page's
   area wash (owner, 2026-12-23): the reader is in that area.
@@ -324,21 +351,24 @@ folding sidebar.
 - **One `nav` landmark, named "Main navigation".** The rail and the index are inside it.
 - **A tile that shows pages is a disclosure button**: `aria-expanded`, and `aria-controls` naming the
   index while it lists that area. The index is a `group` labelled by its heading.
+- **A tile's name is its accessible name** (visually hidden text inside it), so the icon-only rail
+  reads as before. The label beside the pill is `aria-hidden` and adds no description.
 - **`aria-current="page"`** on the current page's link (and on a one-page area's tile);
   `aria-current="true"` on the current area's button. The current place has a non-colour cue too:
-  the thumb and a heavier weight.
+  the disc on the rail, the thumb and a heavier weight in the index.
 - A classic-only page says so to assistive technology in its name.
-- Targets are at least 24 by 24 in both densities (WCAG 2.5.8).
+- Targets are at least 24 by 24 in both densities (WCAG 2.5.8); the rail's discs are 40 and 36.
 
 ### 6.4 Phone and motion
 
-- **Under 1024px** the same rail and index sit in the drawer. The drawer always shows an index, also
-  on the dashboard (the first area's), so the panel is never bare. Following a link closes it.
+- **Under 1024px** the same pill and index sit in the drawer. The drawer always shows an index, also
+  on the dashboard (the first area's), so the panel is never bare, and the index's heading names the
+  area there, since a touch screen shows no label beside the pill. Following a link closes it.
 - **The index's arrival plays inside its own column** (owner, 2026-12-20: a slide from the rail's
   side ended before the eye reached it). The masthead's lines draw, its plane fills, its LED lights
   on the settle curve; the name and then each page drop 4px into place, about 30ms apart. About half
   a second, once per area switch, nothing loops (`css-ui-style/src/nav.css`).
-- **Reduced motion**: the thumb lands at once and the arrival is not played.
+- **Reduced motion**: the disc and the thumb land at once and the arrival is not played.
 
 ## 7. Practices taken from well-made products
 

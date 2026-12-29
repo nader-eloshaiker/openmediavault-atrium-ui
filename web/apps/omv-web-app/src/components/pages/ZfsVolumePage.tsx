@@ -51,6 +51,7 @@ import {
 } from "../../zfs/zfsModel.ts";
 import { nameOnPool, poolSpace } from "../../zfs/zfsPages.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
+import { zfsParentOf } from "../../zfs/zfsTrail.ts";
 import {
   thinOf,
   volumeDeleteBlockers,
@@ -66,6 +67,7 @@ import {
   ZfsDeleteDialog,
   type DeleteCheck,
 } from "../organisms/ZfsDeleteDialog.tsx";
+import { ZfsPluginSectionNav } from "../organisms/ZfsPluginPages.tsx";
 import { OnThisPage } from "../organisms/ZfsPoolTop.tsx";
 import { ZfsSnapshots } from "../organisms/ZfsSnapshots.tsx";
 import { ZfsVolumeSettings } from "../organisms/ZfsVolumeSettings.tsx";
@@ -98,9 +100,9 @@ const SECTIONS = {
 function NotFound({ pool }: { pool: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={pool}>
       <PageHeader
-        before={<ZfsCrumbs pool={null} />}
+        before={<ZfsCrumbs />}
         title={<PageTitle>{t("zfs.title")}</PageTitle>}
       >
         <EmptyState
@@ -208,7 +210,7 @@ function ZfsVolume({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -222,9 +224,9 @@ function ZfsVolume({ address }: { address: string | null }) {
     row === undefined
   ) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={pool} current={address} />}
+          before={<ZfsCrumbs under={zfsParentOf(address)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           {deleteDialog(address, pool ?? "", () =>
@@ -236,9 +238,9 @@ function ZfsVolume({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={deleted.pool} current={deleted.volume} />}
+          before={<ZfsCrumbs under={zfsParentOf(deleted.volume)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           <JobResult
@@ -284,10 +286,10 @@ function ZfsVolume({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
-            before={<ZfsCrumbs pool={null} />}
+            before={<ZfsCrumbs />}
             title={<PageTitle>{t("zfs.title")}</PageTitle>}
           >
             <ReadFailed
@@ -300,7 +302,7 @@ function ZfsVolume({ address }: { address: string | null }) {
           </PageHeader>
         ) : (
           <div className="flex flex-col gap-pair">
-            <ZfsCrumbs pool={null} />
+            <ZfsCrumbs />
             <div
               role="status"
               aria-busy="true"
@@ -402,9 +404,9 @@ function ZfsVolume({ address }: { address: string | null }) {
   };
 
   return (
-    <Page className="max-w-4xl">
+    <Page opening={address} className="max-w-4xl">
       <PageHeader
-        before={<ZfsCrumbs pool={poolName} current={row.path} />}
+        before={<ZfsCrumbs under={zfsParentOf(row.path)} />}
         title={
           <PageTitle
             documentTitle={t("zfs.volumes.page.documentTitle", {
@@ -428,6 +430,7 @@ function ZfsVolume({ address }: { address: string | null }) {
           size: formatBytes(size),
         })}
       >
+        <ZfsPluginSectionNav underZfs />
         {/* The answer: how much is written, and whether its space is set aside. */}
         <p role="status" className="max-w-prose text-lg text-foreground">
           {t(`zfs.volumes.page.answer.${thin}`, {

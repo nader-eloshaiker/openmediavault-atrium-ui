@@ -3308,3 +3308,61 @@ from the disks only filled whatever room the disks left in their column, and the
 headings already say what belongs together. So the rows draw no line at all; the three columns stand
 apart as a table's do, under their headings, and the row in focus is shown by its things' plates and
 the one target. The network band keeps its path, which is a real one (services, interface, network).
+
+## 2026-12-29 — Slice 30: the way round an area (owner)
+
+The owner said the navigation inside a plugin was terrible: the breadcrumb was barely usable and
+moving between pages was laborious, worst of all among the ZFS pools and the RAID arrays. On the
+mock that was so: a pool page's only way to another pool was the small "ZFS" link above its title
+and then the list; a file system page showed only "tank", never "ZFS"; the Storage index listed no
+pool and no array; the ZFS bar of the plugin's pages went away on a pool or file system page; and on
+a phone that bar scrolled sideways and hid the snapshot and replication jobs.
+
+- **The breadcrumb is the whole trail** from the area's page down to the parent ("ZFS › tank" over
+  "tank/media"), with a chevron between crumbs and a target of at least 24px (about 36px on a touch
+  screen). The current page still gets no crumb: the title names it. This replaces the "parent
+  page only" rule of 2026-11-25.
+- **The index lists the pools and the arrays.** Under ZFS, one entry per pool, then a hairline, then
+  the plugin's job pages; under RAID, one entry per array. They show while the reader is in that
+  area, from the list queries the list pages already make (nothing new that could wake a disk). On
+  a file system or volume page the thumb stays on its pool. So another pool is one press away.
+- **The ZFS bar** shows on the pool, file system and volume pages too (not on forms), and it wraps
+  at every width instead of scrolling sideways, so all of the plugin's pages are visible on a phone.
+
+## 2026-12-29 — The ZFS pool icon is drives joined into one space (owner)
+
+The owner said the old `zfs-pool` icon (two drives in a basin) leant on the name "tank", which many
+pools do not have, and that drives standing in water would read as discs in a fish tank. The icon
+now draws what ZFS means by "pool": three drives on stems under one part-filled capacity bar, the
+shared space the pool's file systems draw from, as on the pool page under "What it holds". No
+water, no basin, no dots; the RAID array keeps its drives on a bus. The large pool picture is
+unchanged.
+
+## 2026-12-29 — Slice 31: a pool's and a file system's jobs on their own pages
+
+openmediavault-zfs 8.1.8 added replication jobs that pull from another host, with their own retention
+on the destination. Until now a pool or a file system page only linked to the plugin's job pages, so
+nothing on tank/media said which jobs snapshot or copy it.
+
+- **The pool page** lists, under "Scrub now…", the scrub jobs of this pool and those of all pools.
+- **The file system page** lists, after its snapshots, the snapshot jobs that take it (its own, or a
+  recursive one above it) and the replication jobs that copy it or write into it. A pull job's
+  source is on the other host, so it shows only on its destination.
+- The rows are the plugin's own table, with the same read as its page: on or off, run, delete and
+  edit work the same, and a change shows on both. Each list ends with a link to add a job.
+- Without the plugin's pages here, the old link stays. The mock index and page setup now hold the
+  tool's output for 8.1.8 (commit `b10eae7`), and the default mock has jobs to show.
+
+## 2026-12-29 — Slice 32: the floating rail and the page's entrance (owner)
+
+The owner saw a dashboard template's navigation in a video and said: "I want to emulate the navbar
+and the animation to the app." Taken from it: the rail as a floating pill with round ends, set in
+from the window's edges; icon-only areas with the name in a small label beside the pill on hover and
+focus; the current area on a filled disc with a notch on the pill's edge pointing at the content,
+gliding to a new area on a spring (`ease-spring`, 7% overshoot, 450ms); and a page's blocks entering
+once when it opens (transparent, soft and 6px lower to sharp and in place, one after another), with
+big figures counting up once (`CountUp`). Not taken: its navy and violet, glass, glow and white disc.
+The pill stays dark graphite, the disc takes the area's fill (colour marks where you are), and the
+index stays beside the pill. A data refresh never animates: no block enters again, no figure rolls.
+On a dark page the pill first nearly disappeared; it now lifts off the page on a lighter graphite
+with a hairline edge. The shell keeps the rail inside the window while a band shows above it.

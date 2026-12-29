@@ -193,19 +193,23 @@ const OBJECTS = {
       </>
     ),
   },
+  // ZFS's own word, never a pool's name and never water (owner, 2026-12-29): drives joined into one
+  // shared space that the pool's file systems draw from, the capacity bar of the pool page. The bar
+  // is part filled (the plane, about 40%, so its edge does not sit over the middle stem), and each
+  // drive hangs from it on a stem: distinct from the RAID array, whose drives stand on a bus.
   "zfs-pool": {
     kind: "object",
     draw: () => (
       <>
         <path
           data-part="plane"
-          d="M2.5 13.5h19V17a4.5 4.5 0 0 1-4.5 4.5H7A4.5 4.5 0 0 1 2.5 17Z"
+          d="M4.5 2.5H10v6H4.5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2Z"
         />
-        <path d="M2.5 11v6A4.5 4.5 0 0 0 7 21.5h10a4.5 4.5 0 0 0 4.5-4.5v-6" />
-        <rect x={5.5} y={3} width={5.75} height={14} rx={1.5} />
-        <rect x={12.75} y={3} width={5.75} height={14} rx={1.5} />
-        {dot(8.4, 6.25, 0.85)}
-        {dot(15.65, 6.25, 0.85)}
+        <rect x={2.5} y={2.5} width={19} height={6} rx={2} />
+        <path d="M6 8.5v3M12 8.5v3M18 8.5v3" />
+        <rect x={4} y={11.5} width={4} height={10} rx={1.25} />
+        <rect x={10} y={11.5} width={4} height={10} rx={1.25} />
+        <rect x={16} y={11.5} width={4} height={10} rx={1.25} />
       </>
     ),
   },

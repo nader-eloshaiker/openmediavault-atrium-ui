@@ -418,3 +418,66 @@ describe("an array's page", () => {
     expect(window.location.search).toBe("");
   });
 });
+
+describe("moving between arrays (owner, 2026-12-29)", () => {
+  it("nests the arrays by name under RAID, the one shown marked", async () => {
+    await page("md2", "raidMany");
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const list = await within(nav).findByRole(
+      "list",
+      { name: "Pages under RAID" },
+      LONG,
+    );
+    const names = within(list)
+      .getAllByRole("link")
+      .map((a) => a.textContent);
+    expect(names.slice(0, 4)).toEqual(["md0", "md1", "md2", "md3"]);
+    expect(names).toHaveLength(20);
+    expect(names.at(-1)).toBe("md19");
+    expect(within(list).getByRole("link", { name: "md2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(list).getByRole("link", { name: "md10" })).toHaveAttribute(
+      "href",
+      "/ui/storage/md/md10",
+    );
+    const raid = within(nav).getByRole("link", { name: "RAID" });
+    expect(raid).toHaveAttribute("data-holds-current");
+    expect(raid).not.toHaveAttribute("aria-current");
+    // The trail is RAID alone: the title names the array.
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(
+      within(crumbs)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/ui/storage/md"]);
+  });
+
+  it("plays the page's entrance again when another array opens from the index, in the same page", async () => {
+    const { user } = await page("md2", "raidMany");
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "RAID /dev/md2" },
+      LONG,
+    );
+    const shown = () => document.querySelector('[data-slot="page"]');
+    await waitFor(
+      () => expect(shown()).not.toHaveAttribute("data-entering"),
+      LONG,
+    );
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    const list = await within(nav).findByRole(
+      "list",
+      { name: "Pages under RAID" },
+      LONG,
+    );
+    await user.click(within(list).getByRole("link", { name: "md3" }));
+    await screen.findByRole(
+      "heading",
+      { level: 1, name: "RAID /dev/md3" },
+      LONG,
+    );
+    expect(shown()).toHaveAttribute("data-entering");
+  });
+});

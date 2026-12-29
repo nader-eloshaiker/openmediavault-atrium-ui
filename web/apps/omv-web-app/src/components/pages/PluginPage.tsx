@@ -60,12 +60,15 @@ export function PluginRoutePage({
   const session = useSession();
   const signedIn = session.status === "signedIn";
   const index = usePluginIndex(signedIn);
+  // One plugin page to another keeps this component: the page (and its item) is what was opened, so
+  // the entrance plays again; a change of the query alone (a filter) is the same page.
+  const opening = `${plugin}/${page}/${item ?? ""}`;
   if (!signedIn) {
     return null;
   }
   if (index.data === undefined) {
     return (
-      <Page>
+      <Page opening={opening}>
         <div aria-busy="true" className="flex flex-col gap-3">
           <p role="status" className="sr-only">
             {t("pluginPages.loading")}
@@ -95,6 +98,7 @@ export function PluginRoutePage({
     <PluginPageView
       place={placeOf(found, shown, item, query)}
       admin={session.role === "admin"}
+      opening={opening}
     />
   );
 }
@@ -102,9 +106,12 @@ export function PluginRoutePage({
 function PluginPageView({
   place,
   admin,
+  opening,
 }: {
   place: PluginPlace;
   admin: boolean;
+  /** What was opened: the plugin, the page and its item. */
+  opening: string;
 }) {
   const { t } = useTranslation();
   const { page } = place;
@@ -167,6 +174,7 @@ function PluginPageView({
   }
   return (
     <Page
+      opening={opening}
       // The plugin's hints are notes: in the margin beside a form, or behind "Show help".
       help="auto"
       helpLabel={t("help.landmark", { page: place.pageName })}

@@ -226,7 +226,7 @@ function JobView({ uuid }: { uuid: string }) {
   }
   if (job.data === undefined && job.isError) {
     return (
-      <Page>
+      <Page opening={uuid}>
         <PageHeader
           before={<Crumbs />}
           title={<PageTitle>{t("job.subtitle")}</PageTitle>}
@@ -701,7 +701,7 @@ function JobLoaded({
   const deleteReasonId = useId();
 
   return (
-    <Page className="pb-section">
+    <Page opening={job.uuid} className="pb-section">
       <PageHeader
         before={<Crumbs />}
         title={

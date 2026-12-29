@@ -79,9 +79,6 @@ function Crumbs({ folder }: { folder?: SharedFolder }) {
           <bdi dir="auto">{inertBidi(folder.name)}</bdi>
         </BreadcrumbItem>
       )}
-      {folder === undefined ? null : (
-        <BreadcrumbItem current>{t("fileAcl.title")}</BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -170,7 +167,7 @@ function Found({ address }: { address: string }) {
   if (folders.data === undefined) {
     if (folders.isError) {
       return (
-        <Page header={<Header />}>
+        <Page opening={address} header={<Header />}>
           <PageSection>
             <ReadFailed
               error={folders.error}
@@ -219,7 +216,7 @@ function Found({ address }: { address: string }) {
     );
     const folderName = { folder: <FolderNameText value={row.name} /> };
     return (
-      <Page header={<Header folder={row} />}>
+      <Page opening={address} header={<Header folder={row} />}>
         <PageSection>
           <EmptyState
             action={

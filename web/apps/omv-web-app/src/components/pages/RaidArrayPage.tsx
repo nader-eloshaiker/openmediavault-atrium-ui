@@ -71,7 +71,8 @@ export function RaidArrayRoutePage() {
   if (session.role !== "admin") {
     return <AdminOnlyPage title={t("raid.title")} />;
   }
-  return <RaidArray address={array} />;
+  // Keyed on the array: another array is a new page, never "a different array" under this one.
+  return <RaidArray key={array} address={array} />;
 }
 
 /** The parent page's link; the array's name is the title under it (redesign-raid 3.1). */
@@ -154,7 +155,7 @@ function RaidArray({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("raid.title")}</PageTitle>}>
           <RaidNotInstalled />
         </PageHeader>
@@ -163,7 +164,7 @@ function RaidArray({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
           before={<Crumbs />}
           title={<PageTitle>{t("raid.title")}</PageTitle>}
@@ -214,7 +215,7 @@ function RaidArray({ address }: { address: string | null }) {
   }
   if (v.arrays.data === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.arrays.isError ? (
           <PageHeader
             before={<Crumbs />}
@@ -268,7 +269,7 @@ function RaidArray({ address }: { address: string | null }) {
     view.state.kind === "ok";
 
   return (
-    <Page className="max-w-4xl">
+    <Page opening={address} className="max-w-4xl">
       <PageHeader
         before={
           <>

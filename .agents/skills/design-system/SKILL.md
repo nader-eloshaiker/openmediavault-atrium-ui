@@ -21,7 +21,8 @@ of generated design and what replaces each; it overrides this skill, the foundat
 token, utility, component, variant or story may bring one back: no glow, blur, gradient fill or
 texture; no eyebrow (uppercase or letter-spaced labels); no coloured left edge; no status pill or
 "live" dot; no arrow or chevron on a button or text link; no `·` separators; nothing that pulses,
-breathes or blinks; no entrance motion on a region; no sparkle glyphs; no card around a region; no
+breathes or blinks; no entrance motion on a region (the one exception: a page's blocks entering once
+per opening, owner 2026-12-29, `Page` and `Entrance`); no sparkle glyphs; no card around a region; no
 "quiet" as a style word. Design language 2 adds the cues the owner also bans: violet, indigo or
 purple anywhere, any multi-hue gradient, glass and glow halos, gradient text, mesh or blob grounds,
 the default kit look. Check every change against both lists before reporting it done.
@@ -121,14 +122,21 @@ Rules:
   `-sm` and `-lg`). Body, caption and figure sizes and `font-readout` follow it. The `compact:`
   variant is for what a token cannot express.
 - **Motion is tokens** (foundation 7.1): durations `duration-press` (90ms), `-fast` (160, the
-  default), `-base` (240), `-slow` (360), `-glide` (640); curves `ease-standard` (the default),
-  `ease-enter`, `ease-exit`, and the springs `ease-settle` and `ease-soft` as native `linear()`; the
+  default), `-base` (240), `-slow` (360), `-glide` (640), `-enter` (280, a page's block entering) and
+  `-spring` (450, the rail's disc); curves `ease-standard` (the default), `ease-enter`, `ease-exit`,
+  and the springs `ease-settle`, `ease-soft` and `ease-spring` (7%, a thing carried across a
+  distance) as native `linear()`; the
   shared keyframes `animate-rise`, `animate-settle-in`, `animate-fade-in`, `animate-draw`,
   `animate-leave` (a list item leaving, through `LeavingItem`), `animate-spin` (the one repeating
   motion, a spinner beside words), and `stagger` with `--stagger-index`. `theme-reset.css` empties
   `--animate-*`, so Tailwind's `animate-pulse`, `animate-ping` and `animate-bounce` do not exist.
   Nothing pulses, breathes or blinks (skeletons are still), and no region fades or rises in on load
-  or scroll: motion answers an action or a change of state. Exits are shorter than entrances. Under
+  or scroll: motion answers an action or a change of state. The one entrance is a page opening
+  (owner, 2026-12-29): `Page` and `Entrance` wear `data-entering` for their first second and
+  css-ui-style `page-enter.css` brings their blocks in one after another; a refetch never plays it
+  again, and `CountUp` counts a big figure up once and then follows it without moving. The soft
+  start of that entrance (`--motion-enter-blur`) is the only blur in the system, and only for
+  `duration-enter`. Exits are shorter than entrances. Under
   `prefers-reduced-motion` every duration, the stagger and the rise are 0 in the token file, and the
   base layer runs any keyframe once at once. Components reference the tokens, never an inline
   duration.

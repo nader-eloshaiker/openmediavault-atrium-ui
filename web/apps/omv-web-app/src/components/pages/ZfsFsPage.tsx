@@ -69,6 +69,7 @@ import { nameOnPool, otherFileSystems, poolSpace } from "../../zfs/zfsPages.ts";
 import { ZFS_SETTING_MODULES } from "../../zfs/zfsRun.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
 import { spaceBreakdown, type SpaceBreakdown } from "../../zfs/zfsSpace.ts";
+import { zfsParentOf } from "../../zfs/zfsTrail.ts";
 import { isVolumeAddress } from "../../zfs/zfsVolumes.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
@@ -83,6 +84,7 @@ import {
 } from "../organisms/ZfsDeleteDialog.tsx";
 import { ZfsDetails } from "../organisms/ZfsDetails.tsx";
 import { ZfsFsSettings } from "../organisms/ZfsFsSettings.tsx";
+import { ZfsPluginSectionNav } from "../organisms/ZfsPluginPages.tsx";
 import { OnThisPage } from "../organisms/ZfsPoolTop.tsx";
 import { ZfsSnapshots } from "../organisms/ZfsSnapshots.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
@@ -106,9 +108,9 @@ export function ZfsFsRoutePage() {
 function NotFound({ pool }: { pool: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={pool}>
       <PageHeader
-        before={<ZfsCrumbs pool={null} />}
+        before={<ZfsCrumbs />}
         title={<PageTitle>{t("zfs.title")}</PageTitle>}
       >
         <EmptyState
@@ -331,7 +333,7 @@ function ZfsFs({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -345,9 +347,9 @@ function ZfsFs({ address }: { address: string | null }) {
     (v.rows === undefined || findFs(v.rows, address) === undefined)
   ) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={pool} current={address} />}
+          before={<ZfsCrumbs under={zfsParentOf(address)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           {deleteDialog(address, pool ?? "", () =>
@@ -359,9 +361,9 @@ function ZfsFs({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={deleted.pool} current={deleted.fs} />}
+          before={<ZfsCrumbs under={zfsParentOf(deleted.fs)} />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           <JobResult
@@ -405,10 +407,10 @@ function ZfsFs({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
-            before={<ZfsCrumbs pool={null} />}
+            before={<ZfsCrumbs />}
             title={<PageTitle>{t("zfs.title")}</PageTitle>}
           >
             <ReadFailed
@@ -421,7 +423,7 @@ function ZfsFs({ address }: { address: string | null }) {
           </PageHeader>
         ) : (
           <div className="flex flex-col gap-pair">
-            <ZfsCrumbs pool={null} />
+            <ZfsCrumbs />
             <div
               role="status"
               aria-busy="true"
@@ -643,9 +645,9 @@ function ZfsFs({ address }: { address: string | null }) {
 
   const limitBytes = row.size;
   return (
-    <Page className="max-w-4xl">
+    <Page opening={address} className="max-w-4xl">
       <PageHeader
-        before={<ZfsCrumbs pool={poolName} current={row.path} />}
+        before={<ZfsCrumbs under={zfsParentOf(row.path)} />}
         title={
           <PageTitle documentTitle={t("zfsFs.documentTitle", { fs: row.path })}>
             <span aria-hidden="true">{title}</span>
@@ -660,6 +662,7 @@ function ZfsFs({ address }: { address: string | null }) {
           used: formatBytes(row.used),
         })}
       >
+        <ZfsPluginSectionNav underZfs />
         <div className="flex max-w-prose flex-col items-start gap-pair">
           {/* The answer (5.1): whether its files can be reached; then the pool's state, when not OK. */}
           <p role="status" className="text-lg text-foreground">

@@ -2,6 +2,7 @@
 import * as React from "react";
 import { cn } from "../../utils";
 import { AreaTile } from "../area-tile/area-tile";
+import { useEntrance } from "../entrance/use-entrance";
 import { useFormLayoutWide } from "../form-layout/use-form-layout-wide";
 import { HelpContext } from "../help-margin/help-context";
 import {
@@ -41,6 +42,18 @@ interface PageProps extends React.ComponentProps<"div"> {
    * the children are the content that the margin stands beside. Otherwise it is simply first.
    */
   header?: React.ReactNode;
+  /**
+   * "blocks" (the default): when the page opens, its header and then each section enter one after
+   * another (owner, 2026-12-29; css-ui-style `page-enter.css`), once; a refetch or a re-render never
+   * plays it again. "none": the page is simply there.
+   */
+  entrance?: "blocks" | "none";
+  /**
+   * What was opened: a new value plays the entrance again. Give the page's path when the same page
+   * component stays mounted while the address changes (one pool's page to another's). Left out, it
+   * plays when the page mounts.
+   */
+  opening?: React.Key | null;
 }
 
 /**
@@ -57,16 +70,20 @@ function Page({
   helpLabel,
   helpStartShown,
   header,
+  entrance = "blocks",
+  opening,
   className,
   children,
   ...props
 }: PageProps) {
+  const entering = useEntrance(opening) && entrance === "blocks";
   if (help === "auto") {
     return (
       <HelpPage
         label={helpLabel ?? ""}
         startShown={helpStartShown}
         header={header}
+        entering={entering}
         className={className}
         {...props}
       >
@@ -83,6 +100,7 @@ function Page({
       <div
         data-slot="page"
         data-help-home="inline"
+        data-entering={entering ? "" : undefined}
         className={cn(
           "@container/page flex min-w-0 flex-col gap-section",
           "[&>[data-slot=page-header]+[data-headed=false]]:-mt-[calc(var(--space-section)-2*var(--space-group))]",
@@ -104,13 +122,18 @@ function HelpPage({
   label,
   startShown,
   header,
+  entering,
   className,
   children,
   ref,
   ...props
-}: Omit<PageProps, "help" | "helpLabel" | "helpStartShown"> & {
+}: Omit<
+  PageProps,
+  "help" | "helpLabel" | "helpStartShown" | "entrance" | "opening"
+> & {
   label: string;
   startShown: boolean | undefined;
+  entering: boolean;
 }) {
   const ownRef = React.useRef<HTMLDivElement | null>(null);
   const wide = useFormLayoutWide(ownRef, MARGIN_MIN_WIDTH);
@@ -128,6 +151,7 @@ function HelpPage({
         }}
         data-slot="page"
         data-help-home={home}
+        data-entering={entering ? "" : undefined}
         className={cn(
           "@container/page flex min-w-0 flex-col gap-section",
           className,
@@ -173,7 +197,7 @@ interface PageHeaderProps extends Omit<
 > {
   /** The page's one title: the app's `PageTitle`, which also names the tab and takes focus. */
   title: React.ReactNode;
-  /** Above the title, a pair step apart: the parent page's link (`Breadcrumbs`). */
+  /** Above the title, a pair step apart: the trail of pages above this one (`Breadcrumbs`). */
   before?: React.ReactNode;
   /** Beside the title on its line: a pending mark. */
   besideTitle?: React.ReactNode;
@@ -197,8 +221,8 @@ interface PageHeaderProps extends Omit<
 }
 
 /**
- * The top of a page: the parent's link, the title and its subtitle close together, then the intro.
- * The page's note goes first in the margin, or under the subtitle while "Show help" is pressed; the
+ * The top of a page: the trail of pages above it, the title and its subtitle close together, then
+ * the intro. The page's note goes first in the margin, or under the subtitle while "Show help" is pressed; the
  * button ends the title line while the page's notes stand under their owners.
  */
 function PageHeader({

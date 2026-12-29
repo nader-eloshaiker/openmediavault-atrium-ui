@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
 import {
+  bytesFormatLike,
   durationParts,
   formatBytes,
   longDurationParts,
@@ -28,6 +29,35 @@ describe("formatBytes", () => {
     [-1, "0 B"],
   ])("%d bytes is %s", (bytes, text) => {
     expect(formatBytes(bytes)).toBe(text.replace(" ", NBSP));
+  });
+});
+
+describe("bytesFormatLike", () => {
+  const nb = (text: string) => text.replace(" ", NBSP);
+
+  it.each([
+    [
+      3.6 * 1024 ** 4,
+      [0, 0.4 * 1024 ** 4, 1.25 * 1024 ** 4],
+      ["0.0 TiB", "0.4 TiB", "1.3 TiB"],
+    ],
+    [512, [0, 100.4, 511.6], ["0 B", "100 B", "512 B"]],
+    [1024 * 1024 - 1, [0, 512 * 1024], ["0.0 MiB", "0.5 MiB"]],
+  ])("keeps the unit of %d bytes on every step", (final, steps, texts) => {
+    const format = bytesFormatLike(final);
+    expect(steps.map(format)).toEqual(texts.map(nb));
+  });
+
+  it.each([0, 512, 1536, 354_963_456, 1024 * 1024 - 1, 3.6 * 1024 ** 4])(
+    "ends on exactly what formatBytes writes for %d bytes",
+    (final) => {
+      expect(bytesFormatLike(final)(final)).toBe(formatBytes(final));
+    },
+  );
+
+  it("writes what is not a count as formatBytes does", () => {
+    expect(bytesFormatLike(-1)(5)).toBe(formatBytes(5));
+    expect(bytesFormatLike(2048)(Number.NaN)).toBe(nb("0 B"));
   });
 });
 

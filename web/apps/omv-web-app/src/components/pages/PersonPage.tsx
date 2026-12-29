@@ -171,18 +171,13 @@ export function PersonPage({ address }: { address: string | null }) {
   );
 }
 
-function Crumbs({ current }: { current?: string }) {
+function Crumbs() {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/usermgmt/users" />}>
         {t("users.title")}
       </BreadcrumbItem>
-      {current === undefined ? null : (
-        <BreadcrumbItem current>
-          <bdi dir="auto">{inertBidi(current)}</bdi>
-        </BreadcrumbItem>
-      )}
     </Breadcrumbs>
   );
 }
@@ -191,7 +186,7 @@ function Crumbs({ current }: { current?: string }) {
 function NotFound({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
-    <Page>
+    <Page opening={name}>
       <PageHeader
         before={<Crumbs />}
         title={<PageTitle>{t("users.title")}</PageTitle>}
@@ -370,7 +365,7 @@ function Found({
   if (people.data === undefined) {
     if (people.isError) {
       return (
-        <Page>
+        <Page opening={address}>
           <PageHeader
             before={<Crumbs />}
             title={<PageTitle>{t("users.title")}</PageTitle>}
@@ -687,9 +682,13 @@ function Sections({
     rows?.find((f) => f.folder.uuid === uuid)?.folder.name ?? uuid;
 
   return (
-    <Page aria-busy={refreshing || undefined} className="pb-section">
+    <Page
+      opening={person.name}
+      aria-busy={refreshing || undefined}
+      className="pb-section"
+    >
       <PageHeader
-        before={<Crumbs current={name} />}
+        before={<Crumbs />}
         title={
           <PageTitle
             documentTitle={t("person.docTitle", { name: inertBidi(name) })}

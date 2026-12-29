@@ -40,7 +40,9 @@ import {
   CardHeader,
   CardTitle,
   ConfirmDialog,
+  CountUp,
   EmptyState,
+  Entrance,
   FactListItem,
   FactListLabel,
   FactListSkeleton,
@@ -115,7 +117,7 @@ import {
 } from "../../dashboard/nasModel.ts";
 import { isDiskName } from "../../disks/diskWords.ts";
 import { addressIn } from "../../filesystems/fsModel.ts";
-import { formatBytes } from "../../format/format.ts";
+import { bytesFormatLike, formatBytes } from "../../format/format.ts";
 import { useFormat } from "../../format/useFormat.ts";
 import { useAttentionItems } from "../../hooks/useAttentionItems.tsx";
 import { useDashboardBoard } from "../../hooks/useDashboardBoard.ts";
@@ -287,6 +289,7 @@ function StorageMeter({
   const over = facts.mark !== null && used >= facts.mark;
   const pct = t("dashboard.now.percent", { value: Math.round(used) });
   const free = facts.available === null ? null : formatBytes(facts.available);
+  const freeText = bytesFormatLike(facts.available ?? 0);
   const words = [
     facts.size === null || free === null
       ? t("dashboard.map.spaceFigures", { percent: pct })
@@ -326,10 +329,28 @@ function StorageMeter({
           : undefined
       }
       valueText={`${words.join(", ")}.`}
+      // The space used and free count up when the storage is first shown (owner, 2026-12-29), each
+      // step in the figure's own words and unit; a later reading is shown at once.
       figures={
         <>
-          <strong>{t("dashboard.map.spaceFigures", { percent: pct })}</strong>
-          {free === null ? null : t("dashboard.map.spaceFree", { free })}
+          <strong>
+            <CountUp
+              value={Math.round(used)}
+              format={(n) =>
+                t("dashboard.map.spaceFigures", {
+                  percent: t("dashboard.now.percent", { value: Math.round(n) }),
+                })
+              }
+            />
+          </strong>
+          {facts.available === null ? null : (
+            <CountUp
+              value={facts.available}
+              format={(n) =>
+                t("dashboard.map.spaceFree", { free: freeText(n) })
+              }
+            />
+          )}
         </>
       }
     />
@@ -974,9 +995,10 @@ function AdminDashboard({ username }: { username: string | null }) {
   // what they watch, then what they look up. The welcome, the answer, "Right now", the map and the
   // temperatures are pictures and readings: they stand on the page ground with no frame, parted by
   // the section step and their headings (owner, 2026-12-07). Only what needs the person, the first
-  // steps, the Shortcuts and This NAS keep a raised panel.
+  // steps, the Shortcuts and This NAS keep a raised panel. The regions enter one after another when
+  // the dashboard opens (owner, 2026-12-29), once: a poll or a refetch never plays it again.
   return (
-    <div
+    <Entrance
       ref={rootRef}
       className="@container/page flex min-w-0 flex-col gap-section"
     >
@@ -1121,7 +1143,7 @@ function AdminDashboard({ username }: { username: string | null }) {
         }
         onConfirm={first.hiding.confirm}
       />
-    </div>
+    </Entrance>
   );
 }
 
@@ -1312,7 +1334,7 @@ function UserDashboard({
   }
 
   return (
-    <div className="@container/page flex min-w-0 flex-col gap-11 compact:gap-6">
+    <Entrance className="@container/page flex min-w-0 flex-col gap-11 compact:gap-6">
       <section aria-labelledby={titleId} className="flex flex-col gap-1">
         <PageTitle id={titleId} documentTitle={t("dashboard.title")}>
           {t("dashboard.title")}
@@ -1349,6 +1371,6 @@ function UserDashboard({
           {facts}
         </NasFacts>
       </div>
-    </div>
+    </Entrance>
   );
 }

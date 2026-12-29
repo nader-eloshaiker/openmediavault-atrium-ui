@@ -4,6 +4,8 @@
 // plain confirmation that says the disks are woken and kept busy for hours. On confirm the pool is read
 // again; a change since refuses. Refused, with the reason beside the button, while the pool is Critical,
 // Unknown or being rebuilt. The check runs in ZFS and is the pool's state, not a task (D20).
+// Under the buttons, the ZFS plugin's scrub jobs of this pool or of all pools, with a link to add one
+// (slice 31); without the plugin's pages here, the link to its scrub jobs as before.
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -18,6 +20,7 @@ import { useNow } from "../../hooks/useNow.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
 import type { PoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
+import { scrubJobCovers } from "../../zfs/zfsJobs.ts";
 import {
   checkDecision,
   findPool,
@@ -29,6 +32,7 @@ import {
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
 import { PluginPageLink } from "../molecules/PluginPageLink.tsx";
+import { ZfsJobList } from "./ZfsJobList.tsx";
 
 const SCRUB_JOBS: `/#/${string}` = "/#/storage/zfs/scrubjobs";
 
@@ -227,11 +231,22 @@ export function ZfsCheckSection({
           </p>
         </div>
       )}
-      <p className="text-sm">
-        <PluginPageLink plugin="zfs" page="scrubjobs" classic={SCRUB_JOBS}>
-          {t("classicTask.scrubSchedules")}
-        </PluginPageLink>
-      </p>
+      <ZfsJobList
+        page="scrubjobs"
+        covers={(row) => scrubJobCovers(row, pool)}
+        heading={t("zfsJobs.scrub.heading")}
+        label={t("zfsJobs.scrub.label", { pool })}
+        empty={t("zfsJobs.scrub.empty", { pool })}
+        failed={t("zfsJobs.scrub.failed")}
+        addWords={t("zfsJobs.scrub.add")}
+        fallback={
+          <p className="text-sm">
+            <PluginPageLink plugin="zfs" page="scrubjobs" classic={SCRUB_JOBS}>
+              {t("classicTask.scrubSchedules")}
+            </PluginPageLink>
+          </p>
+        }
+      />
       <CheckedDialog
         open={open !== null}
         onClose={() => setOpen(null)}

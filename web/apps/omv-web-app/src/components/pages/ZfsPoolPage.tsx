@@ -37,6 +37,7 @@ import { deleteRunOf, zfsActions } from "../../zfs/zfsActions.ts";
 import { addFsBlocker, samePoolDisks } from "../../zfs/zfsModel.ts";
 import { POOL_SECTIONS, poolSpace } from "../../zfs/zfsPages.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
+import { zfsTrail } from "../../zfs/zfsTrail.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ZfsNotInstalled } from "../molecules/ZfsNotInstalled.tsx";
@@ -46,6 +47,7 @@ import {
 } from "../organisms/ZfsCheckSection.tsx";
 import { ZfsDetails } from "../organisms/ZfsDetails.tsx";
 import { ZfsNowCard } from "../organisms/ZfsNowCard.tsx";
+import { ZfsPluginSectionNav } from "../organisms/ZfsPluginPages.tsx";
 import { ZfsPoolChanges } from "../organisms/ZfsPoolChanges.tsx";
 import {
   ZfsPoolDeleteRun,
@@ -75,34 +77,46 @@ export function ZfsPoolRoutePage() {
   if (session.role !== "admin") {
     return <AdminOnlyPage title={t("zfs.title")} />;
   }
-  return <ZfsPool address={pool} />;
+  // Keyed on the pool: another pool is a new page, never "a different pool" under this one.
+  return <ZfsPool key={pool} address={pool} />;
 }
 
-export function ZfsCrumbs({
-  pool,
-  current,
-}: {
-  pool: string | null;
-  /** The last crumb, the current page; the pool is then a link. */
-  current?: string;
-}) {
+/**
+ * The way back up from a ZFS page: "ZFS", then the pool and the file systems the page is under
+ * (zfsTrail). `under` is that pool or file system by its full name; none on a pool's own page and on
+ * the states that know no pool. The names are the reader's own: text (UI-2).
+ */
+export function ZfsCrumbs({ under = null }: { under?: string | null }) {
   const { t } = useTranslation();
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
-      <BreadcrumbItem render={<Link to="/storage/zfs" />}>
-        {t("zfsPool.breadcrumb")}
-      </BreadcrumbItem>
-      {pool === null ? null : current === undefined ? (
-        <BreadcrumbItem current>{pool}</BreadcrumbItem>
-      ) : (
-        <BreadcrumbItem
-          render={<Link to="/storage/zfs/pools/$pool" params={{ pool }} />}
-        >
-          {pool}
-        </BreadcrumbItem>
-      )}
-      {current === undefined ? null : (
-        <BreadcrumbItem current>{current}</BreadcrumbItem>
+      {zfsTrail(under).map((crumb) =>
+        crumb.kind === "zfs" ? (
+          <BreadcrumbItem key="zfs" render={<Link to="/storage/zfs" />}>
+            {t("zfsPool.breadcrumb")}
+          </BreadcrumbItem>
+        ) : crumb.kind === "pool" ? (
+          <BreadcrumbItem
+            key="pool"
+            render={
+              <Link
+                to="/storage/zfs/pools/$pool"
+                params={{ pool: crumb.pool }}
+              />
+            }
+          >
+            <bdi dir="auto">{crumb.pool}</bdi>
+          </BreadcrumbItem>
+        ) : (
+          <BreadcrumbItem
+            key={crumb.path}
+            render={
+              <Link to="/storage/zfs/fs/$" params={{ _splat: crumb.path }} />
+            }
+          >
+            <bdi dir="auto">{crumb.path}</bdi>
+          </BreadcrumbItem>
+        ),
       )}
     </Breadcrumbs>
   );
@@ -113,7 +127,7 @@ function NotFound() {
   return (
     <Page>
       <PageHeader
-        before={<ZfsCrumbs pool={null} />}
+        before={<ZfsCrumbs />}
         title={<PageTitle>{t("zfs.title")}</PageTitle>}
       >
         <EmptyState
@@ -184,7 +198,7 @@ function ZfsPool({ address }: { address: string | null }) {
 
   if (v.missing) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader title={<PageTitle>{t("zfs.title")}</PageTitle>}>
           <ZfsNotInstalled />
         </PageHeader>
@@ -193,9 +207,9 @@ function ZfsPool({ address }: { address: string | null }) {
   }
   if (deleted !== null) {
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={null} />}
+          before={<ZfsCrumbs />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           <JobResult
@@ -246,9 +260,9 @@ function ZfsPool({ address }: { address: string | null }) {
   if (deleting !== undefined && (v.rows === undefined || v.view === null)) {
     // The pool is gone from the list while its deletion's run lasts: its dialog stays (9.2).
     return (
-      <Page>
+      <Page opening={address}>
         <PageHeader
-          before={<ZfsCrumbs pool={address} />}
+          before={<ZfsCrumbs />}
           title={<PageTitle>{t("zfs.title")}</PageTitle>}
         >
           <ZfsPoolDeleteRun
@@ -267,10 +281,10 @@ function ZfsPool({ address }: { address: string | null }) {
   }
   if (v.rows === undefined) {
     return (
-      <Page>
+      <Page opening={address}>
         {v.list.isError ? (
           <PageHeader
-            before={<ZfsCrumbs pool={null} />}
+            before={<ZfsCrumbs />}
             title={<PageTitle>{t("zfs.title")}</PageTitle>}
           >
             <ReadFailed
@@ -283,7 +297,7 @@ function ZfsPool({ address }: { address: string | null }) {
           </PageHeader>
         ) : (
           <div className="flex flex-col gap-pair">
-            <ZfsCrumbs pool={null} />
+            <ZfsCrumbs />
             <div
               role="status"
               aria-busy="true"
@@ -313,6 +327,7 @@ function ZfsPool({ address }: { address: string | null }) {
     // "Show help". What a scrub costs stands beside "Scrub now", and what the technical details hold
     // is the disclosure's visible line.
     <Page
+      opening={address}
       className="max-w-4xl"
       help="auto"
       helpLabel={t("help.landmark", { page: pool })}
@@ -320,7 +335,7 @@ function ZfsPool({ address }: { address: string | null }) {
         <PageHeader
           before={
             <>
-              <ZfsCrumbs pool={pool} />
+              <ZfsCrumbs />
               {changedAlert ? (
                 <InlineAlert tone="neutral" title={t("zfsPool.changed")} />
               ) : null}
@@ -353,6 +368,7 @@ function ZfsPool({ address }: { address: string | null }) {
             )
           }
         >
+          <ZfsPluginSectionNav underZfs />
           <ZfsPoolAnswer
             view={view}
             at={v.list.dataUpdatedAt}
