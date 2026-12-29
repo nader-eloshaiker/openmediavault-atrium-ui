@@ -56,7 +56,7 @@ unit: install
 	cd web && pnpm test
 
 format-check: install
-	cd web && pnpm format:check && pnpm exec prettier --check ../tools/lib ../tools/contract-bootstrap ../tools/contract-capture ../tools/contract-drift ../tools/build-check
+	cd web && pnpm format:check && pnpm exec prettier --check ../tools/lib ../tools/contract-bootstrap ../tools/contract-capture ../tools/contract-drift ../tools/build-check ../tools/release
 
 # Lint the contract, rebuild the bundle and the client, and check the files written from it.
 contract: install

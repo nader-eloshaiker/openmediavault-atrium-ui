@@ -5,28 +5,65 @@ Maintainer notes: how a version reaches a NAS. The release gate itself is the
 
 ## Cut a release
 
-1. Set the version in `debian/changelog`. A beta is `8.0.0~betaN`; the release is `8.0.0`. Debian
-   sorts `8.0.0~beta1` before `8.0.0`, so the release replaces every beta.
-2. Run `make test`, `make build` and `make docker-deb`, and install the package on the test VM.
-3. Tag the commit and push the tag. A git tag cannot hold `~`, so write it as `-`:
-   `git tag -a v8.0.0-beta1 -m "8.0.0~beta1" && git push origin v8.0.0-beta1`.
-   - A beta is tagged on the head of the release branch (`release/8.0.0`). It can be cut before the
-     owner's review items are signed.
-   - The release `8.0.0` is tagged on the merge commit on `main`, after every row of the
-     [release checklist](release-checklist.md) passes and every review item is signed.
-4. CI (`ci.yml`) checks that the tag matches `debian/changelog` (`v8.0.0-beta1` for `8.0.0~beta1`),
-   runs the build and browser jobs, then the job `release` publishes the GitHub release with the
-   `.deb`, `SHA256SUMS` and a build attestation. The notes are `dist/release-notes.md`, which the
-   build job writes: a beta notice, then the newest `debian/changelog` entry. While
-   `PRERELEASE: "true"` is set in `ci.yml`, the release is a pre-release titled `<tag> (beta)`.
+Releases come from `main` through release-please (owner, 2026-12-29). There is no release branch.
+
+1. **Title every pull request as a conventional commit.** It is squash-merged under its title, and
+   that title is what release-please reads. The check `pr-title` in `ci.yml` refuses any other.
+   - `feat:` and `fix:` go in the release notes, so write them for the NAS owner: "feat(zfs): a
+     pool's page lists its scrub jobs", not "Slice 31". `perf:` and `revert:` are listed too.
+   - `docs:`, `test:`, `build:`, `ci:`, `refactor:`, `style:` and `chore:` are left out.
+   - A `!` after the type, or a `BREAKING CHANGE:` footer, marks a breaking change.
+2. **release-please keeps the release pull request.** After each push to `main`, the workflow
+   `release-please.yml` opens or updates one pull request, `chore: release <version>`. It holds:
+   - the version, in `.release-please-manifest.json` and `version.txt`. During the beta each `feat`
+     or `fix` raises the beta number: `8.0.0-beta10` becomes `8.0.0-beta11`;
+   - the notes, in `CHANGELOG.md`;
+   - the `debian/changelog` entry, which the workflow writes on the pull request's branch with
+     `tools/release/debian-changelog.mjs`. A beta `8.0.0-beta11` is Debian `8.0.0~beta11`, which
+     sorts before `8.0.0`. The entry is dated now, and never earlier than the entry before it
+     (lintian refuses that).
+   Edit the entry's words on the pull request's branch if they need it, just before merging:
+   release-please rewrites the branch whenever `main` moves.
+3. **Merge the release pull request** when `build` passes, and install the package from its CI run
+   on the test VM if the release needs it. release-please then creates the tag `v<version>` on the
+   merge commit and a **draft** release.
+4. **The tag runs `ci.yml`.** It checks that the tag matches `debian/changelog` (`v8.0.0-beta11` for
+   `8.0.0~beta11`) and runs the build and browser jobs. Then the job `release` adds the `.deb`,
+   `SHA256SUMS` and a build attestation to the draft, replaces its notes with
+   `dist/release-notes.md` (a beta notice, then the newest `debian/changelog` entry) and publishes
+   it. While `PRERELEASE: "true"` is set in `ci.yml`, it is a pre-release titled `<tag> (beta)`. The
+   release stays a draft until it has its package, and Pages skips drafts, so the apt repository
+   never sees a release without one.
 5. The job `release` starts `pages.yml` on `main` with its run ID. Pages rebuilds the site and the
    signed apt repository from that run's artifact `openmediavault-atrium-ui-deb`, and signs the
    packages only if they match the SHA-256 GitHub recorded for the release assets. A few minutes
    later, check that
    <https://nader-eloshaiker.github.io/openmediavault-atrium-ui/apt/Packages> lists the new version.
 
-The tag runs the workflow files of the tagged commit, so the release branch must hold this release
-job: merge `main` into it first.
+If the tag's CI run does not start, start it by hand: `gh workflow run ci.yml --ref v<version>`.
+
+### The release 8.0.0
+
+The release `8.0.0` needs every row of the [release checklist](release-checklist.md) and every
+signature. Then, in one pull request: set `"prerelease": false` in `release-please-config.json`,
+`PRERELEASE: "false"` in `ci.yml`, and give the commit a `Release-As: 8.0.0` footer. The next
+release pull request is `chore: release 8.0.0`; the owner signs it off by merging it.
+
+### The token
+
+release-please runs with the secret `RELEASE_PLEASE_TOKEN`: a fine-grained personal access token of
+the owner, for this repository only, with **Contents** and **Pull requests** set to read and
+write. The workflow token cannot do the job: a pull request it opens runs no checks, so `build`
+never passes, and only an admin may create a `v*` tag (the ruleset "release tags"). Without the
+secret the workflow does nothing. When the token expires, make a new one and set the secret again:
+`gh secret set RELEASE_PLEASE_TOKEN --repo nader-eloshaiker/openmediavault-atrium-ui`.
+
+### By hand
+
+A tag pushed by an admin still releases: `git tag -a v<version> -m "<debian version>"` on a commit of
+`main` whose `debian/changelog` has that version, then push it. The job `release` creates the release
+when there is no draft. Bump `.release-please-manifest.json` to the same version in the next pull
+request, or release-please proposes it again.
 
 An installed NAS sees the new version in **System > Update Management** only if its version is
 higher than the installed one. A rebuilt package with the same version never reaches it.

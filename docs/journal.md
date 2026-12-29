@@ -3403,3 +3403,31 @@ large and small pool pictures still stood the disks in a basin, the "fish tank" 
 rejected. They now draw design F too: the pool's bar on top, with the icon's plane at its left
 third, and a stem down to each disk group, spares and other classes. The owner confirmed: "We choose
 option f". The ghost picture of the empty state follows. Redesign ZFS 1.1 and 1.2.
+
+## 2026-12-29 — Releases through release-please, from main (owner)
+
+The owner asked: "Should we start considering using release, please, for our pipelines to release?"
+and, on the plan, "Yes, and perhaps for the qnap plugin as well". From beta11, releases come from
+`main` through release-please (releasing.md, "Cut a release"); the release branch `release/8.0.0`
+is retired after beta10.
+
+- **Pull request titles are conventional commits**, checked by the CI job `pr-title`, because each
+  pull request is squash-merged under its title and release-please reads it. `feat` and `fix` titles
+  are the release notes, written for the NAS owner.
+- **The beta's version:** semver `8.0.0-betaN` in the manifest, Debian `8.0.0~betaN`, tag
+  `v8.0.0-betaN` as before. Each `feat` or `fix` raises N (release-please's prerelease versioning).
+- **debian/changelog** is written on the release pull request by `tools/release/debian-changelog.mjs`
+  from the version's CHANGELOG.md section, dated never earlier than the entry before it. beta10 had
+  failed lintian once on a hand-written date earlier than beta9's.
+- **A draft release first:** release-please creates the tag and a draft; the tag's CI run adds the
+  package and publishes it. Pages skips drafts, so the apt repository never lists a release without
+  its package.
+- **A token of the owner:** the workflow token cannot open a pull request that runs checks, or create
+  a `v*` tag (ruleset "release tags", admins only). release-please uses `RELEASE_PLEASE_TOKEN`, a
+  fine-grained token the owner creates; until it is set, the workflow does nothing. Releasing by hand
+  with a tag still works.
+- **main had fallen behind the betas:** the release branch held the OMV 8.9 floor, the VM suite, the
+  arrival focus fix and the beta changelog, none of them on `main`. #194 brought `release/8.0.0` to
+  `main` before the switch. #159 ("Release 8.0.0", draft) is left for the owner: the final 8.0.0 is
+  now the release pull request `chore: release 8.0.0`, which the owner merges after signing the
+  release checklist.
