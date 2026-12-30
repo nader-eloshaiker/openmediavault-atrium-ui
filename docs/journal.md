@@ -3468,3 +3468,22 @@ memory, not a program, so the per-program list cannot show it.
 - **How many lines:** the owner asked: "can we show the top 5, top 3 might not be enough, can this
   value be configurable?" Each list shows 5 until the person chooses 3, 5 or 10 under the lists. The
   choice is a preference in browser storage (`atrium-ui.busiest-count`, one number; UI-13).
+
+## 2026-12-31 — A button to the service's own web page (owner)
+
+The owner noticed that some plugins, File Browser for one, open the classic interface. The renderer
+can draw their page; UI-3 kept it classic. File Browser, OwnTone, PhotoPrism and WeTTY each have one
+page, a settings form, with an "Open UI" button to the service's own web server on the same NAS,
+which the classic interface sends through `/externalRedirect`. "A plugin page never links to another
+site" kept the whole page, and so the whole plugin, classic. Dropping only the button was no fix:
+that button is why the page exists.
+
+- **The rule change (UI-3):** the owner approved a narrow exception: "Yes please". A form button to
+  the service's own web page stands when the classic button builds the address from this page's host
+  and a number field of the same form. The interface builds `<scheme>://<this page's host>:<port>/`
+  itself (`plugins/servicePage.ts`); no address, host or path comes from the index or the backend. It
+  opens in a new tab with `rel="noopener noreferrer"`, marked as external.
+- **Stored values, not the draft:** the button opens the port and scheme as saved, which is what the
+  service runs on. While the service is off as saved, the button is disabled.
+- **What it opens:** all four plugins publish (plugin contracts, section 3.8). Any other
+  `/externalRedirect` keeps its page classic, as before.

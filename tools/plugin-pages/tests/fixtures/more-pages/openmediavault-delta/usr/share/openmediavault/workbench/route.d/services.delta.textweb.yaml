@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/textweb"
+  title: _("Text port")
+  component: omv-services-delta-textweb-form-page

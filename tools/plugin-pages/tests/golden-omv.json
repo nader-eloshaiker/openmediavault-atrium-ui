@@ -79,8 +79,10 @@
   },
   "openmediavault-filebrowser": {
     "destructive": {},
-    "opens": [],
-    "published": false
+    "opens": [
+      "home"
+    ],
+    "published": true
   },
   "openmediavault-ftp": {
     "destructive": {
@@ -243,13 +245,17 @@
   },
   "openmediavault-owntone": {
     "destructive": {},
-    "opens": [],
-    "published": false
+    "opens": [
+      "home"
+    ],
+    "published": true
   },
   "openmediavault-photoprism": {
     "destructive": {},
-    "opens": [],
-    "published": false
+    "opens": [
+      "home"
+    ],
+    "published": true
   },
   "openmediavault-podman": {
     "destructive": {
@@ -317,8 +323,10 @@
   },
   "openmediavault-wetty": {
     "destructive": {},
-    "opens": [],
-    "published": false
+    "opens": [
+      "home"
+    ],
+    "published": true
   },
   "openmediavault-zfs": {
     "dashboard": {

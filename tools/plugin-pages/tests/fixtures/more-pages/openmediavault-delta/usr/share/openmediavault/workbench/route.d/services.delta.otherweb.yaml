@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/otherweb"
+  title: _("Other host")
+  component: omv-services-delta-otherweb-form-page

@@ -545,7 +545,15 @@ export type PluginIndexButton = {
   readonly enabled?: PluginIndexConstraint;
   readonly disabled?: boolean;
   readonly confirm?: PluginIndexConfirm;
-  readonly execute?: PluginIndexExecute;
+  readonly execute?: PluginIndexExecute | PluginIndexServicePage;
+};
+
+/** A form button to the service's own web page (UI-3, owner 2026-12-31): the interface builds the address itself from this page's host name, the scheme and the stored value of the form's port field, and opens it in a new tab. https says the scheme; httpsWhen names the form's field whose stored value, when set, makes it https (a certificate). Nothing else of the address comes from the index. */
+export type PluginIndexServicePage = {
+  readonly type: "servicePage";
+  readonly port: PluginIndexName;
+  readonly https?: boolean;
+  readonly httpsWhen?: PluginIndexName;
 };
 
 export type PluginIndexFormConfig = {

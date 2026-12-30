@@ -11,6 +11,10 @@
 // The draft is in the form layer (docs/design/forms.md), checked by the plugin index's own field rules
 // (formModel's problemsOf; a plugin's calls have no contract schema here). The secret fields stay
 // outside it (useSecretValues), cleared on Discard and once a save has sent them.
+//
+// A button to the service's own web page (UI-3, owner 2026-12-31) is a link that opens in a new tab,
+// marked as one. Its address is built in code from this page's host and the stored port
+// (servicePageAddress), so it opens what is saved and running, never a value still being edited.
 import type {
   PluginIndexButton,
   PluginIndexField,
@@ -30,6 +34,7 @@ import {
   useHelp,
   useToast,
 } from "@atrium-ui/react-ui-components";
+import { ExternalLink as ExternalMark } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAtriumForm } from "../../forms/useAtriumForm.ts";
@@ -58,6 +63,7 @@ import {
 } from "../../plugins/formModel.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
+import { servicePageAddress } from "../../plugins/servicePage.ts";
 import { paramsOf, textOf } from "../../plugins/template.ts";
 import {
   secretEdits,
@@ -317,6 +323,9 @@ function FormBody({
       actions.follow(execute.to, scope);
       return;
     }
+    if (execute.type === "servicePage") {
+      return;
+    }
     const confirmation = confirmationOf(
       plugin.calls[execute.request.call],
       button.confirm,
@@ -528,21 +537,39 @@ function FormBody({
       {extraButtons.length === 0 ? null : (
         <div className="flex flex-wrap items-center gap-2">
           {keyed(extraButtons, (button) => textOf(button.label, scope)).map(
-            ({ item: button, key }) => (
-              <Button
-                key={key}
-                variant="neutral"
-                disabled={
-                  busy ||
-                  button.disabled === true ||
-                  (button.enabled !== undefined &&
-                    !holds(button.enabled, values))
-                }
-                onClick={() => press(button)}
-              >
-                {textOf(button.label, scope)}
-              </Button>
-            ),
+            ({ item: button, key }) =>
+              button.execute?.type === "servicePage" ? (
+                <ServicePageButton
+                  key={key}
+                  label={textOf(button.label, scope)}
+                  address={
+                    button.disabled === true ||
+                    (button.enabled !== undefined &&
+                      !holds(button.enabled, initial))
+                      ? null
+                      : servicePageAddress(
+                          button.execute,
+                          initial,
+                          window.location.hostname,
+                        )
+                  }
+                  busy={busy}
+                />
+              ) : (
+                <Button
+                  key={key}
+                  variant="neutral"
+                  disabled={
+                    busy ||
+                    button.disabled === true ||
+                    (button.enabled !== undefined &&
+                      !holds(button.enabled, values))
+                  }
+                  onClick={() => press(button)}
+                >
+                  {textOf(button.label, scope)}
+                </Button>
+              ),
           )}
         </div>
       )}
@@ -561,7 +588,7 @@ function FormBody({
         }}
         onConfirm={() => {
           const execute = confirm?.button.execute;
-          if (execute === undefined) {
+          if (execute === undefined || execute.type === "servicePage") {
             return;
           }
           setButtonRunning(true);
@@ -573,5 +600,44 @@ function FormBody({
         }}
       />
     </div>
+  );
+}
+
+/**
+ * The button to the service's own web page: a link in a new tab, marked as one for the eye and for
+ * assistive technology. Without an address (the service is off as saved, or its port is not a port)
+ * it is a disabled button.
+ */
+function ServicePageButton({
+  label,
+  address,
+  busy,
+}: {
+  label: string;
+  address: string | null;
+  busy: boolean;
+}) {
+  const { t } = useTranslation();
+  const content = (
+    <>
+      {label}
+      <ExternalMark aria-hidden="true" />
+      <span className="sr-only">{t("app.newTab")}</span>
+    </>
+  );
+  if (address === null || busy) {
+    return (
+      <Button variant="neutral" disabled>
+        {content}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      variant="neutral"
+      render={<a href={address} target="_blank" rel="noopener noreferrer" />}
+    >
+      {content}
+    </Button>
   );
 }
