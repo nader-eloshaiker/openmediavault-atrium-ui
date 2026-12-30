@@ -9,7 +9,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <a class="button" href="how-it-is-built.html">How it's built</a>
 </div>
 <figure class="picture hero-picture">
-<x-shot name="dashboard" size="1440x900" narrow="dashboard-narrow:780x1300" alt="The Atrium UI dashboard. The headline says Two issues need attention. Beside it, a drawing of the NAS front shows its nine disks in their bays. Four lines give the state of the disks, storage, sharing and the network, and a list names the two issues, a ZFS pool not scrubbed for 48 days and disk health that nobody watches, each with the button that opens the fix."></x-shot>
+<x-shot name="dashboard" size="1440x900" narrow="dashboard-narrow:780x1300" alt="The Atrium UI dashboard. The headline says Two issues need attention. Beside it, the NAS's nine disks are drawn, each as its kind. Four lines give the state of the disks, storage, sharing and the network, and a list names the two issues, a ZFS pool not scrubbed for 48 days and disk health that nobody watches, each with the button that opens the fix."></x-shot>
 <figcaption>Problems go to the top, each with the button that fixes it.</figcaption>
 </figure>
 <p class="note">An unofficial community plugin. Version 8.0.0 is in its release checks.</p>
@@ -21,7 +21,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>See the thing first, then change it. The settings come after the drawing.</p>
 </div>
 <figure class="picture bare">
-<x-shot name="drawings" size="1560x921" narrow="drawings-narrow:820x893" alt="Drawings from Atrium UI pages: the NAS front with nine disks in their bays; a ZFS mirror of the disks sde and sdf, both working; a shared folder linked from its file system to SMB and one user, with NFS not shared; three firewall lanes for this page on port 80, SSH on port 22 and other traffic, all let in; two network ports, enp2s0 at 1 Gbit/s and enp3s0 not set up; and, on wider screens, every disk grouped by pool and kind."></x-shot>
+<x-shot name="drawings" size="1560x921" narrow="drawings-narrow:820x893" alt="Drawings from Atrium UI pages: the NAS's nine disks, each drawn as its kind; a ZFS mirror of the disks sde and sdf, both working; a shared folder linked from its file system to SMB and one user, with NFS not shared; three firewall lanes for this page on port 80, SSH on port 22 and other traffic, all let in; two network ports, enp2s0 at 1 Gbit/s and enp3s0 not set up; and, on wider screens, every disk grouped by pool and kind."></x-shot>
 </figure>
 </section>
 
@@ -31,7 +31,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>Disks, pools, shared folders, services and the network, joined up on the dashboard. Point at one to see what it touches.</p>
 </div>
 <figure class="picture">
-<x-shot name="map" size="900x840" narrow="map-narrow:780x1500" alt="The system map on the dashboard. Each row joins disks to the storage on them and to its shared folders: the ZFS pools tank and backup, and the EXT4 file system on sda1 that holds the folder a4share. On a wide screen the map also shows the system disk, the disks not in use, and NFS, SMB and SSH leading to the port enp2s0 and the local network."></x-shot>
+<x-shot name="map" size="1352x840" narrow="map-narrow:780x1500" alt="The system map on the dashboard. Each row joins disks to the storage on them and to its shared folders: the ZFS pools tank and backup, and the EXT4 file system on sda1 that holds the folder a4share. On a wide screen the map also shows the system disk, the disks not in use, and NFS, SMB and SSH leading to the port enp2s0 and the local network."></x-shot>
 </figure>
 </section>
 
@@ -51,7 +51,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>Read/write, read-only or no access, for each user and group. The picture shows where the folder goes.</p>
 </div>
 <figure class="picture">
-<x-shot name="folder" size="1060x1005" narrow="folder-narrow:780x1500" alt="The access settings of the shared folder a4share. Under Who can open it, Only the users I choose is selected, and each user and group has the choices Read/write, Read-only and No access: alex can read and write, the group family can read, the others have no access. On a wide screen the page also shows that SMB clients can open the folder, its addresses from Windows and from a Mac, and a drawing that links its file system to SMB and one user."></x-shot>
+<x-shot name="folder" size="1128x1005" narrow="folder-narrow:780x1500" alt="The access settings of the shared folder a4share. Under Who can open it, Only the users I choose is selected, and each user and group has the choices Read/write, Read-only and No access: alex can read and write, the group family can read, the others have no access. On a wide screen the page also shows that SMB clients can open the folder, its addresses from Windows and from a Mac, and a drawing that links its file system to SMB and one user."></x-shot>
 </figure>
 </section>
 
@@ -71,7 +71,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>Anything that loses data asks once and names what goes. To delete files, you type the folder's name.</p>
 </div>
 <figure class="picture picture-narrow">
-<x-shot name="confirm" size="528x710" alt="A dialog asks: Delete Backups and all its files? It gives the full path that is deleted, says that you cannot undo this, and offers Remove and keep the files instead. Back is typed in the field under Type Backups to confirm, so the button Delete folder and files cannot be used yet."></x-shot>
+<x-shot name="confirm" size="520x702" alt="A dialog asks: Delete Backups and all its files? It gives the full path that is deleted, says that you cannot undo this, and offers Remove and keep the files instead. Back is typed in the field under Type Backups to confirm, so the button Delete folder and files cannot be used yet."></x-shot>
 </figure>
 </section>
 
@@ -81,7 +81,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>Press <kbd>/</kbd> to find any page or action. Press <kbd>g</kbd> and a letter to jump.</p>
 </div>
 <figure class="picture">
-<x-shot name="palette" size="656x318" alt="The command palette over the dashboard. The search sh lists Dashboard, Shared folders, SSH and Dashboard items, with the jump keys g o and g s, and a line that says how to move, go and close."></x-shot>
+<x-shot name="palette" size="648x311" alt="The command palette over the dashboard. The search sh lists Dashboard, Shared folders, SSH and Dashboard items, with the jump keys g o and g s, and a line that says how to move, go and close."></x-shot>
 </figure>
 </section>
 
@@ -91,7 +91,7 @@ description: Atrium UI gives openmediavault 8 a new web interface. It installs b
 <p>Installed plugins open in the same design, in the right place, and can add items to the dashboard.</p>
 </div>
 <figure class="picture bare">
-<x-shot name="plugins" size="1640x690" narrow="plugins-narrow:640x713" alt="Two add-on items from the dashboard: the QNAP fans and temperatures, such as Fan 1 at 1660 RPM and Bay 3 at 46 °C, and the UPS battery at 100%. On a wide screen they sit beside the QNAP plugin\'s page, with its sub-pages in a section bar and in the System index."></x-shot>
+<x-shot name="plugins" size="1640x690" narrow="plugins-narrow:640x691" alt="Two add-on items from the dashboard: the QNAP fans and temperatures, such as Fan 1 at 1660 RPM and Bay 3 at 46 °C, and the UPS battery at 100%. On a wide screen they sit beside the QNAP plugin\'s page, with its sub-pages in a section bar and in the System index."></x-shot>
 </figure>
 </section>
 
