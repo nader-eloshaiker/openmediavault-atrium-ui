@@ -949,6 +949,8 @@
     "lead": "Atrium UI is a new web interface for openmediavault 8. It puts the everyday jobs of running a NAS where you expect them.",
     "unofficial": "It is an unofficial community plugin. It does not come from the openmediavault project.",
     "classic": "It changes nothing in openmediavault, and the classic interface keeps working beside it.",
+    "version": "Version",
+    "releaseNotes": "What is new in this version",
     "why": {
       "heading": "Why it exists",
       "aim": "HexOS showed that a home NAS can be simple to run. Atrium UI aims to be a free and open source alternative to it, with openmediavault doing the work underneath.",
@@ -963,6 +965,8 @@
     },
     "links": {
       "heading": "Links",
+      "site": "The Atrium UI website: how to install it and how it is built",
+      "components": "The component library: every part of the interface, in light and dark",
       "repo": "Atrium UI on GitHub",
       "issues": "Report a problem or ask for a feature",
       "qnap": "openmediavault-qnap",

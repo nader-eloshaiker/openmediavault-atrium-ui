@@ -2,9 +2,12 @@
 
 `openmediavault-atrium-ui`: Atrium UI, an unofficial, community plugin that gives [openmediavault](https://www.openmediavault.org) 8 a new web interface.
 
+- **Website:** [nader-eloshaiker.github.io/openmediavault-atrium-ui](https://nader-eloshaiker.github.io/openmediavault-atrium-ui/): what it is, how to install it and how it is built.
+- **Component library:** [the published Storybook](https://nader-eloshaiker.github.io/openmediavault-atrium-ui/storybook/): every component and foundation page, in light and dark.
+
 The plugin installs a new single-page application beside the stock one. It talks to OMV's existing backend endpoint (`rpc.php`) with the user's existing login. It does not modify openmediavault, and the stock interface keeps working.
 
-> **Status: Phases 0 to 5 done. Every page that comes with openmediavault is in the new interface, except Diagnostics > Performance statistics. Phase 6, the release, is in progress.** There is no release yet. CI builds a development package on every pull request.
+> **Status: beta.** Every page that comes with openmediavault is in the new interface, except Diagnostics > Performance statistics. Betas are released as `8.0.0-betaN` on the [releases page](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/releases), and the final 8.0.0 is in progress. CI builds a development package on every pull request.
 
 ## Install
 
@@ -57,7 +60,7 @@ That installs the dependencies the first time and starts the app on a mock backe
 | --- | --- |
 | `make dev` | The app on the mock backend. |
 | `make dev-nas` | The app against a real OMV 8 test system (see below). |
-| `make storybook` | The component library's stories, at `http://localhost:6006`. |
+| `make storybook` | The component library's stories, at `http://localhost:6006` (the published copy of `main` is [on the website](https://nader-eloshaiker.github.io/openmediavault-atrium-ui/storybook/)). |
 | `make build` | The production bundle in `web/apps/omv-web-app/dist/`, checked for the security rules. |
 | `make preview` | Serves the last production build. |
 | `make test` | Everything a pull request must pass: lint, types, formatting, unit tests, the contract and the colour audit. |
