@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.0.0-beta14](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta13...v8.0.0-beta14) (2026-12-31)
+
+
+### Features
+
+* **plugins:** open File Browser, OwnTone, PhotoPrism and WeTTY here, with their Open UI button ([#213](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/213)) ([a398cf8](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/a398cf858baef64f596a6bfb7a11b89019ccbbbb))
+
+
+### Bug fixes
+
+* **deps:** clear the ws, js-yaml and glob advisories ([#214](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/214)) ([312a5b9](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/312a5b990e2fa6243a470042c7a6b7e83ad919b0))
+
 ## [8.0.0-beta13](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta12...v8.0.0-beta13) (2026-12-29)
 
 
