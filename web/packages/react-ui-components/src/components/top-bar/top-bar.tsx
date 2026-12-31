@@ -35,6 +35,8 @@ interface TopBarProps
   search?: React.ReactNode;
   /** The density switch (`DensityToggle`). */
   density?: React.ReactNode;
+  /** The upkeep chip (`UpkeepChip`), for administrators: updates and the restart after them. */
+  upkeep?: React.ReactNode;
   /** The pending pill (`PendingPill`), for administrators. */
   pending?: React.ReactNode;
   /** The tasks menu: running and recently ended tasks. */
@@ -62,6 +64,7 @@ function TopBar({
   navToggle,
   search,
   density,
+  upkeep,
   pending,
   tasks,
   classic,
@@ -90,6 +93,7 @@ function TopBar({
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {search}
             {density}
+            {upkeep}
             {pending}
             {tasks}
             {classic ? <div className="hidden sm:flex">{classic}</div> : null}

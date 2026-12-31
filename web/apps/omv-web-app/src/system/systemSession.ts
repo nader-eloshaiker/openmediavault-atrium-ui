@@ -88,6 +88,11 @@ export interface SystemSessionState {
    * its page shows the run when it is opened again. Never the handle (UI-5).
    */
   cronRuns: Readonly<Record<string, number>>;
+  /**
+   * How many updates the top bar's upkeep chip has shown arriving this session, so its parcel drops
+   * in once when updates appear or their count rises, and not again on every page.
+   */
+  upkeepSeen: number;
 }
 
 export const systemSession = createMemoryStore<SystemSessionState>({
@@ -107,6 +112,7 @@ export const systemSession = createMemoryStore<SystemSessionState>({
   cronSaved: false,
   syslogSaved: false,
   cronRuns: {},
+  upkeepSeen: 0,
 });
 
 const timeMarks = savedMarks.track(TIME_MODULES, () =>

@@ -135,6 +135,7 @@ export * from "./components/page-tabs/page-tabs";
 export * from "./components/pending-band/pending-band";
 export * from "./components/pending-pill/pending-pill";
 export * from "./components/picture-parts/picture-name";
+export * from "./components/popover/popover";
 export * from "./components/port-field/port-field";
 export * from "./components/ports-picture/ports-picture";
 export * from "./components/progress-bar/progress-bar";
@@ -196,6 +197,7 @@ export * from "./components/type-to-confirm/type-to-confirm-field";
 export { typedMatches } from "./components/type-to-confirm/typed-matches";
 export * from "./components/ui-provider/ui-provider";
 export type { UiWords } from "./components/ui-provider/ui-words";
+export * from "./components/upkeep-chip/upkeep-chip";
 export * from "./components/used-by/used-by-panel";
 export * from "./components/values-choice/values-choice";
 // The hand-drawn charts the owner chose (journal 2026-11-26, "The charts are settled"): no Recharts.

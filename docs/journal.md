@@ -3504,3 +3504,28 @@ tool rule fixes that: the plugin is a whole file browser drawn in OMV's own inte
   narrowest and widest column, so the tool now drops them as looks, like `width` and `flexGrow`.
   This opens 5 more pages of `openmediavault-hardwareinfo` (13 of 14). No plugin of openmediavault's
   own uses them, so `tests/golden-omv.json` is unchanged.
+
+## 2027-01-01 — The upkeep chip: updates and the restart after them, in the top bar (owner)
+
+A forum user asked for update notifications in the top right corner, like the classic interface's
+bell. Atrium UI showed the count of updates only on the Dashboard and on System > Information.
+
+- **Not a bell:** the owner asked for something better than a copy: "we are trying to be our own
+  thing here with atrium ui". The classic bell is an inbox of news. Atrium UI shows a state instead:
+  one chip in the top bar, beside the pending pill, for administrators only, while there is something
+  to do. It says "3 updates · 1 security" (a package from a `-security` archive), then "Installing",
+  then "Restart needed" when OMV reports one, then "Restarting". When the work is done it leaves;
+  there is nothing to dismiss.
+- **The whole job in one place:** pressing it opens a small panel. Updates: the packages (security
+  first), Install (the Updates page's own task and confirmation) and Review updates. Installing:
+  Show progress. Restart needed: Restart now (the Power page's confirmation and wait) or Later.
+  Waiting updates come before a restart: install, then restart once.
+- **Motion:** the owner asked for "some really clever and relatable animation" and approved the plan:
+  "Great plan, go ahead". It is told as a parcel delivery: the parcel drops in and lands with a
+  squash, a security seal stamps on, the lid opens and the parcel rocks while it installs with a
+  progress track along the chip's foot, the box folds flat and the power mark rises out of it, and
+  the arc turns while the NAS restarts. Each step plays once; only real work loops. Under reduced
+  motion each stage changes at once and the words carry it.
+- **Reads:** no new backend call on opening. The count and the restart come from the shell's
+  System.getInformation; the list (Apt.enumerateUpgraded) is a background read only while updates
+  wait (UI-14). Install and Restart run only from a press, each after one confirmation (UI-4).

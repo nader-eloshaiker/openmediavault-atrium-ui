@@ -5,7 +5,8 @@
 // under the top bar and shrinks into the bar's pending pill while scrolling), then the side
 // navigation (the rail of areas and the index of one area's pages) and the content. Under 1024px the
 // navigation is a drawer. The top bar carries the mark and host, "Go to or do…" (the command
-// palette, `/` or Ctrl/Cmd+K), the density switch, the pending pill, the tasks, "Classic" (this page
+// palette, `/` or Ctrl/Cmd+K), the density switch, the upkeep chip (updates and the restart after
+// them, administrators), the pending pill, the tasks, "Classic" (this page
 // in the classic interface; in the account menu under 640px) and the account. The pages' toasts
 // (5.10) are shown here. It renders nothing the moment the session is gone, so no read under it
 // fetches again after the server data has been dropped.
@@ -46,6 +47,7 @@ import { ShellPalette } from "../organisms/ShellPalette.tsx";
 import { TaskAnnouncer } from "../organisms/TaskAnnouncer.tsx";
 import { TaskOutputDialog } from "../organisms/TaskOutputDialog.tsx";
 import { TasksMenu } from "../organisms/TasksMenu.tsx";
+import { UpkeepIndicator } from "../organisms/UpkeepIndicator.tsx";
 import { UserMenu } from "../organisms/UserMenu.tsx";
 
 export function ShellLayout() {
@@ -123,6 +125,7 @@ function ShellFrame({
                   hint={t(density === "compact" ? "density.on" : "density.off")}
                 />
               }
+              upkeep={admin ? <UpkeepIndicator /> : undefined}
               pending={admin ? <PendingIndicator /> : undefined}
               tasks={<TasksMenu />}
               classic={<ClassicPageLink />}
