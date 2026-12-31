@@ -70,6 +70,14 @@ export const ALLOWED_URLS = new Map([
     "The About page's fixed link to this project's issues (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
   ],
   [
+    "https://nader-eloshaiker.github.io/openmediavault-atrium-ui/",
+    "The About page's fixed link to this project's website (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
+    "https://nader-eloshaiker.github.io/openmediavault-atrium-ui/storybook/",
+    "The About page's fixed link to this project's published component library (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
     "https://nader-eloshaiker.github.io/openmediavault-qnap/",
     "The About page's fixed link to the openmediavault-qnap website (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
   ],
