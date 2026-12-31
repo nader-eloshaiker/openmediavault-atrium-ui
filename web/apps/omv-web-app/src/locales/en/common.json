@@ -10850,5 +10850,47 @@
   "sectionError": {
     "title": "This part of the page could not be shown.",
     "retry": "Try again"
+  },
+  "upkeep": {
+    "word_one": "{{count}} update",
+    "word_other": "{{count}} updates",
+    "wordSecurity": "{{updates}} · {{security}} security",
+    "label_one": "{{count}} update ready",
+    "label_other": "{{count}} updates ready",
+    "labelSecurity_one": "{{updates}}, {{count}} security, ready to install",
+    "labelSecurity_other": "{{updates}}, {{count}} security, ready to install",
+    "installing": "Installing",
+    "installingLabel_one": "Installing {{count}} update",
+    "installingLabel_other": "Installing {{count}} updates",
+    "restart": "Restart needed",
+    "restarting": "Restarting",
+    "restartingLabel": "Restarting the NAS",
+    "panel": {
+      "updates_one": "{{count}} update is ready",
+      "updates_other": "{{count}} updates are ready",
+      "security_one": "{{count}} of them is a security update.",
+      "security_other": "{{count}} of them are security updates.",
+      "securityMark": "Security update",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "listLabel": "Updates ready to install",
+      "loading": "Reading the list of updates…",
+      "install_one": "Install {{count}} update",
+      "install_other": "Install {{count}} updates",
+      "review": "Review updates",
+      "installingTitle_one": "Installing {{count}} update",
+      "installingTitle_other": "Installing {{count}} updates",
+      "installingText": "Services restart while the updates install. You can go on using this page; the install runs on the NAS.",
+      "showProgress": "Show progress",
+      "restartTitle": "Restart needed",
+      "restartText": "The updates installed take full effect after the NAS restarts.",
+      "restartNow": "Restart now",
+      "later": "Later",
+      "restartingTitle": "Restarting",
+      "restartingWait": "Waiting for the NAS to stop…",
+      "restartingDown": "The NAS is starting again. You sign in again when it is back.",
+      "restartingStopped": "Stopped waiting for the NAS.",
+      "checkAgain": "Check again"
+    }
   }
 }

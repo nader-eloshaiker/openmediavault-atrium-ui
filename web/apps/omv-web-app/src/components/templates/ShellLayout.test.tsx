@@ -42,6 +42,8 @@ const READS = new Set([
   "MdMgmt.getCandidates",
   // The menu's one probe of the ZFS plugin (ZFS design 0.11): it runs no command.
   "Zfs.listCompressionTypes",
+  // The upkeep chip's list of waiting updates, read only while updates wait (UpkeepIndicator).
+  "Apt.enumerateUpgraded",
 ]);
 
 async function shell(options: Parameters<typeof renderApp>[0] = {}) {
