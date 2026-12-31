@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.0.0-beta16](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta15...v8.0.0-beta16) (2026-12-31)
+
+
+### Features
+
+* an upkeep chip in the top bar for updates and the restart after them ([#219](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/219)) ([60cac47](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/60cac476b6569ab1e90d48f7c28e9e296d7e084b))
+* show the version, the website and the component library on About ([#220](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/220)) ([00f84d2](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/00f84d2d6adf9f7cb027d3a5df2958001e3c5fab))
+
 ## [8.0.0-beta15](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta14...v8.0.0-beta15) (2026-12-31)
 
 
