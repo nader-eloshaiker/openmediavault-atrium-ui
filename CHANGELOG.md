@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.0-beta15](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta14...v8.0.0-beta15) (2026-12-31)
+
+
+### Bug fixes
+
+* **plugins:** treat a column's minWidth and maxWidth as looks ([#217](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/217)) ([9c5e1be](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/9c5e1beb7d8ce4a7e0ccdbb15b2207e5722336e8))
+
 ## [8.0.0-beta14](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta13...v8.0.0-beta14) (2026-12-31)
 
 
