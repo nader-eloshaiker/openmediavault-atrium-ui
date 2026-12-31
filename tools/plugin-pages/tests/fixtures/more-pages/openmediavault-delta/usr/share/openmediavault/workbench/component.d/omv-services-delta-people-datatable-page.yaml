@@ -14,6 +14,9 @@ data:
     columns:
       - name: _("Name")
         prop: name
+        # Looks only: the classic table's narrowest and widest column.
+        minWidth: 90
+        maxWidth: 400
     actions:
       - template: edit
         execute:

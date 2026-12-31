@@ -3487,3 +3487,20 @@ that button is why the page exists.
   service runs on. While the service is off as saved, the button is disabled.
 - **What it opens:** all four plugins publish (plugin contracts, section 3.8). Any other
   `/externalRedirect` keeps its page classic, as before.
+
+## 2026-12-31 — File Manager stays classic; column widths are looks (owner)
+
+The owner tested `openmediavault-filemanager` on a NAS and was sent to the classic interface. The
+plugin pages tool opens 2 of its 11 pages (the start page and Settings). The browse, edit and search
+pages take several values in their address, draw file names as plugin HTML (UI-7), and use
+`treeFromRelation` and the `localedate` filter; Trash and the shared-folder list link to them. No
+tool rule fixes that: the plugin is a whole file browser drawn in OMV's own interface.
+
+- **No native File Manager page for now:** a page of our own over the plugin's methods was proposed.
+  The owner declined: "this feels like the domain of the plugin and this would be doubling up on it.
+  I don't see this is as a good move at the moment but it may earn it's place in the future". Its
+  browse pages keep opening in the classic interface.
+- **Column widths:** `minWidth` and `maxWidth` on a table column only set the classic table's
+  narrowest and widest column, so the tool now drops them as looks, like `width` and `flexGrow`.
+  This opens 5 more pages of `openmediavault-hardwareinfo` (13 of 14). No plugin of openmediavault's
+  own uses them, so `tests/golden-omv.json` is unchanged.
