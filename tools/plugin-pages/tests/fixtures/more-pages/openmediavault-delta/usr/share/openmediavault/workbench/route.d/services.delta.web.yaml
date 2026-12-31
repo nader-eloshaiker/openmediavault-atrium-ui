@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/web"
+  title: _("Web page")
+  component: omv-services-delta-web-form-page

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "generator": "omv-atrium-ui-plugins 8.0.0",
-  "omvVersion": "8.6.2-1",
+  "omvVersion": "8.9.4-1",
   "plugins": [
     {
       "calls": {
@@ -13061,6 +13061,198 @@
       "serviceStatus": null,
       "source": "generated",
       "version": "8.2.10"
+    },
+    {
+      "calls": {
+        "CertificateMgmt.getList": {
+          "destructive": null,
+          "from": {},
+          "method": "getList",
+          "picker": "sslCertificate",
+          "readonly": true,
+          "request": {
+            "properties": {
+              "limit": { "type": ["integer", "null"] },
+              "search": { "type": ["string", "integer", "null"] },
+              "sortdir": {
+                "enum": ["asc", "ASC", "desc", "DESC"],
+                "type": ["string", "null"]
+              },
+              "sortfield": { "type": ["string", "null"] },
+              "start": { "type": "integer" }
+            },
+            "required": ["start", "limit"],
+            "type": "object",
+            "x-omv-datamodel": "rpc.common.getlist"
+          },
+          "role": "admin",
+          "service": "CertificateMgmt",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "FileBrowser.get": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "get",
+          "picker": null,
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "FileBrowser",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "FileBrowser.set": {
+          "destructive": null,
+          "from": { "destructive": "reading", "readonly": "reading" },
+          "method": "set",
+          "picker": null,
+          "readonly": false,
+          "request": {
+            "additionalProperties": false,
+            "properties": {
+              "enable": {},
+              "port": {},
+              "sharedfolderref": {},
+              "sslcertificateref": {}
+            },
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "FileBrowser",
+          "task": false,
+          "usedBy": ["home"]
+        },
+        "ShareMgmt.enumerateSharedFolders": {
+          "destructive": null,
+          "from": {},
+          "method": "enumerateSharedFolders",
+          "picker": "sharedFolder",
+          "readonly": true,
+          "request": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object",
+            "x-omv-datamodel": null
+          },
+          "role": "admin",
+          "service": "ShareMgmt",
+          "task": false,
+          "usedBy": ["home"]
+        }
+      },
+      "corrected": false,
+      "id": "filebrowser",
+      "menu": [
+        {
+          "classicUrl": "/services/filebrowser",
+          "group": "services",
+          "icon": "mdi:floppy",
+          "page": "home",
+          "path": "services.filebrowser",
+          "position": null,
+          "roles": ["admin"],
+          "text": "File Browser"
+        }
+      ],
+      "package": "openmediavault-filebrowser",
+      "pages": [
+        {
+          "classicUrl": "/services/filebrowser",
+          "component": "omv-services-filebrowser-form-page",
+          "config": {
+            "buttons": [
+              {
+                "enabled": { "args": [{ "prop": "enable" }], "op": "truthy" },
+                "execute": {
+                  "httpsWhen": "sslcertificateref",
+                  "port": "port",
+                  "type": "servicePage"
+                },
+                "kind": "button",
+                "label": "Open UI"
+              },
+              {
+                "execute": { "to": { "core": "/" }, "type": "link" },
+                "kind": "cancel"
+              },
+              { "kind": "submit" }
+            ],
+            "editing": true,
+            "fields": [
+              {
+                "label": "Enabled",
+                "name": "enable",
+                "type": "checkbox",
+                "value": false
+              },
+              {
+                "hint": "Port to listen on.",
+                "label": "Port",
+                "name": "port",
+                "type": "numberInput",
+                "validators": {
+                  "max": 65535,
+                  "min": 1,
+                  "patternType": "port",
+                  "required": true
+                },
+                "value": 3670
+              },
+              {
+                "hasEmptyOption": true,
+                "hint": "The SSL certificate.",
+                "label": "Certificate",
+                "name": "sslcertificateref",
+                "picker": "sslCertificate",
+                "type": "sslCertSelect",
+                "value": ""
+              },
+              {
+                "hasEmptyOption": true,
+                "hint": "The location of the media files. Make sure the user filebrowser or group users can access the files.",
+                "label": "Shared folder",
+                "name": "sharedfolderref",
+                "picker": "sharedFolder",
+                "type": "sharedFolderSelect",
+                "validators": {
+                  "requiredIf": {
+                    "args": [{ "prop": "enable" }],
+                    "op": "truthy"
+                  }
+                },
+                "value": ""
+              }
+            ],
+            "get": { "call": "FileBrowser.get", "params": {} },
+            "hints": [
+              {
+                "dismissible": true,
+                "text": "Get the auto-generated password after the service starts for the first time by running podman logs filebrowser-app | grep 'admin password' in the CLI.",
+                "type": "info"
+              }
+            ],
+            "notice": "Updated File Browser settings.",
+            "post": { "call": "FileBrowser.set", "params": {} }
+          },
+          "from": {},
+          "kind": "form",
+          "opensHere": true,
+          "param": null,
+          "roles": ["admin"],
+          "slug": "home",
+          "title": "File Browser"
+        }
+      ],
+      "serviceStatus": null,
+      "source": "generated",
+      "version": "8.0.10-1"
     },
     {
       "calls": {

@@ -1035,7 +1035,22 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         enabled: { $ref: "#/$defs/constraint" },
         disabled: { type: "boolean" },
         confirm: { $ref: "#/$defs/confirm" },
-        execute: { $ref: "#/$defs/execute" },
+        execute: {
+          anyOf: [{ $ref: "#/$defs/execute" }, { $ref: "#/$defs/servicePage" }],
+        },
+      },
+    },
+    servicePage: {
+      description:
+        "A form button to the service's own web page (UI-3, owner 2026-12-31): the interface builds the address itself from this page's host name, the scheme and the stored value of the form's port field, and opens it in a new tab. https says the scheme; httpsWhen names the form's field whose stored value, when set, makes it https (a certificate). Nothing else of the address comes from the index.",
+      type: "object",
+      additionalProperties: false,
+      required: ["type", "port"],
+      properties: {
+        type: { const: "servicePage" },
+        port: { $ref: "#/$defs/name" },
+        https: { type: "boolean" },
+        httpsWhen: { $ref: "#/$defs/name" },
       },
     },
     formConfig: {

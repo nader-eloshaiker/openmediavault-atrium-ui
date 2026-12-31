@@ -1,0 +1,28 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-delta-otherweb-form-page
+  type: formPage
+  config:
+    fields:
+      - type: checkbox
+        name: enable
+        label: _("Enabled")
+        value: false
+      - type: numberInput
+        name: port
+        label: _("Port")
+        value: 8080
+      - type: checkbox
+        name: usetls
+        label: _("Use TLS")
+        value: false
+    buttons:
+      - text: _("Open UI")
+        enabledConstraint:
+          operator: "truthy"
+          arg0:
+            prop: "enable"
+        execute:
+          type: url
+          url: "/externalRedirect/{{ ['http://', 'nas.example.org', ':', port] | join | encodeuricomponent }}"
