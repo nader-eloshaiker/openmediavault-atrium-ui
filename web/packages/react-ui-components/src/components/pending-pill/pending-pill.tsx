@@ -7,7 +7,7 @@ import { cn } from "../../utils";
 import { popElement, whenLanded } from "../flight/flight";
 
 const pillClass = cva(
-  "relative inline-flex h-control-sm shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold select-none " +
+  "relative inline-flex h-control-sm shrink-0 items-center gap-1 rounded-full border px-2 text-sm font-semibold select-none md:gap-1.5 md:px-2.5 " +
     "transition-[background-color,border-color,color] duration-base [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
