@@ -181,6 +181,13 @@ class CoreLinkTest(CoverageBase):
             notes,
         )
 
+    def test_a_column_width_is_looks_only_and_dropped(self):
+        pg = self.page("people")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        col = pg["config"]["columns"][0]
+        self.assertNotIn("minWidth", col)
+        self.assertNotIn("maxWidth", col)
+
     def test_an_item_link_to_a_core_page_takes_the_same_item(self):
         acts = self.page("people")["config"]["actions"]
         self.assertEqual(

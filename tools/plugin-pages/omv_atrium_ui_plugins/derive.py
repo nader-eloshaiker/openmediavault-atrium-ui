@@ -209,7 +209,7 @@ _GRAPH = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 GRAPHS_MAX = 16
 
 # Settings that only change looks or the classic interface's own state: dropped.
-LOOKS = {"flexGrow", "flex", "class", "stateId", "autofocus", "autocomplete", "icon", "monospace", "hasClearButton", "width", "height", "align", "buttonAlign", "id"}
+LOOKS = {"flexGrow", "flex", "class", "stateId", "autofocus", "autocomplete", "icon", "monospace", "hasClearButton", "width", "minWidth", "maxWidth", "height", "align", "buttonAlign", "id"}
 
 # Page slugs the interface keeps for its own pages of a plugin: /add-ons/<plugin>/page-setup is the
 # plugin's Page setup page (plugin contracts, section 8.1). No plugin page takes one.
