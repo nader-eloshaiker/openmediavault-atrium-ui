@@ -10,7 +10,11 @@ import {
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 
+const SITE = "https://nader-eloshaiker.github.io/openmediavault-atrium-ui/";
+const COMPONENTS =
+  "https://nader-eloshaiker.github.io/openmediavault-atrium-ui/storybook/";
 const REPO = "https://github.com/nader-eloshaiker/openmediavault-atrium-ui";
+const RELEASE = `${REPO}/releases/tag/v${__ATRIUM_VERSION__}`;
 const ISSUES =
   "https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues";
 const QNAP = "https://nader-eloshaiker.github.io/openmediavault-qnap/";
@@ -31,6 +35,13 @@ export function AboutPage() {
         <p className="max-w-prose">
           {t("about.unofficial")} {t("about.classic")}
         </p>
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span>
+            {t("about.version")}{" "}
+            <span className="font-mono">{__ATRIUM_VERSION__}</span>
+          </span>
+          {link(RELEASE, t("about.releaseNotes"))}
+        </p>
       </PageHeader>
 
       <PageSection heading={t("about.why.heading")}>
@@ -48,6 +59,8 @@ export function AboutPage() {
 
       <PageSection heading={t("about.links.heading")}>
         <ul className="flex flex-col gap-line">
+          <li>{link(SITE, t("about.links.site"))}</li>
+          <li>{link(COMPONENTS, t("about.links.components"))}</li>
           <li>{link(REPO, t("about.links.repo"))}</li>
           <li>{link(ISSUES, t("about.links.issues"))}</li>
           <li>{link(QNAP, t("about.links.qnap"))}</li>

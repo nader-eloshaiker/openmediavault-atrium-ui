@@ -146,6 +146,8 @@ finds them. To delete them too, purge the package: `apt purge openmediavault-atr
 
 ## Problems and questions
 
+- Say which version you run. Atrium UI shows it under **About this interface** in the account
+  menu (top right), with a link to what is new in it.
 - Report a problem or ask for a feature on the project's GitHub issues page.
 - Report a security problem privately, as [SECURITY.md](../SECURITY.md) explains. Do not open a
   public issue for it.

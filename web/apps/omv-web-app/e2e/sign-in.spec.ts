@@ -137,6 +137,14 @@ test("an administrator uses the shell: menus, a page with tabs, and applying pen
   await expect(
     page.getByRole("link", { name: new RegExp(copy.about.links.repo) }),
   ).toHaveAttribute("rel", /noopener/);
+  // The version this build belongs to, with its release notes, the website and the components.
+  await expect(page.getByText(/^8\.\d+\.\d+(-beta\d+)?$/u)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.about.releaseNotes) }),
+  ).toHaveAttribute("href", /\/releases\/tag\/v8\.\d+\.\d+/u);
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.about.links.components) }),
+  ).toHaveAttribute("href", /\/openmediavault-atrium-ui\/storybook\/$/u);
 
   // A page with tabs (slice 24): the menu opens its first tab, which takes focus to its title, and
   // the top bar's "Classic" opens the same tab there, in the hash form. Opening it draws nothing.

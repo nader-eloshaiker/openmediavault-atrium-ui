@@ -18,6 +18,12 @@ import { defineConfig } from "vitest/config";
 
 const BASE = "/ui/";
 
+/** The release this build belongs to: version.txt, which release-please moves in each release. */
+const VERSION = readFileSync(
+  new URL("../../../version.txt", import.meta.url),
+  "utf8",
+).trim();
+
 /** The test VM's address: $NAS_HOST, or NAS_HOST in the test env file. Never committed. */
 function nasHost(): string | undefined {
   const fromEnv = process.env.NAS_HOST?.trim();
@@ -79,6 +85,8 @@ function mockServiceWorker(): Plugin {
 export default defineConfig(({ command, mode }) => ({
   base: BASE,
   clearScreen: false,
+  // A build-time constant, shown on the About page; no request reads it.
+  define: { __ATRIUM_VERSION__: JSON.stringify(VERSION) },
   server: {
     proxy:
       command === "serve" && mode === "development"
