@@ -1,3 +1,11 @@
+openmediavault-atrium-ui (8.0.0~beta16) stable; urgency=low
+
+  * An upkeep chip in the top bar for updates and the restart after them
+    (#219).
+  * Show the version, the website and the component library on About (#220).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Thu, 31 Dec 2026 23:10:21 +0000
+
 openmediavault-atrium-ui (8.0.0~beta15) stable; urgency=low
 
   * Treat a column's minWidth and maxWidth as looks (#217).
