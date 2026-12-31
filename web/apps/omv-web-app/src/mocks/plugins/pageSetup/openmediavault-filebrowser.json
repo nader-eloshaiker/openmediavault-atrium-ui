@@ -1,0 +1,136 @@
+{
+  "calls": [
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FileBrowser.get",
+      "kind": "none",
+      "lost": null,
+      "readonly": true,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["home"]
+    },
+    {
+      "from": { "kind": "reading", "readonly": "reading" },
+      "key": "FileBrowser.set",
+      "kind": "none",
+      "lost": null,
+      "readonly": false,
+      "reasons": [],
+      "task": false,
+      "typeField": null,
+      "typeFields": [],
+      "usedBy": ["home"]
+    }
+  ],
+  "checks": [
+    { "name": "Its own files", "notes": [], "passed": true },
+    {
+      "name": "Page setup format",
+      "notes": [
+        "no packaged page setup: built from the plugin's own settings pages"
+      ],
+      "passed": true
+    },
+    { "name": "Own calls only", "notes": [], "passed": true },
+    { "name": "Every page can be drawn", "notes": [], "passed": true },
+    {
+      "name": "Every destructive call has its kind",
+      "notes": [],
+      "passed": true
+    }
+  ],
+  "corrected": false,
+  "correctionRefused": [],
+  "defaultLost": {
+    "access": "Only its settings are removed.",
+    "data": "This may erase data that cannot be recovered.",
+    "service": "This stops the service for a moment."
+  },
+  "disabled": false,
+  "package": "openmediavault-filebrowser",
+  "pageSetup": {
+    "calls": {
+      "FileBrowser.get": {
+        "destructive": { "kind": "none" },
+        "readonly": true
+      },
+      "FileBrowser.set": {
+        "destructive": { "kind": "none" },
+        "readonly": false
+      }
+    },
+    "format": 1,
+    "package": "openmediavault-filebrowser",
+    "pages": {
+      "omv-services-filebrowser-form-page": {
+        "fields": {
+          "enable": { "label": "Enabled" },
+          "port": { "hint": "Port to listen on.", "label": "Port" },
+          "sharedfolderref": {
+            "hint": "The location of the media files. Make sure the user filebrowser or group users can access the files.",
+            "label": "Shared folder"
+          },
+          "sslcertificateref": {
+            "hint": "The SSL certificate.",
+            "label": "Certificate"
+          }
+        },
+        "opensHere": true,
+        "title": "File Browser"
+      }
+    },
+    "pluginVersion": "8.0.10-1"
+  },
+  "pages": [
+    {
+      "canOpen": true,
+      "columns": [],
+      "component": "omv-services-filebrowser-form-page",
+      "emptyText": null,
+      "fields": [
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": null,
+          "label": "Enabled",
+          "name": "enable"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "Port to listen on.",
+          "label": "Port",
+          "name": "port"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The location of the media files. Make sure the user filebrowser or group users can access the files.",
+          "label": "Shared folder",
+          "name": "sharedfolderref"
+        },
+        {
+          "from": { "hint": "reading", "label": "reading" },
+          "hint": "The SSL certificate.",
+          "label": "Certificate",
+          "name": "sslcertificateref"
+        }
+      ],
+      "from": {
+        "emptyText": "reading",
+        "opensHere": "reading",
+        "title": "reading"
+      },
+      "kind": "form",
+      "opensHere": true,
+      "slugs": ["home"],
+      "title": "File Browser",
+      "why": []
+    }
+  ],
+  "plugin": "filebrowser",
+  "published": true,
+  "setAside": [],
+  "source": "generated",
+  "version": "8.0.10-1"
+}

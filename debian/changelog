@@ -1,3 +1,11 @@
+openmediavault-atrium-ui (8.0.0~beta14) stable; urgency=low
+
+  * Open File Browser, OwnTone, PhotoPrism and WeTTY here, with their Open
+    UI button (#213).
+  * Clear the ws, js-yaml and glob advisories (#214).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Thu, 31 Dec 2026 00:58:27 +0000
+
 openmediavault-atrium-ui (8.0.0~beta13) stable; urgency=low
 
   * Show the ZFS cache in the memory chart, and choose how many busy

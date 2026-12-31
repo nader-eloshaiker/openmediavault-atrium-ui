@@ -187,6 +187,18 @@ CORE_LINKS = {
 LEAVE_BUTTONS = ("cancel", "back")
 # The page that sends to another site (`/externalRedirect/<address>`): never a core page (UI-7).
 EXTERNAL_REDIRECT = "/externalRedirect"
+# A form page's button to the service's own web page (UI-3, owner 2026-12-31): the classic page
+# builds `<scheme>://<this page's host>:<port>` and sends it through `/externalRedirect`. Only these
+# two forms are read: the scheme literal in the list, or `https` when a field holds a value (a
+# certificate) and `http` when not. The port is a number field of the same form. The interface
+# builds the address itself (plugins/servicePage.ts); nothing of the template reaches it.
+_SP_NAME = r"[A-Za-z_][A-Za-z0-9_]{0,63}"
+_SERVICE_PAGE = re.compile(
+    r"^/externalRedirect/"
+    r"(?:\{%\s*if\s+(?P<tls>" + _SP_NAME + r")\s*%\}https\{%\s*else\s*%\}http\{%\s*endif\s*%\})?"
+    r"\{\{\s*\[\s*'(?P<scheme>https?)?://'\s*,\s*location\(\)\s*\|\s*get\('hostname'\)\s*,\s*':'\s*,\s*"
+    r"(?P<port>" + _SP_NAME + r")\s*\]\s*\|\s*join\s*\|\s*encodeuricomponent\s*\}\}$"
+)
 # openmediavault's download page (`/download?service=...&method=...`): a plugin page never uses it;
 # the download endpoint is only for the built contract's fixed list (UI-4).
 DOWNLOAD = "/download"
@@ -939,7 +951,7 @@ class Deriver:
         )
         return out
 
-    def _button(self, b):
+    def _button(self, b, form_fields=None):
         self._only(b, {"template", "text", "execute", "url", "enabledConstraint", "disabled", "confirmationDialogConfig"}, "button")
         tpl = b.get("template")
         if tpl is not None and tpl not in ("submit", "cancel", "back"):
@@ -955,6 +967,10 @@ class Deriver:
         if confirm:
             out["confirm"] = confirm
         leaves = "url" in b or (isinstance(b.get("execute"), dict) and b["execute"].get("type") == "url")
+        web = self._service_page(b, tpl, confirm, form_fields)
+        if web is not None:
+            out["execute"] = web
+            return out
         try:
             if "url" in b:
                 out["execute"] = {"type": "link", "to": self._link(b["url"])}
@@ -973,10 +989,40 @@ class Deriver:
             return None
         return out
 
-    def _buttons(self, buttons):
+    def _buttons(self, buttons, form_fields=None):
+        """`form_fields`: a form page's fields, the only place a button to the service's own web
+        page may stand (_service_page)."""
         if not isinstance(buttons, list):
             raise Unsupported("buttons that are not a list")
-        return [x for x in (self._button(b) for b in buttons) if x is not None]
+        return [x for x in (self._button(b, form_fields) for b in buttons) if x is not None]
+
+    def _service_page(self, b, tpl, confirm, form_fields):
+        """A form button whose link is the service's own web page (_SERVICE_PAGE): `{"type":
+        "servicePage", "port": <field>}` with `"https": <bool>` or `"httpsWhen": <field>`. None for
+        any other button, which _link then reads (and an `/externalRedirect` keeps classic)."""
+        ex = b.get("execute")
+        url = b.get("url") if "url" in b else (ex.get("url") if isinstance(ex, dict) and ex.get("type") == "url" else None)
+        m = _SERVICE_PAGE.match(url) if isinstance(url, str) else None
+        if m is None:
+            return None
+        if isinstance(ex, dict):
+            self._only(ex, {"type", "url"}, "link action")
+        if tpl is not None or confirm or form_fields is None:
+            raise Unsupported("it links to another site, which a plugin page never does (UI-3, UI-7)")
+        if (m.group("tls") is None) == (m.group("scheme") is None):
+            raise Unsupported("it links to the service's own web page in a way the tool cannot read")
+        by_name = {f["name"]: f for f in _flat(form_fields) if f.get("name")}
+        port = by_name.get(m.group("port"))
+        if port is None or port["type"] != "numberInput":
+            raise Unsupported("it links to the service's own web page on a port that is not a number field of the form")
+        out = {"type": "servicePage", "port": port["name"]}
+        if m.group("tls") is not None:
+            if m.group("tls") not in by_name:
+                raise Unsupported("it links to the service's own web page with https set by a value the form does not hold")
+            out["httpsWhen"] = m.group("tls")
+        else:
+            out["https"] = m.group("scheme") == "https"
+        return out
 
     # --- fields -------------------------------------------------------------------------------
 
@@ -1319,7 +1365,7 @@ class Deriver:
                 if u.key == post["call"] and u.use == "save":
                     u.params |= names
         if "buttons" in cfg:
-            out["buttons"] = self._buttons(cfg["buttons"])
+            out["buttons"] = self._buttons(cfg["buttons"], out["fields"])
         hints = self._hints(cfg.get("hints"))
         if hints:
             out["hints"] = hints

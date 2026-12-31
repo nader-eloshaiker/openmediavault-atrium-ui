@@ -1012,3 +1012,55 @@ describe("the ZFS plugin's list pages (slice 16)", () => {
     expect(lastParams("zfs.getScrubJobList")).toEqual({ start: 0, limit: -1 });
   });
 });
+
+describe("a plugin's button to the service's own web page (UI-3, owner 2026-12-31)", () => {
+  const FILE_BROWSER = "/add-ons/filebrowser/home";
+
+  it("opens the saved port on this page's host in a new tab", async () => {
+    await open(FILE_BROWSER);
+    const link = await screen.findByRole(
+      "link",
+      { name: "Open UI (opens in a new tab)" },
+      LONG,
+    );
+    expect(link).toHaveAttribute(
+      "href",
+      `http://${window.location.hostname}:3670/`,
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(lastParams("FileBrowser.get")).toBeDefined();
+  });
+
+  it("opens https when a certificate is saved, and nothing while the service is off", async () => {
+    const state = newPluginMockState();
+    state.fileBrowser.settings = {
+      ...state.fileBrowser.settings,
+      port: 8443,
+      sslcertificateref: "6c5a1f2e-7d3b-4c8a-9e10-2b3c4d5e6f70",
+    };
+    const view = await open(FILE_BROWSER, state);
+    expect(
+      await screen.findByRole(
+        "link",
+        { name: "Open UI (opens in a new tab)" },
+        LONG,
+      ),
+    ).toHaveAttribute("href", `https://${window.location.hostname}:8443/`);
+    view.unmount();
+
+    const off = newPluginMockState();
+    off.fileBrowser.settings = { ...off.fileBrowser.settings, enable: false };
+    await open(FILE_BROWSER, off);
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Open UI (opens in a new tab)" },
+        LONG,
+      ),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("link", { name: "Open UI (opens in a new tab)" }),
+    ).toBeNull();
+  });
+});

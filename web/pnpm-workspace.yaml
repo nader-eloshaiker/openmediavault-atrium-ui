@@ -112,8 +112,13 @@ catalogs:
 # each when its parent depends on a fixed version.
 overrides:
   # Storybook's docgen plugin pins glob 13 (GHSA-3g3m-2fjr-6pw4), which also brings a vulnerable
-  # minimatch (GHSA-g3hv-75wg-m249). glob 14.0.2 fixes both; its API is unchanged for this use.
-  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.2
+  # minimatch (GHSA-g3hv-75wg-m249). glob 14 has three later advisories on its ignore patterns
+  # (GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553, GHSA-ph72-6qx5-m2gq), fixed only in 15.0.5. The
+  # plugin calls globSync alone, which glob 15 keeps unchanged.
+  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^15.0.20
+  # orval pins js-yaml 4.3.2 exactly (GHSA-2xrw-5p2q-h55j, high).
+  # 4.3.3 is a patch release of the same API. Remove this when orval moves past 4.3.2.
+  "orval>js-yaml": ^4.3.3
   # eslint, orval (through execa) and others bring cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, on
   # Windows only, so not on the NAS or CI, but the audit fails on it). 7.1 is a minor release of
   # the same API. It comes in by too many paths to scope one, so every 7.0.x is replaced.

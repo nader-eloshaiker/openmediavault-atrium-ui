@@ -511,6 +511,30 @@ first look is every section of Atrium UI and the plugin items the classic interf
 (`dashboard_widgets`) holds; nothing is written until the person saves or dismisses the notice of
 new items (UI-4). An item the person has not been shown in the chooser or the notice is new.
 
+### 3.8 The service's own web page
+
+The owner's rule change of 2026-12-31 (UI-3; journal "A button to the service's own web page")
+opens the four plugins that stayed classic for one button: the home pages of filebrowser, owntone,
+photoprism and wetty. Each is a settings form with an "Open UI" button that the classic interface
+sends through `/externalRedirect` to the service's own web server on the same NAS. Measured the same
+day at the pinned `OMV_REF` and `OMV_ZFS_REF` (`tests/golden-omv.json`): 155 pages open (151 before),
+and 22 plugins are published (18 before).
+
+- **What the tool reads:** a form page's plain button (no template, no confirmation) whose link is
+  exactly `/externalRedirect/` and then `['http://', location() | get('hostname'), ':', <port>]`
+  joined and encoded, or the same with `'://'` after
+  `{% if <field> %}https{% else %}http{% endif %}`. `<port>` must be a `numberInput` field of the
+  form, and `<field>` a field of the form. The index gets `{"type": "servicePage", "port": <port>}`
+  with `"https": true | false` or `"httpsWhen": <field>`, and nothing of the template.
+- **What the interface does:** it builds `<scheme>://<this page's host>:<port>/` in code from the
+  form's stored values, so the button opens what is saved and running, never a value still being
+  edited. A stored port that is not a whole number from 1 to 65535 gives no address. The button is
+  a link in a new tab with `rel="noopener noreferrer"`, the new-tab mark and "(opens in a new tab)";
+  without an address, or while its `enabled` constraint does not hold on the stored values (the
+  service is off), it is a disabled button.
+- **What stays classic:** any other `/externalRedirect`: another host, a path, a table action (left
+  out, section 3.5), a button outside a form, or a port that is not a number field of the form.
+
 ## 4. What a packaged fragment adds
 
 A fragment is one small JSON file in the plugin's package, at

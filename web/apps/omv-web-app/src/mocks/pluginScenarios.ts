@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Other plugins' pages on the mock (plugin contracts, section 6): the plugin index, and the backend of
-// seven plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut) and
-// wallpaper (wbprefs), of omv-extras' compose and ZFS plugins and of the QNAP plugin, with the graph pictures
+// eight plugins from OMV's own repository, FTP, USB backup, ClamAV, Podman, Kubernetes, UPS (nut),
+// wallpaper (wbprefs) and File Browser, of omv-extras' compose and ZFS plugins and of the QNAP plugin, with the graph pictures
 // (graphPictures.ts), so their generated pages can be seen and walked on `pnpm dev:mock`, in the
 // app's tests and in the browser test. The answers remember what is written: a share added, a ban
 // rule deleted, a backup job changed, an image pulled or a compose file stopped reads back as
@@ -10,8 +10,8 @@
 // composeAnswers.ts, QNAP's in qnapAnswers.ts and the ZFS plugin's own calls in zfsPluginAnswers.ts. Example names and documentation addresses only. Development and test code only
 // (UI-11); a production build never imports it.
 //
-// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these ten plugins:
-// the seven at the pinned OMV_REF (.github/workflows/ci.yml), openmediavault-compose 8.2.10 at
+// plugins/pluginIndex.json is what the tool (tools/plugin-pages) writes for these eleven plugins:
+// the eight at the pinned OMV_REF (.github/workflows/ci.yml), openmediavault-compose 8.2.10 at
 // commit 2c45df80e102fd532e8e24a321274c7c7b58415b of github.com/OpenMediaVault-Plugin-Developers/
 // openmediavault-compose, and openmediavault-qnap 8.0.26 at commit
 // 85e4b0180ad2b7a877ea2efd733a856455c89c66 of its public repository, and openmediavault-zfs 8.1.8 at
@@ -24,7 +24,8 @@
 //   tree=$(mktemp -d) compose=$(mktemp -d) qnap=$(mktemp -d) zfs=$(mktemp -d)
 //   git -C "$OMV_SOURCE_DIR" archive "$ref" deb/openmediavault deb/openmediavault-ftp \
 //       deb/openmediavault-usbbackup deb/openmediavault-clamav deb/openmediavault-podman \
-//       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs | tar -x -C "$tree"
+//       deb/openmediavault-k8s deb/openmediavault-nut deb/openmediavault-wbprefs \
+//       deb/openmediavault-filebrowser | tar -x -C "$tree"
 //   git -C "$COMPOSE_SOURCE_DIR" archive 2c45df80e102fd532e8e24a321274c7c7b58415b \
 //       | tar -x -C "$compose"
 //   git -C "$QNAP_SOURCE_DIR" archive 85e4b0180ad2b7a877ea2efd733a856455c89c66 | tar -x -C "$qnap"
@@ -103,6 +104,7 @@ export const PLUGIN_MODULES = {
   UsbBackup: { usbbackup: "USB backup." },
   ClamAV: { clamav: "Antivirus." },
   Nut: { nut: "UPS." },
+  FileBrowser: { filebrowser: "File Browser" },
   Qnap: QNAP_MODULES,
 } as const satisfies Record<string, Record<string, string>>;
 
@@ -144,6 +146,8 @@ export interface PluginMockState {
   compose: ComposeMockState;
   k8s: K8sMockState;
   nut: { settings: Row; stats: string };
+  /** File Browser's settings: its own web page is at this NAS's host, on the port saved here. */
+  fileBrowser: { settings: Row };
   qnap: QnapMockState;
   /** The ZFS plugin's own calls (its jobs, ARC report and settings). */
   zfs: ZfsPluginMockState;
@@ -433,6 +437,14 @@ export function newPluginMockState(): PluginMockState {
     compose: newComposeMockState(),
     k8s: newK8sMockState(),
     qnap: newQnapMockState(),
+    fileBrowser: {
+      settings: {
+        enable: true,
+        port: 3670,
+        sslcertificateref: "",
+        sharedfolderref: FOLDER_A,
+      },
+    },
     nut: {
       settings: {
         enable: true,
@@ -807,6 +819,25 @@ function nutAnswer(state: PluginMockState, method: string, params: unknown) {
   }
 }
 
+function fileBrowserAnswer(
+  state: PluginMockState,
+  method: string,
+  params: unknown,
+) {
+  switch (method) {
+    case "get":
+      return ok(clone(state.fileBrowser.settings));
+    case "set":
+      state.fileBrowser.settings = {
+        ...state.fileBrowser.settings,
+        ...clone(paramsOf(params)),
+      };
+      return written(state, "FileBrowser", ok(state.fileBrowser.settings));
+    default:
+      return undefined;
+  }
+}
+
 /** A UPS on mains, fully charged, as upsc reports one (no serial number). */
 const NUT_VARIABLES = {
   battery_charge: 100,
@@ -886,6 +917,8 @@ export function pluginAnswer(
       return method === "get" ? folderBrowserAnswer(params) : undefined;
     case "Nut":
       return nutAnswer(state, method, params) ?? unknownMethod();
+    case "FileBrowser":
+      return fileBrowserAnswer(state, method, params) ?? unknownMethod();
     case "Qnap": {
       // A settings write leaves the plugin's module pending, as its engine module marks it.
       const answer = qnapAnswer(state.qnap, method, params) ?? unknownMethod();

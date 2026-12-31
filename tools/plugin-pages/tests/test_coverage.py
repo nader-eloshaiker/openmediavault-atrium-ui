@@ -194,3 +194,29 @@ class CoreLinkTest(CoverageBase):
         pg = self.page("away")
         self.assertFalse(pg["opensHere"])
         self.assertEqual(pg["why"], ["it links to a page outside this plugin"])
+
+
+class ServicePageTest(CoverageBase):
+    """A form button to the service's own web page (UI-3, owner 2026-12-31)."""
+
+    def test_https_when_a_field_holds_a_value(self):
+        pg = self.page("web")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        button = pg["config"]["buttons"][0]
+        self.assertEqual(button["execute"], {"type": "servicePage", "port": "port", "httpsWhen": "usetls"})
+        self.assertEqual((button["label"], button["enabled"]["op"]), ("Open UI", "truthy"))
+
+    def test_a_literal_scheme(self):
+        pg = self.page("plainweb")
+        self.assertTrue(pg["opensHere"], pg.get("why"))
+        self.assertEqual(pg["config"]["buttons"][0]["execute"], {"type": "servicePage", "port": "port", "https": False})
+
+    def test_a_port_that_is_not_a_number_field_keeps_the_page_classic(self):
+        pg = self.page("textweb")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("a port that is not a number field of the form", pg["why"][0])
+
+    def test_another_host_keeps_the_page_classic(self):
+        pg = self.page("otherweb")
+        self.assertFalse(pg["opensHere"])
+        self.assertIn("(UI-3, UI-7)", pg["why"][0])

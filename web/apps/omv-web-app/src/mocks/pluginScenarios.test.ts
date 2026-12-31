@@ -34,6 +34,7 @@ describe("the plugin mock", () => {
     expect(PLUGIN_INDEX.plugins.map((p) => p.id).sort()).toEqual([
       "clamav",
       "compose",
+      "filebrowser",
       "ftp",
       "k8s",
       "nut",

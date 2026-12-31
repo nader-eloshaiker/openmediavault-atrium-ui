@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/delta/plainweb"
+  title: _("Plain web page")
+  component: omv-services-delta-plainweb-form-page
