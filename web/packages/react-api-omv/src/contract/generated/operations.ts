@@ -2664,6 +2664,7 @@ export const SCHEMAS: SchemaTable = {
       },
       parentdevicefile: {
         type: "string",
+        "x-omv-coerce": true,
       },
       devlinks: {
         type: "array",
@@ -2747,6 +2748,7 @@ export const SCHEMAS: SchemaTable = {
         type: "array",
         items: {
           type: "string",
+          "x-omv-coerce": true,
         },
       },
       comment: {
@@ -2996,6 +2998,7 @@ export const SCHEMAS: SchemaTable = {
       },
       parentdevicefile: {
         type: "string",
+        "x-omv-coerce": true,
       },
       devlinks: {
         type: "array",
@@ -3070,6 +3073,7 @@ export const SCHEMAS: SchemaTable = {
         type: "array",
         items: {
           type: "string",
+          "x-omv-coerce": true,
         },
       },
       comment: {
@@ -3828,6 +3832,7 @@ export const SCHEMAS: SchemaTable = {
       },
       parentdevicefile: {
         type: "string",
+        "x-omv-coerce": true,
       },
       devlinks: {
         type: "array",
@@ -3902,6 +3907,7 @@ export const SCHEMAS: SchemaTable = {
         type: "array",
         items: {
           type: "string",
+          "x-omv-coerce": true,
         },
       },
       comment: {
