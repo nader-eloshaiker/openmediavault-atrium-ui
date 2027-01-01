@@ -185,6 +185,56 @@ WIDGETS = {
                 params:
                   start: "first"
     """,
+    # openmediavault 8.10 and later: the data in `dataSource`, a span in `cols`.
+    "source-gauge": """
+        id: dddddddd-dddd-4ddd-8ddd-dddddddddddd
+        title: _("Alpha battery")
+        type: chart
+        cols: 2
+        dataSource:
+          kind: request
+          service: Alpha
+          method: getStats
+        chart:
+          type: advanced-gauge
+          min: 0
+          max: 100
+          dataConfig:
+            - label: _("Charge")
+              prop: charge
+              backgroundColor: "#4cd964"
+    """,
+    "source-tiles": """
+        id: eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee
+        title: _("Alpha devices")
+        type: grid
+        dataSource:
+          kind: datastore
+          proxy:
+            service: Alpha
+            get:
+              method: getVolumeList
+              params:
+                start: 0
+                limit: -1
+          sorters:
+            - prop: name
+              dir: asc
+        grid:
+          item:
+            title: '{{ name }}'
+            content: '{{ state }}'
+    """,
+    "source-service": """
+        id: ffffffff-ffff-4fff-8fff-ffffffffffff
+        title: _("Alpha system")
+        type: value
+        dataSource:
+          kind: service
+          name: system-information
+        value:
+          value: "{{ hostname }}"
+    """,
 }
 
 
@@ -217,7 +267,14 @@ class DashboardItemsTest(unittest.TestCase):
     def test_the_drawable_widgets_open(self):
         self.assertEqual(
             {t: i["kind"] for t, i in self.items.items()},
-            {"Alpha load": "gauge", "Alpha jobs": "table", "Alpha volumes": "tiles", "Alpha history": "graph"},
+            {
+                "Alpha load": "gauge",
+                "Alpha jobs": "table",
+                "Alpha volumes": "tiles",
+                "Alpha history": "graph",
+                "Alpha battery": "gauge",
+                "Alpha devices": "tiles",
+            },
         )
 
     def test_a_gauge_keeps_its_range_parts_and_words(self):
@@ -250,6 +307,14 @@ class DashboardItemsTest(unittest.TestCase):
         self.assertEqual(g["roles"], ["admin"])
         self.assertEqual(g["reloadSeconds"], 60)
 
+    def test_a_data_source_reads_as_the_settings_did(self):
+        g = self.items["Alpha battery"]
+        self.assertEqual(g["config"]["call"], "Alpha.getStats")
+        self.assertEqual(g["config"]["parts"], [{"label": "Charge", "prop": "charge"}])
+        t = self.items["Alpha devices"]
+        self.assertEqual(t["config"]["store"]["call"], "Alpha.getVolumeList")
+        self.assertEqual(t["config"]["store"]["sorters"][0]["prop"], "name")
+
     def test_what_stays_classic_says_why(self):
         why = {t: c["why"][0] for t, c in self.classic.items()}
         self.assertIn("UI-10", why["Alpha bad graph"])
@@ -261,6 +326,7 @@ class DashboardItemsTest(unittest.TestCase):
         self.assertIn("file", why["Alpha links"])
         self.assertIn("another package", why["Alpha disks"])
         self.assertIn("do not match", why["Alpha wrong"])
+        self.assertIn("service", why["Alpha system"])
 
     def test_the_items_calls_join_the_index_with_their_ids(self):
         calls = self.res.calls
@@ -273,8 +339,8 @@ class DashboardItemsTest(unittest.TestCase):
     def test_the_index_holds_the_items_and_matches_its_format(self):
         doc = index.make(self.ctx, [self.res])
         entry = doc["plugins"][0]
-        self.assertEqual(len(entry["dashboard"]["items"]), 4)
-        self.assertEqual(len(entry["dashboard"]["classic"]), 9)
+        self.assertEqual(len(entry["dashboard"]["items"]), 6)
+        self.assertEqual(len(entry["dashboard"]["classic"]), 10)
         self.assertEqual(jsonschema.errors(jsonschema.load("plugin-index.schema.json"), doc), [])
 
     def test_the_summary_names_the_items(self):
