@@ -53,7 +53,7 @@ describe("NasMap", () => {
       "Backup, on disks sdb and sdc",
       "tank, on disk sdd",
       "System drive, on disk nvme0n1",
-      "Not in use",
+      "No file system",
     ]);
     expect(rows()[0]).toHaveAccessibleName(
       "Data drive, on disk sda: 62 percent used. Shared folders: Photos, Music and Documents.",
@@ -443,7 +443,9 @@ describe("NasMap", () => {
       screen.getByText("Not checked yet: sda, sdb, sdc, sdd and sde"),
     ).toBeVisible();
     expect(
-      screen.getByText("Disks sda, sdb, sdc, sdd and sde are not in use yet."),
+      screen.getByText(
+        "Disks sda, sdb, sdc, sdd and sde hold no file system. They may be in a RAID array or LVM: the Disks page shows their use.",
+      ),
     ).toBeVisible();
     const add = screen.getByRole("button", { name: "Add storage" });
     expect(add).toHaveAttribute("data-key", "add-storage");
@@ -533,7 +535,7 @@ describe("NasMap", () => {
     const labels = rows().map((r) => r.getAttribute("aria-label"));
     expect(labels.slice(-2)).toEqual([
       "In a RAID array: disks sdb and sdc. The RAID page shows the array.",
-      "Not in use: disk sde. Add storage to keep files on it.",
+      "No file system: disk sde. It may be in a RAID array or LVM. The Disks page shows its use.",
     ]);
     const raid = rows().at(-2) as HTMLElement;
     expect(raid).toHaveAttribute("data-kind", "raid");

@@ -8,7 +8,7 @@
 // drives stand on the page, and a group is drawn by what holds it together. The drives of one pool,
 // array or file system stand side by side on one shared base, its name and what it is made as above
 // them once ("bulk", "ZFS pool, RAID-Z1"); the drives in none stand apart, each on a base of its own,
-// under "Not in use". Each drive's words are under its own drawing, a line each: its device, what it is
+// under "No file system". Each drive's words are under its own drawing, a line each: its device, what it is
 // ("M.2 SATA SSD"), its size and its temperature, so the form is never said by shape alone.
 //
 // Every drive is as tall as the others at its size and as wide as its own device's proportion
