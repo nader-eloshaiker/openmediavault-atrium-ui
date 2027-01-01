@@ -152,9 +152,13 @@ export const NAS_MAP_WORDS: NasMapWords = {
     return `In a RAID array: ${devices.length === 1 ? "disk" : "disks"} ${listWords(devices)}${ill}. The RAID page shows the array.`;
   },
   unused: (devices) =>
-    `${devices.length === 1 ? "Disk" : "Disks"} ${listWords(devices)} ${devices.length === 1 ? "is" : "are"} not in use yet.`,
+    devices.length === 1
+      ? `Disk ${listWords(devices)} holds no file system. It may be in a RAID array or LVM: the Disks page shows its use.`
+      : `Disks ${listWords(devices)} hold no file system. They may be in a RAID array or LVM: the Disks page shows their use.`,
   unusedLabel: (devices) =>
-    `Not in use: ${devices.length === 1 ? "disk" : "disks"} ${listWords(devices)}. Add storage to keep files on ${devices.length === 1 ? "it" : "them"}.`,
+    devices.length === 1
+      ? `No file system: disk ${listWords(devices)}. It may be in a RAID array or LVM. The Disks page shows its use.`
+      : `No file system: disks ${listWords(devices)}. They may be in a RAID array or LVM. The Disks page shows their use.`,
   unusedFolders: "Shared folders live on storage.",
   moreRows: {
     link: (n, ok) => (ok ? `${String(n)} more, all OK` : `${String(n)} more`),

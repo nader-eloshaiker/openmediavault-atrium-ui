@@ -22,7 +22,11 @@ const pool = (name: string): NasFrontRun => ({
   rank: "pool",
 });
 const SYSTEM: NasFrontRun = { id: "system", name: "System", rank: "system" };
-const LOOSE: NasFrontRun = { id: "loose", name: "Not in use", rank: "loose" };
+const LOOSE: NasFrontRun = {
+  id: "loose",
+  name: "No file system",
+  rank: "loose",
+};
 const DATA: NasFrontRun = { id: "fs:a", name: "Data", rank: "fs" };
 const RAID: NasFrontRun = { id: "raid", name: "RAID array", rank: "array" };
 
@@ -59,7 +63,7 @@ describe("nasFrontGroups", () => {
       ["apps", ["sde", "sdf"]],
       ["bulk", ["sda", "sdb", "sdg", "sdh"]],
       ["System", ["sdc"]],
-      ["Not in use", ["sdd", "sdi", "sdj"]],
+      ["No file system", ["sdd", "sdi", "sdj"]],
     ]);
   });
 
@@ -79,7 +83,7 @@ describe("nasFrontGroups", () => {
       "RAID array",
       "Data",
       "System",
-      "Not in use",
+      "No file system",
     ]);
   });
 
@@ -91,7 +95,7 @@ describe("nasFrontGroups", () => {
         { device: "sdb", run: LOOSE },
         { device: "sdc", run: LOOSE, usb: true },
       ]),
-    ).toEqual([["Not in use", ["sdb", "sdaa", "sdc", "sdi"]]]);
+    ).toEqual([["No file system", ["sdb", "sdaa", "sdc", "sdi"]]]);
   });
 
   it("gives the same groups whatever order the disks come in", () => {

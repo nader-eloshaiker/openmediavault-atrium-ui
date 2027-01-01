@@ -3529,3 +3529,22 @@ bell. Atrium UI showed the count of updates only on the Dashboard and on System 
 - **Reads:** no new backend call on opening. The count and the restart come from the shell's
   System.getInformation; the list (Apt.enumerateUpgraded) is a background read only while updates
   wait (UI-14). Install and Restart run only from a press, each after one confirmation (UI-4).
+
+## 2027-01-02 — The dashboard no longer calls a disk "not in use"
+
+A forum report showed the dashboard calling RAID members and LVM physical volumes "not in use".
+The 2026-11-27 decision relied on `DiskMgmt.getList` `israid` to find RAID members. Read in OMV's
+source, `israid` marks a hardware RAID controller's volume (cciss, arcmsr) and is never true for a
+member of a software RAID array. The dashboard reads no arrays and nothing of LVM, so it cannot know
+whether a disk with no file system is free.
+
+Decided under the owner's rule of delivering on judgement (2026-12-21), keeping the rule that a
+dashboard read never wakes a disk:
+
+- **No new read.** `FileSystemMgmt.getCandidatesBg` would answer it, but it runs `mdadm --detail`,
+  which can read an array member, and `wipefs` on a disk udev shows as empty; it stays in the
+  add-storage flow.
+- **The row says what is known:** the disks hold no file system, may be in a RAID array or LVM, and
+  the Disks page shows each one's use. The drawing names the group "No file system". Add storage
+  stays on the row.
+- The Disks page, which reads the arrays, gains the LVM physical volumes in a change of its own.

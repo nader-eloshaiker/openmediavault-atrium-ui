@@ -159,9 +159,9 @@ describe("the map", () => {
     expect(rows()).toContainEqual(
       expect.stringMatching(/^In a RAID array: disks sdb and sdc\./),
     );
-    const unused = rows().find((r) => r.startsWith("Not in use"));
+    const unused = rows().find((r) => r.startsWith("No file system"));
     expect(unused).toBe(
-      "Not in use: disk sde. Add storage to keep files on it.",
+      "No file system: disk sde. It may be in a RAID array or LVM. The Disks page shows its use.",
     );
     // The pool's disk comes from Zfs.getPoolDevices.
     expect(rows()).toContainEqual(
@@ -183,7 +183,7 @@ describe("the map", () => {
         ),
       ),
     );
-    expect(rows().some((r) => r.startsWith("Not in use"))).toBe(false);
+    expect(rows().some((r) => r.startsWith("No file system"))).toBe(false);
   });
 
   it("feeds the segment bar the file system's percentage and warning level, and says when it is past it", async () => {

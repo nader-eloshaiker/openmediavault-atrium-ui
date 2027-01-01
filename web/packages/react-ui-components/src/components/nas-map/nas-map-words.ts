@@ -103,9 +103,13 @@ export interface NasMapWords {
     devices: readonly string[];
     sick: readonly { device: string; label: string }[];
   }) => string;
-  /** The unused row: "Disk sde is not in use yet." */
+  /**
+   * The row of disks with no file system the map knows: "Disk sde holds no file system. It may be in a
+   * RAID array or LVM: the Disks page shows its use." Never "not in use": the dashboard does not read
+   * the arrays or LVM (journal 2027-01-02).
+   */
   unused: (devices: readonly string[]) => string;
-  /** Its name: "Not in use: disk sde. Add storage to keep files on it." */
+  /** Its name: "No file system: disk sde. It may be in a RAID array or LVM. The Disks page shows its use." */
   unusedLabel: (devices: readonly string[]) => string;
   /** Beside it for a newcomer: "Shared folders live on storage." */
   unusedFolders: string;

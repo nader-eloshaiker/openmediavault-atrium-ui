@@ -70,7 +70,7 @@ describe("NasFront, large", () => {
       ],
       ["System", "EXT4", ["sdcM.2 SATA SSD465.8 GiB38 °C"]],
       [
-        "Not in use",
+        "No file system",
         "",
         [
           "sddM.2 SATA SSD465.8 GiB37 °C",

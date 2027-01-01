@@ -35,7 +35,7 @@ describe("diskTally", () => {
 // The drawing's groups (owner, 2026-12-26): by what each disk belongs to, never by its name.
 const WORDS = {
   raid: "RAID array",
-  unused: "Not in use",
+  unused: "No file system",
   ready: "Ready for storage",
   system: "System",
   poolTech: (tech: string, layout: string) => `${tech}, ${layout}`,
@@ -113,7 +113,7 @@ describe("nasFrontParts", () => {
       ["apps", "ZFS pool, mirror", ["sde", "sdf"]],
       ["bulk", "ZFS pool, RAID-Z1", ["sda", "sdb", "sdg", "sdh"]],
       ["System", "EXT4", ["sdc"]],
-      ["Not in use", undefined, ["sdd", "sdi", "sdj"]],
+      ["No file system", undefined, ["sdd", "sdi", "sdj"]],
     ]);
   });
 
