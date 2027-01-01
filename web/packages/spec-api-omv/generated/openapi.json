@@ -13380,7 +13380,8 @@
           },
           "parentdevicefile": {
             "type": "string",
-            "description": "The disk the file system is on, such as \"/dev/sda\"."
+            "x-omv-coerce": true,
+            "description": "The disk the file system is on, such as \"/dev/sda\", or empty. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string."
           },
           "devlinks": {
             "type": "array",
@@ -13463,7 +13464,8 @@
           "devicefiles": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "x-omv-coerce": true
             }
           },
           "comment": {
@@ -13539,7 +13541,9 @@
             "type": "string"
           },
           "parentdevicefile": {
-            "type": "string"
+            "type": "string",
+            "x-omv-coerce": true,
+            "description": "The disk the file system is on, or empty. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string."
           },
           "devlinks": {
             "type": "array",
@@ -13633,7 +13637,8 @@
           "devicefiles": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "x-omv-coerce": true
             }
           },
           "comment": {
@@ -13719,7 +13724,8 @@
           },
           "parentdevicefile": {
             "type": "string",
-            "description": "The device the file system is on, under /dev: the disk of a partition (\"/dev/sda\" for \"/dev/sda1\"), or the device itself when it has no partitions."
+            "description": "The device the file system is on, under /dev: the disk of a partition (\"/dev/sda\" for \"/dev/sda1\"), or the device itself when it has no partitions. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string.",
+            "x-omv-coerce": true
           },
           "devlinks": {
             "type": "array",
@@ -13803,9 +13809,10 @@
           },
           "devicefiles": {
             "type": "array",
-            "description": "Every device the file system is on, under /dev, such as [\"/dev/sda1\"].",
+            "description": "Every device the file system is on, under /dev, such as [\"/dev/sda1\"]. OMV's btrfs backend sends false for a member whose realpath() fails; the transport turns it into an empty string.",
             "items": {
-              "type": "string"
+              "type": "string",
+              "x-omv-coerce": true
             }
           },
           "comment": {

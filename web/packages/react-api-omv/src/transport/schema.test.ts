@@ -57,6 +57,25 @@ describe("normalise", () => {
       false,
     ],
     [
+      "coerce PHP's false to an empty string",
+      { type: "string", "x-omv-coerce": true },
+      false,
+      "",
+    ],
+    [
+      "coerce null to an empty string",
+      { type: "string", "x-omv-coerce": true },
+      null,
+      "",
+    ],
+    [
+      "a nullable coerced string keeps null",
+      { type: "string", nullable: true, "x-omv-coerce": true },
+      null,
+      null,
+    ],
+    ["no false fix without x-omv-coerce", { type: "string" }, false, false],
+    [
       "leave junk alone when coercing",
       { type: "integer", "x-omv-coerce": true },
       "x",
@@ -83,6 +102,26 @@ describe("normalise", () => {
   ])("%s", (_name, schema, input, output) => {
     expect(normalise(input, schema, none)).toEqual(output);
   });
+
+  // Issue #186: OMV sends false where realpath() failed, and the dashboard called startsWith on it.
+  it.each(["MountedFilesystem", "ConfiguredFilesystem", "DetectedFilesystem"])(
+    "a %s row with false device files reaches pages as empty strings",
+    (name) => {
+      const row = normalise(
+        {
+          canonicaldevicefile: "/dev/sdb1",
+          parentdevicefile: false,
+          devicefiles: ["/dev/sdb1", false],
+        },
+        { $ref: name },
+        SCHEMAS,
+      );
+      expect(row).toMatchObject({
+        parentdevicefile: "",
+        devicefiles: ["/dev/sdb1", ""],
+      });
+    },
+  );
 
   it("prunes to the listed fields when asked", () => {
     const schema: Schema = {

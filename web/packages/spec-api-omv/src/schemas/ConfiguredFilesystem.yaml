@@ -57,6 +57,10 @@ properties:
     type: string
   parentdevicefile:
     type: string
+    x-omv-coerce: true
+    description: >-
+      The disk the file system is on, or empty. OMV sends false when it cannot name it (its realpath()
+      fails); the transport turns false and null into an empty string.
   devlinks:
     type: array
     items:
@@ -135,6 +139,7 @@ properties:
     type: array
     items:
       type: string
+      x-omv-coerce: true
   comment:
     type: string
   usagewarnthreshold:

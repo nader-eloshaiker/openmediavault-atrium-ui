@@ -14,7 +14,7 @@ export interface MountedFilesystem {
   predictabledevicefile?: string;
   /** The device file under /dev, such as "/dev/sda1". */
   canonicaldevicefile: string;
-  /** The disk the file system is on, such as "/dev/sda". */
+  /** The disk the file system is on, such as "/dev/sda", or empty. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string. */
   parentdevicefile?: string;
   devlinks: string[];
   /**
