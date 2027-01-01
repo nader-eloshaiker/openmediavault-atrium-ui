@@ -66,6 +66,10 @@ function coerce(value: unknown, type: Schema["type"]): unknown {
       }
       return value;
     case "string":
+      // PHP's false (a failed realpath() or lookup) and null mean "none": the empty string.
+      if (value === false || value === null) {
+        return "";
+      }
       return typeof value === "number" ? String(value) : value;
     default:
       return value;
@@ -84,7 +88,12 @@ export function normalise(
 ): unknown {
   const schema = resolve(schemaIn, schemas);
   if (value === null) {
-    return null;
+    // A coerced string that may not be null says "none" with "" instead (see coerce()).
+    return schema["x-omv-coerce"] &&
+      schema.type === "string" &&
+      !schema.nullable
+      ? ""
+      : null;
   }
   if (schema.oneOf || schema.anyOf) {
     const alt = pickAlternative(value, schema, schemas);

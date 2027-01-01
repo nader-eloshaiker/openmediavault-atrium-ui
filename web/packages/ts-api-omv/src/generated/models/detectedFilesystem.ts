@@ -14,7 +14,7 @@ export interface DetectedFilesystem {
   predictabledevicefile: string;
   /** The device file under /dev, such as "/dev/sda1". */
   canonicaldevicefile: string;
-  /** The device the file system is on, under /dev: the disk of a partition ("/dev/sda" for "/dev/sda1"), or the device itself when it has no partitions. */
+  /** The device the file system is on, under /dev: the disk of a partition ("/dev/sda" for "/dev/sda1"), or the device itself when it has no partitions. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string. */
   parentdevicefile: string;
   devlinks: string[];
   /**
@@ -54,7 +54,7 @@ export interface DetectedFilesystem {
   propautodefrag?: boolean;
   /** Whether it spans several devices (btrfs across disks, for one). */
   hasmultipledevices: boolean;
-  /** Every device the file system is on, under /dev, such as ["/dev/sda1"]. */
+  /** Every device the file system is on, under /dev, such as ["/dev/sda1"]. OMV's btrfs backend sends false for a member whose realpath() fails; the transport turns it into an empty string. */
   devicefiles: string[];
   comment: string;
   /** True for the file system the system runs from. */

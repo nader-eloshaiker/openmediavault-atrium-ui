@@ -16,6 +16,7 @@ export interface ConfiguredFilesystem {
   devicefile: string;
   predictabledevicefile: string;
   canonicaldevicefile: string;
+  /** The disk the file system is on, or empty. OMV sends false when it cannot name it (its realpath() fails); the transport turns false and null into an empty string. */
   parentdevicefile: string;
   devlinks: string[];
   /**
