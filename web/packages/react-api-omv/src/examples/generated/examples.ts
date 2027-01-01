@@ -11975,6 +11975,10 @@ export const CONTRACT_EXAMPLES = {
     },
   },
   logicalVolumeMgmtEnumeratePhysicalVolumes: {
+    none: {
+      status: 200,
+      value: [],
+    },
     twoGroups: {
       status: 200,
       value: [
@@ -11997,10 +12001,6 @@ export const CONTRACT_EXAMPLES = {
           description: "/dev/sdc [LVM physical volume, 931.51 GiB]",
         },
       ],
-    },
-    none: {
-      status: 200,
-      value: [],
     },
     notInstalled: {
       status: 404,
@@ -18404,7 +18404,7 @@ export const DEFAULT_EXAMPLE = {
   smartDeleteScheduledTest: "deleted",
   smartExecuteScheduledTest: "started",
   mdMgmtEnumerateDevices: "mirrors",
-  logicalVolumeMgmtEnumeratePhysicalVolumes: "twoGroups",
+  logicalVolumeMgmtEnumeratePhysicalVolumes: "none",
   mdMgmtGetDetail: "mirror",
   mdMgmtGetSlaves: "mirror",
   mdMgmtGetCandidates: "vmScratch",

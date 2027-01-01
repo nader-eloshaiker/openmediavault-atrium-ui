@@ -6744,11 +6744,11 @@
                   "$ref": "#/components/schemas/LvmPhysicalVolumeList"
                 },
                 "examples": {
-                  "twoGroups": {
-                    "$ref": "#/components/examples/logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups"
-                  },
                   "none": {
                     "$ref": "#/components/examples/logicalVolumeMgmtEnumeratePhysicalVolumes.none"
+                  },
+                  "twoGroups": {
+                    "$ref": "#/components/examples/logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups"
                   }
                 }
               }
@@ -34759,6 +34759,11 @@
           "message": "RPC service 'MdMgmt' not found."
         }
       },
+      "logicalVolumeMgmtEnumeratePhysicalVolumes.none": {
+        "summary": "Written by hand from the LVM plugin's source (openmediavault-lvm2 for OMV 8): the plugin is installed and there is no physical volume.",
+        "x-omv-status": 200,
+        "value": []
+      },
       "logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups": {
         "summary": "Written by hand from the LVM plugin's source (openmediavault-lvm2 for OMV 8): two disks, each the physical volume of its own volume group, half of each given to a logical volume.",
         "x-omv-status": 200,
@@ -34782,11 +34787,6 @@
             "description": "/dev/sdc [LVM physical volume, 931.51 GiB]"
           }
         ]
-      },
-      "logicalVolumeMgmtEnumeratePhysicalVolumes.none": {
-        "summary": "Written by hand from the LVM plugin's source (openmediavault-lvm2 for OMV 8): the plugin is installed and there is no physical volume.",
-        "x-omv-status": 200,
-        "value": []
       },
       "logicalVolumeMgmtEnumeratePhysicalVolumes.notInstalled": {
         "summary": "Written by hand from OMV's RPC server, as for the RAID plugin (observed there): the LVM plugin (openmediavault-lvm2) is not installed, so OMV does not know the LogicalVolumeMgmt service.",

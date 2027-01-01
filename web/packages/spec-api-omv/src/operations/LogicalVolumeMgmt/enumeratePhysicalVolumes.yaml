@@ -24,10 +24,11 @@ post:
           schema:
             $ref: ../../schemas/LvmPhysicalVolumeList.yaml
           examples:
-            twoGroups:
-              $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups.yaml
+            # "none" first: a mock that answers with the first example finds no physical volume.
             none:
               $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.none.yaml
+            twoGroups:
+              $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups.yaml
     "404":
       description: >-
         The LVM plugin is not installed: OMV knows no LogicalVolumeMgmt service. Code 0, message "RPC
