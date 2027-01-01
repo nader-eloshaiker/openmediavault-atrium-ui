@@ -41,6 +41,7 @@ import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PersonLink } from "../atoms/PersonLink.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { SshKeyList } from "../molecules/SshKeyList.tsx";
+import { TimeFormatChoice } from "../molecules/TimeFormatChoice.tsx";
 import { AccountDetailsForm } from "../organisms/AccountDetailsForm.tsx";
 import { PasswordForm } from "../organisms/PasswordForm.tsx";
 
@@ -88,6 +89,7 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
   const detailsId = useId();
   const passwordId = useId();
   const keysId = useId();
+  const timeFormatId = useId();
   const passwordHeadingRef = useRef<HTMLHeadingElement>(null);
   const [detailsDirty, setDetailsDirty] = useState(false);
   const [passwordTyped, setPasswordTyped] = useState(false);
@@ -273,6 +275,11 @@ function Account({ role, focus }: { role: Role; focus: "top" | "password" }) {
             ) : null
           }
         />
+      </Section>
+
+      <Section id={timeFormatId} title={t("account.timeFormat.title")}>
+        <p>{t("account.timeFormat.intro")}</p>
+        <TimeFormatChoice labelledBy={timeFormatId} />
       </Section>
     </Page>
   );

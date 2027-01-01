@@ -47,6 +47,7 @@ import { Link } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
@@ -311,13 +312,11 @@ function UpdatesAnswer({
   restartNeeded: boolean;
   actions: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const time =
     checkedAt === null
       ? null
-      : new Intl.DateTimeFormat(i18n.language, { timeStyle: "short" }).format(
-          checkedAt,
-        );
+      : dateTimeFormat({ timeStyle: "short" }).format(checkedAt);
   return (
     <>
       <ServiceAnswer

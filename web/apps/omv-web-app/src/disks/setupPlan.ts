@@ -13,6 +13,7 @@ import type {
   SmartSetSettingsRequestPowermode,
   SmartSettings,
 } from "@atrium-ui/react-api-omv/generated";
+import { dateTimeFormat } from "../format/dateTime.ts";
 import { naturalCompare } from "../format/format.ts";
 
 export type TestChoice = "short" | "long" | "both" | "none";
@@ -280,25 +281,25 @@ export function parseLimit(text: string): number | null {
 // ---- Words for the schedule, in the browser's locale (0.1) -----------------------------------------
 
 /** OMV's weekday number (1 Monday to 7 Sunday) as the locale's long name: "Sunday". */
-export function weekdayName(weekday: number, locale?: string): string {
+export function weekdayName(weekday: number): string {
   // 1 January 2024 was a Monday.
-  return new Intl.DateTimeFormat(locale, {
+  return dateTimeFormat({
     weekday: "long",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(2024, 0, weekday)));
 }
 
 /** The same weekday as the locale abbreviates it: "Sun". */
-export function weekdayShortName(weekday: number, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, {
+export function weekdayShortName(weekday: number): string {
+  return dateTimeFormat({
     weekday: "short",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(2024, 0, weekday)));
 }
 
 /** An hour as the locale's hours and minutes, minutes always 00: "03:00". */
-export function hourName(hour: number, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, {
+export function hourName(hour: number): string {
+  return dateTimeFormat({
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "UTC",

@@ -2537,7 +2537,15 @@
     "noKeys": "No SSH public keys.",
     "noKeysUser": "An administrator adds them under Users.",
     "loadFailed": "Cannot read your account.",
-    "addKeysHere": "Add SSH keys on your user page"
+    "addKeysHere": "Add SSH keys on your user page",
+    "timeFormat": {
+      "title": "Time format",
+      "intro": "Choose how this browser shows times. Automatic uses your browser's region.",
+      "auto": "Automatic",
+      "h24": "24-hour",
+      "h12": "12-hour",
+      "sample": "The time now: {{time}}"
+    }
   },
   "health": {
     "ok": "OK",

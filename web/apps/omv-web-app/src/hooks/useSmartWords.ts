@@ -4,29 +4,30 @@
 import type { SmartScheduleEntry } from "@atrium-ui/react-api-omv/generated";
 import { useTranslation } from "react-i18next";
 import { isTestType, type TestType } from "../disks/schedule.ts";
+import { formatDateTime } from "../format/dateTime.ts";
 import { scheduleWords, type SchedulePart } from "../services/jobSchedule.ts";
 
 /** 03:00 in the browser's locale. */
 export const hourText = (hour: number): string =>
-  new Date(2024, 0, 1, hour, 0).toLocaleTimeString(undefined, {
+  formatDateTime(new Date(2024, 0, 1, hour, 0), {
     hour: "2-digit",
     minute: "2-digit",
   });
 
 /** 1 Monday to 7 Sunday; 1 January 2024 was a Monday. */
 export const weekdayText = (weekday: number): string =>
-  new Date(2024, 0, weekday).toLocaleDateString(undefined, {
+  formatDateTime(new Date(2024, 0, weekday), {
     weekday: "long",
   });
 
 /** The weekday as the locale abbreviates it ("Mon"), for a row of day buttons. */
 export const weekdayShortText = (weekday: number): string =>
-  new Date(2024, 0, weekday).toLocaleDateString(undefined, {
+  formatDateTime(new Date(2024, 0, weekday), {
     weekday: "short",
   });
 
 export const monthText = (month: number): string =>
-  new Date(2024, month - 1, 1).toLocaleDateString(undefined, {
+  formatDateTime(new Date(2024, month - 1, 1), {
     month: "long",
   });
 

@@ -55,6 +55,7 @@ import { Link } from "@tanstack/react-router";
 import { AppWindow, CircleAlert, LockKeyhole } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { contractRefuses } from "../../forms/contractRefuses.ts";
 import {
   useAtriumForm,
@@ -393,7 +394,7 @@ function WebForm({
     form.problems[field];
 
   const list = certificates.data?.data ?? [];
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
+  const dateFormat = dateTimeFormat({
     dateStyle: "medium",
   });
   const certificateName = (c: SslCertificate) =>

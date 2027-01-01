@@ -35,6 +35,7 @@ import { Link } from "@tanstack/react-router";
 import { ChartLine, RefreshCw } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { useMountedWithRoot } from "../../hooks/useFsReads.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useStoredInterfaces } from "../../hooks/useNetworkReads.ts";
@@ -212,14 +213,14 @@ function RedrawLine({
   redraw: ReturnType<typeof usePerfGraphRedraw>;
   redrawnAt: number | null;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const showTask = useShowTask();
   const { task, running } = redraw;
   const failed = task?.state === "failed";
   const drawnWords =
     task?.state === "done" && redrawnAt !== null
       ? t("perfStats.redraw.done", {
-          time: new Intl.DateTimeFormat(i18n.language, {
+          time: dateTimeFormat({
             timeStyle: "short",
           }).format(new Date(redrawnAt * 1000)),
         })
@@ -410,10 +411,10 @@ function GraphView({
   /** The interface or file system choice, on the tabs that have one. */
   choice?: ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { period } = useMemoryStore(perfStatsSession);
   const address = graphImageAddress(graph.graph, period, time);
-  const readAt = new Intl.DateTimeFormat(i18n.language, {
+  const readAt = dateTimeFormat({
     timeStyle: "medium",
   }).format(new Date(time * 1000));
   return (
