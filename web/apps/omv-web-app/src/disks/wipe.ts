@@ -110,6 +110,7 @@ export const BLOCKER_ORDER: readonly WipeBlocker["kind"][] = [
   "swap",
   "bcache",
   "raid",
+  "lvm",
   "zfs",
   "wiping",
   "unchecked",

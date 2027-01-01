@@ -142,6 +142,14 @@ export function DiskUseWords({
       return <>{t("disks.use.swap")}</>;
     case "bcache":
       return <>{t("disks.use.bcache")}</>;
+    case "lvm":
+      return (
+        <>
+          {use.group === ""
+            ? t("disks.use.lvmNoGroup")
+            : t("disks.use.lvm", { group: use.group })}
+        </>
+      );
     case "raid":
       return (
         <Filled

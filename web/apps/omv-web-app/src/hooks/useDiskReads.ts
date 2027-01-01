@@ -19,10 +19,12 @@ import {
   getDiskMgmtGetListQueryOptions,
   getFileSystemMgmtEnumerateFilesystemsQueryOptions,
   getFileSystemMgmtGetListQueryOptions,
+  getLogicalVolumeMgmtEnumeratePhysicalVolumesQueryOptions,
   getMdMgmtEnumerateDevicesQueryOptions,
   useDiskMgmtGetList,
   useFileSystemMgmtEnumerateFilesystems,
   useFileSystemMgmtGetList,
+  useLogicalVolumeMgmtEnumeratePhysicalVolumes,
   useMdMgmtEnumerateDevices,
   useSmartGetDeviceSettings,
   useSmartGetScheduleList,
@@ -41,7 +43,7 @@ import {
   type SessionMarks,
   type UseInputs,
 } from "../disks/diskUse.ts";
-import { isRaidPluginMissing } from "../disks/diskWords.ts";
+import { isPluginMissing, isRaidPluginMissing } from "../disks/diskWords.ts";
 import { useMemoryStore } from "../shell/memoryStore.ts";
 import { readZfsDisks } from "./useFsApi.ts";
 import { ALL_CONFIGURED } from "./useMonitoringReads.ts";
@@ -98,6 +100,12 @@ export const useDetectedFs = (enabled = true) =>
 export const useRaidArrays = () =>
   useMdMgmtEnumerateDevices({ query: { ...ON_OPEN, retry: false } });
 
+/** The LVM plugin's physical volumes. A 404 means the plugin is not installed; nothing retries it. */
+export const useLvmVolumes = () =>
+  useLogicalVolumeMgmtEnumeratePhysicalVolumes({
+    query: { ...ON_OPEN, retry: false },
+  });
+
 export const useSmartSettings = () => useSmartGetSettings({ query: ON_OPEN });
 
 export const useScheduleList = () =>
@@ -122,7 +130,7 @@ export interface DiskInventory {
   useError: unknown;
   /** The NAS has storage this interface cannot trace to its disks (P4). */
   untraceable: boolean;
-  /** Whether any of the four reads is running now. */
+  /** Whether any of the reads is running now. */
   fetching: boolean;
 }
 
@@ -135,27 +143,32 @@ export function useDiskInventory(): DiskInventory {
   const configured = useConfiguredFs();
   const detected = useDetectedFs();
   const raid = useRaidArrays();
+  const lvmRead = useLvmVolumes();
   const zfs = useZfsPoolDisks();
   const session = useMemoryStore(diskSession);
   const tasks = useTasks();
 
   const raidMissing = raid.isError && isRaidPluginMissing(raid.error);
+  const lvmMissing = lvmRead.isError && isPluginMissing(lvmRead.error);
   const inputs: UseInputs = {
     configured: configured.isError ? undefined : configured.data?.data,
     detected: detected.isError ? undefined : detected.data,
     arrays: raidMissing ? null : raid.isError ? undefined : raid.data,
+    lvm: lvmMissing ? null : lvmRead.isError ? undefined : lvmRead.data,
     zfs: zfs.value,
   };
   const failed =
     configured.isError ||
     detected.isError ||
     (raid.isError && !raidMissing) ||
+    (lvmRead.isError && !lvmMissing) ||
     zfs.failed;
   const useState = failed
     ? "failed"
     : inputs.configured === undefined ||
         inputs.detected === undefined ||
         inputs.arrays === undefined ||
+        inputs.lvm === undefined ||
         inputs.zfs === undefined
       ? "loading"
       : "known";
@@ -165,15 +178,17 @@ export function useDiskInventory(): DiskInventory {
       ? detected.error
       : raid.isError && !raidMissing
         ? raid.error
-        : zfs.failed
-          ? zfs.error
-          : undefined;
+        : lvmRead.isError && !lvmMissing
+          ? lvmRead.error
+          : zfs.failed
+            ? zfs.error
+            : undefined;
 
   const rows = diskList.data?.data;
   const runningTasks = new Set(
     tasks.filter((t) => t.state === "running").map((t) => t.id),
   );
-  const { configured: c, detected: d, arrays: a, zfs: z } = inputs;
+  const { configured: c, detected: d, arrays: a, lvm: l, zfs: z } = inputs;
   const disks = useMemo(
     () => (rows === undefined ? undefined : byDeviceOrder(rows)),
     [rows],
@@ -185,7 +200,7 @@ export function useDiskInventory(): DiskInventory {
       disk.devicename,
       diskUse(
         disk,
-        { configured: c, detected: d, arrays: a, zfs: z },
+        { configured: c, detected: d, arrays: a, lvm: l, zfs: z },
         {
           wiping: wipe !== undefined && runningTasks.has(wipe.taskId),
           wipedAt: session.wipedAt[disk.devicefile],
@@ -206,6 +221,7 @@ export function useDiskInventory(): DiskInventory {
             configured: c,
             detected: d,
             arrays: a,
+            lvm: l,
             zfs: z,
           }),
     fetching:
@@ -213,6 +229,7 @@ export function useDiskInventory(): DiskInventory {
       configured.isFetching ||
       detected.isFetching ||
       raid.isFetching ||
+      lvmRead.isFetching ||
       zfs.fetching,
   };
 }
@@ -246,7 +263,7 @@ export function useRecheckDisk() {
         (value) => ({ ok: true as const, value }),
         (error: unknown) => ({ ok: false as const, error }),
       );
-    const [list, configured, detected, arrays, zfs] = await Promise.all([
+    const [list, configured, detected, arrays, lvm, zfs] = await Promise.all([
       settle(
         queryClient.fetchQuery({
           ...getDiskMgmtGetListQueryOptions(ALL_DISKS),
@@ -272,6 +289,13 @@ export function useRecheckDisk() {
           retry: false,
         }),
       ),
+      settle(
+        queryClient.fetchQuery({
+          ...getLogicalVolumeMgmtEnumeratePhysicalVolumesQueryOptions(),
+          staleTime: 0,
+          retry: false,
+        }),
+      ),
       settle(readZfsDisks(queryClient)),
     ]);
     if (!list.ok) {
@@ -281,15 +305,19 @@ export function useRecheckDisk() {
       !arrays.ok &&
       isRpcError(arrays.error) &&
       isRaidPluginMissing(arrays.error);
+    const lvmMissing =
+      !lvm.ok && isRpcError(lvm.error) && isPluginMissing(lvm.error);
     const failure = !configured.ok
       ? configured.error
       : !detected.ok
         ? detected.error
         : !arrays.ok && !raidMissing
           ? arrays.error
-          : !zfs.ok
-            ? zfs.error
-            : undefined;
+          : !lvm.ok && !lvmMissing
+            ? lvm.error
+            : !zfs.ok
+              ? zfs.error
+              : undefined;
     const disks = list.value.data;
     const fresh = disks.find((d) => d.devicename === shown.devicename);
     if (fresh === undefined) {
@@ -309,6 +337,7 @@ export function useRecheckDisk() {
       configured: configured.value.data,
       detected: detected.value,
       arrays: arrays.ok ? arrays.value : null,
+      lvm: lvm.ok ? lvm.value : null,
       zfs: zfs.value,
     };
     const result = diskUse(fresh, inputs, marks);

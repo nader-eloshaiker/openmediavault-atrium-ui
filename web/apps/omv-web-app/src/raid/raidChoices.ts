@@ -111,7 +111,9 @@ export function raidChoices(
     const inCandidates = [...names].some((name) => offered.has(name));
     const use = diskUse(
       disk,
-      { configured, detected, arrays, zfs },
+      // No LVM read here: the server's candidates leave out every LVM physical volume (OMV drops
+      // each device-mapper member from its unused devices), so none is offered.
+      { configured, detected, arrays, lvm: null, zfs },
       marks(disk),
     );
     if (!use.known) {

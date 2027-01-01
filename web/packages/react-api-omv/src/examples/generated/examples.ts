@@ -11974,6 +11974,42 @@ export const CONTRACT_EXAMPLES = {
       },
     },
   },
+  logicalVolumeMgmtEnumeratePhysicalVolumes: {
+    twoGroups: {
+      status: 200,
+      value: [
+        {
+          devicefile: "/dev/sdb",
+          free: "500107862016",
+          used: "500107862016",
+          size: "1000215724032",
+          vguuid: "vg-data",
+          vgname: "vg-data",
+          description: "/dev/sdb [LVM physical volume, 931.51 GiB]",
+        },
+        {
+          devicefile: "/dev/sdc",
+          free: "500107862016",
+          used: "500107862016",
+          size: "1000215724032",
+          vguuid: "vg-backup",
+          vgname: "vg-backup",
+          description: "/dev/sdc [LVM physical volume, 931.51 GiB]",
+        },
+      ],
+    },
+    none: {
+      status: 200,
+      value: [],
+    },
+    notInstalled: {
+      status: 404,
+      value: {
+        code: 0,
+        message: "RPC service 'LogicalVolumeMgmt' not found.",
+      },
+    },
+  },
   mdMgmtGetDetail: {
     mirror: {
       status: 200,
@@ -18368,6 +18404,7 @@ export const DEFAULT_EXAMPLE = {
   smartDeleteScheduledTest: "deleted",
   smartExecuteScheduledTest: "started",
   mdMgmtEnumerateDevices: "mirrors",
+  logicalVolumeMgmtEnumeratePhysicalVolumes: "twoGroups",
   mdMgmtGetDetail: "mirror",
   mdMgmtGetSlaves: "mirror",
   mdMgmtGetCandidates: "vmScratch",

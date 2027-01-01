@@ -37,6 +37,7 @@ tags:
   - name: Syslog
   - name: DiskMgmt
   - name: MdMgmt
+  - name: LogicalVolumeMgmt
   - name: FsTab
   - name: Zfs
   - name: FolderBrowser
@@ -310,6 +311,8 @@ paths:
     $ref: ./operations/Smart/executeScheduledTest.yaml
   /rpc/MdMgmt/enumerateDevices:
     $ref: ./operations/MdMgmt/enumerateDevices.yaml
+  /rpc/LogicalVolumeMgmt/enumeratePhysicalVolumes:
+    $ref: ./operations/LogicalVolumeMgmt/enumeratePhysicalVolumes.yaml
   /rpc/MdMgmt/getDetail:
     $ref: ./operations/MdMgmt/getDetail.yaml
   /rpc/MdMgmt/getSlaves:

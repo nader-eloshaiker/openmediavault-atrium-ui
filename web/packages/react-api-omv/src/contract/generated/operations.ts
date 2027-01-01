@@ -1485,6 +1485,17 @@ export const OPERATIONS = {
       $ref: "MdArrayList",
     },
   },
+  "/rpc/LogicalVolumeMgmt/enumeratePhysicalVolumes": {
+    operationId: "logicalVolumeMgmtEnumeratePhysicalVolumes",
+    service: "LogicalVolumeMgmt",
+    method: "enumeratePhysicalVolumes",
+    role: "admin",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "LvmPhysicalVolumeList",
+    },
+  },
   "/rpc/MdMgmt/getDetail": {
     operationId: "mdMgmtGetDetail",
     service: "MdMgmt",
@@ -3619,6 +3630,50 @@ export const SCHEMAS: SchemaTable = {
           $ref: "LogRow",
         },
       },
+    },
+  },
+  LvmPhysicalVolume: {
+    type: "object",
+    required: [
+      "devicefile",
+      "free",
+      "used",
+      "size",
+      "vguuid",
+      "vgname",
+      "description",
+    ],
+    properties: {
+      devicefile: {
+        type: "string",
+      },
+      free: {
+        type: "string",
+        "x-omv-int64": true,
+      },
+      used: {
+        type: "string",
+        "x-omv-int64": true,
+      },
+      size: {
+        type: "string",
+        "x-omv-int64": true,
+      },
+      vguuid: {
+        type: "string",
+      },
+      vgname: {
+        type: "string",
+      },
+      description: {
+        type: "string",
+      },
+    },
+  },
+  LvmPhysicalVolumeList: {
+    type: "array",
+    items: {
+      $ref: "LvmPhysicalVolume",
     },
   },
   MdArray: {

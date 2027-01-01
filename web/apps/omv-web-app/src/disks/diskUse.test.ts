@@ -99,6 +99,7 @@ const nothing: UseInputs = {
   configured: [],
   detected: [],
   arrays: null,
+  lvm: null,
   zfs: null,
 };
 
@@ -111,6 +112,7 @@ const zfsInputs: UseInputs = {
   configured: ZFS_CONFIGURED,
   detected: ZFS_DETECTED,
   arrays: null,
+  lvm: null,
   zfs: null,
 };
 const vmDisk = (name: string) =>
@@ -154,6 +156,50 @@ describe("partitionParent", () => {
 });
 
 describe("diskUse", () => {
+  // The forum report of 2027-01-02: LVM physical volumes showed "No file system found".
+  describe("LVM physical volumes", () => {
+    const pv = (devicefile: string, vgname: string) => ({
+      devicefile,
+      free: "0",
+      used: "1000215724032",
+      size: "1000215724032",
+      vguuid: vgname,
+      vgname,
+      description: "",
+    });
+
+    it("names the volume group of a whole-disk physical volume and refuses the wipe", () => {
+      const result = diskUse(disk(), {
+        ...nothing,
+        lvm: [pv("/dev/sdb", "vg-data"), pv("/dev/sdc", "vg-backup")],
+      });
+      expect(result.uses).toEqual([{ kind: "lvm", group: "vg-data" }]);
+      expect(result.blockers).toEqual([{ kind: "lvm", group: "vg-data" }]);
+    });
+
+    it("finds a physical volume on a partition, and one in no volume group", () => {
+      const result = diskUse(disk(), {
+        ...nothing,
+        lvm: [pv("/dev/sdb1", "vg-data"), pv("/dev/sdb2", "")],
+      });
+      expect(result.uses).toEqual([
+        { kind: "lvm", group: "vg-data" },
+        { kind: "lvm", group: "" },
+      ]);
+      expect(result.blockers.map((b) => b.kind)).toEqual(["lvm", "lvm"]);
+    });
+
+    it("knows nothing while the physical volumes are not read (fail closed)", () => {
+      const result = diskUse(disk(), { ...nothing, lvm: undefined });
+      expect(result.known).toBe(false);
+      expect(result.blockers.map((b) => b.kind)).toEqual(["unchecked"]);
+    });
+
+    it("takes no plugin (null) as no physical volume", () => {
+      expect(diskUse(disk(), nothing).uses).toEqual([{ kind: "none" }]);
+    });
+  });
+
   it("finds nothing on an empty disk, and allows the wipe", () => {
     const result = diskUse(disk(), nothing);
     expect(result).toEqual({
@@ -318,6 +364,7 @@ describe("diskUse", () => {
     const part = diskUse(disk(), {
       ...nothing,
       arrays: [array({ devices: ["/dev/sdb1", "/dev/sdc1"], name: "" })],
+      lvm: null,
     });
     expect(part.uses).toEqual([
       { kind: "raid", array: { name: "", devicefile: "/dev/md0" } },
@@ -415,6 +462,7 @@ describe("diskUse", () => {
         detected({ type: "bcache", canonicaldevicefile: "/dev/sdb6" }),
       ],
       arrays: [array({ devices: ["/dev/sdb3"] })],
+      lvm: null,
       zfs: null,
     });
     expect(result.uses.map((u) => u.kind)).toEqual([
@@ -569,6 +617,7 @@ describe("diskUse with a ZFS pool (ZFS design 10.2)", () => {
     const result = diskUse(vmDisk("sdb"), {
       ...zfsInputs,
       arrays: [array({ devices: ["/dev/sdb3"] })],
+      lvm: null,
     });
     expect(result.blockers.map((b) => b.kind)).toEqual(["raid", "zfs"]);
   });
@@ -609,6 +658,7 @@ describe("hasUntraceableStorage", () => {
         configured: [configured()],
         detected: [],
         arrays: [array({ devicefile: "/dev/md0" })],
+        lvm: null,
         zfs: null,
       }),
     ).toBe(false);
@@ -623,6 +673,7 @@ describe("hasUntraceableStorage", () => {
         ],
         detected: [],
         arrays: [array()],
+        lvm: null,
         zfs: null,
       }),
     ).toBe(false);
@@ -640,6 +691,7 @@ describe("hasUntraceableStorage", () => {
         configured: [mapper],
         detected: [],
         arrays: null,
+        lvm: null,
         zfs: null,
       }),
     ).toBe(true);
@@ -654,6 +706,7 @@ describe("hasUntraceableStorage", () => {
         configured: [handMade],
         detected: [],
         arrays: null,
+        lvm: null,
         zfs: null,
       }),
     ).toBe(true);
@@ -679,6 +732,7 @@ describe("hasUntraceableStorage", () => {
           }),
         ],
         arrays: null,
+        lvm: null,
         zfs: null,
       }),
     ).toBe(false);
