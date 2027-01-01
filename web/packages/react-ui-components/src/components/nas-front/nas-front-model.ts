@@ -44,7 +44,7 @@ const RANK_ORDER: Readonly<Record<NasFrontRank, number>> = {
 export interface NasFrontRun {
   /** The same id for every drive of one group, wherever its drives are in the caller's order. */
   id: string;
-  /** The group's name: the pool's ("bulk"), "System", "Not in use". */
+  /** The group's name: the pool's ("bulk"), "System", "No file system". */
   name: string;
   /** What it is made as, under its name: "ZFS pool, RAID-Z1", "EXT4". */
   tech?: string;

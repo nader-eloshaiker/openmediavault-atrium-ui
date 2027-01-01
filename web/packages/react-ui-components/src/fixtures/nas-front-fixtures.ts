@@ -77,7 +77,11 @@ const SYSTEM: NasFrontRun = {
   tech: "EXT4",
   rank: "system",
 };
-const UNUSED: NasFrontRun = { id: "loose", name: "Not in use", rank: "loose" };
+const UNUSED: NasFrontRun = {
+  id: "loose",
+  name: "No file system",
+  rank: "loose",
+};
 
 /** The mixed NAS's ten disks, in device order, as DiskMgmt.getList gives them. */
 export const MIXED_DISKS: readonly DemoDisk[] = [

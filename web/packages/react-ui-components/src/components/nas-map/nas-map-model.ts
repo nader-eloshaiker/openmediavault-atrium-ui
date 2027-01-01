@@ -59,7 +59,7 @@ export interface NasDisk {
   removable?: boolean;
   /**
    * The system is on it: DiskMgmt.getList `isroot`, or it holds the file system mounted at "/". The
-   * drawing of the NAS names it "System", never "Not in use".
+   * drawing of the NAS names it "System", never "No file system".
    */
   system?: boolean;
   /**
