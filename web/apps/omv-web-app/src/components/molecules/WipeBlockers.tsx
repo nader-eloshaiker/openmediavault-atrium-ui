@@ -114,6 +114,17 @@ function Line({ blocker }: { blocker: WipeBlocker }) {
           <p className="text-sm">{t("wipe.blocked.bcacheDo")}</p>
         </>
       );
+    case "lvm":
+      return (
+        <>
+          <p>
+            {blocker.group === ""
+              ? t("wipe.blocked.lvmNoGroup")
+              : t("wipe.blocked.lvm", { group: blocker.group })}
+          </p>
+          <p className="text-sm">{t("wipe.blocked.lvmDo")}</p>
+        </>
+      );
     case "raid": {
       // The array's page, where taking a disk out and deleting the array have their own refusals
       // (RAID design 9.2). Named by its device, never mdadm's "host:name".

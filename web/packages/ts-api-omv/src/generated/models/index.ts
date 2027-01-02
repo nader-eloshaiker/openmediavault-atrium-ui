@@ -123,6 +123,8 @@ export * from './logFileGetListRequest.ts';
 export * from './logFileGetListRequestSortdir.ts';
 export * from './logRow.ts';
 export * from './logRowList.ts';
+export * from './lvmPhysicalVolume.ts';
+export * from './lvmPhysicalVolumeList.ts';
 export * from './mdArray.ts';
 export * from './mdArrayDeviceFile.ts';
 export * from './mdArrayList.ts';

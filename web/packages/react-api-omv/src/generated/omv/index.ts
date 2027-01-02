@@ -11,6 +11,7 @@ export * from "./folder-browser/folder-browser.ts";
 export * from "./fs-tab/fs-tab.ts";
 export * from "./iptables/iptables.ts";
 export * from "./log-file/log-file.ts";
+export * from "./logical-volume-mgmt/logical-volume-mgmt.ts";
 export * from "./md-mgmt/md-mgmt.ts";
 export * from "./network/network.ts";
 export * from "./nfs/nfs.ts";

@@ -44,6 +44,8 @@ LOOKS = {
     "maxHeight", "maxWidth", "minWidth", "hideTitle", "circumference", "rotation", "legend",
     "tooltips", "displayValue", "columnMode", "hasHeader", "hasFooter", "sortType", "class",
     "titleClass", "contentClass", "icon", "flexGrow", "i18n", "hasEmptyMessage",
+    # openmediavault 8.11: how many columns a widget spans on its grid.
+    "cols",
 }
 COMMON = {"id", "type", "title", "description", "permissions", "reloadPeriod"}
 
@@ -329,12 +331,13 @@ def read(d, entry):
     d.cur = w.page
     try:
         for k in raw:
-            if k not in COMMON and k != wtype and k not in LOOKS:
+            if k not in COMMON and k != wtype and k not in LOOKS and k != "dataSource":
                 raise Unsupported(f"it uses the setting {k}, which Atrium UI does not know")
         w.roles = _roles(raw)
         w.reload = _reload(raw, wtype)
         if not isinstance(cfg, dict):
             raise Unsupported(f"its {wtype} settings are not a map")
+        cfg = _data_source(raw, wtype, cfg)
         if wtype == "chart":
             w.config = _gauge(d, cfg)
         elif wtype == "datatable":
@@ -351,6 +354,31 @@ def read(d, entry):
         w.problems.append(str(e))
         w.config = None
     return w
+
+
+def _data_source(raw, wtype, cfg):
+    """openmediavault 8.10 moved a widget's data to `dataSource` beside its settings, with a `kind`:
+    `request` is the call a gauge or a value read as `request`, `datastore` the list a table or a grid
+    read as `store`. The rest of it is the same as before, so it goes back where the settings had it.
+    The other kinds (a browser-side service, no data) have no call Atrium UI could read."""
+    if "dataSource" not in raw:
+        return cfg
+    ds = raw["dataSource"]
+    if not isinstance(ds, dict):
+        raise Unsupported("its data source is not a map")
+    ds = dict(ds)
+    kind = ds.pop("kind", None)
+    into = {"request": ("chart", "value"), "datastore": ("datatable", "grid")}.get(kind)
+    if into is None:
+        raise Unsupported(f"its data comes from {kind}, which is not a call Atrium UI can read")
+    if wtype not in into:
+        raise Unsupported(f"a {wtype} whose data source is of the kind {kind}")
+    key = "request" if kind == "request" else "store"
+    cfg = dict(cfg)
+    if key in cfg:
+        raise Unsupported(f"it names its data twice, in dataSource and in {key}")
+    cfg[key] = ds
+    return cfg
 
 
 def build(d, wb, services, ctx, dms, calls, core_ids=frozenset()):

@@ -1,0 +1,17 @@
+summary: "Written by hand from the LVM plugin's source (openmediavault-lvm2 for OMV 8): two disks, each the physical volume of its own volume group, half of each given to a logical volume."
+x-omv-status: 200
+value:
+  - devicefile: /dev/sdb
+    free: "500107862016"
+    used: "500107862016"
+    size: "1000215724032"
+    vguuid: vg-data
+    vgname: vg-data
+    description: "/dev/sdb [LVM physical volume, 931.51 GiB]"
+  - devicefile: /dev/sdc
+    free: "500107862016"
+    used: "500107862016"
+    size: "1000215724032"
+    vguuid: vg-backup
+    vgname: vg-backup
+    description: "/dev/sdc [LVM physical volume, 931.51 GiB]"

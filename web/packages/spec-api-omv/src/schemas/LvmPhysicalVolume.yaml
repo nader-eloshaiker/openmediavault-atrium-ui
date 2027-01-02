@@ -1,0 +1,33 @@
+type: object
+description: >-
+  An LVM physical volume, as the LVM plugin (openmediavault-lvm2) reports it from pvdisplay and pvs.
+required: [devicefile, free, used, size, vguuid, vgname, description]
+properties:
+  devicefile:
+    type: string
+    description: >-
+      The physical volume's device file under /dev: a whole disk ("/dev/sdb") or a partition
+      ("/dev/sdb1").
+  free:
+    type: string
+    x-omv-int64: true
+    description: Bytes not yet given to a logical volume.
+  used:
+    type: string
+    x-omv-int64: true
+    description: Bytes given to logical volumes.
+  size:
+    type: string
+    x-omv-int64: true
+    description: Bytes.
+  vguuid:
+    type: string
+    description: >-
+      The volume group's name, despite the field's name (the plugin returns the name here). Empty
+      when the physical volume is in no volume group.
+  vgname:
+    type: string
+    description: The volume group the physical volume is in; empty when it is in none.
+  description:
+    type: string
+    description: Display text from the server, such as "/dev/sdb [LVM physical volume, 931.51 GiB]".

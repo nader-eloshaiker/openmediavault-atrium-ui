@@ -3563,3 +3563,22 @@ dashboard read never wakes a disk:
   UI-13 allows, checked when read back.
 - **Tests:** the test browser prefers German, then English, so every machine reads the same 24-hour
   clock with English words.
+
+## 2027-01-02 — Plugin dashboard items on openmediavault 8.10 and later
+
+- **Found:** while reading the forum (a note that OMV's own dashboard changed), I checked OMV's
+  changelog. openmediavault 8.10 moved a dashboard widget's data to a `dataSource` key with a `kind`
+  (`request`, `datastore`, `service`, `none`), and 8.11 added `cols` (the columns a widget spans).
+  Most plugins in OMV's tree moved to it: md, lvm2, bcache, nut, podman, k8s, usbbackup. The plugin
+  pages tool refused any key it did not know, so on OMV 8.10 and later every one of those items stayed
+  in the classic interface: MD devices and the UPS gauge were gone from Atrium UI's dashboard.
+- **Fix:** the tool reads `dataSource` of the kinds `request` and `datastore` as the `request` and
+  `store` they replace (OMV documents them as the same), and drops `cols` as a look. The kinds
+  `service` and `none` have no call to read and stay classic, as does the new `livechart` type
+  (Atrium UI draws its own live charts).
+- **Checked:** on OMV's tree at 8.11.0 the tool now opens MD devices, LVM volume groups, bcache
+  cache devices, the UPS battery and information, and the USB backup jobs; before the fix it opened
+  none of them. The contract drift check also passes against 8.11.0, apart from one accepted
+  divergence that no longer occurs there (LogFile.getList `search`), to retire when OMV_REF moves.
+- **Not changed:** OMV 8.10 also refuses cross-site requests to `download.php`. Atrium UI is served
+  from the same origin and sends its POSTs as `application/json`, so it is not affected.

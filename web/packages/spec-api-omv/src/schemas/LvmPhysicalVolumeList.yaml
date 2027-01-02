@@ -1,0 +1,4 @@
+type: array
+description: Every LVM physical volume on the system, in pvdisplay's order; empty when there is none.
+items:
+  $ref: ./LvmPhysicalVolume.yaml

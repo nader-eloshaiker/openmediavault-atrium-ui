@@ -39,6 +39,9 @@ export const isRaidPluginMissing = (
   error: RpcError | null | undefined,
 ): boolean => error?.status === 404;
 
+/** A plugin's read failed because the plugin is not installed: OMV knows no such service (HTTP 404). */
+export const isPluginMissing = isRaidPluginMissing;
+
 // ---- Power (1.3.2) -------------------------------------------------------------------------------
 
 export type PowerWord = "awake" | "standby" | "sleep" | "unknown";
