@@ -30,6 +30,7 @@ export default defineConfig([
   globalIgnores([
     "**/dist",
     "**/dist-lab",
+    "**/dist-demo",
     "**/node_modules",
     "**/generated/**",
     "**/storybook-static/**",

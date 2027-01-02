@@ -15,9 +15,13 @@
 //   not be read says so, and then no disk is called unused.
 // - ShareMgmt.getList, the SMB and NFS share lists and Services.getStatus for the folders and the
 //   ways in; the interface list for the network.
+// - FileSystemMgmt.getMountCandidates for the file systems found on a disk but not mounted, so a
+//   disk that holds one is never said to hold none (unmountedByDisk). Since OMV 8.6 it reads the
+//   udev database, not the disks (journal 2027-01-02).
 // - Smart.getListBg (disk health) only after the person pressed "Check disk health".
 import type {
   ConfiguredFilesystem,
+  DetectedFilesystem,
   DiskDevice,
   MdArray,
   MountedFilesystem,
@@ -790,4 +794,30 @@ export function liveInterface(
   devices: readonly NetworkDevice[],
 ): string | null {
   return bandInterfaces(devices).shown.find((d) => d.link)?.devicename ?? null;
+}
+
+/** A file system found on a disk but not mounted: its label, else its device name, and its type. */
+export interface UnmountedFs {
+  name: string;
+  type: string;
+}
+
+/**
+ * The file systems found but not mounted (FileSystemMgmt.getMountCandidates), by the disk they are
+ * on (`parentdevicefile`, as DiskMgmt.getList's `devicename`). One with no disk named (on an array
+ * or a volume) is left out: the map draws no disk for it.
+ */
+export function unmountedByDisk(
+  candidates: readonly DetectedFilesystem[] | undefined,
+): ReadonlyMap<string, readonly UnmountedFs[]> {
+  const byDisk = new Map<string, UnmountedFs[]>();
+  for (const fs of candidates ?? []) {
+    const disk = fs.parentdevicefile.replace(/^\/dev\//u, "");
+    if (disk === "" || fs.type === "zfs") {
+      continue;
+    }
+    const name = fs.label.trim() || fs.devicename || fs.devicefile;
+    byDisk.set(disk, [...(byDisk.get(disk) ?? []), { name, type: fs.type }]);
+  }
+  return byDisk;
 }

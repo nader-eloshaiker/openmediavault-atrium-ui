@@ -36,6 +36,7 @@ describe("diskTally", () => {
 const WORDS = {
   raid: "RAID array",
   unused: "No file system",
+  unmounted: "Not mounted",
   ready: "Ready for storage",
   system: "System",
   poolTech: (tech: string, layout: string) => `${tech}, ${layout}`,
@@ -114,6 +115,22 @@ describe("nasFrontParts", () => {
       ["bulk", "ZFS pool, RAID-Z1", ["sda", "sdb", "sdg", "sdh"]],
       ["System", "EXT4", ["sdc"]],
       ["No file system", undefined, ["sdd", "sdi", "sdj"]],
+    ]);
+  });
+
+  it("groups the disks that hold a file system found but not mounted as Not mounted", () => {
+    const groups = nasFrontParts(
+      { disks, storage },
+      false,
+      WORDS,
+      new Set(["sdd", "sdi"]),
+    );
+    expect(groups.map((g) => [g.name, g.drives.map((d) => d.device)])).toEqual([
+      ["apps", ["sde", "sdf"]],
+      ["bulk", ["sda", "sdb", "sdg", "sdh"]],
+      ["System", ["sdc"]],
+      ["No file system", ["sdj"]],
+      ["Not mounted", ["sdd", "sdi"]],
     ]);
   });
 

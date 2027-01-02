@@ -21,6 +21,7 @@ export function useNasFrontWords() {
   const front: NasFrontWords = {
     raid: t("dashboard.drawn.raid"),
     unused: t("dashboard.drawn.unused"),
+    unmounted: t("dashboard.drawn.unmounted"),
     ready: t("dashboard.drawn.ready"),
     system: t("dashboard.drawn.system"),
     poolTech: (tech, layout) => t("dashboard.drawn.poolTech", { tech, layout }),

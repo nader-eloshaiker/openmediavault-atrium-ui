@@ -3647,3 +3647,18 @@ dashboard read never wakes a disk:
   to the demo's start (GitHub Pages has no fallback to one page).
 - **Known limits:** reloading a demo page lands on that 404 page; links to the classic interface go
   nowhere useful on the site.
+
+## 2027-01-02 — The dashboard names the file systems that are not mounted
+
+- **Owner (on gears, with a screenshot):** the dashboard still showed disks as not in use. One disk
+  holds a copy of the system disk (ext4 and FAT), the other is a USB flash drive (exFAT and FAT);
+  none of their file systems is mounted, and the drawing grouped them under "No file system".
+- **Cause:** the dashboard knew only the configured and mounted file systems, so a disk whose file
+  systems OMV had not set up looked empty.
+- **Now:** the dashboard also reads `FileSystemMgmt.getMountCandidates`, once per visit. Since OMV
+  8.6 (the plugin needs 8.9) it reads the udev database and no disk, so the rule that a dashboard
+  read never wakes a disk holds; on a NAS with four sleeping disks it answered in about a second
+  and woke none. A disk that holds such a file system stands in the drawing's "Not mounted" group,
+  and the map's row names what it holds: "Disk sdd holds omv-standby (EXT4) and STANDBY_EFI (FAT),
+  not mounted." Only the disks with nothing found are still said to hold no file system. Add
+  storage stays on the row: it mounts them.

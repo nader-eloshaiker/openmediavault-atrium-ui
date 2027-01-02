@@ -1,5 +1,6 @@
 **/dist
 **/dist-lab
+**/dist-demo
 **/storybook-static
 **/node_modules
 **/generated
