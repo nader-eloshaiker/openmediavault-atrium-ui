@@ -2,8 +2,8 @@
 // What the mock user's store holds for the dashboard at the start (journal 2026-12-23, slice 12):
 // on the default scenario, the classic interface's own choice of dashboard widgets
 // (`dashboard_widgets`, a JSON list of widget ids), with two of openmediavault's own widgets and
-// three of the mock plugins' items: QNAP's fans and temperatures, Compose's containers and the UPS
-// battery. Atrium UI shows those three from the start, and its notice names the plugins' other
+// four of the mock plugins' items: QNAP's fans and temperatures, Compose's containers, the UPS
+// battery and the UPS load (a live chart). Atrium UI shows those four from the start, and its notice names the plugins' other
 // items as new. Development and test code only (UI-11).
 import { CLASSIC_BOARD_KEY } from "../dashboard/boardModel.ts";
 
@@ -17,6 +17,8 @@ const CLASSIC_CHOICE = [
   "33ebe908-8878-11ec-991b-f356096873ad",
   // UPS: battery (gauge).
   "16b7007d-1585-4920-8893-073af0e3356c",
+  // UPS: load (livechart, openmediavault 8.10).
+  "17a7990c-6776-476f-8e0f-450dbd0dbb05",
 ];
 
 /** The scenario's dashboard keys in the store. */

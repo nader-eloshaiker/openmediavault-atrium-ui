@@ -675,7 +675,8 @@ export type PluginIndexDashboardItem =
   | PluginIndexDashboardTableItem
   | PluginIndexDashboardTilesItem
   | PluginIndexDashboardValueItem
-  | PluginIndexDashboardGraphItem;
+  | PluginIndexDashboardGraphItem
+  | PluginIndexDashboardLiveItem;
 
 /** A gauge: OMV's chart widget of type gauge or advanced-gauge. */
 export type PluginIndexDashboardGaugeItem = {
@@ -797,4 +798,52 @@ export type PluginIndexDashboardValue = {
 export type PluginIndexDashboardGraph = {
   readonly graph: PluginIndexGraphName;
   readonly period: "hour" | "day" | "week" | "month" | "year";
+};
+
+/** A live line chart: OMV's livechart widget. */
+export type PluginIndexDashboardLiveItem = {
+  readonly id: PluginIndexDashboardItemId;
+  readonly title: string;
+  readonly description: null | string;
+  readonly roles: readonly PluginIndexRole[];
+  /** How often the item reads again: 0 reads once; else 5 to 3600 seconds. */
+  readonly reloadSeconds: number;
+  readonly kind: "live";
+  readonly config: PluginIndexDashboardLive;
+  /** What the item opens without, in words. */
+  readonly notes?: readonly string[];
+};
+
+/** Each reading is one sample per series. `reply`: the call returns one object. `rows`: the store returns a list, one entry per `key`, and the chart shows one entry: the one fixed in `selection`, else the busiest, changed only when another is `hysteresis` times as busy. */
+export type PluginIndexDashboardLive = {
+  readonly source: "reply" | "rows";
+  readonly call?: PluginIndexCallKey;
+  readonly params?: PluginIndexParams;
+  readonly transform?: {
+    readonly [key: string]: PluginIndexValue;
+  };
+  readonly store?: PluginIndexStore;
+  readonly key?: string;
+  /** `value` draws the field times `scale`; `counter` its rate per second; `ratio` its change over the change of `per`. `below` draws it under the zero line. */
+  readonly series: readonly {
+    readonly prop: string;
+    readonly label: PluginIndexText;
+    readonly kind: "value" | "counter" | "ratio";
+    readonly per?: string;
+    readonly scale: number;
+    readonly below: boolean;
+    readonly text: null | PluginIndexText;
+  }[];
+  readonly window: number;
+  readonly min: null | number;
+  readonly max: null | number;
+  /** The plugin's words for a value, filled in with `value`. */
+  readonly figure: null | PluginIndexText;
+  readonly subtitle: null | PluginIndexText;
+  readonly selection: {
+    readonly fixed: null | string;
+    readonly window: number;
+    readonly hysteresis: number;
+  };
+  readonly selectable: boolean;
 };

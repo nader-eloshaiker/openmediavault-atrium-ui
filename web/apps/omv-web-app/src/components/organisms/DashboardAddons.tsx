@@ -9,6 +9,7 @@ import type {
   PluginIndexDashboardGauge,
   PluginIndexDashboardGraph,
   PluginIndexDashboardItem,
+  PluginIndexDashboardLive,
   PluginIndexDashboardTable,
   PluginIndexDashboardTiles,
   PluginIndexDashboardValue,
@@ -25,7 +26,15 @@ import {
   Button,
   CapacityRing,
   EmptyState,
+  LineChart,
+  LiveMirrorChart,
   Panel,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  selectWidthFor,
   Skeleton,
   StatusLabel,
   Table,
@@ -38,7 +47,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LayoutGrid, PackagePlus, Puzzle } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginOffer } from "../../dashboard/boardModel.ts";
 import {
@@ -52,11 +61,19 @@ import {
   valueReading,
   type Tile,
 } from "../../dashboard/itemModel.ts";
+import {
+  addReading,
+  emptyLive,
+  seriesPoints,
+  shownItem,
+  shownKey,
+} from "../../dashboard/liveModel.ts";
 import { usePerfStats } from "../../hooks/useSystemReads.ts";
 import { keyed } from "../../plugins/keyed.ts";
 import { PluginIcon } from "../../plugins/pluginIcons.tsx";
 import { primaryEntry } from "../../plugins/pluginIndex.ts";
-import { shownColumns } from "../../plugins/tableModel.ts";
+import { shownColumns, storeParams } from "../../plugins/tableModel.ts";
+import { paramsOf, textOf } from "../../plugins/template.ts";
 import { PluginCell } from "../molecules/PluginCell.tsx";
 import { GraphPicture } from "./PluginGraph.tsx";
 
@@ -212,8 +229,11 @@ function PluginCard({
 }) {
   const { t } = useTranslation();
   const home = primaryEntry(offer.plugin);
-  // A table or a graph needs the row's width: in half of it a table stacks and a picture shrinks.
-  const wide = items.some((i) => i.kind === "table" || i.kind === "graph");
+  // A table, a graph or a live chart needs the row's width: in half of it a table stacks and a
+  // picture or a chart shrinks.
+  const wide = items.some(
+    (i) => i.kind === "table" || i.kind === "graph" || i.kind === "live",
+  );
   const opens =
     home?.page !== null &&
     home?.page !== undefined &&
@@ -318,6 +338,16 @@ function ItemBlock({
           plugin={plugin}
           item={item}
           config={item.config as PluginIndexDashboardValue}
+        />
+      );
+      break;
+    case "live":
+      body = (
+        <LiveItem
+          plugin={plugin}
+          item={item}
+          title={title}
+          config={item.config as PluginIndexDashboardLive}
         />
       );
       break;
@@ -745,4 +775,189 @@ function GraphItem({
       </p>
     </div>
   );
+}
+
+/**
+ * A live chart (OMV's livechart widget): each read adds one sample per series, drawn over the
+ * plugin's window. One series above and one below the line draw as the dashboard's own traffic
+ * chart; any other set of one to four series as a line chart. The plugin's colours are not used:
+ * the series take the chart palette in order (style guide 3.9).
+ */
+function LiveItem({
+  plugin,
+  item,
+  title,
+  config,
+}: {
+  plugin: PluginIndexPlugin;
+  item: PluginIndexDashboardItem;
+  title: string;
+  config: PluginIndexDashboardLive;
+}) {
+  const { t, i18n } = useTranslation();
+  const call =
+    config.source === "reply"
+      ? (config.call ?? "")
+      : (config.store?.call ?? "");
+  const params =
+    config.source === "reply"
+      ? paramsOf(config.params, {})
+      : storeParams(config.store ?? {}, plugin.calls[call], undefined);
+  const { query, retry } = useItemRead(plugin, item, call, params);
+  // The readings of this visit. Each new reply is taken once, while rendering: the state keeps the
+  // time of the last one, so drawing again adds nothing (liveModel.addReading).
+  const live = useMemo(emptyLive, []);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const { data, dataUpdatedAt } = query;
+  if (data !== undefined) {
+    addReading(live, config, data, dataUpdatedAt);
+  }
+  const shown = shownKey(live, config, chosen);
+
+  if (data === undefined && query.isError) {
+    return (
+      <ReadFailed
+        error={query.error}
+        retrying={query.isFetching}
+        onRetry={retry}
+      />
+    );
+  }
+  if (data === undefined) {
+    return <Skeleton shape="block" className="h-40" />;
+  }
+
+  const fields = shownItem(live, shown);
+  const points = seriesPoints(live, shown, config);
+  const labels = config.series.map((s) => textOf(s.label, fields));
+  const format = (value: number): string =>
+    config.figure === null
+      ? value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })
+      : textOf(config.figure, { value });
+  const subtitle = textOf(config.subtitle, fields).trim();
+  const notes = config.series
+    .map((s, i) =>
+      s.text === null
+        ? ""
+        : t("dashboard.addons.part", {
+            label: labels[i],
+            figure: textOf(s.text, fields).trim(),
+          }),
+    )
+    .filter((line) => line !== "" && !line.endsWith(": "));
+  const windowMs = config.window * 1000;
+  const intervalMs = Math.max(1, item.reloadSeconds) * 1000;
+  const missing = t("dashboard.addons.noReading");
+  const describeLive = (summary: {
+    name: string;
+    range: { now: number | null; min: number; max: number } | null;
+  }): string =>
+    summary.range === null
+      ? t("dashboard.addons.live.describeNone", { name: summary.name })
+      : t("dashboard.addons.live.describe", {
+          name: summary.name,
+          now: summary.range.now === null ? missing : format(summary.range.now),
+          min: format(summary.range.min),
+          max: format(summary.range.max),
+        });
+  const above = config.series.findIndex((s) => !s.below);
+  const below = config.series.findIndex((s) => s.below);
+  const mirror = config.series.length === 2 && above >= 0 && below >= 0;
+  const chartName = subtitle === "" ? title : `${title}, ${subtitle}`;
+  const picker =
+    config.selectable && live.keys.length > 1 ? (
+      <Select
+        items={[
+          { value: "", label: t("dashboard.addons.live.busiest") },
+          ...live.keys.map((k) => ({ value: k, label: k })),
+        ]}
+        value={chosen ?? ""}
+        onValueChange={(next) => {
+          if (typeof next === "string") {
+            setChosen(next === "" ? null : next);
+          }
+        }}
+      >
+        <SelectLabel className="sr-only">
+          {t("dashboard.addons.live.show", { name: title })}
+        </SelectLabel>
+        <SelectTrigger
+          width={selectWidthFor([
+            t("dashboard.addons.live.busiest"),
+            ...live.keys,
+          ])}
+        />
+        <SelectContent>
+          <SelectItem value="">{t("dashboard.addons.live.busiest")}</SelectItem>
+          {live.keys.map((k) => (
+            <SelectItem key={k} value={k}>
+              <bdi dir="auto">{k}</bdi>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    ) : null;
+  return (
+    <div data-live-chart className="flex min-w-0 flex-col gap-2">
+      {picker}
+      {mirror ? (
+        <LiveMirrorChart
+          title={<bdi dir="auto">{subtitle === "" ? title : subtitle}</bdi>}
+          above={{ name: labels[above] ?? "", points: points[above] ?? [] }}
+          below={{ name: labels[below] ?? "", points: points[below] ?? [] }}
+          windowMs={windowMs}
+          intervalMs={intervalMs}
+          format={format}
+          formatScale={format}
+          floor={Number.MIN_VALUE}
+          missing={missing}
+          describe={describeLive}
+          describeScales={(a, b) =>
+            t("dashboard.addons.live.scales", {
+              above: labels[above],
+              below: labels[below],
+              aboveMax: format(a),
+              belowMax: format(b),
+            })
+          }
+        />
+      ) : (
+        <LineChart
+          aria-label={t("dashboard.addons.live.name", { name: chartName })}
+          series={config.series.map((s, i) => ({
+            id: `${String(i)}:${s.prop}`,
+            label: labels[i] ?? "",
+            points: (points[i] ?? []).map((p) => ({ t: p.t, value: p.v })),
+          }))}
+          windowMs={windowMs}
+          domain={liveDomain(config, points)}
+          formatValue={format}
+          maxGap={intervalMs * 2.5}
+          describeSeries={({ label, latest, min, max }) =>
+            t("dashboard.addons.live.describe", {
+              name: label,
+              now: latest,
+              min,
+              max,
+            })
+          }
+          emptyLabel={t("dashboard.addons.live.collecting")}
+        />
+      )}
+      {notes.length > 0 ? (
+        <p className="text-sm text-muted-foreground">{notes.join(" · ")}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The y axis: the plugin's range, else from the lowest reading (or 0) to the highest. */
+function liveDomain(
+  config: PluginIndexDashboardLive,
+  points: readonly { v: number | null }[][],
+): readonly [number, number] {
+  const values = points.flat().flatMap((p) => (p.v === null ? [] : [p.v]));
+  const low = config.min ?? Math.min(0, ...values);
+  const high = config.max ?? Math.max(low + 1, ...values);
+  return [low, high > low ? high : low + 1];
 }

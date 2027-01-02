@@ -472,7 +472,7 @@ dashboard items on offer." The tool now reads a plugin's widgets into its index 
 dashboard shows the ones the person turns on, one card per plugin in an Add-ons area.
 
 **What the tool reads.** For each widget: its id (OMV's UUID, which is also the classic
-interface's key for it), title, description, roles, reload period and kind. Five kinds open:
+interface's key for it), title, description, roles, reload period and kind. Six kinds open:
 
 | OMV widget                                  | Dashboard item | What it keeps                                                                                                                                                                                       |
 | ------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -481,9 +481,10 @@ interface's key for it), title, description, roles, reload period and kind. Five
 | `grid`                                      | `tiles`        | the store or the plugin's rows made from one reply (`itemTemplates`), the filters, the tile's title, up to six lines (the content split at `<br>` and line breaks), the tooltip, the class template |
 | `value`                                     | `value`        | one read call, the title and value templates                                                                                                                                                        |
 | `rrd`                                       | `graph`        | the graph's name (`[A-Za-z0-9_-]`) and the period, for administrators only                                                                                                                          |
+| `livechart` (openmediavault 8.10)           | `live`         | one read call (a reply, or a store with its key), up to four series (field, label, value, counter or ratio, scale, above or below), the window, the range, the figure, the entry fixed or chosen    |
 
 The reload period becomes whole seconds from 5 to 3600 (0 reads once). Colours, sizes and
-`maxHeight` are not kept: the interface draws the item in its own style. A tile's class template is
+`maxHeight` are not kept: the interface draws the item in its own style. A live chart is drawn from the readings of the visit, as openmediavault draws it: a counter is its rate per second, a ratio the change of one field over the change of another, and a list shows the busiest entry (kept until another is clearly busier) unless the plugin fixes one or the person picks one. A tile's class template is
 kept as text, and the renderer only looks its words up in a fixed table of OMV's colour classes
 (success, warning, error); anything else is no state. A tile's `url` is dropped with a note (UI-3).
 

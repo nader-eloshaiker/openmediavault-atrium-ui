@@ -809,9 +809,10 @@ function nutAnswer(state: PluginMockState, method: string, params: unknown) {
     case "getVariables":
       // The dashboard items' read (nut-battery.yaml, nut-info.yaml): upsc's variables with the dots
       // as underscores; with the service off, only the two the gauge needs, as 0.
+      // The load moves a little with the clock, so the live chart (nut-load.yaml) has a line to draw.
       return ok(
         state.nut.settings.enable === true
-          ? clone(NUT_VARIABLES)
+          ? { ...clone(NUT_VARIABLES), ups_load: upsLoadNow() }
           : { battery_charge: 0, battery_charge_low: 0 },
       );
     default:
@@ -837,6 +838,10 @@ function fileBrowserAnswer(
       return undefined;
   }
 }
+
+/** The UPS load now: 23 % give or take 6, in a slow wave, a whole number as upsc gives it. */
+const upsLoadNow = (): number =>
+  Math.round(23 + 6 * Math.sin(Date.now() / 20_000));
 
 /** A UPS on mains, fully charged, as upsc reports one (no serial number). */
 const NUT_VARIABLES = {
