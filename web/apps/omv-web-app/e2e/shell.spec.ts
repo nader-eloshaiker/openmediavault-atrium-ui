@@ -66,6 +66,9 @@ test("the palette, the jump keys, the rail and density, by keyboard", async ({
   await page.keyboard.press("g");
   await page.keyboard.press("o");
   await expect(page).toHaveURL(/\/ui\/$/);
+  // The dashboard moves focus to its h1 when it arrives, which can be after the address changes;
+  // wait for it, or it takes the focus from the tile below.
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(
     navigation(page).getByRole("button", {
       name: copy.nav.groups.storage,
