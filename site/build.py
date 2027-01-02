@@ -29,6 +29,8 @@ DRAW = {
             '<rect class="led" x="7.75" y="14.25" width="2" height="2"/>',
   "components": '<path class="plane" d="M3.5 11h11.5v8.5H3.5Z"/><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/>'
                 '<path d="M3.5 11h17M11 4.5V11M15 11v8.5"/><rect class="led" x="16.75" y="6.75" width="2" height="2"/>',
+  "demo": '<path class="plane" d="M10 10.5v6l5-3Z"/><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/>'
+          '<path d="M3.5 8h17M10 10.5v6l5-3Z"/><rect class="led" x="5.5" y="5.5" width="1.5" height="1.5"/>',
   "source": '<rect class="plane" x="5.5" y="17" width="3" height="3"/><path d="M7 7v10M17 10v1.5a3 3 0 0 1-3 3H7"/>'
             '<rect x="5.5" y="4" width="3" height="3"/><rect x="5.5" y="17" width="3" height="3"/><rect class="led" x="15.5" y="7" width="3" height="3"/>',
 }
@@ -44,6 +46,7 @@ PAGES = {
 TILES = [("overview", "index.html", "Overview", ""),
          ("built", "how-it-is-built.html", "How it is built", ""),
          ("claude", "made-with-claude.html", "Made with Claude", ""),
+         ("demo", "demo/", "Demo", ""),
          ("components", "storybook/", "Components", "")]
 
 def rail(current):
@@ -141,6 +144,41 @@ for key, (fname, name) in PAGES.items():
 '''
     (OUT / fname).write_text(page, encoding="utf-8")
     print(fname, len(sections), "sections")
+
+# GitHub Pages answers every missing address with this page, at whatever depth, so its links are
+# absolute. A page of the demo (demo/, the interface on the mock) that is reloaded lands here too:
+# the demo is one page that the browser moves through, so it says how to start it again.
+BASE = "/openmediavault-atrium-ui/"
+(OUT / "404.html").write_text(f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Page not found: Atrium UI</title>
+<link rel="stylesheet" href="{BASE}site.css">
+<link rel="icon" href="{BASE}assets/mark.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="main" id="content">
+<div class="page">
+<header class="lead">
+<h1>Page not found</h1>
+<p class="standfirst">If you reloaded a page of the demo, open it again: it starts at its sign-in page, with any user name and any password.</p>
+<div class="actions">
+<a class="button button-primary" href="{BASE}demo/">Open the demo</a>
+<a class="button" href="{BASE}">Atrium UI overview</a>
+</div>
+</header>
+</div>
+</main>
+</body>
+</html>
+''', encoding="utf-8")
+print("404.html")
 
 shutil.copy2(SITE / "site.css", OUT / "site.css")
 if (OUT / "assets").exists():

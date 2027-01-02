@@ -19,6 +19,7 @@ import {
 } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { DEMO } from "../../demo.ts";
 import { useSecretField } from "../../forms/useSecretField.ts";
 import type { SignInNotice } from "../../session/sessionStore.ts";
 import {
@@ -108,6 +109,11 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       <h1 id="sign-in-title" className="text-center text-xl font-semibold">
         {t("signIn.title")}
       </h1>
+      {DEMO ? (
+        <InlineAlert tone="neutral" title={t("signIn.demoTitle")}>
+          {t("signIn.demoBody")}
+        </InlineAlert>
+      ) : null}
       {notice && showNotice ? (
         <InlineAlert tone="neutral">{t(NOTICE_KEY[notice])}</InlineAlert>
       ) : null}
@@ -164,9 +170,11 @@ export function SignInForm({ notice, onReply }: SignInFormProps) {
       >
         {t("signIn.submit")}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        {t("signIn.intro")}
-      </p>
+      {DEMO ? null : (
+        <p className="text-center text-sm text-muted-foreground">
+          {t("signIn.intro")}
+        </p>
+      )}
     </form>
   );
 }

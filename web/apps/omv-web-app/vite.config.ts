@@ -6,6 +6,8 @@
 //   pnpm dev:mock   the app on MSW, answering with the contract's examples (src/mocks)
 //   pnpm build      the production bundle: no inline script or style, no other origin, no mock
 //                   code (UI-1, UI-7, UI-11; checked on dist/ after every build)
+//   pnpm build:demo the demo for the project site (dist-demo/, never packaged): the app on MSW
+//                   under the site's demo path, with MSW's worker and a CSP <meta> of its own
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -17,6 +19,15 @@ import { createLogger, type Plugin, type ProxyOptions } from "vite";
 import { defineConfig } from "vitest/config";
 
 const BASE = "/ui/";
+/** The demo's path on the project site (GitHub Pages); $DEMO_BASE overrides it for a local check. */
+const DEMO_BASE = process.env.DEMO_BASE ?? "/openmediavault-atrium-ui/demo/";
+/**
+ * The demo's policy, as a <meta>: GitHub Pages sends no headers of our own. The snippet's policy
+ * (UI-1) with worker-src for MSW's worker, and without Trusted Types, which registering the worker
+ * would need a policy for; frame-ancestors has no effect in a <meta>, so it is left out.
+ */
+const DEMO_CSP =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'";
 
 /** The release this build belongs to: version.txt, which release-please moves in each release. */
 const VERSION = readFileSync(
@@ -82,8 +93,36 @@ function mockServiceWorker(): Plugin {
   };
 }
 
+/**
+ * `pnpm build:demo` only: emit MSW's worker script beside the app, and the demo's policy as a <meta>.
+ * Only this mode: the production build's public files stay free of mock code (UI-11).
+ */
+function demoFiles(): Plugin {
+  const script = createRequire(import.meta.url).resolve(
+    "msw/mockServiceWorker.js",
+  );
+  return {
+    name: "omv-demo-files",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "mockServiceWorker.js",
+        source: readFileSync(script, "utf8"),
+      });
+    },
+    transformIndexHtml: () => [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content: DEMO_CSP },
+        injectTo: "head",
+      },
+    ],
+  };
+}
+
 export default defineConfig(({ command, mode }) => ({
-  base: BASE,
+  base: mode === "demo" ? DEMO_BASE : BASE,
   clearScreen: false,
   // A build-time constant, shown on the About page; no request reads it.
   define: { __ATRIUM_VERSION__: JSON.stringify(VERSION) },
@@ -112,6 +151,7 @@ export default defineConfig(({ command, mode }) => ({
     react(),
     tailwindcss(),
     ...(mode === "mock" ? [mockServiceWorker()] : []),
+    ...(mode === "demo" ? [demoFiles()] : []),
   ],
   test: {
     globals: true,

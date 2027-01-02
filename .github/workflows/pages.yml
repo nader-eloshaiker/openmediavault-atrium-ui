@@ -11,7 +11,9 @@
 # downloaded, so their download counts only count people, and they are signed only if they match
 # the SHA-256 GitHub recorded for the release assets. See docs/releasing.md. The pages carry their
 # own CSP <meta>; Storybook is published as Storybook builds it, with relative asset paths, so it
-# works under /openmediavault-atrium-ui/storybook/.
+# works under /openmediavault-atrium-ui/storybook/. The demo (demo/) is the interface on the mock,
+# built with `pnpm build:demo` for that path: example data, in the visitor's browser only, never the
+# packaged bundle (UI-11).
 name: Pages
 
 on:
@@ -21,6 +23,9 @@ on:
       - "site/**"
       - "web/packages/react-ui-components/**"
       - "web/packages/css-ui-style/**"
+      - "web/packages/react-api-omv/**"
+      - "web/packages/ts-api-omv/**"
+      - "web/apps/omv-web-app/**"
       - "design/**"
       - "site/install"
       - "etc/apt/**"
@@ -75,12 +80,18 @@ jobs:
         working-directory: web
         run: pnpm --filter @atrium-ui/react-ui-components build-storybook
 
+      # The interface on the mock, under /openmediavault-atrium-ui/demo/ (vite.config.ts, .env.demo).
+      - name: Build the demo
+        working-directory: web
+        run: pnpm --filter omv-web-app build:demo
+
       # The pages, site.css and assets/ (fonts, mark, screenshots); Python's standard library only.
-      # Then Storybook and the install script, served at /install.
+      # Then Storybook, the demo and the install script, served at /install.
       - name: Build the site
         run: |
           python3 site/build.py _site
           cp -R web/packages/react-ui-components/storybook-static _site/storybook
+          cp -R web/apps/omv-web-app/dist-demo _site/demo
           cp site/install _site/install
 
       - name: Packages from the release run
