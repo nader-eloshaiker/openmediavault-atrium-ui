@@ -1,3 +1,9 @@
+openmediavault-atrium-ui (8.0.0~beta18) stable; urgency=low
+
+  * Hover system map rows like table rows, with larger icons (#230).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 02 Jan 2027 07:41:24 +0000
+
 openmediavault-atrium-ui (8.0.0~beta17) stable; urgency=low
 
   * Choose a 24-hour or 12-hour clock (#227).
