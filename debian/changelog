@@ -1,3 +1,14 @@
+openmediavault-atrium-ui (8.0.0~beta17) stable; urgency=low
+
+  * Choose a 24-hour or 12-hour clock (#227).
+  * Draw plugins' live charts (#229).
+  * Show LVM physical volumes and refuse to wipe them (#226).
+  * Keep plugin dashboard items on openmediavault 8.10 and later (#228).
+  * Show the dashboard when OMV cannot name a file system's disk (#223).
+  * Stop calling RAID and LVM disks "not in use" (#224).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 02 Jan 2027 00:53:02 +0000
+
 openmediavault-atrium-ui (8.0.0~beta16) stable; urgency=low
 
   * An upkeep chip in the top bar for updates and the restart after them
