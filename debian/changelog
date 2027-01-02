@@ -1,3 +1,9 @@
+openmediavault-atrium-ui (8.0.0~beta19) stable; urgency=low
+
+  * Stop the system map dimming its rows when pointing at a service (#233).
+
+ -- Nader Eloshaiker <1904325+nader-eloshaiker@users.noreply.github.com>  Sat, 02 Jan 2027 10:36:39 +0000
+
 openmediavault-atrium-ui (8.0.0~beta18) stable; urgency=low
 
   * Hover system map rows like table rows, with larger icons (#230).

@@ -3614,6 +3614,18 @@ dashboard read never wakes a disk:
   (24px in the strip of disks without a file system), storage, services and the network 24px, and
   folders and the services that reach them 20px.
 
+## 2027-01-02 — The system map no longer dims anything
+
+- **Owner (on cogs, with a screenshot):** pointing at a service or an interface in the network band
+  dimmed the storage rows, while the "Add storage" button on one of them stayed at full strength:
+  "a confusing UX".
+- **Cause:** a trace from the band lit no storage row, so every row and the map's own things on them
+  stepped back (lower opacity, less colour). "Add storage" is the app's button, not one of the map's
+  things, so it never took that style.
+- **Now:** nothing on the map recedes. A trace lights what the thing under the pointer reaches in the
+  area's ink, and everything else stays as it is, which matches the row rule that no other row steps
+  back.
+
 ## 2027-01-02 — A demo on the project site
 
 - **Owner:** publish the mock (MSW) on the website as a demo people can try, with a sign-in and a
