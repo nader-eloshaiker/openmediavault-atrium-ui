@@ -28,6 +28,8 @@ export const DASHBOARD_TARGETS = {
 export interface NasFrontWords {
   raid: string;
   unused: string;
+  /** The group of the disks that hold a file system found but not mounted: "Not mounted". */
+  unmounted: string;
   ready: string;
   /** The group of the disk the system is on: "System". */
   system: string;
@@ -48,14 +50,16 @@ const techOf = (s: NasStorage, words: NasFrontWords) =>
  * device name, so every member of a pool stands in its one group. A disk the system is on is
  * "System" (DiskMgmt.getList `isroot`, or the root file system on it), whatever else it holds; a disk
  * in a pool, an array or a file system stands with it (a pool first, where it is in more than one);
- * a RAID member stands with the RAID array (the dashboard does not read the arrays); the rest are not
- * in use, or ready for storage on a new NAS. The order is `nasFrontGroups`': the pools by name, the
+ * a RAID member stands with the RAID array (the dashboard does not read the arrays); a disk that
+ * holds a file system found but not mounted (`unmounted`, its device names) is "Not mounted"; the
+ * rest hold no file system, or are ready for storage on a new NAS. The order is `nasFrontGroups`': the pools by name, the
  * arrays, the file systems, the system, the rest, a USB disk last in its group.
  */
 export function nasFrontParts(
   input: Pick<NasMapInput, "disks" | "storage">,
   newNas: boolean,
   words: NasFrontWords,
+  unmounted: ReadonlySet<string> = new Set(),
 ): NasFrontGroup[] {
   const system = input.storage.find((s) => s.system === true);
   const runOf = (d: NasDisk): NasFrontRun => {
@@ -81,6 +85,9 @@ export function nasFrontParts(
     }
     if (d.raidMember === true) {
       return { id: "raid", name: words.raid, rank: "array" };
+    }
+    if (unmounted.has(d.device)) {
+      return { id: "unmounted", name: words.unmounted, rank: "loose" };
     }
     return {
       id: "loose",

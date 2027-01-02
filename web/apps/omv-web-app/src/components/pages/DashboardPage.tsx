@@ -111,6 +111,7 @@ import {
   nasModel,
   readStateOf,
   temperatureGroups,
+  unmountedByDisk,
   worstRead,
   type StorageFacts,
 } from "../../dashboard/nasModel.ts";
@@ -452,6 +453,8 @@ function AdminDashboard({ username }: { username: string | null }) {
     words.model,
   );
   const view = nasMapView(input);
+  // The file systems found on a disk but not mounted, so no such disk is said to hold none.
+  const unmounted = unmountedByDisk(r.candidates.data);
   const newNas = isNewNas(input);
 
   // What needs you: the dashboard model's rows, as the library's attention rows. The hot disks' row
@@ -744,7 +747,12 @@ function AdminDashboard({ username }: { username: string | null }) {
     tips.endTip("tip.new-interface");
   };
   const fw = useNasFrontWords();
-  const front = nasFrontParts(input, newNas, fw.front);
+  const front = nasFrontParts(
+    input,
+    newNas,
+    fw.front,
+    new Set(unmounted.keys()),
+  );
   // The small drawing beside the answer joins its outlines up when the check's result arrives on
   // this page, never for a result that came with it.
   const [resultAtStart] = useState(result !== undefined);
@@ -783,7 +791,10 @@ function AdminDashboard({ username }: { username: string | null }) {
   // page, and the sentence goes when nothing is left.
   const unusedDisk = input.disks.find(
     (d) =>
-      d.storage.length === 0 && d.raidMember !== true && reads.storage === "ok",
+      d.storage.length === 0 &&
+      d.raidMember !== true &&
+      !unmounted.has(d.device) &&
+      reads.storage === "ok",
   );
   const unreached = input.folders.find(
     (f) => f.ways.length === 0 && reads.ways === "ok",
@@ -890,7 +901,7 @@ function AdminDashboard({ username }: { username: string | null }) {
           icon={<Icon name="nas" size={24} />}
           key={replays}
           view={view}
-          words={words.map}
+          words={words.mapWith(unmounted)}
           meter={(s) => (
             <StorageMeter
               storage={s}

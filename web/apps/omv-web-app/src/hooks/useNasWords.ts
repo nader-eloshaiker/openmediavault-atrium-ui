@@ -14,7 +14,7 @@ import type {
   RestSummary,
 } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
-import type { NasModelWords } from "../dashboard/nasModel.ts";
+import type { NasModelWords, UnmountedFs } from "../dashboard/nasModel.ts";
 import { useFormat } from "../format/useFormat.ts";
 import { levelKey } from "../raid/raidModel.ts";
 
@@ -415,9 +415,45 @@ export function useNasWords() {
         : t("dashboard.temps.showOther", { count: s.count }),
   };
 
+  /**
+   * The map's words with the file systems found but not mounted (unmountedByDisk): a disk with no
+   * file system in use is named with what it holds, and only the rest are said to hold none.
+   */
+  const mapWith = (
+    unmounted: ReadonlyMap<string, readonly UnmountedFs[]>,
+  ): NasMapWords => {
+    const said = (devices: readonly string[], label: boolean) => {
+      const held = devices.filter((d) => unmounted.has(d));
+      const empty = devices.filter((d) => !unmounted.has(d));
+      const parts = held.map((device) =>
+        t("dashboard.map.unmountedOn", {
+          device,
+          list: list(
+            (unmounted.get(device) ?? []).map((fs) =>
+              t("dashboard.map.unmountedFs", {
+                name: fs.name,
+                type: model.fsType(fs.type),
+              }),
+            ),
+          ),
+        }),
+      );
+      if (empty.length > 0) {
+        parts.push(label ? map.unusedLabel(empty) : map.unused(empty));
+      }
+      return parts.join(" ");
+    };
+    return {
+      ...map,
+      unused: (devices) => said(devices, false),
+      unusedLabel: (devices) => said(devices, true),
+    };
+  };
+
   return {
     model,
     map,
+    mapWith,
     answer,
     temperatures,
     rest,

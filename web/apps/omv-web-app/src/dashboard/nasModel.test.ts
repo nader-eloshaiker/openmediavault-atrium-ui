@@ -3,6 +3,7 @@
 // on hand-written rows in the contract's shapes.
 import type {
   ConfiguredFilesystem,
+  DetectedFilesystem,
   DiskDevice,
   MountedFilesystem,
   NetworkDevice,
@@ -19,6 +20,7 @@ import {
   nasModel,
   readStateOf,
   temperatureGroups,
+  unmountedByDisk,
   worstRead,
   type NasInput,
   type NasModelWords,
@@ -623,5 +625,44 @@ describe("the data disks (owner, 2026-12-24)", () => {
 
   it("are none before the disks are read", () => {
     expect(dataDisksOf(undefined, { disks: [], storage: [] })).toEqual([]);
+  });
+});
+
+describe("the file systems found but not mounted (2027-01-02)", () => {
+  const found = (
+    parentdevicefile: string,
+    devicename: string,
+    type: string,
+    label: string,
+  ) =>
+    ({
+      parentdevicefile,
+      devicename,
+      devicefile: `/dev/${devicename}`,
+      type,
+      label,
+    }) as DetectedFilesystem;
+
+  it("lists them by the disk they are on, by label else device name, and leaves out the rest", () => {
+    const byDisk = unmountedByDisk([
+      found("/dev/sdd", "sdd3", "ext4", "standby"),
+      found("/dev/sdd", "sdd1", "vfat", ""),
+      found("/dev/sdi", "sdi2", "exfat", "stick"),
+      found("", "md0", "ext4", "array"),
+    ]);
+    expect([...byDisk]).toEqual([
+      [
+        "sdd",
+        [
+          { name: "standby", type: "ext4" },
+          { name: "sdd1", type: "vfat" },
+        ],
+      ],
+      ["sdi", [{ name: "stick", type: "exfat" }]],
+    ]);
+  });
+
+  it("has none before the read arrives", () => {
+    expect(unmountedByDisk(undefined).size).toBe(0);
   });
 });

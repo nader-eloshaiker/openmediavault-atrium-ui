@@ -3,7 +3,8 @@
 // one never holds up the others, each on the cache entry its own pages use:
 // - System.getInformation from the shell's poll (a background call, UI-14);
 // - the mounted file systems (polled every 20 s in the background) and every configured one (once
-//   per visit), the services (polled), the interfaces (the shell's poll);
+//   per visit), and the ones found but not mounted (FileSystemMgmt.getMountCandidates, once per
+//   visit: since OMV 8.6 it reads the udev database and no disk, journal 2027-01-02), the services (polled), the interfaces (the shell's poll);
 // - DiskMgmt.getList and Smart.getSettings, once per visit; each disk's form and kind (useDriveForms);
 // - the shared folders and the SMB and NFS share lists, once per visit;
 // - with the ZFS plugin installed, Zfs.getPoolStatus, each pool's Zfs.getPoolDevices and Zfs.listPools
@@ -19,6 +20,7 @@ import {
   getDiskMgmtGetListQueryOptions,
   getFileSystemMgmtEnumerateMountedFilesystemsQueryOptions,
   getFileSystemMgmtGetListQueryOptions,
+  getFileSystemMgmtGetMountCandidatesQueryOptions,
   getNetworkEnumerateDevicesListQueryOptions,
   getNfsGetShareListQueryOptions,
   getServicesGetStatusQueryOptions,
@@ -31,6 +33,7 @@ import type { NasLane } from "@atrium-ui/react-ui-components";
 import { useDiskCheck } from "./useDiskCheck.ts";
 import { ALL_DISKS, useDiskList, useSmartSettings } from "./useDiskReads.ts";
 import { kindsOfForms, useDriveForms } from "./useDriveKinds.ts";
+import { useMountCandidates } from "./useFsReads.ts";
 import {
   ALL_CONFIGURED,
   ALL_INTERFACES,
@@ -60,6 +63,7 @@ export function useDashboardReads() {
   const info = useSystemInformation();
   const mounted = useMountedFilesystems();
   const configured = useConfiguredFilesystems();
+  const candidates = useMountCandidates();
   const services = useServiceStatus();
   const network = useNetworkInterfaces();
   const diskList = useDiskList();
@@ -89,6 +93,7 @@ export function useDashboardReads() {
         ),
       );
       void read(getFileSystemMgmtGetListQueryOptions(ALL_CONFIGURED));
+      void read(getFileSystemMgmtGetMountCandidatesQueryOptions());
       if (zfsPlugin === "installed") {
         void read({ ...getZfsGetPoolStatusQueryOptions(), retry: false });
         void read({ ...getZfsListPoolsQueryOptions(ALL_ROWS), retry: false });
@@ -108,6 +113,7 @@ export function useDashboardReads() {
     storage:
       mounted.isFetching ||
       configured.isFetching ||
+      candidates.isFetching ||
       pools.isFetching ||
       zfsList.isFetching,
     folders: folders.isFetching,
@@ -119,6 +125,7 @@ export function useDashboardReads() {
     info,
     mounted,
     configured,
+    candidates,
     services,
     network,
     diskList,
