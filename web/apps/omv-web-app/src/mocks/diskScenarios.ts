@@ -35,6 +35,7 @@ export const DISK_SCENARIOS = [
   "disksUseFails",
   "disksRaidFails",
   "disksNoRaidPlugin",
+  "disksLvm",
   "disksSwap",
   "smartOddInterval",
   "smartDetailsFail",
@@ -57,6 +58,8 @@ export const DISK_SCENARIO_LABELS: Record<DiskScenarioName, string> = {
   disksRaidFails: "Disks: the RAID plugin's read fails",
   disksNoRaidPlugin:
     "Disks: the RAID plugin is not installed (OMV answers 404, as on the test VM)",
+  disksLvm:
+    "Disks: sdb and sdc are LVM physical volumes (the LVM plugin is installed)",
   disksSwap: "Disks: swap, a file system being created, encrypted storage",
   smartOddInterval: "Disk health: checked every 45 seconds, set elsewhere",
   smartDetailsFail: "Disk health: a disk's details cannot be read",
@@ -896,6 +899,14 @@ export function diskAnswers(
           name === "disksNoRaidPlugin"
           ? "notInstalled"
           : "none";
+  // The LVM plugin is optional. The other stories have it with no physical volume, so a mock session
+  // does not log a failed request on every storage page; disksNoRaidPlugin keeps the test VM's 404s.
+  const lvm =
+    name === "disksLvm"
+      ? "twoGroups"
+      : name === "disksNoRaidPlugin"
+        ? "notInstalled"
+        : "none";
   const settings =
     name === "smartOddInterval"
       ? ok({
@@ -942,6 +953,7 @@ export function diskAnswers(
     fileSystemMgmtGetList: configuredFs,
     fileSystemMgmtEnumerateFilesystems: detectedFs,
     mdMgmtEnumerateDevices: arrays,
+    logicalVolumeMgmtEnumeratePhysicalVolumes: lvm,
     smartGetSettings: settings,
     smartGetDeviceSettings: deviceSettings,
     smartGetScheduleList: onNas ? NAS_TESTS : "none",

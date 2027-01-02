@@ -83,6 +83,8 @@ jobs:
             deb/openmediavault/var/www/openmediavault/rpc
             deb/openmediavault-md/usr/share/openmediavault/datamodels
             deb/openmediavault-md/usr/share/openmediavault/engined/rpc
+            deb/openmediavault-lvm2/usr/share/openmediavault/datamodels
+            deb/openmediavault-lvm2/usr/share/openmediavault/engined/rpc
 
       - name: Check out the pinned openmediavault-zfs tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

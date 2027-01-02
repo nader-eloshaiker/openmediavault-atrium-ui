@@ -132,6 +132,19 @@ describe("Storage > Disks", () => {
     expect(classicControl()).toHaveAttribute("href", "/#/storage/disks");
   });
 
+  it('names the volume group of each LVM physical volume, never "No file system found"', async () => {
+    await disks({ scenario: "disksLvm" });
+    expect(await rowOf("/dev/sdb")).toHaveTextContent(
+      "LVM physical volume in vg-data",
+    );
+    expect(await rowOf("/dev/sdc")).toHaveTextContent(
+      "LVM physical volume in vg-backup",
+    );
+    expect(await rowOf("/dev/sdb")).not.toHaveTextContent(
+      "No file system found",
+    );
+  });
+
   it("shows the test VM's disks with what each holds, the RAID plugin not installed being no failure", async () => {
     await disks({ scenario: "disksNoRaidPlugin" });
     const all = await rows();

@@ -1,0 +1,5 @@
+summary: "Written by hand from OMV's RPC server, as for the RAID plugin (observed there): the LVM plugin (openmediavault-lvm2) is not installed, so OMV does not know the LogicalVolumeMgmt service."
+x-omv-status: 404
+value:
+  code: 0
+  message: "RPC service 'LogicalVolumeMgmt' not found."

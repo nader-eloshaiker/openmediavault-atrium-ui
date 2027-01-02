@@ -2007,6 +2007,10 @@ export function scenarioAnswers(
     // The RAID plugin's arrays: none in the default story; the test VM's 404 (the plugin is not
     // installed) in disksNoRaidPlugin; a mirror on the NAS stories and fsRaid.
     mdMgmtEnumerateDevices: diskRead("mdMgmtEnumerateDevices"),
+    // The LVM plugin's physical volumes (diskScenarios.ts): none, but two in disksLvm.
+    logicalVolumeMgmtEnumeratePhysicalVolumes: diskRead(
+      "logicalVolumeMgmtEnumeratePhysicalVolumes",
+    ),
     // The rest of the RAID plugin (phase 5 RAID design 12), from the test VM as captured, for the
     // stories without the remembering mock (the default story and the fs and RAID scenarios have it,
     // in fsScenarios.ts and raidScenarios.ts). They hold no state: a change answers its example and

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: logicalVolumeMgmtEnumeratePhysicalVolumes
+  tags:
+    - LogicalVolumeMgmt
+  summary: LVM physical volumes
+  description: >-
+    Every LVM physical volume with its volume group, from the LVM plugin (openmediavault-lvm2). The
+    server runs pvdisplay and pvs, which read the LVM labels on the disks; it does not run smartctl.
+    Changes nothing. Read only on pages about disks, as the RAID arrays are. When the plugin is not
+    installed, OMV does not know the service and the call fails with HTTP 404, code 0 and the message
+    "RPC service 'LogicalVolumeMgmt' not found.": read that as "no LVM plugin, so no physical
+    volumes"; any other failure means the physical volumes could not be read.
+  x-omv-rpc:
+    service: LogicalVolumeMgmt
+    method: enumeratePhysicalVolumes
+  x-omv-role: admin
+  x-omv-readonly: true
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/LvmPhysicalVolumeList.yaml
+          examples:
+            # "none" first: a mock that answers with the first example finds no physical volume.
+            none:
+              $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.none.yaml
+            twoGroups:
+              $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.twoGroups.yaml
+    "404":
+      description: >-
+        The LVM plugin is not installed: OMV knows no LogicalVolumeMgmt service. Code 0, message "RPC
+        service 'LogicalVolumeMgmt' not found.".
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/RpcErrorDetail.yaml
+          examples:
+            notInstalled:
+              $ref: ../../examples/logicalVolumeMgmtEnumeratePhysicalVolumes.notInstalled.yaml

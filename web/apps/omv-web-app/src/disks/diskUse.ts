@@ -10,6 +10,7 @@ import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
+  LvmPhysicalVolume,
   MdArray,
 } from "@atrium-ui/react-api-omv/generated";
 import { fsAddress, isZfs, sameUuid, zfsPool } from "../filesystems/fsModel.ts";
@@ -44,6 +45,7 @@ export type DiskUse =
   | { kind: "swap" }
   | { kind: "bcache" }
   | { kind: "raid"; array: ArrayRef }
+  | { kind: "lvm"; group: string }
   | { kind: "zfs"; pool: string }
   | { kind: "wiping" }
   | { kind: "wiped"; at: number }
@@ -60,6 +62,7 @@ export type WipeBlocker =
   | { kind: "swap" }
   | { kind: "bcache" }
   | { kind: "raid"; array: ArrayRef }
+  | { kind: "lvm"; group: string }
   | { kind: "zfs"; pool: string }
   | { kind: "wiping" }
   | { kind: "unchecked" };
@@ -82,6 +85,11 @@ export interface UseInputs {
   detected: readonly DetectedFilesystem[] | undefined;
   /** MdMgmt.enumerateDevices; `null` when the RAID plugin is not installed (the 404 reply). */
   arrays: readonly MdArray[] | null | undefined;
+  /**
+   * LogicalVolumeMgmt.enumeratePhysicalVolumes; `null` when the LVM plugin is not installed (its 404).
+   * LVM is not a file system OMV lists, so only this read links a disk to its volume group.
+   */
+  lvm: readonly LvmPhysicalVolume[] | null | undefined;
   /**
    * The ZFS pools' disks (the ZFS design 0.8, 10.2); `null` when the ZFS plugin is not installed (its
    * 404). An empty list while the file-system lists report ZFS file systems is a failed read (D10).
@@ -253,11 +261,12 @@ export function diskUse(
     return { known: false, uses, blockers, unused: [] };
   };
 
-  const { configured, detected, arrays, zfs } = inputs;
+  const { configured, detected, arrays, lvm, zfs } = inputs;
   if (
     configured === undefined ||
     detected === undefined ||
     arrays === undefined ||
+    lvm === undefined ||
     zfs === undefined
   ) {
     return notKnown();
@@ -366,6 +375,16 @@ export function diskUse(
     }
   }
 
+  // An LVM physical volume, whole disk or partition (the forum report of 2027-01-02): the volume
+  // group's logical volumes and their file systems live on it, and no file-system read links them
+  // back to this disk.
+  const groups: string[] = [];
+  for (const pv of lvm ?? []) {
+    if (belongsTo(pv.devicefile, names) && !groups.includes(pv.vgname)) {
+      groups.push(pv.vgname);
+    }
+  }
+
   uses.push(...inUse, ...setUp, ...creating, ...unusedUses);
   if (swap) {
     uses.push({ kind: "swap" });
@@ -374,6 +393,9 @@ export function diskUse(
     uses.push({ kind: "bcache" });
   }
   uses.push(...raid);
+  for (const group of groups) {
+    uses.push({ kind: "lvm", group });
+  }
   for (const pool of pools) {
     uses.push({ kind: "zfs", pool });
   }
@@ -389,6 +411,9 @@ export function diskUse(
     blockers.push({ kind: "bcache" });
   }
   blockers.push(...blockRaid);
+  for (const group of groups) {
+    blockers.push({ kind: "lvm", group });
+  }
   for (const pool of pools) {
     blockers.push({ kind: "zfs", pool });
   }
