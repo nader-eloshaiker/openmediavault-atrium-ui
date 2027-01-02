@@ -19,17 +19,19 @@
  * `MotionScope reduced` / the "Animations: Reduced" preference, which set the reduced tokens) every
  * movement and drawing lands at once and the fades keep --duration-fast: the map fades in whole.
  *
- * The row in focus (owner, 2026-12-07, 2026-12-19 and 2026-12-27; foundation 7.2, "Row in focus"). A
- * row holds several things that open different pages, so the row under the pointer or the focus says
- * which one a click opens, and it does so without a fill of its own and without making the other rows
- * recede: its things shine. Each thing that opens something (`data-plate`) shows a faint plate, and
- * the one target (`data-target`) gets the full fill on top and a chevron at its end, at once and in
- * place, like a row that opens (css-ui-style `src/rows.css`; owner, 2026-12-23: a hover never moves),
- * and both go at once when it leaves. The plate and the fill are the thing's own pseudo-elements,
- * under its words in its own stacking context, and stand --plate-x and --plate-y round it, so its
- * words do not move; the fill reaches --target-end further at its end to hold the chevron. Both are
- * the selected tint on the map's ground: the plate one step, the target a step deeper (the colour
- * audit's "map target" pairs). The plates are a change of ink only: no glow, edge, pill or scale.
+ * The row in focus (owner, 2026-12-07, 2026-12-19 and 2027-01-02; foundation 7.2, "Row in focus"). A
+ * row on the map is a row like any other row that opens something (src/rows.css), so it highlights
+ * the same way (owner, 2027-01-02: the map's hover was not the rest of the app's): under the pointer
+ * it stands on the raised shadow, with a 2px outline in the area's ink inside it and the soft glow of
+ * the same ink reaching inward, and nothing moves. There is no fill: no plate behind its things and no
+ * fill behind the target (owner, 2026-12-24: a shaded row is confused with the controls in it that
+ * shade). A row holds several things that open different pages, so the one a click opens (the target,
+ * `data-target`) says so as a row's title does: its name and its icon take the area's ink, the icon
+ * grows to 1.12 and its chevron shows and moves 4px toward the end. A thing the trace lights
+ * (`data-trace="lit"`: what the thing under the pointer connects to) takes the area's ink alone. An
+ * item of the band (a service, an interface) is a row of its own list: the target takes the row's
+ * outline, glow and shadow there. All of it comes in over --duration-hover-in and goes over
+ * --duration-hover-out; under reduced motion it is the outline, the glow and the ink alone.
  */
 @layer components {
   [data-slot="nas-map-band"] [data-part="bus"] > span {
@@ -114,43 +116,68 @@
       nas-map-solidify var(--duration-slow) var(--ease-standard) both;
   }
 
-  /* ─── The row in focus: plates and the one target ─────────────────────────────────────────── */
-  [data-slot="nas-map"] [data-plate] {
-    position: relative;
-    isolation: isolate;
+  /* ─── The row in focus: the row's highlight and the one target ─────────────────────────────── */
+  [data-slot="nas-map"] {
+    --nas-glow: inset 0 0 0.875rem 0.125rem
+      color-mix(in srgb, var(--area) 45%, transparent);
   }
-  [data-slot="nas-map"] [data-plate]::before,
-  [data-slot="nas-map"] [data-plate]::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: calc(-1 * var(--plate-y, 0px));
-    inset-inline: calc(-1 * var(--plate-x, 0px));
-    /* Plate and fill are one box: the plate keeps the chevron's room too, so the target's fill
-       never steps out past its plate. */
-    inset-inline-end: calc(-1 * (var(--plate-x, 0px) + var(--target-end, 0px)));
+  [data-slot="nas-map-band"] button[data-key] {
     border-radius: var(--radius-sm);
-    background-color: var(--theme-selected);
-    pointer-events: none;
   }
-  /* The plate: there while the thing's row is in focus. */
-  [data-slot="nas-map"] [data-plate]::before {
-    opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-standard);
+  [data-slot="nas-map-row"],
+  [data-slot="nas-map-band"] button[data-key] {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition:
+      outline-color var(--duration-hover-out) var(--ease-standard),
+      box-shadow var(--duration-hover-out) var(--ease-standard),
+      opacity var(--duration-base) var(--ease-standard);
   }
-  [data-slot="nas-map-row"][data-focus="in"] [data-plate]::before {
-    opacity: 1;
+  /* A row that opens something, under the pointer; a row whose thing has the keyboard focus takes
+     the outline and the glow, and the focus ring says which thing. */
+  [data-slot="nas-map-row"][data-opens]:hover,
+  [data-slot="nas-map-band"] button[data-key][data-target]:hover {
+    z-index: 1;
+    border-radius: var(--radius-sm);
+    outline-color: var(--area);
+    box-shadow: var(--nas-glow), var(--theme-shadow-raised);
+    transition-duration: var(--duration-hover-in);
+    transition-timing-function: var(--ease-enter);
   }
-  /* The target fill: there at once on the target and gone at once when it leaves, as a row's hover
-     fill (src/rows.css; owner, 2026-12-23: a hover never moves). */
-  [data-slot="nas-map"] [data-plate]::after {
-    opacity: 0;
-  }
-  [data-slot="nas-map"] [data-plate][data-target]::after {
-    opacity: 1;
+  [data-slot="nas-map-row"]:has([data-key]:focus-visible),
+  [data-slot="nas-map-band"] button[data-key]:focus-visible {
+    border-radius: var(--radius-sm);
+    outline-color: var(--area);
+    box-shadow: var(--nas-glow);
   }
 
-  /* The chevron: hidden at rest, shown in place on the target. */
+  /* The things that open something: no plate, no fill. The chevron's room stays at their end. */
+  [data-slot="nas-map"] [data-plate] {
+    position: relative;
+  }
+
+  /* The thing's icon: the area's ink when lit or the target; larger on the target. */
+  [data-slot="nas-map"] [data-part="thing-icon"] {
+    transition:
+      scale var(--duration-hover-out) var(--ease-standard),
+      color var(--duration-hover-out) var(--ease-standard);
+  }
+  [data-slot="nas-map"]
+    :is([data-plate], [data-key]):is([data-target], [data-trace="lit"])
+    [data-part="thing-icon"] {
+    /* Over the icon's own ink at rest (a utility, in a later layer than this one). */
+    color: var(--area) !important;
+    transition:
+      scale var(--duration-hover-in) var(--ease-enter),
+      color var(--duration-hover-in) var(--ease-enter);
+  }
+  [data-slot="nas-map"]
+    :is([data-plate], [data-key])[data-target]
+    [data-part="thing-icon"] {
+    scale: 1.12;
+  }
+
+  /* The chevron: hidden at rest; on the target it shows in the area's ink and moves toward the end. */
   [data-slot="nas-map"] [data-plate] > [data-part="target-chevron"] {
     position: absolute;
     top: var(--chevron-top, 50%);
@@ -160,21 +187,62 @@
     );
     display: grid;
     place-items: center;
-    color: var(--theme-foreground);
+    color: var(--area);
     opacity: 0;
     translate: 0 -50%;
     pointer-events: none;
+    transition:
+      opacity var(--duration-hover-out) var(--ease-standard),
+      translate var(--duration-hover-out) var(--ease-standard);
   }
   [data-slot="nas-map"]
     [data-plate][data-target]
     > [data-part="target-chevron"] {
     opacity: 1;
+    translate: 0.25rem -50%;
+    transition:
+      opacity var(--duration-hover-in) var(--ease-enter),
+      translate var(--duration-hover-in) var(--ease-enter);
+  }
+  [data-slot="nas-map"]
+    [data-plate][data-target]:dir(rtl)
+    > [data-part="target-chevron"] {
+    translate: -0.25rem -50%;
   }
   [data-slot="nas-map"]
     [data-plate]:dir(rtl)
     > [data-part="target-chevron"]
     > svg {
     scale: -1 1;
+  }
+
+  /* Reduced motion: the outline, the glow and the ink alone; nothing grows or moves, and no shadow. */
+  [data-motion="reduced"] [data-slot="nas-map-row"][data-opens]:hover,
+  [data-motion="reduced"]
+    [data-slot="nas-map-band"]
+    button[data-key][data-target]:hover {
+    box-shadow: var(--nas-glow);
+  }
+  [data-motion="reduced"] [data-slot="nas-map"] [data-part="thing-icon"] {
+    scale: none !important;
+  }
+  [data-motion="reduced"]
+    [data-slot="nas-map"]
+    [data-plate]
+    > [data-part="target-chevron"] {
+    translate: 0 -50% !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="nas-map-row"][data-opens]:hover,
+    [data-slot="nas-map-band"] button[data-key][data-target]:hover {
+      box-shadow: var(--nas-glow);
+    }
+    [data-slot="nas-map"] [data-part="thing-icon"] {
+      scale: none !important;
+    }
+    [data-slot="nas-map"] [data-plate] > [data-part="target-chevron"] {
+      translate: 0 -50% !important;
+    }
   }
 }
 

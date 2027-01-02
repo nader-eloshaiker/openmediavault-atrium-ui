@@ -250,7 +250,7 @@ function useRowHover(rowId: string) {
 function TargetChevron() {
   return (
     <span aria-hidden="true" data-part="target-chevron">
-      <ChevronRight className="size-3" strokeWidth={2.25} />
+      <ChevronRight className="size-4" strokeWidth={2.25} />
     </span>
   );
 }
@@ -304,9 +304,9 @@ function Slot({
         // The plate stands 2px inside the slot, so the plates of slots side by side do not touch; the
         // chevron sits beside the caddy, inside the slot. The bay's own hover gives way to the target.
         "cursor-pointer border-0 bg-transparent text-inherit hover:bg-transparent",
-        "[--chevron-pad:0.125rem] [--chevron-top:1rem] [--plate-x:-0.125rem] [&_[data-part=target-chevron]_svg]:size-2.5",
+        "[--chevron-pad:0.125rem] [--chevron-top:1.25rem] [--plate-x:-0.125rem] [&_[data-part=target-chevron]_svg]:size-3",
         thingMotion,
-        "data-[trace=lit]:not-data-[target]:bg-selected data-[trace=lit]:[&_.font-mono]:text-selected-label data-[target]:[&_.font-mono]:text-selected-label",
+        "data-[trace=lit]:[&_.font-mono]:text-area data-[target]:[&_.font-mono]:text-area",
         recede,
       )}
     >
@@ -355,7 +355,12 @@ function Strip({
                 : "text-muted-foreground",
             )}
           >
-            <Icon name={DRIVE_ICON[d.kind]} size={16} motion="none" />
+            <Icon
+              name={DRIVE_ICON[d.kind]}
+              size={24}
+              motion="none"
+              data-part="thing-icon"
+            />
           </span>
         ))}
       </span>
@@ -535,8 +540,9 @@ function NasMapStorageCell({
     <>
       <Icon
         name={STORAGE_ICON[kind]}
-        size={20}
+        size={24}
         motion="none"
+        data-part="thing-icon"
         className="text-muted-foreground"
       />
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
@@ -632,7 +638,7 @@ function StorageCell({
       data-trace={item["data-trace"]}
       data-plate=""
       data-target={target}
-      className="[--plate-x:0.5rem] [--plate-y:0.375rem] data-[target]:[&_[data-part=storage-name]]:text-selected-label"
+      className="[--plate-x:0.5rem] [--plate-y:0.375rem] data-[trace=lit]:[&_[data-part=storage-name]]:text-area data-[target]:[&_[data-part=storage-name]]:text-area"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       state={
@@ -651,11 +657,7 @@ function StorageCell({
 // above and below. The target fill reaches 14px past its end to hold the chevron, so the chips stand
 // 32px apart. The lit fill and the target fill are the one hover look: no underline besides them.
 const folderTarget =
-  plainButton +
-  " [--target-end:0.875rem] " +
-  thingMotion +
-  " data-[trace=lit]:not-data-[target]:bg-selected " +
-  recede;
+  plainButton + " [--target-end:0.875rem] " + thingMotion + " " + recede;
 const folderClass = cva(
   "-mx-2.5 inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-2.5 text-sm text-foreground compact:min-h-6.5",
   {
@@ -663,7 +665,7 @@ const folderClass = cva(
       variant: {
         real:
           folderTarget +
-          " data-[trace=lit]:[&_[data-part=folder-name]]:text-selected-label data-[target]:[&_[data-part=folder-name]]:text-selected-label",
+          " data-[trace=lit]:[&_[data-part=folder-name]]:text-area data-[target]:[&_[data-part=folder-name]]:text-area",
         more: folderTarget + " text-link",
         ghost: "text-tertiary-foreground",
       },
@@ -708,8 +710,9 @@ function NasMapFolderChip({
     <>
       <Icon
         name="shared-folder"
-        size={16}
+        size={20}
         motion="none"
+        data-part="thing-icon"
         className="flex-none text-muted-foreground"
       />
       <bdi data-part="folder-name" className="truncate font-medium">
@@ -725,7 +728,7 @@ function NasMapFolderChip({
         <span className="inline-flex gap-0.75 text-tertiary-foreground">
           {ways.map((w) => (
             <span key={w.id} title={w.label} className="inline-flex">
-              <Icon name={WAY_ICON[w.id]} size={16} motion="none" />
+              <Icon name={WAY_ICON[w.id]} size={20} motion="none" />
             </span>
           ))}
         </span>
@@ -1020,7 +1023,7 @@ function RaidRowView({
         >
           <Icon
             name="raid-array"
-            size={20}
+            size={24}
             motion="none"
             className="group-data-[trace=dim]/row:opacity-45"
           />
@@ -1192,7 +1195,7 @@ function ExampleRow({ meter }: { meter?: React.ReactNode }) {
         <span className="grid min-w-12 justify-items-center p-0.5 text-tertiary-foreground">
           <Icon
             name="disk-hdd"
-            size={20}
+            size={32}
             motion="none"
             className="opacity-60"
           />
@@ -1282,7 +1285,7 @@ const bandItemClass = cva(
         button:
           plainButton +
           " " +
-          "data-[trace=lit]:bg-selected data-[trace=lit]:[&_[data-part=band-name]]:text-selected-label " +
+          "data-[trace=lit]:[&_[data-part=band-name]]:text-area data-[target]:[&_[data-part=band-name]]:text-area " +
           recede,
         plain: "",
       },
@@ -1325,8 +1328,9 @@ function WayItem({
       >
         <Icon
           name={WAY_ICON[way.id]}
-          size={20}
+          size={24}
           motion="none"
+          data-part="thing-icon"
           className="text-muted-foreground"
         />
         <span
@@ -1384,8 +1388,9 @@ function InterfaceItem({ iface }: { iface: NasInterface }) {
       >
         <Icon
           name={INTERFACE_ICON[iface.kind]}
-          size={20}
+          size={24}
           motion="none"
+          data-part="thing-icon"
           className="text-muted-foreground"
         />
         <span
@@ -1598,10 +1603,8 @@ function Band({
           "@max-[37.5rem]/nasmap:mb-1.5 @max-[37.5rem]/nasmap:px-2",
         )}
       >
-        <House aria-hidden="true" className="size-5 text-muted-foreground" />
-        <span
-          className={cn("text-sm font-semibold", lit && "text-selected-label")}
-        >
+        <House aria-hidden="true" className="size-6 text-muted-foreground" />
+        <span className={cn("text-sm font-semibold", lit && "text-area")}>
           {words.world}
         </span>
       </div>

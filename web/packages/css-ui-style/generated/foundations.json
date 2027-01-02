@@ -5589,8 +5589,7 @@
         "--color-secondary-foreground",
         "--color-accent-foreground",
         "index.css",
-        "src/areas.css",
-        "src/nas-map.css"
+        "src/areas.css"
       ]
     },
     {
@@ -5821,8 +5820,7 @@
       ],
       "readBy": [
         "--color-selected",
-        "src/areas.css",
-        "src/nas-map.css"
+        "src/areas.css"
       ]
     },
     {
@@ -7114,6 +7112,7 @@
       "readBy": [
         "--shadow-raised",
         "surface-raised",
+        "src/nas-map.css",
         "src/rows.css"
       ]
     },
@@ -7203,6 +7202,7 @@
       "readBy": [
         "--color-area",
         "@keyframes flow-light",
+        "src/nas-map.css",
         "src/rows.css"
       ]
     },
@@ -7288,6 +7288,19 @@
         {
           "where": "[data-slot=\"nas-map\"][data-assemble=\"full\"] [data-slot=\"nas-map-band\"]",
           "value": "120ms"
+        }
+      ],
+      "readBy": [
+        "src/nas-map.css"
+      ]
+    },
+    {
+      "name": "--nas-glow",
+      "file": "src/nas-map.css",
+      "declared": [
+        {
+          "where": "[data-slot=\"nas-map\"]",
+          "value": "inset 0 0 0.875rem 0.125rem color-mix(in srgb, var(--area) 45%, transparent)"
         }
       ],
       "readBy": [
@@ -8564,6 +8577,7 @@
         "band-off",
         "band-net",
         "band-world",
+        "thing-icon",
         "target-chevron"
       ],
       "attributes": [
@@ -8578,18 +8592,32 @@
           "values": []
         },
         {
-          "name": "data-plate",
+          "name": "data-key",
           "values": []
         },
         {
-          "name": "data-focus",
-          "values": [
-            "in"
-          ]
+          "name": "data-opens",
+          "values": []
         },
         {
           "name": "data-target",
           "values": []
+        },
+        {
+          "name": "data-plate",
+          "values": []
+        },
+        {
+          "name": "data-trace",
+          "values": [
+            "lit"
+          ]
+        },
+        {
+          "name": "data-motion",
+          "values": [
+            "reduced"
+          ]
         }
       ],
       "viewTransitions": [],
@@ -8602,7 +8630,8 @@
       "tokens": [],
       "variables": [
         "--nas-move",
-        "--nas-fade"
+        "--nas-fade",
+        "--nas-glow"
       ]
     },
     {

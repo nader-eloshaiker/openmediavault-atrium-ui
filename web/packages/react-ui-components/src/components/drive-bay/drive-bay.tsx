@@ -301,7 +301,12 @@ function Caddy({
         data-kind={kind}
         className={cn("mb-0.5 inline-flex", bareToneClass({ tone }), turn)}
       >
-        <Icon name={DRIVE_ICON[kind]} size={24} motion="none" />
+        <Icon
+          name={DRIVE_ICON[kind]}
+          size={32}
+          motion="none"
+          data-part="thing-icon"
+        />
       </span>
     );
   }
