@@ -7,6 +7,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { useConsoleViewStore } from "../stores/useConsoleViewStore.ts";
+import { useTimeFormatStore } from "../stores/useTimeFormatStore.ts";
 import { failOnLeakedRequests, installNetworkGuard } from "./networkGuard.ts";
 import { rowLinkOffences } from "./rowLinkGuard.ts";
 import { pluginLayer, seenCalls, server } from "./server.ts";
@@ -14,6 +15,14 @@ import { pluginLayer, seenCalls, server } from "./server.ts";
 configure({ asyncUtilTimeout: 3000 });
 
 installNetworkGuard();
+
+// One browser for every machine (GitHub #222, format/dateTime.ts): it prefers German, then English.
+// The interface's words stay English ("en"), and Automatic reads a 24-hour clock from the region,
+// whatever locale the machine running the tests has.
+Object.defineProperty(Object.getPrototypeOf(navigator) as object, "languages", {
+  configurable: true,
+  get: () => ["de-DE", "en"],
+});
 
 // Web Animations: cancel() rejects the animation's `finished` promise and marks that promise handled
 // (the spec's [[PromiseIsHandled]]), so a browser reports nothing when no one waits on it. happy-dom
@@ -54,6 +63,10 @@ afterEach(() => {
   forgetPluginIndex();
   // "Show as text" is held for the visit only (stores/useConsoleViewStore.ts).
   useConsoleViewStore.setState({ asText: {} });
+  // The time format is one per browser; each test starts on Automatic.
+  // Resetting writes the default back to storage: take it out again, so no test sees the key.
+  useTimeFormatStore.setState({ timeFormat: "auto" });
+  useTimeFormatStore.persist.clearStorage();
   vi.useRealTimers();
   vi.restoreAllMocks();
   failOnLeakedRequests();

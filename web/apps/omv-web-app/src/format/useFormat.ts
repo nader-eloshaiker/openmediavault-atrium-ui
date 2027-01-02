@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The formatting rules of format.ts with the catalogue's words, for components.
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "./dateTime.ts";
 import {
   durationParts,
   formatEpochSeconds,
@@ -45,7 +46,7 @@ export function useFormat() {
 
   /** A moment on this computer's clock, in the browser's locale: 10:12:04. */
   const clock = (ms: number): string =>
-    new Date(ms).toLocaleTimeString(undefined, {
+    formatDateTime(new Date(ms), {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",

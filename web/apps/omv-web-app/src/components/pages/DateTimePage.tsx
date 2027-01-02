@@ -49,6 +49,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { contractRefuses } from "../../forms/contractRefuses.ts";
 import { useAtriumForm } from "../../forms/useAtriumForm.ts";
 import { useServiceSaveFlow } from "../../hooks/useServiceSaveFlow.ts";
@@ -179,14 +180,13 @@ function DateTime() {
 
 /** A formatter in the NAS's zone; this computer's zone when the browser does not know it. */
 function inZone(
-  language: string,
   zone: string,
   options: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormat {
   try {
-    return new Intl.DateTimeFormat(language, { ...options, timeZone: zone });
+    return dateTimeFormat({ ...options, timeZone: zone });
   } catch {
-    return new Intl.DateTimeFormat(language, options);
+    return dateTimeFormat(options);
   }
 }
 
@@ -204,17 +204,17 @@ function TimeAnswer({
   receivedAt: number;
   pending: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
   const nas = new Date(now + clockOffset(stored.date.ISO8601, receivedAt));
-  const clock = inZone(i18n.language, stored.timezone, {
+  const clock = inZone(stored.timezone, {
     timeStyle: "medium",
   }).format(nas);
-  const day = inZone(i18n.language, stored.timezone, {
+  const day = inZone(stored.timezone, {
     dateStyle: "full",
   }).format(nas);
   const servers = listOf(stored.ntptimeservers).length;
