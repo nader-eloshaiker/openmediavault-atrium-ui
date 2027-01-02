@@ -91,30 +91,38 @@ describe("the NAS map's motions", () => {
     }
   });
 
-  it("show one target in the row in focus: a plate on each thing, the fill there at once (foundation 7.2)", () => {
+  it("highlight a row in focus as every row that opens does, with no fill (foundation 7.2; owner, 2027-01-02)", () => {
+    // The row under the pointer: the area's outline inside it, the inward glow and the raised shadow.
+    const row = source.match(
+      /\[data-slot="nas-map-row"\]\[data-opens\]:hover,[^{]*\{([^}]*)\}/,
+    )?.[1];
+    assert.ok(row, "the row's highlight");
+    assert.match(row, /outline-color: var\(--area\);/);
     assert.match(
-      css,
-      /\[data-slot="nas-map-row"\]\[data-focus="in"\] \[data-plate\]::before/,
+      row,
+      /box-shadow: var\(--nas-glow\), var\(--theme-shadow-raised\);/,
     );
-    const target = source.match(
-      /\[data-plate\]\[data-target\]::after \{([^}]*)\}/,
-    )?.[1];
-    assert.ok(target, "the target fill");
-    assert.match(target, /opacity: 1;/);
-    // owner, 2026-12-23: a hover never moves. The fill and the chevron appear at once, in place.
-    assert.doesNotMatch(target, /scale|transition/);
+    assert.match(row, /var\(--duration-hover-in\)/);
+    // No fill anywhere on the map's things: no plate and no target fill (owner, 2026-12-24).
+    assert.doesNotMatch(source, /--theme-selected|background-color/);
+    assert.doesNotMatch(css, /\[data-plate\][^{]*::(?:before|after)/);
+    // The target says so as a row's title does: its icon in the area's ink and larger, its chevron
+    // shown and moved toward the end.
+    assert.match(
+      source,
+      /\[data-target\]\s*\[data-part="thing-icon"\] \{\s*scale: 1\.12;/,
+    );
     const chevron = source.match(
-      /\[data-plate\][^{]*> \[data-part="target-chevron"\] \{([^}]*)\}/,
+      /\[data-plate\]\[data-target\]\s*> \[data-part="target-chevron"\] \{([^}]*)\}/,
     )?.[1];
-    assert.ok(chevron, "the chevron");
-    assert.doesNotMatch(chevron, /transition|translate: -?0\.25rem/);
-    // No glow, blur, edge or colour of its own: the selected tint, from the tokens.
-    assert.match(source, /background-color: var\(--theme-selected\);/);
-    assert.doesNotMatch(source, /blur|box-shadow/);
-    // The plates have no edge of their own: a change of ink only.
-    for (const [, body] of source.matchAll(/\[data-plate\][^{]*\{([^}]*)\}/g)) {
-      assert.doesNotMatch(body, /border(?!-radius)/);
-    }
+    assert.ok(chevron, "the target's chevron");
+    assert.match(chevron, /opacity: 1;/);
+    assert.match(chevron, /translate: 0\.25rem -50%;/);
+    // Reduced motion: nothing grows or moves.
+    assert.match(
+      source,
+      /\[data-motion="reduced"\][^{]*\[data-part="thing-icon"\] \{\s*scale: none !important;/,
+    );
   });
 
   it("draw no connector on the rows: no wire rule and no pulse is left (owner, 2026-12-27)", () => {
