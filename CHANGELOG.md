@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.0-beta18](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta17...v8.0.0-beta18) (2027-01-02)
+
+
+### Bug fixes
+
+* **dashboard:** hover system map rows like table rows, with larger icons ([#230](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/230)) ([be0f767](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/be0f767720e658f19e7e8ddf15f2a34963005343))
+
 ## [8.0.0-beta17](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta16...v8.0.0-beta17) (2027-01-02)
 
 
