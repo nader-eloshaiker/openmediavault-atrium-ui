@@ -2,7 +2,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** "true" in `pnpm dev:mock` (.env.mock). Read only behind import.meta.env.DEV. */
+  /** "true" in `pnpm dev:mock` and the demo build (.env.mock, .env.demo). Read only behind DEV or the demo mode. */
   readonly VITE_MOCK_API?: string;
 }
 

@@ -11,6 +11,7 @@
     "review": "vite --mode mock --port 5174 --strictPort",
     "build": "tsc -b && vite build",
     "build:lab": "tsc -b && vite build --mode lab --outDir dist-lab",
+    "build:demo": "tsc -b && vite build --mode demo --outDir dist-demo",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",

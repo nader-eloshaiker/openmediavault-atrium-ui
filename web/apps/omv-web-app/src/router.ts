@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The router: file routes under src/routes (the generated tree), served under /ui/. Routes are static
+// The router: file routes under src/routes (the generated tree), served under the build's base: /ui/, or
+// the demo's path on the project site (src/demo.ts). Routes are static
 // and typed; a URL only selects a view (UI-4). The context carries what route guards read.
 import type { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { NotFoundPage } from "./components/pages/NotFoundPage.tsx";
 import { RouteErrorPage } from "./components/pages/RouteErrorPage.tsx";
+import { DEMO } from "./demo.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import type { SessionStore } from "./session/sessionStore.ts";
 
@@ -16,7 +18,8 @@ export interface RouterContext {
 export function createAppRouter(context: RouterContext) {
   return createRouter({
     routeTree,
-    basepath: "/ui",
+    // The demo's build sets its own base (src/demo.ts); a production build drops the branch.
+    basepath: DEMO ? import.meta.env.BASE_URL.replace(/\/$/, "") : "/ui",
     context,
     // Nothing is read ahead of a deliberate navigation: in particular nothing may be sent while a
     // second-factor login is pending (A10).

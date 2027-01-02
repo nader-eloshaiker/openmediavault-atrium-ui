@@ -21,9 +21,13 @@ import { quietSkippedTransitions } from "./shell/viewTransitions.ts";
 installTheme();
 installDensity();
 
-// `import.meta.env.DEV` first: a production build replaces it with false and drops every branch
-// below that loads mock code, so no mock module is emitted at all (UI-11).
-const MOCK = import.meta.env.DEV && import.meta.env.VITE_MOCK_API === "true";
+// `import.meta.env.DEV` or the demo build first: a production build replaces DEV with false and
+// MODE with "production", so the comparison is false at compile time and every branch below that
+// loads mock code is dropped: no mock module is emitted at all (UI-11). The demo (`pnpm build:demo`,
+// output dist-demo/) is a separate build for the project site, never packaged (src/demo.ts).
+const MOCK =
+  (import.meta.env.DEV || import.meta.env.MODE === "demo") &&
+  import.meta.env.VITE_MOCK_API === "true";
 
 // The design lab at /ui/lab (src/lab): development only, behind the same compile-time switch, so a
 // production build emits none of it (UI-11). It does not boot the app or the mock. The one other

@@ -3625,3 +3625,25 @@ dashboard read never wakes a disk:
 - **Now:** nothing on the map recedes. A trace lights what the thing under the pointer reaches in the
   area's ink, and everything else stays as it is, which matches the row rule that no other row steps
   back.
+
+## 2027-01-02 — A demo on the project site
+
+- **Owner:** publish the mock (MSW) on the website as a demo people can try, with a sign-in and a
+  label that says clearly what the demo's sign-in needs; link it on the site and the forum, clearly
+  and visibly.
+- **Built:** `pnpm build:demo` (mode `demo`, `.env.demo`, output `dist-demo/`) builds the interface
+  on the mock for `/openmediavault-atrium-ui/demo/`, with MSW's worker and a CSP `<meta>` of its own
+  (the snippet's policy plus `worker-src`, without Trusted Types, which registering the worker would
+  need a policy for). The Pages workflow publishes it at `demo/`. The router's base now comes from the
+  build (`/ui/` in the package).
+- **UI-11 holds:** the packaged build replaces MODE with "production", so every branch that loads
+  the mock is dropped; `tools/build-check` passes on `dist/`. Only the two sentences of the demo's
+  sign-in label ship in the language file.
+- **Sign-in:** the mock takes any user name and password. In the demo the sign-in card says so first:
+  "Demo: sign in with any user name and password", then not to use a real one, and that the demo runs
+  only in the browser on example data.
+- **Site:** a panel under the front page's buttons gives the same rule with "Open the demo", a Demo
+  tile in the rail, a button on "How it's built", and a 404 page that sends a reloaded demo page back
+  to the demo's start (GitHub Pages has no fallback to one page).
+- **Known limits:** reloading a demo page lands on that 404 page; links to the classic interface go
+  nowhere useful on the site.

@@ -112,7 +112,9 @@
     "rejectedBody": "Check the user name and password and try again.",
     "unreachableBody": "Check that the NAS is on and connected to the network. Then try again.",
     "restartedNotice": "The NAS restarted. Sign in again.",
-    "showPassword": "Show password"
+    "showPassword": "Show password",
+    "demoTitle": "Demo: sign in with any user name and password",
+    "demoBody": "Type any user name and any password, but not a real one. The demo runs only in your browser, on example data, and sends nothing anywhere."
   },
   "totp": {
     "title": "Enter your code",
