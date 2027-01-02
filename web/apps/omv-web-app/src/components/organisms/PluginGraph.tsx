@@ -26,6 +26,7 @@ import { Link } from "@tanstack/react-router";
 import { ChartLine, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { usePerfStats } from "../../hooks/useSystemReads.ts";
 import type { PluginPlace } from "../../plugins/pluginIndex.ts";
 import { textOf } from "../../plugins/template.ts";
@@ -40,7 +41,7 @@ export function PluginGraph({
   place: PluginPlace;
   config: PluginIndexGraphConfig;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const stats = usePerfStats();
   const [shown, setShown] = useState("0");
   const [period, setPeriod] = useState<GraphPeriod>("day");
@@ -53,7 +54,7 @@ export function PluginGraph({
     textOf(graph.label, place.scope) || place.pageName || graph.name;
   const periodWords = t(`pluginPages.graph.over.${period}`);
   const address = graphImageAddress(graph.name, period, time);
-  const readAt = new Intl.DateTimeFormat(i18n.language, {
+  const readAt = dateTimeFormat({
     timeStyle: "medium",
   }).format(new Date(time * 1000));
 

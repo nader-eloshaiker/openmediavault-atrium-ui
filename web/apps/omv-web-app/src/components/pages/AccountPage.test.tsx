@@ -357,6 +357,27 @@ describe("SSH keys", () => {
   });
 });
 
+describe("the time format (GitHub #222)", () => {
+  it("shows times on a 24-hour clock when chosen, and keeps only that word in this browser", async () => {
+    const app = await account();
+    const choice = within(section("Time format")).getByRole("radiogroup", {
+      name: "Time format",
+    });
+    expect(
+      within(choice).getByRole("radio", { name: "Automatic" }),
+    ).toBeChecked();
+    await app.user.click(
+      within(choice).getByRole("radio", { name: "24-hour" }),
+    );
+    expect(section("Time format")).toHaveTextContent(
+      /The time now: ([01]\d|2[0-3]):[0-5]\d$/u,
+    );
+    expect(
+      JSON.parse(storageSnapshot().local["atrium-ui.time-format"] ?? ""),
+    ).toEqual({ state: { timeFormat: "h24" }, version: 1 });
+  });
+});
+
 describe("loading the page", () => {
   it("sends no state-changing call (UI-4)", async () => {
     await account();

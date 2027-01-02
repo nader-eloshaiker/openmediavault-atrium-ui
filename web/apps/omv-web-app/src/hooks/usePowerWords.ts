@@ -5,6 +5,7 @@
 // runs: a classic `@daily` job is said at 00:00 (powerModel.runsAt).
 import type { PowerScheduledJobStored } from "@atrium-ui/react-api-omv/generated";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "../format/dateTime.ts";
 import type { StoredJobSchedule } from "../services/jobSchedule.ts";
 import {
   draftSchedule,
@@ -41,7 +42,7 @@ export function usePowerWords(nasZone: string | undefined) {
         Number(schedule.minute),
       );
       return t("system.power.jobs.yearly", {
-        date: date.toLocaleDateString(i18n.language, {
+        date: formatDateTime(date, {
           day: "numeric",
           month: "long",
         }),

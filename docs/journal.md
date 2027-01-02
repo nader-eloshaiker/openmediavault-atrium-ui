@@ -3549,6 +3549,21 @@ dashboard read never wakes a disk:
   stays on the row.
 - The Disks page, which reads the arrays, gains the LVM physical volumes in a change of its own.
 
+## 2027-01-02 — A time format choice (GitHub #222)
+
+- **Report:** with the interface in English, every time read as a 12-hour clock ("3:00 PM"), even in
+  a browser set to a 24-hour region. The pages formatted with the interface language "en", which
+  Intl reads as US English.
+- **Decision (mine, under the owner's standing "use your best judgement"):** one formatter
+  (`src/format/dateTime.ts`) for every date and time. The words follow the interface language; the
+  clock follows a new preference, **Time format: Automatic, 24-hour, 12-hour**, on the Account page.
+  Automatic, the default, takes the clock from the browser's preferred language, and uses the
+  browser's own English (en-GB, en-AU) for the date order when it has one.
+- **Storage:** one word in `localStorage` (`atrium-ui.time-format`), a non-sensitive preference as
+  UI-13 allows, checked when read back.
+- **Tests:** the test browser prefers German, then English, so every machine reads the same 24-hour
+  clock with English words.
+
 ## 2027-01-02 — Plugin dashboard items on openmediavault 8.10 and later
 
 - **Found:** while reading the forum (a note that OMV's own dashboard changed), I checked OMV's

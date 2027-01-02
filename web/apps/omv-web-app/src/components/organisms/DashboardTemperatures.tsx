@@ -21,11 +21,12 @@ import {
 import { Thermometer } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "../../format/dateTime.ts";
 import { useNasWords } from "../../hooks/useNasWords.ts";
 
 /** "10:31", on this computer's clock. */
 const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString(undefined, {
+  formatDateTime(new Date(ms), {
     hour: "2-digit",
     minute: "2-digit",
   });

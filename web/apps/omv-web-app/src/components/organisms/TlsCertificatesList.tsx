@@ -18,6 +18,7 @@ import {
 import { FileBadge } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import {
   certificateTags,
   validityOf,
@@ -60,8 +61,8 @@ export function TlsCertificatesList({
 }
 
 function useValidityWords() {
-  const { t, i18n } = useTranslation();
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const { t } = useTranslation();
+  const date = dateTimeFormat({ dateStyle: "medium" });
   return (v: Validity): string => {
     switch (v.kind) {
       case "unknown":

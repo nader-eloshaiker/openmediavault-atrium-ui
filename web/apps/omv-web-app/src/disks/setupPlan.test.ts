@@ -5,6 +5,7 @@ import type {
   SmartSettings,
 } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
+import { useTimeFormatStore } from "../stores/useTimeFormatStore.ts";
 import {
   DEFAULT_TESTS,
   diskOffer,
@@ -248,10 +249,12 @@ describe("the plan (7.5)", () => {
 });
 
 describe("schedule words", () => {
-  it("names OMV's weekdays and hours in the locale", () => {
-    expect(weekdayName(1, "en-GB")).toBe("Monday");
-    expect(weekdayName(7, "en-GB")).toBe("Sunday");
-    expect(hourName(3, "en-GB")).toBe("03:00");
-    expect(hourName(23, "en-GB")).toBe("23:00");
+  it("names OMV's weekdays and hours on the chosen clock", () => {
+    useTimeFormatStore.setState({ timeFormat: "h24" });
+    expect(weekdayName(1)).toBe("Monday");
+    expect(weekdayName(7)).toBe("Sunday");
+    expect(hourName(3)).toBe("03:00");
+    expect(hourName(23)).toBe("23:00");
+    useTimeFormatStore.setState({ timeFormat: "auto" });
   });
 });

@@ -6,6 +6,10 @@ import { clearStorage, storageSnapshot } from "./storageSnapshot.ts";
 import { HELP_STORAGE_KEY, useHelpStore } from "./useHelpStore.ts";
 import { MOTION_STORAGE_KEY, useMotionStore } from "./useMotionStore.ts";
 import { hasSeen, SEEN_STORAGE_KEY, useSeenStore } from "./useSeenStore.ts";
+import {
+  TIME_FORMAT_STORAGE_KEY,
+  useTimeFormatStore,
+} from "./useTimeFormatStore.ts";
 import { TIPS_STORAGE_KEY, useTipsStore } from "./useTipsStore.ts";
 
 afterEach(() => {
@@ -129,5 +133,26 @@ describe("useSeenStore", () => {
     useSeenStore.getState().markSeen("tip.first-save");
     useSeenStore.getState().reset();
     expect(useSeenStore.getState().seen).toEqual([]);
+  });
+});
+
+describe("useTimeFormatStore", () => {
+  afterEach(() => {
+    useTimeFormatStore.setState({ timeFormat: "auto" });
+  });
+
+  it("stores the one word, and ignores anything else read back", async () => {
+    useTimeFormatStore.getState().setTimeFormat("h12");
+    const { local, session } = storageSnapshot();
+    expect(Object.keys(local)).toEqual([TIME_FORMAT_STORAGE_KEY]);
+    expect(session).toEqual({});
+    const storage = useTimeFormatStore.persist.getOptions().storage;
+    useTimeFormatStore.setState({ timeFormat: "auto" });
+    await storage?.setItem(TIME_FORMAT_STORAGE_KEY, {
+      state: { timeFormat: "<b>h25</b>" },
+      version: 1,
+    });
+    await useTimeFormatStore.persist.rehydrate();
+    expect(useTimeFormatStore.getState().timeFormat).toBe("auto");
   });
 });

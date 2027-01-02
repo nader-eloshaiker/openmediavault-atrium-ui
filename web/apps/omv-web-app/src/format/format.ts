@@ -3,6 +3,8 @@
 // percentages with "<1%" for a small non-zero share, and durations as their two largest units. Pure,
 // so the rules are tested without React; the words come from the catalogue (useFormat.ts).
 
+import { formatDateTime } from "./dateTime.ts";
+
 const NBSP = " ";
 const UNITS = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"] as const;
 
@@ -183,14 +185,12 @@ const collator = new Intl.Collator(undefined, {
 export const naturalCompare = (a: string, b: string): number =>
   collator.compare(a, b);
 
-const LOG_TIME = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "medium",
-});
-
 /** A log entry's moment, from epoch seconds, in this computer's locale and time zone (D11). */
 export const formatEpochSeconds = (epochSeconds: number): string =>
-  LOG_TIME.format(epochSeconds * 1000);
+  formatDateTime(epochSeconds * 1000, {
+    dateStyle: "medium",
+    timeStyle: "medium",
+  });
 
 /**
  * Whether English says "an" before a figure as written by this module: "an 8.0 GiB disk", "an 11 GiB

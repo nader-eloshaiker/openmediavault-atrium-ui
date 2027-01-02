@@ -7,6 +7,7 @@
 import type { PluginIndexColumn } from "@atrium-ui/react-api-omv/generated";
 import { CopyButton, StatusLabel } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "../../format/dateTime.ts";
 import { isOn } from "../../plugins/constraint.ts";
 import { htmlLines } from "../../plugins/htmlText.ts";
 import { keyed } from "../../plugins/keyed.ts";
@@ -136,7 +137,7 @@ export function PluginCell({
       const at = seconds(value);
       return at === null ? null : (
         <time dateTime={new Date(at * 1000).toISOString()}>
-          {new Intl.DateTimeFormat(i18n.language, {
+          {dateTimeFormat({
             dateStyle: "medium",
             timeStyle: "short",
           }).format(at * 1000)}
@@ -253,7 +254,7 @@ function ShapedCell({
         <time dateTime={new Date(at * 1000).toISOString()}>
           {shape.kind === "relativeTime"
             ? relative(at, i18n.language)
-            : new Intl.DateTimeFormat(i18n.language, {
+            : dateTimeFormat({
                 dateStyle: "medium",
                 timeStyle: "short",
               }).format(at * 1000)}

@@ -24,6 +24,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { liveInterface, liveSeries } from "../../dashboard/nasModel.ts";
 import { zfsCacheShares } from "../../dashboard/zfsCache.ts";
+import { formatDateTime } from "../../format/dateTime.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useZfsCacheReadings } from "../../hooks/useZfsCache.ts";
 import { useLiveSamples } from "../../live/useLive.ts";
@@ -31,7 +32,7 @@ import { DashboardBusiest } from "./DashboardBusiest.tsx";
 
 /** "10:31", on this computer's clock. */
 const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString(undefined, {
+  formatDateTime(new Date(ms), {
     hour: "2-digit",
     minute: "2-digit",
   });
