@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.0-beta19](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta18...v8.0.0-beta19) (2027-01-02)
+
+
+### Bug fixes
+
+* **dashboard:** stop the system map dimming its rows when pointing at a service ([#233](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/233)) ([2fe907b](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/2fe907b3eda00e6e32a0c32e9be95c8591f3d432))
+
 ## [8.0.0-beta18](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta17...v8.0.0-beta18) (2027-01-02)
 
 
