@@ -3597,3 +3597,19 @@ dashboard read never wakes a disk:
   chart; any other set as a line chart.
 - **Checked:** on OMV's tree at 8.11.0 the UPS load chart opens; Podman's container resources stay
   classic, because their call is not a read. The mock UPS has a live load chart.
+
+## 2027-01-02 — The system map's rows hover as every row does
+
+- **Owner:** "in the system map section, the hover experience is not consistent with the rest of
+  the table rows in the app, and the icons are too small to make sense of them."
+- **Was:** the map lit the row under the pointer with a faint blue plate behind each of its things
+  and a deeper fill behind the target, and the band's services filled blue. Rows elsewhere highlight
+  by form, never by a fill (entry of 2026-12-24).
+- **Now:** a map row under the pointer takes the table row's highlight: the raised shadow, the 2px
+  outline in the area's ink inside it and the inward glow, with no fill. The target (what a click
+  opens) shows as a row's title does: its name and icon in the area's ink, the icon at 1.12 and the
+  chevron moved 4px. What it connects to takes the ink alone. A service or an interface in the band
+  under the pointer takes the same outline, glow and shadow.
+- **Icons:** the icon set gains a 32px size for pictures of things. On the map the disks are 32px
+  (24px in the strip of disks without a file system), storage, services and the network 24px, and
+  folders and the services that reach them 20px.

@@ -4,8 +4,11 @@ import * as React from "react";
 import { cn } from "../../utils";
 import { ICONS, type IconName } from "./icon-drawings";
 
-/** The sizes of the set (5.2): 16 inline and in compact rows, 20 in rows and menus, 24 in headings. */
-type IconSize = 16 | 20 | 24;
+/**
+ * The sizes of the set (5.2): 16 inline and in compact rows, 20 in rows and menus, 24 in headings,
+ * 32 as a picture of a thing (the disks on the dashboard's system map).
+ */
+type IconSize = 16 | 20 | 24 | 32;
 
 /** A badge on an object (5.2): its status, or that it has a pending change. */
 type IconBadgeStatus = "ok" | "warning" | "critical" | "unknown" | "pending";
@@ -23,7 +26,7 @@ const CUT = { cx: 19, cy: 19, badge: 4.5, mark: 5, gap: 1.5 } as const;
 
 const iconClass = cva("inline-block shrink-0", {
   variants: {
-    size: { 16: "size-4", 20: "size-5", 24: "size-6" },
+    size: { 16: "size-4", 20: "size-5", 24: "size-6", 32: "size-8" },
   },
   defaultVariants: { size: 20 },
 });
