@@ -38,6 +38,10 @@ describe("the dashboard's Add-ons area", () => {
       await within(ups).findByRole("meter", { name: "Battery" }, LONG),
     ).toHaveAttribute("aria-valuetext", "100%");
     expect(ups).toHaveTextContent("Low: 20%");
+    // The UPS load is a live chart: one line, drawn from the readings of this visit.
+    expect(
+      await within(ups).findByRole("img", { name: "Load, live" }, LONG),
+    ).toBeInTheDocument();
 
     const qnap = within(area).getByRole("region", { name: "QNAP" });
     expect(
@@ -117,14 +121,23 @@ describe("the dashboard's Add-ons area", () => {
     );
     const area = await addons();
     const ups = await within(area).findByRole("region", { name: "UPS" }, LONG);
+    // The battery and the load share one read, so both say it failed.
     expect(
-      await within(ups).findByText("Cannot read this item.", undefined, LONG),
-    ).toBeInTheDocument();
+      await within(ups).findAllByText(
+        "Cannot read this item.",
+        undefined,
+        LONG,
+      ),
+    ).toHaveLength(2);
     expect(ups).toHaveTextContent("upsc: Driver not connected");
     fail = false;
-    fireEvent.click(within(ups).getByRole("button", { name: "Try again" }));
+    const [again] = within(ups).getAllByRole("button", { name: "Try again" });
+    fireEvent.click(again as HTMLElement);
     expect(
       await within(ups).findByRole("meter", { name: "Battery" }, LONG),
+    ).toBeInTheDocument();
+    expect(
+      await within(ups).findByRole("img", { name: "Load, live" }, LONG),
     ).toBeInTheDocument();
   });
 

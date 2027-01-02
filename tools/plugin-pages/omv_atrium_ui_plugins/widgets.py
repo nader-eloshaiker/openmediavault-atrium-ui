@@ -31,7 +31,7 @@ _ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 # The most items of one plugin.
 ITEMS_MAX = 64
 # How often an item reads again, in seconds: openmediavault's default per type, and the bounds.
-DEFAULT_RELOAD = {"chart": 10, "datatable": 10, "grid": 10, "value": 10, "rrd": 60}
+DEFAULT_RELOAD = {"chart": 10, "datatable": 10, "grid": 10, "value": 10, "rrd": 60, "livechart": 5}
 RELOAD_MIN, RELOAD_MAX = 5, 3600
 PERIODS = ("hour", "day", "week", "month", "year")
 GAUGES = {"gauge", "advanced-gauge"}
@@ -287,6 +287,108 @@ def _value(d, cfg, widget):
     return out
 
 
+# A live chart (openmediavault 8.10): the most series, and the time it shows or rates, in seconds.
+LIVE_SERIES_MAX = 4
+LIVE_WINDOW_MIN, LIVE_WINDOW_MAX = 30, 3600
+LIVE_KINDS = ("value", "counter", "ratio")
+
+
+def _plain_tpl(d, s, kind):
+    """A template that may hold openmediavault's bold and line breaks: those go, the words stay."""
+    if s is None:
+        return None
+    if not isinstance(s, str):
+        raise Unsupported(f"a {kind} that is not text")
+    s = re.sub(r"</?(?:strong|b|em|i)>", "", s, flags=re.I)
+    s = re.sub(r"<br\s*/?>|\n", " · ", s, flags=re.I)
+    return d._tpl(s, "label")
+
+
+def _window(v, what):
+    if v is None:
+        return 300
+    v = _number(v, what)
+    if not LIVE_WINDOW_MIN <= v <= LIVE_WINDOW_MAX:
+        raise Unsupported(f"{what} outside {LIVE_WINDOW_MIN} to {LIVE_WINDOW_MAX} seconds")
+    return int(v)
+
+
+def _live(d, cfg, widget):
+    """A live line chart: each reading is one sample per series, drawn over the last minutes. A
+    counter is drawn as its rate per second, a ratio as the change of one counter over another's.
+    The series' colours go: Atrium UI's chart series take their places in order."""
+    _only(cfg, {"request", "store", "keyProp", "subTitle", "series", "chart", "selection", "selectable"}, "live chart")
+    if "store" in cfg:
+        store = dict(cfg["store"]) if isinstance(cfg["store"], dict) else cfg["store"]
+        out = {"source": "rows", "store": _called(d._store(store, "the chart's readings"))}
+        if out["store"].get("task"):
+            raise Unsupported("its call runs as a background task")
+        key = cfg.get("keyProp")
+        if not isinstance(key, str) or not key:
+            raise Unsupported("a chart of a list that names no field to tell its entries apart")
+        out["key"] = key[:128]
+    elif "request" in cfg:
+        out = {"source": "reply", **_request(d, cfg["request"] or {}, "the chart's readings")}
+    else:
+        raise Unsupported("a live chart without a data source")
+    series = cfg.get("series")
+    if not isinstance(series, list) or not series:
+        raise Unsupported("a live chart without series")
+    if len(series) > LIVE_SERIES_MAX:
+        raise Unsupported(f"a live chart with more than {LIVE_SERIES_MAX} series")
+    out["series"] = []
+    for one in series:
+        _only(one, {"prop", "label", "kind", "per", "scale", "plot", "color", "text"}, "live chart series")
+        prop = one.get("prop")
+        if not isinstance(prop, str) or not prop:
+            raise Unsupported("a live chart series without a field")
+        kind = one.get("kind", "value")
+        if kind not in LIVE_KINDS:
+            raise Unsupported(f"a live chart series of the kind {kind}")
+        entry = {
+            "prop": prop[:128],
+            "label": d._tpl(one.get("label", ""), "label"),
+            "kind": kind,
+            "scale": _number(one.get("scale", 1), "a series scale"),
+            "below": one.get("plot", "above") == "below",
+            "text": _plain_tpl(d, one.get("text"), "series text"),
+        }
+        if one.get("plot", "above") not in ("above", "below"):
+            raise Unsupported(f"a series drawn {one.get('plot')}")
+        if kind == "ratio":
+            per = one.get("per")
+            if not isinstance(per, str) or not per:
+                raise Unsupported("a ratio series without the counter it is divided by")
+            entry["per"] = per[:128]
+        out["series"].append(entry)
+    chart = cfg.get("chart") or {}
+    _only(chart, {"window", "min", "max", "height", "ticks"}, "live chart settings")
+    out["window"] = _window(chart.get("window"), "a chart window")
+    out["min"] = None if chart.get("min") is None else _number(chart["min"], "a chart's lowest value")
+    out["max"] = None if chart.get("max") is None else _number(chart["max"], "a chart's highest value")
+    if out["min"] is not None and out["max"] is not None and out["max"] <= out["min"]:
+        raise Unsupported("a chart whose range is empty")
+    ticks = chart.get("ticks") or {}
+    _only(ticks, {"value"}, "live chart ticks")
+    out["figure"] = _plain_tpl(d, ticks.get("value"), "value format")
+    out["subtitle"] = _plain_tpl(d, cfg.get("subTitle"), "subtitle")
+    selection = cfg.get("selection") or {}
+    _only(selection, {"mode", "key", "window", "hysteresis"}, "live chart selection")
+    mode = selection.get("mode", "auto")
+    if mode not in ("auto", "fixed"):
+        raise Unsupported(f"a selection of the kind {mode}")
+    hysteresis = _number(selection.get("hysteresis", 1.5), "a selection hysteresis")
+    if hysteresis < 1:
+        raise Unsupported("a selection hysteresis under 1")
+    out["selection"] = {
+        "fixed": None if mode == "auto" else str(selection.get("key", ""))[:128],
+        "window": _window(selection.get("window"), "a selection window"),
+        "hysteresis": hysteresis,
+    }
+    out["selectable"] = bool(cfg.get("selectable", False)) and mode == "auto" and out["source"] == "rows"
+    return out
+
+
 def _graph(cfg):
     _only(cfg, {"kind", "period"}, "graph")
     name = cfg.get("kind")
@@ -298,7 +400,14 @@ def _graph(cfg):
     return {"graph": name, "period": period}
 
 
-KINDS = {"chart": "gauge", "datatable": "table", "grid": "tiles", "value": "value", "rrd": "graph"}
+KINDS = {
+    "chart": "gauge",
+    "datatable": "table",
+    "grid": "tiles",
+    "value": "value",
+    "rrd": "graph",
+    "livechart": "live",
+}
 
 
 def read(d, entry):
@@ -346,6 +455,8 @@ def read(d, entry):
             w.config = _tiles(d, cfg, w)
         elif wtype == "value":
             w.config = _value(d, cfg, w)
+        elif wtype == "livechart":
+            w.config = _live(d, cfg, w)
         else:
             w.config = _graph(cfg)
             w.roles = ["admin"]  # Rrd.getGraph is for administrators only
@@ -368,7 +479,10 @@ def _data_source(raw, wtype, cfg):
         raise Unsupported("its data source is not a map")
     ds = dict(ds)
     kind = ds.pop("kind", None)
-    into = {"request": ("chart", "value"), "datastore": ("datatable", "grid")}.get(kind)
+    into = {
+        "request": ("chart", "value", "livechart"),
+        "datastore": ("datatable", "grid", "livechart"),
+    }.get(kind)
     if into is None:
         raise Unsupported(f"its data comes from {kind}, which is not a call Atrium UI can read")
     if wtype not in into:

@@ -700,7 +700,16 @@
       "moreRows_other": "{{count}} more rows are on the add-on's page.",
       "moreTiles_one": "{{count}} more is on the add-on's page.",
       "moreTiles_other": "{{count}} more are on the add-on's page.",
-      "graphOff": "openmediavault draws this graph only while it collects performance statistics."
+      "graphOff": "openmediavault draws this graph only while it collects performance statistics.",
+      "live": {
+        "name": "{{name}}, live",
+        "collecting": "Collecting readings…",
+        "busiest": "Busiest",
+        "show": "Show in {{name}}",
+        "describe": "{{name}}: {{now}} now, between {{min}} and {{max}}.",
+        "describeNone": "{{name}}: no reading yet.",
+        "scales": "{{above}} is drawn on a scale to {{aboveMax}}, {{below}} on a scale to {{belowMax}}."
+      }
     }
   },
   "systemEntry": {
@@ -10808,7 +10817,8 @@
       "table": "Table",
       "tiles": "Tiles",
       "value": "Figure",
-      "graph": "Graph"
+      "graph": "Graph",
+      "live": "Live chart"
     },
     "new": "New",
     "show": "Show {{name}}",

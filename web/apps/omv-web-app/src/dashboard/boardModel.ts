@@ -162,7 +162,8 @@ const KIND_RANK: Readonly<Record<PluginIndexDashboardItem["kind"], number>> = {
   value: 1,
   tiles: 2,
   table: 3,
-  graph: 4,
+  live: 4,
+  graph: 5,
 };
 
 /** The plugins' items on offer for a role, by plugin name; each plugin's items figures first. */

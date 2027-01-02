@@ -1275,6 +1275,7 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
         { $ref: "#/$defs/dashboardTilesItem" },
         { $ref: "#/$defs/dashboardValueItem" },
         { $ref: "#/$defs/dashboardGraphItem" },
+        { $ref: "#/$defs/dashboardLiveItem" },
       ],
     },
     dashboardGaugeItem: {
@@ -1596,6 +1597,119 @@ export const PLUGIN_INDEX_SCHEMA: JsonSchema = {
       properties: {
         graph: { $ref: "#/$defs/graphName" },
         period: { enum: ["hour", "day", "week", "month", "year"] },
+      },
+    },
+    dashboardLiveItem: {
+      description: "A live line chart: OMV's livechart widget.",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "id",
+        "title",
+        "description",
+        "roles",
+        "reloadSeconds",
+        "kind",
+        "config",
+      ],
+      properties: {
+        id: { $ref: "#/$defs/dashboardItemId" },
+        title: { type: "string", minLength: 1, maxLength: 120 },
+        description: {
+          anyOf: [{ type: "null" }, { type: "string", maxLength: 600 }],
+        },
+        roles: {
+          type: "array",
+          minItems: 1,
+          maxItems: 2,
+          items: { $ref: "#/$defs/role" },
+        },
+        reloadSeconds: {
+          description:
+            "How often the item reads again: 0 reads once; else 5 to 3600 seconds.",
+          type: "integer",
+          minimum: 0,
+          maximum: 3600,
+        },
+        kind: { const: "live" },
+        config: { $ref: "#/$defs/dashboardLive" },
+        notes: {
+          description: "What the item opens without, in words.",
+          type: "array",
+          maxItems: 8,
+          items: { type: "string", maxLength: 300 },
+        },
+      },
+    },
+    dashboardLive: {
+      description:
+        "Each reading is one sample per series. `reply`: the call returns one object. `rows`: the store returns a list, one entry per `key`, and the chart shows one entry: the one fixed in `selection`, else the busiest, changed only when another is `hysteresis` times as busy.",
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "source",
+        "series",
+        "window",
+        "min",
+        "max",
+        "figure",
+        "subtitle",
+        "selection",
+        "selectable",
+      ],
+      properties: {
+        source: { enum: ["reply", "rows"] },
+        call: { $ref: "#/$defs/callKey" },
+        params: { $ref: "#/$defs/params" },
+        transform: {
+          type: "object",
+          additionalProperties: { $ref: "#/$defs/value" },
+        },
+        store: { $ref: "#/$defs/store" },
+        key: { type: "string", minLength: 1, maxLength: 128 },
+        series: {
+          description:
+            "`value` draws the field times `scale`; `counter` its rate per second; `ratio` its change over the change of `per`. `below` draws it under the zero line.",
+          type: "array",
+          minItems: 1,
+          maxItems: 4,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["prop", "label", "kind", "scale", "below", "text"],
+            properties: {
+              prop: { type: "string", minLength: 1, maxLength: 128 },
+              label: { $ref: "#/$defs/text" },
+              kind: { enum: ["value", "counter", "ratio"] },
+              per: { type: "string", minLength: 1, maxLength: 128 },
+              scale: { type: "number" },
+              below: { type: "boolean" },
+              text: { anyOf: [{ type: "null" }, { $ref: "#/$defs/text" }] },
+            },
+          },
+        },
+        window: { type: "integer", minimum: 30, maximum: 3600 },
+        min: { anyOf: [{ type: "null" }, { type: "number" }] },
+        max: { anyOf: [{ type: "null" }, { type: "number" }] },
+        figure: {
+          description:
+            "The plugin's words for a value, filled in with `value`.",
+          anyOf: [{ type: "null" }, { $ref: "#/$defs/text" }],
+        },
+        subtitle: { anyOf: [{ type: "null" }, { $ref: "#/$defs/text" }] },
+        selection: {
+          type: "object",
+          additionalProperties: false,
+          required: ["fixed", "window", "hysteresis"],
+          properties: {
+            fixed: {
+              anyOf: [{ type: "null" }, { type: "string", maxLength: 128 }],
+            },
+            window: { type: "integer", minimum: 30, maximum: 3600 },
+            hysteresis: { type: "number", minimum: 1 },
+          },
+        },
+        selectable: { type: "boolean" },
       },
     },
   },

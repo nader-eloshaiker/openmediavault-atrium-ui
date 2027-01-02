@@ -3582,3 +3582,18 @@ dashboard read never wakes a disk:
   divergence that no longer occurs there (LogFile.getList `search`), to retire when OMV_REF moves.
 - **Not changed:** OMV 8.10 also refuses cross-site requests to `download.php`. Atrium UI is served
   from the same origin and sends its POSTs as `application/json`, so it is not affected.
+
+## 2027-01-02 — Plugin live charts on the dashboard
+
+- **Asked:** the owner asked for the `livechart` widget type (openmediavault 8.10) to be drawn in
+  Atrium UI. Until now it stayed in the classic interface (entry above).
+- **Built:** the plugin pages tool reads a live chart into a `live` item: its read (one reply, or a
+  store with the key of each entry), up to four series, the window, the range, the figure and the
+  selection. Colours are dropped, as for every item. The dashboard keeps the readings of the visit
+  and computes each series as openmediavault does: a value times its scale, a counter as its rate
+  per second, a ratio as one change over another; a list shows the busiest entry and changes only
+  when another is the plugin's hysteresis times as busy, unless the plugin fixes an entry or the
+  person picks one. One series above and one below the line draw as the dashboard's own traffic
+  chart; any other set as a line chart.
+- **Checked:** on OMV's tree at 8.11.0 the UPS load chart opens; Podman's container resources stay
+  classic, because their call is not a read. The mock UPS has a live load chart.

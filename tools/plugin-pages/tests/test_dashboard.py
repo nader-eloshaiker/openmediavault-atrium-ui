@@ -225,6 +225,72 @@ WIDGETS = {
             title: '{{ name }}'
             content: '{{ state }}'
     """,
+    "live-reply": """
+        id: 12121212-1212-4121-8121-121212121212
+        title: _("Alpha load live")
+        type: livechart
+        reloadPeriod: 30000
+        dataSource:
+          kind: request
+          service: Alpha
+          method: getStats
+        livechart:
+          series:
+            - prop: load
+              color: "#5dacdf"
+              label: _("Load")
+          chart:
+            window: 300
+            min: 0
+            max: 100
+            ticks:
+              value: '{{ value | tofixed(0) }}%'
+    """,
+    "live-rows": """
+        id: 13131313-1313-4131-8131-131313131313
+        title: _("Alpha volume traffic")
+        type: livechart
+        dataSource:
+          kind: datastore
+          proxy:
+            service: Alpha
+            get:
+              method: getVolumeList
+        livechart:
+          keyProp: name
+          subTitle: '<strong>{{ name }}</strong>'
+          series:
+            - prop: read_bytes
+              kind: counter
+              plot: above
+              label: _("Read")
+            - prop: busy
+              kind: ratio
+              per: total
+              scale: 100
+              plot: below
+              label: _("Busy")
+              text: '{{ note }}'
+          chart:
+            ticks:
+              value: '{{ value | binaryunit }}/s'
+          selection:
+            mode: auto
+            hysteresis: 2
+          selectable: true
+    """,
+    "live-service": """
+        id: 14141414-1414-4141-8141-141414141414
+        title: _("Alpha system live")
+        type: livechart
+        dataSource:
+          kind: service
+          name: system-information
+        livechart:
+          series:
+            - prop: cpu
+              label: _("CPU")
+    """,
     "source-service": """
         id: ffffffff-ffff-4fff-8fff-ffffffffffff
         title: _("Alpha system")
@@ -274,6 +340,8 @@ class DashboardItemsTest(unittest.TestCase):
                 "Alpha history": "graph",
                 "Alpha battery": "gauge",
                 "Alpha devices": "tiles",
+                "Alpha load live": "live",
+                "Alpha volume traffic": "live",
             },
         )
 
@@ -315,6 +383,28 @@ class DashboardItemsTest(unittest.TestCase):
         self.assertEqual(t["config"]["store"]["call"], "Alpha.getVolumeList")
         self.assertEqual(t["config"]["store"]["sorters"][0]["prop"], "name")
 
+    def test_a_live_chart_of_one_reply_keeps_its_series_range_and_words(self):
+        c = self.items["Alpha load live"]
+        self.assertEqual(c["reloadSeconds"], 30)
+        cfg = c["config"]
+        self.assertEqual((cfg["source"], cfg["call"]), ("reply", "Alpha.getStats"))
+        self.assertEqual((cfg["min"], cfg["max"], cfg["window"]), (0, 100, 300))
+        self.assertEqual(cfg["series"][0]["kind"], "value")
+        self.assertIn("template", cfg["figure"])
+        self.assertNotIn("#5dacdf", str(c))
+
+    def test_a_live_chart_of_a_list_picks_an_entry_by_its_key(self):
+        c = self.items["Alpha volume traffic"]
+        self.assertEqual(c["reloadSeconds"], 5)
+        cfg = c["config"]
+        self.assertEqual((cfg["source"], cfg["key"]), ("rows", "name"))
+        self.assertEqual(cfg["store"]["call"], "Alpha.getVolumeList")
+        busy = cfg["series"][1]
+        self.assertEqual((busy["kind"], busy["per"], busy["scale"], busy["below"]), ("ratio", "total", 100, True))
+        self.assertEqual(cfg["selection"], {"fixed": None, "window": 300, "hysteresis": 2})
+        self.assertTrue(cfg["selectable"])
+        self.assertNotIn("strong", str(cfg["subtitle"]))
+
     def test_what_stays_classic_says_why(self):
         why = {t: c["why"][0] for t, c in self.classic.items()}
         self.assertIn("UI-10", why["Alpha bad graph"])
@@ -327,6 +417,7 @@ class DashboardItemsTest(unittest.TestCase):
         self.assertIn("another package", why["Alpha disks"])
         self.assertIn("do not match", why["Alpha wrong"])
         self.assertIn("service", why["Alpha system"])
+        self.assertIn("service", why["Alpha system live"])
 
     def test_the_items_calls_join_the_index_with_their_ids(self):
         calls = self.res.calls
@@ -339,8 +430,8 @@ class DashboardItemsTest(unittest.TestCase):
     def test_the_index_holds_the_items_and_matches_its_format(self):
         doc = index.make(self.ctx, [self.res])
         entry = doc["plugins"][0]
-        self.assertEqual(len(entry["dashboard"]["items"]), 6)
-        self.assertEqual(len(entry["dashboard"]["classic"]), 10)
+        self.assertEqual(len(entry["dashboard"]["items"]), 8)
+        self.assertEqual(len(entry["dashboard"]["classic"]), 11)
         self.assertEqual(jsonschema.errors(jsonschema.load("plugin-index.schema.json"), doc), [])
 
     def test_the_summary_names_the_items(self):
