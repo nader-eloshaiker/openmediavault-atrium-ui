@@ -802,19 +802,16 @@ export function traceRow(view: NasMapView, rowId: string): NasTrace | null {
   };
 }
 
-/** How a thing on the map is shown while something is traced: lit, as it is, or dimmed. */
+/**
+ * How a thing on the map is shown while something is traced: lit when the trace names it, else as it
+ * is. Nothing on the map steps back (owner, 2027-01-02: a trace from the band dimmed the rows but not
+ * a button on them, which confused): what connects takes the area's ink, and the rest stays.
+ */
 export function traceState(
   trace: NasTrace | null,
   key: string,
-  rowId: string | null,
-): "lit" | "dim" | undefined {
-  if (!trace) {
-    return undefined;
-  }
-  if (trace.keys.has(key)) {
-    return "lit";
-  }
-  return rowId !== null && trace.rows.has(rowId) ? undefined : "dim";
+): "lit" | undefined {
+  return trace?.keys.has(key) === true ? "lit" : undefined;
 }
 
 // ─── States said on the map ───────────────────────────────────────────────────────────────────

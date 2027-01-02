@@ -131,7 +131,7 @@ const TRACE_LET_GO_MS = 180;
 interface ItemProps {
   ref: (el: HTMLElement | null) => void;
   "data-key": string;
-  "data-trace": "lit" | "dim" | undefined;
+  "data-trace": "lit" | undefined;
   /** The one thing a click opens now (foundation 7.2, "Row in focus"). */
   "data-target": "" | undefined;
   tabIndex: number;
@@ -143,21 +143,18 @@ interface ItemProps {
 }
 
 /**
- * A thing on the map: lit when the trace names it, as it is on a lit row, receded otherwise. While a
- * row is in focus nothing recedes (owner, 2026-12-19): the row's things shine, and every other thing
- * stays as it is. On the rows it is part of one roving tab stop; in the
- * band each is its own.
+ * A thing on the map: lit when the trace names it, else as it is; nothing recedes (owner, 2027-01-02).
+ * On the rows it is part of one roving tab stop; in the band each is its own.
  */
-function useItem(key: string, rowId: string | null, roving = true): ItemProps {
+function useItem(key: string, roving = true): ItemProps {
   const ctx = useMap();
-  const state = traceState(ctx.trace, key, rowId);
-  const rowInFocus = ctx.trace !== null && ctx.trace.rows.size > 0;
+  const state = traceState(ctx.trace, key);
   return {
     ref: (el) => {
       ctx.register(key, el);
     },
     "data-key": key,
-    "data-trace": rowInFocus && state === "dim" ? undefined : state,
+    "data-trace": state,
     "data-target": ctx.target === key ? "" : undefined,
     tabIndex: roving ? (ctx.current === key ? 0 : -1) : 0,
     onPointerEnter: () => {
@@ -181,18 +178,9 @@ function useItem(key: string, rowId: string | null, roving = true): ItemProps {
   };
 }
 
-/**
- * A row while something is traced: lit when the trace lights it; dimmed only by a trace from the
- * band, which lights no row; else as it is. A row in focus never makes another recede.
- */
+/** A row while something is traced: lit when the trace lights it, else as it is; no row recedes. */
 function rowTrace(trace: NasTrace | null, rowId: string) {
-  if (!trace) {
-    return undefined;
-  }
-  if (trace.rows.has(rowId)) {
-    return "lit";
-  }
-  return trace.rows.size === 0 ? "dim" : undefined;
+  return trace?.rows.has(rowId) === true ? "lit" : undefined;
 }
 
 /**
@@ -255,11 +243,7 @@ function TargetChevron() {
   );
 }
 
-// The look of a thing the trace leaves out: it steps back (lower opacity, less colour) and its
-// captions take the secondary ink, so no word drops under 3:1 (foundation 7.2, "Row in focus").
-const recede =
-  "data-[trace=dim]:opacity-65 data-[trace=dim]:saturate-50 data-[trace=dim]:[--theme-tertiary-foreground:var(--theme-muted-foreground)]";
-// The transitions of a thing that is lit, receded or the target.
+// The transitions of a thing that is lit or the target.
 const thingMotion =
   "transition-[background-color,color,opacity,filter] duration-base ease-standard";
 
@@ -289,7 +273,7 @@ function Slot({
   /** The slot shows its state's word (a disk in trouble that says its own problem). */
   healthShown: boolean;
 } & React.ComponentProps<"button">) {
-  const item = useItem(diskKey(rowId, disk.id), rowId);
+  const item = useItem(diskKey(rowId, disk.id));
   const { words } = useMap();
   return (
     <button
@@ -307,7 +291,6 @@ function Slot({
         "[--chevron-pad:0.125rem] [--chevron-top:1.25rem] [--plate-x:-0.125rem] [&_[data-part=target-chevron]_svg]:size-3",
         thingMotion,
         "data-[trace=lit]:[&_.font-mono]:text-area data-[target]:[&_.font-mono]:text-area",
-        recede,
       )}
     >
       {children}
@@ -325,7 +308,7 @@ function Strip({
   disks: readonly NasRowDisk[];
   more: boolean;
 }) {
-  const item = useItem(stripKey(rowId), rowId);
+  const item = useItem(stripKey(rowId));
   const { words } = useMap();
   return (
     <button
@@ -338,7 +321,6 @@ function Strip({
         "flex max-w-50 flex-col gap-1.5 p-1 text-foreground",
         "[--plate-x:0.25rem] [--plate-y:0.125rem] [--target-end:0.875rem]",
         thingMotion,
-        recede,
       )}
     >
       <span aria-hidden="true" className="flex flex-wrap items-center gap-0.75">
@@ -486,7 +468,7 @@ const storageClass = cva(
   {
     variants: {
       variant: {
-        real: recede,
+        real: "",
         // A picture of what will be: secondary ink, nothing to press.
         ghost: "text-tertiary-foreground",
       },
@@ -620,7 +602,7 @@ function StorageCell({
 }) {
   const { words } = useMap();
   const s = row.storage;
-  const item = useItem(storageKey(s.id), row.id);
+  const item = useItem(storageKey(s.id));
   const own = s.health === "warning" || s.health === "critical";
   const {
     ref,
@@ -656,8 +638,7 @@ function StorageCell({
 // the words where they were (owner, 2026-12-07: hover fills had no padding). The height leaves 5px
 // above and below. The target fill reaches 14px past its end to hold the chevron, so the chips stand
 // 32px apart. The lit fill and the target fill are the one hover look: no underline besides them.
-const folderTarget =
-  plainButton + " [--target-end:0.875rem] " + thingMotion + " " + recede;
+const folderTarget = plainButton + " [--target-end:0.875rem] " + thingMotion;
 const folderClass = cva(
   "-mx-2.5 inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-2.5 text-sm text-foreground compact:min-h-6.5",
   {
@@ -772,7 +753,7 @@ function FolderChip({
   index: number;
 }) {
   const { words } = useMap();
-  const item = useItem(folderKey(folder.id), row.id);
+  const item = useItem(folderKey(folder.id));
   const state = folderState(folder, row.tone);
   const ways = folder.ways.map((w) => ({ id: w, label: words.wayShort[w] }));
   return (
@@ -804,7 +785,7 @@ function FolderChip({
 
 function MoreFolders({ row }: { row: NasStorageRow }) {
   const { words } = useMap();
-  const item = useItem(moreFoldersKey(row.id), row.id);
+  const item = useItem(moreFoldersKey(row.id));
   return (
     <button
       {...item}
@@ -902,7 +883,7 @@ function Edge({ tone }: { tone?: NasRowTone | null }) {
       data-part="edge"
       className={cn(
         // Inset from the row's start, clear of the row's edge.
-        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
+        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base [&_svg]:size-4.5",
         "@max-[37.5rem]/nasmap:absolute @max-[37.5rem]/nasmap:start-0 @max-[37.5rem]/nasmap:top-5.5",
         tone === "warning" && "text-warning-label",
         tone === "critical" && "text-critical-label",
@@ -1019,14 +1000,9 @@ function RaidRowView({
       <span className={cellClass}>
         <span
           data-part="raid-note"
-          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base group-data-[trace=dim]/row:text-tertiary-foreground"
+          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base"
         >
-          <Icon
-            name="raid-array"
-            size={24}
-            motion="none"
-            className="group-data-[trace=dim]/row:opacity-45"
-          />
+          <Icon name="raid-array" size={24} motion="none" />
           <span className="text-balance">{words.raidMembers(devices)}</span>
         </span>
       </span>
@@ -1035,14 +1011,8 @@ function RaidRowView({
   );
 }
 
-function AddStorage({
-  rowId,
-  render,
-}: {
-  rowId: string;
-  render: React.ReactElement;
-}) {
-  const item = useItem(ADD_STORAGE_KEY, rowId);
+function AddStorage({ render }: { render: React.ReactElement }) {
+  const item = useItem(ADD_STORAGE_KEY);
   // The app's own button opens the page; the map adds its tab stop and its tracing. Its plate is
   // round the button, with no chevron: a button carries none (style guide 10).
   const button = useRender({
@@ -1109,9 +1079,7 @@ function UnusedRowView({
           <span className="text-sm text-muted-foreground">
             {words.unused(devices)}
           </span>
-          {addStorage ? (
-            <AddStorage rowId={row.id} render={addStorage} />
-          ) : null}
+          {addStorage ? <AddStorage render={addStorage} /> : null}
         </span>
       </span>
       <span className={cn(cellClass, foldersCellClass)}>
@@ -1128,7 +1096,7 @@ function UnusedRowView({
 function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
   const { trace, words } = useMap();
   const hover = useRowHover(row.id);
-  const item = useItem(MORE_ROWS_KEY, row.id);
+  const item = useItem(MORE_ROWS_KEY);
   const names = row.hidden.map((r) => r.storage.name);
   const disks = row.hidden.reduce((n, r) => n + r.disks.length, 0);
   const folders = row.hidden.reduce(
@@ -1163,7 +1131,6 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
             "p-0 text-sm text-link focus-visible:outline-offset-4",
             "[--plate-x:0.625rem] [--plate-y:0.375rem] [--target-end:0.875rem]",
             thingMotion,
-            recede,
           )}
         >
           {link}
@@ -1285,8 +1252,7 @@ const bandItemClass = cva(
         button:
           plainButton +
           " " +
-          "data-[trace=lit]:[&_[data-part=band-name]]:text-area data-[target]:[&_[data-part=band-name]]:text-area " +
-          recede,
+          "data-[trace=lit]:[&_[data-part=band-name]]:text-area data-[target]:[&_[data-part=band-name]]:text-area",
         plain: "",
       },
     },
@@ -1304,7 +1270,7 @@ function WayItem({
   said: boolean;
 }) {
   const { words } = useMap();
-  const item = useItem(wayKey(way.id), null, false);
+  const item = useItem(wayKey(way.id), false);
   return (
     <li
       data-part="way"
@@ -1312,7 +1278,7 @@ function WayItem({
       className={cn(
         "relative",
         stub,
-        "after:start-full data-[trace=lit]:after:border-art-path data-[trace=dim]:after:opacity-40",
+        "after:start-full data-[trace=lit]:after:border-art-path",
       )}
     >
       <button
@@ -1368,7 +1334,7 @@ function WayItem({
 
 function InterfaceItem({ iface }: { iface: NasInterface }) {
   const { words, trace } = useMap();
-  const item = useItem(interfaceKey(iface.id), null, false);
+  const item = useItem(interfaceKey(iface.id), false);
   const lit = trace !== null && trace.ways.size > 0;
   return (
     <li
@@ -1731,16 +1697,16 @@ const gridClass =
  * storage will go. Under the rows, one band: the ways in that are on, fanning into the network
  * through one bus, the one path the map draws.
  *
- * Tracing is highlighting: pointing at or focusing a thing in the band lights what it reaches, the
- * rest recedes (lower opacity and less colour, never under 3:1 for text). A row holds several things
- * that open different pages, so the row in focus says which one a click opens (owner, 2026-12-07),
- * and it does so without a fill of its own or the other rows receding (owner, 2026-12-19: a lit row
- * under its things' own highlights was too hard to follow). In the row in focus
- * (`data-focus="in"`) the ways in its folders use light their links in the band, and its things
- * shine: each shows a faint plate (`data-plate`), and exactly one is the target (`data-target`), with
- * the full fill, a chevron at its end and the hand, at once and in place: the thing under the pointer
- * or focused, else the one the row's own space belongs to (`rowTarget`), which a click there presses.
- * Keyboard focus lights a row as the pointer does. Nothing else on the map recedes while a row is in
+ * Tracing is highlighting: pointing at or focusing a thing lights what it reaches in the area's ink,
+ * and nothing else changes: no thing and no row recedes (owner, 2027-01-02: a trace from the band
+ * dimmed the rows but not a button on them, which confused). A row holds several things that open
+ * different pages, so the row in focus says which one a click opens (owner, 2026-12-07): the row
+ * takes the highlight of every row that opens something (css-ui-style `src/rows.css`), and exactly
+ * one of its things is the target (`data-target`), shown as a row's title is: the thing under the
+ * pointer or focused, else the one the row's own space belongs to (`rowTarget`), which a click there
+ * presses. In the row in focus (`data-focus="in"`) the ways in its folders use light their links in
+ * the band. Keyboard focus lights a row as the pointer does. Nothing else on the map recedes while a
+ * row is in
  * focus. The rows are one tab stop, moved by the arrow keys. The rows share their column tracks (a
  * subgrid), so the eye scans a column as easily as a row. Under 600px of its own width each row
  * stacks.

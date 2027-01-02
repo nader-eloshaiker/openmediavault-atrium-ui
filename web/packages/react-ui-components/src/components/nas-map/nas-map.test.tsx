@@ -358,7 +358,7 @@ describe("NasMap", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("lights every folder a way in reaches when it is focused, and dims the rest", () => {
+  it("lights every folder a way in reaches when it is focused, and dims nothing (owner, 2027-01-02)", () => {
     renderMap(baseNas());
     act(() => {
       screen.getByRole("button", { name: /^Linux and Unix/ }).focus();
@@ -367,10 +367,10 @@ describe("NasMap", () => {
       "data-trace",
       "lit",
     );
-    expect(screen.getByRole("button", { name: /^Photos,/ })).toHaveAttribute(
-      "data-trace",
-      "dim",
-    );
+    expect(
+      screen.getByRole("button", { name: /^Photos,/ }),
+    ).not.toHaveAttribute("data-trace");
+    expect(document.querySelector('[data-trace="dim"]')).toBeNull();
   });
 
   it("lists the ways in that are on with their state, says running once, and the rest in one line", () => {
