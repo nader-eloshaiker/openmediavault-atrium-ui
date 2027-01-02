@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.0.0-beta17](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta16...v8.0.0-beta17) (2027-01-02)
+
+
+### Features
+
+* **account:** choose a 24-hour or 12-hour clock ([#227](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/227)) ([415606d](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/415606de5b138a601dadc8e57477d89869a31635))
+* **dashboard:** draw plugins' live charts ([#229](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/229)) ([4cebe22](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/4cebe22bc56dd94f37dd4f6972133bf02a7e6092))
+* **disks:** show LVM physical volumes and refuse to wipe them ([#226](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/226)) ([4fd336f](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/4fd336f68769a97c55bb5e69a5a3ac701de9b3ea))
+
+
+### Bug fixes
+
+* **dashboard:** keep plugin dashboard items on openmediavault 8.10 and later ([#228](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/228)) ([d682c92](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/d682c92ea8577787ec28e89511a5072c5c69bd5f))
+* **dashboard:** show the dashboard when OMV cannot name a file system's disk ([#223](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/223)) ([868a0d5](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/868a0d5496f71aa8b3e646ecd657dbefb086c91c))
+* **dashboard:** stop calling RAID and LVM disks "not in use" ([#224](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues/224)) ([39b1775](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/commit/39b17758fca3cad6f3cf6668de21ca811f5f3558))
+
 ## [8.0.0-beta16](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/compare/v8.0.0-beta15...v8.0.0-beta16) (2026-12-31)
 
 
